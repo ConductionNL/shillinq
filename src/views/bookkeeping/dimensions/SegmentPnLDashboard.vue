@@ -286,7 +286,7 @@ export default {
 		 * Switch the dashboard to another segment and reload it.
 		 *
 		 * @param {string} segment One of SEGMENTS.
-		 * @spec openspec/changes/bookkeeping-cost-centers-dimensions/tasks.md#task-14
+		 * @spec openspec/changes/archive/2026-06-14-bookkeeping-cost-centers-dimensions/tasks.md#task-14
 		 */
 		selectSegment(segment) {
 			if (segment === this.activeSegment) {
@@ -301,7 +301,7 @@ export default {
 		 * The server picks and checks the administration.
 		 *
 		 * @param {string} segment One of SEGMENTS.
-		 * @spec openspec/changes/bookkeeping-cost-centers-dimensions/tasks.md#task-14
+		 * @spec openspec/changes/archive/2026-06-14-bookkeeping-cost-centers-dimensions/tasks.md#task-14
 		 */
 		async loadSegment(segment) {
 			this.loading = true
@@ -563,7 +563,7 @@ export default {
 }
 
 .segment-pnl-dashboard__amount-cell--negative {
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 }
 
 .segment-pnl-dashboard__row--child .segment-pnl-dashboard__group-cell {

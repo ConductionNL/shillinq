@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\Shillinq\Service;
 /**
  * Per-call state of a monthly vendor scorecard calculation.
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
  */
 final class VendorScorecardRun {
 
@@ -88,7 +88,7 @@ final class VendorScorecardRun {
 	 * @param string $administrationId Administration scope.
 	 * @param string $supplierId       Supplier (vendor) id.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function __construct(
 		public readonly string $administrationId,

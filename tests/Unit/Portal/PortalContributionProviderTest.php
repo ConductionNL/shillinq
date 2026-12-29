@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-contribution/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
  */
 
@@ -58,7 +58,7 @@ require_once __DIR__ . '/CatalogueFactory.php';
 /**
  * Tests for PortalContributionProvider.
  *
- * @spec openspec/changes/portal-contribution/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  */
 class PortalContributionProviderTest extends TestCase {
 	use CatalogueFactory;
@@ -254,7 +254,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pages-in-dutch-groups/specs/portal-contribution/spec.md#requirement-every-portal-page-names-its-menu-group-in-dutch
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-portal-page-names-its-menu-group-in-dutch
 	 */
 	public function testEveryPageHasAGroupAndEveryLabelIsDutch(): void {
 		$english = '/\\b(My|Pay|Purchase|Sales|Journal|General|Trial|VAT|Invoice|Date|Due|Amount|For|School|will)\\b/';
@@ -1029,7 +1029,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-customer-sees-the-amount-and-status-of-an-invoice
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
 	 */
 	public function testEveryListedFieldIsADeclaredProperty(): void {
 		$schemas = $this->effectiveRegister()['components']['schemas'];
@@ -1157,7 +1157,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 */
 	public function testTheParentManifestListsTheContributionInvoicesAndThePayAction(): void {
 		$manifest = $this->provider->getContribution(['audience' => 'parent']);
@@ -1274,7 +1274,7 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: 'pipelinq.clientId', actual: $billing[0]['scopeClaim']);
 		self::assertArrayNotHasKey(key: 'via', array: $billing[0]);
 		self::assertFalse(condition: $billing[0]['listable']);
-		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'], actual: $billing[0]['fields']);
+		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address'], actual: $billing[0]['fields']);
 		self::assertSame(expected: 'Betaaltermijn', actual: $billing[0]['fieldConfigs']['paymentTermDays']['label']);
 		self::assertSame(expected: '{value} dagen', actual: $billing[0]['fieldConfigs']['paymentTermDays']['template']);
 	}//end testTheClientManifestReadsItsOwnPaymentTerm()
@@ -1299,6 +1299,8 @@ class PortalContributionProviderTest extends TestCase {
 		);
 		self::assertSame(expected: 'Factuur-e-mailadres', actual: $billing['fieldConfigs']['invoiceEmail']['label']);
 		self::assertNotContains(needle: 'iban', haystack: $billing['fields']);
+		self::assertContains(needle: 'address', haystack: $billing['fields']);
+		self::assertSame(expected: 'Adres', actual: $billing['fieldConfigs']['address']['label']);
 		self::assertSame(expected: $billing['fields'], actual: $billing['detail']['fields']);
 	}//end testTheClientManifestReadsHowItsInvoicesReachIt()
 
@@ -1411,7 +1413,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-parent-declines-a-voluntary-contribution
 	 */
 	public function testOnlyTheParentManifestCarriesTheDeclineAction(): void {
@@ -1444,7 +1446,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testARequestWithoutAnInvoiceIsListedAndPayable(): void {
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
@@ -1489,7 +1491,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
 	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-guardian-gets-a-pay-now-button-on-an-open-contribution-only
 	 */
 	public function testThePayActionNamesItsRowKeyAndItsPayableRows(): void {

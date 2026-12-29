@@ -57,7 +57,7 @@ interface InvoiceBatchServiceInterface {
 	 * @throws OutOfBoundsException     When the user may not act on the administration (shown as not found).
 	 * @throws InvalidArgumentException When the batch cannot be created as a whole.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	public function create(string $administrationId, array $request, string $requestedBy = ''): array;
 

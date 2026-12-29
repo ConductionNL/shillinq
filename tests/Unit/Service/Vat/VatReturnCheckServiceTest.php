@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -89,7 +89,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function testACleanQuarterPassesEveryCheck(): void {
 		$checks = $this->checksOf($this->posted([$this->sale(), $this->purchase()]));
@@ -114,7 +114,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function testAnInputVatLineWithoutABoxFailsAndNamesTheTransaction(): void {
 		$rows = $this->withEntry(
@@ -139,7 +139,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function testVatOffTheRateFailsTheRateCheck(): void {
 		$cent = $this->sale('ar-kb-2', [
@@ -165,7 +165,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function testAVatAccountThatDisagreesWithTheReturnFails(): void {
 		$rows = $this->withEntry(
@@ -189,7 +189,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function testDraftsDatedInThePeriodFailTheDraftCheck(): void {
 		$rows = $this->posted([$this->sale(), $this->purchase()]);
@@ -211,7 +211,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function testThePreviousReturnMustBeSubmitted(): void {
 		$books = $this->posted([$this->sale(), $this->purchase()]);
@@ -238,7 +238,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function testThePreviousPeriodOfAYearAndOfJanuary(): void {
 		$return = static fn (string $id, string $kind, int $number): array => [
@@ -277,7 +277,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function testReverseChargeVatMustBeOwedAndDeducted(): void {
 		$subcontract = [
@@ -333,7 +333,7 @@ final class VatReturnCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function testTheGenericAuditWithoutFactsReportsNothing(): void {
 		self::assertSame([], RuleEngine::evaluate('BtwAangifte', ['id' => 'x'], ['jurisdiction' => 'NL']));

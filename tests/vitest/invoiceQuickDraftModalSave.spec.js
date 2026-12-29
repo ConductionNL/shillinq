@@ -8,7 +8,7 @@
  * Methods, computeds and the `open` watcher run bound to a fake `this`
  * seeded from the real `data()`.
  *
- * @spec openspec/changes/shillinq-invoice-quick-draft/proposal.md
+ * @spec openspec/changes/archive/2026-06-14-shillinq-invoice-quick-draft/proposal.md
  */
 
 import axios from '@nextcloud/axios'

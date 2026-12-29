@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-18
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-18
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * OCA\Shillinq\Lifecycle\ProgrammabegrotingGuard::canBehandelen and
  * transitions.vaststellen.requires as ::canVaststellen.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-18
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-18
  */
 final class ProgrammabegrotingGuard {
 	/**
@@ -101,7 +101,7 @@ final class ProgrammabegrotingGuard {
 	 *
 	 * @return bool True when the begroting may move to in-behandeling.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-18
 	 */
 	public function canBehandelen(string $budgetId, ?array $object = null): bool {
 		try {
@@ -141,7 +141,7 @@ final class ProgrammabegrotingGuard {
 	 *
 	 * @return bool True when the begroting may be vastgesteld.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-18
 	 */
 	public function canVaststellen(string $budgetId, ?array $object = null): bool {
 		try {

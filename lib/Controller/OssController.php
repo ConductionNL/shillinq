@@ -91,7 +91,7 @@ class OssController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -175,7 +175,7 @@ class OssController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

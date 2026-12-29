@@ -50,7 +50,7 @@ interface BegrotingswijzigingStackerInterface {
 	 *
 	 * @return float The effective authorized lasten in euro.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-27
 	 */
 	public function authorizedLasten(string $taskFieldCode, array $basisTaskFields, array $wijzigingen): float;
 }//end interface

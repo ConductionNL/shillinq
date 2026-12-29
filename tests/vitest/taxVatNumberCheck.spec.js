@@ -6,7 +6,7 @@
  * supplier pages reaches the route, shows valid, invalid and not reachable,
  * and the pages, the handler map and appinfo/routes.php agree.
  *
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
  */
 
 import fs from 'fs'
@@ -113,7 +113,12 @@ describe('tax-vat-number-check', () => {
 		const { checkCustomerVatNumber } =
 			await import('../../src/utils/vatNumberCheck.js')
 		axiosMock.post.mockRejectedValue({
-			response: { data: { error: 'This record has no VAT number to check.' } },
+			response: {
+				data: {
+					message: 'This record has no VAT number to check.',
+					error: 'vat-number-missing',
+				},
+			},
 		})
 
 		expect(await checkCustomerVatNumber({ item: { id: 'c-2' } })).toBeNull()

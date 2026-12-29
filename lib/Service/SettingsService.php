@@ -24,11 +24,12 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException;
+use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCA\Shillinq\Service\Cbcr\OecdXsdFolders;
 use OCA\Shillinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
@@ -47,7 +48,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Service for managing Shillinq application configuration and settings.
  *
- * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md
  *
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.ElseExpression)
@@ -162,7 +163,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 */
 	public function isOpenRegisterAvailable(): bool {
 		return $this->registerLocation->isOpenRegisterAvailable();
@@ -176,7 +177,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 */
 	public function getSettings(): array {
 		$settings = [];
@@ -203,15 +204,15 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The updated settings
 	 *
-	 * @throws InvalidArgumentException When the portal return address is not an absolute https address.
-	 * @throws InvalidArgumentException When the OECD schema folder is not an absolute path without "..".
-	 * @throws InvalidArgumentException When the sandbox payments switch is not true or false.
-	 * @throws InvalidArgumentException When the default payment term is not whole days from 0 to 365.
-	 * @throws InvalidArgumentException When the reporting year is not four digits.
+	 * @throws SettingsRefusedException When the portal return address is not an absolute https address.
+	 * @throws SettingsRefusedException When the OECD schema folder is not an absolute path without "..".
+	 * @throws SettingsRefusedException When the sandbox payments switch is not true or false.
+	 * @throws SettingsRefusedException When the default payment term is not whole days from 0 to 365.
+	 * @throws SettingsRefusedException When the reporting year is not four digits.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 	 */
 	public function updateSettings(array $data): array {
@@ -236,7 +237,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When one of those values is refused.
+	 * @throws SettingsRefusedException When one of those values is refused.
 	 */
 	private function assertValidValues(array $data): void {
 		if (isset($data[self::PORTAL_REDIRECT_KEY]) === true) {
@@ -259,13 +260,16 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the value is neither empty nor four digits.
+	 * @throws SettingsRefusedException When the value is neither empty nor four digits.
 	 *
 	 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
 	 */
 	private function assertReportingYear(string $value): void {
 		if (trim($value) !== '' && preg_match('/^\d{4}$/', trim($value)) !== 1) {
-			throw new InvalidArgumentException('The reporting year must be four digits, such as 2026, or empty for the current year.');
+			throw new SettingsRefusedException(
+				slug: 'settings-invalid-reporting-year',
+				message: 'The reporting year must be four digits, such as 2026, or empty for the current year.'
+			);
 		}
 	}//end assertReportingYear()
 
@@ -277,7 +281,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The settings with those values normalised.
 	 *
-	 * @throws InvalidArgumentException When the sandbox switch or the payment term is not acceptable.
+	 * @throws SettingsRefusedException When the sandbox switch or the payment term is not acceptable.
 	 */
 	private function normalisedValues(array $data): array {
 		if (isset($data[self::REMINDER_DAYS_KEY]) === true) {
@@ -303,7 +307,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the value is not whole days from 0 to 365.
+	 * @throws SettingsRefusedException When the value is not whole days from 0 to 365.
 	 *
 	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
@@ -314,7 +318,10 @@ class SettingsService implements SettingsServiceInterface {
 
 		$days = (new PaymentTerm(appConfig: $this->appConfig))->validDays(value: $value);
 		if ($days === null) {
-			throw new InvalidArgumentException('The default payment term must be a whole number of days from 0 to 365.');
+			throw new SettingsRefusedException(
+				slug: 'settings-invalid-payment-term',
+				message: 'The default payment term must be a whole number of days from 0 to 365.'
+			);
 		}
 
 		return (string)$days;
@@ -327,9 +334,9 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the value is not a switch value.
+	 * @throws SettingsRefusedException When the value is not a switch value.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	private static function switchValue(mixed $value): string {
 		$normalized = strtolower(trim(var_export($value, true), "'"));
@@ -341,7 +348,7 @@ class SettingsService implements SettingsServiceInterface {
 			return 'false';
 		}
 
-		throw new InvalidArgumentException('Sandbox payments must be true or false.');
+		throw new SettingsRefusedException(slug: 'settings-invalid-switch', message: 'Sandbox payments must be true or false.');
 	}//end switchValue()
 
 	/**
@@ -353,9 +360,9 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the address is not acceptable.
+	 * @throws SettingsRefusedException When the address is not acceptable.
 	 *
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 */
 	private function assertPortalRedirect(string $value): void {
 		$value = trim($value);
@@ -366,7 +373,10 @@ class SettingsService implements SettingsServiceInterface {
 		$scheme = strtolower((string)parse_url($value, PHP_URL_SCHEME));
 		$host = (string)parse_url($value, PHP_URL_HOST);
 		if (filter_var($value, FILTER_VALIDATE_URL) === false || $scheme !== 'https' || $host === '') {
-			throw new InvalidArgumentException('The portal return address must be an absolute https address.');
+			throw new SettingsRefusedException(
+				slug: 'settings-return-address-not-https',
+				message: 'The portal return address must be an absolute https address.'
+			);
 		}
 	}//end assertPortalRedirect()
 
@@ -379,7 +389,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the folder is not acceptable.
+	 * @throws SettingsRefusedException When the folder is not acceptable.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 	 */
@@ -393,7 +403,10 @@ class SettingsService implements SettingsServiceInterface {
 			|| str_contains($value, "\0") === true
 			|| in_array('..', explode('/', $value), true) === true
 		) {
-			throw new InvalidArgumentException('The OECD schema folder must be an absolute path on the server, without "..".');
+			throw new SettingsRefusedException(
+				slug: 'settings-invalid-schema-folder',
+				message: 'The OECD schema folder must be an absolute path on the server, without "..".'
+			);
 		}
 	}//end assertSchemaFolder()
 
@@ -405,7 +418,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md
 	 */
 	public function getRegisterSlug(): string {
 		return $this->registerLocation->getRegisterSlug();
@@ -425,7 +438,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/spec/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-spec/tasks.md#task-11
 	 */
 	public function seedRgsTemplate(string $templateVariant, string $administrationId): array {
 		if ($this->isOpenRegisterAvailable() === false) {
@@ -668,7 +681,7 @@ class SettingsService implements SettingsServiceInterface {
 	private function seedOfficeTemplate(string $templateId, string $administrationId): array {
 		try {
 			$report = $this->chartTemplates()->seedFromTemplate(templateId: $templateId, administrationId: $administrationId);
-		} catch (InvalidArgumentException $e) {
+		} catch (ChartTemplateRefusedException $e) {
 			return ['success' => false, 'message' => $e->getMessage()];
 		} catch (\Throwable $e) {
 			$this->logger->error('Shillinq: office template seeding failed', ['exception' => $e, 'template' => $templateId]);
@@ -700,7 +713,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-consultancy-project-accounting/tasks.md#task-14
 	 */
 	public function seedRj270Stages(): array {
 		return $this->seedGenericFile(seed: 'rj270');
@@ -725,8 +738,8 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped
 	 *                             count, and administrationCode.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function seedDefaultAdministration(): array {
 		$result = $this->seedGenericFile(seed: 'defaultAdministration');
@@ -780,7 +793,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> `{ granted: bool, reason?: string, administrationId?: string }`.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	private function grantDefaultAdministrationMembership(string $administrationCode): array {
 		if ($administrationCode === '') {
@@ -828,7 +841,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws \Throwable When OpenRegister lookups or saves fail.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	private function saveDefaultAdministrationMembership(string $userId, string $administrationCode): array|null {
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
@@ -880,7 +893,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	private function saveOwnerMembership(mixed $objectService, array $grant): void {
 		$registerSlug     = (string)$grant['registerSlug'];
@@ -974,7 +987,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	public function seedFixedAssetsDemo(string $administrationId): array {
 		if ($this->isOpenRegisterAvailable() === false) {
@@ -1012,7 +1025,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array{data: mixed}|array{error: array<string,mixed>}
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	private function loadFixedAssetsDemoSeed(): array {
 		$seedPath = __DIR__ . '/../Settings/seeds/fixed-assets-demo.json';
@@ -1049,7 +1062,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws \Throwable When OpenRegister lookups or saves fail.
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	private function importFixedAssetsDemo(string $administrationId, array $fixedAssets, array $schedules): array {
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
@@ -1094,7 +1107,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws \Throwable When OpenRegister lookups or saves fail.
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	private function seedDemoFixedAssets(mixed $objectService, array $seed): array {
 		$registerSlug     = (string)$seed['registerSlug'];
@@ -1128,7 +1141,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The schedule row with assetRef set when resolvable.
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	private function linkDemoScheduleToAsset(array $schedule, array $assetUuidByNumber): array {
 		// Resolve assetNumber → assetRef UUID.
@@ -1149,7 +1162,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag and the counts.
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	private function reportFixedAssetsDemo(array $counts): array {
 		$this->logger->info('Shillinq: fixed-assets demo seeded', $counts);
@@ -1172,7 +1185,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return mixed The findAll result, at most one row.
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	private function findOneRecord(mixed $objectService, array $query): mixed {
 		$registerSlug = (string)$query['register'];
@@ -1194,7 +1207,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array{seeded: bool, uuid: string} Whether it was saved, and the UUID of the saved or existing record.
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	private function seedDemoFixedAsset(mixed $objectService, string $registerSlug, array $asset): array {
 		$filters = ['assetNumber' => $asset['assetNumber'], 'administrationId' => $asset['administrationId']];
@@ -1227,7 +1240,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return bool True when the schedule was saved, false when it already existed.
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	private function seedDemoSchedule(mixed $objectService, string $registerSlug, array $schedule): bool {
 		$filters = ['scheduleNumber' => $schedule['scheduleNumber'], 'administrationId' => $schedule['administrationId']];
@@ -1286,7 +1299,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-consultancy-project-accounting/tasks.md#task-14
 	 */
 	public function seedRateCardTemplates(string $administrationId): array {
 		return $this->templateSeeds()->seedRateCardTemplates(administrationId: $administrationId);
@@ -1334,7 +1347,7 @@ class SettingsService implements SettingsServiceInterface {
 
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-archiefwet-retention/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-archiefwet-retention/tasks.md#task-11
 	 */
 	public function seedSelectielijst(): array {
 		return $this->templateSeeds()->seedSelectielijst();
@@ -1347,7 +1360,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-cost-centers-dimensions/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-cost-centers-dimensions/tasks.md#task-11
 	 */
 	public function seedAllocationRules(string $administrationId): array {
 		return $this->templateSeeds()->seedAllocationRules(administrationId: $administrationId);
@@ -1361,7 +1374,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-2
 	 */
 	public function loadConfiguration(): array {
 		return $this->runLoadConfiguration(force: false);
@@ -1375,7 +1388,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-2
 	 */
 	public function loadConfigurationForced(): array {
 		return $this->runLoadConfiguration(force: true);
@@ -1744,7 +1757,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return TemplateSeedService
 	 *
-	 * @spec openspec/changes/add-shillinq-archiefwet-retention/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-archiefwet-retention/tasks.md#task-11
 	 */
 	private function templateSeeds(): TemplateSeedService {
 		return new TemplateSeedService(registerLocation: $this->registerLocation, importer: $this->seedImporter(), logger: $this->logger);
@@ -1755,7 +1768,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return InventorySeedService
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	private function inventorySeeds(): InventorySeedService {
 		return new InventorySeedService(settings: $this, importer: $this->seedImporter(), logger: $this->logger);
@@ -1766,7 +1779,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return SeedImporter
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	private function seedImporter(): SeedImporter {
 		return new SeedImporter(settings: $this->registerLocation, container: $this->container, logger: $this->logger);
@@ -1777,7 +1790,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-barcode-sku/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
 	 */
 	public function seedInventoryBarcodes(): array {
 		return $this->inventorySeeds()->seedInventoryBarcodes();
@@ -1788,7 +1801,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	public function seedInventoryLots(): array {
 		return $this->inventorySeeds()->seedInventoryLots();
@@ -1801,7 +1814,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-12
 	 */
 	public function seedInventoryValuationExamples(string $administrationId): array {
 		return $this->inventorySeeds()->seedInventoryValuationExamples(administrationId: $administrationId);
@@ -1814,7 +1827,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	public function seedInventoryStockExamples(string $administrationId): array {
 		return $this->inventorySeeds()->seedInventoryStockExamples(administrationId: $administrationId);
@@ -1827,7 +1840,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-11
 	 */
 	public function seedInventoryGLConfig(string $administrationId): array {
 		return $this->inventorySeeds()->seedInventoryGLConfig(administrationId: $administrationId);
@@ -1840,7 +1853,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	public function seedBbvProgrammes(string $administrationId): array {
 		return $this->bbvAdministrationSeeds()->seedBbvProgrammes(administrationId: $administrationId);
@@ -1853,7 +1866,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	public function seedBudgetBbvMappings(string $administrationId): array {
 		return $this->bbvAdministrationSeeds()->seedBudgetBbvMappings(administrationId: $administrationId);
@@ -1878,7 +1891,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md
 	 */
 	public function seedMandateTemplates(string $administrationId): array {
 		return $this->templateSeeds()->seedMandateTemplates(administrationId: $administrationId);
@@ -2032,8 +2045,8 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag and per-schema counts.
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	public function seedWmoCommercialActivities(string $administrationId): array {
 		if ($this->isOpenRegisterAvailable() === false) {
@@ -2083,7 +2096,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws \Throwable When OpenRegister lookups or saves fail.
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function importWmoSeeds(string $seedDir, string $administrationId): array {
 		$totalSeeded = 0;
@@ -2123,7 +2136,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,array{0: string, 1: string, 2: string}>
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function wmoSeedFiles(): array {
 		return [
@@ -2143,7 +2156,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return mixed The records, or null when the file is missing, unreadable or invalid JSON.
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function readWmoSeedRecords(string $seedPath, string $filename, string $arrayKey): mixed {
 		if (file_exists($seedPath) === false) {
@@ -2176,7 +2189,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return bool True when the record was saved, false when it already existed.
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function seedWmoRecord(mixed $objectService, array $seed): bool {
 		$registerSlug = (string)$seed['registerSlug'];
@@ -2206,7 +2219,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The findAll filters.
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function wmoDedupeFilter(array $record, string $dedupeKey): array {
 		$filter = ['administrationId' => $record['administrationId']];
@@ -2228,7 +2241,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag and the totals.
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	private function reportWmoSeeds(int $seeded, int $skipped): array {
 		$this->logger->info(

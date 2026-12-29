@@ -131,7 +131,7 @@ class ReportingController extends Controller {
 	 *
 	 * @return JSONResponse The grouped catalogue.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude Consumed by ReportingComplianceOverview.vue (a real UI surface),
 	 *      but this change adds no code here beyond a justification comment — no
 	 *      guard/behaviour change requires new e2e coverage (security-endpoint-guards)
@@ -176,7 +176,7 @@ class ReportingController extends Controller {
 	 *
 	 * @return JSONResponse The GeneratedReport record, or an error envelope.
 	 *
-	 * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
 	 */
 	#[NoAdminRequired]
 	public function generate(): JSONResponse {
@@ -212,7 +212,7 @@ class ReportingController extends Controller {
 	 *
 	 * @return JSONResponse|null The error response, or null when the request may proceed.
 	 *
-	 * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
 	 */
 	private function generateRefusal(string $reportType, string $administrationId): JSONResponse|null {
 		if ($reportType === '') {
@@ -238,7 +238,7 @@ class ReportingController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
 	 */
 	private function generatedResponse(array $result): JSONResponse {
 		if (isset($result['error']) === true) {

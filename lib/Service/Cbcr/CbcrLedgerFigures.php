@@ -9,8 +9,8 @@
  * How one ledger line becomes country-by-country figures: the line entry, the
  * tax transactions, the running totals, the figure a line feeds, the revenue
  * split into related and unrelated parties, and the employee service check.
- * No storage; the using class supplies cached() and the figure tables
- * (TAX_EXPENSE, LEDGER_FIGURES).
+ * No storage; the using class supplies cached(). The figure tables live here,
+ * beside the rules that read them.
  *
  * @category Service
  * @package  OCA\Shillinq\Service\Cbcr
@@ -34,6 +34,27 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  * Ledger line to figure rules of the country-by-country report.
  */
 trait CbcrLedgerFigures {
+
+	/**
+	 * The income tax categories a payment must not share a transaction with.
+	 *
+	 * @var array<int,string>
+	 */
+	private const TAX_EXPENSE = ['income-tax-current', 'income-tax-deferred'];
+
+	/**
+	 * Per account category: the figure it adds to, the sign it adds with, and whether only
+	 * lines posted in the year count (those add the negated amount).
+	 */
+	private const LEDGER_FIGURES = [
+		'income-tax-current' => ['incomeTaxAccrued', -1.0, true],
+		'income-tax-deferred' => ['deferredTaxExpense', -1.0, true],
+		'eligible-payroll' => ['eligiblePayroll', -1.0, true],
+		'stated-capital' => ['statedCapital', 1.0, false],
+		'accumulated-earnings' => ['accumulatedEarnings', 1.0, false],
+		'tangible-asset' => ['tangibleAssetsOtherThanCash', -1.0, false],
+	];
+
 	/**
 	 * One counted ledger line with what the figures need of it.
 	 *

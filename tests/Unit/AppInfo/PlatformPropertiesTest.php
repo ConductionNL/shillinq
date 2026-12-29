@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-properties/specs/platform-properties/spec.md
+ * @spec openspec/specs/platform-properties/spec.md
  */
 
 declare(strict_types=1);
@@ -172,7 +172,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-licence-is-declared-consistently
 	 */
 	public function testTheAppIsEuplAndNeedsOnlyOpenRegister(): void {
@@ -193,7 +193,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-route-without-an-access-attribute
 	 */
 	public function testEveryRoutedMethodCarriesAnAccessAttribute(): void {
@@ -218,7 +218,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 */
 	public function testEveryPublicMethodIsAllowListedWithItsCheck(): void {
 		$public = [];
@@ -246,7 +246,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 */
 	public function testSignInStaysNextclouds(): void {
 		$sessions = [];
@@ -270,7 +270,7 @@ class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
 	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-catalogue-is-missing
 	 */
 	public function testTheDutchAndEnglishCataloguesParse(): void {

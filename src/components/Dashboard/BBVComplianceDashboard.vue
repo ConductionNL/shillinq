@@ -387,7 +387,7 @@ export default {
 	margin: 1rem;
 	padding: 0.75rem 1rem;
 	background: var(--color-background-hover);
-	color: var(--color-error);
+	color: var(--color-error-text);
 	border-radius: var(--border-radius);
 }
 </style>

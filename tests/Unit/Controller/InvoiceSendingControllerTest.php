@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -24,6 +24,8 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use DomainException;
 use OCA\Shillinq\Controller\InvoiceSendingController;
+use OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException;
+use OCA\Shillinq\Kernel\Exception\InvoiceSendRefusedException;
 use InvalidArgumentException;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\InvoiceBatchSendService;
@@ -41,7 +43,7 @@ use RuntimeException;
 /**
  * The administration is checked first; the service's refusals become 404 and 409.
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
  */
 class InvoiceSendingControllerTest extends TestCase {
 
@@ -104,11 +106,13 @@ class InvoiceSendingControllerTest extends TestCase {
 	}//end testAnInvoiceTheServiceDoesNotFindIsNotFound()
 
 	public function testADraftIsAConflictWithTheReason(): void {
-		$this->sending->method('send')->willThrowException(new DomainException('Only an issued invoice can be sent.'));
+		$this->sending->method('send')->willThrowException(
+			new InvoiceSendRefusedException(slug: 'invoice-not-issued', message: 'Only an issued invoice can be sent.')
+		);
 
 		$response = $this->controller->send(id: 'inv-1', administrationId: 'adm-1');
 
-		$this->assertSame([Http::STATUS_CONFLICT, ['error' => 'Only an issued invoice can be sent.']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([Http::STATUS_CONFLICT, ['message' => 'Only an issued invoice can be sent.', 'error' => 'invoice-not-issued']], [$response->getStatus(), $response->getData()]);
 	}//end testADraftIsAConflictWithTheReason()
 
 	public function testAnUnexpectedFailureIsAServerErrorWithoutItsDetail(): void {
@@ -118,6 +122,14 @@ class InvoiceSendingControllerTest extends TestCase {
 
 		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'The invoice could not be sent.']], [$response->getStatus(), $response->getData()]);
 	}//end testAnUnexpectedFailureIsAServerErrorWithoutItsDetail()
+
+	public function testAForeignDomainExceptionIsAServerErrorWithoutItsDetail(): void {
+		$this->sending->method('send')->willThrowException(new DomainException('SMTP relay smtp.internal:25 refused'));
+
+		$response = $this->controller->send(id: 'inv-1', administrationId: 'adm-1');
+
+		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'The invoice could not be sent.']], [$response->getStatus(), $response->getData()]);
+	}//end testAForeignDomainExceptionIsAServerErrorWithoutItsDetail()
 
 	public function testASendBatchIsQueuedForTheSignedInUser(): void {
 		$batch = ['id' => 'batch-1', 'batchId' => 'SEND-1', 'state' => 'queued'];
@@ -138,12 +150,22 @@ class InvoiceSendingControllerTest extends TestCase {
 	}//end testASendBatchForAnotherAdministrationIsNotFoundAndNothingIsQueued()
 
 	public function testARefusedSelectionIsABadRequestWithTheReason(): void {
-		$this->batches->method('queue')->willThrowException(new InvalidArgumentException('A batch sends at most 200 invoices.'));
+		$this->batches->method('queue')->willThrowException(
+			new InvoiceBatchRefusedException(slug: 'invoice-batch-too-many', message: 'A batch sends at most 200 invoices.')
+		);
 
 		$response = $this->controller->sendBatch(administrationId: 'adm-1', invoiceIds: ['inv-1']);
 
-		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'A batch sends at most 200 invoices.']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([Http::STATUS_BAD_REQUEST, ['message' => 'A batch sends at most 200 invoices.', 'error' => 'invoice-batch-too-many']], [$response->getStatus(), $response->getData()]);
 	}//end testARefusedSelectionIsABadRequestWithTheReason()
+
+	public function testAForeignInvalidArgumentOnTheBatchIsAServerErrorWithoutItsDetail(): void {
+		$this->batches->method('queue')->willThrowException(new InvalidArgumentException('Invalid job class OCA\\Shillinq\\X'));
+
+		$response = $this->controller->sendBatch(administrationId: 'adm-1', invoiceIds: ['inv-1']);
+
+		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'The batch could not be queued.']], [$response->getStatus(), $response->getData()]);
+	}//end testAForeignInvalidArgumentOnTheBatchIsAServerErrorWithoutItsDetail()
 
 	public function testASendBatchWithoutTheBatchServiceIsNotFound(): void {
 		$controller = new InvoiceSendingController(

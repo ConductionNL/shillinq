@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
  */
 class AdministrationMembershipWriteListener implements IEventListener {
 
@@ -84,7 +84,7 @@ class AdministrationMembershipWriteListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
 	 */
 	public function handle(Event $event): void {
 		$entity = $this->writtenEntity(event: $event);
@@ -115,7 +115,7 @@ class AdministrationMembershipWriteListener implements IEventListener {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
 	 */
 	private function writtenEntity(Event $event): mixed {
 		$entity = null;
@@ -137,7 +137,7 @@ class AdministrationMembershipWriteListener implements IEventListener {
 	 *
 	 * @return array{0:string,1:string}|null
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
 	 */
 	private function foreignTarget(mixed $entity): array|null {
 		$userId = $this->administrationContext->currentUserId();

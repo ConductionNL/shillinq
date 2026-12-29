@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Controller\LedgerPivotController;
+use OCA\Shillinq\Kernel\Exception\LedgerPivotRefusedException;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Pivot\LedgerPivotService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -184,12 +185,14 @@ class LedgerPivotControllerGoldenTest extends TestCase {
 		];
 		self::assertSame(expected: $expected, actual: $this->calls);
 		$this->calls = [];
-		$refused = $this->controller(params: $params, setup: ['fail' => new InvalidArgumentException('bad axis')])->pivot();
-		self::assertSame(expected: [400, ['error' => 'bad axis']], actual: self::answer($refused));
+		$refused = $this->controller(params: $params, setup: ['fail' => new LedgerPivotRefusedException(slug: 'pivot-unknown-axis', message: 'bad axis')])->pivot();
+		self::assertSame(expected: [400, ['message' => 'bad axis', 'error' => 'pivot-unknown-axis']], actual: self::answer($refused));
+		$foreign = $this->controller(params: $params, setup: ['fail' => new InvalidArgumentException('SQLSTATE secret')])->pivot();
+		self::assertSame(expected: [500, ['error' => 'Pivot unavailable']], actual: self::answer($foreign));
 		$failed = $this->controller(params: $params, setup: ['fail' => new RuntimeException('boom')])->pivot();
 		self::assertSame(expected: [500, ['error' => 'Pivot unavailable']], actual: self::answer($failed));
 		$log = ['error', 'LedgerPivotController: pivot failed', ['exception' => 'boom']];
 		self::assertSame(expected: $log, actual: $this->calls[count($this->calls) - 1]);
-		self::assertCount(17, $this->calls);
+		self::assertCount(26, $this->calls);
 	}//end testMemberAnswers()
 }//end class

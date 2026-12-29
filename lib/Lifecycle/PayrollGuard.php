@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * OCA\Shillinq\Lifecycle\PayrollGuard::canCalculate and transitions.issue.requires
  * as OCA\Shillinq\Lifecycle\PayrollGuard::canIssue.
  *
- * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
  */
 class PayrollGuard {
 	/**
@@ -94,7 +94,7 @@ class PayrollGuard {
 	 *
 	 * @return bool True when the payroll may be calculated.
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	public function canCalculate(string $payrollId, ?array $object = null): bool {
 		try {
@@ -118,7 +118,7 @@ class PayrollGuard {
 	 *
 	 * @throws \Throwable When a lookup fails.
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	private function calculable(string $payrollId, array|null $object): bool {
 		$payroll = $this->resolvePayroll(payrollId: $payrollId, object: $object);
@@ -157,7 +157,7 @@ class PayrollGuard {
 	 *
 	 * @return bool True when the payroll may be issued.
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	public function canIssue(string $payrollId, ?array $object = null): bool {
 		try {

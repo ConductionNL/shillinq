@@ -44,7 +44,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * OCA\Shillinq\Lifecycle\CsrdEsrsGuard::<method>. Every guard fails closed:
  * any exception or malformed input denies the transition (CWE-863).
  *
- * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
  */
 class CsrdEsrsGuard {
 	/**
@@ -91,7 +91,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool True when the assessment may be submitted.
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	public function canSubmitMateriality(string $assessmentId, ?array $object = null): bool {
 		try {
@@ -117,7 +117,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	private function allConsultationsComplete(mixed $groups): bool {
 		if (is_array($groups) === false || count($groups) < 1) {
@@ -144,7 +144,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool True when the assessment may be approved.
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	public function canApproveMateriality(string $assessmentId, ?array $object = null): bool {
 		try {
@@ -170,7 +170,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	private function isApprovable(array $assessment): bool {
 		if ((string)($assessment['approver'] ?? '') === '') {
@@ -187,7 +187,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	private function isMatrixDisclosable(mixed $matrix): bool {
 		if (is_array($matrix) === false || $matrix === []) {
@@ -214,7 +214,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool True when the data point may be approved.
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	public function canApproveDataPoint(string $dataPointId, ?array $object = null): bool {
 		try {
@@ -244,7 +244,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool True when the data point may be restated.
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	public function canRestateDataPoint(string $dataPointId, ?array $object = null): bool {
 		try {
@@ -277,7 +277,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool True when the opinion may be issued.
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	public function canIssueOpinion(string $engagementId, ?array $object = null): bool {
 		try {
@@ -303,7 +303,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	private function allFindingsSettled(mixed $findings): bool {
 		if (is_array($findings) === false) {
@@ -326,7 +326,7 @@ class CsrdEsrsGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
 	 */
 	private function isFindingSettled(mixed $finding): bool {
 		if (is_array($finding) === false) {

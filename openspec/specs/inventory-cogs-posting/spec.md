@@ -331,18 +331,19 @@ per ADR-024 Tier-4 — no bespoke Vue files.
 
 ---
 
-> **Declarative-vs-imperative note (ADR-031):**
+> **Declarative-vs-imperative note (ADR-031), revised by inventory-single-posting-path (Dec 2026):**
 >
 > | Behaviour | Decision |
 > |---|---|
-> | COGS posting on sale | Declarative — `x-openregister-lifecycle` action |
-> | Inventory-asset posting on receipt | Declarative — `x-openregister-lifecycle` action |
-> | Count-variance posting direction | Declarative if engine supports sign conditionals; else single-method `InventoryPostingGuard::direction(int $delta): string` per ADR-031 exception |
-> | Account resolution | Declarative — FK lookup from `InventoryGLConfig` at action time |
-> | Balance invariant | Declarative — T1 REQ-GL-005 precondition on `GLTransaction.post` |
+> | COGS posting on sale | `CogsPosterService`, driven by the posted issue `StockMove` |
+> | Inventory-asset posting on receipt | `GRIRClearingService`, on goods receipt acceptance |
+> | Count-variance posting | `CycleCountService` writes a receipt or issue `StockMove`; an issue posts through `CogsPosterService` |
+> | A second post of the same movement | No-op: `PostedTransactionLookup` finds the transaction by its number |
 > | Audit trail | Automatic — OR audit-trail-immutable per ADR-022 |
 > | Manifest navigation | Declarative — `src/manifest.json` per ADR-024 |
 >
-> No PHP posting service class is authored in this envelope (subject to
-> ADR-031 exception: at most one single-method `InventoryPostingGuard::
-> direction()`).
+> The `postCOGS`, `postReceipt` and `postVariance` lifecycle actions on
+> `InventoryValuation` and their `InventoryPostingGuard` were removed: nothing
+> fired them, and the services already posted the same movements. The
+> services are the ADR-031 exception, because the amounts are computed at run
+> time.

@@ -792,7 +792,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-parent-pays-the-schoolreisje
 	 */
 	public function testAParentPaysAnIssuedContributionInvoice(): void {
@@ -926,7 +926,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-retry-after-a-failed-payment-keeps-the-reference
 	 */
 	public function testAFreshRequestForAContributionKeepsItsReference(): void {
@@ -990,7 +990,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-citizen-pays-leges-from-the-portal
 	 */
 	public function testACitizenPaysARequestWithoutAnInvoice(): void {
@@ -1024,7 +1024,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-another-citizens-request-an-invoice-backed-one-and-a-paid-one-are-refused
 	 */
 	public function testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable(): void {

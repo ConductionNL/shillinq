@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * Picks and renders the voluntary contribution reminder.
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
  */
 final class VoluntaryReminderTemplate {
 	/**
@@ -74,7 +74,7 @@ final class VoluntaryReminderTemplate {
 	 *
 	 * @return string `en` or `nl`.
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
 	 */
 	public function languageFor(?array $invoice): string {
 		$contribution = ($invoice['contribution'] ?? null);
@@ -99,7 +99,7 @@ final class VoluntaryReminderTemplate {
 	 *
 	 * @throws RuntimeException When the registry lacks the template.
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
 	 */
 	public function render(array $invoice): array {
 		$language = $this->languageFor(invoice: $invoice);

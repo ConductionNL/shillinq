@@ -23,11 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Ib47;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\Ib47BatchServiceInterface;
+use OCA\Shillinq\Kernel\Exception\Ib47RefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
@@ -105,7 +105,7 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 	 *                              recipientName, paymentsTotal, recordId, created) and `incomplete`
 	 *                              (per payee: payeeId, name, missing fields).
 	 *
-	 * @throws InvalidArgumentException When the administration is empty or the year is out of range.
+	 * @throws Ib47RefusedException When the administration is empty or the year is out of range.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-people-ib47-statement/specs/bookkeeping-detachering-payroll-administratie/spec.md#requirement-the-annual-ib47-batch-is-prepared-from-the-payments-to-third-parties-req-dpa-021
 	 */
@@ -154,15 +154,15 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the administration is empty or the year is out of range.
+	 * @throws Ib47RefusedException When the administration is empty or the year is out of range.
 	 */
 	private function assertBatchScope(string $administrationId, int $taxYear): void {
 		if ($administrationId === '') {
-			throw new InvalidArgumentException('An IB47 batch needs the administration that made the payments.');
+			throw new Ib47RefusedException(slug: 'ib47-administration-missing', message: 'An IB47 batch needs the administration that made the payments.');
 		}
 
 		if ($taxYear < 2000 || $taxYear > 2100) {
-			throw new InvalidArgumentException('An IB47 batch needs a tax year between 2000 and 2100.');
+			throw new Ib47RefusedException(slug: 'ib47-invalid-tax-year', message: 'An IB47 batch needs a tax year between 2000 and 2100.');
 		}
 	}//end assertBatchScope()
 

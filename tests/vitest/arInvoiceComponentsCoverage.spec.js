@@ -164,6 +164,26 @@ describe('AREInvoiceActions', () => {
 		await vm.onSend()
 		expect(vm.sendError).toBe('Failed to send e-invoice')
 	})
+
+	it('shows the refusal message of a refused mail rather than its slug', async () => {
+		axios.post.mockRejectedValueOnce({
+			response: {
+				data: {
+					message: 'Only an issued invoice can be sent.',
+					error: 'invoice-not-issued',
+				},
+			},
+		})
+		axios.post.mockRejectedValueOnce(new Error('network'))
+		const { vm } = await render(AREInvoiceActions, { object: issued })
+
+		await vm.onMail('email')
+		expect(vm.mailError).toBe('Only an issued invoice can be sent.')
+		expect(vm.mailing).toBe(false)
+
+		await vm.onMail('email')
+		expect(vm.mailError).toBe('The invoice could not be sent.')
+	})
 })
 
 describe('ArDownPaymentPanel', () => {

@@ -114,7 +114,7 @@ class PayoutPostingRule {
 			}
 		}
 
-		$accounts['clearing'] = ((new PaymentRevenueAccountResolver(appConfig: $this->appConfig))->resolve(requestType: 'clearing') ?? 'clearing');
+		$accounts['clearing'] = (new PaymentRevenueAccountResolver(appConfig: $this->appConfig))->requireClearing();
 		return $accounts;
 	}//end accounts()
 

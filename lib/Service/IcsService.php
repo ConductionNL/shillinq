@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-9
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
 /**
  * Pure-function ICS payload composer for confirmation emails.
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-9
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral

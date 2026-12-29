@@ -588,6 +588,14 @@
         "registerEventListener",
         [
             "'OCP\\\\AppFramework\\\\Http\\\\Events\\\\BeforeTemplateRenderedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\ReportingYearStateListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCP\\\\AppFramework\\\\Http\\\\Events\\\\BeforeTemplateRenderedEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\SetupStatusStateListener'",
             "0"
         ]

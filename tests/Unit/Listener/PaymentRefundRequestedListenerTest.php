@@ -168,7 +168,7 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-001)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-001)
 	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-larpinq-asks-for-a-refund-of-milas-paid-registration
 	 */
 	public function testARefundIsAcceptedForItsOwnSubject(): void {
@@ -192,7 +192,7 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-001)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-001)
 	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-another-app-cannot-refund-larpinqs-request
 	 */
 	public function testRefusedForAnotherAppBeforeSettlementAndTwice(): void {
@@ -218,7 +218,7 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-003)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-003)
 	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-joris-keeps-milas-payment-as-credit
 	 */
 	public function testCreditIsKeyedByCustomerMasterOrEmail(): void {
@@ -256,7 +256,7 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-003)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-003)
 	 */
 	public function testDebtorWithoutKeyGetsNoCredit(): void {
 		$commands = $this->commands(request: $this->request(['debtor' => ['name' => 'Joris Bakker']]));
@@ -287,7 +287,7 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-001)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-001)
 	 */
 	public function testTheAppWiresBothListeners(): void {
 		$registration = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/Registration/ObjectRequestSettlementRegistration.php');

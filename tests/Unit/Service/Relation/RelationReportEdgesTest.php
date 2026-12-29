@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Service\Relation\RelationRecords
  * @uses   \OCA\Shillinq\Service\Relation\RelationReportQuery
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Kernel\Exception\RelationRefusedException
  */
 class RelationReportEdgesTest extends TestCase {
 

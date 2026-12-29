@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -227,7 +227,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-who-has-never-been-billed
 	 */
 	public function testRaisesOneInvoiceAndOneRequestPerRecipient(): void {
@@ -325,7 +325,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function testSkipsARecipientWhoseChildIsAlreadyBilled(): void {
 		$standing = static fn (string $id, string $child, string $state): array => [
@@ -367,7 +367,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-retried-chunk-bills-nobody-twice
 	 */
 	public function testARepeatedCallBillsNobodyTwice(): void {
@@ -391,7 +391,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function testAHouseholdIsBilledOnceWithoutAChild(): void {
 		$result = $this->service($this->customers())->raise(
@@ -417,7 +417,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-one-failing-recipient-does-not-stop-the-batch
 	 */
 	public function testOneFailingRecipientDoesNotStopTheOthers(): void {
@@ -443,7 +443,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-malformed-call-is-refused-whole
 	 */
 	public function testRefusesAMalformedCall(): void {
@@ -465,7 +465,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-teacher-without-the-action-is-refused
 	 */
 	public function testRefusesACallerWithoutTheAction(): void {
@@ -542,7 +542,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 
 		self::assertSame(1, $result['failed']);
 		self::assertSame('failed', $result['results'][0]['status']);
-		self::assertSame('The contribution could not be written: disk full', $result['results'][0]['reason']);
+		self::assertSame('The contribution could not be written.', $result['results'][0]['reason']);
 		$invoices = $this->savedIn('ARInvoice');
 		self::assertCount(1, $invoices);
 		self::assertSame($invoices[0]['id'], $result['results'][0]['invoiceId']);
@@ -560,7 +560,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 
 		self::assertSame('failed', $result['results'][0]['status']);
 		self::assertSame(
-			'The contribution could not be written: The ARInvoice was saved but OpenRegister answered without an id.',
+			'The contribution could not be written.',
 			$result['results'][0]['reason']
 		);
 		self::assertArrayNotHasKey('invoiceId', $result['results'][0]);

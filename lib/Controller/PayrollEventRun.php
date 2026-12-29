@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,7 +27,7 @@ namespace OCA\Shillinq\Controller;
 /**
  * The state of applying one payroll event.
  *
- * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
  */
 final class PayrollEventRun {
 	/**
@@ -68,7 +68,7 @@ final class PayrollEventRun {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	public function isReplay(): bool {
 		return (string)($this->payroll['externalReference'] ?? '') === $this->event->eventId;
@@ -79,7 +79,7 @@ final class PayrollEventRun {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	public function administrationId(): string {
 		return (string)($this->payroll['administrationId'] ?? '');
@@ -90,7 +90,7 @@ final class PayrollEventRun {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	public function taxYear(): int {
 		return (int)substr((string)($this->payroll['period'] ?? ''), 0, 4);

@@ -584,6 +584,17 @@ describe('MissedDepreciationDialog template', () => {
 			props: { open: true, assetId: 'a1', onClose },
 			data: { loading: false, rows: [{ period: '2026-10', amount: 5 }] },
 		})
+		http.post.mockRejectedValueOnce({
+			response: {
+				data: {
+					message: 'A useful life of 60 months has ended before 2026-10.',
+					error: 'depreciation-life-ended',
+				},
+			},
+		})
+		await view.vm.post()
+		expect(view.vm.error).toBe('A useful life of 60 months has ended before 2026-10.')
+
 		http.post.mockRejectedValue(new Error('down'))
 		await view.vm.post()
 		expect(view.vm.error).toBe('The missed depreciation could not be posted.')
