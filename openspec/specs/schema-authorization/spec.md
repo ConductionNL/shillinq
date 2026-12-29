@@ -10,6 +10,7 @@ Each shillinq schema MUST declare an OpenRegister `authorization` block, and MUS
 `x-openregister-rbac` or a transition `x-rbac-role`.
 
 #### Scenario: A user without the role reads nothing
+@e2e exclude covered in part by tests/Unit/Settings/EveryShippedSchemaAuthorizedTest.php::testNoSchemaIsOpenToAUserWithoutARole (phpunit): every shipped schema, PaymentRun included, grants read only to `shillinq_*` groups and none is public. Not asserted: that OpenRegister then lists nothing to a user in no group, which is its own enforcement and needs a running instance
 - GIVEN a logged-in user who is in no `shillinq_*` role group
 - WHEN they list `PaymentRun` objects through the OpenRegister object API
 - THEN the list is empty

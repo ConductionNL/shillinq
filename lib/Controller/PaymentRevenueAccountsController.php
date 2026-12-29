@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCA\Shillinq\Service\PaymentRevenueAccountResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -39,7 +39,7 @@ use OCP\IRequest;
 /**
  * Admin-only read and write of the revenue-account mapping.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
  */
 class PaymentRevenueAccountsController extends Controller {
 	/**
@@ -62,7 +62,7 @@ class PaymentRevenueAccountsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function index(): JSONResponse {
@@ -74,7 +74,7 @@ class PaymentRevenueAccountsController extends Controller {
 	 *
 	 * @return JSONResponse The stored mapping, or 400 with nothing stored.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function update(): JSONResponse {
@@ -88,8 +88,9 @@ class PaymentRevenueAccountsController extends Controller {
 
 		try {
 			$this->accounts->save(submitted: $submitted);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['success' => false, 'error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (SettingsRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['success' => false, 'message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(array_merge(['success' => true], $this->accounts->form()));

@@ -245,18 +245,18 @@ class SourceInvariantScenariosTest extends TestCase
     /**
      * Scenario: The dead fallbackGuard/guard keys no longer appear in the register source.
      *
+     * Both aggregations that carried them are gone: the engine runs neither, and
+     * TransactionSampleService and RateCardResolver do the work (shillinq#4343).
+     *
      * @return void
      */
     public function testTheDeadGuardKeysAreGoneFromTheTwoAggregations(): void
     {
         $base = $this->register(path: 'lib/Settings/shillinq_register.json');
-        $resolveRate = $base['components']['schemas']['RateSchedule']['x-openregister-aggregations']['resolveRate'];
-        $this->assertArrayHasKey(key: 'tierPrecedence', array: $resolveRate, message: 'this is the rate-lookup aggregation');
-        $this->assertArrayNotHasKey(key: 'fallbackGuard', array: $resolveRate);
+        $this->assertArrayNotHasKey(key: 'resolveRate', array: $base['components']['schemas']['RateSchedule']['x-openregister-aggregations']);
+        $this->assertArrayNotHasKey(key: 'steekproef', array: $base['components']['schemas']['GLTransaction']['x-openregister-aggregations']);
 
         $pack = $this->register(path: 'lib/Settings/register.d/add-shillinq-rekenkamer-audit-pack.json');
-        $steekproef = $pack['components']['schemas']['GLTransaction']['x-openregister-aggregations']['steekproef'];
-        $this->assertArrayHasKey(key: 'filter', array: $steekproef, message: 'this is the sample aggregation');
-        $this->assertArrayNotHasKey(key: 'guard', array: $steekproef);
+        $this->assertArrayNotHasKey(key: 'steekproef', array: $pack['components']['schemas']['GLTransaction']['x-openregister-aggregations']);
     }
 }

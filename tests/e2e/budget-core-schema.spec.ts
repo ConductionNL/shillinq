@@ -49,7 +49,7 @@
  * page: a page-wide `/create|add|new/i` also matches the navigation's
  * "New Booking", which opens the journal-entry dialog.
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md
+ * @spec openspec/specs/budget-core-schema/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

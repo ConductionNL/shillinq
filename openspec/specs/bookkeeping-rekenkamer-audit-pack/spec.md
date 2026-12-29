@@ -184,11 +184,14 @@ group membership.
 #### Scenario: Export audit trail is itself audited
 @e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testAnExportRequestIsRecordedAsARegisterEvent (phpunit: recordExportRequest writes a register audit event with the caller as actor and the scope and format as details). Spec drift, found by reading the code: the event action is `compliance.export_requested`, not `export_request`, and no test asserts the timestamp. Needs the spec or the action name corrected.
 
+@e2e exclude covered by tests/Unit/Service/ComplianceExportServiceTest.php::testAnExportRequestIsRecordedAsARegisterEvent (phpunit): the entry is read back from the register audit trail, which no screen shows
+
 - **GIVEN** a compliance officer exports audit data
 - **WHEN** the export API is called
-- **THEN** the export request MUST be logged in the audit trail with
-  `action: export_request`, `actor: <caller>`, `timestamp`, `scope: all`,
-  so an auditor can verify "who exported what, when".
+- **THEN** the export request MUST be logged in the register's audit trail as a
+  register event with `action: compliance.export_requested`, the caller as
+  `actor`, and the requested `scope` and `format` in its details, so an auditor
+  can verify "who exported what, when".
 
 ### REQ-RAP-006: Shillinq SHALL integrate with Nextcloud Activity app for decision lifecycle events
 

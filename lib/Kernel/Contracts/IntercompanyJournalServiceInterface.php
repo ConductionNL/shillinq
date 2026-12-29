@@ -45,7 +45,7 @@ interface IntercompanyJournalServiceInterface {
 	 *
 	 * @return bool True when the two sides reconcile.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-18
 	 */
 	public function isBalanced(float|int|string $sourceAmount, float|int|string $destinationAmount): bool;
 }//end interface

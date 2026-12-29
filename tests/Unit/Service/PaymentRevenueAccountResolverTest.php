@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,6 +26,7 @@ use OCA\Shillinq\Service\PaymentRevenueAccountResolver;
 use OCP\IAppConfig;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * (REQ-SOPR-002).
  */
 #[CoversClass(PaymentRevenueAccountResolver::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\SettingsRefusedException::class)]
 final class PaymentRevenueAccountResolverTest extends TestCase {
 	/**
 	 * Build the resolver over a raw config value.

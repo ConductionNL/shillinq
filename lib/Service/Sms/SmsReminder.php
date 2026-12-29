@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-31
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-31
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Shillinq\Service\Sms;
 /**
  * A reminder addressed to a validated number.
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-31
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-31
  */
 final class SmsReminder {
 

@@ -179,7 +179,6 @@ class StatementIntakeService implements StatementIntakeServiceInterface {
 			'valueDate' => substr((string)($line['valueDate'] ?? ''), 0, 10),
 			'amount' => round((float)($line['amount'] ?? 0), 2),
 			'currency' => (string)($line['currency'] ?? 'EUR'),
-			'matchState' => 'unmatched',
 			'status' => 'unmatched',
 			'administrationId' => $administrationId,
 			'counterpartyName' => (string)($line['counterpartyName'] ?? ''),

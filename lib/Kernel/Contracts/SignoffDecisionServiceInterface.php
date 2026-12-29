@@ -62,7 +62,7 @@ interface SignoffDecisionServiceInterface {
 	 *
 	 * @return array<string,mixed> Updated finance object.
 	 *
-	 * @spec openspec/changes/shillinq-delegation-via-events/specs/shillinq-delegate-signing/spec.md
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
 	 */
 	public function onDecisionCallback(
 		array $financeObject,
@@ -94,7 +94,7 @@ interface SignoffDecisionServiceInterface {
 	 *
 	 * @throws RuntimeException When decidesk is not installed or did not handle the request (fail-closed).
 	 *
-	 * @spec openspec/changes/shillinq-delegation-via-events/tasks.md
+	 * @spec openspec/changes/archive/2026-07-22-shillinq-delegation-via-events/tasks.md
 	 */
 	public function requestSignoff(array $financeObject, string $subjectSchema, string $decisionType = 'sign-off'): array;
 }//end interface

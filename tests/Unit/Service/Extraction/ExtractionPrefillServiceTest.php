@@ -12,8 +12,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-001
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-004
+ * @spec openspec/specs/receipt-extraction-consume/spec.md#req-rxc-001
+ * @spec openspec/specs/receipt-extraction-consume/spec.md#req-rxc-004
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -113,6 +113,7 @@ final class ExtractionPrefillServiceTest extends TestCase {
 	 * extractedText, and mirrors documentUri onto photoUri.
 	 *
 	 * @return void
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-photographed-receipt-is-prefilled-with-confidence
 	 */
 	public function testBuildDraftCreatesReceipt(): void {
 		$draft = $this->service->buildDraft(
@@ -133,6 +134,9 @@ final class ExtractionPrefillServiceTest extends TestCase {
 		);
 
 		self::assertSame('docudesk://attachments/y/receipt.jpg', $draft['photoUri']);
+		self::assertSame('docudesk://attachments/y/receipt.jpg', $draft['sourceDocumentUri']);
+		self::assertSame(['totalIncl' => 0.9, 'receiptDate' => 0.85], $draft['fieldConfidence']);
+		self::assertSame(0.88, $draft['overallConfidence']);
 		self::assertSame(45.0, $draft['amount']);
 		self::assertSame(45.0, $draft['amountInBaseCurrency']);
 		self::assertSame('EUR', $draft['currency']);
@@ -224,6 +228,7 @@ final class ExtractionPrefillServiceTest extends TestCase {
 	 * extraction snapshot untouched.
 	 *
 	 * @return void
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-operator-corrects-a-low-confidence-field
 	 */
 	public function testRecordCorrectionTracksChangedFieldsAndPreservesSnapshot(): void {
 		$existing = [
@@ -279,6 +284,7 @@ final class ExtractionPrefillServiceTest extends TestCase {
 	 * A fully confident extraction is still only a pending draft: nothing confirms it but a person.
 	 *
 	 * @return void
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-even-a-fully-confident-extraction-requires-confirmation
 	 */
 	public function testAFullyConfidentExtractionStillWaitsForConfirmation(): void {
 		$draft = $this->service->buildDraft(

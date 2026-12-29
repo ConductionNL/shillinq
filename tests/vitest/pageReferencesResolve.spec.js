@@ -11,11 +11,12 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedBaseManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const files = ['src/manifest.json', ...fs.readdirSync(path.join(ROOT, 'src/manifest.d')).filter((file) => file.endsWith('.json')).map((file) => `src/manifest.d/${file}`)]
-const pages = files.flatMap((file) => (read(file).pages || []).map((page) => ({ file, page })))
+const pages = files.flatMap((file) => (file === 'src/manifest.json' ? expandedBaseManifest.pages : (read(file).pages || [])).map((page) => ({ file, page })))
 const pageIds = new Set(pages.map(({ page }) => page.id))
 const ROUTE_KEYS = ['indexRoute', 'detailRoute', 'rowRoute']
 

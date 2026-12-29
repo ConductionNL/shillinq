@@ -16,7 +16,7 @@
   the parent so the detail view owns the merged transaction list across
   pages and a re-mount doesn't blow accumulated rows away.
 
-  @spec openspec/changes/bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
+  @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
 -->
 <template>
 	<section
@@ -219,7 +219,7 @@ export default {
 }
 
 .klantbeeld-timeline__fallback--unavailable {
-	color: var(--color-warning, #c93);
+	color: var(--color-warning-text, #c93);
 }
 
 .klantbeeld-timeline__list {

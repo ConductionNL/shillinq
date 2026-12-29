@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the transition (CWE-863).
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 class TenderNedProcurementGuard {
 
@@ -86,7 +86,7 @@ class TenderNedProcurementGuard {
 	 *
 	 * @return bool True when the award may be recorded.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
 	 */
 	public function canGunnen(array $tender): bool {
 		try {
@@ -138,7 +138,7 @@ class TenderNedProcurementGuard {
 	 *
 	 * @return bool True when the tender may be completed.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
 	 */
 	public function canAfronden(array $tender): bool {
 		try {

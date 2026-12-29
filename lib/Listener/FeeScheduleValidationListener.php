@@ -86,7 +86,7 @@ class FeeScheduleValidationListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
-	 * @spec openspec/specs/object-payment-requests/spec.md#req-sopr-011
+	 * @spec openspec/specs/object-payment-requests/spec.md
 	 */
 	public function handle(Event $event): void {
 		$write = new PreSaveWrite();

@@ -55,6 +55,8 @@ The system MUST monitor cumulative `IcpSupply` records where `supplyType` is `L`
 - **THEN** the system MUST create a `PeriodicitySwitch` with `status: active`, `switchFrom: quarterly`, `switchTo: monthly`, `triggerDate: 2026-03-28`, `effectiveDate: 2026-04-01` and notify the bookkeeper with a banner: "Maandelijkse aangifte verplicht vanaf 2026-04 wegens overschrijding EUR 50.000 leveringen goederen in 2026-Q1".
 @e2e exclude partly covered by tests/Unit/Service/IcpCalculatorTest.php::testPeriodicityBreachAtThreshold and tests/Unit/Service/IcpServiceTest.php::testPeriodicityCheckDetectsBreach (phpunit: EUR 49,800 plus EUR 300 of goods and triangulation in one quarter is a breach with a cumulative EUR 50,100, exactly EUR 50,000 is not, services do not count). Not built, so not covered: nothing creates the `PeriodicitySwitch` record, its effective date of 2026-04-01 or the banner; `periodicityCheck` only answers whether the quarter breached.
 
+@e2e exclude covered by tests/Unit/Service/Icp/IcpPeriodicityTest.php::testABreachStoresAnActiveSwitchToMonthlyFromTheNextMonth (phpunit) and the banner by tests/vitest/icpStatement.spec.js "shows the banner and offers only months while monthly filing is in force" (vitest)
+
 #### Scenario: Monthly filings for remainder of year after threshold breach
 
 - **GIVEN** periodicity just switched to monthly at 2026-04-01 following Q1 2026 breach
@@ -62,12 +64,16 @@ The system MUST monitor cumulative `IcpSupply` records where `supplyType` is `L`
 - **THEN** the period selector MUST show only monthly options (2026-04, 2026-05, ..., 2026-12), not quarterly; the filings for 2026-Q2, 2026-Q3 MUST NOT be presented as quarter-level aggregations.
 @e2e exclude not built: the ICP statement modal (src/modals/PrepareIcpStatementModal.vue) lets the bookkeeper pick a quarter or a month and nothing limits it to monthly periods after a breach; there is no periodicity state to assert against.
 
+@e2e exclude covered by tests/Unit/Service/Icp/IcpPeriodicityTest.php::testMonthlyIsInForceFromTheEffectiveDate (phpunit) and tests/vitest/icpStatement.spec.js "shows the banner and offers only months while monthly filing is in force" (vitest)
+
 #### Scenario: Revert to quarterly after four consecutive quarters below threshold
 
 - **GIVEN** periodicity is monthly and all four quarters of 2025 had goods supplies below EUR 50,000
 - **WHEN** the calendar year 2026 begins
 - **THEN** the system MUST offer the bookkeeper a confirmation dialog: "Periodicity may revert to quarterly for 2026 based on 2025 thresholds. Confirm to proceed or keep monthly." If confirmed, revert to `quarterly` effective 2026-01-01.
 @e2e exclude not built: no code offers the January confirmation dialog or reverts the periodicity; the scenario has no implementation to assert.
+
+@e2e exclude covered by tests/Unit/Service/Icp/IcpPeriodicityTest.php::testRevertIsOfferedOnlyAfterFourQuietQuartersOfAMonthlyYear and ::testConfirmingTheRevertMakesQuarterlyInForceFromJanuary (phpunit), tests/Unit/Controller/IcpControllerTest.php::testRevertPeriodicityRevertsWhenOffered (phpunit) and tests/vitest/icpStatement.spec.js "asks to go back to quarterly only when it is offered" (vitest)
 
 ### REQ-ICP-003: IcpSupply records SHALL aggregate by buyerVatId and supplyType, one line per unique combination per period
 

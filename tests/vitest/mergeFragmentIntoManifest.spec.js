@@ -8,7 +8,7 @@
  * reactivity depends on (same object reference, own-key copy) and the
  * pageId → fragment index the router guard uses to decide what to lazy-load.
  *
- * @spec openspec/changes/shillinq-manifest-boot-payload-reduction/specs/manifest-boot-performance/spec.md#req-mbp-001
+ * @spec openspec/specs/manifest-boot-performance/spec.md#req-mbp-001
  */
 
 import { describe, expect, it } from 'vitest'

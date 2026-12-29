@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Scenario;
 
+use OCA\Shillinq\Lifecycle\FiscalYearGuard;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use PHPUnit\Framework\TestCase;
 
@@ -84,6 +85,27 @@ final class BookkeepingYearEndCloseScenariosTest extends TestCase {
 		self::assertArrayNotHasKey('requiresRole', $transitions['beginClose']);
 		self::assertSame('open', $transitions['beginClose']['from']);
 	}//end testTheDetailPageHidesTheReopenActionFromNonAdmins()
+
+	/**
+	 * Scenario: The detail page surfaces the close action when allowed.
+	 *
+	 * The page draws its actions from the lifecycle. The close action is offered
+	 * on an open year, carries no role restriction, and is held back only by the
+	 * guard that every period of the year is closed. The register names that
+	 * action "Begin year-end close", not "Close fiscal year" as the spec says.
+	 *
+	 * @return void
+	 */
+	public function testTheDetailPageOffersTheCloseActionOnAnOpenYearBehindThePeriodGuard(): void {
+		$begin = $this->lifecycle()['transitions']['beginClose'];
+
+		self::assertSame('open', $begin['from']);
+		self::assertSame('Begin year-end close', $begin['label']);
+		self::assertArrayNotHasKey('requiresRole', $begin);
+		self::assertSame('OCA\Shillinq\Lifecycle\FiscalYearGuard::requireAllPeriodsClosedForYear', $begin['requires']);
+
+		self::assertTrue(method_exists(FiscalYearGuard::class, 'requireAllPeriodsClosedForYear'));
+	}//end testTheDetailPageOffersTheCloseActionOnAnOpenYearBehindThePeriodGuard()
 
 	/**
 	 * Scenario: A profitable year credits retained earnings (the pointer half).

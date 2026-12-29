@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vat-btw-filing/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vat-btw-filing/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -375,7 +375,7 @@ final class VATReturnServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function testTheKorenbloemQuarterSumsTheBookedLinesPerBox(): void {
 		$documents = $this->korenbloemQ3();
@@ -534,7 +534,7 @@ final class VATReturnServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function testTheVatIsTakenAsBookedAndNotRecalculatedFromARate(): void {
 		$rows = $this->postedByTheMapper(
@@ -582,7 +582,7 @@ final class VATReturnServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function testAReverseChargedPurchaseDeclaresItsBaseInTheBoxOfItsTariff(): void {
 		$rows = $this->postedByTheMapper(
@@ -638,7 +638,7 @@ final class VATReturnServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function testALineBookedOnTheOppositeSideLowersItsBox(): void {
 		$rows = $this->postedByTheMapper($this->korenbloemQ3());
@@ -871,7 +871,7 @@ final class VATReturnServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
 	 */
 	public function testTheRepresentativesReturnIncludesEveryMemberWithASubtotalEach(): void {
 		$stub = $this->fakeObjectService($this->unityQ3());
@@ -930,7 +930,7 @@ final class VATReturnServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
 	 */
 	public function testAMemberCannotPrepareItsOwnReturnWhileTheUnityRuns(): void {
 		$stub = $this->fakeObjectService($this->unityQ3());
@@ -957,7 +957,7 @@ final class VATReturnServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
 	 */
 	public function testAPeriodOutsideTheUnityIsPreparedPerAdministration(): void {
 		$rows = $this->unityQ3();

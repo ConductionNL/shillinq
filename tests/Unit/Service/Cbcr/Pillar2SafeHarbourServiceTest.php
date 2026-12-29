@@ -41,6 +41,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[CoversClass(Pillar2SafeHarbourService::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class Pillar2SafeHarbourServiceTest extends TestCase {
 	/**
 	 * The in-memory register.

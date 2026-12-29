@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for the calculations declared on the Receipt and PerDiem schemas.
+ * Unit tests for the rules declared on the Receipt, PerDiem and ExpenseClaimEntry schemas.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Register
@@ -208,4 +208,39 @@ final class ExpenseCaptureCalculationsTest extends TestCase {
 
 		$this->assertEqualsWithDelta(31.5, $this->calculate('MileageEntry', 'totalAmount', $entry + ['@ref.rate.ratePerKm' => 0.21]), 0.001);
 	}//end testAMileageEntryNeedsADistanceAndTotalsDistanceTimesRate()
+	public function testAnUnknownCountryCodeIsRejectedAndAValidOneStillPasses(): void {
+		$unknown = RegisterSchema::errors('PerDiem', self::perDiem(['country' => 'XX']));
+		$this->assertNotSame([], $unknown, 'A per-diem for country XX fails validation.');
+		$this->assertStringContainsString('country', json_encode($unknown));
+
+		foreach (['NL', 'DE', 'US', 'ZW'] as $code) {
+			$this->assertSame([], RegisterSchema::errors('PerDiem', self::perDiem(['country' => $code])), $code . ' is a valid code.');
+		}
+
+		$this->assertNotSame([], RegisterSchema::errors('PerDiem', self::perDiem(['country' => 'nl'])), 'The code is upper case.');
+	}//end testAnUnknownCountryCodeIsRejectedAndAValidOneStillPasses()
+
+	public function testAClaimTotalIsTheSumOfItsReceiptsMileageAndPerDiem(): void {
+		$aggregation = RegisterSchema::schema('ExpenseClaimEntry')['x-openregister-aggregations']['claimTotalAmount'];
+		$this->assertSame('sum', $aggregation['operation']);
+		$this->assertSame('totalAmount', $aggregation['targetField']);
+
+		$rows = [
+			'Receipt'      => [['claimId' => 'c1', 'amountInBaseCurrency' => 50.0], ['claimId' => 'c2', 'amountInBaseCurrency' => 999.0]],
+			'MileageEntry' => [['claimId' => 'c1', 'totalAmount' => 31.5]],
+			'PerDiem'      => [['claimId' => 'c1', 'allowanceAmount' => 250.0]],
+		];
+
+		$total = 0.0;
+		foreach ($aggregation['sources'] as $source) {
+			foreach ($rows[$source['schema']] as $row) {
+				if ($row[$source['joinField']] === 'c1') {
+					$total += $row[$source['amountField']];
+				}
+			}
+		}
+
+		$this->assertEqualsWithDelta(331.5, $total, 0.001);
+		$this->assertSame(['Receipt', 'MileageEntry', 'PerDiem'], array_column($aggregation['sources'], 'schema'));
+	}//end testAClaimTotalIsTheSumOfItsReceiptsMileageAndPerDiem()
 }//end class

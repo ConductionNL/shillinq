@@ -7,7 +7,7 @@
 // caller never needs to know which administraties exist, only what to
 // display (REQ-MA-001, REQ-MA-003).
 //
-// @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-13
+// @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-13
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'

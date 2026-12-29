@@ -16,7 +16,7 @@
  input capture only. `cancel` and `confirm(closeReason)` events bubble
  the user intent up so the parent can drive the lifecycle service.
 
- @spec openspec/changes/bookkeeping-period-close/tasks.md#task-10
+ @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-10
 -->
 
 <template>
@@ -211,7 +211,7 @@ export default {
 }
 
 .reopen-period-dialog__required {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .reopen-period-dialog__textarea {
@@ -227,7 +227,7 @@ export default {
 
 .reopen-period-dialog__error {
 	margin-top: 8px;
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .reopen-period-dialog__footer {

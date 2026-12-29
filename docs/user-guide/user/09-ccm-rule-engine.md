@@ -42,9 +42,9 @@ fired.
 4. Add **investigation notes** as you work, notes are append-only, so the full
    history of how the finding was investigated is preserved.
 5. Resolve the finding:
-   - **Dismiss — false positive** or **Dismiss — acceptable risk**: a written
+   - **Dismiss, false positive** or **Dismiss, acceptable risk**: a written
      resolution rationale is mandatory.
-   - **Confirm — control deficiency** or **Confirm — fraud suspected**: a
+   - **Confirm, control deficiency** or **Confirm, fraud suspected**: a
      written rationale is mandatory; the finding is escalated.
 
 Critical-severity findings that stay *open* for more than 24 hours are

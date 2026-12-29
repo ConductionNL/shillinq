@@ -153,6 +153,18 @@ describe('the draw request', () => {
 				},
 			}),
 		).toBe('A sample must hold between 1 and 10 lines; 11 were asked.')
+		// The refusal now carries its words in message and a slug in error.
+		expect(
+			sampleError({
+				response: {
+					status: 422,
+					data: {
+						message: 'A sample must hold between 1 and 10 lines; 12 were asked.',
+						error: 'audit-sample-refused',
+					},
+				},
+			}),
+		).toBe('A sample must hold between 1 and 10 lines; 12 were asked.')
 		expect(sampleError({ response: { status: 404 } })).toBe(
 			'This audit protocol was not found.',
 		)

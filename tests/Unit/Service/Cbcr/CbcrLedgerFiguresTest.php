@@ -24,17 +24,10 @@ use OCA\Shillinq\Service\Cbcr\CbcrLedgerFigures;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A figures service stand-in: the constants and helpers the trait expects from its host.
+ * A figures service stand-in: the helpers the trait expects from its host (the trait carries its own constants).
  */
 final class LedgerFiguresProbe {
 	use CbcrLedgerFigures;
-
-	private const TAX_EXPENSE = ['income-tax-current', 'income-tax-deferred'];
-
-	private const LEDGER_FIGURES = [
-		'income-tax-current' => ['incomeTaxAccrued', -1.0, true],
-		'stated-capital' => ['statedCapital', 1.0, false],
-	];
 
 	/**
 	 * Cached documents the probe answers, by schema and id.

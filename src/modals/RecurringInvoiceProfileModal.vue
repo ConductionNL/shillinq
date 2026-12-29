@@ -449,7 +449,7 @@ export default {
 		 * trade name), unless the term was already typed. An edited profile
 		 * keeps its own term.
 		 *
-		 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
+		 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 		 */
 		async applyCustomerTerm() {
 			const reference = String(this.form.customerReference || '').trim()
@@ -646,7 +646,7 @@ export default {
 .rip__line-remove {
 	border: none;
 	background: transparent;
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 20px;
 	line-height: 1;
 	cursor: pointer;
@@ -680,6 +680,6 @@ export default {
 .rip__errors {
 	margin: 0;
 	padding-left: 18px;
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

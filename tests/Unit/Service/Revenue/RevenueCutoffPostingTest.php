@@ -92,6 +92,13 @@ final class RevenueCutoffPostingTest extends TestCase {
 	private array $posted = [];
 
 	/**
+	 * Whether the transition runner throws instead of posting.
+	 *
+	 * @var bool
+	 */
+	private bool $failPosting = false;
+
+	/**
 	 * Seed one order with a monthly line of 1500 over 2026.
 	 *
 	 * @return void
@@ -106,8 +113,9 @@ final class RevenueCutoffPostingTest extends TestCase {
 				'l-1' => ['id' => 'l-1', 'lineId' => 'A', 'orderId' => 'ORDER-1', 'administrationId' => 'adm-1', 'nature' => 'RECURRING', 'frequency' => 'MONTHLY', 'amount' => 1500.0],
 			],
 		];
-		$this->posted = [];
-		$this->next   = 0;
+		$this->posted      = [];
+		$this->failPosting = false;
+		$this->next        = 0;
 
 	}//end setUp()
 
@@ -169,6 +177,57 @@ final class RevenueCutoffPostingTest extends TestCase {
 		);
 
 	}//end testAChangedAmountIsReversedAndPostedFresh()
+
+	/**
+	 * A draft left by a failed posting is not counted as live, and the next run posts it instead of writing a second entry.
+	 *
+	 * @return void
+	 */
+	public function testADraftLeftByAFailedPostingIsPostedOnTheNextRun(): void {
+		$this->failPosting = true;
+		$booking           = $this->booking(accounts: true);
+		$cutoff            = new RevenueCutoff('adm-1', '2026-03', '2026-03-31', 150000);
+		try {
+			$booking->post(cutoff: $cutoff);
+			self::fail('The failing runner should have thrown.');
+		} catch (\RuntimeException $e) {
+			self::assertSame('postDirect failed', $e->getMessage());
+		}
+
+		self::assertSame('draft', $this->journals()[0]['state']);
+		self::assertSame([], $this->posted);
+
+		$this->failPosting = false;
+		self::assertSame(0, $booking->post(cutoff: $cutoff));
+		self::assertCount(1, $this->journals());
+		self::assertSame('posted', $this->journals()[0]['state']);
+		self::assertSame($this->ids(), $this->posted);
+
+	}//end testADraftLeftByAFailedPostingIsPostedOnTheNextRun()
+
+	/**
+	 * A stuck draft of an earlier amount is posted, then reversed when the amount changed, so the period carries one live amount.
+	 *
+	 * @return void
+	 */
+	public function testAStuckDraftOfAnOldAmountIsReversedWhenTheAmountChanged(): void {
+		$this->failPosting = true;
+		$booking           = $this->booking(accounts: true);
+		try {
+			$booking->post(cutoff: new RevenueCutoff('adm-1', '2026-03', '2026-03-31', 150000));
+		} catch (\RuntimeException $e) {
+			self::assertSame('postDirect failed', $e->getMessage());
+		}
+
+		$this->failPosting = false;
+		self::assertSame(2, $booking->post(cutoff: new RevenueCutoff('adm-1', '2026-03', '2026-03-31', 120000)));
+		self::assertSame(['posted', 'posted', 'posted'], array_column($this->journals(), 'state'));
+		self::assertSame(
+			['REVCUT-2026-03-adm-1-1', 'REVCUT-2026-03-adm-1-2', 'REVCUT-2026-03-adm-1-3'],
+			array_column($this->journals(), 'journalNumber')
+		);
+
+	}//end testAStuckDraftOfAnOldAmountIsReversedWhenTheAmountChanged()
 
 	/**
 	 * Another period or administration is not read as already posted.
@@ -345,6 +404,10 @@ final class RevenueCutoffPostingTest extends TestCase {
 		$transitions->method('run')->willReturnCallback(
 			function (string $objectId, string $action): void {
 				$this->assertSame('postDirect', $action);
+				if ($this->failPosting === true) {
+					throw new \RuntimeException('postDirect failed');
+				}
+
 				$this->posted[] = $objectId;
 				$this->rows['JournalEntry'][$objectId]['state'] = 'posted';
 			}

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,7 @@ namespace OCA\Shillinq\Service;
 /**
  * Renders the Accountantsdossier summary from the manifest and the bundle.
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
  */
 final class DossierSummaryRenderer {
 
@@ -60,7 +60,7 @@ final class DossierSummaryRenderer {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function render(array $manifest, array $bundle): string {
 		$protocol = ($bundle['auditProtocol'] ?? []);

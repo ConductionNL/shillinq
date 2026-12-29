@@ -1,4 +1,4 @@
-# WMO Compliance — Wet Markt en Overheid
+# WMO Compliance: Wet Markt en Overheid
 
 > **Status:** Phase 1+2 shipped, Phase 3 architecture-only (deferred Q1–Q2 2027).
 > **Spec:** [`openspec/changes/bookkeeping-market-government-separation`](../../../openspec/changes/bookkeeping-market-government-separation/specs/bookkeeping-market-government-separation/spec.md)
@@ -17,7 +17,7 @@ The Wet Markt en Overheid (WMO, Mededingingswet hoofdstuk 4b) requires every bes
 7. **Detect cross-subsidy risks** monthly across 6 scenarios (loss-financing, omzet-spike, overhead under-allocation, ABB-stale, manual-override accumulation, overhead-onderschatting) plus the Phase-3 bevoordeling-risk scenario (REQ-WMO-007 + REQ-WMO-012).
 8. **Maintain an immutable audit trail** with 7-year retention per Mededingingswet bewaartermijn (REQ-WMO-010) and a one-click ACM-handhavings-pakket export.
 
-All registers, lifecycle workflows, and scheduled tasks are declared in OpenRegister fragments per ADR-031 — no bespoke shillinq backgound jobs run for any of this.
+All registers, lifecycle workflows, and scheduled tasks are declared in OpenRegister fragments per ADR-031. No bespoke shillinq backgound jobs run for any of this.
 
 ## Day-to-day workflow
 
@@ -73,8 +73,8 @@ For an ACM handhavings vordering, navigate to the **WMO Audit Log** index, selec
 
 | Compliance flag | Meaning |
 |-----------------|---------|
-| `groen` | `gehanteerdTarief >= kostprijsPerEenheid` (or `omzet >= integraleKostprijs` when no per-unit data) — meets Art. 25i Mededingingswet integrale-kostprijs eis. |
-| `rood`  | Tariff below cost — operator must justify (e.g. ABB exemption) or raise the tariff. |
+| `groen` | `gehanteerdTarief >= kostprijsPerEenheid` (or `omzet >= integraleKostprijs` when no per-unit data). Meets Art. 25i Mededingingswet integrale-kostprijs eis. |
+| `rood`  | Tariff below cost. Operator must justify (e.g. ABB exemption) or raise the tariff. |
 
 ## i18n
 

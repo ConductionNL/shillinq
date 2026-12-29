@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
  */
 
 declare(strict_types=1);
@@ -55,6 +55,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[UsesClass(PaymentTerm::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException::class)]
 class InvoiceBatchServiceTest extends TestCase {
 
 	/**

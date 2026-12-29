@@ -11,7 +11,7 @@
  universal-list-widget (columns + :rows + #cell-* slots + empty-label);
  the date-range/status/type filters and the create action are unchanged.
 
- @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-21
+ @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-21
  @spec openspec/specs/list-views-cndatatable/spec.md
 -->
 <template>
@@ -254,7 +254,7 @@ export default {
 }
 
 .wbso-transactions__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 [data-status='posted'] {
@@ -262,6 +262,6 @@ export default {
 }
 
 [data-status='reversed'] {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

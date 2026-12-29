@@ -548,8 +548,8 @@ trait PortalContributionConstants {
 		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
 		'label' => 'Payment and invoices',
 		'listable' => false,
-		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'],
-		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail']],
+		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address'],
+		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address']],
 		'fieldConfigs' => [
 			'paymentTermDays' => [
 				'label' => 'Payment term',
@@ -560,6 +560,7 @@ trait PortalContributionConstants {
 				'valueLabels' => self::BILLING_COLLECTION['fieldConfigs']['deliveryMethod']['valueLabels'],
 			],
 			'invoiceEmail' => ['label' => 'Invoice email'],
+			'address' => ['label' => 'Address'],
 		],
 	];
 
@@ -608,6 +609,53 @@ trait PortalContributionConstants {
 			'remainingHours' => ['label' => 'Hours left'],
 			'lowBalance' => ['label' => 'Low balance'],
 			'periodEnd' => ['label' => 'Valid until'],
+		],
+	];
+
+	/**
+	 * A client-portal account's support bundles (periodic hour pools, such as
+	 * 8 support hours a month whose unused hours lapse): the same scope as the
+	 * strip cards, but only pools of kind periodic that count in hours. Not
+	 * listable: a row the site's overview reads for "3 van 8 uur gebruikt"
+	 * and the day unused hours lapse, the day after periodEnd (board
+	 * conduction/PtHomeMkb). rolloverPolicy says whether unused hours lapse.
+	 *
+	 * @spec openspec/changes/client-support-hours/specs/portal-contribution/spec.md
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CLIENT_SUPPORT_HOURS_COLLECTION = [
+		'id' => 'mySupportHours',
+		'register' => 'shillinq',
+		'schema' => 'RetainerPool',
+		'scopeField' => 'clientId',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'via' => [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'externalReference',
+			'targetField' => 'customerId',
+			'match' => 'scopeField',
+		],
+		'filter' => ['poolKind' => ['periodic'], 'retainerRateUnit' => ['hour']],
+		'label' => 'Support hours',
+		'listable' => false,
+		'fields' => [
+			'poolId',
+			'description',
+			'includedHours',
+			'usedHours',
+			'hoursLeft',
+			'periodStart',
+			'periodEnd',
+			'rolloverPolicy',
+			'status',
+		],
+		'fieldConfigs' => [
+			'includedHours' => ['label' => 'Hours in the bundle'],
+			'usedHours' => ['label' => 'Hours used'],
+			'hoursLeft' => ['label' => 'Hours left'],
+			'periodEnd' => ['label' => 'Last day'],
 		],
 	];
 
@@ -822,10 +870,15 @@ trait PortalContributionConstants {
 				// Pay it through iDEAL, as a card of its own under its card.
 				'detailAction' => self::INVOICE_PAY_CARD,
 				// The invoice's released papers (the pdf, a proof of payment),
-				// under its card on the invoices page.
+				// under its card on the invoices page; `year` lets the portal
+				// pack a year's invoice pdfs into one download.
 				'documents' => [
 					'label' => 'Documents',
 					'provider' => 'invoiceDocuments',
+					'year' => [
+						'dateField' => 'invoiceDate',
+						'mimeType' => 'application/pdf',
+					],
 				],
 				'defaultSort' => [
 					'field' => 'invoiceDate',

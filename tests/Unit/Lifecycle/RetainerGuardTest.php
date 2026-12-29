@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retainer-billing-engine/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -198,6 +198,7 @@ class RetainerGuardTest extends TestCase {
 	 * A pool with no overlapping sibling for the same client/project may activate
 	 * (REQ-RETN-001). The only sibling returned has a non-overlapping period.
 	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 * @spec openspec/specs/retainer-billing-management/spec.md#create-a-monthly-retainer-pool-for-a-client
 	 * @spec openspec/specs/retainer-billing-management/spec.md#scenario-create-a-monthly-retainer-pool-for-a-client
 	 *
@@ -356,6 +357,7 @@ class RetainerGuardTest extends TestCase {
 	 * A prepaid pool has no end date and no period window, so it activates
 	 * with a client alone and never conflicts with a sibling (REQ-RETN-013).
 	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 * @spec openspec/specs/retainer-billing-management/spec.md#a-prepaid-pool-activates-without-an-end-date
 	 * @spec openspec/specs/retainer-billing-management/spec.md#scenario-a-prepaid-pool-activates-without-an-end-date
 	 *
@@ -391,6 +393,7 @@ class RetainerGuardTest extends TestCase {
 	 * or an amount, refuses negative hours, and a periodic pool still demands
 	 * both figures (REQ-RETN-002, REQ-RETN-013).
 	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 * @spec openspec/specs/retainer-billing-management/spec.md#a-drawdown-on-a-prepaid-pool-counts-hours
 	 * @spec openspec/specs/retainer-billing-management/spec.md#scenario-a-drawdown-on-a-prepaid-pool-counts-hours
 	 *

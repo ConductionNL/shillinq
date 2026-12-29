@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -107,8 +107,8 @@ final class FakeRateObjectService {
  * and toCents() float/int handling — plus the REQ-001 administration scope
  * (ADR-005 Rule 3) that keeps another tenant's negotiated rate unreachable.
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  */
 final class RateCardResolverTest extends TestCase {
 	use BacksObjectService;
@@ -385,7 +385,7 @@ final class RateCardResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function testCrossTenantRateRecordIsNotResolved(): void {
 		$rows = [
@@ -426,7 +426,7 @@ final class RateCardResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function testCrossTenantRateCardDefaultIsNotResolved(): void {
 		$rows = [
@@ -467,7 +467,7 @@ final class RateCardResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function testEmptyAdministrationScopeFailsClosed(): void {
 		$rows = [

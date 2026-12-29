@@ -1,10 +1,10 @@
 ---
 sidebar_position: 1
-title: NL Loonadministratie — Gebruikershandleiding
+title: NL Loonadministratie. Gebruikershandleiding
 description: Nederlandstalige handleiding voor de Shillinq NL-loonadministratie (loonheffingen, premies SV, ZVW, pensioen, vakantietoeslag, jaaropgave).
 ---
 
-# Loonadministratie — Gebruikershandleiding
+# Loonadministratie: Gebruikershandleiding
 
 Deze handleiding beschrijft hoe je in Shillinq een volledige Nederlandse
 loonadministratie voert: van werkgever-setup tot loonstrook, LH-afdracht en
@@ -16,18 +16,18 @@ Loonheffingen 2026, de Wfsv (premies werknemersverzekeringen), de ZVW
 
 Je maakt eerst een **Werkgever** aan. Verplichte velden:
 
-- `kvk` — KvK-nummer (8 cijfers)
-- `naam` — bedrijfsnaam zoals geregistreerd bij de Belastingdienst
-- `loonheffingsnummer` — door de Belastingdienst toegekend (formaat
+- `kvk`: KvK-nummer (8 cijfers)
+- `naam`: bedrijfsnaam zoals geregistreerd bij de Belastingdienst
+- `loonheffingsnummer`: door de Belastingdienst toegekend (formaat
   `123456789L01`)
-- `sectorcode` — UWV-sectorindeling (1..69) — bepaalt WHK-tarief
-- `awfTarief` — `LAAG` (overwegend onbepaalde-tijd) of `HOOG` (mix)
-- `zvwTarief` — `LAAG` (5,32%) of `HOOG` (6,57%)
-- `wkrBudget2026` — vrije ruimte WKR (2,47% over loonsom tot €400.000;
+- `sectorcode`, UWV-sectorindeling (1..69), bepaalt WHK-tarief
+- `awfTarief`: `LAAG` (overwegend onbepaalde-tijd) of `HOOG` (mix)
+- `zvwTarief`: `LAAG` (5,32%) of `HOOG` (6,57%)
+- `wkrBudget2026`: vrije ruimte WKR (2,47% over loonsom tot €400.000;
   1,18% daarboven)
-- `vakantiegeldUitbetalingMaand` — meestal `5` (mei)
+- `vakantiegeldUitbetalingMaand`: meestal `5` (mei)
 
-Je kunt meerdere werkgevers per administratie hebben — de engine scope alle
+Je kunt meerdere werkgevers per administratie hebben. De engine scope alle
 berekeningen per (administratie, werkgever).
 
 ## 2. Werknemers-master
@@ -39,21 +39,21 @@ Per werknemer:
 - `voorletters`, `achternaam`, `geboortedatum`, `geslacht`,
   `burgerlijkeStaat`
 - `inDienstSinds` (verplicht), `uitDienstPer` (optioneel)
-- `loonheffingstabel` — `WIT_REGULIER`, `GROEN_REGULIER`, of `BIJZONDER`
-- `loonheffingstabelKorting` — `true` als de werknemer
+- `loonheffingstabel`: `WIT_REGULIER`, `GROEN_REGULIER`, of `BIJZONDER`
+- `loonheffingstabelKorting`: `true` als de werknemer
   loonheffingskorting kiest bij deze werkgever (slechts één werkgever
   tegelijk!)
 - `sectorcode` (overerft van werkgever, kan per werknemer afwijken)
-- `contractType` — `ONBEPAALDE_TIJD_SCHRIFTELIJK_GEEN_OPROEP`,
+- `contractType`: `ONBEPAALDE_TIJD_SCHRIFTELIJK_GEEN_OPROEP`,
   `BEPAALDE_TIJD`, `OPROEP`, etc.
 - `uurloon` en `contracturenPerWeek` (1–40)
-- `jaarloonSV` — geschat jaarloon voor SV-grondslagen
-- `vakantiegeldPct` — meestal `0.08` (8%, wettelijk minimum)
-- `pensioenRegeling` — slug van de pensioenuitvoerder
+- `jaarloonSV`: geschat jaarloon voor SV-grondslagen
+- `vakantiegeldPct`: meestal `0.08` (8%, wettelijk minimum)
+- `pensioenRegeling`: slug van de pensioenuitvoerder
   (`PME_DC`, `PFZW`, etc.)
 - `pensioenPremiePctWerkgever`, `pensioenPremiePctWerknemer`
-- `is_dga` — `true` voor directeur-grootaandeelhouder (zie §7)
-- `expat30PctRegeling` — `true` als de 30%-regeling van toepassing is
+- `is_dga`: `true` voor directeur-grootaandeelhouder (zie §7)
+- `expat30PctRegeling`: `true` als de 30%-regeling van toepassing is
   (REQ-PAY-015)
 
 ## 3. Loonperiode openen
@@ -96,7 +96,7 @@ De engine berekent:
 8. **Netto betaald** = fiscaal − loonheffing − inhoudingen SV − pensioen
    werknemer + belastingvrije toelagen
 
-## 5. Loonperiode sluiten — LH-afdracht en journaalpost
+## 5. Loonperiode sluiten: LH-afdracht en journaalpost
 
 Wanneer alle loonstroken berekend en gepersisteerd zijn:
 
@@ -109,11 +109,11 @@ GET /api/payroll/lh-afdracht
 
 De LHAfdracht aggregeert:
 
-- `totaalLoonheffing` — som van alle loonstroken
-- `totaalPremiesSV` — som van alle werkgever-SV
-- `totaalZVW` — som van alle ZVW-werkgever
-- `totaalEindheffingenWKR` — door de WKR-app aangereikt
-- `vervaldagAfdracht` — laatste dag van de volgende maand
+- `totaalLoonheffing`: som van alle loonstroken
+- `totaalPremiesSV`: som van alle werkgever-SV
+- `totaalZVW`: som van alle ZVW-werkgever
+- `totaalEindheffingenWKR`: door de WKR-app aangereikt
+- `vervaldagAfdracht`: laatste dag van de volgende maand
 - Status: `VOORBEREID` → klaar voor SBR-conversie via
   `PayrollSbrConversionService` (zie hand-off)
 
@@ -130,7 +130,7 @@ rekeningen (4001 Brutolonen, 4002 Belastingvrije vergoedingen, 4010
 Sociale lasten WG, 4012 ZVW WG, 4020 Pensioenpremie WG, 1610 Te betalen
 netto loon, 1620 Af te dragen LH, 1630 Af te dragen premies SV+ZVW, 1640
 Af te dragen pensioenpremie). De engine weigert een niet-gebalanceerde
-boeking — `balanced=false` triggert een 500 zonder side-effects.
+boeking. `balanced=false` triggert een 500 zonder side-effects.
 
 ## 6. Gangbare mutaties
 
@@ -155,7 +155,7 @@ zet de juiste velden op de Werknemer voor elk subblok.
 
 Zet `is_dga=true` op de werknemer. De engine vlagt een **waarschuwing** in
 het dashboard wanneer `jaarloonBruto < €56.000` (norm 2026) zonder dat een
-`gebruikelijkLoonUitzondering` is ingevuld. De waarschuwing blokkeert niet —
+`gebruikelijkLoonUitzondering` is ingevuld. De waarschuwing blokkeert niet,
 de accountant en werkgever beslissen samen. Het bewijs voor een uitzondering
 (startup, hardheidsclausule, vergelijkbare functie) noteer je in
 `gebruikelijkLoonUitzondering` met een evidence-document.
@@ -175,14 +175,10 @@ In de configureerbare maand (default mei, instelbaar per werkgever via
 
 Aan het einde van het kalenderjaar (vaak januari–februari):
 
-- `PayrollJaaropgaveService::bouwJaaropgave(adm, werknemer, jaar)`
-  aggregeert alle 12 loonstroken
-- De engine controleert of de cumulatieven (`fiscaalloon_ytd` in
-  december) gelijk zijn aan de som van alle perioden — anders staat het
-  veld `cumulatievenConsistent=false` en weigert
-  `persistJaaropgave` te persisteren
-- Status start op `CONCEPT` — PDF-render en SBR-export gebeuren in de
-  bookkeeping-loonaangifte-sbr app
+- De jaaropgave maak je in Humaniq, de app die de loonadministratie
+  uitvoert. Shillinq levert de loonstroken en de cumulatieven.
+- Controleer vóór het opstellen dat de cumulatieven (`fiscaalloon_ytd` in
+  december) gelijk zijn aan de som van alle perioden
 
 ## 10. Foutmeldingen
 
@@ -191,7 +187,6 @@ Aan het einde van het kalenderjaar (vaak januari–februari):
 | `Werkgever niet gevonden` | Werknemer wijst naar `werkgeverId` buiten administratie | Controleer scoping |
 | `Loonperiode of werknemer niet gevonden` | ID's behoren niet tot deze administratie | Check de scope |
 | `Loonjournaalpost is niet in balans` | Een loonstrook is na bouw aangepast en niet opnieuw doorgerekend | Re-run berekenLoonStrook voor alle werknemers |
-| `Jaaropgave-cumulatieven matchen niet` | Een loonperiode is achteraf veranderd zonder her-stempelen | Re-run berekenLoonStrook voor de gewijzigde periodes |
 | `LH-afdracht > 0 maar geen sbrInstanceRef` | LHAfdracht nog niet door SBR-converter heen | Roep `PayrollSbrConversionService::stampInstanceRef` aan |
 
 ## Standards-referentie
@@ -207,4 +202,4 @@ Aan het einde van het kalenderjaar (vaak januari–februari):
 
 ## Verwante hand-off services
 
-- `PayrollSbrConversionService` — LHAfdracht → SBR/XBRL LA-XX-2026
+- `PayrollSbrConversionService`: LHAfdracht → SBR/XBRL LA-XX-2026

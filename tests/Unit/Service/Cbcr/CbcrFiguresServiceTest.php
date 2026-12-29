@@ -48,6 +48,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[UsesClass(EntityResidence::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrFiguresServiceTest extends TestCase {
 	/**
 	 * The in-memory register.
@@ -289,7 +290,7 @@ final class CbcrFiguresServiceTest extends TestCase {
 		$this->assertSame(8000000.0, $figures['statedCapital']);
 		$this->assertSame('EUR', $figures['currency']);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class);
 		$this->expectExceptionMessage('Enter the average and closing USD to EUR rate for the year on the scope assessment first.');
 		$this->service('USD')->readFromBooks('ge-productie', 2026);
 	}//end testAForeignCurrencyConvertsAtTheAverageAndClosingRate()

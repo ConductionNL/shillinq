@@ -230,8 +230,8 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
-	 *
 	 * @spec openspec/specs/ar-invoice-payment-links/spec.md#scenario-on-the-sandbox-checkout-is-handed-out
 	 */
 	public function testSandboxPaymentsHandsOutTheLogProviderCheckout(): void {

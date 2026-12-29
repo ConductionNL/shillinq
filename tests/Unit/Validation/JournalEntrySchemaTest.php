@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-shillinq-bookkeeping-foundation/specs/bookkeeping-journal-entries/spec.md
+ * @spec openspec/specs/bookkeeping-journal-entries/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -279,16 +279,16 @@ final class JournalEntrySchemaTest extends TestCase {
 	}//end testCurrencyIsDeclaredSoThePostingSeesIt()
 
 	/**
-	 * The approved `post` books the entry through the booking journal as a
-	 * type 7 memorial (task 8.6b). `postDirect` keeps the mapped posting: the
-	 * imports, revaluations and payment matches that post through it are
-	 * switched on their own.
+	 * Both the approved `post` (task 8.6b) and `postDirect` (task 8.6c5) book
+	 * the entry through the booking journal as a type 7 memorial, so the
+	 * entries other services post themselves follow the same ledger and
+	 * balance rules as an approved manual entry.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
-	public function testApprovedPostBooksThroughTheJournal(): void {
+	public function testEveryJournalEntryPostBooksThroughTheJournal(): void {
 		$transitions = $this->fragment['components']['schemas']['JournalEntry']['x-openregister-lifecycle']['transitions'];
 
 		$paths = [];
@@ -298,8 +298,8 @@ final class JournalEntrySchemaTest extends TestCase {
 			}
 		}
 
-		self::assertSame(expected: ['post' => 'journal', 'postDirect' => ''], actual: $paths);
+		self::assertSame(expected: ['post' => 'journal', 'postDirect' => 'journal'], actual: $paths);
 
-	}//end testApprovedPostBooksThroughTheJournal()
+	}//end testEveryJournalEntryPostBooksThroughTheJournal()
 
 }//end class

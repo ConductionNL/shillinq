@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: BBV Meerjarenraming
-description: Multi-year budgeting workflow for the MeerjarenBudget register — inflation handling, stelselwijziging, the sluitend-validation, and how begrotingswijzigingen amend a published meerjarenraming.
+description: Multi-year budgeting workflow for the MeerjarenBudget register. Inflation handling, stelselwijziging, the sluitend-validation, and how begrotingswijzigingen amend a published meerjarenraming.
 ---
 
 # BBV Meerjarenraming
@@ -29,7 +29,7 @@ By the end of this guide you can:
 - The Taakveld + EconomischeCategorie catalogues are seeded.
 - Reserves and Voorzieningen used as funding sources are declared
   (see [Reserves & Voorzieningen](./bbv-reserves-voorzieningen.md))
-  — without them the saldo computation cannot net resultaatbestemming.
+  without them the saldo computation cannot net resultaatbestemming.
 
 ## Open the meerjarenraming
 
@@ -38,7 +38,7 @@ By the end of this guide you can:
 3. The index lists every MeerjarenBudget row for the active
    administration in the current cyclus.
 
-## Section 1 — Index view
+## Section 1: Index view
 
 The index pivots on programma × taakveld × economische_categorie
 across the four jaren. Each cell shows `baten − lasten` as a
@@ -58,28 +58,28 @@ lasten separately on hover.
 
 Use the **Bulkbewerking** action to apply inflation: enter an
 inflatie-percentage and a starting horizon; Shillinq multiplies
-every row's `bedrag_lasten` (not `bedrag_baten` — index salaris-
+every row's `bedrag_lasten` (not `bedrag_baten`. Index salaris-
 prijscompensatie is on the cost side only) by `(1 + perc/100)`
 per horizon step.
 
-## Section 2 — Detail editor
+## Section 2: Detail editor
 
 The detail editor is a per-row form with:
 
-- `programma`, `taakveld`, `economischeCategorie` — references.
-- `bedragBaten`, `bedragLasten` — integer-cent decimals.
-- `versie` — `primitief` (initial begroting), `na-wijziging`
+- `programma`, `taakveld`, `economischeCategorie`. References.
+- `bedragBaten`, `bedragLasten`. Integer-cent decimals.
+- `versie`: `primitief` (initial begroting), `na-wijziging`
   (after a begrotingswijziging) or `realisatie` (jaarrekening).
-- `meerjarenHorizon` — 0 (T), 1, 2, 3.
-- `toelichting` — free-text explanation per row.
-- `stelselwijziging` — boolean; flip when this row reflects a
+- `meerjarenHorizon`: 0 (T), 1, 2, 3.
+- `toelichting`: free-text explanation per row.
+- `stelselwijziging`: boolean; flip when this row reflects a
   fundamental policy or accounting-method change, so the
   jaarrekening narrative can highlight it.
 
 Saving creates an audit-trail entry; the previous version stays
 queryable through the OR history endpoint.
 
-## Section 3 — Sluitend-validation (REQ-BBV-003) {#sluitend}
+## Section 3: Sluitend-validation (REQ-BBV-003) {#sluitend}
 
 When a controller invokes **Publiceren** on a Programma the
 `BbvComplianceGuard::meerjarenraming_sluitend_ok` precondition
@@ -92,13 +92,13 @@ for each horizon in [T, T+1, T+2, T+3]:
         fail with BBVConstraintError("REQ-BBV-003: jaar {year} niet sluitend, tekort {saldo} EUR")
 ```
 
-The arithmetic uses **integer cents** throughout — there is no
+The arithmetic uses **integer cents** throughout. There is no
 floating-point rounding. The override is signalled by setting
 both `raadsbesluit_nummer` and `raadsbesluit_datum` on the
 Programma; the audit trail captures the override and the
 jaarrekening narrative reproduces it.
 
-## Section 4 — Begrotingswijziging
+## Section 4: Begrotingswijziging
 
 A published meerjarenraming is immutable. Amendments flow through
 the `Begrotingswijziging` register:
@@ -117,7 +117,7 @@ service; the resulting rows preserve the old `primitief` row
 alongside the new `na-wijziging` row so the jaarrekening can
 reconcile against either.
 
-## Section 5 — Seed data {#seed-data}
+## Section 5: Seed data {#seed-data}
 
 The post-migration repair step (`BbvSeedService`) imports four
 catalogues:
@@ -136,7 +136,7 @@ header; the seed service dedupes on `(code, overheidslaag)` for
 taakvelden and on `code` (resp. `rgsDecentraalCode`) for the
 other catalogues. Operator edits are preserved on re-run.
 
-## Section 6 — Troubleshooting
+## Section 6: Troubleshooting
 
 ### Sluitend-check fails for T+1 only
 
@@ -150,7 +150,7 @@ so you can spot the dip without leaving the page.
 
 `BegrotingswijzigingStacker` runs in the background-job queue. If
 the run did not happen within a minute, check the Nextcloud job
-queue — the worker may have been paused.
+queue. The worker may have been paused.
 
 ### The taakveld dropdown is empty
 
@@ -167,9 +167,9 @@ Programma can now be published, which unlocks the
 
 ## See also
 
-- [Programmaplan](./bbv-programmaplan.md) — Programma CRUD that
+- [Programmaplan](./bbv-programmaplan.md): Programma CRUD that
   drives this workspace.
-- [Reserves & Voorzieningen](./bbv-reserves-voorzieningen.md) —
+- [Reserves & Voorzieningen](./bbv-reserves-voorzieningen.md),
   funding sources for the saldo computation.
-- [BBV Compliance Dashboard](./bbv-compliance-dashboard.md) —
+- [BBV Compliance Dashboard](./bbv-compliance-dashboard.md),
   budget-vs-actuals at a glance.

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-title: NL Loonadministratie — Audit & Compliance Checklist
+title: NL Loonadministratie. Audit & Compliance Checklist
 description: Nederlandstalige audit- en compliance-checklist voor de Shillinq NL-loonadministratie (Wet LA 1964, BW 626, cumulatieven-consistentie, versionering, retentie, DGA-controle).
 ---
 
@@ -10,7 +10,7 @@ Deze checklist verifieert dat een Shillinq NL-loonadministratie voldoet aan
 de wettelijke kaders. Doorloop hem per kalenderjaar (begin januari, bij
 overdracht aan accountant en bij Belastingdienst-controle).
 
-## 1. Wet op de loonadministratie 1964 — Volledige loonberekening reproduceerbaar
+## 1. Wet op de loonadministratie 1964: Volledige loonberekening reproduceerbaar
 
 - [ ] Per werknemer per loonperiode is een `LoonStrook` opgeslagen
       (geen ontbrekende perioden tussen `inDienstSinds` en `uitDienstPer`)
@@ -44,14 +44,12 @@ ruwe `LoonStrook`):
       cumulatieven `fiscaalloon_ytd` op de laatste strook van het jaar
 - [ ] Geen "gat" tussen perioden (bv. ontbrekende september-strook door
       handmatig verwijderen)
-- [ ] `PayrollJaaropgaveService::bouwJaaropgave` rapporteert
-      `cumulatievenConsistent=true`; anders blokkeert
-      `persistJaaropgave` de archivering — corrigeer de afwijkende
-      strook eerst
+- [ ] De jaaropgave wordt in Humaniq geproduceerd; controleer daar dat de
+      cumulatieven consistent zijn voordat je de jaaropgave archiveert
 
 ## 4. Tax-table versionering (immutability)
 
-- [ ] Geen `LoonheffingTabel2026` records gemuteerd na `geldigVan` — alle
+- [ ] Geen `LoonheffingTabel2026` records gemuteerd na `geldigVan`. Alle
       correctietabellen zijn nieuwe records met latere `geldigVan`
 - [ ] OR audit-trail toont historische berekeningen tegen de oorspronkelijk
       gebruikte tabel-versie
@@ -71,7 +69,7 @@ ruwe `LoonStrook`):
 
 - [ ] `werkgever.zvwTarief` is `LAAG` (5,32%) of `HOOG` (6,57%); niet
       ingevuld is verboden
-- [ ] Geen `ingehouden_wn` op ZVW — die loopt buiten de werkgever om
+- [ ] Geen `ingehouden_wn` op ZVW: die loopt buiten de werkgever om
       (zorgverzekering werknemer)
 
 ## 7. Vakantietoeslag (BW 7:634)
@@ -93,7 +91,7 @@ ruwe `LoonStrook`):
 
 - [ ] Voor elke `is_dga=true` werknemer: `jaarloonBruto ≥ €56.000` (norm
       2026), of een gevulde `gebruikelijkLoonUitzondering` met bewijs
-- [ ] Dashboard-waarschuwingen actief; geen blocking — accountant
+- [ ] Dashboard-waarschuwingen actief; geen blocking. Accountant
       eindverantwoordelijk
 
 ## 10. Document-retentie (Wet LA 1964 art. 7)
@@ -158,15 +156,15 @@ ruwe `LoonStrook`):
 
 ## Standards-referentie
 
-- Wet op de loonbelasting 1964 (Wet LB) — art. 12a, art. 13, art. 31
-- Wet op de loonadministratie 1964 (Wet LA) — bewaarplicht
-- Wet financiering sociale verzekeringen (Wfsv) 2021 — franchises 2026
-- Zorgverzekeringswet art. 41 — ZVW-tarieven 2026
-- Pensioenwet 2007 — wettelijk minimum
-- BW art. 7:610–634 — arbeidsovereenkomst, loon, vakantie
-- WML 2026 — minimumloon en vakantiebijslag
+- Wet op de loonbelasting 1964 (Wet LB). Art. 12a, art. 13, art. 31
+- Wet op de loonadministratie 1964 (Wet LA). Bewaarplicht
+- Wet financiering sociale verzekeringen (Wfsv) 2021. Franchises 2026
+- Zorgverzekeringswet art. 41. ZVW-tarieven 2026
+- Pensioenwet 2007: wettelijk minimum
+- BW art. 7:610–634. Arbeidsovereenkomst, loon, vakantie
+- WML 2026: minimumloon en vakantiebijslag
 - Belastingdienst Handboek Loonheffingen 2026
 - LH-tabellen 2026 versie 2025-W47
 - SBR Nederland Loonaangifte-taxonomie LA-XX-2026
 - UWV Werkhervattingskas-premies 2026
-- AVG (GDPR) — BSN, gevoelige werknemersdata
+- AVG (GDPR). BSN, gevoelige werknemersdata
