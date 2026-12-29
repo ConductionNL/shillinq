@@ -121,6 +121,8 @@ by the caller: settlement reconciles the PSP event against the stored
 `paymentRequests` collection field whitelist so the subject can see it.
 
 #### Scenario: Settlement pays the invoice and shows the debtor a confirmation
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testCaptureSettlesLinkedInvoice, ::testCaptureWritesConfirmationSummary, ::testReplayedCaptureIsIdempotent and ::testReplayedCaptureDoesNotOverwriteConfirmationSummary (phpunit: a captured event settles the linked invoice and writes the confirmation summary, and a replay is a no-op that keeps the first summary). That the summary is on the paymentRequests field list is asserted through tests/Unit/Portal/PortalContributionProviderTest.php and its golden fixture; the portal drawing it is portaliq's.
+
 
 - GIVEN a minted `PaymentRequest` for an owned invoice and a captured PSP webhook event with a valid signature
 - WHEN the webhook reconciles the event
@@ -292,6 +294,8 @@ checkout URL to the portal. The portal's deferred answer SHALL remain only for
 an instance without a live provider.
 
 #### Scenario: A resident pays a tax assessment in the portal
+@e2e exclude rendered by portaliq, not shillinq; partly covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testHappyPathReturnsCheckoutUrl (phpunit: the pay action opens a checkout for the invoice amount and returns its URL) and the settlement tests of the scenario above (paid state and confirmation summary). The iDEAL page and the portal's paid state are not exercised here.
+
 
 - GIVEN a resident signed in to the portal with an open invoice of EUR 312.00 for afvalstoffenheffing 2026
 - WHEN they press Pay now
@@ -306,6 +310,8 @@ open the checkout for that invoice only. A token for another administration or
 with a broken signature MUST be refused.
 
 #### Scenario: A customer without a portal account pays from the invoice mail
+@e2e exclude the guest page is portaliq's; covered at the port by tests/Unit/Service/Payment/PortalPaymentPayLinkTest.php::testAValidTokenOpensACheckoutAndStoresTheLink (phpunit: a valid token opens a checkout for that invoice's amount, 302.50 for invoice 2026-0412, and stores the link), with ::testATamperedTokenIsForbidden and ::testATokenOfAnotherAdministrationIsForbidden for the refusals.
+
 
 - GIVEN a customer without a portal account who received invoice 2026-0412 by mail
 - WHEN they follow the pay link and the portal's guest page forwards it
