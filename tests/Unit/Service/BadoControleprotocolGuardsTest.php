@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\BadoControleprotocolCalculator;
+use OCA\Shillinq\Service\BadoAuditProtocolCalculator;
 use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -40,15 +40,16 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Util\ObjectRows
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Service\AuditBasis
  */
 final class BadoControleprotocolGuardsTest extends TestCase {
 
 	/**
 	 * Calculator double.
 	 *
-	 * @var BadoControleprotocolCalculator&MockObject
+	 * @var BadoAuditProtocolCalculator&MockObject
 	 */
-	private BadoControleprotocolCalculator&MockObject $calculator;
+	private BadoAuditProtocolCalculator&MockObject $calculator;
 
 	/**
 	 * Logger double.
@@ -64,7 +65,7 @@ final class BadoControleprotocolGuardsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->calculator = $this->createMock(BadoControleprotocolCalculator::class);
+		$this->calculator = $this->createMock(BadoAuditProtocolCalculator::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 	}//end setUp()
@@ -163,16 +164,17 @@ final class BadoControleprotocolGuardsTest extends TestCase {
 	 */
 	public function testDelegatorsForwardToCalculator(): void {
 		$row = ['topic' => 'rechtmatigheid'];
+		$basis = new \OCA\Shillinq\Service\AuditBasis(100.0, true);
 		$this->calculator->expects($this->once())->method('validateCeilings')->with($row)->willReturn(['ceilingPct']);
 		$this->calculator->expects($this->once())->method('classifySeverity')
 			->with(['amount' => 5], $row, 100.0)->willReturn('materieel');
 		$this->calculator->expects($this->once())->method('deriveOpinion')
-			->with([['topic' => 'x']], true)->willReturn('afkeurend');
+			->with([['topic' => 'x']], $basis)->willReturn('afkeurend');
 
 		$service = $this->service();
 		self::assertSame(['ceilingPct'], $service->validateCeilings($row));
 		self::assertSame('materieel', $service->classifySeverity(['amount' => 5], $row, 100.0));
-		self::assertSame('afkeurend', $service->deriveOpinion([['topic' => 'x']], true));
+		self::assertSame('afkeurend', $service->deriveOpinion([['topic' => 'x']], $basis));
 
 	}//end testDelegatorsForwardToCalculator()
 

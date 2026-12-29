@@ -20,7 +20,7 @@
  * hasControllerResponse, isFourEyeComplete, canSignVerklaring): each combines
  * cross-schema lookups / arithmetic that OpenRegister's declarative `requires:`
  * clause cannot yet express. The pure decision logic lives in
- * BadoControleprotocolCalculator; this service wires it to live OR data and
+ * BadoAuditProtocolCalculator; this service wires it to live OR data and
  * recomputes everything server-side, never trusting client-supplied objects.
  * When OR lands stable conditional cross-schema aggregation, the declarative
  * blocks become primary and this service is removed.
@@ -71,13 +71,13 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 * Construct the service with lazy DI of OpenRegister's ObjectService.
 	 *
 	 * @param IAppConfig $appConfig App config for the register slug.
-	 * @param BadoControleprotocolCalculator $calculator Pure-logic BADO decision helper.
+	 * @param BadoAuditProtocolCalculator $calculator Pure-logic BADO decision helper.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics (no stack traces to client).
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly BadoControleprotocolCalculator $calculator,
+		private readonly BadoAuditProtocolCalculator $calculator,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 	) {
@@ -130,16 +130,16 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 * VerklaringDraft schema as the opinion-derivation entry point.
 	 *
 	 * @param array<int,array<string,mixed>> $topicVerdicts aggregateFindings() output.
-	 * @param bool $scopeLimitation True when the auditor could not test the whole population.
+	 * @param AuditBasis $basis The audit base the tolerances are percentages of, and the scope limitation flag.
 	 *
 	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-13
+	 * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) scope-limitation is a first-class BADO decision-tree input, not a behaviour toggle.
 	 */
-	public function deriveOpinion(array $topicVerdicts, bool $scopeLimitation = false): string {
-		return $this->calculator->deriveOpinion(topicVerdicts: $topicVerdicts, scopeLimitation: $scopeLimitation);
+	public function deriveOpinion(array $topicVerdicts, AuditBasis $basis): string {
+		return $this->calculator->deriveOpinion(topicVerdicts: $topicVerdicts, basis: $basis);
 	}//end deriveOpinion()
 
 	/**
@@ -167,7 +167,7 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 		);
 
 		$topics = $this->calculator->aggregateFindings(findings: $findings);
-		$opinion = $this->calculator->deriveOpinion(topicVerdicts: $topics, scopeLimitation: false);
+		$opinion = $this->calculator->deriveOpinion(topicVerdicts: $topics, basis: new AuditBasis(baseAmount: $materialityAmount));
 
 		return [
 			'protocolId' => $protocolId,

@@ -141,6 +141,7 @@ and **SHALL** aggregate findings per programma/taakveld against the matching
 ToleranceMatrix row to produce a per-topic verdict.
 
 #### Scenario: Finding classification and aggregation
+@e2e exclude covered by tests/Unit/Service/BadoAuditProtocolCalculatorTest.php::testFindingClassificationAndAggregationScenarioNumbers (phpunit)
 
 ```
 GIVEN a gemeente has adopted Controleprotocol v2026.1 with 1% materialiteit on lasten
@@ -152,42 +153,40 @@ WHEN the auditor records an AuditFinding:
   - getrouwheid: Faithful (amount correctly recorded)
   - severity: Calculated as te-corrigeren (1 axis exception, amount < qualification ceiling)
 WHEN the auditor records a second AuditFinding:
-  - transaction: besteding van €2.8M (subsidie uitbetaald)
+  - transaction: besteding van €5.2M (subsidie uitbetaald)
   - rechtmatigheid: Compliant
-  - getrouwheid: Exception (amount misstated by €0.3M, missing supporting docs)
-  - severity: Calculated as materieel (getrouwheid exception, amount > qualification ceiling)
+  - getrouwheid: Exception (amount misstated by €3.9M, missing supporting docs)
+  - severity: Calculated as materieel (getrouwheid exception, amount >= qualification ceiling of €3.6M)
 WHEN the system aggregates findings for Sociaal Domein
-THEN total rechtmatigheid exceptions = €1.4M (below 1.2M approval ceiling, acceptable)
-THEN total getrouwheid exceptions = €0.3M (below 1.2M approval ceiling, acceptable)
-THEN overall verdict for Sociaal Domein: acceptable with notation
+THEN total rechtmatigheid exceptions = €1.4M (above the €1.2M approval ceiling, below the €3.6M qualification ceiling: te corrigeren)
+THEN total getrouwheid exceptions = €3.9M (above the €3.6M qualification ceiling)
+THEN overall verdict for Sociaal Domein: adverse (one materieel finding)
 ```
 
 ### REQ-007: Opinion derivation
 
 **SHALL** mechanically derive the proposedOpinion of the VerklaringDraft from
-the aggregated findings using the BADO decision tree: zero materieel + zero
-onzekerheid above ceiling → goedkeurend; materieel below qualification ceiling →
-met beperking; materieel above qualification ceiling → afkeurend; pervasive
-scope-limitation → oordeelonthouding.
+the size of the errors and uncertainties of all aggregated findings against the
+audit base, first match wins: scope limitation, or uncertainties above 10% of the
+base → oordeelonthouding; errors above 3% → afkeurend; errors above 1% or
+uncertainties above 3% → met beperking; otherwise goedkeurend. Errors are the
+rechtmatigheid and getrouwheid amounts; the number of topics with a materieel
+finding does not decide the opinion. Without a positive audit base no tolerance
+can be applied, and the opinion is oordeelonthouding.
 
 #### Scenario: Opinion mechanically derived from findings
+@e2e exclude covered by tests/Unit/Service/BadoAuditProtocolCalculatorTest.php::testOpinionScenarioNumbers (phpunit)
 
 ```
 GIVEN all audit findings are aggregated per programma / taakveld
-GIVEN the system applies the BADO decision tree:
-  IF no materieel findings AND no onzekerheden above ceiling
-    THEN opinion = goedkeurend
-  ELSE IF materieel below qualification ceiling AND scope adequate
-    THEN opinion = met beperking
-  ELSE IF pervasive scope limitation (cannot test entire population)
-    THEN opinion = oordeelonthouding
-  ELSE
-    THEN opinion = afkeurend
-WHEN the gemeente has 3 materieel findings (total €1.8M) but qualification
-  ceiling is €3.6M (3% × €120M)
-THEN the system proposes opinion = met beperking
-THEN the system generates rationale: "Three findings exceed approval threshold
-  but remain below qualification threshold; opinion qualified per BADO §7.3"
+GIVEN the audit base is EUR 120M, so errors are tolerated up to 1% (EUR 1.2M)
+  and qualified up to 3% (EUR 3.6M), and uncertainties up to 3% and 10%
+WHEN the errors of all topics total EUR 1.8M and there are no uncertainties
+THEN the system proposes opinion = met beperking (above 1%, not above 3%)
+WHEN the errors total EUR 3.7M
+THEN the system proposes opinion = afkeurend
+WHEN the uncertainties total more than EUR 12M, or the auditor flags a scope limitation
+THEN the system proposes opinion = oordeelonthouding
 WHEN the auditor signs the VerklaringDraft
 THEN the opinion is final and published
 ```

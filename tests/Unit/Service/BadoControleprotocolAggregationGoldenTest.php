@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\BadoControleprotocolCalculator;
+use OCA\Shillinq\Service\BadoAuditProtocolCalculator;
 use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -113,7 +113,7 @@ final class BadoControleprotocolAggregationGoldenTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn('');
 		$service = new BadoControleprotocolService(
 			$appConfig,
-			new BadoControleprotocolCalculator(),
+			new BadoAuditProtocolCalculator(),
 			new NullLogger(),
 			new DuckObjectServiceAdapter($store)
 		);

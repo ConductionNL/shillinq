@@ -10,7 +10,7 @@
  * Exercises every lifecycle stage with an in-memory ObjectService stub so the
  * suite stays hermetic — no Nextcloud bootstrap, no OR runtime, no
  * OpenConnector, no PKI. The decision logic is wired through the real
- * BadoControleprotocolService + BadoControleprotocolCalculator +
+ * BadoControleprotocolService + BadoAuditProtocolCalculator +
  * AccountantsdossierExportService classes so any drift in the production
  * services surfaces immediately.
  *
@@ -50,7 +50,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\AccountantsdossierExportService;
-use OCA\Shillinq\Service\BadoControleprotocolCalculator;
+use OCA\Shillinq\Service\BadoAuditProtocolCalculator;
 use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -78,7 +78,7 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * sigil in prose — PHPUnit parses docblock text as metadata and reports the
  * bare mention as "is invalid".)
  *
- * @uses \OCA\Shillinq\Service\BadoControleprotocolCalculator
+ * @uses \OCA\Shillinq\Service\BadoAuditProtocolCalculator
  *
  * ObjectIdentifier is the same shape of collaborator, and it only became
  * REACHABLE with the ADR-084 rewiring in this branch. Both subjects resolve a
@@ -92,6 +92,7 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses   \OCA\Shillinq\Service\AuditBasis
  */
 final class BadoControleprotocolEndToEndTest extends TestCase {
 
@@ -139,7 +140,7 @@ final class BadoControleprotocolEndToEndTest extends TestCase {
 
 		$this->service = new BadoControleprotocolService(
 			appConfig: $appConfig,
-			calculator: new BadoControleprotocolCalculator(),
+			calculator: new BadoAuditProtocolCalculator(),
 			logger: new NullLogger(),
 			objectService: new DuckObjectServiceAdapter($this->os),
 		);

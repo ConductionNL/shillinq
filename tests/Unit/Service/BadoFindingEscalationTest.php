@@ -10,7 +10,7 @@
  * Exercises the open → disputed → resolved lifecycle with controller dispute,
  * auditor escalation, external audit-manager resolution and post-resolution
  * aggregation (REQ-006, Task 18) using the production
- * BadoControleprotocolService + BadoControleprotocolCalculator wired through
+ * BadoControleprotocolService + BadoAuditProtocolCalculator wired through
  * an in-memory ObjectService stub — no Nextcloud bootstrap, no OR runtime.
  *
  * Walkthrough (mirrors Task 22 numbered steps):
@@ -44,7 +44,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\BadoControleprotocolCalculator;
+use OCA\Shillinq\Service\BadoAuditProtocolCalculator;
 use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -60,7 +60,7 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
  * @covers \OCA\Shillinq\Service\BadoControleprotocolService
- * @covers \OCA\Shillinq\Service\BadoControleprotocolCalculator
+ * @covers \OCA\Shillinq\Service\BadoAuditProtocolCalculator
  *
  * The subject resolves a record through the static ObjectIdentifier helper
  * (BadoControleprotocolService:633). That call only became REACHABLE with the
@@ -75,6 +75,7 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses   \OCA\Shillinq\Service\AuditBasis
  */
 final class BadoFindingEscalationTest extends TestCase {
 
@@ -111,7 +112,7 @@ final class BadoFindingEscalationTest extends TestCase {
 
 		$this->service = new BadoControleprotocolService(
 			appConfig: $appConfig,
-			calculator: new BadoControleprotocolCalculator(),
+			calculator: new BadoAuditProtocolCalculator(),
 			logger: new NullLogger(),
 			objectService: new DuckObjectServiceAdapter($this->os),
 		);

@@ -11,9 +11,11 @@
                     "materieelCount": 0,
                     "rechtmatigheidCents": 0,
                     "getrouwheidCents": 0,
+                    "uncertaintyCents": 0,
                     "verdict": "acceptable",
                     "rechtmatigheidAmount": 0,
-                    "getrouwheidAmount": 0
+                    "getrouwheidAmount": 0,
+                    "uncertaintyAmount": 0
                 }
             ],
             "proposedOpinion": "goedkeurend"
@@ -95,12 +97,14 @@
                     "materieelCount": 0,
                     "rechtmatigheidCents": 0,
                     "getrouwheidCents": 0,
+                    "uncertaintyCents": 0,
                     "verdict": "acceptable",
                     "rechtmatigheidAmount": 0,
-                    "getrouwheidAmount": 0
+                    "getrouwheidAmount": 0,
+                    "uncertaintyAmount": 0
                 }
             ],
-            "proposedOpinion": "goedkeurend"
+            "proposedOpinion": "oordeelonthouding"
         },
         "calls": [
             [
