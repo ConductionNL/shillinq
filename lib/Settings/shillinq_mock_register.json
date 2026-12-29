@@ -22125,7 +22125,7 @@
             "threshold": 0.0
           }
         ],
-        "ruleName": "Voorbeeld Rulename 1",
+        "name": "Voorbeeld Rulename 1",
         "autoConfirm": false,
         "lifecycleState": "active",
         "confidenceScore": 0.0,
@@ -22156,7 +22156,7 @@
             "threshold": 1.0
           }
         ],
-        "ruleName": "Voorbeeld Rulename 2",
+        "name": "Voorbeeld Rulename 2",
         "autoConfirm": false,
         "lifecycleState": "disabled",
         "confidenceScore": 1.0,
@@ -22187,7 +22187,7 @@
             "threshold": 1.0
           }
         ],
-        "ruleName": "Voorbeeld Rulename 3",
+        "name": "Voorbeeld Rulename 3",
         "autoConfirm": false,
         "lifecycleState": "archived",
         "confidenceScore": 1.0,
