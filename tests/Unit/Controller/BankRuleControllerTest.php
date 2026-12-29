@@ -187,9 +187,9 @@ final class BankRuleControllerTest extends TestCase {
 		$fake = new FakeBankRuleObjectService(
 			[
 				'BankStatementLine' => [
-					['id' => 'L1', 'amount' => 500.0, 'counterpartyIban' => 'NL91ABNA0417164300', 'matchState' => 'unmatched', 'administrationId' => 'adm-1'],
-					['id' => 'L2', 'amount' => 9.0, 'counterpartyIban' => 'NL91ABNA0417164300', 'matchState' => 'unmatched', 'administrationId' => 'adm-1'],
-					['id' => 'L3', 'amount' => 500.0, 'counterpartyIban' => 'NL91ABNA0417164300', 'matchState' => 'confirmed', 'administrationId' => 'adm-1'],
+					['id' => 'L1', 'amount' => 500.0, 'counterpartyIban' => 'NL91ABNA0417164300', 'status' => 'unmatched', 'administrationId' => 'adm-1'],
+					['id' => 'L2', 'amount' => 9.0, 'counterpartyIban' => 'NL91ABNA0417164300', 'status' => 'unmatched', 'administrationId' => 'adm-1'],
+					['id' => 'L3', 'amount' => 500.0, 'counterpartyIban' => 'NL91ABNA0417164300', 'status' => 'matched', 'administrationId' => 'adm-1'],
 				],
 			]
 		);

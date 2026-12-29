@@ -1,10 +1,10 @@
 ---
 sidebar_position: 2
-title: NL Payroll Engine — Developer Guide
+title: NL Payroll Engine. Developer Guide
 description: Architecture, algorithm pseudocode, versioning strategy, cumulatieven design, GL-posting automation, and integration points for the Shillinq NL payroll engine.
 ---
 
-# NL Payroll Engine — Developer Guide
+# NL Payroll Engine: Developer Guide
 
 This guide is the engineering counterpart to the
 [Gebruikershandleiding](./user-guide-nl.md). It describes the architecture,
@@ -25,10 +25,10 @@ OpenRegister ObjectService     no IO; integer-cent arithmetic
 ```
 
 Every read is scoped to the `administrationId` resolved server-side from
-the caller's context — the query parameter is validated against
+the caller's context. The query parameter is validated against
 `/^[A-Za-z0-9_.\-]{1,64}$/` then forwarded to the service. The
-ObjectService API is the OR canonical contract — `find` / `findAll` /
-`saveObject` — `findObject`, `createFromArray`, `deleteFromId` do NOT exist
+ObjectService API is the OR canonical contract. `find` / `findAll` /
+`saveObject`. `findObject`, `createFromArray`, `deleteFromId` do NOT exist
 and are NEVER used (ADR-022, hydra gate-15).
 
 ## Data model (lib/Settings/register.d/bookkeeping-payroll-engine-nl.json)
@@ -78,10 +78,10 @@ belastingvrij      = thuiswerkvergoed + expatVrij        # in cents
 fiscaalLoon        = totaalBruto - belastingvrij
 premieloonSV       = basis
 
-# 2. Loonheffing — uit LoonheffingTabel2026 bracket lookup
+# 2. Loonheffing - uit LoonheffingTabel2026 bracket lookup
 loonheffing        = calculator.loonheffingUitTabel(fiscaalLoon, tabelRegels)
 
-# 3. Premies werknemersverzekeringen — caps + pro-rata per periode
+# 3. Premies werknemersverzekeringen - caps + pro-rata per periode
 svWerkgever        = calculator.premiesSVWerkgever(
                         premieloonSV, periodeType,
                         werkgever.awfTarief,
@@ -109,17 +109,17 @@ nettoBetaald       = calculator.nettoBetaald(
 # 7. Vakantietoeslag opbouw (8%)
 vakantieOpbouw     = calculator.vakantiegeldOpbouw(basis, werknemer.vakantiegeldPct)
 
-# 8. Cumulatieven — read-only snapshot
+# 8. Cumulatieven - read-only snapshot
 cumulatieven       = stampCumulatieven(adm, werknemer.id, fiscaalLoon, vakantieOpbouw)
 
 RETURN LoonStrook payload
 ```
 
 All arithmetic happens in **integer cents** (`PayrollCalculator::toCents` /
-`fromCents`) — mirrors `TrialBalanceCalculator` and `BalanceGuard` so no
+`fromCents`). Mirrors `TrialBalanceCalculator` and `BalanceGuard` so no
 IEEE-754 drift cascades into year-end totals.
 
-## Versioning strategy — tax tables are immutable
+## Versioning strategy: tax tables are immutable
 
 `LoonheffingTabel2026` rows are immutable once `geldigVan` is in the past.
 Belastingdienst correction tables (e.g. 1 July 2026) produce a NEW row with
@@ -133,7 +133,7 @@ When a new tax year is loaded:
    `2026-W47`)
 2. Verify `geldigVan: 2027-01-01`, `geldigTot: null`
 3. Add updated premium percentages to the calculator class constants
-   (`AWF_LAAG_2027`, `ZVW_TARIEF_LAAG_2027`, etc.) — never mutate the
+   (`AWF_LAAG_2027`, `ZVW_TARIEF_LAAG_2027`, etc.). Never mutate the
    2026 constants
 4. Update the calculator's lookup methods to fan out per `geldigVan`
 
@@ -166,7 +166,7 @@ owns payroll statements (`lib/Settings/register.d/hr-documents.json` and
 | bookkeeping-loonaangifte-sbr | `PayrollSbrConversionService::toSbrInstancePayload` | LA-XX-2026 instance payload + deterministic `sbrInstanceRef` |
 | bookkeeping-chart-of-accounts | `PayrollChartOfAccountsMapping::all` | Canonical RGS 3.5 account map |
 
-Every hand-off is a **pure** computation — no cross-app HTTP, no transport.
+Every hand-off is a **pure** computation. No cross-app HTTP, no transport.
 The downstream app calls the appropriate service via DI to get the payload
 shape.
 
@@ -174,11 +174,11 @@ shape.
 
 - BSN is **never** logged; `PayrollService::maskBsn` masks to last 2 digits
   for any human-visible surface
-- `administrationId` is the trust boundary — every read forces it as a
+- `administrationId` is the trust boundary: every read forces it as a
   filter; the controller validates `/^[A-Za-z0-9_.\-]{1,64}$/` and rejects
   blank values with 400 before service entry
 - Endpoints are `#[NoAdminRequired]` (any authenticated user with access to
-  the administration in NC) — IDOR is prevented because the OR
+  the administration in NC). IDOR is prevented because the OR
   ObjectService enforces multitenancy / RBAC at the data layer
 - No stack traces are returned to the client; controllers catch
   `\Throwable` and return generic Dutch error messages with a 500 +
@@ -206,20 +206,20 @@ docker exec nextcloud bash -c 'cd /var/www/html/custom_apps/shillinq && \
 
 All 16 gates apply:
 
-1. SPDX headers — every PHP file under `lib/` carries `@license` + `@copyright`
-2. Forbidden patterns — no `var_dump` / `die` / `error_log` / `print_r`
-3. Stub scan — no `In a complete implementation` comments
-4. Composer audit — no known CVEs
-5. Route auth — every route has `#[NoAdminRequired]` or
+1. SPDX headers: every PHP file under `lib/` carries `@license` + `@copyright`
+2. Forbidden patterns: no `var_dump` / `die` / `error_log` / `print_r`
+3. Stub scan: no `In a complete implementation` comments
+4. Composer audit: no known CVEs
+5. Route auth: every route has `#[NoAdminRequired]` or
    `#[AuthorizedAdminSetting(...)]`
-6. Orphan auth — no defined-but-unused auth methods
-7. No admin IDOR — `#[NoAdminRequired]` methods carry per-object guards
-8. Unsafe auth resolver — no `catch (\Throwable) { return null; }` on auth
-9. Semantic auth — annotation matches method body
-10. Initial state — no DOM `dataset` reads in Vue
-11. Admin router — admin Vue pages NOT in vue-router
-12. NC input labels — `<NcSelect>` carries `inputLabel`
-13. Modal isolation — modals live in own `.vue` files
-14. Route reachability — every controller method has a registered route
-15. OR ObjectService API — only `find` / `findAll` / `saveObject`
-16. Conflict markers — no `<<<<<<<` / `=======` / `>>>>>>>`
+6. Orphan auth: no defined-but-unused auth methods
+7. No admin IDOR: `#[NoAdminRequired]` methods carry per-object guards
+8. Unsafe auth resolver: no `catch (\Throwable) { return null; }` on auth
+9. Semantic auth: annotation matches method body
+10. Initial state: no DOM `dataset` reads in Vue
+11. Admin router: admin Vue pages NOT in vue-router
+12. NC input labels: `<NcSelect>` carries `inputLabel`
+13. Modal isolation: modals live in own `.vue` files
+14. Route reachability: every controller method has a registered route
+15. OR ObjectService API: only `find` / `findAll` / `saveObject`
+16. Conflict markers: no `<<<<<<<` / `=======` / `>>>>>>>`

@@ -375,16 +375,16 @@
         },
         {
             "appVersion": "0.6.0-beta.22",
-            "versionsSha256": "017b48128606c2a31f7aa594d268e5e8350b8e5194baf84597954910cf466fc5"
+            "versionsSha256": "b79b1223cc98785ffefe7656acddfbc05ea6d750ad2fa8e8f8b6003575c797e1"
         },
         {
-            "appVersion": "0.6.0-beta.23",
-            "versionsSha256": "017b48128606c2a31f7aa594d268e5e8350b8e5194baf84597954910cf466fc5"
+            "appVersion": "0.6.0-beta.24",
+            "versionsSha256": "17ffc2ec0b33bf5f0896ed23eeae046bf578189970102acfaf09c07a183c1109"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
-        "register:shillinq": "0.7.11",
+        "register:shillinq": "0.7.9",
         "schema:ACMReport": "0.1.0",
         "schema:APInvoice": "0.2.0",
         "schema:APTransaction": "0.4.0",
@@ -450,7 +450,7 @@
         "schema:BookingConfirmationTemplate": "0.1.0",
         "schema:BookingConstraint": "0.2.0",
         "schema:BookingNotificationTrigger": "0.1.0",
-        "schema:BookingOrder": "0.4.0",
+        "schema:BookingOrder": "0.4.1",
         "schema:BookingReminderTemplate": "0.1.0",
         "schema:BookingSmsReminderChannel": "0.1.0",
         "schema:BtwAangifte": "0.3.0",

@@ -13,14 +13,14 @@ submission for a single reporting period.
   - `taxIdentificationNumber` (matches `NL[0-9]{10}B[0-9]{2}`)
 - Operator role on the administration (RBAC enforced by OpenRegister).
 
-## Step 1 — Create a draft submission
+## Step 1: Create a draft submission
 
 Navigate to **Bookkeeping → CBS Submissions** and click **New submission**.
 Fill in:
 
-- **Administration** — pick the entity scope.
-- **Reporting period** — start + end date (inclusive).
-- **Organisation metadata** — pre-filled from the administration; verify and
+- **Administration**: pick the entity scope.
+- **Reporting period**: start + end date (inclusive).
+- **Organisation metadata**: pre-filled from the administration; verify and
   edit if needed.
 
 Click **Generate**. The service:
@@ -35,7 +35,7 @@ Click **Generate**. The service:
 
 The submission lands in **Draft** state.
 
-## Step 2 — Validate
+## Step 2: Validate
 
 Click **Validate Submission** on the draft. The validator checks:
 
@@ -49,11 +49,11 @@ Click **Validate Submission** on the draft. The validator checks:
 Validation errors are surfaced as a list; fix them at source (mapping
 configuration, organisation metadata, or GL coverage) and re-generate.
 
-## Step 3 — Submit to CBS
+## Step 3: Submit to CBS
 
 When validation passes, click **Submit to CBS**. The submission transitions to
 **Submitted**; the IV3 JSON is dispatched via the configured OpenConnector
-adapter (dormant by default — until the adapter is wired the submission is
+adapter (dormant by default. Until the adapter is wired the submission is
 recorded in the audit log but never sent to a third party).
 
 Subsequent **Accepted** / **Rejected** transitions are driven by the CBS
@@ -67,12 +67,12 @@ line schemas). The audit pack export ships the trail alongside the IV3 JSON.
 
 ## Troubleshooting
 
-- **"Submission has no lines"** — the period contains no posted GL entries,
+- **"Submission has no lines"**: the period contains no posted GL entries,
   or the mapping skips every account number. Verify the mapping covers the
   posted accounts.
-- **"Tax identification number invalid"** — the administration metadata is
+- **"Tax identification number invalid"**: the administration metadata is
   missing or malformed. Fix it on the administration record before
   re-generating.
-- **Account-range collision** — two mapping entries cover overlapping ranges
+- **Account-range collision**: two mapping entries cover overlapping ranges
   with different classifications. Edit the override JSON to remove the
   overlap.

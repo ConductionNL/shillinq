@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 
-# Shillinq UI test findings — 2026-07-10
+# Shillinq UI test findings: 2026-07-10
 
 Playwright UI pass over the live app (`localhost:8080`, Shillinq 0.9.12) plus a
 static audit of every manifest list page against the real register schemas. This
@@ -11,7 +11,7 @@ records what was fixed in this pass and what is left as follow-up work.
 
 ## Fixed in this pass (live-verified)
 
-1. **Accounts receivable list showed `—` for Total and Status.**
+1. **Accounts receivable list showed `-` for Total and Status.**
    The `AccountsReceivable` page (`src/manifest.json`) mapped columns to
    `totalAmount` and `state`, which do not exist on the `ARInvoice` schema. The
    real fields are `grossAmount` and `lifecycleState`. Fixed; the list now shows
@@ -50,7 +50,7 @@ records what was fixed in this pass and what is left as follow-up work.
 
 A static audit of all 223 manifest pages against the register schemas, spot-checked
 against live object data, found more list columns keyed to fields the schema does
-not define (they render as `—`). These were **not** changed in this pass because
+not define (they render as `-`). These were **not** changed in this pass because
 several are report/aggregation pages whose columns may be computed server-side;
 each needs per-page verification before editing.
 
@@ -60,25 +60,25 @@ each needs per-page verification before editing.
 |------|--------|-----------|----------------------|
 | `Urenregistratie` | `UrenRegistratie` | `workDate`, `category` | `date` (no `category` field) |
 | `InventoryPostingHistory` | `GLTransaction` | `entryNumber`, `entryDate`, `debitAmount`, `creditAmount` | `transactionNumber`, `postingDate` (debit/credit are per-leg, not top-level) |
-| `EmuRapportage` | `Account` | `period`, `sector`, `emuSaldo` | none on `Account` — page likely wired to the wrong schema |
+| `EmuRapportage` | `Account` | `period`, `sector`, `emuSaldo` | none on `Account`. Page likely wired to the wrong schema |
 | `DunningLadders` | `DunningLadder` | `lifecycleState` | schema has no lifecycle field |
 
 **Candidates (empty tables in demo, could not confirm at runtime):**
-`BankReconciliation` (`BankStatement`), `VATByPeriod` (`VATAuditRecord` — the API
+`BankReconciliation` (`BankStatement`), `VATByPeriod` (`VATAuditRecord`. The API
 returned **404 for this schema**, so the page may be pointed at a schema that does
 not exist), `UnmatchedItems` (`ReconciliationMatch`), `DunningKlantOverrides`
 (`KlantLadderOverride`), `OninbareAfschrijvingen` (`OninbaarAfschrijving`).
 
 ## Follow-up: other UX gaps observed
 
-- **`/apps/shillinq/invoice/generate` (Generate Invoice)** — clicking **Save as
+- **`/apps/shillinq/invoice/generate` (Generate Invoice)**: clicking **Save as
   Draft** with an incomplete form fires no request and shows no validation
   message (silent no-op). Needs client-side validation feedback.
-- **Provisional invoice numbering** — the quick draft assigns a
+- **Provisional invoice numbering**: the quick draft assigns a
   `DRAFT-<date>-<time>` number because there is no invoice-number sequence
   endpoint. A proper sequence (assigned on post) should replace it.
 
-## Full route sweep — all 131 manifest routes
+## Full route sweep: all 131 manifest routes
 
 Every static (param-free) route in `src/manifest.json` (131 of them) was driven
 through the app's Vue router and given a render verdict. Result: **1 genuinely
@@ -93,8 +93,8 @@ state (`EMPTY`, no demo data).
    cannot replace it directly: it requires the `OCS-APIRequest` header and wraps
    rows in `ocs.data`, neither of which the logs widget provides for a string
    URL source. Fixed by pointing the feed at the OpenRegister `/api/audit-trails`
-   endpoint — the same store its sibling pages (Audit trail, Change history,
-   Signing trail) already use successfully — scoped to the approval/decision
+   endpoint. The same store its sibling pages (Audit trail, Change history,
+   Signing trail) already use successfully. Scoped to the approval/decision
    object types, with the widget's known-good column keys
    (`created/user/action/schema/objectId/summary`). Verified: the feed now
    renders a 20-row activity table with no console errors.
@@ -103,7 +103,7 @@ state (`EMPTY`, no demo data).
 `bookkeeping/audit-trail`, `bookkeeping/signing-trail`,
 `bookkeeping/change-history`, and `compliance/ensia/audit-trail` as blank. Each
 was re-checked with a real full-page load and renders its audit table correctly
-— the audit-trail widgets load asynchronously and had not populated within the
+the audit-trail widgets load asynchronously and had not populated within the
 sweep's per-route wait. They are **not** broken.
 
 ## Coverage note

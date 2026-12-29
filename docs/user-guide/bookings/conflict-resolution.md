@@ -20,8 +20,8 @@ intervals overlap. The check uses a half-open comparison:
 existing.startTime < proposed.endTime  AND  existing.endTime > proposed.startTime
 ```
 
-So two bookings that touch but don't overlap — for example **10:00 to
-10:30** and **10:30 to 11:00** — are perfectly fine. Bookings whose
+So two bookings that touch but don't overlap. For example **10:00 to
+10:30** and **10:30 to 11:00**. Are perfectly fine. Bookings whose
 status is `cancelled` are skipped entirely; you can recycle their slot
 without overriding anything.
 
@@ -57,23 +57,23 @@ booking by title and time window.
 
 You have three options:
 
-1. **Cancel and adjust** — the safest path. Close the dialog, edit the
+1. **Cancel and adjust**: the safest path. Close the dialog, edit the
    start/end times in the form, and try again. The calendar grid keeps
    the conflicting booking visible so you can pick an adjacent slot.
 
-2. **Override with intent** — the dialog has a **Confirm** button. When
+2. **Override with intent**: the dialog has a **Confirm** button. When
    you click it the form resubmits with `overrideConflict=true` and the
    API skips the conflict check. Use this when the conflict is
    intentional, e.g. a back-to-back appointment that ran long.
 
-3. **Cancel the conflicting booking first** — open the conflicting
+3. **Cancel the conflicting booking first**: open the conflicting
    booking, set its status to `cancelled`, and re-submit. Cancelled
    bookings are skipped by the conflict check, so the new booking goes
    through cleanly.
 
 ## Visual cues in the calendar
 
-Pending bookings — including conflicts created via the override flow —
+Pending bookings. Including conflicts created via the override flow,
 are highlighted in red in the calendar grid. Confirmed bookings appear
 in the primary brand colour. This gives the operator a quick visual
 pulse on the state of the day:
