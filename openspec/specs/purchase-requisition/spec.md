@@ -178,12 +178,18 @@ The `Requisitions` index and `RequisitionDetail` pages MUST resolve to the gener
 - **WHEN** they open the Requisitions route
 - **THEN** the typed index page titled "Requisitions" renders with the columns Requisition #, Requester, Cost Centre, Fiscal Year, Needed By, Amount (excl. VAT) and Status
 
+@e2e tests/e2e/purchase-requisitions.spec.ts
+
 #### Scenario: Requisitions reachable through navigation
 - **GIVEN** the Purchasing navigation cluster collapsed
 - **WHEN** the user expands Purchasing and clicks Requisitions
 - **THEN** the Requisitions index page opens
 
+@e2e tests/e2e/purchase-requisitions.spec.ts
+
 #### Scenario: Requisition row opens its detail page
 - **GIVEN** a requisition in the user's administration
 - **WHEN** the user clicks its row on the Requisitions index
 - **THEN** RequisitionDetail opens for that requisition
+
+@e2e tests/e2e/purchase-requisitions.spec.ts
