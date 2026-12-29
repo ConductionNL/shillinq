@@ -300,6 +300,8 @@ The system MUST project quarterly BTW settlements on the following hardcoded Dut
 BTW amount is projected based on the current year's cumulative turnover and VAT rate (21% standard; 9% reduced; 0% exempt — per onderneming configuration or AR turnover split).
 
 #### Scenario: Q2 BTW due July 31
+@e2e exclude not covered by app code: tests/Unit/Service/CashflowAggregationLogicTest.php::testBtwQuarterlyDueDates (phpunit) only checks the 30 April, 31 July, 31 October and 31 January dates with a helper inside the test class, so it asserts no code of the app, and no service in lib/ fills `outflows_btw_afdracht` for the week of a due date; the EUR 4,820 in week 31 is not asserted
+
 
 - **GIVEN** `CashflowForecastHorizon` spanning May–August 2026
 - **AND** projected Q2 BTW liability = €4.820 (based on Apr–Jun turnover)
@@ -350,6 +352,8 @@ The operator SHALL configure a `CashflowBufferPolicy` record defining the minimu
 - `alertOndergrens` = buffer × 50% (red critical: "crisis mode — immediate action required")
 
 #### Scenario: Buffer-onderschrijding within 4 weeks
+@e2e exclude not covered by app code: tests/Unit/Service/CashflowAggregationLogicTest.php::testBufferStatusClassifier (phpunit) runs a classifier written inside the test class, so it asserts no code of the app, and no service computes `bufferStatus` or writes the alert record. The example also disagrees with the spec's own thresholds: a saldo of EUR 4,800 against a buffer of EUR 5,200 is above the 50% ondergrens (EUR 2,600), so it would not be `CRISIS`; the spec needs a fix before a test can pin it
+
 
 - **GIVEN** buffer policy "min 1 month vaste kosten" = €5.200
 - **AND** week-24 saldo projection = €4.800
@@ -358,6 +362,8 @@ The operator SHALL configure a `CashflowBufferPolicy` record defining the minimu
 - **AND** an alert record SHALL be added: `{type: "BUFFER_ONDERSCHRIJDING", severity: "RED", suggestedActions: [...]}`
 
 #### Scenario: Vooralarm (yellow alert)
+@e2e exclude not covered by app code: tests/Unit/Service/CashflowAggregationLogicTest.php::testBufferStatusClassifier (phpunit) runs a classifier written inside the test class, so it asserts no code of the app, and its status for the case is `PRE_ALERT`, not `VOORALARM`. No service computes `bufferStatus` or draws the yellow alert
+
 
 - **GIVEN** buffer policy €5.200 with vooralarm at €7.800 (150%)
 - **AND** week-23 saldo = €7.500
@@ -376,6 +382,8 @@ When the 13-week forecast predicts a negative ending saldo in any week within th
 **Crisis-mode deactivation**: Once the forecast shows all weeks in the next 4 weeks with positive saldo, crisis mode is deactivated automatically.
 
 #### Scenario: Crisis-mode activated and deactivated
+@e2e exclude partly covered by tests/Unit/BackgroundJob/CrisisModeRefreshJobTest.php::testRunRefreshesHorizonWithNegativeBalance and ::testRunLeavesHealthyHorizonUntouched (phpunit): the daily job rolls a horizon whose balance is negative and leaves a healthy one untouched. The activation rule over weeks 1 to 4 is asserted only by tests/Unit/Service/CashflowAggregationLogicTest.php::testCrisisModeTriggerWithinFourWeeks, whose helper lives inside the test class, so the banner, the ranked suggested actions and the switch back to the weekly schedule are not asserted
+
 
 - **GIVEN** week-2 projected saldo = -€2.400
 - **WHEN** dashboard loads
