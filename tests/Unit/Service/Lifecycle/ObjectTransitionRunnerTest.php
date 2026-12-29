@@ -123,7 +123,7 @@ class ObjectTransitionRunnerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testRunOnBehalfOfHandsTheEngineTheActor(): void {
 		$engine = self::engine();

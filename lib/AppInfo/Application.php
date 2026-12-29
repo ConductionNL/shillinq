@@ -73,8 +73,8 @@ use OCA\Shillinq\Receivables\ReceivablesContractRegistrar;
  * with the app's feature surface; splitting is out of scope for a mechanical
  * phpcs/phpmd cleanup. Deferred to a follow-up.
  *
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-002
+ * @spec openspec/specs/platform-properties/spec.md
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class Application extends App implements IBootstrap {
 	public const APP_ID = AppIdentity::APP_ID;

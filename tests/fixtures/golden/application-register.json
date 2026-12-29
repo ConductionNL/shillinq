@@ -700,6 +700,30 @@
         "registerEventListener",
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceVatRouteListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceVatRouteListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InventoryItemSkuListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
             "'OCA\\\\Shillinq\\\\PaymentRun\\\\PaymentRunLockListener'",
             "0"
         ]
@@ -3081,6 +3105,14 @@
         "registerService",
         [
             "'OCA\\\\Shillinq\\\\Guard\\\\RetentionGuard::requiresReview'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Guard\\\\RgsMappingGuard::requireEveryAccountMapped'",
             "Closure",
             "true"
         ]

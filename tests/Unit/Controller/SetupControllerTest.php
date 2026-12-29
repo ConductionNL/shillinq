@@ -17,7 +17,7 @@
  *
  * @link https://shillinq.nl
  *
- * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -712,7 +712,7 @@ final class SetupControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testStatusReportsEveryManifestStepId(): void {
 		$this->stubConfig([]);
@@ -734,7 +734,7 @@ final class SetupControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice(): void {
 		$this->stubConfig([]);
@@ -759,7 +759,7 @@ final class SetupControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnUnknownPostedDatasetIsRefusedAndNothingLoads(): void {
 		$this->stubConfig(['demo_dataset' => 'demo']);
@@ -782,7 +782,7 @@ final class SetupControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAFailedCardLoadStoresNothing(): void {
 		$this->stubConfig([]);

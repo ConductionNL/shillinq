@@ -1,0 +1,5 @@
+{
+    "change": "remove-unrunnable-aggregations",
+    "tracking_issue": 4343,
+    "feature_branch": "feature/4343/remove-unrunnable-aggregations"
+}

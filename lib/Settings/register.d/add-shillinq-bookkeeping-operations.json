@@ -237,7 +237,7 @@
         },
         "x-openregister-aggregations": {
           "rubrieken": {
-            "description": "VAT buckets summed per rate (21%, 9%, 0%, verlegd/reverse-charge) over GL postings in the return period and.",
+            "description": "VAT buckets summed per rate (21%, 9%, 0%, verlegd/reverse-charge) over GL postings in the return period and. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "GLLine",
             "groupBy": [
               "vatRate",
@@ -710,8 +710,6 @@
           "administrationId",
           "accountNumber",
           "taskField",
-          "programmeCode",
-          "autorisatieniveau",
           "bcfCompensable",
           "iv3Bucket"
         ],

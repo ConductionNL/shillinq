@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ final class CashflowHorizonRunTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function testAFieldIsReadFromTheObjectEntityPayload(): void {
 		$run = new CashflowHorizonRun(objectService: new \stdClass(), register: 'shillinq');
@@ -55,7 +55,7 @@ final class CashflowHorizonRunTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function testArraysAndGettersStillRead(): void {
 		$run    = new CashflowHorizonRun(objectService: new \stdClass(), register: 'shillinq');

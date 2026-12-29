@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Closes a guardian's own open voluntary contribution on their refusal.
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  */
 class ContributionDeclineService implements ContributionDeclineServiceInterface {
 
@@ -117,7 +117,7 @@ class ContributionDeclineService implements ContributionDeclineServiceInterface 
 	 *
 	 * @return string One of DECLINED, FORBIDDEN, DOWNSTREAM_ERROR.
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function decline(array $claims, string $target, ?DateTimeImmutable $now = null): string {
 		$target = trim($target);
@@ -144,7 +144,7 @@ class ContributionDeclineService implements ContributionDeclineServiceInterface 
 	 *
 	 * @return string DECLINED or FORBIDDEN.
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	private function declineAsSubject(object $objectService, array $request): string {
 		$claims = (array)$request['claims'];
@@ -172,7 +172,7 @@ class ContributionDeclineService implements ContributionDeclineServiceInterface 
 	 *
 	 * @return string DECLINED or FORBIDDEN.
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	private function declineOwnedInvoice(object $objectService, array $request): string {
 		$target           = (string)$request['target'];

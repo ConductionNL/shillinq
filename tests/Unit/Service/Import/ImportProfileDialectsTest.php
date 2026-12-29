@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
  */
 
 declare(strict_types=1);

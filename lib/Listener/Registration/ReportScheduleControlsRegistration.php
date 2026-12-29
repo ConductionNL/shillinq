@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers the report schedule controls.
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
  */
 final class ReportScheduleControlsRegistration {
 
@@ -44,7 +44,7 @@ final class ReportScheduleControlsRegistration {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {

@@ -28,7 +28,7 @@
  * administration) the table renders the empty state — the suite skips
  * the row-interaction assertions rather than failing.
  *
- * @spec openspec/changes/verplichtingen-commitment-accounting/specs/bookkeeping-verplichtingenadministratie/spec.md#req-vpl-011
+ * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md#req-vpl-011
  */
 
 import type { Page } from '@playwright/test'

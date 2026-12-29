@@ -111,6 +111,29 @@ final class ProjectUtilisationTest extends TestCase {
 	}//end testUtilisationPerAssignedPerson()
 
 	/**
+	 * Scenario REQ-CPA-011: 384 billable hours over a capacity of 40 h x 64 weekdays / 5 = 512 h is 75 %.
+	 *
+	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md#scenario-a-75-utilisation-surfaces
+	 *
+	 * @return void
+	 */
+	public function testASeventyFivePercentUtilisationSurfaces(): void {
+		$assignments = [['personId' => 'user-1', 'capacityHoursPerWeek' => 40, 'startDate' => '2026-01-01']];
+		$entries     = [
+			'e1' => ['personId' => 'user-1', 'hours' => 300.0, 'billable' => true, 'approvalState' => 'approved'],
+			'e2' => ['personId' => 'user-1', 'hours' => 84.0, 'billable' => true, 'approvalState' => 'approved'],
+		];
+
+		$result = $this->service($assignments, $entries)->between('ADM-001', '2026-01-01', '2026-03-31');
+
+		self::assertSame(['user-1'], $result['personIds']);
+		self::assertSame([384.0], $result['billableHours']);
+		self::assertSame([512.0], $result['capacityHours']);
+		self::assertSame([75.0], $result['utilisation']);
+
+	}//end testASeventyFivePercentUtilisationSurfaces()
+
+	/**
 	 * When humaniq does not answer nobody is reported at 0 %.
 	 *
 	 * @return void

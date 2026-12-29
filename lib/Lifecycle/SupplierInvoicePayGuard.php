@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Lets a supplier invoice become paid only when its own AP transaction is paid.
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.5
  */
 final class SupplierInvoicePayGuard implements LifecycleGuardInterface {
 
@@ -77,7 +77,7 @@ final class SupplierInvoicePayGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.5
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	public function check(array $object, string $action, string $userId): GuardResult {

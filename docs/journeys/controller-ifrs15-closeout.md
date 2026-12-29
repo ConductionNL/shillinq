@@ -28,7 +28,7 @@ period.
    - **contract asset** = max(0, recognised − billed) (right to consideration), or
    - **contract liability** = max(0, billed − recognised) (deferred revenue),
    per IFRS 15.116-119 (REQ-IFRS15-007).
-3. The cut-off is **idempotent** — re-running it on the same event + billing
+3. The cut-off is **idempotent**: re-running it on the same event + billing
    snapshot yields identical rows, so the GL is never double-posted. The GL
    posting itself reverses the prior-period lines and posts fresh ones (debit
    accrued-revenue / credit revenue) via the materialisation on

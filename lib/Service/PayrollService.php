@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use RuntimeException;
  * Werknemer carries an explicit whkTarief2026 / wkoTarief2026 (the engine never
  * invents sector premiums).
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  */
 class PayrollService implements PayrollServiceInterface {
 	/**
@@ -139,7 +139,7 @@ class PayrollService implements PayrollServiceInterface {
 	 *
 	 * @throws \RuntimeException When a required record is missing.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function berekenLoonStrook(string $administrationId, string $employeeId, string $periodId): array {
 		$period = $this->findOne(schema: 'LoonPeriode', administrationId: $administrationId, filters: ['id' => $periodId]);
@@ -368,7 +368,7 @@ class PayrollService implements PayrollServiceInterface {
 	 *
 	 * @return array<string,mixed> The LHAfdracht payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function berekenLHAfdracht(string $administrationId, string $periodId, float $finalLeviesWKR = 0.0): array {
 		$stroken = $this->findAll(schema: 'LoonStrook', administrationId: $administrationId, filters: ['periodId' => $periodId]);
@@ -427,7 +427,7 @@ class PayrollService implements PayrollServiceInterface {
 	 *
 	 * @return array<string,mixed> The Loonjournaalpost payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function bouwLoonjournaalpost(string $administrationId, string $periodId): array {
 		$stroken = $this->findAll(schema: 'LoonStrook', administrationId: $administrationId, filters: ['periodId' => $periodId]);
@@ -538,7 +538,7 @@ class PayrollService implements PayrollServiceInterface {
 	 *
 	 * @return string|null Masked BSN (last 2 digits) or null.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function maskBsn(?string $bsn): ?string {
 		if ($bsn === null || $bsn === '') {

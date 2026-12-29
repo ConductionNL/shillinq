@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-10
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ use Throwable;
  * domain logic; early-return refactor deferred pending full behavioral
  * verification of each branch.
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-10
  */
 class StockMoveTransitionedListener implements IEventListener {
 	/**
@@ -96,7 +96,7 @@ class StockMoveTransitionedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-10
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent === false) {

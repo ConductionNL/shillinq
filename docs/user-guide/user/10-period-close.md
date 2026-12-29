@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: Close a fiscal period
-description: Run the guided month-end or quarter-end close — work the AI-flagged checklist, freeze the period against new postings, reopen with an audit-trailed reason, and lock for audit.
+description: Run the guided month-end or quarter-end close. Work the AI-flagged checklist, freeze the period against new postings, reopen with an audit-trailed reason, and lock for audit.
 ---
 
 # Close a fiscal period
@@ -21,19 +21,19 @@ Every period moves through four states:
 |-------|---------------|-------------|
 | **Open** | Postings dated in the period are accepted. | Anyone with posting rights |
 | **Closing** | The close checklist is being worked through. | Period closer |
-| **Closed** | Frozen — new postings are rejected. Still reversible. | Period closer (reopen) / Auditor (lock) |
-| **Audit locked** | Irreversibly frozen after auditor sign-off. | Nobody — terminal |
+| **Closed** | Frozen. New postings are rejected. Still reversible. | Period closer (reopen) / Auditor (lock) |
+| **Audit locked** | Irreversibly frozen after auditor sign-off. | Nobody. Terminal |
 
 The flow is `open → closing → closed → audit-locked`. `closed` is reversible by a
 period closer; `audit-locked` is permanent.
 
-## Step 1 — Open the period detail
+## Step 1: Open the period detail
 
 Open **Bookkeeping → Period Close** and click the period you want to close. The
 detail page shows the period dates and fiscal year, the lifecycle state, the
 close checklist, the close-assistant flags, and the close/reopen audit trail.
 
-## Step 2 — Review the close assistant
+## Step 2: Review the close assistant
 
 The AI close assistant scans the ledger and surfaces warnings for incomplete
 pre-close tasks:
@@ -45,14 +45,14 @@ pre-close tasks:
 | **Bank** | Bank statements with movements that have no matching general-ledger posting. |
 | **Expense claims** | Expense claims awaiting approval or reimbursement. |
 
-These flags are **warnings, not blockers** — you review them and resolve the
+These flags are **warnings, not blockers**. You review them and resolve the
 underlying records (or accept the position) before closing. The mandatory
 checklist items (AP and AR) must be marked resolved before the period can move
 from *closing* to *closed*.
 
-## Step 3 — Start and complete the close
+## Step 3: Start and complete the close
 
-1. With the period **open**, click **Start close** — the state becomes *closing*.
+1. With the period **open**, click **Start close**. The state becomes *closing*.
 2. Work the checklist until every mandatory (AP, AR) item is resolved.
 3. Click **Close period**. Shillinq records the close timestamp and your user id
    in the audit trail, and the state becomes *closed*.
@@ -60,7 +60,7 @@ from *closing* to *closed*.
 From now on, any attempt to post a transaction dated inside the period is
 rejected with *"Period \{periodId\} is closed; reopen required for corrections"*.
 
-## Step 4 — Reopen for a correction (if needed)
+## Step 4: Reopen for a correction (if needed)
 
 If you must post a correction into a closed period:
 
@@ -70,10 +70,10 @@ If you must post a correction into a closed period:
 3. Confirm. The state returns to *open*, and the original close timestamp + actor
    are preserved in the reopen history alongside your reason.
 
-Reopening is an elevated action — only a **period closer** may do it, and every
+Reopening is an elevated action. Only a **period closer** may do it, and every
 reopen is audit-trailed.
 
-## Step 5 — Lock for audit
+## Step 5: Lock for audit
 
 When the period is finalised and ready for sign-off, an **auditor** clicks
 **Lock for audit** on a *closed* period. This sets the audit-lock timestamp and
@@ -81,7 +81,7 @@ actor and moves the period to **audit locked**.
 
 :::warning Audit lock is irreversible
 Once a period is audit-locked it can never be reopened. Late corrections after
-audit-lock require a compensating journal in the next open period — this matches
+audit-lock require a compensating journal in the next open period. This matches
 the behaviour of Exact, AFAS, and Twinfield.
 :::
 
@@ -97,6 +97,6 @@ Buttons you are not allowed to use are hidden on the detail page.
 
 ## What is *not* covered here
 
-Year-end close — opening-balance journal generation and retained-earnings
-rollover — is a separate workflow planned for a later release. This page covers
+Year-end close. Opening-balance journal generation and retained-earnings
+rollover. Is a separate workflow planned for a later release. This page covers
 the monthly and quarterly close cycle.
