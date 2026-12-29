@@ -1341,6 +1341,22 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testTheClientManifestReadsItsOwnStripCards()
 
 	/**
+	 * The customer's own subscriptions carry the contracted seats and storage too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-portal-reads-the-contracted-seats-and-storage
+	 */
+	public function testTheCustomerSubscriptionsExposeTheContractedSeatsAndStorage(): void {
+		$manifest = $this->provider->getContribution(subject: self::CUSTOMER_SUBJECT);
+		$subscriptions = array_column($manifest['collections'], null, 'id')['subscriptions'];
+
+		self::assertSame(expected: 'RecurringInvoiceProfile', actual: $subscriptions['schema']);
+		self::assertContains(needle: 'contractedSeats', haystack: $subscriptions['fields']);
+		self::assertContains(needle: 'contractedStorageBytes', haystack: $subscriptions['fields']);
+	}//end testTheCustomerSubscriptionsExposeTheContractedSeatsAndStorage()
+
+	/**
 	 * A client reads its own subscriptions for the limits on its environment
 	 * page: the RecurringInvoiceProfile rows of the customer whose
 	 * externalReference is its pipelinq.clientId claim, with the contracted
@@ -1500,6 +1516,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * A draft invoice, or one waiting for approval, never reaches the customer, the parent or the employer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-does-not-see-a-draft-invoice
 	 */
 	public function testOnlySentInvoicesReachThePortal(): void {
 		foreach (['customer', 'parent', 'employer'] as $audience) {
