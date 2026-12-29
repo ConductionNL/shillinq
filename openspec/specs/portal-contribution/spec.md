@@ -323,6 +323,7 @@ The contribution MUST declare one page per listable collection for every audienc
 column and action label MUST be Dutch, and no two pages of one audience MAY share a name.
 
 #### Scenario: A supplier's menu
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryPageHasAGroupAndEveryLabelIsDutch and ::testSupplierManifestShape (phpunit): the supplier's contribution is labelled "Opdrachten en facturen", its purchase orders and supplier invoices are two listed pages in that group, and no two pages share a name; the page names "Inkooporders" and "Mijn facturen" are not asserted, and the site's menu is not rendered here
 - **GIVEN** a supplier signed in on the site
 - **WHEN** the site builds the menu
 - **THEN** "Inkooporders" and "Mijn facturen" MUST sit under "Opdrachten en facturen"
@@ -356,6 +357,7 @@ with `cancelledBy = customer`. A profile of another customer MUST be
 unreachable.
 
 #### Scenario: A member cancels and says why
+@e2e exclude covered in part by tests/Unit/Service/SubscriptionCancellationServiceTest.php::testACustomerEndsTheirOwnSubscription and tests/Unit/Controller/PortalSubscriptionCancelControllerTest.php::testACustomersRequestIsPassedOnAndAnswered (phpunit): the customer's own active profile ends as the app with the reason code and the trimmed text, and the controller answers `cancelled`; the effective date in the confirmation and the staff view of the ended profile are not asserted
 
 - GIVEN the portal user of Fysio Linde B.V. with an active Maandabonnement Kracht Basis
 - WHEN they open Subscriptions in the portal, choose Cancel subscription and pick Switched provider with a short text
@@ -363,6 +365,7 @@ unreachable.
 - AND staff see the profile ended by the customer with that reason
 
 #### Scenario: A member cancels without a reason
+@e2e exclude covered in part by tests/Unit/Service/SubscriptionCancellationServiceTest.php::testAPausedSubscriptionEndsWithoutAReason (phpunit): a reason that is not on the list is stored as `not-given` with no text; that a skipped reason question sends no reason at all is not asserted
 
 - GIVEN the same portal user
 - WHEN they cancel and skip the reason question
