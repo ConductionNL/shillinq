@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Psr\Log\AbstractLogger;
  * Verifies the klantbeeld read path: success / empty / pagination /
  * unavailable / Contact-still-usable.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
  */
 final class PipelinqKlantbeeldTest extends TestCase {
 	/**

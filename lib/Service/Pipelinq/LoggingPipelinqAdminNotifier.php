@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\Shillinq\Kernel\Model\TimelineEventDto;
 /**
  * ERROR-level logging fallback for the admin-notifier port.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
  */
 final class LoggingPipelinqAdminNotifier implements PipelinqAdminNotifier {
 	/**

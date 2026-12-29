@@ -17,7 +17,7 @@ import { refusalText } from './refusalText.js'
  *
  * @param {string|null} value The ISO date-time.
  * @return {string} The date.
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
  */
 function day(value) {
 	if (!value) {
@@ -35,7 +35,7 @@ function day(value) {
  *
  * @param {{status: string, vatId: string, lastValidAt: string|null}} result The outcome.
  * @return {{kind: string, text: string}} The toast kind (success, warning, error) and its text.
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
  */
 export function vatCheckMessage(result) {
 	if (result.status === 'valid') {
@@ -134,7 +134,7 @@ const TOAST = { success: showSuccess, warning: showWarning, error: showError }
  * @param {string} type `customer` or `supplier`.
  * @param {{item: object}} scope The page scope.
  * @return {Promise<object|null>} The outcome, or null when it failed.
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
  */
 export async function checkVatNumber(type, scope) {
 	const id = recordId(scope)
@@ -177,7 +177,7 @@ function recordId(scope) {
  *
  * @param {{item: object}} scope The page scope.
  * @return {Promise<object|null>} The outcome.
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
  */
 export function checkCustomerVatNumber(scope) {
 	return checkVatNumber('customer', scope)
@@ -188,7 +188,7 @@ export function checkCustomerVatNumber(scope) {
  *
  * @param {{item: object}} scope The page scope.
  * @return {Promise<object|null>} The outcome.
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
  */
 export function checkSupplierVatNumber(scope) {
 	return checkVatNumber('supplier', scope)

@@ -44,7 +44,7 @@ use stdClass;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/api-contract/spec.md
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class OpenApiController extends Controller {
 

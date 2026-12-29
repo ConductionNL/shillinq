@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IUserManager;
 /**
  * Confirm on behalf of the token's issuer, or queue it.
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  */
 class TokenConfirmationRunner implements TokenConfirmationRunnerInterface {
 
@@ -72,7 +72,7 @@ class TokenConfirmationRunner implements TokenConfirmationRunnerInterface {
 	 *
 	 * @throws \Throwable Whatever the transition throws: a refused check or guard, a state it cannot leave.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function confirm(array $token, string $appointmentId, string $appointmentUuid, string $confirmedAt): array {
 		$tokenId = (string)($token['tokenId'] ?? '');
@@ -111,7 +111,7 @@ class TokenConfirmationRunner implements TokenConfirmationRunnerInterface {
 	 *
 	 * @return IUser|null The issuing user.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	private function issuerOf(array $token): ?IUser {
 		$issuer = trim((string)($token['createdBy'] ?? ''));

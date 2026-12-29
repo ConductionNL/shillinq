@@ -613,6 +613,53 @@ trait PortalContributionConstants {
 	];
 
 	/**
+	 * A client-portal account's support bundles (periodic hour pools, such as
+	 * 8 support hours a month whose unused hours lapse): the same scope as the
+	 * strip cards, but only pools of kind periodic that count in hours. Not
+	 * listable: a row the site's overview reads for "3 van 8 uur gebruikt"
+	 * and the day unused hours lapse, the day after periodEnd (board
+	 * conduction/PtHomeMkb). rolloverPolicy says whether unused hours lapse.
+	 *
+	 * @spec openspec/changes/client-support-hours/specs/portal-contribution/spec.md
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CLIENT_SUPPORT_HOURS_COLLECTION = [
+		'id' => 'mySupportHours',
+		'register' => 'shillinq',
+		'schema' => 'RetainerPool',
+		'scopeField' => 'clientId',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'via' => [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'externalReference',
+			'targetField' => 'customerId',
+			'match' => 'scopeField',
+		],
+		'filter' => ['poolKind' => ['periodic'], 'retainerRateUnit' => ['hour']],
+		'label' => 'Support hours',
+		'listable' => false,
+		'fields' => [
+			'poolId',
+			'description',
+			'includedHours',
+			'usedHours',
+			'hoursLeft',
+			'periodStart',
+			'periodEnd',
+			'rolloverPolicy',
+			'status',
+		],
+		'fieldConfigs' => [
+			'includedHours' => ['label' => 'Hours in the bundle'],
+			'usedHours' => ['label' => 'Hours used'],
+			'hoursLeft' => ['label' => 'Hours left'],
+			'periodEnd' => ['label' => 'Last day'],
+		],
+	];
+
+	/**
 	 * A client-portal account's own subscriptions: a RecurringInvoiceProfile
 	 * whose customerMasterId is the customer whose externalReference is the
 	 * account's pipelinq.clientId claim (one-hop join). Not listable: rows the

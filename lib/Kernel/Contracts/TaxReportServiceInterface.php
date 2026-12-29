@@ -49,7 +49,7 @@ interface TaxReportServiceInterface {
 	 *                             specialDeductions, netTaxableIncome,
 	 *                             untaggedCount and estimatedLiability.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-25
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-25
 	 */
 	public function computeAnnual(string $administrationId, int $fiscalYear): array;
 
@@ -66,7 +66,7 @@ interface TaxReportServiceInterface {
 	 *                             specialDeductions, netTaxableIncome,
 	 *                             untaggedCount and breakdown.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-22
 	 */
 	public function computeQuarter(string $administrationId, int $fiscalYear, int $quarter): array;
 }//end interface

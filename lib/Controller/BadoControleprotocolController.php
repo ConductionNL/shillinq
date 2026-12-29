@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
 /**
  * GET /api/bado/aggregation — per-topic finding aggregation + proposed opinion.
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  */
 class BadoControleprotocolController extends Controller {
 	/**
@@ -96,7 +96,7 @@ class BadoControleprotocolController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	#[NoAdminRequired]
 	public function aggregation(): JSONResponse {
@@ -153,7 +153,7 @@ class BadoControleprotocolController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function exportAccountantsdossier(): JSONResponse {
@@ -228,7 +228,7 @@ class BadoControleprotocolController extends Controller {
 	 *
 	 * @return string|JSONResponse The protocol id, or the refusal.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function accessibleProtocol(): string|JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -272,7 +272,7 @@ class BadoControleprotocolController extends Controller {
 	 *
 	 * @return JSONResponse|null A 404 response when refused, null when allowed.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	private function requireAccessibleProtocol(string $protocolId): ?JSONResponse {
 		try {

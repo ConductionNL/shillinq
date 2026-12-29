@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ final class VoluntaryDeclineGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 */
 	public function testOnlyAVoluntaryContributionMayBeDeclined(): void {
 		$guard = new VoluntaryDeclineGuard();
@@ -49,7 +49,7 @@ final class VoluntaryDeclineGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 */
 	public function testAnOrdinaryInvoiceMayNotBeDeclined(): void {
 		self::assertFalse((new VoluntaryDeclineGuard())->requireVoluntary(['invoiceNumber' => 'INV-2026-0001', 'lifecycleState' => 'issued']));
@@ -61,7 +61,7 @@ final class VoluntaryDeclineGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 */
 	public function testAMalformedGroupIsRefused(): void {
 		$guard = new VoluntaryDeclineGuard();

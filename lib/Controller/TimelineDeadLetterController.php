@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
 
 declare(strict_types=1);
@@ -62,7 +62,7 @@ use Throwable;
 /**
  * Admin endpoints over the timeline dead-letter queue.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
 class TimelineDeadLetterController extends Controller {
 	/**
@@ -97,7 +97,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function index(): JSONResponse {
@@ -167,7 +167,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function retry(string $id): JSONResponse {
@@ -192,7 +192,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function retryFailed(string $id, Throwable $e): JSONResponse {
 		$this->logger->error(
@@ -216,7 +216,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse|null The rejection, or null when the request may proceed.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function retryGuard(string $id): JSONResponse|null {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -245,7 +245,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @throws Throwable When the container or OpenRegister fails.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function requeue(string $id): JSONResponse {
 		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
@@ -276,7 +276,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @throws Throwable When OpenRegister fails to save.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function requeueDead(array $store, array $row): JSONResponse {
 		$dead   = $row['dead'];
@@ -309,7 +309,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function buildRetryEntry(array $dead, string $nowIso): array {
 		return [
@@ -336,7 +336,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @throws Throwable When OpenRegister fails to save.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function saveTo(array $target, array $object): mixed {
 		$registerSlug = $target['registerSlug'];
@@ -360,7 +360,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @throws Throwable When OpenRegister fails to save.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function saveDead(array $store, array $row): string {
 		$dead   = $row['dead'];
@@ -389,7 +389,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function requeuedResponse(string $deadId, string $entryId, array $retry): JSONResponse {
 		$this->logger->info(

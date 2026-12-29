@@ -6,7 +6,7 @@ description: Prepare, submit, and track quarterly Btw-compensatiefonds (BCF) cla
 
 # BCF VAT Compensation Claims
 
-Recover non-recoverable VAT through the Btw-compensatiefonds (BCF) — the
+Recover non-recoverable VAT through the Btw-compensatiefonds (BCF). The
 quarterly compensation scheme through which Dutch municipalities,
 provinces, and water boards (`waterschap`) reclaim VAT charged on
 qualifying expenditure.
@@ -27,7 +27,7 @@ payment lands.
 
 - A Nextcloud account with **Shillinq** installed and enabled.
 - Your active administration's `administrationType` is `gemeente`,
-  `provincie`, or `waterschap` — the **Overheid → BCF-claims** menu
+  `provincie`, or `waterschap`. The **Overheid → BCF-claims** menu
   entry is hidden for non-public-sector administrations
   (`manifest.visibilityPredicate`).
 - VAT/BTW filing is configured for your administration (capability
@@ -40,7 +40,7 @@ payment lands.
   mixed-use facilities such as a leisure centre or town hall).
 - The fiscal period you intend to claim against is **closed** (T2
   period-close has been run). Shillinq blocks submission against an
-  open quarter — see [Troubleshooting](#troubleshooting).
+  open quarter. See [Troubleshooting](#troubleshooting).
 - A user holds the role `bcf-administrator` so the submission can be
   approved (the role is separate from `bcf-operator`, who prepares the
   claim).
@@ -64,7 +64,7 @@ The state diagram:
    └─────────────────────────────── (revert, rare, admin only) ───────────────────────────────────────────┘
 ```
 
-## Step 1 — Open the BCF claims index
+## Step 1: Open the BCF claims index
 
 1. Sign in to Nextcloud and open **Shillinq**.
 2. In the left sidebar choose **Overheid → BCF-claims**.
@@ -78,7 +78,7 @@ If you do not see the menu entry, your active administration is not a
 public-sector administration. Switch administrations from the
 administration switcher in the top bar.
 
-## Step 2 — Create a claim for the closed quarter
+## Step 2: Create a claim for the closed quarter
 
 1. From the BCF-claims index, click **Nieuwe claim** (+ icon).
 2. Fill in the create form:
@@ -94,10 +94,10 @@ administration switcher in the top bar.
 
 Shillinq creates the claim in `draft` state and navigates to the
 detail page. The compensable-VAT total and per-account breakdown are
-computed server-side from your GL on save — operators never edit those
+computed server-side from your GL on save. Operators never edit those
 figures directly.
 
-## Step 3 — Review the compensable breakdown
+## Step 3: Review the compensable breakdown
 
 The detail page shows:
 
@@ -111,19 +111,19 @@ The detail page shows:
 - **Attachments**: drag-and-drop supporting documents (PDF, spreadsheet)
   to the file area.
 - **Audit Trail** (sidebar): every state change, ordered newest first.
-  Immutable per the Archiefwet retention policy — claims cannot be
+  Immutable per the Archiefwet retention policy. Claims cannot be
   deleted.
 
 Verify the **Total Compensable Amount** matches the figure your
 controller expects from the quarterly internal review. If a known
 compensable account is missing from the breakdown, that almost always
-means its BBV mapping is missing the `bcfCompensable: true` flag — fix
+means its BBV mapping is missing the `bcfCompensable: true` flag. Fix
 the mapping (it audits the change), then re-save the claim and the
 breakdown updates.
 
 If the figure looks correct, you are ready to submit.
 
-## Step 4 — Send the claim for approval
+## Step 4: Send the claim for approval
 
 1. On the detail page click **Indienen ter goedkeuring** (the primary
    action button on a `draft` claim).
@@ -135,10 +135,10 @@ If the figure looks correct, you are ready to submit.
    `bcf-administrator` and displays the message **"Claim submitted for
    approval. Awaiting bcf-administrator review."**.
 4. The claim **stays in `draft` state** until a `bcf-administrator`
-   approves the task. The 7-day timeout is the default — see your admin
+   approves the task. The 7-day timeout is the default. See your admin
    to adjust it.
 
-## Step 5 — Approver decision
+## Step 5: Approver decision
 
 A user with the role `bcf-administrator` receives the approval task in
 their tasks list. From the task they see the quarter, the total amount,
@@ -152,7 +152,7 @@ the per-account breakdown, the operator's name, and the timestamp.
   appended to the audit trail and the operator is notified so they can
   revise and re-submit.
 
-## Step 6 — Quarterly DigiKoppeling submission
+## Step 6: Quarterly DigiKoppeling submission
 
 Once a quarter, Shillinq's scheduled workflow
 (`shillinq-bcf-quarterly-digikoppeling-submission`) invokes the
@@ -160,12 +160,12 @@ OpenConnector `digikoppeling-bcf` source for every claim in `submitted`
 state for the previous closed quarter. The source signs the payload and
 posts it to Belastingdienst. On success Shillinq stamps `submittedOn`.
 
-You do not click anything for this step — the cron handles it. The
+You do not click anything for this step. The cron handles it. The
 schedule defaults to the first day of every quarter at 09:00 and is
 operator-adjustable via the OpenRegister `ScheduledWorkflow` admin UI
 when Belastingdienst deadlines shift.
 
-## Step 7 — Settlement
+## Step 7: Settlement
 
 When Belastingdienst settles the payment, OpenConnector receives a
 CloudEvent (`nl.conduction.bcf-claim-settled`) and forwards it to
@@ -182,7 +182,7 @@ the event id, timestamp, and payload hash. From the detail page you can
 
 ## Frequently asked questions
 
-### My claim total is €0 — why can't I submit?
+### My claim total is €0: why can't I submit?
 
 REQ-BCF-003 blocks submission of an empty claim. Confirm that:
 
@@ -194,7 +194,7 @@ REQ-BCF-003 blocks submission of an empty claim. Confirm that:
 
 ### What is `compensablePercentage` for?
 
-Some accounts cover mixed use — for example a town hall that is used
+Some accounts cover mixed use. For example a town hall that is used
 for both public services (compensable) and rented out for commercial
 events (not compensable). Set `compensablePercentage` to the share that
 is compensable. Shillinq weights each posting by `amount × percentage /
@@ -204,10 +204,10 @@ mapping is audit-trailed for auditor review.
 ### What happens to past claims if I change a BBV mapping?
 
 Nothing. Submitted, accepted, and settled claims are frozen at
-submission time — the breakdown stored on the claim does **not**
+submission time. The breakdown stored on the claim does **not**
 recompute. Only `draft` claims see the new mapping next save.
 
-### The settlement webhook didn't arrive — what now?
+### The settlement webhook didn't arrive: what now?
 
 REQ-BCF-007 includes a manual fallback. As `bcf-administrator`, open
 the claim detail page and use the **Markeer als afgewikkeld**
@@ -225,7 +225,7 @@ approved. Add a note to the claim explaining why it is being left in
 
 ### What's the cadence of the submission workflow?
 
-The default schedule is quarterly (`0 9 1 */3 *` — first day of every
+The default schedule is quarterly (`0 9 1 */3 *`. First day of every
 quarter at 09:00). Your administrator can adjust it from the
 OpenRegister `ScheduledWorkflow` admin UI.
 
@@ -234,13 +234,13 @@ OpenRegister `ScheduledWorkflow` admin UI.
 | Error message | Cause | Fix |
 | --- | --- | --- |
 | **"Kwartaal is niet gesloten"** | The fiscal period for the claim quarter is still open. | Close the period first via the Period Close workflow, then return and submit. |
-| **"Claim is leeg"** | The recomputed total is 0 — there are no compensable postings. | Review BBV mapping for `bcfCompensable` + `compensablePercentage`; verify the quarter has the expected debit-side VAT postings. |
+| **"Claim is leeg"** | The recomputed total is 0. There are no compensable postings. | Review BBV mapping for `bcfCompensable` + `compensablePercentage`; verify the quarter has the expected debit-side VAT postings. |
 | **"Toegang tot deze administratie is niet toegestaan"** | The user does not belong to the administration that owns the claim. | Switch administration or ask an admin to grant membership. |
 | **"Goedkeuringstermijn verstreken"** | The 7-day approval timeout was exceeded; the task is closed. | The claim stays in `draft`. Re-submit it for approval. |
 | **Settlement webhook didn't update the claim** | Lost webhook, expired OpenConnector certificate, or wrong administration scope. | See the [manual fallback FAQ](#the-settlement-webhook-didnt-arrive--what-now). |
 
 If you cannot resolve an error, copy the **audit trail entry** for the
-failure and send it to your administrator — the audit trail is the
+failure and send it to your administrator. The audit trail is the
 authoritative reproduction for support cases.
 
 ## Where this fits

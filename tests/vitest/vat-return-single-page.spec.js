@@ -8,7 +8,7 @@
  * entry, Taxes card or reporting card may open BtwAangiften any more; the page
  * stays routable for a deep link to an existing VatReturn record.
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md
  */
 
 import { readFileSync } from 'node:fs'

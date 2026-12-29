@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Service\BudgetMonthFields
  * @covers \OCA\Shillinq\Service\LedgerGroupEntryKey
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
  */
 final class BudgetMonthFieldsTest extends TestCase {
 

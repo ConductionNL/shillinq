@@ -54,7 +54,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-5
  */
 
 declare(strict_types=1);
@@ -88,7 +88,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-5
  */
 class TenderNedAwardDetectedListener implements IEventListener, TenderNedAwardDetectedListenerInterface {
 
@@ -138,7 +138,7 @@ class TenderNedAwardDetectedListener implements IEventListener, TenderNedAwardDe
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-5
 	 *
 	 * KNOWN ADR-078 VIOLATION — gate-61, tracked in issue #1198. This handler
 	 * calls saveObject() inside another object's write. That is pre-existing:

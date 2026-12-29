@@ -50,7 +50,7 @@ interface UrencriteriumYearGuardInterface {
 	 *
 	 * @return int One of NORM_REGULIER / NORM_AO / NORM_MEEWERK.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-14
 	 */
 	public function bepaalDoelNorm(array $profiel): int;
 
@@ -67,7 +67,7 @@ interface UrencriteriumYearGuardInterface {
 	 * @return string NIET_TOEPASSELIJK when no loondienst, otherwise
 	 *                GROTENDEELS_ONDERNEMING / NIET_GROTENDEELS_ONDERNEMING.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-15
 	 */
 	public function bepaalGrotendeelsCriterium(float $enterpriseHours, float $employmentHours): string;
 
@@ -78,7 +78,7 @@ interface UrencriteriumYearGuardInterface {
 	 *
 	 * @return string The legal grondslag citation.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-14
 	 */
 	public function bepaalNormGrondslag(int $purposeNorm): string;
 }//end interface

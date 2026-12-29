@@ -8,7 +8,7 @@
  * multi-year section shows while loading, without budgets, and with a table
  * of ledger groups per fiscal year.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-13
  * @spec openspec/changes/archive/2026-09-29-planning-budget-editing/specs/budget-grid-view/spec.md
  */
 

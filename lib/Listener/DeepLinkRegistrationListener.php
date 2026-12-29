@@ -39,7 +39,7 @@ use OCP\IAppConfig;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/bookkeeping-chart-of-accounts/spec.md
- * @spec openspec/changes/shillinq-ap-push-notifications/specs/bookkeeping-accounts-payable-core/spec.md
+ * @spec openspec/specs/bookkeeping-accounts-payable-core/spec.md
  */
 class DeepLinkRegistrationListener implements IEventListener {
 	/**
@@ -70,7 +70,7 @@ class DeepLinkRegistrationListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bookkeeping-chart-of-accounts/spec.md
-	 * @spec openspec/changes/shillinq-ap-push-notifications/specs/bookkeeping-accounts-payable-core/spec.md
+	 * @spec openspec/specs/bookkeeping-accounts-payable-core/spec.md
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof DeepLinkRegistrationEvent === false) {

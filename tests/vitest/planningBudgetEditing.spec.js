@@ -134,7 +134,7 @@ describe('Pages', () => {
 		const detail = fragment.pages.find(
 			(p) => p.id === 'BegrotingswijzigingDetail',
 		).config
-		expect(detail.schema).toBe('Begrotingswijziging')
+		expect(detail.schema).toBe('BudgetAmendment')
 		expect(detail.actions[0]).toMatchObject({
 			type: 'lifecycle-transition',
 			transition: 'vaststellen',
