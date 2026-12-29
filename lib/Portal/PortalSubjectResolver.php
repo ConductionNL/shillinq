@@ -29,7 +29,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-002, REQ-SPPI-003)
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 /**
  * Checks the target shape and resolves the subject's customer.
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  */
 final class PortalSubjectResolver {
 	/**
@@ -82,7 +82,7 @@ final class PortalSubjectResolver {
 	 * @return bool True when the target is safe to use as an opaque id.
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function isOpaqueId(string $target): bool {
 		if ($target === '' || str_contains($target, '://') === true || str_contains($target, '..') === true) {
@@ -103,7 +103,7 @@ final class PortalSubjectResolver {
 	 * @return string|null The customer, or null when absent or malformed.
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-002)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function customerMasterId(object $objectService, string $subjectRef, string $audience): ?string {
 		if ($subjectRef === '' || $audience === '') {

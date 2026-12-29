@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-18
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Computes intercompany mirroring + reconciliation and validates the status flow.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-18
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -70,7 +70,7 @@ class IntercompanyJournalService implements IntercompanyJournalServiceInterface 
 	 *
 	 * @return int Amount in cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-18
 	 */
 	public function toCents(float|int|string $amount): int {
 		return Cents::fromEuros(amount: $amount);
@@ -90,7 +90,7 @@ class IntercompanyJournalService implements IntercompanyJournalServiceInterface 
 	 *
 	 * @return array<string,mixed> The mirrored destination-side entry data.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-18
 	 */
 	public function buildMirror(array $source): array {
 		$amountCents = $this->toCents(amount: ($source['amount'] ?? 0));
@@ -126,7 +126,7 @@ class IntercompanyJournalService implements IntercompanyJournalServiceInterface 
 	 *
 	 * @return float The variance in major currency units (>= 0).
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-18
 	 */
 	public function reconcileVariance(float|int|string $sourceAmount, float|int|string $destinationAmount): float {
 		$diffCents = abs(($this->toCents(amount: $sourceAmount) - $this->toCents(amount: $destinationAmount)));
@@ -141,7 +141,7 @@ class IntercompanyJournalService implements IntercompanyJournalServiceInterface 
 	 *
 	 * @return bool True when the two sides reconcile.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-18
 	 */
 	public function isBalanced(float|int|string $sourceAmount, float|int|string $destinationAmount): bool {
 		return ($this->toCents(amount: $sourceAmount) === $this->toCents(amount: $destinationAmount));
@@ -155,7 +155,7 @@ class IntercompanyJournalService implements IntercompanyJournalServiceInterface 
 	 *
 	 * @return bool True when the transition is permitted by the lifecycle.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-18
 	 */
 	public function isTransitionAllowed(string $from, string $to): bool {
 		if ($from === $to) {
@@ -176,7 +176,7 @@ class IntercompanyJournalService implements IntercompanyJournalServiceInterface 
 	 *
 	 * @return string The status after the edit.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-18
 	 */
 	public function statusAfterEdit(string $currentStatus): string {
 		if ($currentStatus === 'eliminatie_geboekt') {

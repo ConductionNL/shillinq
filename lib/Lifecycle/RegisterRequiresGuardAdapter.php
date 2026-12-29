@@ -26,7 +26,7 @@
  * registers that exact literal string as a service alias. Before this
  * change, shillinq registered none of them — not even for guards whose
  * class already existed (MandateEnforcer, BudgetBlocker, PeriodCloseGuard,
- * InventoryPostingGuard, KorThresholdGuard, ...): every one of those
+ * KorThresholdGuard, ...): every one of those
  * transitions ALSO hard-fails today. That pre-existing, fleet-wide gap is
  * filed separately (see shillinq#433) — fixing it for the dozens of
  * already-shipped guards is out of scope for shillinq#425, which is limited
@@ -49,7 +49,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 
 declare(strict_types=1);
@@ -71,7 +71,7 @@ use ReflectionNamedType;
  * A01:2021), matching the fail-closed convention every guard in this app
  * already follows internally.
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 final class RegisterRequiresGuardAdapter implements LifecycleGuardInterface {
 	/**
@@ -100,7 +100,7 @@ final class RegisterRequiresGuardAdapter implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult Allow or deny + optional message.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $userId is required by
 	 *     LifecycleGuardInterface::check()'s signature; this adapter does

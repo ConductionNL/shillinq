@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-30
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Covers run(), persistRun(), the owner/SLA escalation and narrative summary helpers.
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-30
  */
 #[CoversClass(FluxService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]

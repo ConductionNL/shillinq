@@ -62,7 +62,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-003
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-003
  */
 
 declare(strict_types=1);
@@ -105,7 +105,7 @@ final class BudgetSchemaSplitMigrator {
 	 *
 	 * @return string|null `TARGET_BBV`, `TARGET_COMMITMENT`, or `null` when unclassifiable.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-003
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-003
 	 */
 	public function classify(array $object): ?string {
 		$isBbv        = self::hasAllKeys(object: $object, keys: ['totalAmount', 'programmeStructure']);
@@ -156,7 +156,7 @@ final class BudgetSchemaSplitMigrator {
 	 *
 	 * @return array<string, mixed> The migrated (or unchanged) object.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-003
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-003
 	 */
 	public function mapObjectToRenamedSchema(array $object, string $from, string $to): array {
 		$self = ($object['@self'] ?? null);
@@ -186,7 +186,7 @@ final class BudgetSchemaSplitMigrator {
 	 *
 	 * @throws RuntimeException When any object is unclassifiable or the migrated count does not match the source count.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-003
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-003
 	 */
 	public function migrateBatch(array $sourceObjects): array {
 		$bbv = [];
@@ -231,7 +231,7 @@ final class BudgetSchemaSplitMigrator {
 	 *
 	 * @throws RuntimeException When the counts differ (no-row-loss guard).
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-003
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-003
 	 */
 	public function assertCountsMatch(int $sourceCount, int $migratedCount): void {
 		if ($sourceCount !== $migratedCount) {

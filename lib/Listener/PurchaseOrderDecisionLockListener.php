@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.4
  * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -42,7 +42,7 @@ use OCP\IUserSession;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.4
  */
 class PurchaseOrderDecisionLockListener implements IEventListener {
 
@@ -72,7 +72,7 @@ class PurchaseOrderDecisionLockListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.4
 	 */
 	public function handle(Event $event): void {
 		if ($this->userSession->getUser() === null) {
@@ -101,7 +101,7 @@ class PurchaseOrderDecisionLockListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.4
 	 */
 	private function createsChain(ObjectCreatingEvent $event): bool {
 		$entity = $event->getObject();
@@ -116,7 +116,7 @@ class PurchaseOrderDecisionLockListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.4
 	 */
 	private function changesChain(ObjectUpdatingEvent $event): bool {
 		$refuse = false;

@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Reads a seed file and imports its rows idempotently.
  *
- * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
  */
 class SeedImporter {
 
@@ -67,7 +67,7 @@ class SeedImporter {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	public function failed(string $message): array {
 		return [
@@ -83,7 +83,7 @@ class SeedImporter {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	public function nothingSeeded(string $message): array {
 		return [
@@ -101,7 +101,7 @@ class SeedImporter {
 	 *
 	 * @return array{missing: string, unreadable: string, invalid: string}
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	private function fileMessages(string $fileName): array {
 		return [
@@ -121,7 +121,7 @@ class SeedImporter {
 	 *
 	 * @return array<string, mixed> ['data' => decoded content] or ['error' => failed result].
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	public function read(string $fileName, ?array $messages=null): array {
 		$messages = ($messages ?? $this->fileMessages(fileName: $fileName));
@@ -154,7 +154,7 @@ class SeedImporter {
 	 *
 	 * @return array<string, mixed> Result with success flag, message, seeded and skipped counts.
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	public function import(SeedImport $import, SeedMessages $messages): array {
 		return $this->report(
@@ -175,7 +175,7 @@ class SeedImporter {
 	 *
 	 * @return array<string, mixed> Result with success flag, message, seeded and skipped counts.
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	public function importAsSystem(SeedImport $import, SeedMessages $messages): array {
 		return $this->report(
@@ -196,7 +196,7 @@ class SeedImporter {
 	 *
 	 * @return object
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	public function objectService(): object {
 		return $this->container->get('OCA\OpenRegister\Service\ObjectService');

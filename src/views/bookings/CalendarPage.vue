@@ -23,8 +23,8 @@
  `calendarId` from the route param (main.js sets `props: true` for any route
  declaring a `:` segment).
 
- @spec openspec/changes/bookings-resource-calendar/tasks.md#task-5
- @spec openspec/changes/bookings-resource-calendar/tasks.md#task-6
+ @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
+ @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 -->
 
 <template>

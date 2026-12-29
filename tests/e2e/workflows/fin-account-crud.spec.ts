@@ -18,7 +18,7 @@
  * that silently does not stick) is caught. The spec also opens the shillinq
  * SPA so the journey is anchored to a real authenticated app session.
  *
- * @spec openspec/changes/bookkeeping-trial-balance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

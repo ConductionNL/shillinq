@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-delegate-signing/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-shillinq-delegate-signing/tasks.md#task-14
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ use Psr\Log\LoggerInterface;
  *
  * Idempotent, fail-soft, never deletes or removes signatureFingerprint.
  *
- * @spec openspec/changes/shillinq-delegate-signing/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-shillinq-delegate-signing/tasks.md#task-14
  */
 class DelegateSigningMigrationRepair implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -89,7 +89,7 @@ class DelegateSigningMigrationRepair implements IRepairStep {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/shillinq-delegate-signing/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-shillinq-delegate-signing/tasks.md#task-14
 	 */
 	public function getName(): string {
 		return 'Shillinq: backfill signing-delegation consumer fields on legacy ACMReport objects (REQ-SIGN-009)';
@@ -103,7 +103,7 @@ class DelegateSigningMigrationRepair implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shillinq-delegate-signing/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-shillinq-delegate-signing/tasks.md#task-14
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */

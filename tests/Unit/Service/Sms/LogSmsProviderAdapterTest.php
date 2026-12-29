@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-22
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ final class LogSmsProviderAdapterTest extends TestCase {
 	/**
 	 * The adapter logs masked, body-free context and returns pending.
 	 *
-	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#log-sms-send-cost-for-future-billing
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md
 	 *
 	 * @return void
 	 */

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -105,7 +105,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-007)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-007)
 	 */
 	public function testAVoluntaryChargeIsMarkedOnTheInvoice(): void {
 		$charge = $this->builder->normaliseCharge($this->call(), '2026-09-27');
@@ -128,7 +128,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
 	 */
 	public function testTheInvoiceRecordsItsLanguage(): void {
 		$beneficiary = ['type' => 'learner', 'id' => 'child-a'];
@@ -148,7 +148,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-007)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-007)
 	 */
 	public function testACompulsoryChargeCarriesNoNotice(): void {
 		$charge = $this->builder->normaliseCharge($this->call(['voluntary' => false, 'kind' => 'lunch-supervision']), '2026-09-27');
@@ -169,7 +169,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function testTheInvoiceIsIssuedWithOneLineAndNoOrder(): void {
 		$charge = $this->builder->normaliseCharge($this->call(['revenueAccount' => '8400']), '2026-09-27');
@@ -199,7 +199,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function testRecipientAmountOverridesTheCharge(): void {
 		$charge = $this->builder->normaliseCharge($this->call(), '2026-09-27');
@@ -300,7 +300,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
 	 */
 	public function testTheRequestReferencesTheChargeableAndTheChild(): void {
 		$charge = $this->builder->normaliseCharge(
@@ -340,7 +340,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function testTheBeneficiaryFallsBackToTheCustomer(): void {
 		self::assertSame(
@@ -360,7 +360,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	#[DataProvider('malformedCalls')]
 	public function testNormaliseRefusesAMalformedCall(array $overrides, string $message): void {

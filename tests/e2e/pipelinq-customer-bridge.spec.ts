@@ -28,7 +28,7 @@
  *      reaching pipelinq.test (or any unreachable endpoint the dev
  *      stack happens to carry).
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
  */
 
 import { expect, test } from '@playwright/test'

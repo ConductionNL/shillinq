@@ -48,7 +48,7 @@ interface StockLedgerServiceInterface {
 	 *
 	 * @return float Recomputed on-hand quantity (rounded to 2 decimals).
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function quantityForLocation(
 		string $administrationId,
@@ -67,7 +67,7 @@ interface StockLedgerServiceInterface {
 	 *
 	 * @return float Reserved quantity (rounded to 2 decimals).
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function reservedForLocation(string $administrationId, string $locationId, string $sku): float;
 
@@ -83,7 +83,7 @@ interface StockLedgerServiceInterface {
 	 *
 	 * @return array<int,array<string,mixed>> Trace rows: {movementNumber, postedAt, movementType, sign, quantity, runningTotal}.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function traceLocation(string $administrationId, string $locationId, string $sku): array;
 }//end interface

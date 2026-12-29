@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use OCA\Shillinq\Support\Cents;
  * OCA\Shillinq\Lifecycle\VpbBerekeningGuard::<method>. Every method fails closed:
  * any exception or malformed input yields the neutral value (0.0 / '' / null).
  *
- * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
  */
 class VpbBerekeningGuard {
 	/**
@@ -87,7 +87,7 @@ class VpbBerekeningGuard {
 	 *
 	 * @return float The verschuldigde Vpb in EUR.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
 	 */
 	public function berekenVerschuldigdeVpb(?int $taxYear, ?float $taxableProfit): float {
 		try {
@@ -149,7 +149,7 @@ class VpbBerekeningGuard {
 	 *
 	 * @return string The regime code, or '' on failure.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
 	 */
 	public function bepaalVerliesRegime(?int $lossYear): string {
 		if ($lossYear === null) {
@@ -177,7 +177,7 @@ class VpbBerekeningGuard {
 	 *
 	 * @return string|null The verjaring date (YYYY-12-31), or null when unbounded/unknown.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
 	 */
 	public function bepaalVerjaardatum(?int $lossYear): ?string {
 		$regime = $this->bepaalVerliesRegime(lossYear: $lossYear);

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p2-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use RuntimeException;
 /**
  * Side-effect-free ACM report generator (REQ-WMO-006).
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p2-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -64,7 +64,7 @@ class AcmReportGenerator {
 	 *
 	 * @return array<string,mixed> ACMReport record matching the schema.
 	 *
-	 * @spec openspec/changes/shillinq-delegate-signing/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-shillinq-delegate-signing/tasks.md#task-8
 	 */
 	public function compose(array $input): array {
 		$period = (string)$input['period'];
