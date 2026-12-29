@@ -274,7 +274,7 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame(array_column($listable, 'id'), array_column($listPages, 'id'), $audience);
 			// A collection that is not listable only stands on the details page,
 			// or, for a client, is a row the site reads (its payment term).
-			$unlisted = ['customer' => ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], 'client' => ['myBilling', 'myStripCards', 'subscriptions']];
+			$unlisted = ['customer' => ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], 'client' => ['myBilling', 'myStripCards', 'mySupportHours', 'subscriptions']];
 			$this->assertSame($unlisted[$audience] ?? [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
 
 
@@ -1200,7 +1200,7 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertIsArray(actual: $manifest);
 		self::assertSame(expected: 'Facturen', actual: $manifest['label']);
 		self::assertSame(
-			expected: ['salesInvoices', 'paymentRequests', 'myBilling', 'myStripCards', 'subscriptions'],
+			expected: ['salesInvoices', 'paymentRequests', 'myBilling', 'myStripCards', 'mySupportHours', 'subscriptions'],
 			actual: array_column($manifest['collections'], 'id')
 		);
 		$join = ['register' => 'shillinq', 'schema' => 'CustomerMaster', 'scopeField' => 'externalReference', 'targetField' => 'id', 'match' => 'scopeField'];
@@ -1210,7 +1210,7 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		self::assertSame(
-			expected: ['customerId', 'debtor.customerMasterId', 'externalReference', 'clientId', 'customerMasterId'],
+			expected: ['customerId', 'debtor.customerMasterId', 'externalReference', 'clientId', 'clientId', 'customerMasterId'],
 			actual: array_column($manifest['collections'], 'scopeField')
 		);
 		self::assertSame(expected: [], actual: $manifest['actions']);
@@ -1309,6 +1309,45 @@ class PortalContributionProviderTest extends TestCase {
 			self::assertNotContains(needle: 'myStripCards', haystack: array_column($other['collections'], 'id'), message: $audience);
 		}
 	}//end testTheClientManifestReadsItsOwnStripCards()
+
+	/**
+	 * A client reads its own support bundles: periodic hour pools under the
+	 * strip cards' scope, read only, as rows the overview reads, in Dutch. A
+	 * strip card is not a support bundle and a support bundle is no strip card.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-hours/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestReadsItsOwnSupportBundles(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$byId     = array_column($manifest['collections'], null, 'id');
+		$hours    = $byId['mySupportHours'];
+
+		self::assertSame(expected: 'RetainerPool', actual: $hours['schema']);
+		self::assertSame(expected: 'pipelinq.clientId', actual: $hours['scopeClaim']);
+		// The same scope as the strip cards: through the customer's debtor code.
+		self::assertSame(expected: $byId['myStripCards']['scopeField'], actual: $hours['scopeField']);
+		self::assertSame(expected: $byId['myStripCards']['via'], actual: $hours['via']);
+		// Only periodic pools that count in hours; the strip cards keep only prepaid ones.
+		self::assertSame(expected: ['poolKind' => ['periodic'], 'retainerRateUnit' => ['hour']], actual: $hours['filter']);
+		self::assertSame(expected: ['prepaid'], actual: $byId['myStripCards']['filter']['poolKind']);
+		self::assertFalse(condition: $hours['listable']);
+		foreach (['includedHours', 'usedHours', 'hoursLeft', 'periodEnd', 'rolloverPolicy'] as $field) {
+			self::assertContains(needle: $field, haystack: $hours['fields']);
+		}
+
+		self::assertSame(expected: 'Supporturen', actual: $hours['label']);
+		self::assertSame(expected: 'Uren in de bundel', actual: $hours['fieldConfigs']['includedHours']['label']);
+		self::assertSame(expected: 'Uren gebruikt', actual: $hours['fieldConfigs']['usedHours']['label']);
+		self::assertSame(expected: 'Uren over', actual: $hours['fieldConfigs']['hoursLeft']['label']);
+		self::assertSame(expected: 'Laatste dag', actual: $hours['fieldConfigs']['periodEnd']['label']);
+
+		foreach (['customer', 'supplier', 'accountant', 'parent', 'employer'] as $audience) {
+			$other = $this->provider->getContribution(subject: ['audience' => $audience]);
+			self::assertNotContains(needle: 'mySupportHours', haystack: array_column($other['collections'], 'id'), message: $audience);
+		}
+	}//end testTheClientManifestReadsItsOwnSupportBundles()
 
 	/**
 	 * A client reads its own subscriptions for the limits on its environment
