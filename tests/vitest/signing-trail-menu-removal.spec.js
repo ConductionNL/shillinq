@@ -22,6 +22,10 @@ describe('the signing audit trail leaves the Bookkeeping menu (REQ-SIGN-007)', (
 		expect(json('src/menu-layout.json').removals).toContain('BookkeepingSigningTrail')
 	})
 
+	it('names the Audit Trail as the entry that replaces it (decided 28 Dec 2026)', () => {
+		expect(json('src/menu-layout.json').removalsReplacedBy.BookkeepingSigningTrail).toBe('BookkeepingAuditTrail')
+	})
+
 	it('keeps the page declared, so its route stays reachable by link', () => {
 		const pages = json('src/manifest.json').pages
 		const page = pages.find((entry) => entry.id === 'BookkeepingSigningTrail')

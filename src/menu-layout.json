@@ -158,6 +158,7 @@
 		"BookkeepingDestructionReport": "ReportingComplianceOverview",
 		"Iv3Rapportages": "ReportingComplianceOverview",
 		"SisaRapportages": "ReportingComplianceOverview",
-		"BtwAangiften": "VATReturns"
+		"BtwAangiften": "VATReturns",
+		"BookkeepingSigningTrail": "BookkeepingAuditTrail"
 	}
 }
