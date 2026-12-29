@@ -53,5 +53,11 @@ total.
   group 300). Seeding needs openregister#21482, because the report-templates schema did not list `sumexpr`.
 - Settled on a live stack: without a filter the tree reads the whole chart of accounts, so each roll-up filters
   on `accountType` (`revenue` or `expenses`).
+- The screen: since openregister#17529 a widget's `endpointSource` reads one section of a json render by its key
+  (`POST /apps/openregister/api/reports/generate`, `format: json`, `section`). A section with comparisons appears once
+  per period under the same key, and the engine answers the first, so only the current block is reachable by key.
+  The "Result last year" widget and the comparison columns wait on openregister#21500, which adds a `period` to that
+  read. The difference current minus comparison is not in the json document, so the account tables need either a
+  difference in the engine or a column the widget computes; that is decided when the screen is built.
 - `StatementPeriods::comparisonRange` steps back by whole months for a month-aligned period, as the
   engine's `compareWithPreviousPeriod` does; the parity test covers a quarter and a year to date.

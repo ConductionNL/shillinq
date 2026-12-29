@@ -7,4 +7,5 @@
 - [ ] Parity test: old profit and loss statement code against the template on a fixture
   - [ ] Waits on openregister#21469 (tree filter) and #21482 (sumexpr in the schema), and on #4283 for `postingDate`
 - [ ] Point the screen, route, exports and schedules at the engine
+  - [ ] Waits on openregister#21500 (a widget reads a comparison block of a section)
 - [ ] Remove the old classes, routes and tests
