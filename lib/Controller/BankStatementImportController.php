@@ -94,7 +94,7 @@ class BankStatementImportController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/shillinq-bank-statement-wizard/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -177,7 +177,7 @@ class BankStatementImportController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	private function importFailed(\Throwable $e): JSONResponse {
 		$this->logger->error('BankStatementImportController.import failed', ['exception' => $e]);

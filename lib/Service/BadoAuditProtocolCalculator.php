@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use OCA\Shillinq\Support\Cents;
  * conditional decision tree the declarative engine cannot yet express
  * (ADR-031).
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  */
 class BadoAuditProtocolCalculator {
 	/**
@@ -79,7 +79,7 @@ class BadoAuditProtocolCalculator {
 	 *
 	 * @return int Amount in whole cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function toCents(mixed $amount): int {
 		return Cents::fromEuros(amount: $amount);
@@ -100,7 +100,7 @@ class BadoAuditProtocolCalculator {
 	 *
 	 * @return array<int,string> Field names whose ceiling exceeds the statutory maximum (or is negative).
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-6
 	 */
 	public function validateCeilings(array $row): array {
 		$approvalFields = [
@@ -147,7 +147,7 @@ class BadoAuditProtocolCalculator {
 	 *
 	 * @return array{approvalCents: int, qualificationCents: int}
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function ceilingCentsForAxis(mixed $materialityAmount, array $row, string $axis): array {
 		$materialityCents = $this->toCents(amount: $materialityAmount);
@@ -187,7 +187,7 @@ class BadoAuditProtocolCalculator {
 	 *
 	 * @return string One of: acceptabel, te-corrigeren, materieel.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-9
 	 */
 	public function classifySeverity(array $finding, array $toleranceRow, mixed $materialityAmount): string {
 		$axis = $this->exceptionAxis(finding: $finding);
@@ -273,7 +273,7 @@ class BadoAuditProtocolCalculator {
 	 *
 	 * @return array<int,array<string,mixed>> One row per topic with counts + verdict.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function aggregateFindings(array $findings): array {
 		$byTopic = [];
@@ -408,6 +408,8 @@ class BadoAuditProtocolCalculator {
 	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
 	 *
 	 * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) scope-limitation is a first-class BADO decision-tree input, not a behaviour toggle.
 	 */
 	public function deriveOpinion(array $topicVerdicts, AuditBasis $basis): string {
 		$baseCents = $this->toCents(amount: $basis->baseAmount);
@@ -480,7 +482,7 @@ class BadoAuditProtocolCalculator {
 	 *
 	 * @return bool True when both four-eye fields and both axes are populated.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function isFourEyeComplete(array $finding): bool {
 		$hasController = (trim((string)($finding['controllerResponse'] ?? '')) !== '');

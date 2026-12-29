@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,14 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\UrenAlertService;
+use OCA\Shillinq\Service\HoursAlertService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The alert builders return the same shapes, log the same lines and list the same actions.
  */
-final class UrenAlertServiceGoldenTest extends TestCase {
+final class HoursAlertServiceGoldenTest extends TestCase {
 
 	private const TEKORT = [
 		'Plan 75 extra uur in de resterende maanden om de norm te halen',
@@ -96,7 +96,7 @@ final class UrenAlertServiceGoldenTest extends TestCase {
 	public function testKwartaalAlertGolden(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with(
-			'UrenAlertService: bouwKwartaalAlert called on non-quarter-end date',
+			'HoursAlertService: buildQuarterAlert called on non-quarter-end date',
 			['date' => '2026-09-29']
 		);
 		$infos = [];
@@ -105,15 +105,15 @@ final class UrenAlertServiceGoldenTest extends TestCase {
 				$infos[] = [$message, $context];
 			}
 		);
-		$service = new UrenAlertService(logger: $logger);
+		$service = new HoursAlertService(logger: $logger);
 
-		$alert = $service->bouwKwartaalAlert(year: $this->year(forecast: 1150.0), date: '2026-09-30');
-		$service->bouwKwartaalAlert(year: $this->year(forecast: 1150.0), date: '2026-09-29');
+		$alert = $service->buildQuarterAlert(year: $this->year(forecast: 1150.0), date: '2026-09-30');
+		$service->buildQuarterAlert(year: $this->year(forecast: 1150.0), date: '2026-09-29');
 
 		$this->assertSame($this->seeded(type: 'QUARTER_END', urgency: 'INFO', date: '2026-09-30') + ['actionPerspective' => self::TEKORT], $alert);
 		$context = ['enterpriseId' => 'ond-1', 'date' => '2026-09-30', 'thresholdStatus' => 'RISK'];
-		$this->assertSame(['UrenAlertService: quarter-end alert built', $context], $infos[0]);
-		$this->assertSame(['UrenAlertService: quarter-end alert built', ['date' => '2026-09-29'] + $context], [$infos[1][0], ['date' => $infos[1][1]['date']] + $infos[1][1]]);
+		$this->assertSame(['HoursAlertService: quarter-end alert built', $context], $infos[0]);
+		$this->assertSame(['HoursAlertService: quarter-end alert built', ['date' => '2026-09-29'] + $context], [$infos[1][0], ['date' => $infos[1][1]['date']] + $infos[1][1]]);
 		$this->assertSame(['enterpriseId', 'date', 'thresholdStatus'], array_keys($infos[1][1]));
 
 	}//end testKwartaalAlertGolden()
@@ -126,10 +126,10 @@ final class UrenAlertServiceGoldenTest extends TestCase {
 	public function testOmslagAlertGolden(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with(
-			'UrenAlertService: bouwOmslagAlert called for non-escalating transition',
+			'HoursAlertService: bouwOmslagAlert called for non-escalating transition',
 			['oldStatus' => 'CRITICAL', 'newStatus' => 'RISK']
 		);
-		$service = new UrenAlertService(logger: $logger);
+		$service = new HoursAlertService(logger: $logger);
 		$today   = gmdate('Y-m-d');
 
 		$this->assertSame(
@@ -151,7 +151,7 @@ final class UrenAlertServiceGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandelingsperspectiefGolden(): void {
-		$service = new UrenAlertService(logger: $this->createMock(LoggerInterface::class));
+		$service = new HoursAlertService(logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(self::TEKORT, $service->handelingsperspectief(year: $this->year(forecast: 1150.0)));
 		$this->assertSame(self::BEHAALD, $service->handelingsperspectief(year: $this->year(forecast: 1225.0)));

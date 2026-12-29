@@ -77,7 +77,7 @@ class PreferencesController extends Controller {
 	 * @return JSONResponse `{value: string|null}`.
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md#requirement-mechanical-boilerplate-served-by-apphost-generics
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 *
 	 * @no-admin-idor-exempt No object is addressed. The read is keyed by the
@@ -121,7 +121,7 @@ class PreferencesController extends Controller {
 	 * @return JSONResponse `{value: string|null}`.
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md#requirement-mechanical-boilerplate-served-by-apphost-generics
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 *
 	 * @no-admin-idor-exempt No object is addressed. The write is keyed by the

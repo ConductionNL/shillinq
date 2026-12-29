@@ -42,7 +42,7 @@ interface KlantbeeldResultInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function isEmpty(): bool;
 
@@ -51,7 +51,7 @@ interface KlantbeeldResultInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function jsonSerialize(): array;
 }//end interface

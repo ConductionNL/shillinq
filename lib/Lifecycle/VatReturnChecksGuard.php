@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCA\Shillinq\Service\Vat\VatReturnCheckService;
 /**
  * Submit precondition of a BTW return: no failing blocking check.
  *
- * @spec openspec/changes/tax-vat-return-from-books/specs/bookkeeping-vat-btw-filing/spec.md#requirement-checks-run-on-the-vat-return-and-block-filing-when-they-fail-req-tvrb-001
+ * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#requirement-checks-run-on-the-vat-return-and-block-filing-when-they-fail-req-tvrb-001
  */
 class VatReturnChecksGuard {
 
@@ -56,7 +56,7 @@ class VatReturnChecksGuard {
 	 *
 	 * @throws PostingRefusedException When a blocking check fails, naming it.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.2
 	 */
 	public function canSubmit(string|array $returnOrId): bool {
 		$returnId = $returnOrId;

@@ -498,3 +498,71 @@ describe('PrepareIcpStatementModal', () => {
 		expect(view.vm.supplyTypeLabel('X')).toBe('X')
 	})
 })
+
+describe('the ICP periodicity (REQ-ICP-002)', () => {
+	const monthly = {
+		periodicity: 'monthly',
+		switch: {
+			switchFrom: 'quarterly',
+			switchTo: 'monthly',
+			effectiveDate: '2026-04-01',
+			triggerQuarter: '2026-Q1',
+			status: 'active',
+		},
+		revertOffered: false,
+	}
+
+	beforeEach(() => {
+		http.get.mockReset()
+		http.post.mockReset()
+	})
+
+	it('shows the banner and offers only months while monthly filing is in force', () => {
+		expect(api.icpPeriodicityBanner(monthly)).toBe(
+			'Monthly filing is required from 2026-04 because goods supplies exceeded EUR 50,000 in 2026-Q1.',
+		)
+		expect(api.icpPeriodKinds(monthly)).toEqual(['month'])
+	})
+
+	it('shows no banner and both kinds while filing is quarterly', () => {
+		const quarterly = {
+			periodicity: 'quarterly',
+			switch: null,
+			revertOffered: false,
+		}
+		expect(api.icpPeriodicityBanner(quarterly)).toBe('')
+		expect(api.icpPeriodKinds(quarterly)).toEqual(['quarter', 'month'])
+		expect(api.icpPeriodKinds(null)).toEqual(['quarter', 'month'])
+	})
+
+	it('asks to go back to quarterly only when it is offered', () => {
+		expect(
+			api.icpRevertQuestion({ ...monthly, revertOffered: true }, 2026),
+		).toBe(
+			'Periodicity may revert to quarterly for 2026 based on 2025 thresholds. Confirm to proceed or keep monthly.',
+		)
+		expect(api.icpRevertQuestion(monthly, 2026)).toBe('')
+	})
+
+	it('reads the status and confirms the revert through the routes the controller serves', async () => {
+		http.get.mockResolvedValue({ data: monthly })
+		http.post.mockResolvedValue({ data: { switchTo: 'quarterly' } })
+
+		expect(await api.fetchIcpPeriodicity('adm-1', '2026-04-10')).toEqual(monthly)
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/icp/periodicity/status',
+			{ params: { administration_id: 'adm-1', date: '2026-04-10' } },
+		)
+		expect(await api.revertIcpPeriodicity('adm-1', 2026)).toEqual({
+			switchTo: 'quarterly',
+		})
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/icp/periodicity/revert',
+			{ administration_id: 'adm-1', year: 2026 },
+		)
+
+		const routes = fs.readFileSync(path.join(ROOT, 'appinfo/routes.php'), 'utf8')
+		expect(routes).toContain("'url' => '/api/icp/periodicity/status'")
+		expect(routes).toContain("'url' => '/api/icp/periodicity/revert'")
+	})
+})

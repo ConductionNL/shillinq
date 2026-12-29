@@ -19,8 +19,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/facturx-cii-conformance/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-002
- * @spec openspec/changes/facturx-cii-conformance/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-008
+ * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-002
+ * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-008
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -167,7 +167,7 @@ final class InvoicePdfGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
+	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
 	 */
 	public function testTheHybridPdfPrintsTheArInvoiceLines(): void {
 		$result = (new InvoicePdfGenerator())->generateHybridPdf(
@@ -191,7 +191,7 @@ final class InvoicePdfGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
+	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
 	 */
 	public function testTheHtmlRowReadsEitherLineShape(): void {
 		$html = (new InvoicePdfGenerator())->generateHtml(

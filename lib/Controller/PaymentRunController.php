@@ -114,7 +114,7 @@ class PaymentRunController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/payment-run-sepa-export/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -148,7 +148,7 @@ class PaymentRunController extends Controller {
 	 *
 	 * @return array<string, mixed>|JSONResponse The run, or the 404.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function accessibleRun(string $id): array|JSONResponse {
 		$run = $this->resolveRun(id: $id);
@@ -287,7 +287,7 @@ class PaymentRunController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/payment-run-sepa-export/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-12
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Computes year-end forecast hours and confidence from a 12-week rolling average.
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-12
  */
 final class UrenPrognoseService {
 
@@ -105,7 +105,7 @@ final class UrenPrognoseService {
 	 *
 	 * @return array<string, mixed> UrenPrognose record shape.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-12
 	 */
 	public function bouwPrognose(array $input): array {
 		$asOf = (string)($input['asOf'] ?? gmdate('Y-m-d'));
