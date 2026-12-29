@@ -11,10 +11,13 @@
  */
 
 import { describe, expect, it } from 'vitest'
+import { expandPageTemplates } from '../../node_modules/@conduction/nextcloud-vue/src/utils/expandPageTemplates.js'
 
 const manifest = (await import('../../src/manifest.json')).default
 const register = (await import('../../lib/Settings/shillinq_register.json')).default
-const page = (id) => manifest.pages.find((p) => p.id === id)
+// Detail pages written as template instances count as pages, as they do at boot.
+const pages = expandPageTemplates(manifest, { throwOnError: true }).pages
+const page = (id) => pages.find((p) => p.id === id)
 const properties = (schema) => register.components.schemas[schema].properties
 const keys = (columns) => columns.map((c) => c.key)
 
