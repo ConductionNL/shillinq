@@ -45,7 +45,13 @@ total.
   markers there too, the template reads the tree without an administration filter, and the first node per account number wins. That gives the same tree when the
   administrations share their chart of accounts, and wrong captions or subtotals when they do not (fix: openregister#21469); the figures
   per account stay right because the lines themselves are filtered. Tracked as an OpenRegister story.
-- Whether the engine's comparison output carries the difference, or the screen computes it from the
-  two values.
+- Settled on a live stack (29 Dec 2026): each comparison is its own block of the section, labelled with its
+  period, with the same groups and no difference. The screen computes the difference current minus comparison
+  per row and per total, as `ProfitLossComparison` did. A quarter (October to December) stepped back to July to
+  September.
+- Settled on a live stack: `sumexpr` rolls up like `sum` (expenses 300 on a debit line of -300, its parent
+  group 300). Seeding needs openregister#21482, because the report-templates schema did not list `sumexpr`.
+- Settled on a live stack: without a filter the tree reads the whole chart of accounts, so each roll-up filters
+  on `accountType` (`revenue` or `expenses`).
 - `StatementPeriods::comparisonRange` steps back by whole months for a month-aligned period, as the
   engine's `compareWithPreviousPeriod` does; the parity test covers a quarter and a year to date.
