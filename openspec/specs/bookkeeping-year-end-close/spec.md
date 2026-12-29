@@ -205,6 +205,7 @@ Both pages MUST be rendered by the generic
 components — no bespoke Vue files (per ADR-024 Tier-4).
 
 #### Scenario: The detail page surfaces the close action when allowed
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingYearEndCloseScenariosTest.php::testTheDetailPageOffersTheCloseActionOnAnOpenYearBehindThePeriodGuard (phpunit)
 
 - **GIVEN** a `FiscalYear` in state `open`, all periods within it
   in state `closed` (per T3 `bookkeeping-period-close`), and an
