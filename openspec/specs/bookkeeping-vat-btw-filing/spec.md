@@ -527,7 +527,6 @@ refusal SHALL name the failing check.
 
 #### Scenario: A clean return passes
 <!-- @e2e exclude partly covered by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testACleanReturnOrAWarningOnlyMaySubmit (phpunit) — a return with no failing check may submit, and a warning does not block it. The submitted state follows only with a configured SBR connection, which tests/e2e/vat-return-submit-without-connection.spec.ts shows is absent by default -->
-@e2e exclude covered in part by tests/Unit/Lifecycle/VatReturnChecksGuardTest.php::testACleanReturnOrAWarningOnlyMaySubmit (phpunit: a return whose checks pass, or that only has a warning, may submit). Not covered: pressing Submit and the return showing state submitted, which is OpenRegister's lifecycle.
 
 - GIVEN a Q3 2026 return with all checks passed
 - WHEN the controller presses Submit
