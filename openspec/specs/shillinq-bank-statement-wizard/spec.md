@@ -39,6 +39,7 @@ before the file picker is presented. The step MUST also offer a discoverable
 operator can choose automatic imports instead of a manual upload.
 
 #### Scenario: Format selection reveals format-specific guidance
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard renders step 1 with a format: its instructions and the file field accepting its extensions (vitest)
 
 - **Given** the wizard is open on step 1
 - **When** the bookkeeper selects **CAMT.053 XML**
@@ -46,6 +47,7 @@ operator can choose automatic imports instead of a manual upload.
 - **And** a file picker accepting the chosen format becomes available
 
 #### Scenario: PSD2 link is discoverable from the import flow
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard step 1 sends the PSD2 link to the admin settings and closes (vitest)
 
 - **Given** the wizard is open on step 1
 - **When** the bookkeeper clicks **Connect via PSD2**
@@ -60,12 +62,14 @@ of accounts via an accessible `NcSelect` (carrying an `inputLabel`). For repeat
 imports from the same IBAN the mapping MUST be remembered and this step skipped.
 
 #### Scenario: Operator maps the statement IBAN to a GL account
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard import imports, remembers the IBAN mapping and reports the result (vitest: the chosen glAccountId is what the import posts and remembers)
 
 - **Given** the wizard is on step 2 with a parsed statement IBAN
 - **When** the operator selects a GL account in the mapping `NcSelect`
 - **Then** the chosen `glAccountId` is captured for the import
 
 #### Scenario: A remembered IBAN skips the mapping step
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard step 1 skips the mapping step and imports for a remembered IBAN (vitest)
 
 - **Given** the statement IBAN already has a stored mapping in
   `localStorage['shillinq:bank-iban-map']`
@@ -97,6 +101,7 @@ displays `transactionCount` and the matched / unmatched breakdown.
   unmatchedCount: N }`
 
 #### Scenario: Unparseable input is rejected
+@e2e exclude covered by tests/Unit/Controller/BankStatementImportControllerTest.php::testUnparseableInputReturns422 (phpunit)
 
 - **Given** an empty or unparseable upload
 - **When** it is POSTed to the import endpoint
@@ -104,6 +109,7 @@ displays `transactionCount` and the matched / unmatched breakdown.
   objects
 
 #### Scenario: The endpoint never trusts a client administrationId
+@e2e exclude covered by tests/Unit/Controller/BankStatementImportControllerTest.php::testNeverTrustsClientAdministrationId (phpunit)
 
 - **Given** a request body carrying an `administrationId` field
 - **When** the import runs
@@ -121,6 +127,7 @@ that returns to the dashboard, the wizard MUST emit `cn:widget:refresh` for the
 payables and receivables widgets so they reload.
 
 #### Scenario: Import and review navigates to reconciliation
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard leaving review sets the breadcrumb, refreshes both widgets, closes and opens reconciliation (vitest)
 
 - **Given** the wizard is on the summary step after a successful import
 - **When** the operator clicks **Import and review matches**
