@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,7 +27,7 @@ namespace OCA\Shillinq\Lifecycle;
  * reason codes, shared by the per-line steps of one post check. Built and
  * used only by VarianceGate.
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
  */
 final class VariancePostCheck {
 	/**

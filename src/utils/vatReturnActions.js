@@ -12,7 +12,7 @@ import PrepareVatReturnModal from '../modals/PrepareVatReturnModal.vue'
  * Header action: open the Prepare return dialog.
  *
  * @return {Promise<unknown>} The dialog's close payload.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
  */
 export function openPrepareVatReturn() {
 	return spawnDialog(PrepareVatReturnModal, {})

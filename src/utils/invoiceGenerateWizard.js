@@ -38,7 +38,7 @@ const FIXED_FEE_MODELS = Object.freeze(['fixed_fee', 'mixed'])
  * Header action: open the Generate invoices dialog.
  *
  * @return {Promise<unknown>} The dialog's close payload.
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 export function openInvoiceGenerateWizard() {
 	return spawnDialog(InvoiceGenerateWizard, {})
@@ -61,7 +61,7 @@ export function idOf(row) {
  *
  * @param {object} source The source step: customerId, projectId, fromDate, toDate, billingModel.
  * @return {Promise<{timeEntries: Array<object>, expenses: Array<object>, readings: Array<object>}>} The candidates.
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 export async function loadCandidates(source) {
 	const { customerId, projectId, fromDate, toDate, billingModel } = source
@@ -88,7 +88,7 @@ export async function loadCandidates(source) {
  * @param {object} source The source step.
  * @param {object} chosen The ids chosen per kind: timeEntryIds, expenseIds, meterReadingIds.
  * @return {object} The request body InvoiceGenerationRequest::fromArray reads.
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 export function buildGenerateRequest(source, chosen) {
 	return {
@@ -151,7 +151,7 @@ function fixedFeeFields(source) {
  *
  * @param {object} chosen The ids chosen per kind.
  * @return {number} The count.
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 export function chosenCount(chosen) {
 	return ['timeEntryIds', 'expenseIds', 'meterReadingIds'].reduce(
@@ -165,7 +165,7 @@ export function chosenCount(chosen) {
  *
  * @param {object} request The generation request.
  * @return {Promise<object>} The draft invoice with its summary.
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 export async function draftInvoice(request) {
 	const { data } = await axios.post(
@@ -180,7 +180,7 @@ export async function draftInvoice(request) {
  *
  * @param {string} invoiceId The draft's id.
  * @return {Promise<object>} The server's answer.
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 export async function postInvoice(invoiceId) {
 	const { data } = await axios.post(

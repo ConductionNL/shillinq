@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-04-manifest-routes/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-04-manifest-routes/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use OCP\IUserSession;
 /**
  * Thin page controller for the Budget BBV Mapping index + detail pages.
  *
- * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-04-manifest-routes/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-04-manifest-routes/tasks.md
  */
 class BudgetBBVMappingController extends Controller {
 
@@ -110,7 +110,7 @@ class BudgetBBVMappingController extends Controller {
 	 * @return JSONResponse {register: string, schema: string, detailRoute: string}
 	 *
 	 * @spec openspec/specs/bookkeeping-waterschappen-bbv-variant/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -154,7 +154,7 @@ class BudgetBBVMappingController extends Controller {
 	 * @return JSONResponse {id: string, register: string, schema: string, indexRoute: string}
 	 *
 	 * @spec openspec/specs/bookkeeping-waterschappen-bbv-variant/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

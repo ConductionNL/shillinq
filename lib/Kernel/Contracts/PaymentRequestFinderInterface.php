@@ -66,7 +66,7 @@ interface PaymentRequestFinderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The requests.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whose rights a read runs under
 	 * is data the caller decides, not a mode that changes what the method does.

@@ -505,6 +505,11 @@
                 []
             ],
             [
+                "find",
+                "SupplierInvoice",
+                []
+            ],
+            [
                 "hours",
                 "2026-01-01",
                 "2026-04-30"
@@ -590,6 +595,11 @@
             [
                 "find",
                 "APTransaction",
+                []
+            ],
+            [
+                "find",
+                "SupplierInvoice",
                 []
             ],
             [
@@ -1057,6 +1067,13 @@
             "hoursSource": "unavailable"
         },
         "events": [
+            [
+                "warning",
+                "FinancialDashboardService: ObjectService unavailable",
+                {
+                    "exception": "no OR"
+                }
+            ],
             [
                 "warning",
                 "FinancialDashboardService: ObjectService unavailable",

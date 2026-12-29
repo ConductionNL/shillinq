@@ -20,7 +20,7 @@
  * (matching the inventory-mobile-scanner-helpers.test.mjs pattern). The Vue
  * components import them and stay declarative.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
  */
 
 /**

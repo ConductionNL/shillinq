@@ -8,7 +8,7 @@
  * the template bound, and each sends the documents request with exactly the
  * filters that are set.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-22
  */
 
 import axios from '@nextcloud/axios'

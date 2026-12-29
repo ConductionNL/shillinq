@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-21
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCA\Shillinq\Kernel\Model\DunningChannelSendResult;
 /**
  * Default log-backed PostNL adapter.
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-21
  */
 class LogPostNLAdapter implements PostNLAdapterInterface {
 	/**
@@ -53,7 +53,7 @@ class LogPostNLAdapter implements PostNLAdapterInterface {
 	 *
 	 * @return DunningChannelSendResult The dispatch outcome.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-21
 	 */
 	public function sendRegisteredLetter(array $payload): DunningChannelSendResult {
 		$barcode = '3S' . str_pad((string)random_int(1, 9999999999999), 13, '0', STR_PAD_LEFT);

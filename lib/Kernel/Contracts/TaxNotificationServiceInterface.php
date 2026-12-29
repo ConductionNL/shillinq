@@ -46,7 +46,7 @@ interface TaxNotificationServiceInterface {
 	 *
 	 * @return int The number of reminders dispatched.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-37
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-37
 	 */
 	public function dispatchDueReminders(?DateTimeInterface $now = null): int;
 }//end interface

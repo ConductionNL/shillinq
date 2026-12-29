@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-invoice-pdf-export-with-ubl-peppol-support/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-001
+ * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -175,7 +175,7 @@ final class ArInvoiceUblMapperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/bookkeeping-einvoicing-ubl-peppol/spec.md (REQ-EINV-010)
+	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md (REQ-EINV-010)
 	 */
 	public function testCustomerReferenceIsTheBuyerReference(): void {
 		$invoice = $this->issuedInvoice();
@@ -195,7 +195,7 @@ final class ArInvoiceUblMapperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/bookkeeping-einvoicing-ubl-peppol/spec.md (REQ-EINV-010)
+	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md (REQ-EINV-010)
 	 */
 	public function testNoCustomerReferenceWritesNoBuyerReference(): void {
 		$invoice = $this->issuedInvoice();

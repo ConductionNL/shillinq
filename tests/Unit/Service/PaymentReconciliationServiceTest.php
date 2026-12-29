@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005)
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -371,7 +371,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	public function testAnEntityRowIsReadThroughItsSerialisedForm(): void {
 		$saved = [];
@@ -751,7 +751,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-006)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-006)
 	 */
 	public function testAnInvoiceBackedObjectRequestSettlesItsInvoiceAndBooksNoReceipt(): void {
 		$saved = [];
@@ -828,7 +828,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-006)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-006)
 	 */
 	public function testAnInvoiceCarryingOnlyLifecycleStateIsSettled(): void {
 		$saved = [];
@@ -853,7 +853,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-009)
 	 */
 	public function testACaptureStampsTheSettledEdgeOnce(): void {
 		$saved = [];
@@ -885,7 +885,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-009)
 	 */
 	public function testAnUnappliedCaptureWritesNoSettledEdge(): void {
 		$saved = [];
@@ -911,7 +911,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	public function testTheObjectReceiptIsAJournalEntryTheRegisterAccepts(): void {
 		$saved = [];
@@ -949,7 +949,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	public function testARefusedPostingLeavesTheCaptureUnapplied(): void {
 		$saved = [];
