@@ -198,6 +198,12 @@ export default {
 			return row[key] ?? ''
 		},
 
+		/**
+		 * Open the mapping detail page for a programme row and tell embedders.
+		 *
+		 * @param {object} row The clicked programme row.
+		 * @spec openspec/specs/bookkeeping-waterschappen-bbv-variant/spec.md
+		 */
 		openRow(row) {
 			this.$emit('row-click', row)
 			if (this.$router && row.programmeCode) {
