@@ -111,6 +111,7 @@ A call-off within the remaining ceiling MUST increment `drawnAmount`.
 The purchase order form SHALL let a buyer pick an active framework agreement of the supplier. Lines for items on the agreement SHALL take the agreed price, and the order SHALL count against the agreement's ceiling.
 
 #### Scenario: A call-off takes the agreed price
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderServiceTest.php::testACallOffTakesTheAgreedPriceAndDrawsTheCeilingDown (phpunit): an order line for a product on the agreement takes the agreed unit price whatever the buyer typed, and the drawn amount rises by the agreed total, leaving 9,160 of the ceiling free in the spec's example
 
 - **GIVEN** an agreement with a supplier at EUR 42 per box of paper and EUR 10,000 left under the ceiling
 - **WHEN** a buyer orders 20 boxes against the agreement
