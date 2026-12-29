@@ -249,7 +249,9 @@ or milestone achieved; no calculation needed.
   - % complete = 480K / 900K = 53.3%
   - Cumulative revenue = 53.3% × 1M = EUR 533K
   - Period revenue = EUR 533K - prior cumulative (delta to post to GL)
-  - Revised gross margin = 1M / 900K - 1 = 11% (vs. original 25%) → alert for onerous-contract test
+  - Revised gross margin = (1M - 900K) / 1M = 10% (vs. original (1M - 800K) / 1M = 20%): margin on revenue, as `RevenueRecognitionCalculator::revisedMargin()` computes it → alert for onerous-contract test
+
+@e2e exclude covered by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testRevisedMargin (phpunit)
 
 #### Scenario: Output method with units delivered
 
