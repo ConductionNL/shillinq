@@ -306,6 +306,8 @@ survive that consolidation:
 
 
 #### Scenario: Consolidation re-points the marker, consumers unchanged
+@e2e exclude describes a future schema merge that has not happened, so there is nothing to run; partly covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffRulesAreKeyedToKinds and ::testExactlyOneSchemaImplementsEachKind (phpunit: the handoff rules name kinds, never a schema slug or an app id, and exactly one schema implements each kind, so the marker can move to another schema without a consumer change). Re-test when the consolidation lands.
+
 
 - **GIVEN** a future consolidation replaces `ARInvoice` with a merged canonical
   invoice schema
