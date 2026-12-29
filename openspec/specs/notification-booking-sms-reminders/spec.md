@@ -231,7 +231,18 @@ The system SHALL satisfy this requirement: Fallback phone number for missing con
 booking with no customer phone number,
 **WHEN** SMS dispatch is triggered,
 **THEN** SMS is sent to fallback number. If both booking contact and
-fallback missing, SMS dispatch fails with error logged.
+fallback are missing, the reminder is skipped and nothing is sent. A booking
+without a number is normal, not an error, so it is neither logged as a failure
+nor retried (REQ-SMS-008).
+
+#### Scenario: No number anywhere skips the reminder
+
+**GIVEN** a channel without a fallback number and a booking without a phone
+number,
+**WHEN** SMS dispatch is triggered,
+**THEN** the reminder is skipped, no SMS is sent and no retry is scheduled.
+
+@e2e exclude covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testNoNumberAnywhereIsSkipped (phpunit)
 
 @e2e exclude covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testUsesFallbackNumber and ::testNoNumberAnywhereIsSkipped (phpunit); the second asserts the dispatch is skipped and nothing is sent, not that it fails with a logged error as the scenario says
 
@@ -313,6 +324,8 @@ unreachable,
 `retryCount` setting, and logs failure. Operator sees error status in
 dispatch history; channel remains active for future sends.
 @e2e exclude partly covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testAnUnreachableProviderYieldsAFailedResultAndLeavesTheChannelActive (phpunit): an unreachable provider comes back as a failed result with its reason and the channel stays active; the retry per `retryCount` is not exercised (see the retry scenario) and the dispatch history screen is not asserted
+
+@e2e exclude a provider-error rule of the reminder job with no screen of its own; proven by tests/Unit/Service/Sms/SmsReminderRunnerTest.php (testAProviderThatThrowsFailsEachReminderAndTheRunGoesOn, testAFailedReminderIsTriedAgainAndRecordedSent, testAFailedReminderWithNoRetriesLeftIsNotTriedAgain) (phpunit)
 
 ### Requirement: REQ-SMS-019: SMS cost logging for billing integration
 

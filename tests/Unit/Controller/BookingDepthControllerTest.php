@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-depth/specs/bookings-recurring-series/spec.md
+ * @spec openspec/specs/bookings-recurring-series/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for the no-show capture + recurring-series operator endpoints.
  *
- * @spec openspec/changes/bookings-depth/specs/bookings-recurring-series/spec.md
+ * @spec openspec/specs/bookings-recurring-series/spec.md
  */
 final class BookingDepthControllerTest extends TestCase {
 

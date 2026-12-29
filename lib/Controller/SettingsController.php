@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -67,7 +67,7 @@ class SettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function index(): JSONResponse {
@@ -99,17 +99,18 @@ class SettingsController extends Controller {
 	 * @return JSONResponse Envelope with `success` and the refreshed `config`.
 	 *
 	 * @spec openspec/specs/app-administration/spec.md
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function update(): JSONResponse {
 		$data = $this->request->getParams();
 		try {
 			$config = $this->settingsService->updateSettings($data);
-		} catch (InvalidArgumentException $e) {
+		} catch (SettingsRefusedException $refusal) {
 			// A value the service refuses (the portal return address must be
 			// https) is the caller's to fix, and nothing was stored (REQ-SPPI-010).
-			return new JSONResponse(['success' => false, 'error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['success' => false, 'message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(
@@ -149,7 +150,7 @@ class SettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-2
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function load(): JSONResponse {

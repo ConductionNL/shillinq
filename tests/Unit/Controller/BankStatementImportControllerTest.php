@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-bank-statement-wizard/specs/shillinq-bank-statement-wizard/spec.md
+ * @spec openspec/specs/shillinq-bank-statement-wizard/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -228,9 +228,13 @@ class BankStatementImportControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function withParams(string $format, string $glAccountId = '', string $contents = 'dummy-statement-body'): void {
+	private function withParams(string $format, string $glAccountId = '', string $contents = 'dummy-statement-body', string $administrationId = ''): void {
 		$this->request->method('getParam')->willReturnCallback(
-			static function (string $key, $default = '') use ($format, $glAccountId, $contents) {
+			static function (string $key, $default = '') use ($format, $glAccountId, $contents, $administrationId) {
+				if ($key === 'administrationId' && $administrationId !== '') {
+					return $administrationId;
+				}
+
 				if ($key === 'format') {
 					return $format;
 				}
@@ -389,7 +393,7 @@ class BankStatementImportControllerTest extends TestCase {
 		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 		// The server resolves a DIFFERENT admin than any client value.
 		$this->adminContext->method('buildContext')->willReturn(['activeAdministrationId' => 'server-admin']);
-		$this->withParams(format: 'csv');
+		$this->withParams(format: 'csv', administrationId: 'attacker-admin');
 		$this->parser->method('parse')->willReturn($this->twoParsedLines());
 
 		$response = $this->controller()->import();

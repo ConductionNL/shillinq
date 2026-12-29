@@ -71,6 +71,7 @@ import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcTextField } from '@nextcloud/vue'
+import { refusalText } from '../utils/refusalText.js'
 
 export default {
 	name: 'FiscalYearActionModal',
@@ -217,8 +218,7 @@ export default {
 				}
 			} catch (error) {
 				this.error =
-					error?.response?.data?.error
-					|| t('shillinq', 'The action could not be completed.')
+					refusalText(error, t('shillinq', 'The action could not be completed.'))
 			} finally {
 				this.submitting = false
 			}

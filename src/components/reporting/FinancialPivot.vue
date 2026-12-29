@@ -168,6 +168,7 @@ import {
 	toCsv,
 	toSpreadsheetXml,
 } from '../../utils/financialPivot.js'
+import { refusalText } from '../../utils/refusalText.js'
 
 export default {
 	name: 'FinancialPivot',
@@ -264,9 +265,7 @@ export default {
 				this.pivot = response.data
 			} catch (e) {
 				this.pivot = null
-				this.error =
-					(e.response && e.response.data && e.response.data.error)
-					|| this.t('shillinq', 'The pivot could not be loaded.')
+				this.error = refusalText(e, this.t('shillinq', 'The pivot could not be loaded.'))
 			} finally {
 				this.loading = false
 			}

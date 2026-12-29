@@ -239,9 +239,10 @@ class AdministrationResultsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSegmentIsABadRequest(): void {
-		$response = $this->controller(['segment' => 'byEverything'])->segments();
+		$response = $this->controller(['segment' => '<b>byEverything</b>'])->segments();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'Unknown segment'], $response->getData());
 		$this->assertSame([], $this->runs);
 
 	}//end testAnUnknownSegmentIsABadRequest()
@@ -319,4 +320,20 @@ class AdministrationResultsControllerTest extends TestCase {
 		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'Figures unavailable']], [$response->getStatus(), $response->getData()]);
 
 	}//end testAnUnexpectedFailureIsAServerErrorWithoutItsDetail()
+
+	/**
+	 * An InvalidArgumentException from deeper down is a logged 500, not a 400 carrying its text.
+	 *
+	 * @return void
+	 */
+	public function testAForeignInvalidArgumentIsAServerErrorWithoutItsDetail(): void {
+		$this->aggregationFailure = new \InvalidArgumentException('SQLSTATE[42S22]: column not found');
+		$controller = $this->controller([]);
+		$this->logger->expects($this->once())->method('error');
+
+		$response = $controller->commitments();
+
+		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'Figures unavailable']], [$response->getStatus(), $response->getData()]);
+
+	}//end testAForeignInvalidArgumentIsAServerErrorWithoutItsDetail()
 }//end class

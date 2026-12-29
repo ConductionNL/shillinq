@@ -38,8 +38,13 @@ class FinancialDocumentActionRefusedException extends DomainException {
 	 *
 	 * @param string $message Why, in words the panel shows.
 	 * @param int $status The HTTP status: 400, 403, 404 or 409.
+	 * @param string $slug A stable, machine-readable name for the refusal.
 	 */
-	public function __construct(string $message, private readonly int $status) {
+	public function __construct(
+		string $message,
+		private readonly int $status,
+		private readonly string $slug = 'financial-document-action-refused',
+	) {
 		parent::__construct(message: $message);
 	}//end __construct()
 
@@ -53,4 +58,15 @@ class FinancialDocumentActionRefusedException extends DomainException {
 	public function getStatus(): int {
 		return $this->status;
 	}//end getStatus()
+
+	/**
+	 * The stable, machine-readable name of the refusal, answered as `error`.
+	 *
+	 * @return string The slug.
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+	 */
+	public function getSlug(): string {
+		return $this->slug;
+	}//end getSlug()
 }//end class

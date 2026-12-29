@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  */
 
 declare(strict_types=1);
@@ -218,7 +218,7 @@ final class BadoControleprotocolTenantTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function testAnEmptyProtocolIdResolvesToNull(): void {
 		// The data layer is the injected ObjectService now that ADR-084
@@ -236,7 +236,7 @@ final class BadoControleprotocolTenantTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function testAnAbsentProtocolResolvesToNull(): void {
 		$stub = $this->fakeObjectService(null);
@@ -260,7 +260,7 @@ final class BadoControleprotocolTenantTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function testAnEntityIsNormalisedThroughJsonSerialize(): void {
 		$entity = new class implements JsonSerializable {
@@ -293,7 +293,7 @@ final class BadoControleprotocolTenantTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function testAProtocolWithoutATenantResolvesToTheEmptyString(): void {
 		$stub = $this->fakeObjectService(['id' => 'proto-1']);

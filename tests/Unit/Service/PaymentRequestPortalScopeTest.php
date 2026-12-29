@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+ * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -58,7 +58,7 @@ final class PaymentRequestPortalScopeTest extends TestCase {
 	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-the-request-carries-its-customer-from-the-moment-it-is-raised
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testARequestWithoutAnInvoiceGetsItsCustomer(): void {
 		$scope = new PaymentRequestPortalScope();
@@ -74,7 +74,7 @@ final class PaymentRequestPortalScopeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testOtherRequestsAreLeftAlone(): void {
 		$scope = new PaymentRequestPortalScope();
@@ -98,7 +98,7 @@ final class PaymentRequestPortalScopeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testAStampedRequestNeedsNoStamp(): void {
 		$scope = new PaymentRequestPortalScope();

@@ -4,8 +4,13 @@ On the booking-journal path a JournalEntry line's account number must be carried
 ledger account of the administration (`AccountLedgers::ledgerIdOf`); the mapped posting does not
 check this. This file lists, for every service that saves a JournalEntry and runs `postDirect`,
 where its account numbers come from and whether the switch would refuse any of them. The switch
-waits until every row marked **blocks** is fixed. `PostDirectDefaultAccountsTest` pins the
+waited until every row marked **blocks** was fixed. `PostDirectDefaultAccountsTest` pins the
 default numbers against the shipped charts.
+
+**Done (27 Dec 2026, task 8.6c5).** The blocking rows were fixed by 8.6c2 (clearing account,
+shillinq#4398), 8.6c3 (role accounts per administration, shillinq#4399) and 8.6c4 (import lines by
+ledger identity, shillinq#4400), and `postDirect` now says `booking: journal`. The tables below
+are the audit as it stood before those fixes.
 
 Checked on 26 Dec 2026 against main 7187b05a.
 

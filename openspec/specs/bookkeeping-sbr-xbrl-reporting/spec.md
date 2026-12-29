@@ -56,10 +56,12 @@ fields + aggregations) or config-driven.
 #### Scenario: Three registers declared in register.json
 @e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheBaseRegisterFileDeclaresTheThreeXbrlSchemas (phpunit)
 
-- **GIVEN** `lib/Settings/shillinq_register.json`
+- **GIVEN** `lib/Settings/shillinq_register.json` and
+  `lib/Settings/register.d/bookkeeping-sbr-xbrl-reporting.json`
 - **WHEN** inspected for schema declarations
-- **THEN** MUST contain `XBRLTaxonomy`, `SBRDocumentType`,
-  `XBRLMapping` schema keys.
+- **THEN** the register file MUST contain the `XBRLTaxonomy` and `XBRLMapping`
+  schema keys, and the fragment MUST contain `SBRDocumentType` (declared once,
+  not repeated in the register file).
 
 ### REQ-SBR-002: The `XBRLTaxonomy` schema SHALL declare official taxonomy versions
 

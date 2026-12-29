@@ -18,18 +18,18 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use DomainException;
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\InvoiceSendingServiceInterface;
+use OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException;
+use OCA\Shillinq\Kernel\Exception\InvoiceSendRefusedException;
 use OCA\Shillinq\Service\InvoiceBatchSendService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -45,7 +45,7 @@ use Throwable;
  * The send mails a real customer, so the administration is checked before
  * anything is read (ADR-005): an invoice of another administration is 404.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 class InvoiceSendingController extends Controller {
 
@@ -90,8 +90,8 @@ class InvoiceSendingController extends Controller {
 	 *                      an invoice the user may not see; 409 for an invoice
 	 *                      that is not issued.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-send-follows-the-customers-delivery-method-req-sis-002
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-send-follows-the-customers-delivery-method-req-sis-002
 	 */
 	#[NoAdminRequired]
 	public function send(string $id, string $administrationId = '', string $via = ''): JSONResponse {
@@ -109,8 +109,9 @@ class InvoiceSendingController extends Controller {
 			$outcome = $this->sending->send(administrationId: $administrationId, invoiceId: $id, via: $via);
 		} catch (OutOfBoundsException $e) {
 			return new JSONResponse(['error' => 'ARInvoice not found'], Http::STATUS_NOT_FOUND);
-		} catch (DomainException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_CONFLICT);
+		} catch (InvoiceSendRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_CONFLICT);
 		} catch (Throwable $e) {
 			$this->logger->error('InvoiceSendingController: send failed', ['id' => $id, 'exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The invoice could not be sent.'], Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -134,8 +135,8 @@ class InvoiceSendingController extends Controller {
 	 * @return JSONResponse 202 with the queued InvoiceBatch; 400 for a bad
 	 *                      request; 404 for an administration the user may not see.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.2
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-selected-invoices-are-sent-in-one-action-req-sis-003
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.2
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-selected-invoices-are-sent-in-one-action-req-sis-003
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `resend` is a field of the request body, bound by the framework.
 	 */
@@ -159,8 +160,9 @@ class InvoiceSendingController extends Controller {
 			);
 		} catch (OutOfBoundsException $e) {
 			return new JSONResponse(['error' => 'Administration not found'], Http::STATUS_NOT_FOUND);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (InvoiceBatchRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('InvoiceSendingController: batch not queued', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The batch could not be queued.'], Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -177,7 +179,7 @@ class InvoiceSendingController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private function administrationRefusal(string $administrationId, string $notFound): ?JSONResponse {
 		if (preg_match(self::ID_PATTERN, $administrationId) !== 1) {

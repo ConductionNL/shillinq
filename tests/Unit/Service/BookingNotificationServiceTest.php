@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for BookingNotificationService.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  */
 class BookingNotificationServiceTest extends TestCase {
 
@@ -137,7 +137,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	public function testRenderTemplateSubstitutesBookingVariables(): void {
 		$template = [
@@ -216,7 +216,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	public function testRenderTemplateMissingVariableRendersEmpty(): void {
 		$template = [
@@ -239,7 +239,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	public function testRenderTemplateSubstitutesRecipientVariables(): void {
 		$template = [
@@ -262,7 +262,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	public function testRenderTemplateSystemAppName(): void {
 		$template = ['subject' => '{{ system.appName }}', 'body' => ''];
@@ -281,7 +281,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionTrueReturnsTrue(): void {
 		$result = $this->service->evaluateCondition(condition: 'true', booking: []);
@@ -293,7 +293,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionEmptyReturnsTrue(): void {
 		$result = $this->service->evaluateCondition(condition: '', booking: []);
@@ -305,7 +305,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionFalseReturnsFalse(): void {
 		$result = $this->service->evaluateCondition(condition: 'false', booking: []);
@@ -317,7 +317,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionStringEquality(): void {
 		$booking = ['status' => 'confirmed'];
@@ -340,7 +340,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionNumericGreaterThan(): void {
 		$trueResult = $this->service->evaluateCondition(
@@ -361,7 +361,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateRecipientRulesSkipsWhenConditionFalse(): void {
 		$rules = [
@@ -378,7 +378,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateRecipientRulesIncludesWhenConditionTrue(): void {
 		$rules = [
@@ -396,7 +396,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function testIsRateLimitedReturnsFalseOnServiceError(): void {
 		$this->rebuildServiceWith($this->refusingObjectService('Service unavailable'));
@@ -418,7 +418,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function testIsRateLimitedReturnsFalseForEmptyIds(): void {
 		$result = $this->service->isRateLimited(bookingId: '', organizerId: '');
@@ -430,7 +430,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function testIsDuplicateReturnsFalseOnServiceError(): void {
 		$this->rebuildServiceWith($this->refusingObjectService('Service unavailable'));
@@ -453,7 +453,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-13
 	 */
 	public function testIsOptedOutReturnsFalseOnServiceError(): void {
 		$this->rebuildServiceWith($this->refusingObjectService('Service unavailable'));
@@ -475,7 +475,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-13
 	 */
 	public function testIsOptedOutReturnsFalseWhenNoRecord(): void {
 		// phpcs:disable
@@ -506,7 +506,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-5
 	 */
 	public function testSendViaOpenconnectorReturnsFalseOnException(): void {
 		// phpcs:disable CustomSn.Functions.NamedParameters
@@ -883,7 +883,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-8
 	 */
 	public function testRecordAuditTrailLogsErrorOnServiceThrow(): void {
 		$this->rebuildServiceWith($this->refusingObjectService('DB unavailable'));

@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ReportScheduleService::class)]
 #[UsesClass(ReportCatalogue::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\ReportScheduleRefusedException::class)]
 final class ReportScheduleServiceValidationTest extends TestCase {
 
 	/**

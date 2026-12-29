@@ -16,7 +16,7 @@
  * fragment's menu[] from the start must be attributed "no menu entry in any
  * base/fragment menu[]", not "removals".
  *
- * @spec openspec/changes/nav-reachability-gate/specs/nav-reachability/spec.md#req-navr-005
+ * @spec openspec/specs/nav-reachability/spec.md#req-navr-005
  */
 
 import {
@@ -301,5 +301,35 @@ describe('validate-nav-reachability — the reachability rules (REQ-NAVR-002)', 
 		})
 
 		expect(orphans).toEqual(['Ghost'])
+describe('validate-nav-reachability — related collection edges', () => {
+	const pages = [
+		{
+			id: 'ReportDetail',
+			config: {
+				relatedCollections: [
+					{ title: 'Review workflow', schema: 'ReviewWorkflow', rowRoute: 'ReviewDetail' },
+					{ title: 'Notes', schema: 'Note' },
+					{ title: 'Stray', schema: 'Stray', route: 'NotALink' },
+				],
+			},
+		},
+		{ id: 'ReviewDetail', config: {} },
+		{ id: 'NotALink', config: {} },
+	]
+
+	it('reads the rowRoute of a related collection, nothing else', () => {
+		expect(linkListTargets(pages[0].config)).toEqual(['ReviewDetail'])
+	})
+
+	it('reaches the row page of a related collection of a reachable page', () => {
+		const { orphans } = computeReachable({ pages, menu: [{ id: 'report', route: 'ReportDetail' }] })
+
+		expect(orphans).toEqual(['NotALink'])
+	})
+
+	it('reaches nothing through the collections of a page no menu entry reaches', () => {
+		const { orphans } = computeReachable({ pages, menu: [] })
+
+		expect(orphans).toEqual(['NotALink', 'ReportDetail', 'ReviewDetail'])
 	})
 })

@@ -40,7 +40,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-10
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * Referenced from inventory-stock-movement-ledger.json
  * StockMove.x-openregister-lifecycle.transitions.cancel.actions[2].
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-10
  */
 class StockMoveOffsetCreator {
 	/**
@@ -88,7 +88,7 @@ class StockMoveOffsetCreator {
 	 *
 	 * @return bool True when the offset is materialised or already exists.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-10
 	 */
 	public function emitOffset(array $original): bool {
 		try {

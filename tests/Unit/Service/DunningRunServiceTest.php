@@ -271,7 +271,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
 	 */
 	public function testAStageWithoutATemplateGetsTheRegistryDefault(): void {
 		self::assertSame('tpl-stage2-herinnering-nl', $this->runWithTemplate(stageNr: 2, templateId: null)['templateId']);
@@ -283,7 +283,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
 	 */
 	public function testTheRegistryDefaultHonoursTheAppConfigOverride(): void {
 		self::assertSame('tpl-deployment-stage3', $this->runWithTemplate(stageNr: 3, templateId: null)['templateId']);
@@ -294,7 +294,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
 	 */
 	public function testANamedTemplateWinsOverTheRegistry(): void {
 		self::assertSame('tpl-custom', $this->runWithTemplate(stageNr: 2, templateId: 'tpl-custom')['templateId']);
@@ -1587,8 +1587,8 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
 	 */
 	public function testAVoluntaryContributionGetsOneReminderAtMost(): void {
 		$os = $this->voluntaryStore();
@@ -1655,7 +1655,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
 	 */
 	public function testExecuteStageRefusesASecondReminderForAVoluntaryContribution(): void {
 		$service = $this->makeService(os: $this->voluntaryStore());
@@ -1677,7 +1677,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-voluntary-contribution-is-never-handed-to-a-collection-agency
 	 */
 	public function testAVoluntaryContributionIsNeverHandedToACollectionAgency(): void {
@@ -1727,7 +1727,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-an-operator-cannot-send-the-generic-letter-by-hand
 	 */
 	public function testExecuteStageAlwaysUsesTheVoluntaryTemplate(): void {
@@ -1768,7 +1768,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 */
 	public function testADeclinedContributionIsNeverReminded(): void {
 		$declined = $this->voluntaryInvoice();

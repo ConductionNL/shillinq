@@ -14,7 +14,7 @@ import { generateUrl } from '@nextcloud/router'
  * The name of each check, in the order the tab shows them.
  *
  * @return {object} Rule id to its sentence.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.3
  */
 export function checkNames() {
 	return {
@@ -47,7 +47,7 @@ export function checkNames() {
  *
  * @param {Array<object>} checks The server's checks.
  * @return {Array<object>} Rows with a name, a state and what to fix.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.3
  */
 export function checkRows(checks) {
 	const names = checkNames()
@@ -75,7 +75,7 @@ export function checkRows(checks) {
  *
  * @param {string} returnId The BtwAangifte id.
  * @return {Promise<Array<object>>} The checks.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.3
  */
 export async function fetchVatReturnChecks(returnId) {
 	const response = await axios.get(

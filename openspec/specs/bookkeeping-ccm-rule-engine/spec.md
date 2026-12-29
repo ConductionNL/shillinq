@@ -115,6 +115,7 @@ code execution.
 #### Scenario: Rule DSL is validated on registration
 @e2e exclude partly covered by tests/Unit/Service/CcmRuleEngineTest.php::testUnknownOperatorFailsValidation and ::testMultiKeyNodeFailsValidation (phpunit: `validateDsl()` throws on an unknown operator and on a malformed node), and ::testUncompilableRuleFailsClosed (an uncompilable stored rule never fires). Spec drift: nothing calls `validateDsl()` when a `CcmRule` is saved (outside its own recursion its only caller is `compileRule()`, which runs when a rule is evaluated, not when it is saved), so a rule with an unknown operator is still created.
 
+@e2e exclude the refusal is a save precondition proven by tests/Unit/Lifecycle/CcmRuleSaveGuardTest.php::testAnUnknownOperatorIsRefused
 - **GIVEN** a `ccm-rule` with invalid DSL (e.g., unknown operator)
 - **WHEN** the rule is saved
 - **THEN** a validation error MUST be raised; the rule MUST NOT be created
@@ -393,6 +394,7 @@ Each seed rule ships with DSL logic, parameter defaults, severity, evaluation mo
 #### Scenario: Custom rules can be authored by admin users
 @e2e exclude not covered, spec drift: the `CcmRule` schema defaults `enabled` to true, so a new custom rule is created enabled, not disabled as this scenario says. tests/Unit/Service/CcmRuleEngineFragmentTest.php::testSeedLibraryShipsSixtyRulesAndSodMatrix covers the shipped rules only.
 
+@e2e exclude the default is declared in the schema and proven by tests/Unit/Lifecycle/CcmRuleSaveGuardTest.php::testTheSchemaWiresTheGuardAndDefaultsToDisabled
 - **GIVEN** a tenant admin user
 - **WHEN** they create a new `ccm-rule` with `control_family="custom"` and valid DSL
 - **THEN** the rule is created and disabled by default; admin must explicitly enable it per rule

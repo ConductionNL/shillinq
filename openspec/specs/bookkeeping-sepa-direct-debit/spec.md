@@ -55,10 +55,7 @@ Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 - **WHEN** they submit `scheme: CORE`, `type: recurring`, `debtorIban: NL91ABNA0417164300`, `debtorAccountType: consumer`, `signedAt: 2026-05-10`, `signedBy: J. de Vries`, and `mandateReference: MAND-2026-0042` (valid format, not duplicate for this creditor)
 - **THEN** the mandate MUST be persisted with `status: active`, and the system MUST NOT auto-generate a `mandateReference` (supplied value accepted).
 
-<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/MandateGuardTest.php::testTheRegisteredCoreMandateActivatesWithItsOwnReference and ::testCoreConsumerActivates (phpunit) — the guard lets the scenario's signed CORE consumer mandate activate. Not asserted: that the saved mandate reads `status: active` (the lifecycle transition lives in OpenRegister), that no `mandateReference` is generated in place of the supplied one, and the reference's format and duplicate checks -->
-
 #### Scenario: B2B mandate with consumer account type is rejected
-<!-- @e2e exclude covered by tests/Unit/Lifecycle/MandateGuardTest.php::testB2bConsumerCannotActivate and ::testSchemeMatchesAccountType (phpunit) — the guard refuses a B2B mandate on a consumer account and accepts it on a business one; the guard answers false and emits no error code, so the code `sdd.mandate.scheme.mismatch` is named in its docblock only; both tests fail when the business-only rule is removed (mutation-checked) -->
 
 - **GIVEN** a bookkeeper submitting a B2B mandate
 - **WHEN** they attempt to set `scheme: B2B` with `debtorAccountType: consumer`
@@ -122,7 +119,6 @@ Schema.org annotation: `schema:PaymentMethod` or `schema:FinancialProduct`.
 @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitBatchServiceTest.php::testAMandateUsedByAnEarlierCollectionIsCollectedAsRecurring (phpunit)
 
 #### Scenario: One-off mandate allows only one collection
-<!-- @e2e exclude covered by tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testOneOffSecondCollectionRefused (phpunit) — a one-off mandate with no collection may schedule one and with a succeeded one may not; the guard answers false and emits no error code; the test fails when the one-off rule is removed (mutation-checked) -->
 
 - **GIVEN** a mandate with `type: oneoff` and one collection already in `succeeded` state
 - **WHEN** an operator attempts to schedule a second collection against the same mandate
@@ -177,27 +173,35 @@ days for FRST/OOFF, D-2 business days for RCUR/FNAL) and the SDD B2B
 window (D-1 business day for all sequence types) when generating a batch.
 A "business day" is any day except Saturday, Sunday, and Dutch public
 holidays.
+The lead time is the number of business days strictly between the
+generation date and the collection date; a generation date on or after the
+collection date is refused.
 
-#### Scenario: FRST within window is accepted
-@e2e exclude covered in part by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testFrstCoreTooLate (phpunit: a FRST CORE batch generated Friday 2026-07-10 for Wednesday 2026-07-15 is refused, two business days between against five required) and ::testFrstCoreWithinWindow (accepted on Friday 2026-07-03). Spec drift: the scenario is titled "accepted" but its THEN describes the refusal, and it gives 2026-07-09 as the latest valid date where the guard counts business days strictly between. Not covered: the error code `sdd.submission.window.late` and the latest valid date in the message. Needs the spec corrected.
+#### Scenario: FRST too close to the collection date is refused
+
+@e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testFrstCoreTooLate (phpunit): the guard is a server-side rule with no screen of its own
 
 - **GIVEN** a FRST collection in a CORE batch with `requestedCollectionDate: 2026-07-15` (a Wednesday)
-- **WHEN** the bookkeeper attempts batch generation on 2026-07-10 (a Thursday, which is 3 business days before due)
-- **THEN** the system MUST block with error code `sdd.submission.window.late`, indicate the latest valid generation date was 2026-07-09 (D-5 counting back from Wednesday), and refuse the batch.
+- **WHEN** the bookkeeper attempts batch generation on 2026-07-10 (a Friday)
+- **THEN** the system MUST refuse the batch, because only 2 business days lie strictly between the two dates (Monday 13th and Tuesday 14th) and a FRST needs 5.
+- **AND** the same batch generated on Friday 2026-07-03 MUST be accepted (`testFrstCoreWithinWindow`).
 
 #### Scenario: RCUR at D-2 boundary is accepted
-@e2e exclude covered in part by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testRcurCoreAtBoundary (phpunit: an RCUR CORE batch generated Friday 2026-07-10 for Wednesday 2026-07-15 is accepted at the boundary of two business days between). Spec drift: the scenario generates on Monday 2026-07-13, which leaves one business day between; the guard counts the days strictly between, so that date is not the boundary. Needs the spec corrected.
+
+@e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testRcurCoreAtBoundary (phpunit): the guard is a server-side rule with no screen of its own
 
 - **GIVEN** a RCUR collection in a CORE batch with `requestedCollectionDate: 2026-07-15` (Wednesday)
-- **WHEN** the bookkeeper generates a batch on 2026-07-13 (Monday, which is 2 business days counting back: Friday 12th, Monday 13th would be 1; recalc: Wed 15 - 2 bus days = Mon 13)
-- **THEN** the system MUST accept the batch (2 business days lead time satisfied).
+- **WHEN** the bookkeeper generates a batch on 2026-07-10 (Friday)
+- **THEN** the system MUST accept the batch: the business days strictly between the two dates are Monday 13th and Tuesday 14th, which meets the required 2.
 
-#### Scenario: B2B collection with D-1 lead time is accepted
-@e2e exclude covered in part by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testB2bOneBusinessDay (phpunit: a B2B batch generated Monday 2026-07-13 for Wednesday 2026-07-15 is accepted, and one generated on Tuesday 2026-07-14 is refused). Spec drift: the scenario says Tuesday 2026-07-14 must be accepted, and the guard refuses it. Needs the spec corrected.
+#### Scenario: B2B collection needs one business day between
+
+@e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testB2bOneBusinessDay (phpunit): the guard is a server-side rule with no screen of its own
 
 - **GIVEN** a B2B collection with `requestedCollectionDate: 2026-07-15` (Wednesday)
-- **WHEN** the bookkeeper generates a batch on 2026-07-14 (Tuesday, 1 business day lead time)
+- **WHEN** the bookkeeper generates a batch on 2026-07-13 (Monday, with Tuesday 14th strictly between)
 - **THEN** the system MUST accept.
+- **AND** a batch generated on Tuesday 2026-07-14, with no business day between, MUST be refused.
 
 ### REQ-SDD-005: pain.008.001.02 generation and validation
 
@@ -323,14 +327,12 @@ per the rulebook.
 - **THEN** the mandate MUST transition to `status: cancelled`, `cancellationReason` MUST be persisted, and any future-dated `scheduled` collection against it MUST be cancelled automatically.
 
 #### Scenario: Dormancy expiry after 36 months
-<!-- @e2e exclude covered by tests/Unit/Lifecycle/MandateGuardFailClosedTest.php::testDormancyStartsExactlyThirtySixMonthsBack and tests/Unit/Lifecycle/MandateGuardTest.php::testDormancyExpiry (phpunit) — the guard allows the expiry for a mandate idle beyond 36 months, counted from lastUsedAt or else signedAt, and refuses it for a recent one; the daily job's transition and the notification are not asserted here; the tests fail when the threshold is changed (mutation-checked) -->
 
 - **GIVEN** an active recurring mandate whose `lastUsedAt` was 2023-05-22
 - **WHEN** the daily expiry job runs on 2026-05-22 (exactly 36 months later)
 - **THEN** the mandate MUST transition to `status: expired`, and the bookkeeper MUST be notified (email + dashboard alert) that a fresh mandate is required before further collection.
 
 #### Scenario: Collection against cancelled mandate is refused
-<!-- @e2e exclude covered by tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testBlockingMandateStatesRefuseCollection (phpunit) — a cancelled, expired, suspended or pending mandate refuses a collection and an active one accepts it; the guard answers false and emits no error code; the test fails when `cancelled` is dropped from the blocking states (mutation-checked) -->
 
 - **GIVEN** a cancelled mandate
 - **WHEN** the bookkeeper tries to schedule a new collection against it
@@ -352,7 +354,6 @@ back via `repostedAsCollectionId` and preserving the original invoice link.
 - **THEN** a new collection MUST be created against the same mandate for the same amount, scheduled for the next valid collection date respecting REQ-SDD-004, with `sequenceType: RCUR` (because the mandate is now active), and the originating collection's `repostedAsCollectionId` MUST point to the new collection UUID.
 
 #### Scenario: Reposting after debtor-refusal rejection is forbidden
-<!-- @e2e exclude covered by tests/Unit/Lifecycle/RepostingEligibilityGuardTest.php::testDebtorRefusalCannotRepost (phpunit) — a collection rejected with MD01 may not be reposted; the guard answers false and emits no error code or advice text; the test fails when MD01 is dropped from the refusal codes (mutation-checked) -->
 
 - **GIVEN** a rejected collection with `pain002ReasonCode: MD01` (no mandate / mandate cancelled by debtor)
 - **WHEN** the bookkeeper clicks "Opnieuw incasseren"
@@ -369,7 +370,6 @@ every collection against it, every R-transaction, and the underlying
 journal lines.
 
 #### Scenario: Audit bundle export for mandate
-@e2e exclude covered in part by tests/Unit/Service/SepaAuditServiceTest.php::testHappyPathZipContainsCanonicalFileSet (phpunit: the dossier zip holds the mandate, the collections as CSV and JSON with their reason codes, the R-transactions, the pre-notifications and the pain.008 file of the mandate's collection). Not covered: the signed mandate PDF, the 10-second limit and the scenario's 25 collections.
 
 - **GIVEN** a mandate with 24 successful and 1 refunded collection over 2 years
 - **WHEN** the bookkeeper clicks "Exporteer dossier" on the mandate detail page
@@ -420,7 +420,6 @@ before storing it, and SHALL let the user download it.
 - AND the batch shows state generated
 
 #### Scenario: A file that fails the XSD is not stored
-@e2e exclude covered in part by tests/Unit/Receivables/SepaPain008GeneratorTest.php::testAWrongCheckDigitNamesTheMandate (phpunit: a mandate IBAN with a wrong check digit is refused and the error names the mandate). Not covered: the batch staying draft and showing the error on the screen.
 
 - GIVEN a collection whose mandate carries an IBAN with a wrong check digit
 - WHEN the bookkeeper chooses generate

@@ -134,19 +134,23 @@ Data reports MUST be written by shillinq's own generators in the formats they su
 The `ReportingComplianceOverview` page, the landing page of the Reporting & Compliance cluster, SHALL show the report catalogue grouped by category, one card per report, with a count that matches the cards on screen. It SHALL be reachable from the cluster's navigation entry. Each card's link SHALL open that report's own page, a "View generated reports" link SHALL open `GeneratedReportsIndex`, and a category filter SHALL narrow the page to that category's group.
 
 #### Scenario: The overview shows the catalogue grouped by category
+@e2e exclude partly covered by tests/vitest/reportingComplianceOverview.spec.js::groups in catalogue order and puts unknown categories last (vitest: one group per category, in catalogue order); the card count on the page is not asserted there
 - **WHEN** a user opens the Reporting & Compliance overview
 - **THEN** the report cards show in one group per category
 - **AND** the count on the page equals the number of cards shown
 
 #### Scenario: The overview opens from the cluster entry
+@e2e exclude covered by tests/vitest/reportingOverviewNavigation.spec.js::opens the overview from the cluster entry (vitest)
 - **WHEN** a user clicks the Reporting & Compliance entry in the navigation
 - **THEN** the overview page opens with its report cards
 
 #### Scenario: A report card opens its report
+@e2e exclude covered by tests/vitest/reportingOverviewNavigation.spec.js::has every report card name a page that exists (vitest)
 - **WHEN** a user follows a report card's link on the overview
 - **THEN** that report's own page opens
 
 #### Scenario: The generated reports link opens the generated reports list
+@e2e exclude covered by tests/vitest/reportingOverviewNavigation.spec.js::links "View generated reports" to the generated-reports page (vitest)
 - **WHEN** a user follows "View generated reports" on the overview
 - **THEN** `GeneratedReportsIndex` opens
 

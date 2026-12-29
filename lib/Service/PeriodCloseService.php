@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use OCA\Shillinq\Kernel\Exception\PeriodCloseException;
 /**
  * Orchestrates the PeriodClose lifecycle with server-side role enforcement.
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
  */
 class PeriodCloseService implements PeriodCloseServiceInterface {
 
@@ -92,7 +92,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @return array<string,mixed>|null The record, or null when not found / out of scope.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function getPeriodForClose(string $periodId, string $administrationId): ?array {
 		$record = $this->find(periodId: $periodId, administrationId: $administrationId);
@@ -114,7 +114,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException On a forbidden / not-found / invalid-state error.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function startClose(string $periodId, string $administrationId, string $userId): array {
 		$record = $this->requirePeriod(periodId: $periodId, administrationId: $administrationId);
@@ -140,7 +140,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException On a forbidden / not-found / invalid-state / validation error.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function closePeriod(string $periodId, string $administrationId, string $userId): array {
 		$record = $this->requirePeriod(periodId: $periodId, administrationId: $administrationId);
@@ -167,7 +167,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException On an invalid state or an unresolved checklist.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	private function assertClosable(array $record): void {
 		$this->assertClosableState(state: (string)($record['state'] ?? ''));
@@ -189,7 +189,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException When the period cannot be closed from this state.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	private function assertClosableState(string $state): void {
 		$this->refuseAuditLocked(state: $state);
@@ -214,7 +214,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException While suspense items remain or the worklist cannot be read.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	private function assertSuspenseCleared(array $record, string $administrationId): void {
 		$suspenseScope = (string)($record['administrationId'] ?? $administrationId);
@@ -242,7 +242,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException When the worklist cannot be verified.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	private function hasSuspenseItems(string $suspenseScope): bool {
 		try {
@@ -269,7 +269,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @return array<string,mixed> The closed record.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	private function markClosed(array $record, string $userId, string $periodId): array {
 		$record['state'] = 'closed';
@@ -332,7 +332,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException On a forbidden / not-found / invalid-state / validation error.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function reopenPeriod(string $periodId, string $administrationId, string $closeReason, string $userId): array {
 		$record = $this->requirePeriod(periodId: $periodId, administrationId: $administrationId);
@@ -388,7 +388,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException On a forbidden / not-found / invalid-state error.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function lockForAudit(string $periodId, string $administrationId, string $userId): array {
 		$record = $this->requirePeriod(periodId: $periodId, administrationId: $administrationId);
@@ -414,7 +414,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @return bool True when all mandatory items are resolved (or none exist).
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function mandatoryChecklistResolved(array $record): bool {
 		$items = ($record['taskChecklistItems'] ?? []);
@@ -535,7 +535,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 *
 	 * @return bool True when authorised.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function hasRole(string $userId, string $role): bool {
 		if ($userId === '') {

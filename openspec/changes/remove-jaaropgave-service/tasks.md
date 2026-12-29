@@ -1,0 +1,4 @@
+- [x] Decided in refinement: remove
+- [x] Write the OpenSpec change recording the removal
+- [x] Remove the service, its test and the jaaropgave parts of the docs
+- [ ] Run the orphaned-write-capability gate (CI)

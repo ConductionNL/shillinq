@@ -14,7 +14,7 @@
   labels). The card honours nldesign theming via Nextcloud CSS variables
   (no hardcoded colors per ADR-010).
 
-  @spec openspec/changes/bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
+  @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
 -->
 <template>
 	<section
@@ -282,7 +282,7 @@ export default {
 }
 
 .pipelinq-profile-card__fallback--error {
-	color: var(--color-error, #b00);
+	color: var(--color-error-text, #b00);
 }
 
 .pipelinq-profile-card__notfound-id {

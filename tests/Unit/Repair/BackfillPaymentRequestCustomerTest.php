@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+ * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -116,7 +116,7 @@ final class BackfillRequestStore {
 /**
  * Requests raised before the portal scope existed get it once.
  *
- * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+ * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
  */
 final class BackfillPaymentRequestCustomerTest extends TestCase {
 	private const CUSTOMER = '20000000-0000-4000-8000-000000000002';
@@ -162,7 +162,7 @@ final class BackfillPaymentRequestCustomerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testARequestWithoutAnInvoiceIsStampedOnce(): void {
 		$store = $this->store();
@@ -189,7 +189,7 @@ final class BackfillPaymentRequestCustomerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testAFailingReadWarnsInsteadOfBlockingTheUpgrade(): void {
 		$store = $this->store();
@@ -207,7 +207,7 @@ final class BackfillPaymentRequestCustomerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testTheStepNamesWhatItDoes(): void {
 		$name = $this->step(store: new BackfillRequestStore())->getName();

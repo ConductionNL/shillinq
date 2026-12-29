@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-27
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Precondition guard preventing GL lasten postings beyond the authorized budget.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-27
  */
 class BudgetOverrunGuard {
 	/**
@@ -78,7 +78,7 @@ class BudgetOverrunGuard {
 	 *
 	 * @return bool True when the posting is within budget.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-27
 	 */
 	public function isWithinBudget(float $authorizedExpenses, float $alreadyPosted, float $attempted): bool {
 		$authorizedCents = Cents::fromEuros(amount: $authorizedExpenses);
@@ -103,7 +103,7 @@ class BudgetOverrunGuard {
 	 *
 	 * @return bool True when the posting is within the stacked authorized lasten.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-27
 	 */
 	public function canPost(string $budgetId, string $taskFieldCode, float $attempted): bool {
 		try {
@@ -140,7 +140,7 @@ class BudgetOverrunGuard {
 	 */
 	private function authorizedExpenses(BudgetPostCheck $check): float {
 		$basis = $this->toRows(
-			rows: $this->objectService->setRegister($check->register)->setSchema('BudgetTaakveld')
+			rows: $this->objectService->setRegister($check->register)->setSchema('BudgetTaskField')
 				->findAll(['filters' => ['budgetId' => $check->budgetId]])
 		);
 		$wijzigingen = $this->toRows(

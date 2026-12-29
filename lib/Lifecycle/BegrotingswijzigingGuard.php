@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * x-openregister-lifecycle transitions.vaststellen.requires as
  * OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard::canVaststellen.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
  */
 class BegrotingswijzigingGuard {
 	/**
@@ -76,7 +76,7 @@ class BegrotingswijzigingGuard {
 	 *
 	 * @return bool True when the wijziging may be vastgesteld.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
 	 */
 	public function canVaststellen(string $wijzigingId, ?array $object = null): bool {
 		try {

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,21 +33,22 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Kernel\Exception\ContributionRefusedException;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
  * Resolves a guardian to a CustomerMaster and links their portal account.
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
  */
 final class ContributionDebtorResolver {
 	/**
@@ -117,9 +118,9 @@ final class ContributionDebtorResolver {
 	 *
 	 * @return array{customerMasterId: string, portalLinked: bool, created: bool} The customer and whether the account points at it.
 	 *
-	 * @throws InvalidArgumentException When the debtor cannot be resolved or created.
+	 * @throws ContributionRefusedException When the debtor cannot be resolved or created.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
 	 */
 	public function resolve(array $debtor, string $administrationId): array {
 		$subjectRef = trim((string)($debtor['portalSubjectRef'] ?? ''));
@@ -147,14 +148,14 @@ final class ContributionDebtorResolver {
 	 *
 	 * @return array{0: string, 1: bool} The customer id and whether it was created.
 	 *
-	 * @throws InvalidArgumentException When a named customer does not exist, or a new one cannot be made.
+	 * @throws ContributionRefusedException When a named customer does not exist, or a new one cannot be made.
 	 */
 	private function customerFor(array $debtor, ?string $claimed, string $administrationId): array {
 		$named = trim((string)($debtor['customerMasterId'] ?? ''));
 		if ($named !== '') {
 			$found = $this->customer(id: $named);
 			if ($found === null) {
-				throw new InvalidArgumentException(sprintf('No customer %s exists.', $named));
+				throw new ContributionRefusedException(slug: 'contribution-customer-not-found', message: sprintf('No customer %s exists.', $named));
 			}
 
 			return [$found, false];
@@ -180,7 +181,7 @@ final class ContributionDebtorResolver {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
 	 *
-	 * @throws InvalidArgumentException When the email or, for a new customer, the name is missing.
+	 * @throws ContributionRefusedException When the email or, for a new customer, the name is missing.
 	 */
 	private function byEmailOrNew(array $debtor, string $administrationId): array {
 		$kvk = self::kvkOf(debtor: $debtor);
@@ -193,7 +194,7 @@ final class ContributionDebtorResolver {
 
 		$email = strtolower(trim((string)($debtor['email'] ?? '')));
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			throw new InvalidArgumentException('A debtor without a customer needs a valid email.');
+			throw new ContributionRefusedException(slug: 'contribution-debtor-email-invalid', message: 'A debtor without a customer needs a valid email.');
 		}
 
 		$existing = $this->customerByEmail(email: $email, administrationId: $administrationId);
@@ -203,7 +204,7 @@ final class ContributionDebtorResolver {
 
 		$name = trim((string)($debtor['name'] ?? ''));
 		if ($name === '') {
-			throw new InvalidArgumentException('A new debtor needs a name.');
+			throw new ContributionRefusedException(slug: 'contribution-debtor-name-missing', message: 'A new debtor needs a name.');
 		}
 
 		return [$this->createCustomer(party: ['name' => $name, 'email' => $email, 'kvk' => $kvk], administrationId: $administrationId), true];
@@ -390,7 +391,7 @@ final class ContributionDebtorResolver {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
 	 *
-	 * @throws InvalidArgumentException When OpenRegister answers without an id.
+	 * @throws ContributionRefusedException When OpenRegister answers without an id.
 	 */
 	private function createCustomer(array $party, string $administrationId): string {
 		$name = $party['name'];
@@ -415,7 +416,7 @@ final class ContributionDebtorResolver {
 
 		$uuid = ObjectIdentifier::resolve(saved: $saved);
 		if ($uuid === '') {
-			throw new InvalidArgumentException('The customer was saved but OpenRegister answered without an id.');
+			throw new RuntimeException('The customer was saved but OpenRegister answered without an id.');
 		}
 
 		return $uuid;

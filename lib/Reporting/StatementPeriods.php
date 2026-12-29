@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Reporting;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
-use InvalidArgumentException;
+use OCA\Shillinq\Kernel\Exception\StatementRefusedException;
 
 /**
  * Validates statement dates and derives the comparison ranges: the previous
@@ -53,14 +53,14 @@ final class StatementPeriods {
 	 *
 	 * @return DateTimeImmutable The date at midnight UTC.
 	 *
-	 * @throws InvalidArgumentException When the date is malformed.
+	 * @throws StatementRefusedException When the date is malformed.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
 	 */
 	public static function date(string $date, string $field): DateTimeImmutable {
 		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date, new DateTimeZone('UTC'));
 		if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
-			throw new InvalidArgumentException($field . ' must be a date as YYYY-MM-DD.');
+			throw new StatementRefusedException(slug: 'statement-invalid-date', message: $field . ' must be a date as YYYY-MM-DD.');
 		}
 
 		return $parsed;
@@ -104,7 +104,7 @@ final class StatementPeriods {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the range is not accepted.
+	 * @throws StatementRefusedException When the range is not accepted.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
 	 */
@@ -112,11 +112,11 @@ final class StatementPeriods {
 		$start = self::date(date: $from, field: 'from');
 		$end = self::date(date: $to, field: 'to');
 		if ($end < $start) {
-			throw new InvalidArgumentException('to must not be before from.');
+			throw new StatementRefusedException(slug: 'statement-range-reversed', message: 'to must not be before from.');
 		}
 
 		if ((int)$start->diff($end)->days > self::MAX_DAYS) {
-			throw new InvalidArgumentException('The range may span at most ten years.');
+			throw new StatementRefusedException(slug: 'statement-range-too-long', message: 'The range may span at most ten years.');
 		}
 	}//end assertRange()
 
@@ -127,7 +127,7 @@ final class StatementPeriods {
 	 *
 	 * @return array<int, string> The kinds.
 	 *
-	 * @throws InvalidArgumentException When a kind is not known.
+	 * @throws StatementRefusedException When a kind is not known.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
 	 */
@@ -135,7 +135,7 @@ final class StatementPeriods {
 		$asked = array_filter(array_map('trim', explode(',', $compare)), static fn (string $kind): bool => $kind !== '');
 		foreach ($asked as $kind) {
 			if (in_array($kind, self::COMPARISONS, true) === false) {
-				throw new InvalidArgumentException('compare takes ' . implode(' and ', self::COMPARISONS) . '.');
+				throw new StatementRefusedException(slug: 'statement-unknown-comparison', message: 'compare takes ' . implode(' and ', self::COMPARISONS) . '.');
 			}
 		}
 

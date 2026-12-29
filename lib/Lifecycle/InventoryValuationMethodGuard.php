@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-6
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * Zero-stock precondition guard for InventoryValuation transitions
  * (REQ-INV-006 + REQ-INV-009).
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-6
  */
 class InventoryValuationMethodGuard {
 	/**
@@ -79,7 +79,7 @@ class InventoryValuationMethodGuard {
 	 *
 	 * @return bool True when on-hand quantity is zero.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-6
 	 */
 	public function checkZeroStock(array $valuation): bool {
 		try {
@@ -147,7 +147,7 @@ class InventoryValuationMethodGuard {
 	 *
 	 * @return bool True when uniqueness is respected.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-14
 	 */
 	public function checkUniqueActiveSnapshot(array $proposed): bool {
 		try {

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expense-capture-core/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ namespace OCA\Shillinq\Validation;
  * Referenced from Receipt schema x-openregister-calculations guard
  * (ADR-031 exception — engine cannot express MIME + size checks declaratively).
  *
- * @spec openspec/changes/expense-capture-core/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-11
  */
 class PhotoValidator {
 
@@ -66,7 +66,7 @@ class PhotoValidator {
 	 *
 	 * @return bool True when the upload is valid per REQ-EC-008.
 	 *
-	 * @spec openspec/changes/expense-capture-core/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-11
 	 */
 	public function validate(string $filePath, string $mimeType, int $fileSize): bool {
 		if (in_array(needle: $mimeType, haystack: self::ALLOWED_MIME_TYPES, strict: true) === false) {

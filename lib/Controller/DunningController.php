@@ -104,7 +104,7 @@ class DunningController extends Controller {
 	 * @return JSONResponse 200 with the calc shape; 400 on validation; 422 when
 	 *                      B2C is below the 14-day grace cut-off.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-13
 	 */
 	#[NoAdminRequired]
 	public function bik(): JSONResponse {
@@ -128,9 +128,9 @@ class DunningController extends Controller {
 	 * @return JSONResponse 201 with the persisted DunningRun; 400 on validation;
 	 *                      409 when the invoice is paused or admin-error detected.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-16
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-16
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 *
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
@@ -154,7 +154,7 @@ class DunningController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the persisted pause; 400 on validation.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-17
 	 */
 	#[NoAdminRequired]
 	public function pause(): JSONResponse {
@@ -178,9 +178,9 @@ class DunningController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the updated pause; 404 when not found.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-17
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 *
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
@@ -221,7 +221,7 @@ class DunningController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the persisted write-off.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-22
 	 */
 	#[NoAdminRequired]
 	public function writeOff(): JSONResponse {
@@ -246,7 +246,7 @@ class DunningController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the dossier; 400 on validation.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-20
 	 */
 	#[NoAdminRequired]
 	public function dossier(): JSONResponse {
@@ -283,7 +283,7 @@ class DunningController extends Controller {
 	 *                      401 when anonymous; 404 when the administration is
 	 *                      out of scope; 500 without a stack trace on failure.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-20
 	 */
 	#[NoAdminRequired]
 	public function transfer(): JSONResponse {
@@ -697,7 +697,7 @@ class DunningController extends Controller {
 	 *
 	 * @return array<string,mixed>|null The record, or null when genuinely absent.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function fetchDunningPauseDispute(string $pauseId): ?array {
 		try {

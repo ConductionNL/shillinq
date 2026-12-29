@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\PaymentRequestActionController;
 use OCA\Shillinq\Integration\PaymentRequestLeafProvider;
+use OCA\Shillinq\Kernel\Contracts\PaymentSettlementServiceInterface;
 use OCA\Shillinq\Service\FeeScheduleService;
 use OCA\Shillinq\Service\ObjectPaymentRequestValidator;
 use OCA\Shillinq\Service\PaymentActionAppGrant;
@@ -67,6 +68,13 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $mailerFails = false;
+
+	/**
+	 * The exception the object store throws on save, when set.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $saveFails = null;
 
 	/**
 	 * The configured register slug served by the app config double.
@@ -120,10 +128,12 @@ final class PaymentRequestActionControllerTest extends TestCase {
 		array $stored,
 		bool $mayAdminister,
 		bool $mayRequest = true,
+		?PaymentSettlementServiceInterface $settlements = null,
 	): PaymentRequestActionController {
 		$saved = &$this->saved;
 		$registersSeen = &$this->registersSeen;
-		$double = new class($stored, $saved, $registersSeen) {
+		$saveFails = &$this->saveFails;
+		$double = new class($stored, $saved, $registersSeen, $saveFails) {
 			/**
 			 * The schema the fluent chain last selected.
 			 *
@@ -135,11 +145,13 @@ final class PaymentRequestActionControllerTest extends TestCase {
 			 * @param array<string, array<int, array<string, mixed>>> $stored Rows per schema slug.
 			 * @param array<int, array<string, mixed>> $saved Sink.
 			 * @param array<int, string> $registersSeen Register sink.
+			 * @param \Throwable|null $saveFails The exception a save throws, when set.
 			 */
 			public function __construct(
 				private array $stored,
 				private array &$saved,
 				private array &$registersSeen,
+				private ?\Throwable &$saveFails,
 			) {
 			}
 
@@ -194,6 +206,10 @@ final class PaymentRequestActionControllerTest extends TestCase {
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
 				$register = $options->target->register ?? '';
 				$schema = $options->target->schema ?? '';
+				if ($this->saveFails !== null) {
+					throw $this->saveFails;
+				}
+
 				$this->saved[] = $object;
 				return $object;
 			}
@@ -264,7 +280,7 @@ final class PaymentRequestActionControllerTest extends TestCase {
 				settlements: new PaymentSettlementService(),
 				appGrant: new PaymentActionAppGrant(appConfig: $appConfig, appManager: $this->createMock(IAppManager::class)),
 			),
-			new PaymentSettlementService(),
+			($settlements ?? new PaymentSettlementService()),
 		);
 	}//end makeController()
 
@@ -345,8 +361,32 @@ final class PaymentRequestActionControllerTest extends TestCase {
 		$response = $controller->settle('pr-1', '   ', 'pin');
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame(
+			['message' => 'A settlement needs the reference a later bank reconciliation will match on.', 'error' => 'settlement-reference-missing'],
+			$response->getData()
+		);
 		self::assertSame([], $this->saved);
 	}//end testSettlementNeedsAReference()
+
+	/**
+	 * An InvalidArgumentException that is not a settlement refusal is a logged
+	 * 500 without its text, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAForeignSettlementFailureIsAServerError(): void {
+		$real        = new PaymentSettlementService();
+		$settlements = $this->createMock(PaymentSettlementServiceInterface::class);
+		$settlements->method('amountOf')->willReturnCallback(static fn (array $request): ?float => $real->amountOf(request: $request));
+		$settlements->method('build')->willThrowException(new \InvalidArgumentException('cents overflow in /var/www/lib'));
+		$controller = $this->makeController(['PaymentRequest' => [$this->storedRequest()]], mayAdminister: true, settlements: $settlements);
+
+		$response = $controller->settle('pr-1', 'PIN-2026-0001', 'pin');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The settlement could not be recorded.'], $response->getData());
+		self::assertSame([], $this->saved);
+	}//end testAForeignSettlementFailureIsAServerError()
 
 	/**
 	 * A permitted handler settles a pending request, and the record says who did
@@ -380,7 +420,7 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-009)
 	 * @spec openspec/specs/school-contributions/spec.md#scenario-cash-at-the-school-desk-settles-it-too
 	 */
 	public function testSettleStampsTheSettledEdge(): void {
@@ -543,6 +583,36 @@ final class PaymentRequestActionControllerTest extends TestCase {
 		self::assertSame('leges', $data['request']['requestType']);
 		self::assertStringContainsString('Legesverordening 2026', (string)$data['request']['description']);
 	}//end testAClerkRaisesThePublishedLeges()
+
+	/**
+	 * A leges request the store fails to save answers with a fixed slug and
+	 * none of the exception's text; a refusal naming 403 still answers 403.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+	 */
+	public function testAFailedLegesCreateLeaksNoExceptionText(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$stored = [
+			'Zaak' => [['id' => 'zaak-7', 'caseType' => 'bouwvergunning']],
+			'FeeSchedule' => [$this->feeSchedule()],
+		];
+
+		$this->saveFails = new \RuntimeException('SQLSTATE[HY000] /var/www/data/oc_openregister_objects');
+		$response = $this->makeController($stored, mayAdminister: true)->raiseLeges('dossiq', 'Zaak', 'zaak-7');
+
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		self::assertSame('leges-create-failed', $response->getData()['error']);
+		self::assertStringNotContainsString('SQLSTATE', (string)json_encode($response->getData()));
+
+		$this->saveFails = new \RuntimeException('leaf answered 403 for zaak-7 owned by user bob');
+		$response = $this->makeController($stored, mayAdminister: true)->raiseLeges('dossiq', 'Zaak', 'zaak-7');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertStringNotContainsString('bob', (string)json_encode($response->getData()));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+	}//end testAFailedLegesCreateLeaksNoExceptionText()
 
 	/**
 	 * A type with no published fee answers 404 and raises nothing, rather than

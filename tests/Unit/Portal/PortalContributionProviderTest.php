@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-contribution/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
  */
 
@@ -58,7 +58,7 @@ require_once __DIR__ . '/CatalogueFactory.php';
 /**
  * Tests for PortalContributionProvider.
  *
- * @spec openspec/changes/portal-contribution/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  */
 class PortalContributionProviderTest extends TestCase {
 	use CatalogueFactory;
@@ -254,7 +254,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pages-in-dutch-groups/specs/portal-contribution/spec.md#requirement-every-portal-page-names-its-menu-group-in-dutch
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-portal-page-names-its-menu-group-in-dutch
 	 */
 	public function testEveryPageHasAGroupAndEveryLabelIsDutch(): void {
 		$english = '/\\b(My|Pay|Purchase|Sales|Journal|General|Trial|VAT|Invoice|Date|Due|Amount|For|School|will)\\b/';
@@ -359,6 +359,9 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-reads-betalen-en-facturen-under-mijn-gegevens
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-reads-her-contact-details-under-mijn-gegevens
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-reads-the-line-under-mijn-gegevens
 	 */
 	public function testCustomerManifestShape(): void {
 		$manifest = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
@@ -437,6 +440,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-changes-how-she-is-reached-on-her-details-page
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-changes-when-she-is-best-reached
 	 */
 	public function testCustomerChangesHowSheIsReached(): void {
 		$manifest = $this->provider->getContribution(['audience' => 'customer']);
@@ -459,6 +463,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-switches-her-consents-on-her-details-page
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-turns-on-the-photo-of-her-installation
 	 */
 	public function testCustomerSwitchesHerConsents(): void {
 		$manifest = $this->provider->getContribution(['audience' => 'customer']);
@@ -680,6 +685,26 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 	}//end testSupplierManifestShape()
+
+	/**
+	 * A supplier's menu lists purchase orders and invoices under one Dutch heading.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-suppliers-menu
+	 */
+	public function testASuppliersMenuHoldsInkooporderAndMijnFacturenUnderOneGroup(): void {
+		$manifest = $this->provider->getContribution(self::SUPPLIER_SUBJECT);
+
+		$this->assertIsArray($manifest);
+		$this->assertSame('Opdrachten en facturen', $manifest['label']);
+		$labels = array_column($manifest['pages'], 'label');
+		$this->assertContains('Inkooporders', $labels);
+		$this->assertContains('Mijn facturen', $labels);
+		foreach ($manifest['pages'] as $page) {
+			$this->assertSame('Opdrachten en facturen', $page['group'], $page['id']);
+		}
+	}//end testASuppliersMenuHoldsInkooporderAndMijnFacturenUnderOneGroup()
 
 	/**
 	 * Excluded schemas never surface and audiences never cross-leak.
@@ -1004,7 +1029,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-customer-sees-the-amount-and-status-of-an-invoice
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
 	 */
 	public function testEveryListedFieldIsADeclaredProperty(): void {
 		$schemas = $this->effectiveRegister()['components']['schemas'];
@@ -1132,7 +1157,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 */
 	public function testTheParentManifestListsTheContributionInvoicesAndThePayAction(): void {
 		$manifest = $this->provider->getContribution(['audience' => 'parent']);
@@ -1249,7 +1274,7 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: 'pipelinq.clientId', actual: $billing[0]['scopeClaim']);
 		self::assertArrayNotHasKey(key: 'via', array: $billing[0]);
 		self::assertFalse(condition: $billing[0]['listable']);
-		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'], actual: $billing[0]['fields']);
+		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address'], actual: $billing[0]['fields']);
 		self::assertSame(expected: 'Betaaltermijn', actual: $billing[0]['fieldConfigs']['paymentTermDays']['label']);
 		self::assertSame(expected: '{value} dagen', actual: $billing[0]['fieldConfigs']['paymentTermDays']['template']);
 	}//end testTheClientManifestReadsItsOwnPaymentTerm()
@@ -1274,6 +1299,8 @@ class PortalContributionProviderTest extends TestCase {
 		);
 		self::assertSame(expected: 'Factuur-e-mailadres', actual: $billing['fieldConfigs']['invoiceEmail']['label']);
 		self::assertNotContains(needle: 'iban', haystack: $billing['fields']);
+		self::assertContains(needle: 'address', haystack: $billing['fields']);
+		self::assertSame(expected: 'Adres', actual: $billing['fieldConfigs']['address']['label']);
 		self::assertSame(expected: $billing['fields'], actual: $billing['detail']['fields']);
 	}//end testTheClientManifestReadsHowItsInvoicesReachIt()
 
@@ -1319,6 +1346,22 @@ class PortalContributionProviderTest extends TestCase {
 			self::assertNotContains(needle: 'myStripCards', haystack: array_column($other['collections'], 'id'), message: $audience);
 		}
 	}//end testTheClientManifestReadsItsOwnStripCards()
+
+	/**
+	 * The customer's own subscriptions carry the contracted seats and storage too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-portal-reads-the-contracted-seats-and-storage
+	 */
+	public function testTheCustomerSubscriptionsExposeTheContractedSeatsAndStorage(): void {
+		$manifest = $this->provider->getContribution(subject: self::CUSTOMER_SUBJECT);
+		$subscriptions = array_column($manifest['collections'], null, 'id')['subscriptions'];
+
+		self::assertSame(expected: 'RecurringInvoiceProfile', actual: $subscriptions['schema']);
+		self::assertContains(needle: 'contractedSeats', haystack: $subscriptions['fields']);
+		self::assertContains(needle: 'contractedStorageBytes', haystack: $subscriptions['fields']);
+	}//end testTheCustomerSubscriptionsExposeTheContractedSeatsAndStorage()
 
 	/**
 	 * A client reads its own subscriptions for the limits on its environment
@@ -1370,7 +1413,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-parent-declines-a-voluntary-contribution
 	 */
 	public function testOnlyTheParentManifestCarriesTheDeclineAction(): void {
@@ -1403,7 +1446,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testARequestWithoutAnInvoiceIsListedAndPayable(): void {
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
@@ -1448,7 +1491,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
 	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-guardian-gets-a-pay-now-button-on-an-open-contribution-only
 	 */
 	public function testThePayActionNamesItsRowKeyAndItsPayableRows(): void {
@@ -1480,6 +1523,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * A draft invoice, or one waiting for approval, never reaches the customer, the parent or the employer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-does-not-see-a-draft-invoice
 	 */
 	public function testOnlySentInvoicesReachThePortal(): void {
 		foreach (['customer', 'parent', 'employer'] as $audience) {
@@ -1494,4 +1539,30 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertContains(needle: 'paid', haystack: $states);
 		}
 	}//end testOnlySentInvoicesReachThePortal()
+
+	/**
+	 * The invoice card on the overview reads in the language of the request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-brands-reads-her-invoices-in-english
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-same-card-in-dutch
+	 */
+	public function testTheInvoiceCardReadsInTheLanguageOfTheRequest(): void {
+		$expected = [
+			'en' => ['Invoices', 'All invoices', 'Unpaid'],
+			'nl' => ['Facturen', 'Alle facturen', 'Open'],
+		];
+		foreach ($expected as $language => [$card, $cta, $unpaid]) {
+			$provider = new PortalContributionProvider(l10nFactory: $this->catalogueFactory(language: $language));
+			$manifest = $provider->getContribution(self::CUSTOMER_SUBJECT);
+			$pages = array_column($manifest['pages'], null, 'id');
+			$blocks = $pages['invoicesOnOverview']['blocks'];
+
+			self::assertSame(expected: $card, actual: $blocks[0]['label'], message: $language);
+			self::assertSame(expected: $cta, actual: $blocks[1]['label'], message: $language);
+			$labels = array_column($manifest['collections'], null, 'id')['salesInvoices']['fieldConfigs']['lifecycleState']['valueLabels'];
+			self::assertSame(expected: $unpaid, actual: $labels['issued'], message: $language);
+		}
+	}//end testTheInvoiceCardReadsInTheLanguageOfTheRequest()
 }//end class
