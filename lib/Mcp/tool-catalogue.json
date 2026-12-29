@@ -1076,6 +1076,46 @@
         }
     },
     {
+        "id": "shillinq.recurring_invoice.decide_held_period",
+        "name": "Issue or skip a held recurring-invoice period",
+        "description": "Decide a period that an automatic recurring-invoice run held back after missed periods: issue its invoice, or skip it. Use it when the user asks to send or drop an older held period of a subscription. The period leaves the profile's held list either way.",
+        "scope": "update",
+        "reach": "user",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "administrationId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.\\-]{1,64}$",
+                    "description": "The administration the profile belongs to."
+                },
+                "profileId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.\\-]{1,64}$",
+                    "description": "The recurring-invoice profile."
+                },
+                "billingPeriod": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}$",
+                    "description": "The held period, as year and month (2026-11)."
+                },
+                "outcome": {
+                    "type": "string",
+                    "enum": ["issue", "skip"],
+                    "description": "Issue the period's invoice, or skip the period."
+                }
+            },
+            "required": [
+                "administrationId",
+                "profileId",
+                "billingPeriod",
+                "outcome"
+            ]
+        }
+    },
+    {
         "id": "shillinq.recurring_invoice.generate",
         "name": "Generate a recurring invoice",
         "description": "Generate the due invoice of an active recurring-invoice profile of an administration and move the profile to its next period. Use it when the user asks to run a subscription or recurring invoice now. A period already invoiced answers the existing invoice instead of a second one.",
