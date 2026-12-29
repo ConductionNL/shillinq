@@ -26,6 +26,14 @@ describe('the signing audit trail leaves the Bookkeeping menu (REQ-SIGN-007)', (
 		expect(json('src/menu-layout.json').removalsReplacedBy.BookkeepingSigningTrail).toBe('BookkeepingAuditTrail')
 	})
 
+	it('links to the page from the header of the Audit Trail page', () => {
+		const pages = json('src/manifest.json').pages
+		const audit = pages.find((entry) => entry.id === 'BookkeepingAuditTrail')
+		expect(audit.actionsComponent).toBe('SigningTrailLink')
+		expect(readFileSync(resolve(root, 'src/registry.js'), 'utf8')).toMatch(/SigningTrailLink:\s*\{/)
+		expect(readFileSync(resolve(root, 'src/components/bookkeeping/SigningTrailLink.vue'), 'utf8')).toContain("name: 'BookkeepingSigningTrail'")
+	})
+
 	it('keeps the page declared, so its route stays reachable by link', () => {
 		const pages = json('src/manifest.json').pages
 		const page = pages.find((entry) => entry.id === 'BookkeepingSigningTrail')

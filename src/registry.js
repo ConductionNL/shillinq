@@ -173,6 +173,10 @@ const AREInvoiceActions = lazyComponent(
 	() => import('./components/ar-invoice/AREInvoiceActions.vue'),
 	'AREInvoiceActions',
 )
+const SigningTrailLink = lazyComponent(
+	() => import('./components/bookkeeping/SigningTrailLink.vue'),
+	'SigningTrailLink',
+)
 const BankImportPage = lazyComponent(
 	() => import('./components/settings/BankImportPage.vue'),
 	'BankImportPage',
@@ -845,6 +849,14 @@ export default {
 		kind: 'widget',
 		component: AREInvoiceActions,
 		_note: 'Header actionsComponent, not a data widget: pairs a stateful Send e-invoice action (POST + optimistic status update + inline validation errors) with the delivery-status chip — no built-in widget performs writes.',
+	},
+
+	// shillinq-delegate-signing (REQ-SIGN-007): the Audit Trail header links to
+	// the signing trail page, which no longer has a menu entry.
+	SigningTrailLink: {
+		kind: 'widget',
+		component: SigningTrailLink,
+		_note: 'Header actionsComponent of BookkeepingAuditTrail, not a data widget: a router link to the BookkeepingSigningTrail page.',
 	},
 
 	// reporting-compliance-consolidation: Reporting & Compliance pages.
