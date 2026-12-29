@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bank-rule-automation-ux/specs/bookkeeping-bank-reconciliation/spec.md
+ * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Proves the dry-run preview matches the RIGHT lines and NONE of the wrong
  * ones, and that a saved rule suggests its GL account with priority precedence.
  *
- * @spec openspec/changes/bank-rule-automation-ux/specs/bookkeeping-bank-reconciliation/spec.md (REQ-BR-011)
+ * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md (REQ-BR-011)
  */
 final class BankRulePreviewServiceTest extends TestCase {
 

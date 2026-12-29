@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-6
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-6
  */
 class BookingEventListener implements IEventListener {
 
@@ -73,7 +73,7 @@ class BookingEventListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-6
 	 */
 	public function handle(Event $event): void {
 		$eventType = $this->resolveEventType(event: $event);

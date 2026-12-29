@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
 /**
  * GET /api/wbso/realisatie — per-beschikking granted-vs-realised S&O hours.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
  */
 class WbsoAdministratieController extends Controller {
 	/**
@@ -84,8 +84,8 @@ class WbsoAdministratieController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

@@ -49,7 +49,7 @@ interface BookingNotificationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
 	 */
 	public function evaluateEventTrigger(string $eventType, array $booking): void;
 }//end interface

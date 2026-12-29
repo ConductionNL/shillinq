@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-14
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Drives the full trigger pipeline: load triggers, recipients, opt-out,
  * rate-limit, dedup, template lookup, dispatch and audit.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-14
  */
 #[CoversClass(BookingNotificationService::class)]
 #[UsesClass(NotificationDispatch::class)]

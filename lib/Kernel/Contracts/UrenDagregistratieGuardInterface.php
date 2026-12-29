@@ -50,7 +50,7 @@ interface UrenDagregistratieGuardInterface {
 	 *
 	 * @return array{countedHours: float, capNote: ?string} Counted hours + note.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-24
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-24
 	 */
 	public function pasReistijdCapToe(string $category, float $hours): array;
 }//end interface

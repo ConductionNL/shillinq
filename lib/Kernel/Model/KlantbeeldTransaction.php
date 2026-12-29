@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\Shillinq\Kernel\Model;
 /**
  * Immutable value object: one row of klantbeeld history.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -75,7 +75,7 @@ final class KlantbeeldTransaction implements \JsonSerializable {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public static function fromArray(array $row): self {
 		$date = self::asString(value: ($row['date'] ?? null));
@@ -122,7 +122,7 @@ final class KlantbeeldTransaction implements \JsonSerializable {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function jsonSerialize(): array {
 		return [

@@ -53,7 +53,7 @@ interface MilestoneTemplateServiceInterface {
 	 * @throws \InvalidArgumentException When the dates are unparseable or end is not after start.
 	 * @throws \RuntimeException When the templates file is missing or malformed.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md#task-3
 	 */
 	public function generatePlan(string $assignmentType, string $termStart, string $termEnd): array;
 }//end interface

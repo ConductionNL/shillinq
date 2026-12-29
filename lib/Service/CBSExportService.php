@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-cbs-bestanden-extended/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-cbs-bestanden-extended/specs.md
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ use OCA\Shillinq\Support\Cents;
  * Aggregates GL data into a CBS IV3-extended submission with declarative
  * mapping, IV3 JSON generation, and validation.
  *
- * @spec openspec/changes/bookkeeping-cbs-bestanden-extended/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-cbs-bestanden-extended/specs.md
  */
 class CBSExportService implements CBSExportServiceInterface {
 	/**

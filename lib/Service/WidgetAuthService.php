@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -103,7 +103,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return array{valid: bool, error?: string, key?: array<string,mixed>}
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
 	 */
 	public function validateApiKey(string $businessId, string $apiKey): array {
 		if ($businessId === '' || $apiKey === '') {
@@ -402,7 +402,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return array{success: bool, message?: string}
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
 	 */
 	public function revokeApiKey(string $businessId, string $actor): array {
 		$records = $this->findAllKeysByBusinessId(businessId: $businessId);
@@ -435,7 +435,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function revokeRecord(array $record, string $actor): void {
 		$record['status'] = 'revoked';
@@ -456,7 +456,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function findAllKeysByBusinessId(string $businessId): array {
 		try {
@@ -480,7 +480,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return string|null The owner's user id, or null without a live key or owner.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function activeKeyOwner(string $administrationId): ?string {
 		$objectService = $this->widgetObjectService();
@@ -524,7 +524,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
 	 */
 	public function findActiveKeyByBusinessId(string $businessId): ?array {
 		return ($this->honourableKeysByBusinessId(businessId: $businessId)[0] ?? null);
@@ -538,7 +538,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return list<array<string,mixed>>
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function honourableKeysByBusinessId(string $businessId): array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -601,7 +601,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return list<array<string,mixed>>
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function honourableKeys(iterable $records): array {
 		$rows = array_map(fn (mixed $candidate): array => $this->toArray(object: $candidate), (array)$records);
@@ -619,7 +619,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function firstHonourableKey(iterable $records): array|null {
 		return ($this->honourableKeys(records: $records)[0] ?? null);
@@ -633,7 +633,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-5
 	 */
 	public function findKeyByBusinessId(string $businessId): ?array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {

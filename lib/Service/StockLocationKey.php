@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Shillinq\Service;
 /**
  * One SKU at one bin location of one administration.
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
  */
 final class StockLocationKey {
 
@@ -57,7 +57,7 @@ final class StockLocationKey {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function isIncomplete(): bool {
 		return ($this->administrationId === '' || $this->locationId === '' || $this->sku === '');
@@ -71,7 +71,7 @@ final class StockLocationKey {
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function failureContext(\Throwable $error): array {
 		return [

@@ -9,7 +9,7 @@
  before this change) plus ARAging (relocated out of Bookkeeping, design.md
  §4 row 12) alongside the original Sales group.
 
- @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+ @spec openspec/specs/nav-clusters/spec.md#req-navc-002
 -->
 <template>
 	<ClusterOverview
@@ -131,7 +131,7 @@ export default {
 		 * grouping of the Sales cluster's absorbed children.
 		 *
 		 * @return {Array} The section descriptors passed to ClusterOverview.
-		 * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+		 * @spec openspec/specs/nav-clusters/spec.md#req-navc-002
 		 */
 		sections() {
 			return translateSections(SECTIONS)

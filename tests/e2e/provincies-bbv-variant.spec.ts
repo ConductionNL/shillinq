@@ -33,7 +33,7 @@
  * affordance exists or not. Those are gone; each is now a real assertion or is
  * documented as uncovered.
  *
- * @spec openspec/changes/bookkeeping-provincies-bbv-variant/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-provincies-bbv-variant/tasks.md
  */
 
 import type { Page } from '@playwright/test'

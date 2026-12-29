@@ -12,7 +12,7 @@
  *
  * Run with: node --test tests/unit/inventory-mobile-scanner-helpers.test.mjs
  *
- * @spec openspec/changes/inventory-mobile-scanner/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  */
 
 import assert from 'node:assert/strict'

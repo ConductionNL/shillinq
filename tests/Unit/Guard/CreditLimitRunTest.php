@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md
  *
  * @covers \OCA\Shillinq\Guard\CreditLimitRun
  *

@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use RuntimeException;
 /**
  * Administratie context + switcher + export-scope API.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
  */
 class AdministrationController extends Controller {
 	/**
@@ -90,8 +90,8 @@ class AdministrationController extends Controller {
 	 * @return JSONResponse 200 with { userId, administrations[], activeAdministrationId };
 	 *                      401 when no user is authenticated.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -123,7 +123,7 @@ class AdministrationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
 	 * @spec openspec/changes/archive/2026-11-25-ledger-multi-administration/specs/bookkeeping-multi-administratie/spec.md#requirement-the-chosen-administration-sticks-req-lma-001
 	 */
 	#[NoAdminRequired]
@@ -170,7 +170,7 @@ class AdministrationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-16
 	 */
 	#[NoAdminRequired]
 	public function exportScope(string $id): JSONResponse {
@@ -229,7 +229,7 @@ class AdministrationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-17
 	 */
 	#[NoAdminRequired]
 	public function writableStatus(string $id): JSONResponse {

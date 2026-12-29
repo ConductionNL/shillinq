@@ -6,7 +6,7 @@
 // @nextcloud/axios + generateUrl so requests pick up the framework's
 // CSRF token and per-instance base URL.
 //
-// @spec openspec/changes/bookings-confirm-flow/tasks.md#task-14
+// @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-14
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'

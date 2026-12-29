@@ -167,7 +167,7 @@ final class GoodsReceiptNoteControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-004
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-004
 	 */
 	public function testCreateAnonymousReturns401(): void {
 		$this->user = null;
@@ -186,7 +186,7 @@ final class GoodsReceiptNoteControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-004
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-004
 	 */
 	public function testCreateForeignAdministrationReturns404(): void {
 		$this->canAccess = false;
@@ -205,7 +205,7 @@ final class GoodsReceiptNoteControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-004
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-004
 	 */
 	public function testCreateValidReturns201(): void {
 		$this->withParams(['administrationId' => 'adm-1', 'poIds' => ['po-1']]);
@@ -515,7 +515,7 @@ final class GoodsReceiptNoteControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-004
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-004
 	 */
 	public function testUploadPhotosAnonymousReturns401(): void {
 		$this->user = null;
@@ -534,7 +534,7 @@ final class GoodsReceiptNoteControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-004
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-004
 	 */
 	public function testUploadPhotosForeignAdministrationReturns404(): void {
 		$this->canAccess = false;
@@ -553,7 +553,7 @@ final class GoodsReceiptNoteControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-004
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-004
 	 */
 	public function testUploadPhotosValidReturns200(): void {
 		$this->withParams(['administrationId' => 'adm-1', 'photos' => ['file-1', 'file-2']]);
