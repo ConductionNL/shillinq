@@ -371,7 +371,11 @@
         },
         {
             "appVersion": "0.6.0-beta.21",
-            "versionsSha256": "8a9b148bf62723af2f2783cab81a5e380e5f0c886f26c5289404e6d1db285852"
+            "versionsSha256": "798deefbce014e59fd7860d35671fc2f28df99f7e912f411ed014e5f93c7758f"
+        },
+        {
+            "appVersion": "0.6.0-beta.22",
+            "versionsSha256": "a7b7b66ae9c84a59c7efc216ae9540cc1321c5b246a22e7f3c78d1d9338a1bc8"
         }
     ],
     "versions": {
@@ -665,7 +669,7 @@
         "schema:InvesteringsAftrek": "0.1.0",
         "schema:InvesteringsaftrekClaim": "0.2.0",
         "schema:InvestmentAsset": "0.2.0",
-        "schema:Invoice": "0.1.0",
+        "schema:Invoice": "0.1.1",
         "schema:InvoiceBatch": "0.1.0",
         "schema:InvoiceLayout": "0.1.0",
         "schema:InvoiceLine": "0.1.0",
