@@ -141,6 +141,7 @@ plus een derde page voor de geconsolideerde view. Per ADR-024 Tier-4,
 no bespoke Vue files.
 
 #### Scenario: GR menu entries toggle with the feature flag
+@e2e exclude partly covered by tests/Unit/Scenario/BookkeepingGrConsolidationScenariosTest.php::testTheGrMenuEntriesAreAvailableUnderBookkeeping (phpunit): the Participants, Allocation keys and Consolidated view entries sit under Bookkeeping with their index and detail pages. Spec drift: the manifest declares no `featureFlags.gov-gr`, so the entries always render and the OFF half cannot be tested; it does not render the menu
 
 - **GIVEN** the manifest declares `featureFlags.gov-gr`
 - **WHEN** the flag is OFF
