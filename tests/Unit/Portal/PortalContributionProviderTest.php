@@ -1532,4 +1532,30 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertContains(needle: 'paid', haystack: $states);
 		}
 	}//end testOnlySentInvoicesReachThePortal()
+
+	/**
+	 * The invoice card on the overview reads in the language of the request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-brands-reads-her-invoices-in-english
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-same-card-in-dutch
+	 */
+	public function testTheInvoiceCardReadsInTheLanguageOfTheRequest(): void {
+		$expected = [
+			'en' => ['Invoices', 'All invoices', 'Unpaid'],
+			'nl' => ['Facturen', 'Alle facturen', 'Open'],
+		];
+		foreach ($expected as $language => [$card, $cta, $unpaid]) {
+			$provider = new PortalContributionProvider(l10nFactory: $this->catalogueFactory(language: $language));
+			$manifest = $provider->getContribution(self::CUSTOMER_SUBJECT);
+			$pages = array_column($manifest['pages'], null, 'id');
+			$blocks = $pages['invoicesOnOverview']['blocks'];
+
+			self::assertSame(expected: $card, actual: $blocks[0]['label'], message: $language);
+			self::assertSame(expected: $cta, actual: $blocks[1]['label'], message: $language);
+			$labels = array_column($manifest['collections'], null, 'id')['salesInvoices']['fieldConfigs']['lifecycleState']['valueLabels'];
+			self::assertSame(expected: $unpaid, actual: $labels['issued'], message: $language);
+		}
+	}//end testTheInvoiceCardReadsInTheLanguageOfTheRequest()
 }//end class
