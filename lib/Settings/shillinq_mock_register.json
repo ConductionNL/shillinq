@@ -3825,7 +3825,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "begrotingswijziging-begrotingswijziging-1-1"
         },
         "budgetId": "Voorbeeld Budgetid 1",
@@ -3837,24 +3837,13 @@
         "effectiveFrom": "2026-03-01",
         "status": "draft",
         "administrationId": "Voorbeeld Administrationid 1",
-        "number": "Voorbeeld Number 1",
         "councilResolution": "Voorbeeld Councilresolution 1",
-        "determinationDate": "2026-03-01",
-        "programme": "Voorbeeld Programme 1",
-        "taskField": "Voorbeeld Taskfield 1",
-        "economicCategory": "Voorbeeld Economiccategory 1",
-        "originalAmountCents": 0,
-        "amountChangeCents": 0,
-        "newAmountCents": 0,
-        "reason": "Voorbeeld Reason 1",
-        "councilResolutionNumber": "Voorbeeld Councilresolutionnumber 1",
-        "councilResolutionDate": "2026-03-01",
-        "effectievedatum": "2026-03-01"
+        "determinationDate": "2026-03-01"
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "begrotingswijziging-begrotingswijziging-2-2"
         },
         "budgetId": "Voorbeeld Budgetid 2",
@@ -3866,24 +3855,13 @@
         "effectiveFrom": "2026-03-02",
         "status": "determined",
         "administrationId": "Voorbeeld Administrationid 2",
-        "number": "Voorbeeld Number 2",
         "councilResolution": "Voorbeeld Councilresolution 2",
-        "determinationDate": "2026-03-02",
-        "programme": "Voorbeeld Programme 2",
-        "taskField": "Voorbeeld Taskfield 2",
-        "economicCategory": "Voorbeeld Economiccategory 2",
-        "originalAmountCents": 0,
-        "amountChangeCents": 0,
-        "newAmountCents": 0,
-        "reason": "Voorbeeld Reason 2",
-        "councilResolutionNumber": "Voorbeeld Councilresolutionnumber 2",
-        "councilResolutionDate": "2026-03-02",
-        "effectievedatum": "2026-03-02"
+        "determinationDate": "2026-03-02"
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "begrotingswijziging-begrotingswijziging-3-3"
         },
         "budgetId": "Voorbeeld Budgetid 3",
@@ -3895,19 +3873,8 @@
         "effectiveFrom": "2026-03-03",
         "status": "draft",
         "administrationId": "Voorbeeld Administrationid 3",
-        "number": "Voorbeeld Number 3",
         "councilResolution": "Voorbeeld Councilresolution 3",
-        "determinationDate": "2026-03-03",
-        "programme": "Voorbeeld Programme 3",
-        "taskField": "Voorbeeld Taskfield 3",
-        "economicCategory": "Voorbeeld Economiccategory 3",
-        "originalAmountCents": 0,
-        "amountChangeCents": 0,
-        "newAmountCents": 0,
-        "reason": "Voorbeeld Reason 3",
-        "councilResolutionNumber": "Voorbeeld Councilresolutionnumber 3",
-        "councilResolutionDate": "2026-03-03",
-        "effectievedatum": "2026-03-03"
+        "determinationDate": "2026-03-03"
       },
       {
         "@self": {

@@ -50,7 +50,7 @@ final class BegrotingswijzigingGuardLookupTest extends TestCase {
 	private function guard(array|\Throwable $rows, string $register='shillinq', ?LoggerInterface $logger=null): BegrotingswijzigingGuard {
 		$service = $this->createMock(ObjectServiceInterface::class);
 		$service->expects($this->once())->method('setRegister')->with($register === '' ? 'shillinq' : $register)->willReturnSelf();
-		$service->expects($this->once())->method('setSchema')->with('Begrotingswijziging')->willReturnSelf();
+		$service->expects($this->once())->method('setSchema')->with('BudgetAmendment')->willReturnSelf();
 		$find = $service->expects($this->once())->method('findAll')->with(['filters' => ['id' => 'bw-1']]);
 		if ($rows instanceof \Throwable) {
 			$find->willThrowException($rows);

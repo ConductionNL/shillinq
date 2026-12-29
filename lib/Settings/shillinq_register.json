@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Shillinq Register",
-    "description": "Shillinq register v0.7.10: RepaymentInstallment is defined once, in its register.d fragment: the fragment model (the `status` field) wins and the legacy lifecycle, isOverdue calculation, overdue notification, journalEntryId and authorization moved into it. PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
-    "version": "0.7.10"
+    "description": "Shillinq register v0.7.11: RepaymentInstallment is defined once, in its register.d fragment: the fragment model (the `status` field) wins and the legacy lifecycle, isOverdue calculation, overdue notification, journalEntryId and authorization moved into it. PREVIOUSLY: v0.7.10: Begrotingswijziging is defined once, as BudgetAmendment in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
+    "version": "0.7.11"
   },
   "x-openregister": {
     "type": "application",
@@ -16802,123 +16802,6 @@
           ]
         }
       },
-      "Begrotingswijziging": {
-        "slug": "Begrotingswijziging",
-        "icon": "FileDocumentEditOutline",
-        "version": "0.1.0",
-        "title": "Budget Amendment",
-        "description": "A BBV begrotingswijziging amending a budget line, tied to a raadsbesluit. Bedragen in integer cents.",
-        "type": "object",
-        "x-schema-org": "schema:Thing",
-        "required": [
-          "number",
-          "administrationId",
-          "status"
-        ],
-        "properties": {
-          "number": {
-            "type": "string",
-            "description": "Begrotingswijziging number, unique per administration.",
-            "example": "BW-2026-007",
-            "title": "Number"
-          },
-          "administrationId": {
-            "type": "string",
-            "description": "FK to the Administration owning this wijziging.",
-            "example": "gem-lemelerveld",
-            "title": "Administration ID"
-          },
-          "programme": {
-            "type": "string",
-            "description": "FK to Programma (nummer).",
-            "nullable": true,
-            "title": "Programme"
-          },
-          "taskField": {
-            "type": "string",
-            "description": "FK to Taakveld.code.",
-            "nullable": true,
-            "title": "Task Field"
-          },
-          "economicCategory": {
-            "type": "string",
-            "description": "FK to EconomischeCategorie.code.",
-            "nullable": true,
-            "title": "Economic Category"
-          },
-          "originalAmountCents": {
-            "type": "integer",
-            "default": 0,
-            "description": "Original amount in integer eurocents.",
-            "title": "Original Amount (Cents)"
-          },
-          "amountChangeCents": {
-            "type": "integer",
-            "default": 0,
-            "description": "Change amount (may be negative) in integer eurocents.",
-            "title": "Amendment Amount (Cents)"
-          },
-          "newAmountCents": {
-            "type": "integer",
-            "default": 0,
-            "description": "Resulting amount in integer eurocents.",
-            "title": "New Amount (Cents)"
-          },
-          "reason": {
-            "type": "string",
-            "description": "Reason for the wijziging.",
-            "nullable": true,
-            "title": "Reason"
-          },
-          "councilResolutionNumber": {
-            "type": "string",
-            "description": "Raadsbesluit reference.",
-            "nullable": true,
-            "title": "Council Resolution Number"
-          },
-          "councilResolutionDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Raadsbesluit date.",
-            "nullable": true,
-            "title": "Council Resolution Date"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "determined",
-              "verwerkt"
-            ],
-            "default": "draft",
-            "description": "Processing status of the wijziging.",
-            "title": "Status"
-          },
-          "effectievedatum": {
-            "type": "string",
-            "format": "date",
-            "description": "Effective date of the wijziging.",
-            "nullable": true,
-            "title": "Effective Date"
-          }
-        },
-        "x-openregister-audit-trail": {
-          "enabled": true,
-          "description": "Every create, update and delete of a Budget Amendment is written to OpenRegister's immutable audit trail with actor and timestamp."
-        },
-        "authorization": {
-          "create": [
-            "shillinq_bbv_controller"
-          ],
-          "read": [
-            "shillinq_bbv_controller",
-            "shillinq_auditor"
-          ],
-          "update": [
-            "shillinq_bbv_controller"
-          ]
-        }
-      },
       "BeleidsIndicator": {
         "slug": "BeleidsIndicator",
         "icon": "ChartLineVariant",
@@ -17320,7 +17203,7 @@
           },
           "budgetAmendment": {
             "type": "string",
-            "description": "FK to Begrotingswijziging.nummer when this row results from a wijziging.",
+            "description": "FK to BudgetAmendment.changeNumber when this row results from a wijziging.",
             "nullable": true,
             "title": "Budget Amendment"
           },
