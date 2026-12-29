@@ -164,6 +164,8 @@ in het urencriterium, zonder dat ze tweemaal handmatig moeten worden geregistree
 - **THEN** moeten die 320 uur automatisch meetellen in de BILLABLE_KLANTWERK + R_AND_D categorie
 - **AND** mag geen dubbele telling plaatsvinden met time-tracking
 
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
+
 ### Requirement: REQ-URC-006 Verlaagd urencriterium bij arbeidsongeschiktheid
 
 The system SHALL satisfy this requirement: REQ-URC-006 Verlaagd urencriterium bij arbeidsongeschiktheid.
@@ -209,6 +211,8 @@ geacht wordt te hebben doorgewerkt tijdens 16 weken zwangerschapsverlof (Wet ZEZ
 - **AND** ondernemer kreeg ZEZ-uitkering (Zelfstandig en Zwanger)
 - **WHEN** urencriterium-tally draait
 - **THEN** moeten 16 weken * gemiddeld weekuren (op basis voorgaand jaar) worden toegevoegd als "FICTIE_ZEZ"
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-009 Agenda-import met categorie-AI
 
@@ -311,6 +315,8 @@ conform fiscale regel dat uren-criterium per onderneming geldt.
 - **WHEN** urencriterium-toets draait
 - **THEN** moet per onderneming worden getoetst — beide individueel onder 1225
 - **AND** moet het systeem waarschuwen "Geen onderneming voldoet aan 1225-norm; zelfstandigenaftrek niet toegestaan"
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-015 Real-time tracking via Toggl/Harvest-integratie (Future T3)
 
