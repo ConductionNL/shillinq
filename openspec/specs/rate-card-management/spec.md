@@ -476,6 +476,7 @@ billing model is time and material. Each written line SHALL keep the rate in
 - THEN its lines total EUR 1,320 and carry rateApplied 130 and 120
 
 #### Scenario: A later rate change leaves a drafted line alone
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationBillableRateTest.php::testALaterRateChangeLeavesADraftedLineAlone (phpunit)
 
 - GIVEN the draft above exists
 - WHEN Alice's user rate changes to EUR 140 from 1 October 2026
