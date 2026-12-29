@@ -27,12 +27,12 @@ Customers are created implicitly when you first invoice a contact. To pre-config
 2. Click **+ Add customer**.
 3. Search for and select a Nextcloud Contact.
 4. Configure:
-   - `paymentTerms` — default number of days to pay (e.g. 30)
-   - `defaultGlAccount` — the revenue account to pre-fill on new invoices (e.g. `80000` for professional services)
-   - `currency` — default currency for invoices to this customer
-   - `vatNumber` — customer's VAT number (required for intra-EU zero-rate invoicing)
-   - `peppolId` — Peppol receiver ID (for Dutch government and Peppol-registered customers)
-   - `invoiceDelivery` — preferred delivery method: email, Peppol, or manual download
+   - `paymentTerms`: default number of days to pay (e.g. 30)
+   - `defaultGlAccount`: the revenue account to pre-fill on new invoices (e.g. `80000` for professional services)
+   - `currency`: default currency for invoices to this customer
+   - `vatNumber`: customer's VAT number (required for intra-EU zero-rate invoicing)
+   - `peppolId`: Peppol receiver ID (for Dutch government and Peppol-registered customers)
+   - `invoiceDelivery`: preferred delivery method: email, Peppol, or manual download
 5. Save.
 
 ## Look a company up in the KvK
@@ -61,6 +61,6 @@ When a customer is overdue, Shillinq can send payment reminders automatically. C
 
 ## Related
 
-- [Create an invoice](../../guides/create-invoices.md) — send a customer invoice
-- [Accounts Receivable](../../guides/create-invoices.md) — the full AR workflow
-- [Bank Reconciliation](../../guides/import-bank-statements.md) — match received payments to invoices
+- [Create an invoice](../../guides/create-invoices.md): send a customer invoice
+- [Accounts Receivable](../../guides/create-invoices.md): the full AR workflow
+- [Bank Reconciliation](../../guides/import-bank-statements.md): match received payments to invoices

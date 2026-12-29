@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Accounts payable
-description: Manage everything you owe suppliers — bills, aging, payment runs, and dunning in Shillinq.
+description: Manage everything you owe suppliers. Bills, aging, payment runs, and dunning in Shillinq.
 ---
 
 # Accounts payable
@@ -39,7 +39,7 @@ The **AP Aging** report groups open bills by how many days overdue they are:
 | 1–30 days | Slightly overdue |
 | 31–60 days | Materially overdue |
 | 61–90 days | Significantly overdue |
-| 90+ days | Critical — should be resolved immediately |
+| 90+ days | Critical. Should be resolved immediately |
 
 Use this report to prioritise payments and identify where you may have disputes with suppliers.
 
@@ -47,7 +47,7 @@ Use this report to prioritise payments and identify where you may have disputes 
 
 ![Payment runs page showing batch payment controls](/screenshots/payment-runs.png)
 
-A **payment run** groups multiple open bills into a single batch payment — useful for paying many suppliers at once. The payment run page lets you:
+A **payment run** groups multiple open bills into a single batch payment. Useful for paying many suppliers at once. The payment run page lets you:
 
 1. Select which bills to include (filter by due date, supplier, or amount)
 2. Review the total amount to pay
@@ -59,10 +59,10 @@ After a payment run is completed, the included bills are automatically matched d
 
 ### Dunning (payment reminders to you for overdue payables)
 
-The AP section also includes incoming dunning management — tracking when suppliers remind *you* to pay. Configure escalation rules per supplier in **Vendors → [Supplier] → Settings**.
+The AP section also includes incoming dunning management. Tracking when suppliers remind *you* to pay. Configure escalation rules per supplier in **Vendors → [Supplier] → Settings**.
 
 ## Related guides
 
-- [Import a bill](../../guides/import-bills.md) — how to record a supplier invoice
-- [Bank Reconciliation](../../guides/import-bank-statements.md) — how payments are matched to bills
-- [Vendors](vendors.md) — manage supplier master data
+- [Import a bill](../../guides/import-bills.md): how to record a supplier invoice
+- [Bank Reconciliation](../../guides/import-bank-statements.md): how payments are matched to bills
+- [Vendors](vendors.md): manage supplier master data

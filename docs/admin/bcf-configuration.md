@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: BCF Configuration
-description: Administrator playbook for the Shillinq BCF VAT compensation feature — RBAC, quarterly schedule, DigiKoppeling source, settlement webhook, and rollback procedures.
+description: Administrator playbook for the Shillinq BCF VAT compensation feature. RBAC, quarterly schedule, DigiKoppeling source, settlement webhook, and rollback procedures.
 ---
 
 # BCF Configuration
@@ -11,7 +11,7 @@ VAT Compensation Fund)** claim feature for one or more public-sector
 administrations. End-user instructions live in
 [`docs/user-guide/bookkeeping/bcf-vat-compensation.md`](../user-guide/bookkeeping/bcf-vat-compensation.md).
 
-The feature is **declarative-by-default per ADR-031** — the schema fragment
+The feature is **declarative-by-default per ADR-031**. The schema fragment
 `lib/Settings/register.d/bookkeeping-bcf-vat-compensation.json` declares the
 data model, lifecycle, aggregation, approval-chain, and settlement webhook;
 the repair step `InitializeSettings.php` registers the quarterly
@@ -49,7 +49,7 @@ controller and a backup) and 2-5 `bcf-operator` users (the finance
 team).
 
 The role membership is enforced server-side via
-`AdministrationContextService::canAccess()` — cross-administration
+`AdministrationContextService::canAccess()`. Cross-administration
 calls are masked as 404 (ADR-005 IDOR-safe) so a `bcf-operator` for
 administration A cannot see or modify claims for administration B.
 
@@ -63,7 +63,7 @@ registers the workflow on every install/upgrade:
 | Slug | `shillinq-bcf-quarterly-digikoppeling-submission` |
 | Engine | `openconnector` |
 | Workflow id | `digikoppeling-bcf` |
-| Interval | 7776000s (90 days — quarterly) |
+| Interval | 7776000s (90 days. Quarterly) |
 | Cron equivalent | `0 0 1 */3 *` (first day of each quarter) |
 | Target schema | `BcfClaim` |
 | `administrationType` filter | `gemeente`, `provincie`, `waterschap` |
@@ -90,13 +90,13 @@ re-runs never duplicate the workflow.
 ## DigiKoppeling source configuration
 
 The `digikoppeling-bcf` OpenConnector source is owned by the
-OpenConnector team — Shillinq references it symbolically. The
+OpenConnector team. Shillinq references it symbolically. The
 expected contract is:
 
 - **Input**: a `BcfClaim` object payload (per
   `lib/Settings/register.d/bookkeeping-bcf-vat-compensation.json`).
 - **Auth**: TLS client certificate pinned to your administration's
-  DigiKoppeling identity. Renew before the certificate expires —
+  DigiKoppeling identity. Renew before the certificate expires,
   expired certificates surface in the workflow output as a permanent
   failure.
 - **Output (success)**: HTTP 2xx; the source confirms reception. The
@@ -128,7 +128,7 @@ The webhook routing is declared on the `BcfClaim` schema fragment
 under `x-openregister-webhooks.bcf-claim-settled`. OR's generic
 webhook handler:
 
-1. Receives the inbound CloudEvent (auth verified by OR — this app
+1. Receives the inbound CloudEvent (auth verified by OR. This app
    ships no webhook controller).
 2. Resolves the `BcfClaim` by `objectId` (administration scope
    enforced via the audit-trail context).
@@ -171,7 +171,7 @@ If you need to disable the feature:
 2. Hide the **Overheid → BCF-claims** menu entry: remove
    `bcfCompensable` administrations from the visibility predicate, or
    uninstall Shillinq.
-3. Existing `BcfClaim` records remain queryable — registers are
+3. Existing `BcfClaim` records remain queryable: registers are
    non-destructive. Operators can export them as PDF/CSV for archival.
 4. To re-enable, re-enable the workflow and surface the menu entry
    again. Submitted but unsent claims will be sent on the next
@@ -182,7 +182,7 @@ To remove the feature entirely (uninstall pathway):
 1. Revert the implementing PR.
 2. Run the repair step in down-direction: deletes the
    `ScheduledWorkflow` and reverts the `BbvAccountMapping` extension.
-3. `BcfClaim` records remain — registers are non-destructive.
+3. `BcfClaim` records remain: registers are non-destructive.
 4. Export claims for archival before downgrade.
 
 ## Operational checklist

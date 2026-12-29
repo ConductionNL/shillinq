@@ -15,14 +15,14 @@ Spec: [`bookkeeping-ifrs15-revenue`](../../../openspec/changes/bookkeeping-ifrs1
 Screenshots are named `<surface>-<sequence>.png` matching the user-guide step
 they illustrate:
 
-- `contract-entry-01.png` … `contract-entry-04.png` — contract entry form
-- `revenue-waterfall-01.png` … `revenue-waterfall-04.png` — 60-month chart
+- `contract-entry-01.png` … `contract-entry-04.png`. Contract entry form
+- `revenue-waterfall-01.png` … `revenue-waterfall-04.png`. 60-month chart
   and segment filter
-- `contract-balances-01.png` … `contract-balances-03.png` — asset/liability
+- `contract-balances-01.png` … `contract-balances-03.png`. Asset/liability
   bar chart and drill-down
-- `variable-consideration-01.png` … `variable-consideration-04.png` —
+- `variable-consideration-01.png` … `variable-consideration-04.png`,
   re-estimation modal with constraint reason
-- `disclosure-viewer-01.png` … `disclosure-viewer-05.png` — IFRS 15.110-129
+- `disclosure-viewer-01.png` … `disclosure-viewer-05.png`. IFRS 15.110-129
   pack viewer with export buttons
 
 ## How screenshots get captured
