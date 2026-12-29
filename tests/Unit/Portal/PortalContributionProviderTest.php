@@ -359,6 +359,9 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-reads-betalen-en-facturen-under-mijn-gegevens
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-reads-her-contact-details-under-mijn-gegevens
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-reads-the-line-under-mijn-gegevens
 	 */
 	public function testCustomerManifestShape(): void {
 		$manifest = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
@@ -437,6 +440,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-changes-how-she-is-reached-on-her-details-page
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-changes-when-she-is-best-reached
 	 */
 	public function testCustomerChangesHowSheIsReached(): void {
 		$manifest = $this->provider->getContribution(['audience' => 'customer']);
@@ -459,6 +463,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-switches-her-consents-on-her-details-page
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-wilma-turns-on-the-photo-of-her-installation
 	 */
 	public function testCustomerSwitchesHerConsents(): void {
 		$manifest = $this->provider->getContribution(['audience' => 'customer']);
