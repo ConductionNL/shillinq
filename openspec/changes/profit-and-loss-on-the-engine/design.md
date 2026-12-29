@@ -43,7 +43,7 @@ total.
 - The roll-up's own `filters` are not run through the parameter markers (OpenRegister
   `ReportParameters::withFilters` replaces only a section's `filters`), so a marker there would reach the node read as a literal and match no account. Until the engine replaces
   markers there too, the template reads the tree without an administration filter, and the first node per account number wins. That gives the same tree when the
-  administrations share their chart of accounts, and wrong captions or subtotals when they do not; the figures
+  administrations share their chart of accounts, and wrong captions or subtotals when they do not (fix: openregister#21469); the figures
   per account stay right because the lines themselves are filtered. Tracked as an OpenRegister story.
 - Whether the engine's comparison output carries the difference, or the screen computes it from the
   two values.
