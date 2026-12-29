@@ -1,5 +1,5 @@
 {
-    "$comment": "openspec/changes/trial-balance-report-template (shillinq#4285). The trial balance as a seed object of OpenRegister's report-templates schema (openregister rapportage-bi-export, POST /api/reports/generate), so the report engine computes, exports and schedules it with the reader's rights. OpenRegister skips an object whose register is missing, so on an OpenRegister without report templates nothing is imported. The figures equal TrialBalanceReportGenerator's debit and credit columns; TrialBalanceReportTemplateTest proves that on a fixture. The change names the differences: the balance column, the period filter and malformed lines.",
+    "$comment": "openspec/changes/trial-balance-report-template (shillinq#4285). The trial balance as a seed object of OpenRegister's report-templates schema (openregister rapportage-bi-export, POST /api/reports/generate), so the report engine computes, exports and schedules it with the reader's rights. OpenRegister skips an object whose register is missing, so on an OpenRegister without report templates nothing is imported. dateField none (openregister#21551): a GLLine has no date of its own, so periodId alone selects the lines. The figures equal the removed TrialBalanceReportGenerator's debit and credit columns; TrialBalanceReportTemplateTest proves that on a fixture. The change names the differences: the balance column, the period filter, malformed lines and account names.",
     "components": {
         "objects": [
             {
@@ -37,6 +37,7 @@
                         "eliminationFlag": false
                     }
                 },
+                "dateField": "none",
                 "sections": [
                     {
                         "key": "accounts",

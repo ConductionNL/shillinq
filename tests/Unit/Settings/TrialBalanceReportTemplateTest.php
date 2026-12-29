@@ -7,8 +7,8 @@
  * OpenRegister's report engine. This test reads the shipped template, applies
  * its data source filters and its cross table (accountNumber by side, sum of
  * amount) to a fixture the way the engine aggregates, and checks that every
- * debit, credit and side total equals what TrialBalanceReportGenerator
- * writes for the same fixture.
+ * debit, credit and side total equals what the removed
+ * TrialBalanceReportGenerator wrote for the same fixture.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Settings
@@ -29,10 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
-use OCA\Shillinq\Reporting\Generator\TrialBalanceReportGenerator;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * The template's figures equal the generator's.
@@ -87,6 +84,7 @@ final class TrialBalanceReportTemplateTest extends TestCase {
 		self::assertSame('statement-trial-balance', $template['@self']['slug']);
 		self::assertSame('shillinq', $template['app']);
 		self::assertSame('GLLine', $template['dataSource']['schema']);
+		self::assertSame('none', $template['dateField']);
 		self::assertSame(['administrationId', 'periodId'], array_column($template['parameters'], 'name'));
 		self::assertSame(['$param' => 'administrationId'], $template['dataSource']['filters']['administrationId']);
 		self::assertSame(['$param' => 'periodId'], $template['dataSource']['filters']['periodId']);
@@ -177,64 +175,22 @@ final class TrialBalanceReportTemplateTest extends TestCase {
 	}//end crossTable()
 
 	/**
-	 * The generator's CSV rows for the same lines, keyed by account.
+	 * What the removed TrialBalanceReportGenerator wrote for these lines,
+	 * recorded from it before it was removed.
+	 */
+	private const OLD_CSV = "accountNumber,accountName,debit,credit,balance\n"
+		. "1000,,300.00,0.00,300.00\n"
+		. "4000,,125.65,50.00,75.65\n"
+		. "8000,,0.00,375.65,-375.65\n"
+		. "TOTAL,,425.65,425.65,0.00\n";
+
+	/**
+	 * The old generator's CSV rows for the same lines, keyed by account.
 	 *
 	 * @return array{accounts: array<string, array{debit: string, credit: string}>, total: array{debit: string, credit: string}}
 	 */
 	private function generatorRows(): array {
-		$objectService = new class(self::lines()) {
-			/**
-			 * @var string The schema asked for.
-			 */
-			private string $schema = '';
-
-			/**
-			 * @param list<array<string, mixed>> $lines The lines.
-			 */
-			public function __construct(
-				private readonly array $lines,
-			) {
-			}
-
-			/**
-			 * @param string $register The register.
-			 *
-			 * @return self
-			 */
-			public function setRegister(string $register): self {
-				return $this;
-			}
-
-			/**
-			 * @param string $schema The schema.
-			 *
-			 * @return self
-			 */
-			public function setSchema(string $schema): self {
-				$this->schema = $schema;
-				return $this;
-			}
-
-			/**
-			 * @param array<string, mixed> $config The query.
-			 *
-			 * @return list<array<string, mixed>>
-			 */
-			public function findAll(array $config): array {
-				if ($this->schema === 'GLLine') {
-					return $this->lines;
-				}
-
-				return [];
-			}
-		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objectService);
-
-		$generator = new TrialBalanceReportGenerator($container, $this->createMock(LoggerInterface::class));
-		$csv = $generator->generate(['administrationId' => 'adm-1', 'period' => 'p-1'], 'csv')->content;
-
-		$lines = array_values(array_filter(explode("\n", $csv), static fn (string $line): bool => trim($line) !== ''));
+		$lines = array_values(array_filter(explode("\n", self::OLD_CSV), static fn (string $line): bool => trim($line) !== ''));
 		$rows = array_map(static fn (string $line): array => str_getcsv($line, ',', '"', '\\'), $lines);
 		$result = ['accounts' => [], 'total' => []];
 		foreach (array_slice($rows, 1) as $row) {
