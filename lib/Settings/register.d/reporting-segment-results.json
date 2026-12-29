@@ -35,6 +35,14 @@
             "nullable": true,
             "example": true,
             "title": "Counts in result"
+          },
+          "resultSection": {
+            "type": "string",
+            "enum": ["revenue", "expense"],
+            "description": "On a profit and loss line, the side of the result it counts on: revenue for an account of type revenue, expense for one of type expenses. Empty on a balance sheet line. The profit and loss report template splits its sections on it.",
+            "nullable": true,
+            "example": "revenue",
+            "title": "Result section"
           }
         },
         "x-openregister-calculations": {

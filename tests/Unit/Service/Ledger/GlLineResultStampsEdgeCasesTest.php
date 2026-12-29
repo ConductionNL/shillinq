@@ -188,7 +188,7 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 	}//end testAnUnknownOrEmptyTransactionStampsNothing()
 
 	/**
-	 * The patch adds the two stamps to the line's id and changes nothing else; a line without an id is skipped.
+	 * The patch adds the stamps (class, counting and, on a result account, its section) to the line's id and changes nothing else; a line without an id is skipped.
 	 *
 	 * @return void
 	 */
@@ -206,9 +206,9 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 
 		$this->assertSame(1, $this->stamps()->stampTransaction(self::TX));
 		// The store merges a patch into the stored line, so the line comes back
-		// whole with the two stamps added and nothing else changed.
+		// whole with the stamps added and nothing else changed.
 		$this->assertEquals(
-			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'countsInResult' => true]],
+			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'countsInResult' => true, 'resultSection' => 'revenue']],
 			$this->savedTo('GLLine')
 		);
 		$this->assertFalse($this->stamps()->stampLine(['transactionId' => self::TX, 'accountNumber' => '8000']));

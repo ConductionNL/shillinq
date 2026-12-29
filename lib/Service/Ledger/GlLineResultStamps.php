@@ -198,6 +198,23 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 	}//end accountClass()
 
 	/**
+	 * The side of the result a line on an account of this type counts on.
+	 *
+	 * @param string $accountType The account's type.
+	 *
+	 * @return string|null revenue, expense, or null for a balance sheet account.
+	 *
+	 * @spec openspec/changes/profit-and-loss-on-the-engine/specs/bookkeeping-financial-statements/spec.md
+	 */
+	public function resultSection(string $accountType): ?string {
+		return match ($accountType) {
+			'revenue' => 'revenue',
+			'expenses' => 'expense',
+			default => null,
+		};
+	}//end resultSection()
+
+	/**
 	 * Patch one line's stamp when it differs from what it should be.
 	 *
 	 * @param mixed                $line        The line row.
@@ -213,16 +230,23 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 			return false;
 		}
 
+		$accountType = $this->accountType(
+			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
+			accountNumber: (string)($data['accountNumber'] ?? '')
+		);
 		$stamp = [
-			'accountClass'   => $this->accountClass(
-				accountType: $this->accountType(
-					administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
-					accountNumber: (string)($data['accountNumber'] ?? '')
-				)
-			),
+			'accountClass'   => $this->accountClass(accountType: $accountType),
 			'countsInResult' => $counts,
 		];
-		if (($data['accountClass'] ?? null) === $stamp['accountClass'] && ($data['countsInResult'] ?? null) === $counts) {
+		$section = $this->resultSection(accountType: $accountType);
+		if ($section !== null || array_key_exists('resultSection', $data) === true) {
+			$stamp['resultSection'] = $section;
+		}
+
+		if (($data['accountClass'] ?? null) === $stamp['accountClass']
+			&& ($data['countsInResult'] ?? null) === $counts
+			&& ($data['resultSection'] ?? null) === $section
+		) {
 			return false;
 		}
 

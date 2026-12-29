@@ -297,6 +297,9 @@ class GlLineResultStampsTest extends TestCase {
 		$this->assertSame(['pnl', true], [$lines['l1']['accountClass'], $lines['l1']['countsInResult']]);
 		$this->assertSame(['pnl', true], [$lines['l3']['accountClass'], $lines['l3']['countsInResult']]);
 		$this->assertSame(['balance', true], [$lines['l4']['accountClass'], $lines['l4']['countsInResult']]);
+		$this->assertSame('revenue', $lines['l1']['resultSection']);
+		$this->assertSame('expense', $lines['l3']['resultSection']);
+		$this->assertArrayNotHasKey('resultSection', $lines['l4'], 'a balance sheet line carries no result section');
 		foreach (['l1', 'l2', 'l3', 'l4', 'l5'] as $id) {
 			$this->assertSame([], RegisterSchema::errors('GLLine', $lines[$id]), $id);
 		}
@@ -380,4 +383,17 @@ class GlLineResultStampsTest extends TestCase {
 		$this->assertSame('balance', $this->stamps()->accountClass(''));
 
 	}//end testAccountClass()
+
+	/**
+	 * REQ-RFS-006: only a revenue or an expenses account gives a result section.
+	 *
+	 * @return void
+	 */
+	public function testResultSection(): void {
+		$this->assertSame('revenue', $this->stamps()->resultSection('revenue'));
+		$this->assertSame('expense', $this->stamps()->resultSection('expenses'));
+		$this->assertNull($this->stamps()->resultSection('assets'));
+		$this->assertNull($this->stamps()->resultSection(''));
+
+	}//end testResultSection()
 }//end class

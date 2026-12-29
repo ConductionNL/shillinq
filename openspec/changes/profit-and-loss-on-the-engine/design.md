@@ -1,0 +1,46 @@
+# Design: profit and loss on the engine
+
+## What the old code computes
+
+`StatementCalculator::resultsBetween(administrationId, from, to)`:
+
+1. Reads every `GLTransaction` of the administration with state `posted` and takes its `postingDate`.
+2. Reads every `GLLine` of the administration and keeps a line when `countsInResult` is true, its
+   transaction is posted and it has an account number. The line's date is its transaction's date.
+3. Keeps the lines of class `pnl` (the account is a profit and loss account) dated from `from` to `to`.
+4. Sums the signed amount per account (credit positive, `signedAmount` when stamped, else `amount`
+   by `side`), and drops a total under half a cent.
+5. Places each account: by its type (`revenue`, `income`, `opbrengsten`, `baten` go to revenue;
+   `expense`, `expenses`, `kosten`, `lasten` go to expense), else by the sign of its total. The Account
+   schema allows only `revenue` and `expenses` of these, and step 3 reads the stamped `accountClass`
+   first, which is `balance` for an untyped account, so on stamped books the sign fallback is not reached.
+6. Revenue rows carry the signed sum, expense rows its negation. The result is revenue minus costs,
+   rounded to cents.
+
+`ProfitLossComparison::compare` runs the same for the previous period and the same period last year
+(`StatementPeriods::comparisonRange`) and adds the difference current minus comparison per row and per
+total.
+
+## How the template maps it
+
+| Old step | Template |
+| --- | --- |
+| 1-2, posted lines that count | `dataSource` GLLine, filter `countsInResult: true`; the stamp writes it only for lines of posted transactions |
+| 1, the line's date | `dateField: postingDate`, stamped on the line (story #4283) |
+| 3, class `pnl` | filter `accountClass: pnl` |
+| one administration | parameter `administrationId`, filter `administrationId: {"$param": "administrationId"}` |
+| 4, sum per account | `grouped` sections, `groupBy: accountNumber`, `metric: sum`, `field: signedAmount` |
+| 5, revenue or expense | filter `resultSection: revenue` / `expense`, stamped from the account's type (`revenue`, `expenses`, the only result types the Account schema allows) |
+| 6, expense shown positive | the expense section's roll-up flips the sign of its roots (`signs`); to confirm on a live stack |
+| tree and subtotals | `rollUp` over `Account`, `key: accountNumber`, `parent: parentAccountNumber`, `label: name`, filtered on the administration |
+| result | a `total` section on `signedAmount` over both |
+| comparisons | `compareWithPreviousPeriod` and `compareWithPreviousYear` on each section |
+
+## Open points, checked on a live stack before the template is final
+
+- Whether `signs` can flip a whole section, or whether the expense section needs a sign per root
+  account group. The fallback is a section field that reads the debit amount.
+- Whether the engine's comparison output carries the difference, or the screen computes it from the
+  two values.
+- `StatementPeriods::comparisonRange` steps back by whole months for a month-aligned period, as the
+  engine's `compareWithPreviousPeriod` does; the parity test covers a quarter and a year to date.
