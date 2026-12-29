@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-21
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

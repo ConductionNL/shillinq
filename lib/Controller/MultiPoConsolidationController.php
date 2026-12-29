@@ -109,7 +109,7 @@ class MultiPoConsolidationController extends Controller {
 	 *                      invoice; 500 without stack trace.
 	 *
 	 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-007
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -162,7 +162,7 @@ class MultiPoConsolidationController extends Controller {
 	 *                      or missing invoice / line.
 	 *
 	 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-007
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -269,7 +269,7 @@ class MultiPoConsolidationController extends Controller {
 	 *                      missing invoice / line.
 	 *
 	 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-007
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -354,7 +354,7 @@ class MultiPoConsolidationController extends Controller {
 	 *
 	 * @return InvoiceLineScope|JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function invoiceScope(): InvoiceLineScope|JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -387,7 +387,7 @@ class MultiPoConsolidationController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller may proceed.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function administrationRefusal(InvoiceLineScope $scope): ?JSONResponse {
 		if ($scope->administrationId === '') {

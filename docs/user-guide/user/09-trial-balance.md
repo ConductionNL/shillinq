@@ -17,18 +17,18 @@ balance (total debits equal total credits).
 A trial balance reconciles the detailed postings in your general ledger into a
 per-account summary at a period boundary. It serves four purposes:
 
-1. **Period reconciliation** — proof the ledger is balanced (Σ debits = Σ credits).
-2. **Audit control** — a required statutory document in Dutch bookkeeping (RGS, BBV).
-3. **Staging for downstream reports** — the VAT return and the financial
+1. **Period reconciliation**: proof the ledger is balanced (Σ debits = Σ credits).
+2. **Audit control**: a required statutory document in Dutch bookkeeping (RGS, BBV).
+3. **Staging for downstream reports**: the VAT return and the financial
    statements both reconcile against a validated trial balance.
-4. **Management reporting** — confirm account activity before posting
+4. **Management reporting**: confirm account activity before posting
    period-close adjustments.
 
 ## How to read the report
 
 Open **Bookkeeping → Trial Balance (by account)**. Each row is one account:
 
-![Trial Balance (by account) — index view](/screenshots/user-guide/user/trial-balance-lines-index.png)
+![Trial Balance (by account). Index view](/screenshots/user-guide/user/trial-balance-lines-index.png)
 
 | Column | Meaning |
 |--------|---------|
@@ -57,7 +57,7 @@ carries its opening balance straight through to its closing balance.
 Every balanced journal posts equal debit and credit amounts, so across all
 accounts the totals must match. When **Trial balance is balanced** is shown, the
 ledger is internally consistent. If you see **Trial balance is not balanced**,
-the general ledger has an unbalanced posting — locate it in **General Ledger**
+the general ledger has an unbalanced posting. Locate it in **General Ledger**
 before you close the period.
 
 ## Using the trial balance for period close
@@ -71,19 +71,19 @@ before you close the period.
 
 ## Troubleshooting
 
-- **"Not balanced"** — a journal was posted with unequal debit/credit lines.
+- **"Not balanced"**: a journal was posted with unequal debit/credit lines.
   Open **General Ledger**, filter by the period, and sum debits vs. credits.
-- **An account is missing** — it has no postings in the period and no prior
+- **An account is missing**: it has no postings in the period and no prior
   closing balance; it only appears once it carries a balance.
-- **Opening balance is zero unexpectedly** — no prior-period trial balance was
+- **Opening balance is zero unexpectedly**: no prior-period trial balance was
   selected. Pass the prior period so opening balances are carried forward.
-- **Amounts look off by a cent** — all amounts are computed in integer cents to
+- **Amounts look off by a cent**: all amounts are computed in integer cents to
   avoid rounding drift; displayed values are rounded for presentation only.
 
 ## Read-only by design
 
 The trial balance is a read-only report computed live from the general ledger.
-You cannot edit a trial-balance row directly — to change a balance, post or
+You cannot edit a trial-balance row directly. To change a balance, post or
 correct the underlying general-ledger entries and the report updates on its next
 run.
 
@@ -92,4 +92,4 @@ run.
 Posted period-close snapshots are listed under **Bookkeeping → Trial Balance**;
 each row is a frozen point-in-time trial balance for one fiscal period.
 
-![Trial Balance (period snapshot) — index view](/screenshots/user-guide/user/trial-balance-index.png)
+![Trial Balance (period snapshot). Index view](/screenshots/user-guide/user/trial-balance-index.png)

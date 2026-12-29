@@ -350,7 +350,7 @@
       "APTransaction": {
         "slug": "APTransaction",
         "icon": "ReceiptTextOutline",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "title": "AP Transaction",
         "description": "Accounts payable sub-ledger invoice recording vendor billing and payment obligation. Posting (issued transition) materialises one balanced GLTransaction per T1 (credit AP payable, debit expense per lines). Lifecycle: draft → received → issued → paid with partially-paid / overdue / disputed / written-off / voided branches. The issued → overdue transition fires via OR ScheduledWorkflow (ADR-031 path 2: no PHP cron job). Aged-payables aggregations (detail / summary / timeline) declared inline. Sub-ledger linkage: every GLLine emitted from issue or write-off carries subLedgerType=ap + subLedgerRef=<APTransaction UUID> (scenario).",
         "x-openregister-audit-trail": {
@@ -474,10 +474,19 @@
           },
           "sourceDocumentUri": {
             "type": "string",
+            "format": "uri",
+            "pattern": "^(docudesk://attachments/[a-f0-9-]{36}/.+|(?!docudesk:)[A-Za-z][A-Za-z0-9+.-]*:.+)$",
             "description": "docudesk FK URI per bookkeeping-document-attachment-integration. Points to the uploaded vendor invoice PDF.",
             "nullable": true,
-            "example": "docudesk://files/shillinq/ap/eneco-2026-04-0001.pdf",
+            "example": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeeff/eneco-2026-04-0001.pdf",
             "title": "Source Document URI"
+          },
+          "sourceDocumentApp": {
+            "type": "string",
+            "enum": ["docudesk", "external"],
+            "nullable": true,
+            "description": "Origin app of the source document URI: docudesk for an attachment in docudesk, external for a stable URI elsewhere that the bookkeeping flow does not resolve.",
+            "title": "Source Document App"
           },
           "state": {
             "type": "string",
@@ -1746,7 +1755,7 @@
             "unitPrice": 737.59
           }
         ],
-        "sourceDocumentUri": "docudesk://files/shillinq/ap/eneco-2026-04-0001.pdf",
+        "sourceDocumentUri": "docudesk://attachments/5e1c0a3b-2d4f-4a6b-8c9d-0e1f2a3b4c50/eneco-2026-04-0001.pdf",
         "state": "issued",
         "administrationId": "adm-shillinq-demo"
       },
@@ -1807,7 +1816,7 @@
             "unitPrice": 723.14
           }
         ],
-        "sourceDocumentUri": "docudesk://files/shillinq/ap/eneco-2026-03-0001.pdf",
+        "sourceDocumentUri": "docudesk://attachments/5e1c0a3b-2d4f-4a6b-8c9d-0e1f2a3b4c51/eneco-2026-03-0001.pdf",
         "state": "overdue",
         "administrationId": "adm-shillinq-demo"
       },
@@ -1938,7 +1947,7 @@
             "unitPrice": 676.24
           }
         ],
-        "sourceDocumentUri": "docudesk://files/shillinq/ap/eneco-2026-02-0001.pdf",
+        "sourceDocumentUri": "docudesk://attachments/5e1c0a3b-2d4f-4a6b-8c9d-0e1f2a3b4c52/eneco-2026-02-0001.pdf",
         "state": "paid",
         "administrationId": "adm-shillinq-demo"
       },

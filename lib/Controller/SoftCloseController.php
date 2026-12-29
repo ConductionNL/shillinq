@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-22
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -61,7 +61,7 @@ use Psr\Log\LoggerInterface;
  * check below is the only thing that keeps one tenant's bookkeeping out of
  * another tenant's ledger.
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-22
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -104,7 +104,7 @@ class SoftCloseController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the run report; 400 on bad input; 401 unauth.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-22
 	 */
 	#[NoAdminRequired]
 	public function executeNow(string $administrationId): JSONResponse {
@@ -171,7 +171,7 @@ class SoftCloseController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the run summary; 400 on bad input; 401 unauth.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-22
 	 */
 	#[NoAdminRequired]
 	public function executeFlux(): JSONResponse {
@@ -246,7 +246,7 @@ class SoftCloseController extends Controller {
 	 *
 	 * @return DataResponse|JSONResponse Format-specific response.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-25
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-25
 	 *
 	 * @no-admin-idor-exempt Stateless renderer — the endpoint reads no storage, so the
 	 *     $fluxRunId it is handed reaches no lookup that could be steered. The response is
@@ -397,7 +397,7 @@ class SoftCloseController extends Controller {
 	 *
 	 * @return JSONResponse|null A refusal to return to the client, or null when authorised.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	private function requireAccessibleAdministration(string $administrationId): ?JSONResponse {
 		if ($this->context->canAccess(administrationId: $administrationId) === false) {

@@ -2092,7 +2092,8 @@
     {
       "@self": {
         "register": "shillinq",
-        "schema": "CommercialActivity"
+        "schema": "CommercialActivity",
+        "slug": "ca-mo-sp-014"
       },
       "_meta": {
         "lifecycleState": "archived"
@@ -2123,7 +2124,8 @@
     {
       "@self": {
         "register": "shillinq",
-        "schema": "IntegralCostPrice"
+        "schema": "IntegralCostPrice",
+        "slug": "icp-mo-sp-014-2024-ytd"
       },
       "_meta": {
         "lifecycleState": "archived"
@@ -2160,7 +2162,8 @@
     {
       "@self": {
         "register": "shillinq",
-        "schema": "ActivityCostAllocation"
+        "schema": "ActivityCostAllocation",
+        "slug": "aca-je-2024-09-00187"
       },
       "_meta": {
         "lifecycleState": "archived"

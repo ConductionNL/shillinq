@@ -183,7 +183,7 @@
         "state": "draft",
         "administrationId": "Voorbeeld Administrationid 1",
         "taxAmount": 0.0,
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 1",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef1/voorbeeld-1.pdf",
         "purchaseOrderRef": "Voorbeeld Purchaseorderref 1",
         "goodsReceiptRef": "Voorbeeld Goodsreceiptref 1",
         "glTransactionId": "Voorbeeld Gltransactionid 1",
@@ -217,7 +217,7 @@
         "state": "pending",
         "administrationId": "Voorbeeld Administrationid 2",
         "taxAmount": 1.0,
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 2",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef2/voorbeeld-2.pdf",
         "purchaseOrderRef": "Voorbeeld Purchaseorderref 2",
         "goodsReceiptRef": "Voorbeeld Goodsreceiptref 2",
         "glTransactionId": "Voorbeeld Gltransactionid 2",
@@ -251,7 +251,7 @@
         "state": "approved",
         "administrationId": "Voorbeeld Administrationid 3",
         "taxAmount": 2.0,
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 3",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef3/voorbeeld-3.pdf",
         "purchaseOrderRef": "Voorbeeld Purchaseorderref 3",
         "goodsReceiptRef": "Voorbeeld Goodsreceiptref 3",
         "glTransactionId": "Voorbeeld Gltransactionid 3",
@@ -283,7 +283,7 @@
         "state": "draft",
         "administrationId": "Voorbeeld Administrationid 1",
         "taxAmount": 0.0,
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 1",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef1/voorbeeld-1.pdf",
         "glTransactionId": "Voorbeeld Gltransactionid 1",
         "writeOffReason": "Voorbeeld Writeoffreason 1",
         "writeOffGlTransactionId": "Voorbeeld Writeoffgltransactionid 1",
@@ -323,7 +323,7 @@
         "state": "received",
         "administrationId": "Voorbeeld Administrationid 2",
         "taxAmount": 1.0,
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 2",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef2/voorbeeld-2.pdf",
         "glTransactionId": "Voorbeeld Gltransactionid 2",
         "writeOffReason": "Voorbeeld Writeoffreason 2",
         "writeOffGlTransactionId": "Voorbeeld Writeoffgltransactionid 2",
@@ -363,7 +363,7 @@
         "state": "issued",
         "administrationId": "Voorbeeld Administrationid 3",
         "taxAmount": 2.0,
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 3",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef3/voorbeeld-3.pdf",
         "glTransactionId": "Voorbeeld Gltransactionid 3",
         "writeOffReason": "Voorbeeld Writeoffreason 3",
         "writeOffGlTransactionId": "Voorbeeld Writeoffgltransactionid 3",
@@ -414,7 +414,7 @@
         },
         "vatAmount": 1.0,
         "glTransactionId": "00000000-0000-4000-8000-000000000000",
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 1",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef1/voorbeeld-1.pdf",
         "matchedBankLineId": "Voorbeeld Matchedbanklineid 1",
         "ublRef": "Voorbeeld Ublref 1",
         "writeOffReason": "Voorbeeld Writeoffreason 1",
@@ -460,7 +460,7 @@
         },
         "vatAmount": 2.0,
         "glTransactionId": "00000000-0000-4000-8000-000000000001",
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 2",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef2/voorbeeld-2.pdf",
         "matchedBankLineId": "Voorbeeld Matchedbanklineid 2",
         "ublRef": "Voorbeeld Ublref 2",
         "writeOffReason": "Voorbeeld Writeoffreason 2",
@@ -506,7 +506,7 @@
         },
         "vatAmount": 3.0,
         "glTransactionId": "00000000-0000-4000-8000-000000000002",
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 3",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef3/voorbeeld-3.pdf",
         "matchedBankLineId": "Voorbeeld Matchedbanklineid 3",
         "ublRef": "Voorbeeld Ublref 3",
         "writeOffReason": "Voorbeeld Writeoffreason 3",
@@ -3167,7 +3167,7 @@
         "fileChecksum": "Voorbeeld Filechecksum 1",
         "transactionCount": 1,
         "lifecycleState": "imported",
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 1",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef1/voorbeeld-1.pdf",
         "statementAttachmentUri": "Voorbeeld Statementattachmenturi 1"
       },
       {
@@ -3193,7 +3193,7 @@
         "fileChecksum": "Voorbeeld Filechecksum 2",
         "transactionCount": 2,
         "lifecycleState": "in-progress",
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 2",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef2/voorbeeld-2.pdf",
         "statementAttachmentUri": "Voorbeeld Statementattachmenturi 2"
       },
       {
@@ -3219,7 +3219,7 @@
         "fileChecksum": "Voorbeeld Filechecksum 3",
         "transactionCount": 3,
         "lifecycleState": "reconciled",
-        "sourceDocumentUri": "Voorbeeld Sourcedocumenturi 3",
+        "sourceDocumentUri": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeef3/voorbeeld-3.pdf",
         "statementAttachmentUri": "Voorbeeld Statementattachmenturi 3"
       },
       {
@@ -3235,7 +3235,6 @@
         "currency": "EUR",
         "status": "unmatched",
         "lineNumber": 1,
-        "matchState": "unmatched",
         "administrationId": "Voorbeeld Administrationid 1",
         "transactionDate": "2026-03-01",
         "remittanceInfo": "Voorbeeld Remittanceinfo 1",
@@ -3260,7 +3259,6 @@
         "currency": "EUR",
         "status": "matched",
         "lineNumber": 2,
-        "matchState": "candidate",
         "administrationId": "Voorbeeld Administrationid 2",
         "transactionDate": "2026-03-02",
         "remittanceInfo": "Voorbeeld Remittanceinfo 2",
@@ -3285,7 +3283,6 @@
         "currency": "EUR",
         "status": "routed-to-suspense",
         "lineNumber": 3,
-        "matchState": "confirmed",
         "administrationId": "Voorbeeld Administrationid 3",
         "transactionDate": "2026-03-03",
         "remittanceInfo": "Voorbeeld Remittanceinfo 3",
@@ -3825,7 +3822,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "begrotingswijziging-begrotingswijziging-1-1"
         },
         "budgetId": "Voorbeeld Budgetid 1",
@@ -3837,24 +3834,13 @@
         "effectiveFrom": "2026-03-01",
         "status": "draft",
         "administrationId": "Voorbeeld Administrationid 1",
-        "number": "Voorbeeld Number 1",
         "councilResolution": "Voorbeeld Councilresolution 1",
-        "determinationDate": "2026-03-01",
-        "programme": "Voorbeeld Programme 1",
-        "taskField": "Voorbeeld Taskfield 1",
-        "economicCategory": "Voorbeeld Economiccategory 1",
-        "originalAmountCents": 0,
-        "amountChangeCents": 0,
-        "newAmountCents": 0,
-        "reason": "Voorbeeld Reason 1",
-        "councilResolutionNumber": "Voorbeeld Councilresolutionnumber 1",
-        "councilResolutionDate": "2026-03-01",
-        "effectievedatum": "2026-03-01"
+        "determinationDate": "2026-03-01"
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "begrotingswijziging-begrotingswijziging-2-2"
         },
         "budgetId": "Voorbeeld Budgetid 2",
@@ -3866,24 +3852,13 @@
         "effectiveFrom": "2026-03-02",
         "status": "determined",
         "administrationId": "Voorbeeld Administrationid 2",
-        "number": "Voorbeeld Number 2",
         "councilResolution": "Voorbeeld Councilresolution 2",
-        "determinationDate": "2026-03-02",
-        "programme": "Voorbeeld Programme 2",
-        "taskField": "Voorbeeld Taskfield 2",
-        "economicCategory": "Voorbeeld Economiccategory 2",
-        "originalAmountCents": 0,
-        "amountChangeCents": 0,
-        "newAmountCents": 0,
-        "reason": "Voorbeeld Reason 2",
-        "councilResolutionNumber": "Voorbeeld Councilresolutionnumber 2",
-        "councilResolutionDate": "2026-03-02",
-        "effectievedatum": "2026-03-02"
+        "determinationDate": "2026-03-02"
       },
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "begrotingswijziging-begrotingswijziging-3-3"
         },
         "budgetId": "Voorbeeld Budgetid 3",
@@ -3895,19 +3870,8 @@
         "effectiveFrom": "2026-03-03",
         "status": "draft",
         "administrationId": "Voorbeeld Administrationid 3",
-        "number": "Voorbeeld Number 3",
         "councilResolution": "Voorbeeld Councilresolution 3",
-        "determinationDate": "2026-03-03",
-        "programme": "Voorbeeld Programme 3",
-        "taskField": "Voorbeeld Taskfield 3",
-        "economicCategory": "Voorbeeld Economiccategory 3",
-        "originalAmountCents": 0,
-        "amountChangeCents": 0,
-        "newAmountCents": 0,
-        "reason": "Voorbeeld Reason 3",
-        "councilResolutionNumber": "Voorbeeld Councilresolutionnumber 3",
-        "councilResolutionDate": "2026-03-03",
-        "effectievedatum": "2026-03-03"
+        "determinationDate": "2026-03-03"
       },
       {
         "@self": {
@@ -24799,7 +24763,7 @@
         "travelStartDate": "2026-03-01",
         "travelEndDate": "2026-03-01",
         "nightCount": 0,
-        "country": "Vo",
+        "country": "NL",
         "dailyRate": 1.0,
         "allowanceAmount": 1.0,
         "administrationId": "Voorbeeld Administrationid 1",
@@ -24824,7 +24788,7 @@
         "travelStartDate": "2026-03-02",
         "travelEndDate": "2026-03-02",
         "nightCount": 1,
-        "country": "Vo",
+        "country": "DE",
         "dailyRate": 2.0,
         "allowanceAmount": 2.0,
         "administrationId": "Voorbeeld Administrationid 2",
@@ -24849,7 +24813,7 @@
         "travelStartDate": "2026-03-03",
         "travelEndDate": "2026-03-03",
         "nightCount": 2,
-        "country": "Vo",
+        "country": "BE",
         "dailyRate": 3.0,
         "allowanceAmount": 3.0,
         "administrationId": "Voorbeeld Administrationid 3",
@@ -37010,6 +36974,69 @@
         "salaryExpenseAccount": "Voorbeeld Salaryexpenseaccount 3",
         "contactEmail": "voorbeeld2@example.invalid",
         "contactPhone": "Voorbeeld Contactphone 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CatalogueProduct",
+          "slug": "cp-start"
+        },
+        "name": "Start",
+        "kind": "plan",
+        "unit": "per-user",
+        "monthlyCents": 250,
+        "yearlyCents": 2700,
+        "currency": "EUR",
+        "publicCatalogue": true,
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "features": [
+          "1 TB opslag",
+          "Basisapps"
+        ],
+        "sortOrder": 10
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CatalogueProduct",
+          "slug": "cp-gemeente"
+        },
+        "name": "Gemeente",
+        "kind": "plan",
+        "unit": "per-user",
+        "monthlyCents": 300,
+        "yearlyCents": 3240,
+        "currency": "EUR",
+        "publicCatalogue": true,
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "features": [
+          "2 TB opslag",
+          "Alle apps",
+          "Ondersteuning op werkdagen"
+        ],
+        "sortOrder": 20
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CatalogueProduct",
+          "slug": "cp-extra-opslag"
+        },
+        "name": "Extra opslag",
+        "kind": "option",
+        "unit": "flat",
+        "monthlyCents": 8000,
+        "yearlyCents": 86400,
+        "currency": "EUR",
+        "publicCatalogue": true,
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "features": [
+          "2 TB extra opslag"
+        ],
+        "sortOrder": 30
       }
     ]
   }

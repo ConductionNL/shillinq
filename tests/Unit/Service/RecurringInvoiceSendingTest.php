@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-4.1
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use RuntimeException;
 /**
  * An auto-issued invoice of a profile with email delivery is sent; nothing else is.
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-recurring-profile-with-email-delivery-sends-its-auto-issued-invoices-req-sis-007
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-recurring-profile-with-email-delivery-sends-its-auto-issued-invoices-req-sis-007
  */
 class RecurringInvoiceSendingTest extends TestCase {
 

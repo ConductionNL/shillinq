@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCP\AppFramework\Http\JSONResponse;
  *
  * Each step returns the resolved administration id, or the refusal.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
  */
 final class WbsoActionGuard {
 	/**
@@ -54,7 +54,7 @@ final class WbsoActionGuard {
 	 *
 	 * @return string|JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function read(): string|JSONResponse {
 		$refusal = $this->caller->authenticationRefusal();
@@ -74,7 +74,7 @@ final class WbsoActionGuard {
 	 *
 	 * @return string|JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function write(array $roles, string $refusal): string|JSONResponse {
 		$denied = $this->caller->authenticationRefusal() ?? $this->caller->roleRefusal(roles: $roles, refusal: $refusal);
@@ -95,7 +95,7 @@ final class WbsoActionGuard {
 	 *
 	 * @return string|JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function book(array $roles, string $refusal): string|JSONResponse {
 		$administrationId = $this->write(roles: $roles, refusal: $refusal);

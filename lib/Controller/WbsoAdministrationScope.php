@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use OCP\IRequest;
 /**
  * The administration a WBSO API request works in.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
  */
 final class WbsoAdministrationScope {
 	/**
@@ -55,7 +55,7 @@ final class WbsoAdministrationScope {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function resolve(): ?string {
 		$value = trim((string)$this->request->getParam('administration_id', ''));
@@ -82,7 +82,7 @@ final class WbsoAdministrationScope {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function canPost(string $administrationId): bool {
 		return $this->administrationContext->canPostJournalEntry(administrationId: $administrationId);

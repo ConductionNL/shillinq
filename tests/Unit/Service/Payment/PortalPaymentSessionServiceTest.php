@@ -781,7 +781,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 */
 	public function testAParentPaysAnIssuedContributionInvoice(): void {
 		$this->seedParentContribution();
@@ -912,7 +912,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 */
 	public function testAFreshRequestForAContributionKeepsItsReference(): void {
 		$this->seedParentContribution();
@@ -975,7 +975,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testACitizenPaysARequestWithoutAnInvoice(): void {
 		$this->seedRequestsWithoutAnInvoice();
@@ -1008,7 +1008,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable(): void {
 		$this->seedRequestsWithoutAnInvoice();

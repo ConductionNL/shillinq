@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use RuntimeException;
  * The receiver gates the assertion and the audience, then maps the service's
  * answer to a status.
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  */
 final class PortalContributionDeclineControllerTest extends TestCase {
 	private const SECRET = 'shillinq-test-secret-01234567890';
@@ -110,7 +110,7 @@ final class PortalContributionDeclineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function testTheReceiverGatesTheAssertionAndTheAudience(): void {
 		$this->service->expects(self::once())
@@ -134,7 +134,7 @@ final class PortalContributionDeclineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function testTheServiceAnswerMapsToAStatus(): void {
 		$this->service->method('decline')->willReturnCallback(
@@ -170,7 +170,7 @@ final class PortalContributionDeclineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function testACustomerAudienceReachesTheService(): void {
 		$this->service->expects(self::once())

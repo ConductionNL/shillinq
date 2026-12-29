@@ -6,7 +6,7 @@ description: Use the trial balance (proefbalans) in Shillinq to verify that debi
 
 # Trial balance
 
-The **trial balance** (*proefbalans*) lists every GL account with its total debit balance, total credit balance, and net balance for a period. It is the primary tool for verifying that your bookkeeping is in balance — all debit totals must equal all credit totals.
+The **trial balance** (*proefbalans*) lists every GL account with its total debit balance, total credit balance, and net balance for a period. It is the primary tool for verifying that your bookkeeping is in balance. All debit totals must equal all credit totals.
 
 ![Trial balance page showing account list with debit and credit columns](/screenshots/trial-balance.png)
 
@@ -27,10 +27,10 @@ The bottom row shows totals. If the bookkeeping is correct, **total debits = tot
 
 ## Typical uses
 
-- **Period-end check** — before closing a period, run the trial balance to confirm everything balances.
-- **Find a misposting** — filter by a specific account or amount to trace an unexpected balance.
-- **Provide to your accountant** — a standard deliverable for external review or annual accounts preparation.
-- **Reconcile sub-ledgers** — compare the `Debiteuren` account balance here against the total of open invoices in Accounts Receivable.
+- **Period-end check**: before closing a period, run the trial balance to confirm everything balances.
+- **Find a misposting**: filter by a specific account or amount to trace an unexpected balance.
+- **Provide to your accountant**: a standard deliverable for external review or annual accounts preparation.
+- **Reconcile sub-ledgers**: compare the `Debiteuren` account balance here against the total of open invoices in Accounts Receivable.
 
 ## Set the period
 
@@ -45,15 +45,15 @@ Use the **period selector** at the top to choose a start and end date. Shillinq 
 ## Export
 
 Click **Export** to download as:
-- **CSV** — import into Excel or your accountant's software
-- **PDF** — formatted trial balance for archiving
+- **CSV**: import into Excel or your accountant's software
+- **PDF**: formatted trial balance for archiving
 
 ## Trial balance by account
 
-The **Trial Balance (by account)** view (accessible from the Bookkeeping menu) shows the same data but split into individual transaction lines per account — useful when you need to trace the transactions that make up an account balance.
+The **Trial Balance (by account)** view (accessible from the Bookkeeping menu) shows the same data but split into individual transaction lines per account. Useful when you need to trace the transactions that make up an account balance.
 
 ## Related
 
-- [Balance sheet](balance-sheet.md) — the summarised financial position
-- [General ledger](general-ledger.md) — full transaction-level detail
-- [Journals](journals.md) — post corrections when you find an imbalance
+- [Balance sheet](balance-sheet.md): the summarised financial position
+- [General ledger](general-ledger.md): full transaction-level detail
+- [Journals](journals.md): post corrections when you find an imbalance

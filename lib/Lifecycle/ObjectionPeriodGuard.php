@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * Referenced from the bookkeeping-vpb-mkb register.d fragment schema lifecycle
  * transitions as OCA\Shillinq\Lifecycle\ObjectionPeriodGuard::<method>.
  *
- * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
  */
 class ObjectionPeriodGuard {
 	/**
@@ -90,7 +90,7 @@ class ObjectionPeriodGuard {
 	 *
 	 * @return bool True when the objection period has not yet expired.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
 	 */
 	public function canFileObjection(string $taxReturnId, ?array $object = null): bool {
 		try {
@@ -128,7 +128,7 @@ class ObjectionPeriodGuard {
 	 *
 	 * @return bool True when the appeal period has not yet expired.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
 	 */
 	public function canFileAppeal(string $objectionId, ?array $object = null): bool {
 		try {

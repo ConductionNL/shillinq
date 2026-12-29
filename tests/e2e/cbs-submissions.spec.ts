@@ -37,7 +37,7 @@
  * a regression to REQ-001, and it is named honestly as such rather than
  * implied by the UI flow around it.
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  * @e2e security-endpoint-guards/req-001/cbs-submissions-list-view-renders
  * @e2e security-endpoint-guards/req-001/cbs-submissions-delete-own-draft
  */

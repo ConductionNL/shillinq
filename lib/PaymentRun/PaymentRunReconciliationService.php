@@ -95,7 +95,7 @@ class PaymentRunReconciliationService implements PaymentRunReconciliationService
 	 *                              reconciledAt?, lifecycleState, mismatchNote? }`
 	 *                              or `{ error: ... }` on rejection.
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.3
 	 */
 	public function reconcile(array $paymentRun, string $contents): array {
 		$state = (string)($paymentRun['lifecycleState'] ?? $paymentRun['status'] ?? '');

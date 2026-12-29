@@ -26,7 +26,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl.
     ]]></description>
-    <version>0.6.0-beta.19</version>
+    <version>0.6.0-beta.24</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -471,6 +471,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Shillinq\Command\HoursSubjectAuditCommand</command>
         <command>OCA\Shillinq\Command\HoursUrencriteriumCompareCommand</command>
         <command>OCA\Shillinq\Command\HoursPeriodCompareCommand</command>
+        <command>OCA\Shillinq\Command\HoursSeedHumaniqCommand</command>
         <!-- List the invoices paid through a payment provider whose capture has
              no booking yet, and on request book each at its capture date
              (receivables-provider-payouts task 2.3). Read-only by default. -->

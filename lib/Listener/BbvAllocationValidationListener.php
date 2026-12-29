@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.7
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.7
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.7
  */
 class BbvAllocationValidationListener implements IEventListener {
 
@@ -110,7 +110,7 @@ class BbvAllocationValidationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.7
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.7
 	 */
 	public function handle(Event $event): void {
 		$entity = $this->writtenEntity(event: $event);
@@ -134,7 +134,7 @@ class BbvAllocationValidationListener implements IEventListener {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.7
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.7
 	 */
 	private function writtenEntity(Event $event): mixed {
 		$entity = null;
@@ -156,7 +156,7 @@ class BbvAllocationValidationListener implements IEventListener {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.7
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.7
 	 */
 	private function refusalFor(mixed $entity): string|null {
 		$data = $entity->getObject();

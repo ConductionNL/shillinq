@@ -10,7 +10,7 @@ A purchase order (PO) is the commitment to a supplier, *"we order X at price Y, 
 
 :::note
 A purchase order is an **Order of type `purchase`**. POs now live in the unified
-**Orders** workspace (filter by type), alongside sales orders, bookings and grants —
+**Orders** workspace (filter by type), alongside sales orders, bookings and grants,
 see [Work with Orders](13-orders-workspace.md). The workflow below is unchanged.
 :::
 

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-cycle-count/specs/inventory-cycle-count/spec.md
+ * @spec openspec/specs/inventory-cycle-count/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -450,6 +450,30 @@ class CycleCountServiceTest extends TestCase {
 		self::assertCount(0, $this->objectService->savedMoves);
 
 	}//end testEmitAdjustmentsZeroLinesPasses()
+
+	/**
+	 * A line whose counted quantity equals the book quantity creates no move.
+	 *
+	 * @return void
+	 */
+	public function testEmitAdjustmentsSkipsAZeroVarianceLine(): void {
+		$this->objectService->lineRows = [
+			[
+				'lineId' => 'CC-2026-05-00001-001',
+				'sku' => 'SKU-001',
+				'locationId' => 'loc-w01-z01-b100',
+				'expectedQuantity' => 115,
+				'countedQuantity' => 115,
+				'unitCost' => 8.75,
+				'reasonCode' => null,
+				'adjustmentStockMoveId' => null,
+			],
+		];
+
+		self::assertTrue($this->service->emitAdjustments(['countId' => 'CC-2026-05-00001', 'administrationId' => 'adm-consultancy-nl']));
+		self::assertCount(0, $this->objectService->savedMoves);
+
+	}//end testEmitAdjustmentsSkipsAZeroVarianceLine()
 
 	/**
 	 * emitAdjustments denies when required fields missing (fail-closed).
