@@ -552,7 +552,7 @@
         },
         "x-openregister-aggregations": {
           "complianceByAdministrationAndPeriod": {
-            "description": "Period-based compliance metric. GROUP BY (administrationId, reportPeriod) over ComplianceReport, computing totalAccounts (count distinct treasuryAccountId), compliantCount (count where complianceScore >= 100), nonCompliantCount, averageComplianceScore, and compliancePercentage = 100 * compliantCount / totalAccounts.",
+            "description": "Period-based compliance metric. GROUP BY (administrationId, reportPeriod) over ComplianceReport, computing totalAccounts (count distinct treasuryAccountId), compliantCount (count where complianceScore >= 100), nonCompliantCount, averageComplianceScore, and compliancePercentage = 100 * compliantCount / totalAccounts. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "ComplianceReport",
             "groupBy": [
               "administrationId",

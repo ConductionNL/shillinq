@@ -3112,6 +3112,14 @@
     [
         "registerService",
         [
+            "'OCA\\\\Shillinq\\\\Guard\\\\RgsMappingGuard::requireEveryAccountMapped'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
             "'OCA\\\\Shillinq\\\\Guard\\\\StatementVerifyGuard::requireResolvedAndSignedOff'",
             "Closure",
             "true"
