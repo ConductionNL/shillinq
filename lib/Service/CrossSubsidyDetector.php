@@ -88,6 +88,8 @@ class CrossSubsidyDetector {
 	 * @param int $consecutiveMonths Required consecutive negative-marge months.
 	 *
 	 * @return bool True when the loss-financing scenario triggers.
+	 *
+	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md#req-wmo-007
 	 */
 	public function detectLossFinancing(array $ikpHistory, int $consecutiveMonths = self::LOSS_FINANCING_MONTHS): bool {
 		if (count($ikpHistory) < $consecutiveMonths) {
@@ -100,7 +102,7 @@ class CrossSubsidyDetector {
 				continue;
 			}
 
-			$marge = $ikp['marge'] ?? null;
+			$marge = $ikp['margin'] ?? null;
 			if ($marge === null) {
 				$consecutive = 0;
 				continue;
@@ -168,6 +170,8 @@ class CrossSubsidyDetector {
 	 * @param float $floorRatio Floor ratio (default 0.01 = 1%).
 	 *
 	 * @return bool True when overhead is under-allocated.
+	 *
+	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md#req-wmo-007
 	 */
 	public function detectOverheadUnderAllocation(array $ikp, float $floorRatio = self::OVERHEAD_UNDER_ALLOCATION_FLOOR_RATIO): bool {
 		$totalCost = (float)($ikp['totalCost'] ?? 0);
@@ -175,7 +179,7 @@ class CrossSubsidyDetector {
 			return false;
 		}
 
-		$componenten = (array)($ikp['componenten'] ?? []);
+		$componenten = (array)($ikp['components'] ?? []);
 		$overheadBuckets = (array)($componenten['indirecteOverhead'] ?? []);
 		$overheadTotal = 0.0;
 		foreach ($overheadBuckets as $bucket) {
