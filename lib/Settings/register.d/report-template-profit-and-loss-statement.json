@@ -1,0 +1,99 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "profit-and-loss-on-the-engine",
+    "adr": "ADR-037 modular register fragment; ADR-022 apps consume OpenRegister abstractions",
+    "description": "The profit and loss statement as a seed object in OpenRegister's report-templates register, so the report engine computes, exports and schedules it with the reader's rights (openspec/changes/profit-and-loss-on-the-engine). Render it for one administration over a period on the line's postingDate. Revenue rows carry the credit-positive signedAmount; expense rows carry its negation, so costs show positive; the result section sums signedAmount over both, which is revenue minus expenses. The lines read are those the result stamp marks countsInResult with accountClass pnl, and the stamp's resultSection decides revenue or expense."
+  },
+  "components": {
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "statement-profit-and-loss-statement"
+        },
+        "name": "Profit and loss statement",
+        "slug": "statement-profit-and-loss-statement",
+        "app": "shillinq",
+        "description": "The revenue and the expenses of one administration over a period, per account with subtotals along the chart of accounts, and the result: revenue minus expenses. Each section is followed by the previous period and the same period one year earlier.",
+        "parameters": [
+          {
+            "name": "administrationId",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "dataSource": {
+          "register": "shillinq",
+          "schema": "GLLine",
+          "filters": {
+            "administrationId": {
+              "$param": "administrationId"
+            },
+            "countsInResult": true,
+            "accountClass": "pnl"
+          }
+        },
+        "dateField": "postingDate",
+        "sections": [
+          {
+            "key": "revenue",
+            "title": "Revenue",
+            "type": "grouped",
+            "groupBy": "accountNumber",
+            "metric": "sum",
+            "field": "signedAmount",
+            "filters": {
+              "resultSection": "revenue"
+            },
+            "rollUp": {
+              "schema": "Account",
+              "key": "accountNumber",
+              "parent": "parentAccountNumber",
+              "label": "name"
+            },
+            "compareWithPreviousPeriod": true,
+            "compareWithPreviousYear": true
+          },
+          {
+            "key": "expenses",
+            "title": "Expenses",
+            "type": "grouped",
+            "groupBy": "accountNumber",
+            "metric": "sumexpr",
+            "expression": "0 - signedAmount",
+            "filters": {
+              "resultSection": "expense"
+            },
+            "rollUp": {
+              "schema": "Account",
+              "key": "accountNumber",
+              "parent": "parentAccountNumber",
+              "label": "name"
+            },
+            "compareWithPreviousPeriod": true,
+            "compareWithPreviousYear": true
+          },
+          {
+            "key": "result",
+            "title": "Result",
+            "type": "total",
+            "metric": "sum",
+            "field": "signedAmount",
+            "compareWithPreviousPeriod": true,
+            "compareWithPreviousYear": true
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      }
+    ]
+  }
+}

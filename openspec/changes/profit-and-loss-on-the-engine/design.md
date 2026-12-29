@@ -31,15 +31,20 @@ total.
 | one administration | parameter `administrationId`, filter `administrationId: {"$param": "administrationId"}` |
 | 4, sum per account | `grouped` sections, `groupBy: accountNumber`, `metric: sum`, `field: signedAmount` |
 | 5, revenue or expense | filter `resultSection: revenue` / `expense`, stamped from the account's type (`revenue`, `expenses`, the only result types the Account schema allows) |
-| 6, expense shown positive | the expense section's roll-up flips the sign of its roots (`signs`); to confirm on a live stack |
-| tree and subtotals | `rollUp` over `Account`, `key: accountNumber`, `parent: parentAccountNumber`, `label: name`, filtered on the administration |
+| 6, expense shown positive | the expense section sums the expression `0 - signedAmount` (`metric: sumexpr`), so its rows and subtotals are positive |
+| tree and subtotals | `rollUp` over `Account`, `key: accountNumber`, `parent: parentAccountNumber`, `label: name`; not yet filtered on the administration, see below |
 | result | a `total` section on `signedAmount` over both |
 | comparisons | `compareWithPreviousPeriod` and `compareWithPreviousYear` on each section |
 
 ## Open points, checked on a live stack before the template is final
 
-- Whether `signs` can flip a whole section, or whether the expense section needs a sign per root
-  account group. The fallback is a section field that reads the debit amount.
+- Settled: `signs` maps node keys, so it cannot flip a whole section. The expense section sums `0 - signedAmount`
+  instead; the engine rolls the group values up whatever the metric.
+- The roll-up's own `filters` are not run through the parameter markers (OpenRegister
+  `ReportParameters::withFilters` replaces only a section's `filters`), so a marker there would reach the node read as a literal and match no account. Until the engine replaces
+  markers there too, the template reads the tree without an administration filter, and the first node per account number wins. That gives the same tree when the
+  administrations share their chart of accounts, and wrong captions or subtotals when they do not; the figures
+  per account stay right because the lines themselves are filtered. Tracked as an OpenRegister story.
 - Whether the engine's comparison output carries the difference, or the screen computes it from the
   two values.
 - `StatementPeriods::comparisonRange` steps back by whole months for a month-aligned period, as the
