@@ -166,4 +166,18 @@ final class DelegatedSigningSourceScanTest extends TestCase {
 		self::assertSame(expected: [], actual: $hits);
 		self::assertSame(expected: 1, actual: preg_match(pattern: self::SIGN_METHOD, subject: 'public function sign($r) {}'));
 	}
+
+	/**
+	 * No class of its own decides approval or sign-off for the three finance reports.
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-shillinq-owns-no-approval-state-machine
+	 *
+	 * @return void
+	 */
+	public function testNoApprovalStateMachineForTheFinanceReports(): void {
+		$own = '/class\s+\w*(AcmReport|ActuarialValuation|AnnualReport)\w*(Approval|Authority|StateMachine)\w*/i';
+		self::assertSame(expected: [], actual: $this->matching(sources: $this->libSources(), pattern: $own));
+		self::assertSame(expected: 1, actual: preg_match(pattern: $own, subject: 'final class AnnualReportApprovalService {}'));
+		self::assertSame(expected: 1, actual: preg_match(pattern: $own, subject: 'class ActuarialValuationAuthority {}'));
+	}
 }
