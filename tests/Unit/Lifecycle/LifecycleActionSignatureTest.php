@@ -66,7 +66,7 @@ final class LifecycleActionSignatureTest extends TestCase {
 			}
 		}
 
-		self::assertSame(expected: 43, actual: $checked, message: 'expected the 43 lifecycle actions');
+		self::assertSame(expected: 44, actual: $checked, message: 'expected the 44 lifecycle actions');
 		self::assertSame(expected: [], actual: $wrong, message: implode(separator: "\n", array: $wrong));
 	}//end testEveryActionTakesTheContext()
 }//end class

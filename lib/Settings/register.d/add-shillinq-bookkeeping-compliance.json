@@ -654,7 +654,7 @@
                 "x-openregister-aggregations": {
                     "arAging": {
                         "label": "AR Aging",
-                        "description": "Groups open AR invoices by customer and aging bucket. Excludes paid and written-off invoices.",
+                        "description": "Groups open AR invoices by customer and aging bucket. Excludes paid and written-off invoices. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
                         "register": "shillinq",
                         "schema": "ARInvoice",
                         "filter": {
