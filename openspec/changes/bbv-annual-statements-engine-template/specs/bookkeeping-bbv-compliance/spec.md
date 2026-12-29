@@ -18,3 +18,8 @@ Shillinq SHALL ship the BBV annual statements as the report template `statement-
 - GIVEN shillinq main after this change
 - WHEN the tree is searched for `BbvJaarstukkenReportGenerator`
 - THEN it no longer exists, its route is removed or answers from the engine render, and gate-119's count for the app is not higher
+
+#### Scenario: Statements are chosen by fiscal year
+- GIVEN BbvStatement objects for several fiscal years
+- WHEN the template renders with the parameter fiscalYear
+- THEN only the statements of that year are read; this is a deliberate difference: the old generator also filtered on `administrationId`, which BbvStatement does not declare, so that filter matched nothing and it fell back to every statement

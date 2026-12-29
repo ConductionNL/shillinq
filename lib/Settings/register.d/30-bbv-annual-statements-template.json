@@ -8,19 +8,29 @@
       },
       "name": "BBV annual statements",
       "slug": "statement-bbv-annual-statements",
-      "description": "The BBV annual statements (jaarstukken, programmaverantwoording) of one administration for one fiscal year, read from its BbvStatement: key facts, the programme plan (art. 8), the mandatory paragraphs (art. 9), the task-field overview with its totals, the parts of the annual accounts (art. 24) and the capitalised fixed assets (arts. 59 and 62).",
+      "description": "The BBV annual statements (jaarstukken, programmaverantwoording) for one fiscal year, read from its BbvStatement: key facts, the programme plan (art. 8), the mandatory paragraphs (art. 9), the task-field overview with its totals, the parts of the annual accounts (art. 24) and the capitalised fixed assets (arts. 59 and 62).",
       "app": "shillinq",
-      "formats": ["csv", "xlsx", "ods", "html", "pdf"],
+      "formats": [
+        "csv",
+        "xlsx",
+        "ods",
+        "html",
+        "pdf"
+      ],
       "parameters": [
-        {"name": "administrationId", "type": "string", "required": true},
-        {"name": "fiscalYear", "type": "integer", "required": true}
+        {
+          "name": "fiscalYear",
+          "type": "integer",
+          "required": true
+        }
       ],
       "dataSource": {
         "register": "shillinq",
         "schema": "BbvStatement",
         "filters": {
-          "administrationId": {"$param": "administrationId"},
-          "fiscalYear": {"$param": "fiscalYear"}
+          "fiscalYear": {
+            "$param": "fiscalYear"
+          }
         }
       },
       "sections": [
@@ -29,11 +39,26 @@
           "title": "Kerngegevens",
           "type": "rows",
           "columns": [
-            {"field": "documentType", "title": "Documenttype"},
-            {"field": "entityType", "title": "Entiteit"},
-            {"field": "jurisdiction", "title": "Jurisdictie"},
-            {"field": "fiscalYear", "title": "Boekjaar"},
-            {"field": "currency", "title": "Valuta"}
+            {
+              "field": "documentType",
+              "title": "Documenttype"
+            },
+            {
+              "field": "entityType",
+              "title": "Entiteit"
+            },
+            {
+              "field": "jurisdiction",
+              "title": "Jurisdictie"
+            },
+            {
+              "field": "fiscalYear",
+              "title": "Boekjaar"
+            },
+            {
+              "field": "currency",
+              "title": "Valuta"
+            }
           ]
         },
         {
@@ -42,9 +67,18 @@
           "type": "rows",
           "items": "programmePlan.programmes",
           "columns": [
-            {"field": "code", "title": "Code"},
-            {"field": "name", "title": "Programma"},
-            {"field": "amount", "title": "Bedrag"}
+            {
+              "field": "code",
+              "title": "Code"
+            },
+            {
+              "field": "name",
+              "title": "Programma"
+            },
+            {
+              "field": "amount",
+              "title": "Bedrag"
+            }
           ]
         },
         {
@@ -53,7 +87,10 @@
           "type": "rows",
           "items": "paragraphs",
           "columns": [
-            {"field": "name", "title": "Paragraaf"}
+            {
+              "field": "name",
+              "title": "Paragraaf"
+            }
           ]
         },
         {
@@ -63,8 +100,16 @@
           "items": "taskFields",
           "groupBy": "code",
           "metrics": [
-            {"metric": "sum", "field": "estimatedRevenue", "as": "Geraamde baten"},
-            {"metric": "sum", "field": "estimatedExpense", "as": "Geraamde lasten"}
+            {
+              "metric": "sum",
+              "field": "estimatedRevenue",
+              "as": "Geraamde baten"
+            },
+            {
+              "metric": "sum",
+              "field": "estimatedExpense",
+              "as": "Geraamde lasten"
+            }
           ],
           "orderBy": "key",
           "direction": "asc"
@@ -74,10 +119,22 @@
           "title": "Jaarrekening (art. 24 BBV)",
           "type": "rows",
           "columns": [
-            {"field": "annualAccounts.balance", "title": "Balans"},
-            {"field": "annualAccounts.overviewRevenueExpenses", "title": "Overzicht baten en lasten"},
-            {"field": "annualAccounts.lawfulnessAccountability", "title": "Rechtmatigheidsverantwoording"},
-            {"field": "annualAccounts.auditorsStatement", "title": "Accountantsverklaring"}
+            {
+              "field": "annualAccounts.balance",
+              "title": "Balans"
+            },
+            {
+              "field": "annualAccounts.overviewRevenueExpenses",
+              "title": "Overzicht baten en lasten"
+            },
+            {
+              "field": "annualAccounts.lawfulnessAccountability",
+              "title": "Rechtmatigheidsverantwoording"
+            },
+            {
+              "field": "annualAccounts.auditorsStatement",
+              "title": "Accountantsverklaring"
+            }
           ]
         },
         {
@@ -86,10 +143,22 @@
           "type": "rows",
           "items": "fixedAssets",
           "columns": [
-            {"field": "name", "title": "Actief"},
-            {"field": "kind", "title": "Soort"},
-            {"field": "acquisitionCost", "title": "Verkrijgingsprijs"},
-            {"field": "capitalised", "title": "Geactiveerd"}
+            {
+              "field": "name",
+              "title": "Actief"
+            },
+            {
+              "field": "kind",
+              "title": "Soort"
+            },
+            {
+              "field": "acquisitionCost",
+              "title": "Verkrijgingsprijs"
+            },
+            {
+              "field": "capitalised",
+              "title": "Geactiveerd"
+            }
           ]
         }
       ]
