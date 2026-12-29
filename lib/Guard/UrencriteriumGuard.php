@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
+use OCA\Shillinq\Service\HoursRecordSource;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -48,10 +49,12 @@ class UrencriteriumGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface $logger Nextcloud logger for computation diagnostics.
+	 * @param LoggerInterface   $logger Nextcloud logger for computation diagnostics.
+	 * @param HoursRecordSource|null $source Chooses the records by the administration's hours source; none counts the records as handed.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
+		private readonly ?HoursRecordSource $source = null,
 	) {
 	}//end __construct()
 
@@ -61,12 +64,17 @@ class UrencriteriumGuard {
 	 * @param array<int,array<string,mixed>> $hourRecords Pre-fetched UrenRegistratie records.
 	 * @param string $personId The freelancer whose hours are summed.
 	 * @param int $year The calendar year to bound the sum.
+	 * @param string $administrationId The administration whose hours source decides the records; empty counts the records as handed.
 	 *
 	 * @return float Sum of qualifying hours (category != 'excluded') for personId in year.
 	 *
 	 * @spec openspec/specs/bookkeeping-zzp-tax-regime/spec.md
 	 */
-	public function currentYtdHours(array $hourRecords, string $personId, int $year): float {
+	public function currentYtdHours(array $hourRecords, string $personId, int $year, string $administrationId = ''): float {
+		if ($administrationId !== '' && $this->source !== null) {
+			$hourRecords = $this->source->recordsFor(administrationId: $administrationId, year: $year, registered: $hourRecords);
+		}
+
 		$this->logger->debug(
 			'UrencriteriumGuard: currentYtdHours',
 			['personId' => $personId, 'year' => $year, 'records' => count($hourRecords)]
