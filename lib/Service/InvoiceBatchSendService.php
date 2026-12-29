@@ -32,10 +32,10 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use DomainException;
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\BackgroundJob\SendInvoicesJob;
+use OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\BackgroundJob\IJobList;
@@ -104,7 +104,7 @@ class InvoiceBatchSendService {
 	 * @return array<string, mixed> The InvoiceBatch as stored, state `queued`.
 	 *
 	 * @throws OutOfBoundsException     When the user may not act on the administration (shown as not found).
-	 * @throws InvalidArgumentException When no invoice or more than 200 are selected.
+	 * @throws InvoiceBatchRefusedException When no invoice or more than 200 are selected.
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.2
 	 */
@@ -115,11 +115,11 @@ class InvoiceBatchSendService {
 
 		$ids = self::invoiceIds(invoiceIds: $invoiceIds);
 		if ($ids === []) {
-			throw new InvalidArgumentException('Select at least one invoice.');
+			throw new InvoiceBatchRefusedException(slug: 'invoice-batch-none-selected', message: 'Select at least one invoice.');
 		}
 
 		if (count($ids) > self::MAX_INVOICES) {
-			throw new InvalidArgumentException('A batch sends at most 200 invoices.');
+			throw new InvoiceBatchRefusedException(slug: 'invoice-batch-too-many', message: 'A batch sends at most 200 invoices.');
 		}
 
 		$batch = $this->save(

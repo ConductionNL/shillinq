@@ -337,10 +337,10 @@ export default {
 }
 
 .bookings-confirmation-portal__error h2 {
-	color: var(--color-error, #c00);
+	color: var(--color-error-text, #c00);
 }
 
 .bookings-confirmation-portal__success h2 {
-	color: var(--color-success, #0a0);
+	color: var(--color-success-text, #0a0);
 }
 </style>

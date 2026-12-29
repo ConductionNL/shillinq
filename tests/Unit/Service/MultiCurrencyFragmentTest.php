@@ -175,6 +175,40 @@ final class MultiCurrencyFragmentTest extends TestCase {
 	}//end testBothSchemasEnableAuditTrail()
 
 	/**
+	 * The fragment is the only BankAccount definition: it carries what the legacy
+	 * register copy used to add (the base currency, the balance, the archive
+	 * lifecycle and the per-currency balance aggregation), and the legacy register no
+	 * longer defines the schema.
+	 *
+	 * @return void
+	 */
+	public function testBankAccountHasOneDefinitionWithTheLegacyExtras(): void {
+		$legacy = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/shillinq_register.json'), true);
+		self::assertArrayNotHasKey('BankAccount', $legacy['components']['schemas']);
+		self::assertArrayNotHasKey('TreasuryAccount', $legacy['components']['schemas']);
+
+		$schema = $this->fragment()['components']['schemas']['BankAccount'];
+		self::assertSame(['accountName', 'iban'], $schema['required']);
+		self::assertArrayHasKey('currency', $schema['properties']);
+		self::assertArrayHasKey('balance', $schema['properties']);
+		self::assertSame(['active', 'closed', 'frozen', 'archived'], $schema['properties']['lifecycleState']['enum']);
+
+		// A stored `archived` account must still validate, and every enum value is a lifecycle state.
+		$lifecycle = $schema['x-openregister-lifecycle'];
+		self::assertSame('lifecycleState', $lifecycle['field']);
+		self::assertEqualsCanonicalizing($schema['properties']['lifecycleState']['enum'], array_keys($lifecycle['states']));
+		self::assertSame('active', $lifecycle['transitions']['archive']['from']);
+		self::assertSame('archived', $lifecycle['transitions']['archive']['to']);
+		self::assertSame('archived', $lifecycle['transitions']['reactivate']['from']);
+		self::assertSame('active', $lifecycle['transitions']['reactivate']['to']);
+
+		$aggregation = $schema['x-openregister-aggregations']['balanceByCurrency'];
+		self::assertSame('CurrencyBalance', $aggregation['sourceSchema']);
+		self::assertSame('currency', $aggregation['groupBy']);
+
+	}//end testBankAccountHasOneDefinitionWithTheLegacyExtras()
+
+	/**
 	 * The multi-account balance-by-currency aggregation backs REQ-MC-004
 	 * declaratively (no app-local PHP balance aggregator per ADR-031 / REQ-MC-D4).
 	 *

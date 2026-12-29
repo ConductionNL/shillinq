@@ -55,6 +55,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 #[UsesClass(PaymentTerm::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException::class)]
 class InvoiceBatchServiceTest extends TestCase {
 
 	/**

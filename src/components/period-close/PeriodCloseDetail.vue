@@ -936,12 +936,12 @@ export default {
 }
 
 .period-close-detail__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin: 8px 0;
 }
 
 .period-close-detail__notice {
-	color: var(--color-success);
+	color: var(--color-success-text);
 	margin: 8px 0;
 }
 

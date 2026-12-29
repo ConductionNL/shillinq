@@ -36,8 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Relation;
 
-use DomainException;
 use OCA\Shillinq\Kernel\Contracts\RelationBothSidesServiceInterface;
+use OCA\Shillinq\Kernel\Exception\RelationRefusedException;
 
 /**
  * Totals both sides of a linked relation.
@@ -104,14 +104,14 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 	 *
 	 * @return array<string, mixed> customer, payee, link, sent, received, totals.
 	 *
-	 * @throws DomainException When the customer is not in the administration.
+	 * @throws RelationRefusedException When the customer is not in the administration.
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
 	public function forCustomer(string $administrationId, string $customerId, array $window): array {
 		$customer = $this->records->one(schema: 'CustomerMaster', administrationId: $administrationId, id: $customerId);
 		if ($customer === null) {
-			throw new DomainException('Not found');
+			throw new RelationRefusedException(slug: 'relation-not-found', message: 'Not found');
 		}
 
 		$query       = new RelationReportQuery(administrationId: $administrationId, sides: $window['sides']);

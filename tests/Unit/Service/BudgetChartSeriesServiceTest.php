@@ -448,10 +448,10 @@ final class BudgetChartSeriesServiceTest extends TestCase {
 	 */
 	public static function invalidRanges(): array {
 		return [
-			'malformed from' => ['2027-1', '2027-03', 'BudgetChartSeriesService: from/to must be YYYY-MM.'],
-			'malformed to' => ['2027-01', '2027-03-01', 'BudgetChartSeriesService: from/to must be YYYY-MM.'],
-			'reversed' => ['2027-04', '2027-03', 'BudgetChartSeriesService: from must not be after to.'],
-			'too long' => ['2024-01', '2027-01', 'BudgetChartSeriesService: range exceeds 36 months.'],
+			'malformed from' => ['2027-1', '2027-03', 'From and to must be months written YYYY-MM.'],
+			'malformed to' => ['2027-01', '2027-03-01', 'From and to must be months written YYYY-MM.'],
+			'reversed' => ['2027-04', '2027-03', 'The first month must not be after the last month.'],
+			'too long' => ['2024-01', '2027-01', 'The range may span at most 36 months.'],
 		];
 
 	}//end invalidRanges()
@@ -472,7 +472,7 @@ final class BudgetChartSeriesServiceTest extends TestCase {
 		try {
 			$service->resolveSeries('adm-1', $from, $to);
 			$this->fail('Expected an InvalidArgumentException');
-		} catch (\InvalidArgumentException $e) {
+		} catch (\OCA\Shillinq\Kernel\Exception\BudgetChartRangeRefusedException $e) {
 			$this->assertSame($message, $e->getMessage());
 		}
 

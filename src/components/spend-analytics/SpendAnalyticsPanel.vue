@@ -582,7 +582,7 @@ export default {
 
 .spend-analytics__error,
 .spend-analytics__unavailable {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin: 0;
 }
 

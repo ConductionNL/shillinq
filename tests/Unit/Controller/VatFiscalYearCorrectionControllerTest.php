@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\VatFiscalYearCorrectionController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Vat\VatFiscalYearCorrectionService;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -38,6 +39,7 @@ use RuntimeException;
  * Check fiscal year: who may run it, and what it answers.
  *
  * @covers \OCA\Shillinq\Controller\VatFiscalYearCorrectionController
+ * @uses   \OCA\Shillinq\Service\VatSuppletieRefusedException
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
@@ -105,25 +107,41 @@ final class VatFiscalYearCorrectionControllerTest extends TestCase {
 	}//end testAFiscalYearOfAnotherAdministrationIsNotFound()
 
 	/**
-	 * A calendar fiscal year answers 409 with the reason; any other failure a
-	 * logged 500.
+	 * A calendar fiscal year answers 409 with the reason and its slug; any other
+	 * failure, a storage RuntimeException included, a logged 500 without its text.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
 	 */
 	public function testARefusedCheckIsA409AndAFailureA500(): void {
 		$this->corrections->method('findFiscalYear')->willReturn(['id' => 'fy-1', 'administrationId' => 'adm-1']);
 		$this->corrections->method('check')->willReturnOnConsecutiveCalls(
-			self::throwException(new RuntimeException('The fiscal year of this administration is the calendar year.')),
-			self::throwException(new \Error('boom'))
+			self::throwException(
+				new VatSuppletieRefusedException(
+					slug: 'vat-fiscal-year-is-calendar-year',
+					message: 'The fiscal year of this administration is the calendar year.'
+				)
+			),
+			self::throwException(new \Error('boom')),
+			self::throwException(new RuntimeException('SQLSTATE[HY000] /var/www/data/oc_openregister_objects'))
 		);
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects(self::once())->method('error');
+		$logger->expects(self::exactly(2))->method('error');
 
 		$refused = $this->controller()->check('fy-1');
 		self::assertSame(Http::STATUS_CONFLICT, $refused->getStatus());
-		self::assertSame(['error' => 'The fiscal year of this administration is the calendar year.'], $refused->getData());
+		self::assertSame(
+			['message' => 'The fiscal year of this administration is the calendar year.', 'error' => 'vat-fiscal-year-is-calendar-year'],
+			$refused->getData()
+		);
 
-		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $this->controller($logger)->check('fy-1')->getStatus());
+		$controller = $this->controller($logger);
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $controller->check('fy-1')->getStatus());
+
+		$failed = $controller->check('fy-1');
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $failed->getStatus());
+		self::assertStringNotContainsString('SQLSTATE', (string)json_encode($failed->getData()));
 	}//end testARefusedCheckIsA409AndAFailureA500()
 
 	/**

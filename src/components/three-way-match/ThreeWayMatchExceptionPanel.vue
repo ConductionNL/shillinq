@@ -218,6 +218,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { refusalText } from '../../utils/refusalText.js'
 
 const REGISTER_SLUG = 'shillinq'
 
@@ -331,8 +332,7 @@ export default {
 				}
 			} catch (e) {
 				this.error =
-					e?.response?.data?.error
-					|| this.t('shillinq', 'Failed to load match')
+					refusalText(e, this.t('shillinq', 'Failed to load match'))
 			} finally {
 				this.loading = false
 			}
@@ -427,6 +427,14 @@ export default {
 			})
 		},
 
+		/**
+		 * Post one resolution of the exception; a refusal shows its message.
+		 *
+		 * @param {string} path The resolution endpoint.
+		 * @param {object} extra The fields of this resolution.
+		 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005
+		 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+		 */
 		async submitResolution(path, extra) {
 			if (this.notes.trim() === '') {
 				this.actionError = this.t(
@@ -441,8 +449,7 @@ export default {
 				await this.postResolution(path, extra)
 			} catch (e) {
 				this.actionError =
-					e?.response?.data?.error
-					|| this.t('shillinq', 'Resolution failed')
+					refusalText(e, this.t('shillinq', 'Resolution failed'))
 			} finally {
 				this.submitting = false
 			}
@@ -676,12 +683,12 @@ export { EXCEPTION_STATUSES }
 }
 
 .twm-exception__hint {
-	color: var(--color-warning, #c93);
+	color: var(--color-warning-text, #c93);
 	font-style: italic;
 }
 
 .twm-exception__action-error {
-	color: var(--color-error, #c33);
+	color: var(--color-error-text, #c33);
 	margin-top: 8px;
 }
 

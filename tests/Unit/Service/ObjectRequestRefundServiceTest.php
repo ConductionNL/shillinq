@@ -29,6 +29,7 @@ use OCA\Shillinq\Service\DebtorCreditService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\ObjectRequestCommandService;
 use OCA\Shillinq\Service\ObjectRequestRefundService;
+use OCA\Shillinq\Kernel\Exception\RefundRefusedException;
 use OCA\Shillinq\Kernel\Exception\RefundStepForbiddenException;
 use OCA\Shillinq\Service\PaymentActionAuthorizer;
 use OCA\Shillinq\Service\PaymentRevenueAccountResolver;
@@ -375,7 +376,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 		$refunds->approve(paymentRequestId: self::REQUEST_ID);
 		$this->store->saved = [];
 
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(RefundRefusedException::class);
 		$refunds->approve(paymentRequestId: self::REQUEST_ID);
 	}//end testApprovingTwiceIsRefused()
 
@@ -617,7 +618,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 			context: $this->createMock(AdministrationContextService::class),
 		);
 
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(RefundRefusedException::class);
 		$this->expectExceptionMessage('No payment request with that id exists.');
 		$refunds->approve(paymentRequestId: self::REQUEST_ID);
 	}//end testAFailingLookupReadsAsAnUnknownRequest()

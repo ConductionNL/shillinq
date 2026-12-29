@@ -13,6 +13,7 @@ import { generateUrl } from '@nextcloud/router'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import InvoiceBatchCreateModal from '../modals/InvoiceBatchCreateModal.vue'
 import { fetchAdministrationContext } from '../api/administrationApi.js'
+import { refusalText } from './refusalText.js'
 
 /**
  * The most invoices one batch sends (InvoiceBatchSendService::MAX_INVOICES).
@@ -86,8 +87,7 @@ async function queueSendBatch(ids) {
 		return response.data
 	} catch (error) {
 		showError(
-			error?.response?.data?.error
-				|| t('shillinq', 'The invoices could not be queued for sending.'),
+			refusalText(error, t('shillinq', 'The invoices could not be queued for sending.')),
 		)
 		return undefined
 	}

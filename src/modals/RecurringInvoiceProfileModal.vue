@@ -646,7 +646,7 @@ export default {
 .rip__line-remove {
 	border: none;
 	background: transparent;
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 20px;
 	line-height: 1;
 	cursor: pointer;
@@ -680,6 +680,6 @@ export default {
 .rip__errors {
 	margin: 0;
 	padding-left: 18px;
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

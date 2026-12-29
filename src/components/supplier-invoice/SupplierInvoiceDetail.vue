@@ -544,7 +544,7 @@ export default {
 }
 
 .si-detail__ocr-hint {
-	color: var(--color-warning, #c93);
+	color: var(--color-warning-text, #c93);
 	font-size: 0.9em;
 }
 

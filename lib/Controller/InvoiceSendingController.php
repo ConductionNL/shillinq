@@ -25,11 +25,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use DomainException;
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\InvoiceSendingServiceInterface;
+use OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException;
+use OCA\Shillinq\Kernel\Exception\InvoiceSendRefusedException;
 use OCA\Shillinq\Service\InvoiceBatchSendService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -109,8 +109,9 @@ class InvoiceSendingController extends Controller {
 			$outcome = $this->sending->send(administrationId: $administrationId, invoiceId: $id, via: $via);
 		} catch (OutOfBoundsException $e) {
 			return new JSONResponse(['error' => 'ARInvoice not found'], Http::STATUS_NOT_FOUND);
-		} catch (DomainException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_CONFLICT);
+		} catch (InvoiceSendRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_CONFLICT);
 		} catch (Throwable $e) {
 			$this->logger->error('InvoiceSendingController: send failed', ['id' => $id, 'exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The invoice could not be sent.'], Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -159,8 +160,9 @@ class InvoiceSendingController extends Controller {
 			);
 		} catch (OutOfBoundsException $e) {
 			return new JSONResponse(['error' => 'Administration not found'], Http::STATUS_NOT_FOUND);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (InvoiceBatchRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('InvoiceSendingController: batch not queued', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The batch could not be queued.'], Http::STATUS_INTERNAL_SERVER_ERROR);

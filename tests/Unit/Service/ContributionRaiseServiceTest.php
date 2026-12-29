@@ -536,7 +536,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 
 		self::assertSame(1, $result['failed']);
 		self::assertSame('failed', $result['results'][0]['status']);
-		self::assertSame('The contribution could not be written: disk full', $result['results'][0]['reason']);
+		self::assertSame('The contribution could not be written.', $result['results'][0]['reason']);
 		$invoices = $this->savedIn('ARInvoice');
 		self::assertCount(1, $invoices);
 		self::assertSame($invoices[0]['id'], $result['results'][0]['invoiceId']);
@@ -554,7 +554,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 
 		self::assertSame('failed', $result['results'][0]['status']);
 		self::assertSame(
-			'The contribution could not be written: The ARInvoice was saved but OpenRegister answered without an id.',
+			'The contribution could not be written.',
 			$result['results'][0]['reason']
 		);
 		self::assertArrayNotHasKey('invoiceId', $result['results'][0]);

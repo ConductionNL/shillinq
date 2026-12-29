@@ -39,7 +39,7 @@ export function recordId(scope) {
  * @return {string}
  */
 function refusal(error, fallback) {
-	return error?.response?.data?.error || fallback
+	return error?.response?.data?.message || error?.response?.data?.error || fallback
 }
 
 /**

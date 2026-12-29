@@ -225,20 +225,21 @@ class PortalContributionProvider {
 
 	/**
 	 * The rows a site reads for an audience, not pages of their own: a
-	 * client's payment term and strip cards.
+	 * client's payment term, strip cards and subscription limits.
 	 *
 	 * @param string $audience The subject's audience.
 	 *
 	 * @return list<array<string, mixed>> The collections.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
+	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
 	 */
 	private static function siteRows(string $audience): array {
 		if ($audience !== 'client') {
 			return [];
 		}
 
-		return [self::CLIENT_BILLING_COLLECTION, self::CLIENT_STRIP_CARDS_COLLECTION];
+		return [self::CLIENT_BILLING_COLLECTION, self::CLIENT_STRIP_CARDS_COLLECTION, self::CLIENT_SUBSCRIPTIONS_COLLECTION];
 	}//end siteRows()
 
 	/**
@@ -671,11 +672,43 @@ class PortalContributionProvider {
 		$manifest = self::CUSTOMER_MANIFEST;
 
 		$manifest['label'] = 'Invoices';
-		$manifest['collections'] = $this->invoiceCollections(collections: $manifest['collections'], scoped: [$this, 'clientScoped']);
+		$manifest['collections'] = array_map(
+			[$this, 'withDescription'],
+			$this->invoiceCollections(collections: $manifest['collections'], scoped: [$this, 'clientScoped'])
+		);
 		$manifest['actions'] = [];
 
 		return $manifest;
 	}//end clientManifest()
+
+	/**
+	 * A client's invoice list says what each invoice is for: `invoiceNote`
+	 * as the Description column after the due date (board conduction/PtInvoices).
+	 *
+	 * @param array<string, mixed> $collection A client collection.
+	 *
+	 * @return array<string, mixed> The collection, with the description for sales invoices.
+	 *
+	 * @spec openspec/changes/client-invoice-description/specs/portal-contribution/spec.md
+	 */
+	private function withDescription(array $collection): array {
+		if ($collection['id'] !== 'salesInvoices') {
+			return $collection;
+		}
+
+		$collection['fields'][] = 'invoiceNote';
+		$columns = [];
+		foreach ($collection['columns'] as $column) {
+			$columns[] = $column;
+			if ($column['field'] === 'dueDate') {
+				$columns[] = ['field' => 'invoiceNote', 'label' => 'Description', 'render' => 'text'];
+			}
+		}
+
+		$collection['columns'] = $columns;
+
+		return $collection;
+	}//end withDescription()
 
 	/**
 	 * A client collection scoped by the linked client organisation: its rows'

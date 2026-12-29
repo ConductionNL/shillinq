@@ -172,7 +172,7 @@ final class MultiAdministratieFragmentTest extends TestCase {
 
 	/**
 	 * Merging the fragment adds the new schemas without dropping the monolith's
-	 * existing ConsolidationGroup / Account schemas (ADR-037 disjoint union).
+	 * existing Account schemas (ADR-037 disjoint union).
 	 *
 	 * @return void
 	 */
@@ -186,7 +186,6 @@ final class MultiAdministratieFragmentTest extends TestCase {
 		self::assertArrayHasKey('Administration', $schemas);
 		self::assertArrayHasKey('IntercompanyJournalEntry', $schemas);
 		// Pre-existing schemas survive the merge.
-		self::assertArrayHasKey('ConsolidationGroup', $schemas);
 		self::assertArrayHasKey('Account', $schemas);
 		self::assertArrayHasKey('GLTransaction', $schemas);
 

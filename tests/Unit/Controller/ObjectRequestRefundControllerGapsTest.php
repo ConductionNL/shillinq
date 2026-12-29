@@ -27,6 +27,7 @@ use InvalidArgumentException;
 use OCA\Shillinq\Controller\ObjectRequestRefundController;
 use OCA\Shillinq\Service\ObjectRequestRefundService;
 use OCA\Shillinq\Service\PaymentActionAuthorizer;
+use OCA\Shillinq\Kernel\Exception\RefundRefusedException;
 use OCA\Shillinq\Kernel\Exception\RefundStepForbiddenException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -48,6 +49,7 @@ use RuntimeException;
 #[CoversClass(ObjectRequestRefundController::class)]
 #[UsesClass(PaymentActionAuthorizer::class)]
 #[UsesClass(RefundStepForbiddenException::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\RefundRefusedException::class)]
 final class ObjectRequestRefundControllerGapsTest extends TestCase {
 
 	/**
@@ -158,17 +160,37 @@ final class ObjectRequestRefundControllerGapsTest extends TestCase {
 	public function testForbiddenAndInvalidStepsCarryTheirReason(): void {
 		$this->logger->expects($this->never())->method('error');
 		$this->refunds->method('approve')->willThrowException(new RefundStepForbiddenException('You raised this refund.'));
-		$this->refunds->method('markPaid')->willThrowException(new InvalidArgumentException('Bank reference missing.'));
+		$this->refunds->method('markPaid')->willThrowException(
+			new RefundRefusedException(slug: 'refund-bank-details-missing', message: 'Bank reference missing.')
+		);
 		$controller = $this->controller(administer: true);
 
 		$approve = $controller->approve('pr-1');
 		self::assertSame(403, $approve->getStatus());
-		self::assertSame(['error' => 'You raised this refund.'], $approve->getData());
+		self::assertSame(['message' => 'You raised this refund.', 'error' => 'refund-step-forbidden'], $approve->getData());
 
 		$paid = $controller->markPaid('pr-1');
 		self::assertSame(400, $paid->getStatus());
-		self::assertSame(['error' => 'Bank reference missing.'], $paid->getData());
+		self::assertSame(['message' => 'Bank reference missing.', 'error' => 'refund-bank-details-missing'], $paid->getData());
 	}//end testForbiddenAndInvalidStepsCarryTheirReason()
+
+	/**
+	 * An InvalidArgumentException that is not the service's own refusal, such
+	 * as one from a library, answers the logged 500 and none of its text (REQ-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+	 */
+	public function testAForeignInvalidArgumentLeaksNoText(): void {
+		$this->refunds->method('markPaid')->willThrowException(new InvalidArgumentException('column "iban" of oc_shillinq_refunds is not nullable'));
+		$this->logger->expects($this->once())->method('error');
+
+		$paid = $this->controller(administer: true)->markPaid('pr-1');
+
+		self::assertSame(500, $paid->getStatus());
+		self::assertStringNotContainsString('oc_shillinq', (string)json_encode($paid->getData()));
+	}//end testAForeignInvalidArgumentLeaksNoText()
 
 	/**
 	 * Any other failure is a logged 500 with a generic message.

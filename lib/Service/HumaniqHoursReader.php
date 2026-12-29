@@ -79,8 +79,8 @@ class HumaniqHoursReader {
 	 * @param string $from             First day, `YYYY-MM-DD`, inclusive.
 	 * @param string $until            Last day, `YYYY-MM-DD`, inclusive.
 	 *
-	 * @return array<string, array{uuid: string, personId: string, date: string, hours: float|null,
-	 *     billable: bool, approvalState: string, projectId: string, domainObjectType: string,
+	 * @return array<string, array{uuid: string, personId: string, userId: string, date: string, hours: float|null,
+	 *     billable: bool, wbso: bool, approvalState: string, projectId: string, domainObjectType: string,
 	 *     domainObjectRef: string, administrationId: string, description: string}>|null
 	 *     The entries, [] when humaniq holds none, null when humaniq does not answer.
 	 *
@@ -271,10 +271,10 @@ class HumaniqHoursReader {
 
 		return [
 			'uuid' => $uuid,
-			'personId' => trim((string)($row['employeeId'] ?? '')),
+			...$this->people(row: $row),
 			'date' => trim((string)($row['date'] ?? '')),
 			'hours' => $hours,
-			'billable' => (($row['billable'] ?? false) === true),
+			...$this->flags(row: $row),
 			'approvalState' => trim((string)($row['approvalState'] ?? '')),
 			'projectId' => trim((string)($row['projectId'] ?? '')),
 			'domainObjectType' => trim((string)($row['domainObjectType'] ?? '')),
@@ -283,6 +283,39 @@ class HumaniqHoursReader {
 			'description' => trim((string)($row['description'] ?? '')),
 		];
 	}//end normalised()
+
+	/**
+	 * The employee uuid and the employee's Nextcloud account of an entry.
+	 *
+	 * The account is what UrenRegistratie uses as the key of a person.
+	 *
+	 * @param array<string, mixed> $row The humaniq row.
+	 *
+	 * @return array{personId: string, userId: string}
+	 */
+	private function people(array $row): array {
+		return [
+			'personId' => trim((string)($row['employeeId'] ?? '')),
+			'userId'   => trim((string)($row['userId'] ?? '')),
+		];
+	}//end people()
+
+	/**
+	 * The two true/false marks of an hour: billable, and the WBSO tag, which lives on humaniq's time entry (ADR-107 decision 6).
+	 * Only a stored `true` counts, so a humaniq without the field reads as not tagged.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array{billable: bool, wbso: bool}
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
+	 */
+	private function flags(array $row): array {
+		return [
+			'billable' => (($row['billable'] ?? false) === true),
+			'wbso'     => (($row['wbso'] ?? false) === true),
+		];
+	}//end flags()
 
 	/**
 	 * Normalise an ObjectService row to an array: jsonSerialize(), then getObject().

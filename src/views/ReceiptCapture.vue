@@ -703,7 +703,7 @@ export default {
    later `margin: 0` silently won and the first block was dead weight
    (stylelint no-duplicate-selectors). */
 .receipt-capture__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin: 0;
 }
 

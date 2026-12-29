@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use DateTimeImmutable;
-use InvalidArgumentException;
+use OCA\Shillinq\Kernel\Exception\ContributionRefusedException;
 use OCP\L10N\IFactory;
 
 /**
@@ -101,7 +101,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return array<string, mixed> The normalised charge, with `recipients`.
 	 *
-	 * @throws InvalidArgumentException When the call cannot be raised as a whole.
+	 * @throws ContributionRefusedException When the call cannot be raised as a whole.
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
@@ -143,13 +143,14 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the kind is unknown.
+	 * @throws ContributionRefusedException When the kind is unknown.
 	 */
 	private static function requiredKind(array $payload): string {
 		$kind = (string)($payload['kind'] ?? '');
 		if (in_array($kind, self::KINDS, true) === false) {
-			throw new InvalidArgumentException(
-				sprintf('Unknown kind "%s"; expected one of %s.', $kind, implode(', ', self::KINDS))
+			throw new ContributionRefusedException(
+				slug: 'contribution-unknown-kind',
+				message: sprintf('Unknown kind "%s"; expected one of %s.', $kind, implode(', ', self::KINDS))
 			);
 		}
 
@@ -163,12 +164,15 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the description is empty.
+	 * @throws ContributionRefusedException When the description is empty.
 	 */
 	private static function requiredDescription(array $payload): string {
 		$description = trim((string)($payload['description'] ?? ''));
 		if ($description === '') {
-			throw new InvalidArgumentException('A contribution needs a description; it is the line on the invoice.');
+			throw new ContributionRefusedException(
+				slug: 'contribution-description-missing',
+				message: 'A contribution needs a description; it is the line on the invoice.'
+			);
 		}
 
 		return $description;
@@ -181,12 +185,12 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return float
 	 *
-	 * @throws InvalidArgumentException When there is no amount above zero.
+	 * @throws ContributionRefusedException When there is no amount above zero.
 	 */
 	private function requiredAmount(array $payload): float {
 		$amount = $this->money(value: ($payload['amount'] ?? null));
 		if ($amount === null) {
-			throw new InvalidArgumentException('A contribution needs an amount above zero.');
+			throw new ContributionRefusedException(slug: 'contribution-amount-not-positive', message: 'A contribution needs an amount above zero.');
 		}
 
 		return $amount;
@@ -199,11 +203,14 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When voluntary is not a boolean.
+	 * @throws ContributionRefusedException When voluntary is not a boolean.
 	 */
 	private static function assertVoluntaryFlag(array $payload): void {
 		if (is_bool($payload['voluntary'] ?? null) === false) {
-			throw new InvalidArgumentException('Say whether the contribution is voluntary: voluntary is true or false.');
+			throw new ContributionRefusedException(
+				slug: 'contribution-voluntary-missing',
+				message: 'Say whether the contribution is voluntary: voluntary is true or false.'
+			);
 		}
 	}//end assertVoluntaryFlag()
 
@@ -214,12 +221,15 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the administrationId is malformed.
+	 * @throws ContributionRefusedException When the administrationId is malformed.
 	 */
 	private static function requiredAdministrationId(array $payload): string {
 		$administrationId = trim((string)($payload['administrationId'] ?? ''));
 		if (preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $administrationId) !== 1) {
-			throw new InvalidArgumentException('A contribution needs the administrationId of the school.');
+			throw new ContributionRefusedException(
+				slug: 'contribution-administration-missing',
+				message: 'A contribution needs the administrationId of the school.'
+			);
 		}
 
 		return $administrationId;
@@ -232,12 +242,12 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the currency is not a three-letter code.
+	 * @throws ContributionRefusedException When the currency is not a three-letter code.
 	 */
 	private static function requiredCurrency(array $payload): string {
 		$currency = strtoupper((string)($payload['currency'] ?? 'EUR'));
 		if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
-			throw new InvalidArgumentException('The currency is a three-letter ISO 4217 code.');
+			throw new ContributionRefusedException(slug: 'contribution-invalid-currency', message: 'The currency is a three-letter ISO 4217 code.');
 		}
 
 		return $currency;
@@ -253,7 +263,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return float The rate, rounded to two decimals.
 	 *
-	 * @throws InvalidArgumentException When the rate is not a number from 0 to 100.
+	 * @throws ContributionRefusedException When the rate is not a number from 0 to 100.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
@@ -266,7 +276,7 @@ final class ContributionInvoiceBuilder {
 		if (is_bool($value) === true || is_numeric($value) === false
 			|| (float)$value < 0.0 || (float)$value > 100.0
 		) {
-			throw new InvalidArgumentException('The vatRate is a percentage from 0 to 100.');
+			throw new ContributionRefusedException(slug: 'contribution-invalid-vat-rate', message: 'The vatRate is a percentage from 0 to 100.');
 		}
 
 		return round((float)$value, 2);
@@ -313,7 +323,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return float The amount.
 	 *
-	 * @throws InvalidArgumentException When the recipient's own amount is not above zero.
+	 * @throws ContributionRefusedException When the recipient's own amount is not above zero.
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
@@ -324,7 +334,10 @@ final class ContributionInvoiceBuilder {
 
 		$own = $this->money(value: $recipient['amount']);
 		if ($own === null) {
-			throw new InvalidArgumentException('This recipient carries an amount that is not above zero.');
+			throw new ContributionRefusedException(
+				slug: 'contribution-recipient-amount-not-positive',
+				message: 'This recipient carries an amount that is not above zero.'
+			);
 		}
 
 		return $own;
@@ -340,7 +353,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return array<string, string> The beneficiary reference.
 	 *
-	 * @throws InvalidArgumentException When a beneficiary is given without a type or an id.
+	 * @throws ContributionRefusedException When a beneficiary is given without a type or an id.
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
@@ -362,11 +375,14 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the type or the id is missing.
+	 * @throws ContributionRefusedException When the type or the id is missing.
 	 */
 	private function assertNamesTypeAndId(mixed $given): void {
 		if (is_array($given) === false || trim((string)($given['type'] ?? '')) === '' || trim((string)($given['id'] ?? '')) === '') {
-			throw new InvalidArgumentException('A beneficiary names at least a type and an id.');
+			throw new ContributionRefusedException(
+				slug: 'contribution-beneficiary-incomplete',
+				message: 'A beneficiary names at least a type and an id.'
+			);
 		}
 	}//end assertNamesTypeAndId()
 
@@ -575,11 +591,11 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return array<string, string> The reference with its type defaulted.
 	 *
-	 * @throws InvalidArgumentException When a part is missing.
+	 * @throws ContributionRefusedException When a part is missing.
 	 */
 	private function normaliseChargeable(mixed $chargeable): array {
 		if (is_array($chargeable) === false) {
-			throw new InvalidArgumentException('A contribution needs the chargeable it is raised from.');
+			self::deny(slug: 'contribution-chargeable-missing', message: 'A contribution needs the chargeable it is raised from.');
 		}
 
 		$reference = self::chargeableReference(chargeable: $chargeable);
@@ -605,7 +621,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @throws InvalidArgumentException When a part is missing.
+	 * @throws ContributionRefusedException When a part is missing.
 	 */
 	private static function chargeableReference(array $chargeable): array {
 		$missing   = [];
@@ -620,9 +636,7 @@ final class ContributionInvoiceBuilder {
 		}
 
 		if ($missing !== []) {
-			throw new InvalidArgumentException(
-				sprintf('The chargeable is missing %s; it names the app, the register, the schema and the id.', implode(', ', $missing))
-			);
+			self::chargeableIncomplete(missing: $missing);
 		}
 
 		return $reference;
@@ -635,23 +649,21 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return array<int, array<string, mixed>> The recipients.
 	 *
-	 * @throws InvalidArgumentException When the list is empty, too long or holds a non-object.
+	 * @throws ContributionRefusedException When the list is empty, too long or holds a non-object.
 	 */
 	private function recipients(mixed $value): array {
 		if (is_array($value) === false || $value === []) {
-			throw new InvalidArgumentException('A contribution needs at least one recipient.');
+			throw new ContributionRefusedException(slug: 'contribution-no-recipients', message: 'A contribution needs at least one recipient.');
 		}
 
 		if (count($value) > self::MAX_RECIPIENTS) {
-			throw new InvalidArgumentException(
-				sprintf('One call takes at most %d recipients; send the rest in a next call.', self::MAX_RECIPIENTS)
-			);
+			self::tooManyRecipients();
 		}
 
 		$recipients = [];
 		foreach (array_values($value) as $recipient) {
 			if (is_array($recipient) === false || is_array($recipient['debtor'] ?? null) === false) {
-				throw new InvalidArgumentException('Every recipient is an object with a debtor.');
+				self::deny(slug: 'contribution-recipient-malformed', message: 'Every recipient is an object with a debtor.');
 			}
 
 			$recipients[] = $recipient;
@@ -688,12 +700,12 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return string The date as Y-m-d.
 	 *
-	 * @throws InvalidArgumentException When it is not a real Y-m-d date.
+	 * @throws ContributionRefusedException When it is not a real Y-m-d date.
 	 */
 	private function date(string $value, string $field): string {
 		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
 		if ($parsed === false || $parsed->format('Y-m-d') !== $value) {
-			throw new InvalidArgumentException(sprintf('%s is a date as YYYY-MM-DD.', $field));
+			throw new ContributionRefusedException(slug: 'contribution-invalid-date', message: sprintf('%s is a date as YYYY-MM-DD.', $field));
 		}
 
 		return $value;
@@ -707,7 +719,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return string The due date as Y-m-d.
 	 *
-	 * @throws InvalidArgumentException When it is malformed or before the invoice date.
+	 * @throws ContributionRefusedException When it is malformed or before the invoice date.
 	 */
 	private function dueDate(array $payload, string $invoiceDate): string {
 		$given = (string)($payload['dueDate'] ?? '');
@@ -719,7 +731,7 @@ final class ContributionInvoiceBuilder {
 
 		$dueDate = $this->date(value: $given, field: 'dueDate');
 		if ($dueDate < $invoiceDate) {
-			throw new InvalidArgumentException('The due date falls before the invoice date.');
+			throw new ContributionRefusedException(slug: 'contribution-due-before-invoice', message: 'The due date falls before the invoice date.');
 		}
 
 		return $dueDate;
@@ -739,4 +751,49 @@ final class ContributionInvoiceBuilder {
 
 		return $value;
 	}//end language()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws ContributionRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new ContributionRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
+	/**
+	 * Refuse with the contribution-chargeable-incomplete slug.
+	 *
+	 * @param array $missing The chargeable fields that are missing.
+	 *
+	 * @return never
+	 *
+	 * @throws ContributionRefusedException Always.
+	 */
+	private static function chargeableIncomplete(array $missing): never {
+		throw new ContributionRefusedException(
+			slug: 'contribution-chargeable-incomplete',
+			message: sprintf('The chargeable is missing %s; it names the app, the register, the schema and the id.', implode(', ', $missing))
+		);
+	}//end chargeableIncomplete()
+
+	/**
+	 * Refuse with the contribution-too-many-recipients slug.
+	 *
+	 * @return never
+	 *
+	 * @throws ContributionRefusedException Always.
+	 */
+	private static function tooManyRecipients(): never {
+		throw new ContributionRefusedException(
+			slug: 'contribution-too-many-recipients',
+			message: sprintf('One call takes at most %d recipients; send the rest in a next call.', self::MAX_RECIPIENTS)
+		);
+	}//end tooManyRecipients()
+
 }//end class

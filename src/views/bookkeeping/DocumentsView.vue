@@ -255,6 +255,6 @@ export default {
 }
 
 .wbso-documents__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

@@ -33,8 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\PaymentSettlementServiceInterface;
+use OCA\Shillinq\Kernel\Exception\PaymentSettlementRefusedException;
 
 /**
  * Appends settlements and derives the state a human reads.
@@ -123,7 +123,7 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	 *
 	 * @return array<string, mixed> The settlement record.
 	 *
-	 * @throws InvalidArgumentException When the method, the amount or the evidence is missing.
+	 * @throws PaymentSettlementRefusedException When the method, the amount or the evidence is missing.
 	 *
 	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
@@ -152,12 +152,13 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the method is unknown.
+	 * @throws PaymentSettlementRefusedException When the method is unknown.
 	 */
 	private function assertKnownMethod(string $method): void {
 		if (in_array($method, self::METHODS, true) === false) {
-			throw new InvalidArgumentException(
-				sprintf('Unknown settlement method "%s"; expected one of %s.', $method, implode(', ', self::METHODS))
+			throw new PaymentSettlementRefusedException(
+				slug: 'settlement-unknown-method',
+				message: sprintf('Unknown settlement method "%s"; expected one of %s.', $method, implode(', ', self::METHODS))
 			);
 		}
 	}//end assertKnownMethod()
@@ -170,15 +171,18 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the amount or the actor is missing.
+	 * @throws PaymentSettlementRefusedException When the amount or the actor is missing.
 	 */
 	private function assertAmountAndActor(mixed $amount, string $actor): void {
 		if (is_numeric($amount) === false || (float)$amount < 0.0) {
-			throw new InvalidArgumentException('A settlement needs the amount that arrived.');
+			throw new PaymentSettlementRefusedException(slug: 'settlement-amount-missing', message: 'A settlement needs the amount that arrived.');
 		}
 
 		if ($actor === '') {
-			throw new InvalidArgumentException('A settlement nobody is named for cannot be questioned later; the actor is required.');
+			throw new PaymentSettlementRefusedException(
+				slug: 'settlement-actor-missing',
+				message: 'A settlement nobody is named for cannot be questioned later; the actor is required.'
+			);
 		}
 	}//end assertAmountAndActor()
 
@@ -192,19 +196,19 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the evidence is missing.
+	 * @throws PaymentSettlementRefusedException When the evidence is missing.
 	 */
 	private function assertEvidence(string $method, array $input): void {
 		if ($method === 'waived') {
 			if (trim((string)($input['reason'] ?? '')) === '') {
-				throw new InvalidArgumentException('A waived fee needs the reason it was waived.');
+				self::deny(slug: 'settlement-waiver-reason-missing', message: 'A waived fee needs the reason it was waived.');
 			}
 
 			return;
 		}
 
 		if (trim((string)($input['reference'] ?? '')) === '') {
-			throw new InvalidArgumentException('A settlement needs the reference a later bank reconciliation will match on.');
+			self::deny(slug: 'settlement-reference-missing', message: 'A settlement needs the reference a later bank reconciliation will match on.');
 		}
 	}//end assertEvidence()
 
@@ -492,4 +496,19 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 
 		return ['state' => self::REPORTED_OPEN, 'settled' => 0.0, 'due' => $due, 'over' => 0.0];
 	}//end sumReport()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws PaymentSettlementRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new PaymentSettlementRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

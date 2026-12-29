@@ -697,7 +697,7 @@ export default {
 }
 
 .invoice-generator__error {
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 	margin-top: 8px;
 }
 </style>

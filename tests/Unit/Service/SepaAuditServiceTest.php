@@ -33,60 +33,6 @@ use Psr\Log\LoggerInterface;
 use ZipArchive;
 
 /**
- * Fluent fake serving per-schema rows keyed by simple filter equality.
- */
-final class FakeSepaObjectService {
-
-	/**
-	 * @var array<string, array<int, array<string,mixed>>>
-	 */
-	private array $rows;
-
-	private string $schema = '';
-
-	/**
-	 * @param array<string, array<int, array<string,mixed>>> $rows Seed rows.
-	 */
-	public function __construct(array $rows) {
-		$this->rows = $rows;
-
-	}//end __construct()
-
-	public function setRegister(string $r): self {
-		return $this;
-	}//end setRegister()
-
-	public function setSchema(string $s): self {
-		$this->schema = $s;
-		return $this;
-	}//end setSchema()
-
-	/**
-	 * @param array<string,mixed> $opts Find options — uses 'filters' nested map.
-	 *
-	 * @return array<int, array<string,mixed>>
-	 */
-	public function findAll(array $opts = []): array {
-		$rows = ($this->rows[$this->schema] ?? []);
-		$filters = ($opts['filters'] ?? []);
-
-		return array_values(array_filter(
-			$rows,
-			static function (array $row) use ($filters): bool {
-				foreach ($filters as $k => $v) {
-					if (($row[$k] ?? null) !== $v) {
-						return false;
-					}
-				}
-
-				return true;
-			}
-		));
-
-	}//end findAll()
-}//end class
-
-/**
  * Verifies REQ-SDD-010 audit dossier assembly:
  * - empty mandate id → null
  * - missing mandate → null

@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use InvalidArgumentException;
+use OCA\Shillinq\Kernel\Exception\SettingsRefusedException;
 use OCP\IAppConfig;
 
 /**
@@ -98,6 +99,26 @@ final class PaymentRevenueAccountResolver {
 	}//end resolve()
 
 	/**
+	 * The clearing account the money arrives through.
+	 *
+	 * @return string The account number.
+	 *
+	 * @throws InvalidArgumentException When no clearing account is configured, naming the setting to fix.
+	 *
+	 * @spec openspec/changes/ledger-booking-types/specs/bookkeeping-journal-entries/spec.md
+	 */
+	public function requireClearing(): string {
+		$account = $this->resolve(requestType: 'clearing');
+		if ($account === null) {
+			throw new InvalidArgumentException(
+				sprintf('No clearing account is configured; add "clearing" to the %s setting.', self::CONFIG_KEY)
+			);
+		}
+
+		return $account;
+	}//end requireClearing()
+
+	/**
 	 * The whole mapping, for the administration screen and for a reason that
 	 * wants to say which types ARE mapped.
 	 *
@@ -142,7 +163,7 @@ final class PaymentRevenueAccountResolver {
 	 *
 	 * @return array<string, string> The mapping as stored afterwards.
 	 *
-	 * @throws InvalidArgumentException When a value is not an account number.
+	 * @throws SettingsRefusedException When a value is not an account number.
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
@@ -155,7 +176,7 @@ final class PaymentRevenueAccountResolver {
 			}
 
 			if (is_scalar($submitted[$type]) === false) {
-				throw new InvalidArgumentException(sprintf('The account for "%s" must be an account number.', $type));
+				self::deny(slug: 'settings-account-missing', message: sprintf('The account for "%s" must be an account number.', $type));
 			}
 
 			$account = trim((string)$submitted[$type]);
@@ -165,9 +186,7 @@ final class PaymentRevenueAccountResolver {
 			}
 
 			if (preg_match(self::ACCOUNT_PATTERN, $account) !== 1) {
-				throw new InvalidArgumentException(
-					sprintf('The account for "%s" must be an account number of letters, digits, dots or dashes.', $type)
-				);
+				self::accountMalformed(type: $type);
 			}
 
 			$map[$type] = $account;
@@ -195,4 +214,35 @@ final class PaymentRevenueAccountResolver {
 
 		return $form;
 	}//end form()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws SettingsRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new SettingsRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
+	/**
+	 * Refuse with the settings-account-malformed slug.
+	 *
+	 * @param string $type The payment type.
+	 *
+	 * @return never
+	 *
+	 * @throws SettingsRefusedException Always.
+	 */
+	private static function accountMalformed(string $type): never {
+		throw new SettingsRefusedException(
+			slug: 'settings-account-malformed',
+			message: sprintf('The account for "%s" must be an account number of letters, digits, dots or dashes.', $type)
+		);
+	}//end accountMalformed()
+
 }//end class

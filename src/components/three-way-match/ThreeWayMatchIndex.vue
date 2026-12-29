@@ -141,6 +141,7 @@
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { refusalText } from '../../utils/refusalText.js'
 
 const REGISTER_SLUG = 'shillinq'
 
@@ -283,8 +284,7 @@ export default {
 				await this.prefetchInvoices()
 			} catch (e) {
 				this.error =
-					e?.response?.data?.error
-					|| this.t('shillinq', 'Failed to load three-way matches')
+					refusalText(e, this.t('shillinq', 'Failed to load three-way matches'))
 			} finally {
 				this.loading = false
 			}
@@ -313,6 +313,13 @@ export default {
 			}
 		},
 
+		/**
+		 * Re-run the match; a refusal shows its message.
+		 *
+		 * @param {object} match The match to re-evaluate.
+		 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
+		 * @spec openspec/specs/security-endpoint-guards/spec.md#requirement-req-003-exception-responses-shall-not-leak-raw-exception-text
+		 */
 		async reevaluate(match) {
 			if (!match.invoiceId) {
 				return
@@ -337,8 +344,7 @@ export default {
 				}
 			} catch (e) {
 				this.error =
-					e?.response?.data?.error
-					|| this.t('shillinq', 'Re-evaluation failed')
+					refusalText(e, this.t('shillinq', 'Re-evaluation failed'))
 			} finally {
 				this.reevaluating = ''
 			}
@@ -456,7 +462,7 @@ export default {
 }
 
 .twm-index__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .twm-index__table {

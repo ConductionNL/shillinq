@@ -27,9 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\ObjectRequestRefundServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentActionAuthorizerInterface;
+use OCA\Shillinq\Kernel\Exception\RefundRefusedException;
 use OCA\Shillinq\Kernel\Exception\RefundStepForbiddenException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -118,9 +118,10 @@ class ObjectRequestRefundController extends Controller {
 		try {
 			$request = $step();
 		} catch (RefundStepForbiddenException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			// The service's own refusals are written for the caller; any other exception is not (REQ-003).
+			return new JSONResponse(['message' => $e->getMessage(), 'error' => 'refund-step-forbidden'], Http::STATUS_FORBIDDEN);
+		} catch (RefundRefusedException $refusal) {
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: a refund step could not be carried out', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The refund step could not be carried out.'], Http::STATUS_INTERNAL_SERVER_ERROR);

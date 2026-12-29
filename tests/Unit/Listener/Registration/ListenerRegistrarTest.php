@@ -40,6 +40,7 @@ use OCA\Shillinq\Listener\DeliveryDispatchListener;
 use OCA\Shillinq\Listener\ExtractionCompletedListener;
 use OCA\Shillinq\Listener\AccountDeductibleShareListener;
 use OCA\Shillinq\Listener\FeeScheduleValidationListener;
+use OCA\Shillinq\Listener\InventoryItemSkuListener;
 use OCA\Shillinq\Listener\InvoiceLayoutContrastListener;
 use OCA\Shillinq\Listener\VatTariffStatutoryLockListener;
 use OCA\Shillinq\Listener\GLTransactionComplianceCacheListener;
@@ -308,6 +309,21 @@ final class ListenerRegistrarTest extends TestCase {
 		self::assertContains([ObjectUpdatingEvent::class, InvoiceLayoutContrastListener::class], $this->listeners);
 
 	}//end testInvoiceLayoutContrastRuleIsRegisteredOnBothPreSaveEvents()
+
+	/**
+	 * An inventory item's SKU is generated on create only, so it is registered on the create event alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sku-generated-on-save/specs/inventory-barcode-sku/spec.md
+	 */
+	public function testTheSkuListenerIsRegisteredOnTheCreateEventOnly(): void {
+		(new ListenerRegistrar())->register($this->recordingContext());
+
+		self::assertContains([ObjectCreatingEvent::class, InventoryItemSkuListener::class], $this->listeners);
+		self::assertNotContains([ObjectUpdatingEvent::class, InventoryItemSkuListener::class], $this->listeners);
+
+	}//end testTheSkuListenerIsRegisteredOnTheCreateEventOnly()
 
 	/**
 	 * The extraction listener hears the event under every app namespace filinq has had.

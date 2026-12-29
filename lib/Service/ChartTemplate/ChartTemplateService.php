@@ -28,9 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\ChartTemplate;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\ChartTemplateServiceInterface;
+use OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException;
 use OCA\Shillinq\Service\RegisterBinding;
 use OCP\AppFramework\Utility\ITimeFactory;
 
@@ -59,6 +59,7 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 		'rgsCode',
 		'rgsReferenceNumber',
 		'controlAccountFor',
+		'postingRole',
 		'isSuspenseAccount',
 	];
 
@@ -111,14 +112,14 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed> The saved template.
 	 *
-	 * @throws InvalidArgumentException When the name or administration is empty.
+	 * @throws ChartTemplateRefusedException When the name or administration is empty.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ledger-multi-administration/specs/bookkeeping-multi-administratie/spec.md#requirement-an-office-saves-an-administration-as-a-template-req-lma-003
 	 */
 	public function saveAsTemplate(string $administrationId, string $name): array {
 		$name = trim($name);
 		if ($administrationId === '' || $name === '' || mb_strlen($name) > 200) {
-			throw new InvalidArgumentException('A template needs an administration and a name of at most 200 characters.');
+			self::deny(slug: 'chart-template-incomplete', message: 'A template needs an administration and a name of at most 200 characters.');
 		}
 
 		$template = [
@@ -168,13 +169,13 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 	 *
 	 * @return array{added: string[], updated: string[], skipped: string[]}
 	 *
-	 * @throws InvalidArgumentException When the template does not exist or the administration is empty.
+	 * @throws ChartTemplateRefusedException When the template does not exist or the administration is empty.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ledger-multi-administration/specs/bookkeeping-multi-administratie/spec.md#requirement-a-new-administration-starts-from-an-office-template-req-lma-004
 	 */
 	public function seedFromTemplate(string $templateId, string $administrationId): array {
 		if ($administrationId === '') {
-			throw new InvalidArgumentException('An administration to seed is required.');
+			throw new ChartTemplateRefusedException(slug: 'chart-template-no-administration', message: 'An administration to seed is required.');
 		}
 
 		return $this->apply(template: $this->template(templateId: $templateId), administrationId: $administrationId, update: false);
@@ -188,7 +189,7 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 	 *
 	 * @return array<string, array{added: string[], updated: string[], skipped: string[]}> Report per administration id.
 	 *
-	 * @throws InvalidArgumentException When the template does not exist.
+	 * @throws ChartTemplateRefusedException When the template does not exist.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ledger-multi-administration/specs/bookkeeping-multi-administratie/spec.md#requirement-followers-receive-template-changes-req-lma-005
 	 */
@@ -357,7 +358,7 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When it does not exist.
+	 * @throws ChartTemplateRefusedException When it does not exist.
 	 */
 	private function template(string $templateId): array {
 		$found = null;
@@ -370,7 +371,7 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 		}
 
 		if ($found === null) {
-			throw new InvalidArgumentException('Template not found.');
+			throw new ChartTemplateRefusedException(slug: 'chart-template-not-found', message: 'Template not found.');
 		}
 
 		return (array)$found->jsonSerialize();
@@ -440,4 +441,19 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 	private static function idOf(array $row): string {
 		return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 	}//end idOf()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws ChartTemplateRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new ChartTemplateRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
 }//end class

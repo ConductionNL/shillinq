@@ -171,6 +171,29 @@ class HumaniqHoursReaderTest extends TestCase {
 	}
 
 	/**
+	 * The WBSO tag is read from humaniq's time entry; a row without it, or with anything but true, is not tagged.
+	 *
+	 * @return void
+	 */
+	public function testTheWbsoTagComesFromTheHumaniqTimeEntry(): void {
+		$reader = $this->reader(
+			[
+				['uuid' => 'te-1', 'date' => '2026-03-01', 'hours' => 2, 'administrationId' => 'adm-1', 'wbso' => true],
+				['uuid' => 'te-2', 'date' => '2026-03-02', 'hours' => 2, 'administrationId' => 'adm-1', 'wbso' => false],
+				['uuid' => 'te-3', 'date' => '2026-03-03', 'hours' => 2, 'administrationId' => 'adm-1'],
+				['uuid' => 'te-4', 'date' => '2026-03-04', 'hours' => 2, 'administrationId' => 'adm-1', 'wbso' => 'true'],
+			]
+		);
+
+		$entries = $reader->entriesInPeriod('adm-1', '2026-03-01', '2026-03-31');
+
+		self::assertTrue($entries['te-1']['wbso']);
+		self::assertFalse($entries['te-2']['wbso']);
+		self::assertFalse($entries['te-3']['wbso']);
+		self::assertFalse($entries['te-4']['wbso']);
+	}
+
+	/**
 	 * Humaniq absent answers null, never an empty or zero result.
 	 *
 	 * @return void

@@ -173,7 +173,7 @@ export default {
 }
 
 .bk-conflict-dialog__warn {
-	color: var(--color-error, #c62828);
+	color: var(--color-error-text, #c62828);
 }
 
 .bk-conflict-dialog__btn {

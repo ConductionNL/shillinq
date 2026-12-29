@@ -297,7 +297,7 @@ export default {
 }
 
 .vp-index__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .vp-index__table {

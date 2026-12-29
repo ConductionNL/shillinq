@@ -35,8 +35,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException;
 use OCA\Shillinq\Service\Cbcr\CbcrCheckRunner;
 use OCA\Shillinq\Service\Cbcr\CbcrCorrectionService;
 use OCA\Shillinq\Service\Cbcr\CbcrFiguresService;
@@ -51,7 +51,6 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -343,15 +342,36 @@ class CbcrController extends Controller {
 				continue;
 			}
 
-			try {
-				$this->figures->readFromBooks(entityId: $id, fiscalYear: $year);
-			} catch (InvalidArgumentException | RuntimeException $e) {
-				$failed[$id] = $e->getMessage();
+			$failure = $this->readEntity(id: $id, year: $year);
+			if ($failure !== null) {
+				$failed[$id] = $failure;
 			}
 		}
 
 		return $this->figures->summarise(upeId: $upeId, fiscalYear: $year) + ['notRead' => $failed];
 	}//end prepareYear()
+
+	/**
+	 * Read one entity's figures from its books.
+	 *
+	 * @param string $id   The entity.
+	 * @param int    $year The fiscal year.
+	 *
+	 * @return string|null Why it was not read, or null when it was.
+	 */
+	private function readEntity(string $id, int $year): ?string {
+		try {
+			$this->figures->readFromBooks(entityId: $id, fiscalYear: $year);
+		} catch (CbcrFiguresRefusedException $refusal) {
+			return $refusal->getMessage();
+		} catch (Throwable $e) {
+			// Not a refusal: its text is logged, never passed on (REQ-003).
+			$this->logger->error('CbcrController: reading figures failed', ['entityId' => $id, 'exception' => $e->getMessage()]);
+			return $this->l10n->t('The figures could not be read.');
+		}
+
+		return null;
+	}//end readEntity()
 
 	/**
 	 * Run one year-bound action and answer with its result.
@@ -392,8 +412,9 @@ class CbcrController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function failed(Throwable $error): JSONResponse {
-		if ($error instanceof InvalidArgumentException || $error instanceof RuntimeException) {
-			return new JSONResponse(['error' => $error->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		if ($error instanceof CbcrFiguresRefusedException) {
+			// Only the services' own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $error->getMessage(), 'error' => $error->slug], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$this->logger->error('CbcrController: action failed', ['exception' => $error->getMessage()]);

@@ -254,7 +254,7 @@ export default {
 }
 
 .wbso-transactions__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 [data-status='posted'] {
@@ -262,6 +262,6 @@ export default {
 }
 
 [data-status='reversed'] {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

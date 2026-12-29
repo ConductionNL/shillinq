@@ -10,6 +10,7 @@ import { showError, showSuccess, showWarning } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { refusalText } from './refusalText.js'
 
 /**
  * A date-time as a local date, or an empty string.
@@ -153,8 +154,8 @@ export async function checkVatNumber(type, scope) {
 		return data
 	} catch (e) {
 		showError(
-			e?.response?.data?.error
-				|| t('shillinq', 'The VAT number could not be checked.'),
+			// A refusal carries its sentence as message and a slug as error (REQ-003).
+			refusalText(e, t('shillinq', 'The VAT number could not be checked.')),
 		)
 		return null
 	}

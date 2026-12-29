@@ -32,6 +32,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\Vat\VatFiscalYearCorrectionService;
 use OCA\Shillinq\Service\VATReturnService;
 use OCA\Shillinq\Service\VatSuppletieDetectionService;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -495,7 +496,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 		$stub = $this->fakeObjectService(['BtwAangifte' => [$vatReturn]]);
 		[, $detectionService] = $this->buildServices($stub);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(VatSuppletieRefusedException::class);
 		$detectionService->detect(vatReturnId: 'vat-1');
 
 	}//end testDetectThrowsOnDraftReturn()
@@ -635,7 +636,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 		$stub = $this->fakeObjectService(['VatCorrection' => [$correction]]);
 		[, $detectionService] = $this->buildServices($stub);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(VatSuppletieRefusedException::class);
 		$detectionService->prepare(vatCorrectionId: 'corr-3');
 
 	}//end testPrepareRefusesAlreadyPreparedCorrection()
@@ -867,7 +868,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 		$stub = $this->fakeObjectService(['BtwAangifte' => [['id' => 'vat-1', 'administrationId' => 'adm-1', 'statusCode' => '']]]);
 		[, $detectionService] = $this->buildServices($stub);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(VatSuppletieRefusedException::class);
 		$this->expectExceptionMessage('VATReturn vat-1 is unknown; only a filed');
 		$detectionService->detect(vatReturnId: 'vat-1');
 
@@ -984,7 +985,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 		self::assertNull($detectionService->findCorrection(vatCorrectionId: 'nope'));
 		self::assertSame('corr-9', $detectionService->findCorrection(vatCorrectionId: 'corr-9')['id']);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(VatSuppletieRefusedException::class);
 		$this->expectExceptionMessage('VatCorrection nope not found');
 		$detectionService->prepare(vatCorrectionId: 'nope');
 

@@ -46,6 +46,7 @@ namespace OCA\Shillinq\Controller;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ExceptionResolutionServiceInterface;
+use OCA\Shillinq\Kernel\Exception\MatchResolutionRefusedException;
 use OCA\Shillinq\Service\ForbiddenActionException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -55,7 +56,6 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Three-way-match exception-resolution REST endpoints.
@@ -295,9 +295,10 @@ class ThreeWayMatchExceptionController extends Controller {
 		try {
 			$result = $act();
 		} catch (ForbiddenActionException $exception) {
-			return new JSONResponse(['error' => $exception->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (RuntimeException $exception) {
-			return $this->mapRuntimeException(exception: $exception);
+			// The app's own refusal, worded for the caller, with a fixed slug (REQ-003).
+			return new JSONResponse(['message' => $exception->getMessage(), 'error' => 'match-action-forbidden'], Http::STATUS_FORBIDDEN);
+		} catch (MatchResolutionRefusedException $exception) {
+			return $this->mapRefusal(refusal: $exception);
 		} catch (\Throwable $exception) {
 			$this->logger->error(
 				'ThreeWayMatchExceptionController: ' . $resolution->action . ' failed',
@@ -310,20 +311,19 @@ class ThreeWayMatchExceptionController extends Controller {
 	}//end resolved()
 
 	/**
-	 * Map a service-level RuntimeException to a JSONResponse. Conventions:
-	 *  - "not found"  → 404
-	 *  - everything else → 400 (validation)
+	 * A refusal of the resolution service: 404 when what it names is not
+	 * found, else 400, both with its sentence and slug (REQ-003).
 	 *
-	 * @param \RuntimeException $exception The exception to map.
+	 * @param MatchResolutionRefusedException $refusal The refusal.
 	 *
 	 * @return JSONResponse
 	 */
-	private function mapRuntimeException(\RuntimeException $exception): JSONResponse {
-		$message = $exception->getMessage();
-		if (str_contains($message, 'not found') === true) {
-			return new JSONResponse(['error' => $message], Http::STATUS_NOT_FOUND);
+	private function mapRefusal(MatchResolutionRefusedException $refusal): JSONResponse {
+		$status = Http::STATUS_BAD_REQUEST;
+		if (str_ends_with($refusal->slug, '-not-found') === true) {
+			$status = Http::STATUS_NOT_FOUND;
 		}
 
-		return new JSONResponse(['error' => $message], Http::STATUS_BAD_REQUEST);
-	}//end mapRuntimeException()
+		return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], $status);
+	}//end mapRefusal()
 }//end class

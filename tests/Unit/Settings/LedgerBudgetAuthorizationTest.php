@@ -39,6 +39,8 @@ final class LedgerBudgetAuthorizationTest extends TestCase {
 			'BudgetBBVMapping' => ['BudgetBBVMapping'],
 			'BudgetLine' => ['BudgetLine'],
 			'BudgetLineDerivation' => ['BudgetLineDerivation'],
+			'BudgetProgramme' => ['BudgetProgramme'],
+			'BudgetTaskField' => ['BudgetTaskField'],
 			'BudgetScenario' => ['BudgetScenario'],
 			'BudgetScenarioModifier' => ['BudgetScenarioModifier'],
 			'ChartOfAccountsMapping' => ['ChartOfAccountsMapping'],

@@ -548,8 +548,8 @@ trait PortalContributionConstants {
 		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
 		'label' => 'Payment and invoices',
 		'listable' => false,
-		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'],
-		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail']],
+		'fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address'],
+		'detail' => ['fields' => ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address']],
 		'fieldConfigs' => [
 			'paymentTermDays' => [
 				'label' => 'Payment term',
@@ -560,6 +560,7 @@ trait PortalContributionConstants {
 				'valueLabels' => self::BILLING_COLLECTION['fieldConfigs']['deliveryMethod']['valueLabels'],
 			],
 			'invoiceEmail' => ['label' => 'Invoice email'],
+			'address' => ['label' => 'Address'],
 		],
 	];
 
@@ -609,6 +610,36 @@ trait PortalContributionConstants {
 			'lowBalance' => ['label' => 'Low balance'],
 			'periodEnd' => ['label' => 'Valid until'],
 		],
+	];
+
+	/**
+	 * A client-portal account's own subscriptions: a RecurringInvoiceProfile
+	 * whose customerMasterId is the customer whose externalReference is the
+	 * account's pipelinq.clientId claim (one-hop join). Not listable: rows the
+	 * site reads for the limits on its environment page, the storage and the
+	 * licences the subscription covers ('van 1 TB', 'van 250', board
+	 * conduction/PtEnvironment). Read only, so no cancel action.
+	 *
+	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CLIENT_SUBSCRIPTIONS_COLLECTION = [
+		'id' => 'subscriptions',
+		'register' => 'shillinq',
+		'schema' => 'RecurringInvoiceProfile',
+		'scopeField' => 'customerMasterId',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'via' => [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'externalReference',
+			'targetField' => 'id',
+			'match' => 'scopeField',
+		],
+		'label' => 'My subscriptions',
+		'listable' => false,
+		'fields' => self::SUBSCRIPTION_FIELDS,
 	];
 
 	/**
@@ -792,10 +823,15 @@ trait PortalContributionConstants {
 				// Pay it through iDEAL, as a card of its own under its card.
 				'detailAction' => self::INVOICE_PAY_CARD,
 				// The invoice's released papers (the pdf, a proof of payment),
-				// under its card on the invoices page.
+				// under its card on the invoices page; `year` lets the portal
+				// pack a year's invoice pdfs into one download.
 				'documents' => [
 					'label' => 'Documents',
 					'provider' => 'invoiceDocuments',
+					'year' => [
+						'dateField' => 'invoiceDate',
+						'mimeType' => 'application/pdf',
+					],
 				],
 				'defaultSort' => [
 					'field' => 'invoiceDate',
