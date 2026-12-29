@@ -367,6 +367,10 @@
         },
         {
             "appVersion": "0.6.0-beta.20",
+            "versionsSha256": "b51626bf023e59a5b0924a206df8a67c9d36f535f7604474ee215a243d3c9cac"
+        },
+        {
+            "appVersion": "0.6.0-beta.21",
             "versionsSha256": "914e74f845bec1845bc880d7155ae79fbbeac97883df476f73bf0b7a57dd8554"
         }
     ],
