@@ -204,6 +204,8 @@ chain MUST degrade null-safe when the providing app is uninstalled later.
   source Contract's UUID, and the audit trail MUST identify sourceApp and the
   correlationId of the originating handoff chain
 
+@e2e exclude the engine writes the relation and audit rows; the fragment half (the handoff's source template writes the pointer the invoice holds) is covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandedOffInvoiceHoldsTheContractPointerTheHandoffWrites (phpunit)
+
 #### Scenario: Operator-created objects are unaffected
 
 - **GIVEN** an operator creates an `ARInvoice` by hand

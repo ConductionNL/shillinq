@@ -150,6 +150,39 @@ final class SemanticInvoiceConsumeFragmentTest extends TestCase
     }
 
     /**
+     * The contract-to-invoice handoff writes the provenance pointer the invoice reads back:
+     * its source template, filled with the contract number, is the pointer a handed-off invoice holds.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-handed-off-invoice-links-to-its-contract
+     */
+    public function testHandedOffInvoiceHoldsTheContractPointerTheHandoffWrites(): void
+    {
+        $fragment = $this->fragment();
+        $schemas  = $fragment['components']['schemas'];
+        $handoff  = $schemas['Contract']['x-openregister-handoff'][0];
+
+        self::assertSame(expected: 'contract-to-initial-invoice', actual: $handoff['id']);
+        self::assertSame(expected: self::KIND.'Invoice', actual: $handoff['targetSemanticType']);
+
+        $template = $handoff['mapping']['source']['template'];
+        self::assertSame(expected: 'shillinq:contract:{{contractNumber}}', actual: $template);
+
+        $byType = [];
+        foreach ($fragment['components']['objects'] as $object) {
+            $byType[$object['@self']['schema']] = $object;
+        }
+
+        $written = str_replace(search: '{{contractNumber}}', replace: $byType['Contract']['contractNumber'], subject: $template);
+        self::assertSame(expected: $written, actual: $byType['ARInvoice']['sourceContractReference']);
+        self::assertSame(
+            expected: 'sourceContractReference',
+            actual: $schemas['ARInvoice']['configuration']['handoffContract'][self::KIND.'Invoice']['source']
+        );
+    }
+
+    /**
      * The demo handed-off invoice is a draft that points at its demo contract.
      *
      * @return void
