@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for BookingReminderJob.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  */
 class BookingReminderJobTest extends TestCase {
 
@@ -231,7 +231,7 @@ class BookingReminderJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-7
 	 */
 	public function testJobCanBeInstantiated(): void {
 		static::assertInstanceOf(expected: BookingReminderJob::class, actual: $this->job);
@@ -242,7 +242,7 @@ class BookingReminderJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-7
 	 */
 	public function testJobHandlesObjectServiceErrorGracefully(): void {
 		$this->job = $this->buildJob(store: $this->buildUnavailableObjectServiceStub());

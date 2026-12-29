@@ -173,7 +173,7 @@ class BankRuleController extends Controller {
 	private function unmatchedLines(): array {
 		$admin = $this->resolveAdministrationId();
 
-		return $this->readObjects(schema: 'BankStatementLine', filters: ['administrationId' => $admin, 'matchState' => 'unmatched']);
+		return $this->readObjects(schema: 'BankStatementLine', filters: ['administrationId' => $admin, 'status' => 'unmatched']);
 	}//end unmatchedLines()
 
 	/**
@@ -520,7 +520,7 @@ class BankRuleController extends Controller {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function resolveAdministrationId(): string {
 		try {

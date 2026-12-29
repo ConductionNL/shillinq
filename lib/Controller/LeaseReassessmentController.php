@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+ * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Psr\Log\LoggerInterface;
 /**
  * IFRS-16 lease remeasurement write endpoints (REQ-LR-001..REQ-LR-004).
  *
- * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+ * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
  */
 class LeaseReassessmentController extends Controller {
 
@@ -105,8 +105,8 @@ class LeaseReassessmentController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the persisted event; 400/401/404/500.
 	 *
-	 * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -138,8 +138,8 @@ class LeaseReassessmentController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the persisted event; 400/401/404/500.
 	 *
-	 * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -171,8 +171,8 @@ class LeaseReassessmentController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the persisted event; 400/401/404/500.
 	 *
-	 * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -204,8 +204,8 @@ class LeaseReassessmentController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the persisted event; 400/401/404/500.
 	 *
-	 * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

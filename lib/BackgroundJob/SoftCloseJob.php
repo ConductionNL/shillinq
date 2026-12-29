@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-22
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use Throwable;
  *
  * @psalm-api
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-22
  */
 class SoftCloseJob extends TimedJob {
 	/**
@@ -85,7 +85,7 @@ class SoftCloseJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+	 * @spec openspec/specs/schema-authorization/spec.md
 	 */
 	protected function run($argument): void {
 		$this->objectService->runAsSystem(

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 /**
  * The VAT fiscal unity of an administration in a period.
  *
- * @spec openspec/changes/tax-vat-return-from-books/specs/bookkeeping-vat-btw-filing/spec.md#requirement-a-vat-fiscal-unity-files-one-return-req-tvrb-003
+ * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#requirement-a-vat-fiscal-unity-files-one-return-req-tvrb-003
  */
 class VatFiscalUnityResolver {
 
@@ -82,7 +82,7 @@ class VatFiscalUnityResolver {
 	 *         The unity, the administration's role in it and every administration whose lines the
 	 *         unity's return reads (the representative first); null when no unity covers it.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
 	 */
 	public function covering(string $administrationId, string $startDate, string $endDate): ?array {
 		if ($administrationId === '') {
@@ -124,7 +124,7 @@ class VatFiscalUnityResolver {
 	 *
 	 * @return string Its name, else its VAT number, else its id.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
 	 */
 	public static function nameOf(array $unity): string {
 		foreach (['name', 'vatNumber', 'id'] as $field) {

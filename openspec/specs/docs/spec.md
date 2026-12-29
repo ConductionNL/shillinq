@@ -62,6 +62,7 @@ All markdown files in `docs/` (excluding `node_modules`, lock files, and code bl
 - GIVEN all markdown files have been updated
 - WHEN `git grep -E '—' docs/ ':(exclude)docs/node_modules' ':(exclude)*.lock'` is run
 - THEN the command returns zero matches
+- @e2e exclude covered by tests/vitest/docsNoEmDash.spec.js (vitest), which fails when a markdown page under docs/ holds an em-dash
 
 ### REQ-003: Installation documentation
 

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use OCP\IGroupManager;
 /**
  * Decides whether the signed-in user manages an administration.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
  */
 class AdministrationManagementAccess implements AdministrationManagementAccessInterface {
 
@@ -59,7 +59,7 @@ class AdministrationManagementAccess implements AdministrationManagementAccessIn
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	public function canManage(string $administrationId): bool {
 		$userId = $this->administrationContext->currentUserId();

@@ -8,7 +8,7 @@
  * keeps the vnodes of its slot so their bound handlers can be called, as
  * the browser would on input.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-21
  */
 
 import axios from '@nextcloud/axios'

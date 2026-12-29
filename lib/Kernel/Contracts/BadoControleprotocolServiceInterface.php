@@ -50,7 +50,7 @@ interface BadoControleprotocolServiceInterface {
 	 *
 	 * @return array{protocolId: string, materialityAmount: float, topics: array<int,array<string,mixed>>, proposedOpinion: string}
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function computeAggregation(string $protocolId): array;
 
@@ -69,7 +69,7 @@ interface BadoControleprotocolServiceInterface {
 	 *
 	 * @return string|null The organisation id, or null when the protocol does not exist.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function organisationIdFor(string $protocolId): ?string;
 }//end interface

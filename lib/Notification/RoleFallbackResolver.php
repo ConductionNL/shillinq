@@ -29,7 +29,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/migrate-legacy-notification-dialect/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-07-22-migrate-legacy-notification-dialect/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * Resolve a role's Nextcloud group to notification uids, with a fallback
  * group when the primary is empty.
  *
- * @spec openspec/changes/migrate-legacy-notification-dialect/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-07-22-migrate-legacy-notification-dialect/tasks.md#task-1.1
  */
 class RoleFallbackResolver implements RecipientResolverInterface {
 	/**
@@ -79,7 +79,7 @@ class RoleFallbackResolver implements RecipientResolverInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $object and $context are part of the resolver contract.
 	 *
-	 * @spec openspec/changes/migrate-legacy-notification-dialect/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-07-22-migrate-legacy-notification-dialect/tasks.md#task-1.1
 	 */
 	public function resolve(ObjectEntity $object, array $context): array {
 		$uids = $this->membersOf(groupId: $this->primaryGroup);

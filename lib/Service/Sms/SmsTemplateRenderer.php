@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-19
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ namespace OCA\Shillinq\Service\Sms;
 /**
  * Side-effect-free {{variable}} substitution with truncation and segmentation.
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-19
  */
 final class SmsTemplateRenderer {
 
@@ -83,7 +83,7 @@ final class SmsTemplateRenderer {
 	 *
 	 * @return string The rendered message body.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-19
 	 */
 	public function render(string $template, array $variables): string {
 		return (string)preg_replace_callback(
@@ -115,7 +115,7 @@ final class SmsTemplateRenderer {
 	 *
 	 * @return string The (possibly) truncated value.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-20
 	 */
 	public function truncate(string $value, int $max): string {
 		if (mb_strlen($value) <= $max) {
@@ -139,7 +139,7 @@ final class SmsTemplateRenderer {
 	 *
 	 * @return int Segment count (minimum 1).
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-13
 	 */
 	public function segmentCount(string $body): int {
 		$len = mb_strlen($body);
@@ -157,7 +157,7 @@ final class SmsTemplateRenderer {
 	 *
 	 * @return bool True when the body is ≤160 characters.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-13
 	 */
 	public function fitsSingleSegment(string $body): bool {
 		return mb_strlen($body) <= self::SINGLE_SEGMENT_LENGTH;
@@ -171,7 +171,7 @@ final class SmsTemplateRenderer {
 	 *
 	 * @return array<int, string> Disallowed variable names (deduplicated).
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-14
 	 */
 	public function unknownVariables(string $template): array {
 		preg_match_all('/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/', $template, $matches);

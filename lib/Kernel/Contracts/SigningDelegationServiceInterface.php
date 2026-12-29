@@ -61,7 +61,7 @@ interface SigningDelegationServiceInterface {
 	 *
 	 * @return array<string,mixed> Updated finance object.
 	 *
-	 * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
 	 */
 	public function onSigningCallback(
 		array $financeObject,
@@ -94,7 +94,7 @@ interface SigningDelegationServiceInterface {
 	 *
 	 * @throws RuntimeException When docudesk is not installed or did not handle the request (fail-closed).
 	 *
-	 * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
 	 */
 	public function requestSignature(
 		array $financeObject,

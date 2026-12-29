@@ -13,15 +13,15 @@ system actively prevents double-booking of the same resource.
 The Tier-1 booking surface introduced by the
 [`bookings-resource-calendar`](../../intro.md) change covers:
 
-- **Resources** — anything you can book: staff (`staff`), rooms (`room`),
+- **Resources**: anything you can book: staff (`staff`), rooms (`room`),
   equipment (`equipment`), furniture (`furniture`) or anything else
   (`other`).
-- **Calendars** — one calendar per resource, with an IANA time zone
+- **Calendars**: one calendar per resource, with an IANA time zone
   (default `Europe/Amsterdam`) and an optional weekly working-hours
   template.
-- **Bookings** — title, start, end, attendee, and lifecycle status
+- **Bookings**: title, start, end, attendee, and lifecycle status
   (`pending` / `confirmed` / `cancelled`).
-- **Conflict detection** — a booking that overlaps an existing
+- **Conflict detection**: a booking that overlaps an existing
   non-cancelled booking on the same resource returns
   HTTP 409 Conflict and is highlighted in red in the calendar UI.
 

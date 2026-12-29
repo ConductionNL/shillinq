@@ -55,7 +55,7 @@ interface RecurringInvoiceGeneratorInterface {
 	 * @throws \RuntimeException When the profile is malformed.
 	 *
 	 * @spec openspec/specs/recurring-invoicing/spec.md
-	 * @spec openspec/changes/billing-inherited-defects/specs/recurring-invoicing/spec.md (REQ-RIN-010)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-010)
 	 */
 	public function generateForProfile(array $profile): array;
 }//end interface

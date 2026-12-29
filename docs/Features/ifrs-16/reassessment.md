@@ -6,27 +6,27 @@ description: Capture every IFRS 16 modification, remeasurement, indexation, exte
 
 # Reassessment events
 
-Over the life of a lease, modifications and remeasurement events occur: the lessor adjusts payments, the lessee extends the term, an indexation clause triggers, an asset is impaired or returned. Each event is captured in a `LeaseReassessmentEvent` record with before/after snapshots, supporting evidence, balanced GL postings, and an approval route — and once posted to GL it is immutable.
+Over the life of a lease, modifications and remeasurement events occur: the lessor adjusts payments, the lessee extends the term, an indexation clause triggers, an asset is impaired or returned. Each event is captured in a `LeaseReassessmentEvent` record with before/after snapshots, supporting evidence, balanced GL postings, and an approval route. And once posted to GL it is immutable.
 
 ## The four event entry points
 
 `LeaseReassessmentService` exposes four entry points; all are administration-scoped (ADR-005), all return the persisted event payload, all stamp the `sourceLease` FK for ADR-022 audit:
 
-### Indexation — `recordIndexationEvent`
+### Indexation: `recordIndexationEvent`
 
 Use when a CPI / fixed-percent / sector-index clause fires. Pass the new payment amount; the service builds the before/after snapshot, recomputes the post-event liability from the new payment stream, and applies a catch-up RoU adjustment (IFRS 16.42). The event-type is `indexation-remeasurement`.
 
-### Extension-option reassessment — `recordExtensionOptionReassessment`
+### Extension-option reassessment: `recordExtensionOptionReassessment`
 
 Use when the operator decides an extension option is now "reasonably certain" (or no longer). Pass the updated `extensionOptions` array. Schedule length changes, the post-event liability is recomputed, and the GL gets a catch-up adjustment for the new horizon. The event-type is `extension-option-reassessment`.
 
-### Modification — `recordModification`
+### Modification: `recordModification`
 
 Use for scope / term / payment / IBR-reset modifications per IFRS 16.44. Pass the field overrides and (optionally) the remeasurement approach:
 
-- `catch-up-adjustment` (default) — new IBR at modification date applies; liability + RoU adjusted in the period.
-- `prospective` — future schedule absorbs the change; no GL line in the modification period.
-- `separate-lease` — IFRS 16.44 separate-lease branch; the caller creates a new lease record.
+- `catch-up-adjustment` (default). New IBR at modification date applies; liability + RoU adjusted in the period.
+- `prospective`: future schedule absorbs the change; no GL line in the modification period.
+- `separate-lease`: IFRS 16.44 separate-lease branch; the caller creates a new lease record.
 
 The event-type is auto-resolved from the field-delta:
 
@@ -37,7 +37,7 @@ The event-type is auto-resolved from the field-delta:
 | Only `ibrPercent` | `IBR-reset` |
 | Anything else | `scope-modification` |
 
-### Impairment — `recordImpairment`
+### Impairment: `recordImpairment`
 
 Use when the RoU asset is impaired (damage, end-of-use). Pass the recoverable value; the service writes the RoU down to that value and emits a P&L loss line (Dr. `lease-modification-gain-loss`, Cr. `rou-asset`). Reversal (positive delta) is supported. The event-type is `impairment`.
 
@@ -45,8 +45,8 @@ Use when the RoU asset is impaired (damage, end-of-use). Pass the recoverable va
 
 Every event is created with one of two statuses:
 
-- **`pending-approval`** — RoU adjustment magnitude exceeds the EUR 100,000 decidesk threshold. The caller fires a webhook to decidesk; GL posting is blocked until the board approves.
-- **`approved`** — RoU adjustment below the threshold; auto-approved.
+- **`pending-approval`**: RoU adjustment magnitude exceeds the EUR 100,000 decidesk threshold. The caller fires a webhook to decidesk; GL posting is blocked until the board approves.
+- **`approved`**: RoU adjustment below the threshold; auto-approved.
 
 `approvalThresholdCents()` returns the current threshold (`10_000_000` = EUR 100,000 in cents).
 
