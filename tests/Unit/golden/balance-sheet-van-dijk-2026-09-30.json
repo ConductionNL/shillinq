@@ -1,0 +1,50 @@
+{
+    "administrationId": "adm-van-dijk",
+    "asOf": "2026-09-30",
+    "fiscalYearStart": "2026-01-01",
+    "yearClosed": false,
+    "assets": [
+        {
+            "accountNumber": "1100",
+            "label": "1100 Bank",
+            "amount": 174000.0,
+            "from": "2026-01-01",
+            "to": "2026-09-30",
+            "linesKey": "1100~2026-01-01~2026-09-30"
+        }
+    ],
+    "liabilities": [
+        {
+            "accountNumber": "1600",
+            "label": "1600 Crediteuren",
+            "amount": 36000.0,
+            "from": "2026-01-01",
+            "to": "2026-09-30",
+            "linesKey": "1600~2026-01-01~2026-09-30"
+        }
+    ],
+    "equity": [
+        {
+            "accountNumber": "0500",
+            "label": "0500 Eigen vermogen",
+            "amount": 90000.0,
+            "from": "2026-01-01",
+            "to": "2026-09-30",
+            "linesKey": "0500~2026-01-01~2026-09-30"
+        },
+        {
+            "accountNumber": null,
+            "label": "Resultaat lopend boekjaar",
+            "amount": 48000.0,
+            "from": "2026-01-01",
+            "to": "2026-09-30"
+        }
+    ],
+    "totals": {
+        "assets": 174000.0,
+        "liabilities": 36000.0,
+        "equity": 138000.0,
+        "liabilitiesAndEquity": 174000.0,
+        "difference": 0.0
+    }
+}
