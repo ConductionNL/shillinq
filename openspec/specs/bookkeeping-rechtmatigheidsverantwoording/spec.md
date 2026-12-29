@@ -33,18 +33,24 @@ The system MUST subject every journaalpost to an automatic minimum set of legiti
 Iedere journaalpost moet bij creatie automatisch worden onderworpen aan een minimumset van geautomatiseerde toetsen (begroting, calculatie, valutering, adressering, volledigheid) zodat handmatige werklast beperkt blijft tot de materiële criteria.
 
 #### Scenario: Five automatic checks pass
+@e2e exclude not built: no code in lib/ or src/ creates the automatic or manual `rechtmatigheidstoets` records that this scenario describes (searched 29 Dec 2026; only the register schema, the lifecycle guards in lib/Lifecycle/RechtmatigheidGuard.php and the paragraph totals exist), so it waits for a story that builds the toets engine
+
 
 **GIVEN** een nieuwe crediteurenfactuur van 25.000 EUR op grootboekrekening 4310 programma 5.1 met tegenrekening 1200 (creditzijde) op 2026-03-15 (binnen boekjaar 2026)  
 **WHEN** de journaalpost wordt geboekt (status = geplaatst)  
 **THEN** worden vijf `rechtmatigheidstoets`-records aangemaakt (criterium: begroting, calculatie, valutering, adressering, volledigheid) met `toetstype = automatisch` en alle vijf retourneren `uitkomst = voldoet`; `journaalpost.rechtmatigheid.status` wordt op `getoetst` gezet met `samenvattend_oordeel = voldoet`.
 
 #### Scenario: Budget limit exceeded, error recorded
+@e2e exclude not built: no code in lib/ or src/ creates the automatic or manual `rechtmatigheidstoets` records that this scenario describes (searched 29 Dec 2026; only the register schema, the lifecycle guards in lib/Lifecycle/RechtmatigheidGuard.php and the paragraph totals exist), so it waits for a story that builds the toets engine
+
 
 **GIVEN** de begrotingsruimte op programma 5.1 boekjaar 2026 nog slechts 12.000 EUR vrij is  
 **WHEN** een factuur van 25.000 EUR wordt geboekt op dezelfde programma  
 **THEN** retourneert de begrotingstoets `uitkomst = voldoet_niet` met `bedrag_betrokken = 25000`; automatisch wordt een `rechtmatigheidsbevinding` aangemaakt met `soort = fout`, `bedrag_fout = 13000`, `criterium = begroting`, `boekjaar = 2026`, `programma = 5.1`, `status = open`; de boeking wordt WEL doorgevoerd (journaalpost status = geplaatst), maar portefeuillehouder programma 5.1 ontvangt een notificatie.
 
 #### Scenario: Missing debit/credit or incomplete data blocks booking
+@e2e exclude not built: no code in lib/ or src/ creates the automatic or manual `rechtmatigheidstoets` records that this scenario describes (searched 29 Dec 2026; only the register schema, the lifecycle guards in lib/Lifecycle/RechtmatigheidGuard.php and the paragraph totals exist), so it waits for a story that builds the toets engine
+
 
 **GIVEN** een journaalpost zonder tegenrekening op de creditzijde (debitzijde bedrag, creditzijde leeg)  
 **WHEN** de adresseringstoets draait (valideert: both debit en credit gekoppeld)  
@@ -66,12 +72,16 @@ The system MUST allow the material criteria to be assessed manually with support
 De criteria Europees aanbesteden, staatssteun, voorwaarden en M&O moeten handmatig of via gerichte workflow-koppeling getoetst kunnen worden, met onderbouwing en bewijsstukken.
 
 #### Scenario: High-value procurement triggers manual aanbestedings-toets
+@e2e exclude not built: nothing in lib/ or src/ reads the 50.000 EUR signal threshold, creates the manual `europees_aanbesteden` toets or its procest task, or holds the payment until the toets has an outcome (searched 29 Dec 2026), so the scenario waits for a story that builds it
+
 
 **GIVEN** een inkoopfactuur boven de signaaldrempel van 50.000 EUR (leverancier bedrag) voor leveringen  
 **WHEN** de factuur wordt aangeboden voor betaling (in `verplichtingenadministratie` of direct in AP)  
 **THEN** wordt automatisch een handmatige toets `criterium = europees_aanbesteden` aangemaakt in `toetstype = handmatig`, `status = in_behandeling`; een procest-task wordt aangemaakt en toegewezen aan een Inkoopadviseur met due-date = heden + 10 werkdagen. De factuur mag niet naar betaling totdat de toets `uitkomst` is vastgesteld.
 
 #### Scenario: Subsidy requires state aid evidence
+@e2e exclude covered in part by tests/Unit/Lifecycle/RechtmatigheidGuardTest.php::testCanFinaliseToetsDeniesShortOnderbouwing and ::testCanFinaliseToetsDeniesMissingBevinding (phpunit): a toets cannot move to getoetst without an onderbouwing of 50 characters and a linked bevinding. Not built: the automatic `staatssteun` toets, its procest task and the evidence attachment check (no code mentions staatssteun, searched 29 Dec 2026)
+
 
 **GIVEN** een subsidieverstrekking aan een onderneming voor 150.000 EUR  
 **WHEN** de boeking plaatsvindt  
@@ -307,6 +317,8 @@ Wanneer een fout wordt opgelost via een correctieboeking moet de oorspronkelijke
 **THEN** gaat de bevinding naar `status = opgelost`; het origineel `bedrag_fout = 13.000` blijft ongewijzigd in de jaarrekening-paragraaf van het jaar van constatering (compliance geschiedenis); in het dashboard wordt een "resolved" markering getoond; audit-trail wist de koppeling op (`bevinding.correctieboeking_id = [uuid]`, timestamp, user).
 
 #### Scenario: Multiple toetsen linked to one bevinding
+@e2e exclude covered in part by tests/Unit/Lifecycle/RechtmatigheidGuardTest.php::testCanFinaliseToetsPermitsWhenComplete (phpunit): a toets with a voldoet_niet outcome finalises only with a linked bevinding. Not built: summing the amounts of the linked toetsen on the bevinding and counting it once in the paragraph; not asserted
+
 
 **GIVEN** een bevinding RV-2026-0143 voor staatssteun-overschrijding EUR 47.800; drie toetsen linken ernaar (drie staatssteun-facturen die gezamenlijk de de-minimis drempel overschreden)  
 **WHEN** operator alle drie toetsen op `uitkomst = voldoet_niet` zet en ze naar dezelfde bevinding linkt  
