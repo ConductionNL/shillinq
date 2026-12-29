@@ -108,12 +108,16 @@ The system MUST allow tolerance thresholds to be configured per fiscal year by c
 Toleranties moeten per boekjaar vastgelegd worden bij raadsbesluit; default is wettelijk 3% fout / 1% onzekerheid maar de raad mag scherper stellen.
 
 #### Scenario: Automatic default toleranties on fiscal year open
+@e2e exclude not built: nothing in lib/ or src/ creates a default tolerance record (3.0 and 1.0 percent, status concept) when a fiscal year opens; LawfulnessParagraph refuses a year that has none, which tests/Unit/Service/PublicSector/LawfulnessParagraphTest.php::testAYearWithoutAToleranceIsRefused (phpunit) asserts (searched 29 Dec 2026)
+
 
 **GIVEN** geen `tolerantiegrens`-record voor boekjaar 2027  
 **WHEN** het boekjaar 2027 wordt geopend (date-based OR manual trigger in app)  
 **THEN** worden automatisch defaults aangemaakt met `fout_percentage = 3.0`, `onzekerheid_percentage = 1.0`, `status = concept` (niet geldig totdat raadsbesluit-referentie is ingevuld).
 
 #### Scenario: Council tightens tolerances, aggregations recompute
+@e2e exclude covered in part by tests/Unit/Service/PublicSector/LawfulnessParagraphTest.php::testTheSpecScenarioExceedsTheErrorTolerance and ::testBothSumsAreJudgedAgainstTheirOwnTolerance (phpunit): the paragraph is computed from the stored tolerance record on every call, so a changed tolerance changes the judgement. Not asserted: the Admin UI edit of the record, the stored council decision reference and date, and the notification of the recompute
+
 
 **GIVEN** een raadsbesluit RB-2026-098 dat scherpere toleranties van 2% fout / 0.5% onzekerheid vastlegt voor boekjaar 2026  
 **WHEN** dit wordt ingevoerd in shillinq (via Admin UI: Tolerantiegrens bewerken) met raadsbesluit-referentie  
@@ -130,12 +134,16 @@ The system MUST record every check, status transition and finding change immutab
 Elke toets, statusovergang en wijziging aan een bevinding moet onveranderlijk worden vastgelegd via OpenRegister audit log, conform BADO-eisen voor toetsbare verantwoording.
 
 #### Scenario: Evidence update is audit-logged
+@e2e exclude the audit log entry is written by OpenRegister for any object with `auditTrail` on, not by shillinq code, so no test of this app can assert it; the toets schema itself is declared in lib/Settings/register.d/bookkeeping-rechtmatigheidsverantwoording.json
+
 
 **GIVEN** een bestaande `rechtmatigheidstoets` met `onderbouwing = "Factuur 2026-441 past binnen budget"`  
 **WHEN** de onderbouwing wordt bijgewerkt naar `"Factuur 2026-441 valt onder raamovereenkomst RO-2024-12 (Europees aanbesteed)"`  
 **THEN** wordt in OpenRegister audit-log een entry gemaakt: `{ entity_id, field: onderbouwing, old_value, new_value, user_id, timestamp, reason }`. De oude waarde blijft raadpleegbaar via audit-drill-down; de toets zelf is niet blokkered (update ≠ status change).
 
 #### Scenario: Accountant requests audit export
+@e2e exclude not built: the Audit Export page in src/manifest.d/bookkeeping-rechtmatigheidsverantwoording.json is a plain index of the toets schema, and no code builds the CSV or signed XBRL bundle with the linked bevindingen, audit mutations and file references (searched lib/ 29 Dec 2026)
+
 
 **GIVEN** een verzoek van de externe accountant tot inzage in alle toetsen die voldoen aan `criterium = europees_aanbesteden` over boekjaar 2026  
 **WHEN** de accountant deze query uitvoert via de Audit Export endpoint (UI: "Download audit trail for compliance inspection")  
@@ -229,6 +237,8 @@ The system MUST know the current EU procurement thresholds and MUST detect suppl
 Het systeem moet de actuele Europese drempelbedragen kennen en factuurclustering per leverancier signaleren.
 
 #### Scenario: Clustering crosses threshold, triggers toets
+@e2e exclude not built: no code sums the invoices of one supplier against the European threshold or creates the manual `europees_aanbesteden` toets (searched lib/ and src/ 29 Dec 2026), so the scenario waits for the story that builds the toets engine
+
 
 **GIVEN** drie facturen aan leverancier X (BVD-nummer 12345678) in boekjaar 2026:
 - 2026-01-15: EUR 85.000
@@ -245,6 +255,8 @@ Het systeem moet de actuele Europese drempelbedragen kennen en factuurclustering
 Geen verdere factuurverwerking zonder toets-afronding.
 
 #### Scenario: Framework agreement exempts further posten
+@e2e exclude not built: no code reads a framework agreement or a TenderNed reference to exempt later invoices from the procurement toets (searched lib/ and src/ 29 Dec 2026)
+
 
 **GIVEN** een raamovereenkomst RO-2024-12 met TenderNed-referentie 2024/S-117-356721 (Europees aanbesteed)  
 **WHEN** facturen onder deze raamovereenkomst worden geboekt  
@@ -261,12 +273,16 @@ The system MUST integrate legitimacy checks into the procurement and obligation 
 Rechtmatigheidstoetsing moet zo vroeg mogelijk in het inkoopproces plaatsvinden, idealiter bij de verplichting (PO) zodat de factuur slechts een afronding is.
 
 #### Scenario: PO-level toetsing, factuur inheritance
+@e2e exclude not built: no code runs the budget and procurement toetsen on a purchase order or lets the invoice inherit them (searched lib/ and src/ 29 Dec 2026)
+
 
 **GIVEN** een inkooporder (PO) voor EUR 75.000 wordt aangemaakt in `verplichtingenadministratie`  
 **WHEN** de PO wordt vastgelegd  
 **THEN** worden begroting- en europees_aanbesteden toetsen direct uitgevoerd op de PO. Results (bv. `europees_aanbesteden = voldoet_niet`) worden gemarkeerd. Wanneer de factuur later wordt geboekt en ± 10% van de PO bedrag (EUR 75.000 ± 7.500 = EUR 67.500–82.500) aansluit, worden de PO-toetsen OVERGENOMEN voor de factuur (status = inherited).
 
 #### Scenario: Factuur deviates > 10% from PO, re-toetsing required
+@e2e exclude not built: no code compares an invoice with its purchase order and creates new toetsen when the difference passes 10 percent (searched lib/ and src/ 29 Dec 2026)
+
 
 **GIVEN** PO voor EUR 75.000 aangemaakt, begroting-toets passed, europees_aanbesteden = voldoet (raamovereenkomst)  
 **WHEN** factuur van EUR 82.500 wordt geboekt (> 10% delta: EUR 7.500 / 75.000 = 10%)  
@@ -281,6 +297,8 @@ The system MUST provide reporting and dashboards of the current legitimacy posit
 Het college, de raad en de auditcommissie moeten op elk moment inzicht hebben in de actuele rechtmatigheidspositie.
 
 #### Scenario: Portfolio holder dashboard
+@e2e exclude not built: there is no Rechtmatigheid dashboard page for a portfolio holder; the menu in src/manifest.d/bookkeeping-rechtmatigheidsverantwoording.json lists index pages only (searched src/ 29 Dec 2026)
+
 
 **GIVEN** een gebruiker met rol `portefeuillehouder_programma_5.1`  
 **WHEN** deze het rechtmatigheidsdashboard opent (UI: Rechtmatigheid > Mijn Programma's)  
@@ -291,6 +309,8 @@ Het college, de raad en de auditcommissie moeten op elk moment inzicht hebben in
 - Notificatie: "2 europees_aanbesteden toetsen vereisten in-behandeling."
 
 #### Scenario: Quarterly export for audit committee
+@e2e exclude not built: no code produces the `rechtmatigheid_kwartaal` PDF and no export entry for it exists in the manifest (searched lib/ and src/ 29 Dec 2026)
+
 
 **GIVEN** de auditcommissie vraagt kwartaalrapportage  
 **WHEN** export `rechtmatigheid_kwartaal_Q1_2026` wordt gedownload (UI: Export > Kwartaalrapport)  
