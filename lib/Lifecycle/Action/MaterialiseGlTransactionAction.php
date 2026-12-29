@@ -40,6 +40,8 @@
  *     (`downPayment.kind` down-payment) credits the advances account instead
  *     of revenue, and a deduction line of a final invoice
  *     (`invoiceLines[].downPaymentInvoiceId`) debits it (sales-down-payments).
+ *   - WaterBoardLevyPosting: LevyPosting debits the posting's debit account and
+ *     credits its credit account for `assessmentAmount` (REQ-WSB-004).
  *   - APInvoice: debit each line's account, debit input VAT for `taxAmount`,
  *     credit the payables control account for `totalAmount`.
  *
@@ -195,7 +197,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @var list<string>
 	 */
-	public const SUPPORTED_SOURCES = ['JournalEntry', 'ARInvoice', 'APInvoice', 'APTransaction', 'ExpenseClaimEntry'];
+	public const SUPPORTED_SOURCES = ['JournalEntry', 'ARInvoice', 'APInvoice', 'APTransaction', 'ExpenseClaimEntry', 'WaterBoardLevyPosting'];
 
 	/**
 	 * The settlement mode whose claims this handler does not post.
@@ -579,10 +581,8 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		return match ($declared['schema']) {
 			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
 			'JournalEntry' => $journal->journalEntry(mapped: $this->mapJournalEntry(entry: $source, sourceId: $sourceId), administrationId: $administration),
-			'ExpenseClaimEntry' => $journal->expenseClaim(
-				mapped: $this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId),
-				administrationId: $administration
-			),
+			'ExpenseClaimEntry' => $journal->expenseClaim($this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId), $administration),
+			'WaterBoardLevyPosting' => (new LevyPosting())->map(posting: $source, sourceId: $sourceId),
 			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
 		};
 	}//end declaredPosting()

@@ -89,14 +89,14 @@ repair-step re-run per the T1 pattern (REQ-CoA-007).
   register; **AND** re-running the repair step MUST NOT duplicate
   records or overwrite operator edits.
 
-### REQ-WSB-004: The system SHALL declare a `WaterschapHeffingPosting` register for the three sector-specific belastingen
+### REQ-WSB-004: The system SHALL declare a `WaterBoardLevyPosting` register for the three sector-specific belastingen
 
-The system SHALL satisfy this requirement: The system SHALL declare a `WaterschapHeffingPosting` register for the three sector-specific belastingen.
+The system SHALL satisfy this requirement: The system SHALL declare a `WaterBoardLevyPosting` register for the three sector-specific belastingen.
 
 Waterschapsbelastingen consist of three distinct heffingen:
 `watersysteemheffing`, `zuiveringsheffing`, and
 `verontreinigingsheffing`. Each MUST be expressible as a posting
-type via a `WaterschapHeffingPosting` register with fields:
+type via a `WaterBoardLevyPosting` register with fields:
 `heffingType` (enum), `aanslagJaar` (integer),
 `tariefGrondslag` (string — the canonical grondslag e.g.
 "vervuilingseenheden"), `tarief` (number ≥ 0), `aanslagBedrag`
@@ -109,7 +109,7 @@ REQ-GL-001.
 
 - **GIVEN** the waterschap administration with the heffing-posting
   schema declared
-- **WHEN** a `WaterschapHeffingPosting` with
+- **WHEN** a `WaterBoardLevyPosting` with
   `heffingType: 'zuiveringsheffing'`, `aanslagBedrag: 1500.00` is
   saved with `state: 'posted'`
 - **THEN** a `JournalEntry` of subtype `manual` MUST be
@@ -126,14 +126,14 @@ and reserveringen are **excluded** from the waterschap EMU-saldo
 (e.g. de verontreinigingsheffing aanslag-vorming wordt op andere
 wijze meegenomen). The EMU calculation declared in
 `bookkeeping-emu-reporting` MUST honour an
-`emuExclusionRule` field on `WaterschapHeffingPosting` that excludes
+`emuExclusionRule` field on `WaterBoardLevyPosting` that excludes
 or includes specific heffingen from the EMU rollup. Default values
 MUST match the 2026 BBVW handleiding.
 
 #### Scenario: Excluded heffing does not contribute to EMU-saldo
 
 - **GIVEN** a waterschap administration with
-  `WaterschapHeffingPosting` records carrying
+  `WaterBoardLevyPosting` records carrying
   `emuExclusionRule: 'excluded'` on the verontreinigingsheffing
   records per the BBVW handleiding
 - **WHEN** the EMU-saldo aggregation runs for the period
@@ -146,7 +146,7 @@ MUST match the 2026 BBVW handleiding.
 `src/manifest.json` MUST declare a feature-flag-controlled menu
 entry (`featureFlags.gov-waterschap`) under
 `Bookkeeping > Waterschapsbelastingen` with a `type: index` page
-binding to the `WaterschapHeffingPosting` register and a
+binding to the `WaterBoardLevyPosting` register and a
 `type: detail` page rendering the heffing fields + the materialised
 journal-entry link. Per ADR-024 Tier-4, no bespoke Vue files —
 rendering uses generic `CnIndexPage` / `CnDetailPage`.

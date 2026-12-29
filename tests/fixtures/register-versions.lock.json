@@ -920,7 +920,7 @@
         "schema:WBSOExportLog": "0.1.0",
         "schema:WBSOTag": "0.1.0",
         "schema:WMOAuditLog": "0.1.0",
-        "schema:WaterschapHeffingPosting": "0.1.0",
+        "schema:WaterBoardLevyPosting": "0.2.0",
         "schema:WbsoBeschikking": "0.1.0",
         "schema:WbsoMededeling": "0.1.0",
         "schema:WebshopChannel": "0.1.0",
