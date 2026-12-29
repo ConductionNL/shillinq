@@ -52,7 +52,10 @@
               "schema": "Account",
               "key": "accountNumber",
               "parent": "parentAccountNumber",
-              "label": "name"
+              "label": "name",
+              "filters": {
+                "accountType": "revenue"
+              }
             },
             "compareWithPreviousPeriod": true,
             "compareWithPreviousYear": true
@@ -71,7 +74,10 @@
               "schema": "Account",
               "key": "accountNumber",
               "parent": "parentAccountNumber",
-              "label": "name"
+              "label": "name",
+              "filters": {
+                "accountType": "expenses"
+              }
             },
             "compareWithPreviousPeriod": true,
             "compareWithPreviousYear": true

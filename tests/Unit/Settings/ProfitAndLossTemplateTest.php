@@ -104,7 +104,9 @@ final class ProfitAndLossTemplateTest extends TestCase {
 
 		$this->assertSame(['resultSection' => 'revenue'], $revenue['filters']);
 		$this->assertSame(['sum', 'signedAmount'], [$revenue['metric'], $revenue['field']]);
+		$this->assertSame(['accountType' => 'revenue'], $revenue['rollUp']['filters']);
 		$this->assertSame(['resultSection' => 'expense'], $expenses['filters']);
+		$this->assertSame(['accountType' => 'expenses'], $expenses['rollUp']['filters']);
 		$this->assertSame(['sumexpr', '0 - signedAmount'], [$expenses['metric'], $expenses['expression']]);
 
 		foreach ([$revenue, $expenses] as $section) {
