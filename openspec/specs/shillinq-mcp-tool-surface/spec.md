@@ -163,6 +163,7 @@ action-by-action:
 | `shillinq.invoice.render_pdf` | `InvoiceApiController::pdf()` / `InvoicePdfGenerator` | read | user |
 | `shillinq.invoice.send_einvoice` | `ARInvoiceEInvoiceController` (UBL/Peppol dispatch) | update | external |
 | `shillinq.recurring_invoice.generate` | `RecurringInvoiceGenerator` | create | user |
+| `shillinq.recurring_invoice.decide_held_period` | `RecurringInvoiceGenerator::decideHeldPeriod()` | update | user |
 | `shillinq.dunning.dossier` | `DunningController::dossier()` | read | user |
 | `shillinq.dunning.execute_run` | `DunningController::executeRun()` / `DunningRunService` | update | external |
 | `shillinq.dunning.pause` / `shillinq.dunning.resume` | `DunningController::pause()` / `resumePause()` | update | user |

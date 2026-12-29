@@ -250,8 +250,8 @@ or milestone achieved; no calculation needed.
   - % complete = 480K / 900K = 53.3%
   - Cumulative revenue = 53.3% × 1M = EUR 533K
   - Period revenue = EUR 533K - prior cumulative (delta to post to GL)
-  - Revised gross margin = 1M / 900K - 1 = 11% (vs. original 25%) → alert for onerous-contract test
-@e2e exclude covered in part by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testCostToCostPercentageComplete and ::testRevisedMargin (phpunit: EUR 480K actual against a revised EUR 900K estimate is 53.33 percent complete and about EUR 533K cumulative on EUR 1M). Spec drift: the calculator's revised margin is (price - cost) / price, so 10 percent, not the 11 percent the scenario writes as price / cost - 1. Not asserted: the period delta posted to the GL and the onerous-contract alert
+  - Revised gross margin = (1M - 900K) / 1M = 10% (vs. original (1M - 800K) / 1M = 20%): margin on revenue, as `RevenueRecognitionCalculator::revisedMargin()` computes it → alert for onerous-contract test
+@e2e exclude covered in part by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testCostToCostPercentageComplete and ::testRevisedMargin (phpunit: EUR 480K actual against a revised EUR 900K estimate is 53.33 percent complete and about EUR 533K cumulative on EUR 1M). Not asserted: the period delta posted to the GL and the onerous-contract alert
 
 #### Scenario: Output method with units delivered
 

@@ -96,6 +96,14 @@ If a lease is modified (e.g., a new floor is added to a building lease, or payme
    - Adjust RoU-asset (Cr. asset reduction or Dr. asset increase)
    - Recognize P&L gain/loss on modification if applicable
 
+#### Scenario: A remeasurement names the lease's own right-of-use subtype
+@e2e exclude covered by tests/Unit/Service/LeaseReassessmentServiceTest.php::testRemeasurementLinesNameTheLeasesRightOfUseSubtype (phpunit): every rou-asset line carries rouSubtype from the lease's asset class
+
+- **GIVEN** a lease whose `assetClass` is `vehicle`
+- **WHEN** it is remeasured or impaired and the right-of-use asset changes
+- **THEN** each generic `rou-asset` journal line carries `rouSubtype: rou-vehicles`, so it posts to the same account as the lease's asset
+- **AND** an asset class that recognition does not know gives `rou-other`, as recognition does (one mapping, `LeaseRouSubtype`, serves both)
+
 #### Scenario: Building lease is extended with additional floor
 
 - **GIVEN** a lease-contract for a 5-floor building, non-cancellable term 60 months, opening liability 1,000,000

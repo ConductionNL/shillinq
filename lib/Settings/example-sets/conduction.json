@@ -103,6 +103,24 @@
 			}
 		},
 		{
+			"key": "cd-contract-veldhuis",
+			"register": "shillinq",
+			"schema": "Contract",
+			"data": {
+				"contractNumber": "CON-2026-112",
+				"title": "Support light",
+				"contractType": "sales",
+				"direction": "outbound",
+				"status": "draft",
+				"counterpartyReference": "{{cast:veldhuis.name}}",
+				"startDate": "{{date:-278}}",
+				"totalContractValue": 390,
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"description": "Support light for Veldhuis Engineering, billed monthly at 390 ex VAT. The same contract number sits on the client's pipelinq salesContract and on the invoices' sourceContractReference."
+			}
+		},
+		{
 			"key": "cd-customer-noorderwaard",
 			"register": "shillinq",
 			"schema": "CustomerMaster",

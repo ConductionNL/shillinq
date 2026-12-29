@@ -116,7 +116,7 @@ handelingsperspectieven.
 - **AND** moet handelingsperspectief minimaal 3 concrete acties bevatten
 @e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testQ3EndWithForecastShortfallRaisesAlertWithActions (phpunit: 30 September is a quarter end, and 916 hours with a 1180 forecast build a `QUARTER_END` alert with its deficit and at least three actions). The alert type is `QUARTER_END`, not the `PROGNOSE_RISICO_DROP` of this scenario, and the batch that runs at quarter end is not driven.
 
-@e2e exclude a quarter-end batch rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testQuarterBatchRaisesForecastRiskDropWhenUnderNorm) (phpunit)
+@e2e exclude a quarter-end batch rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testQuarterBatchRaisesForecastRiskDropWhenUnderNorm), tests/Unit/Service/HoursQuarterAlertRunTest.php (testAQuarterEndUnderTheNormSavesBothAlertsOnce: the daily job's run saves both alerts on 30 September and no duplicates on a second run; testAQuarterEndAtTheNormSavesOnlyTheQuarterEndAlert; testADayThatIsNotAQuarterEndSavesNothing) and tests/Unit/BackgroundJob/HoursQuarterAlertJobTest.php (phpunit)
 
 #### Scenario: Omslagalert bij ziekte
 
@@ -168,6 +168,8 @@ in het urencriterium, zonder dat ze tweemaal handmatig moeten worden geregistree
 - **AND** mag geen dubbele telling plaatsvinden met time-tracking
 @e2e exclude not built: only the category R_AND_D_WBSO exists (register.d/20-zzp-urencriterium-tracker.json, its code list pinned by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testInitialisatieReguliereOndernemerSets1225AndStandardCategories); nothing reads the WBSO administration into the tally, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
 
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
+
 ### Requirement: REQ-URC-006 Verlaagd urencriterium bij arbeidsongeschiktheid
 
 The system SHALL satisfy this requirement: REQ-URC-006 Verlaagd urencriterium bij arbeidsongeschiktheid.
@@ -214,6 +216,8 @@ geacht wordt te hebben doorgewerkt tijdens 16 weken zwangerschapsverlof (Wet ZEZ
 - **WHEN** urencriterium-tally draait
 - **THEN** moeten 16 weken * gemiddeld weekuren (op basis voorgaand jaar) worden toegevoegd als "FICTIE_ZEZ"
 @e2e exclude not built: only the category FICTION_ZEZ exists (pinned by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testInitialisatieReguliereOndernemerSets1225AndStandardCategories); no code adds the 16 weeks of average hours, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-009 Agenda-import met categorie-AI
 
@@ -331,6 +335,8 @@ conform fiscale regel dat uren-criterium per onderneming geldt.
 - **THEN** moet per onderneming worden getoetst — beide individueel onder 1225
 - **AND** moet het systeem waarschuwen "Geen onderneming voldoet aan 1225-norm; zelfstandigenaftrek niet toegestaan"
 @e2e exclude not built: the tally and the Loondienst check work on one purposeNorm per year, and no code tests several businesses individually or writes this warning, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-015 Real-time tracking via Toggl/Harvest-integratie (Future T3)
 

@@ -239,12 +239,6 @@
 			"resultaatTotal",
 			"balansSluit"
 		],
-		"Waterschapsbelastingen": [
-			"heffingType"
-		],
-		"WaterschapsbelastingenDetail": [
-			"heffingType"
-		],
 		"WerknemerDetail": [
 			"inDienstSinds",
 			"vakantiegeldPct"
