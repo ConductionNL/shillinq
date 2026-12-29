@@ -835,6 +835,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-an-employer-lists-and-pays-an-academy-invoice
 	 */
 	public function testAnEmployerPaysAnIssuedInvoice(): void {
 		$this->seedEmployerCompany();
@@ -856,6 +857,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-another-company-does-not-pay
 	 */
 	public function testAnEmployerPaysOnlyForItsSessionCompany(): void {
 		$this->seedEmployerCompany();
