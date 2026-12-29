@@ -783,7 +783,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return string|null Null on success, or the refusal reason.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	private function bookMappedReceipt(string $registerSlug, array &$request): ?string {
 		try {
