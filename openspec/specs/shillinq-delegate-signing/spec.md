@@ -139,6 +139,8 @@ listener (REQ-SIGN-005).
 @e2e exclude partly covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testRequestSignoffWritesOutcomePending (phpunit: the request stores the decision reference and sets `decisionOutcome = pending`). That the report does not advance to `vastgesteld` on a local transition is not asserted.
 
 #### Scenario: shillinq owns no approval state machine
+@e2e exclude the absence of code, not a behaviour a test can drive; it is held by review and the mechanical gates. The one decision path that does exist is asserted by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php (phpunit: a request only stores decisionRef and sets decisionOutcome pending, and the outcome callback only mirrors the decision's answer).
+
 
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned for an app-local approval/sign-off state machine, approval service, or decision-authority logic on `ACMReport` / `ActuarialValuation` / `AnnualReport`
@@ -282,6 +284,8 @@ the consequence MUST still fire:
 - **THEN** the existing year-end / retained-earnings posting MUST run exactly once through the existing GL surface, and the report MUST transition to `vastgesteld`
 
 #### Scenario: Removing flow ownership does not orphan the consequence
+@e2e exclude partly covered by tests/Unit/Service/Signing/SignoffDecisionServiceTest.php::testOnDecisionCallbackApprovedWritesFieldsAndFiresConsequence (phpunit: the consequence callback handed to the outcome handler runs once on an approved outcome and not on a rejected one, see ::testOnDecisionCallbackRejectedDoesNotFireConsequence and ::testOnDecisionCallbackIsIdempotent). That the submission gate, the year-end posting and the IAS19 posting each register that callback for ACMReport, AnnualReport and ActuarialValuation is not asserted there.
+
 
 - **GIVEN** the change is applied
 - **WHEN** the `signed` / `approved` outcome is consumed for `ACMReport`, `AnnualReport`, and `ActuarialValuation`
