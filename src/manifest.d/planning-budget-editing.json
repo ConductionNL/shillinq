@@ -41,30 +41,25 @@
 			"title": "Budget amendments",
 			"config": {
 				"register": "shillinq",
-				"schema": "Begrotingswijziging",
+				"schema": "BudgetAmendment",
 				"columns": [
 					{
-						"key": "number",
+						"key": "changeNumber",
 						"label": "Number",
 						"sortable": true
 					},
 					{
-						"key": "reason",
-						"label": "Reason",
+						"key": "description",
+						"label": "Description",
 						"sortable": false
 					},
 					{
-						"key": "programme",
-						"label": "Programme",
+						"key": "effectiveFrom",
+						"label": "Effective from",
 						"sortable": true
 					},
 					{
-						"key": "amountChangeCents",
-						"label": "Change (cents)",
-						"sortable": true
-					},
-					{
-						"key": "councilResolutionNumber",
+						"key": "councilResolution",
 						"label": "Council resolution",
 						"sortable": true
 					},
@@ -74,7 +69,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": [{"field": "number", "order": "asc"}],
+				"defaultSort": [{"field": "changeNumber", "order": "asc"}],
 				"detailRoute": "BegrotingswijzigingDetail",
 				"quickFilters": [
 					{
@@ -104,7 +99,7 @@
 			"title": "Budget amendment",
 			"config": {
 				"register": "shillinq",
-				"schema": "Begrotingswijziging",
+				"schema": "BudgetAmendment",
 				"indexRoute": "Begrotingswijzigingen",
 				"auditTrail": true,
 				"lifecycleActions": true,
@@ -132,15 +127,9 @@
 						"content": {
 							"columns": 2,
 							"include": [
-								"number",
 								"changeNumber",
-								"reason",
 								"description",
-								"programme",
-								"taskField",
-								"originalAmountCents",
-								"amountChangeCents",
-								"newAmountCents",
+								"budgetId",
 								"effectiveFrom",
 								"status"
 							]
@@ -154,8 +143,6 @@
 						"content": {
 							"columns": 2,
 							"include": [
-								"councilResolutionNumber",
-								"councilResolutionDate",
 								"councilResolution",
 								"determinationDate"
 							]

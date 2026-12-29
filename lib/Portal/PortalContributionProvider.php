@@ -267,13 +267,19 @@ class PortalContributionProvider {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
 	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/client-support-hours/specs/portal-contribution/spec.md
 	 */
 	private static function siteRows(string $audience): array {
 		if ($audience !== 'client') {
 			return [];
 		}
 
-		return [self::CLIENT_BILLING_COLLECTION, self::CLIENT_STRIP_CARDS_COLLECTION, self::CLIENT_SUBSCRIPTIONS_COLLECTION];
+		return [
+			self::CLIENT_BILLING_COLLECTION,
+			self::CLIENT_STRIP_CARDS_COLLECTION,
+			self::CLIENT_SUPPORT_HOURS_COLLECTION,
+			self::CLIENT_SUBSCRIPTIONS_COLLECTION,
+		];
 	}//end siteRows()
 
 	/**
