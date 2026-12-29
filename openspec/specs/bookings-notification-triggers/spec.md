@@ -218,11 +218,15 @@ The audit record MUST be tamper-evident (hash-chained per OR standard).
 - **WHEN** the send completes successfully
 - **THEN** an audit event MUST be recorded with status "sent", channel "email", sentAt timestamp
 
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (the sent row carries its status, channel and a sentAt timestamp) (phpunit)
+
 #### Scenario: Audit record logs failure reason
 
 - **GIVEN** a notification send fails (e.g., SMTP error)
 - **WHEN** all retry attempts are exhausted
 - **THEN** the audit event MUST record status "failed", failureReason: "SMTP connection timeout", retryCount: 3
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (failureReason is the error the last channel returned) and tests/Unit/Service/BookingNotificationMailTest.php::testARefusedMailIsAuditedAsFailedAndNotRecorded (the mail server refusal is named) (phpunit)
 
 ### REQ-BNT-006: Rate-limiting SHALL prevent notification storms
 
@@ -242,6 +246,8 @@ queued for manual review.
 - **GIVEN** 10 notifications have been sent for booking X in the current hour
 - **WHEN** a new trigger fires for booking X
 - **THEN** the notification MUST be queued (not sent immediately) and flagged for admin review
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testBookingHourLimitSuppressesSend (nothing is sent, a "queued" NotificationDelivery row is written and the warning names the booking and the trigger type) (phpunit)
 
 #### Scenario: Deduplication prevents double-sends
 
