@@ -364,22 +364,38 @@
         {
             "appVersion": "0.6.0-beta.18",
             "versionsSha256": "f985129b377a456d2203be92a90231218ffa5b702cafe54ff6e6deccc74af031"
+        },
+        {
+            "appVersion": "0.6.0-beta.20",
+            "versionsSha256": "b51626bf023e59a5b0924a206df8a67c9d36f535f7604474ee215a243d3c9cac"
+        },
+        {
+            "appVersion": "0.6.0-beta.21",
+            "versionsSha256": "798deefbce014e59fd7860d35671fc2f28df99f7e912f411ed014e5f93c7758f"
+        },
+        {
+            "appVersion": "0.6.0-beta.22",
+            "versionsSha256": "b79b1223cc98785ffefe7656acddfbc05ea6d750ad2fa8e8f8b6003575c797e1"
+        },
+        {
+            "appVersion": "0.6.0-beta.24",
+            "versionsSha256": "f881af7164e9c15a29624cef8ebddeaafd3e178b23c0c5d7cc30008549bcb457"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
-        "register:shillinq": "0.7.8",
+        "register:shillinq": "0.7.10",
         "schema:ACMReport": "0.1.0",
-        "schema:APInvoice": "0.1.0",
+        "schema:APInvoice": "0.2.0",
         "schema:APTransaction": "0.4.0",
         "schema:ARInvoice": "0.21.0",
         "schema:Aansluiting": "0.1.0",
         "schema:AansluitingResult": "0.1.0",
-        "schema:Account": "0.5.0",
+        "schema:Account": "0.5.1",
         "schema:AccountingFramework": "0.1.0",
         "schema:ActivityCostAllocation": "0.1.0",
         "schema:ActuarialValuation": "0.1.0",
-        "schema:Administration": "0.4.0",
+        "schema:Administration": "0.4.1",
         "schema:AdministrationBackupRun": "0.1.0",
         "schema:AdministrationMembership": "0.2.0",
         "schema:AdministrationMigration": "0.2.0",
@@ -412,7 +428,7 @@
         "schema:BankReconciliation": "0.1.0",
         "schema:BankReconciliationGroup": "0.1.0",
         "schema:BankReconciliationMatch": "0.1.0",
-        "schema:BankStatement": "0.2.0",
+        "schema:BankStatement": "0.3.0",
         "schema:BankStatementLine": "0.1.0",
         "schema:BankingRule": "0.1.0",
         "schema:Barcode": "0.1.0",
@@ -421,7 +437,6 @@
         "schema:BbvStatement": "0.1.0",
         "schema:BbvTaakveld": "0.1.1",
         "schema:BcfClaim": "0.3.0",
-        "schema:Begrotingswijziging": "0.1.0",
         "schema:Belastingplichtige": "0.1.0",
         "schema:BeleidsIndicator": "0.1.0",
         "schema:Bevinding": "0.1.0",
@@ -435,10 +450,11 @@
         "schema:BookingConfirmationTemplate": "0.1.0",
         "schema:BookingConstraint": "0.2.0",
         "schema:BookingNotificationTrigger": "0.1.0",
-        "schema:BookingOrder": "0.4.0",
+        "schema:BookingOrder": "0.4.1",
         "schema:BookingReminderTemplate": "0.1.0",
         "schema:BookingSmsReminderChannel": "0.1.0",
         "schema:BtwAangifte": "0.3.0",
+        "schema:BudgetAmendment": "0.1.0",
         "schema:BudgetBBVMapping": "0.3.0",
         "schema:BudgetLine": "0.1.0",
         "schema:BudgetLineDerivation": "0.1.0",
@@ -466,6 +482,7 @@
         "schema:CashflowRecurring": "0.1.0",
         "schema:CashflowScenario": "0.1.0",
         "schema:CashflowWeek": "0.1.0",
+        "schema:CatalogueProduct": "0.1.0",
         "schema:CbcrEntityFigures": "0.1.0",
         "schema:CbcrJurisdictionSummary": "0.2.0",
         "schema:CbcrReturn": "0.2.0",
@@ -656,7 +673,7 @@
         "schema:InvesteringsAftrek": "0.1.0",
         "schema:InvesteringsaftrekClaim": "0.2.0",
         "schema:InvestmentAsset": "0.2.0",
-        "schema:Invoice": "0.1.0",
+        "schema:Invoice": "0.1.1",
         "schema:InvoiceBatch": "0.1.0",
         "schema:InvoiceLayout": "0.1.0",
         "schema:InvoiceLine": "0.1.0",
@@ -737,7 +754,7 @@
         "schema:PensionDisclosureTabel": "0.1.0",
         "schema:PensionMovement": "0.1.0",
         "schema:PensionPlan": "0.1.0",
-        "schema:PerDiem": "0.1.0",
+        "schema:PerDiem": "0.1.1",
         "schema:PerDiemRate": "0.1.0",
         "schema:PerformanceObligation": "0.1.0",
         "schema:PeriodStatus": "0.1.0",

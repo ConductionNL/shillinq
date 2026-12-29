@@ -103,7 +103,7 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 			'Voorziening',
 			'Paragraaf',
 			'Meerjarenraming',
-			'Begrotingswijziging',
+			'BudgetAmendment',
 		];
 		foreach ($expected as $name) {
 			self::assertArrayHasKey($name, $schemas, "Fragment must declare $name");
@@ -141,7 +141,7 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 	 * @return void
 	 */
 	public function testBegrotingswijzigingLifecycleWiredToGuard(): void {
-		$schema = $this->fragment()['components']['schemas']['Begrotingswijziging'];
+		$schema = $this->fragment()['components']['schemas']['BudgetAmendment'];
 		$lifecycle = $schema['x-openregister-lifecycle'];
 		self::assertSame(
 			'OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard::canVaststellen',

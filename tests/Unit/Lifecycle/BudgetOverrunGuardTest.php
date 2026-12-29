@@ -282,7 +282,7 @@ final class BudgetOverrunGuardTest extends TestCase {
 					return $this->taskFields;
 				}
 
-				if ($this->schema === 'Begrotingswijziging') {
+				if ($this->schema === 'BudgetAmendment') {
 					return $this->wijzigingen;
 				}
 

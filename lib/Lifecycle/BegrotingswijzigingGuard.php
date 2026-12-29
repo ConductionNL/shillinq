@@ -116,7 +116,7 @@ class BegrotingswijzigingGuard {
 
 		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
-			->setSchema('Begrotingswijziging')
+			->setSchema('BudgetAmendment')
 			->findAll(['filters' => ['id' => $wijzigingId]]));
 
 		foreach ($rows as $row) {
