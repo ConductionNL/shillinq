@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Shillinq Register",
-    "description": "Shillinq register v0.7.11: RepaymentInstallment is defined once, in its register.d fragment: the fragment model (the `status` field) wins and the legacy lifecycle, isOverdue calculation, overdue notification, journalEntryId and authorization moved into it. PREVIOUSLY: v0.7.10: Begrotingswijziging is defined once, as BudgetAmendment in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
-    "version": "0.7.11"
+    "description": "Shillinq register v0.7.12: RepaymentInstallment is defined once, in its register.d fragment: the fragment model (the `status` field) wins and the legacy lifecycle, isOverdue calculation, overdue notification, journalEntryId and authorization moved into it. PREVIOUSLY: v0.7.11: BankStatementLine is defined in its register.d fragment only (matchState is gone; status carries the match state). PREVIOUSLY: v0.7.10: Begrotingswijziging is defined once, as BudgetAmendment in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
+    "version": "0.7.12"
   },
   "x-openregister": {
     "type": "application",
@@ -13957,169 +13957,6 @@
           ]
         }
       },
-      "BankStatementLine": {
-        "slug": "BankStatementLine",
-        "icon": "TableRowPlusAfter",
-        "version": "0.1.0",
-        "title": "Bank Statement Line",
-        "description": "A single transaction row in a bank statement. Created during statement import for each transaction in a CAMT.053, MT940, or CSV file. x-openregister-audit: true.",
-        "type": "object",
-        "x-schema-org": "schema:MonetaryAmount",
-        "x-openregister-audit": true,
-        "required": [
-          "statementId",
-          "lineNumber",
-          "valueDate",
-          "amount",
-          "currency",
-          "matchState",
-          "administrationId"
-        ],
-        "properties": {
-          "statementId": {
-            "type": "string",
-            "format": "uuid",
-            "$ref": "BankStatement",
-            "description": "Reference to the parent BankStatement this line was imported from.",
-            "example": "bs-uuid-1",
-            "title": "Statement ID"
-          },
-          "lineNumber": {
-            "type": "integer",
-            "description": "Sequential line number within the statement (1-based).",
-            "example": 1,
-            "title": "Line Number"
-          },
-          "valueDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Value date (ISO 8601 date) of the bank transaction.",
-            "example": "2026-04-03",
-            "title": "Value Date"
-          },
-          "amount": {
-            "type": "number",
-            "description": "Transaction amount. Positive = credit (incoming); negative = debit (outgoing). CAMT convention.",
-            "example": 500.0,
-            "title": "Amount"
-          },
-          "currency": {
-            "type": "string",
-            "description": "ISO 4217 currency code.",
-            "minLength": 3,
-            "maxLength": 3,
-            "example": "EUR",
-            "default": "EUR",
-            "title": "Currency"
-          },
-          "counterpartyName": {
-            "type": "string",
-            "description": "Name of the counterparty as reported in the statement.",
-            "example": "Acme B.V.",
-            "nullable": true,
-            "title": "Counterparty Name"
-          },
-          "counterpartyIban": {
-            "type": "string",
-            "description": "IBAN of the counterparty, if present.",
-            "example": "NL91ABNA0417164300",
-            "nullable": true,
-            "title": "Counterparty IBAN"
-          },
-          "reference": {
-            "type": "string",
-            "description": "Payment reference (e.g. invoice number, kenmerk).",
-            "example": "INV-C-2026-0001",
-            "nullable": true,
-            "title": "Reference"
-          },
-          "narrative": {
-            "type": "string",
-            "description": "Free-text transaction description from the bank.",
-            "example": "Factuur INV-C-2026-0001 Acme B.V.",
-            "nullable": true,
-            "title": "Narrative"
-          },
-          "rawPayload": {
-            "type": "string",
-            "description": "The raw XML/text snippet from the source statement for audit purposes.",
-            "nullable": true,
-            "title": "Raw Payload"
-          },
-          "matchState": {
-            "type": "string",
-            "description": "Current matching state of the line.",
-            "enum": [
-              "unmatched",
-              "candidate",
-              "confirmed",
-              "routed-to-suspense"
-            ],
-            "example": "unmatched",
-            "default": "unmatched",
-            "title": "Match State"
-          },
-          "administrationId": {
-            "type": "string",
-            "description": "FK to the Administration owning this line (inherited from statement).",
-            "example": "adm-consultancy-nl",
-            "title": "Administration ID"
-          }
-        },
-        "x-openregister-lifecycle": {
-          "stateField": "matchState",
-          "states": [
-            "unmatched",
-            "candidate",
-            "confirmed",
-            "routed-to-suspense"
-          ],
-          "transitions": {
-            "emit-candidate": {
-              "from": "unmatched",
-              "to": "candidate",
-              "trigger": "aggregation-result",
-              "description": "Matching aggregation emits a candidate ReconciliationMatch for this line."
-            },
-            "confirm-match": {
-              "from": "candidate",
-              "to": "confirmed",
-              "trigger": "operator-or-auto-confirm",
-              "description": "Operator confirms (or autoConfirm=true triggers) the candidate match."
-            },
-            "reject-candidate": {
-              "from": "candidate",
-              "to": "unmatched",
-              "trigger": "operator-reject",
-              "description": "Operator rejects the candidate; line returns to unmatched for re-evaluation."
-            },
-            "route-to-suspense": {
-              "from": [
-                "unmatched",
-                "candidate"
-              ],
-              "to": "routed-to-suspense",
-              "trigger": "operator-action",
-              "description": "Operator marks line as \"unmatched final\". Lifecycle materialises a GLTransaction to the designated suspense account. Declarative per ADR-031."
-            }
-          }
-        },
-        "authorization": {
-          "create": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer"
-          ],
-          "read": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer",
-            "shillinq_auditor"
-          ],
-          "update": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer"
-          ]
-        }
-      },
       "MatchingRule": {
         "slug": "MatchingRule",
         "icon": "ClipboardCheckOutline",
@@ -14489,7 +14326,7 @@
             "description": "Per: aggregation that consumes active MatchingRule predicates and emits ReconciliationMatch candidates for each unmatched BankStatementLine. Evaluates rules in priority order (lower value first). Per ADR-031: no MatcherService.php: declared as aggregation metadata.",
             "source": "BankStatementLine",
             "filter": {
-              "matchState": "unmatched"
+              "status": "unmatched"
             },
             "joinSchema": "MatchingRule",
             "joinFilter": {

@@ -4,7 +4,7 @@ title: Dimensions (cost centres & projects)
 description: Track financial results by cost centre, project, or kostendrager using Shillinq's dimension system.
 ---
 
-# Dimensions — cost centres & projects
+# Dimensions: cost centres & projects
 
 **Dimensions** let you track income and expenses across multiple analysis axes beyond the standard GL account. Assign a dimension to a journal line and Shillinq reports not just *what* was spent but *where* and *for what*.
 
@@ -22,7 +22,7 @@ Typical use: you allocate shared overhead (rent, utilities, management salaries)
 
 ## Projects
 
-**Projects** in Shillinq track revenue and costs for specific time-bounded activities — client projects, internal initiatives, or product launches. Each project can have:
+**Projects** in Shillinq track revenue and costs for specific time-bounded activities. Client projects, internal initiatives, or product launches. Each project can have:
 - A budget (per cost category)
 - Start and end dates
 - Team members assigned
@@ -40,7 +40,7 @@ Each assignment also carries a rate card and an optional billing role, which dec
 
 ## Cost projects
 
-**Cost projects** are a simpler variant — just cost tracking without revenue or budgets. Use them for internal initiatives where you want to accumulate costs but don't invoice customers.
+**Cost projects** are a simpler variant. Just cost tracking without revenue or budgets. Use them for internal initiatives where you want to accumulate costs but don't invoice customers.
 
 ## Allocation rules
 
@@ -54,6 +54,6 @@ Go to **Bookkeeping → Allocation rules** to configure:
 
 ## Related
 
-- [General ledger](general-ledger.md) — view transactions filtered by dimension
-- [Journals](journals.md) — post manual allocation entries
-- [Balance sheet](balance-sheet.md) — dimensions feed into departmental P&L views
+- [General ledger](general-ledger.md): view transactions filtered by dimension
+- [Journals](journals.md): post manual allocation entries
+- [Balance sheet](balance-sheet.md): dimensions feed into departmental P&L views

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: BBV Reserves & Voorzieningen
-description: The accounting distinction, mutation routing, and BBV-conformant treatment of reserves and voorzieningen — including the taakveld 0.10 guard and the BBV art. 44 categorisation.
+description: The accounting distinction, mutation routing, and BBV-conformant treatment of reserves and voorzieningen. Including the taakveld 0.10 guard and the BBV art. 44 categorisation.
 ---
 
 # BBV Reserves & Voorzieningen
@@ -34,7 +34,7 @@ By the end of this guide you can:
 - The active administration is BBV-eligible.
 - The `Document` register is available (for the voorziening
   onderbouwingsdocument link).
-- An `algemene reserve` row already exists — created
+- An `algemene reserve` row already exists: created
   automatically by the `InitializeBbvAdministration` repair
   step on first BBV-tenant bootstrap. The repair step also
   guarantees taakveld `0.10` exists for every overheidslaag.
@@ -45,7 +45,7 @@ By the end of this guide you can:
 2. The route is `/bbv/reserves-voorzieningen`.
 3. The view has two tabs: **Reserves** and **Voorzieningen**.
 
-## Section 1 — Reserves tab
+## Section 1: Reserves tab
 
 The reserves table lists every `Reserve` for the administration:
 
@@ -59,7 +59,7 @@ The reserves table lists every `Reserve` for the administration:
 | Bodem | `Reserve.bodem` (cents) |
 | Saldo begin | `Reserve.saldoBeginJaar` |
 | Saldo eind | `Reserve.saldoEindJaar` (computed) |
-| Rentetoerekening | boolean — drives the rente-omslag posting |
+| Rentetoerekening | boolean. Drives the rente-omslag posting |
 | Looptijd einde | `Reserve.looptijdEinde` (date) |
 
 **Mutation routing (REQ-BBV-004).** Any GLLine that touches an
@@ -77,7 +77,7 @@ op het programma-taakveld (e.g. 5.3 Cultuurpresentatie). The
 guard fires; re-post on taakveld 0.10 and stamp the programme
 context in the toelichting instead.
 
-## Section 2 — Voorzieningen tab
+## Section 2: Voorzieningen tab
 
 The voorzieningen table lists every `Voorziening`:
 
@@ -96,10 +96,10 @@ The voorzieningen table lists every `Voorziening`:
 
 The BBV art. 44 categories are:
 
-- **a** — voorzieningen voor verplichtingen, verliezen en risico's.
-- **b** — voorzieningen ter egalisatie van kosten.
-- **c** — voorzieningen voor door derden beklemde middelen.
-- **d** — voorzieningen voor onderhoud (kapitaalgoederen).
+- **a**: voorzieningen voor verplichtingen, verliezen en risico's.
+- **b**: voorzieningen ter egalisatie van kosten.
+- **c**: voorzieningen voor door derden beklemde middelen.
+- **d**: voorzieningen voor onderhoud (kapitaalgoederen).
 
 **Mutation routing (REQ-BBV-004).** Postings to a voorziening
 account must carry `taakveld = Voorziening.taakveld` (the
@@ -111,7 +111,7 @@ if account.bbvClassificatie == 'voorziening' and gllLine.taakveld != voorziening
     fail with BBVConstraintError("REQ-BBV-004: voorzieningmutatie moet op taakveld {expected}")
 ```
 
-## Section 3 — Paragraaf-koppelingen
+## Section 3: Paragraaf-koppelingen
 
 The Weerstandsvermogen-paragraaf auto-populates from this
 workspace:
@@ -127,7 +127,7 @@ The Grondbeleid-paragraaf reads
 `voorzieningenGrondexploitatie` filtered on a sibling-spec
 `grondexploitatieMarker` flag.
 
-## Section 4 — Troubleshooting
+## Section 4: Troubleshooting
 
 ### Reserves tab shows no algemene reserve on a brand-new tenant
 
@@ -145,7 +145,7 @@ first, then link it on the voorziening form.
 
 Re-post on taakveld 0.10. If the mutatie is conceptueel een
 programma-uitgave, you book the programma-lasten on the
-programma-taakveld and the resultaatbestemming op 0.10 — twee
+programma-taakveld and the resultaatbestemming op 0.10. Twee
 journaalposten, niet één.
 
 ## What you have now
@@ -156,8 +156,8 @@ weerstandsvermogen- and onderhoud-paragrafen quantitatives.
 
 ## See also
 
-- [MVA-administratie](./bbv-mva-administratie.md) — the asset
+- [MVA-administratie](./bbv-mva-administratie.md): the asset
   side of the balans and the onderhoud-paragraaf.
-- [Paragrafen](./bbv-paragrafen.md) — where the quantitatives
+- [Paragrafen](./bbv-paragrafen.md): where the quantitatives
   surface to the auditor.
-- [BBV-overzicht](./bbv-compliance-overview.md) — orientation.
+- [BBV-overzicht](./bbv-compliance-overview.md): orientation.

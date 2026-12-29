@@ -38,11 +38,11 @@ reference is kept on the record.
 Deposit rules are set per **booking type** (for example "Studio Portrait
 Session"). A rule defines:
 
-- **Type** — `percentage` (for example 50% of the booking price) or `fixed` (a
+- **Type**: `percentage` (for example 50% of the booking price) or `fixed` (a
   set amount in euro cents).
-- **Due offset days** — how many days before the event the deposit is due. If the
+- **Due offset days**: how many days before the event the deposit is due. If the
   event is sooner than that, the deposit is due immediately.
-- **Refund policy** — `automatic_on_cancellation` to refund the moment a booking
+- **Refund policy**: `automatic_on_cancellation` to refund the moment a booking
   is cancelled, or `operator_approval` to queue a refund request for review.
 
 When a booking with a deposit rule is confirmed, Shillinq computes the deposit
@@ -66,9 +66,9 @@ stays stuck on **Pending**.
 The **Deposits** overview lists every deposit with its booking, amount, state,
 gateway, and due date. Filter by state to find:
 
-- **Failed** deposits — the error reason is shown so you can ask the customer to
+- **Failed** deposits: the error reason is shown so you can ask the customer to
   retry with another method.
-- **Pending** deposits past their due date — candidates for a reminder.
+- **Pending** deposits past their due date: candidates for a reminder.
 
 On a booking's detail view, the **Deposit** widget shows the current state, the
 amount, the payment link (while pending), and a link to the AR invoice.
