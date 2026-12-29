@@ -323,6 +323,7 @@ The contribution MUST declare one page per listable collection for every audienc
 column and action label MUST be Dutch, and no two pages of one audience MAY share a name.
 
 #### Scenario: A supplier's menu
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionScenariosTest.php::testASupplierMenuGroupsOrdersAndInvoices (phpunit: the supplier manifest holds the Inkooporders and Mijn facturen pages under the one group Opdrachten en facturen). Not asserted: the site drawing the menu
 - **GIVEN** a supplier signed in on the site
 - **WHEN** the site builds the menu
 - **THEN** "Inkooporders" and "Mijn facturen" MUST sit under "Opdrachten en facturen"
@@ -357,12 +358,16 @@ unreachable.
 
 #### Scenario: A member cancels and says why
 
+@e2e exclude covered in part by tests/Unit/Service/SubscriptionCancellationServiceTest.php::testACustomerEndsTheirOwnSubscription (phpunit: the customer's own active profile ends through endFromActive as the app with the chosen reason code and the trimmed note). Not asserted: the portal page's confirmation with its effective date, and the staff view showing the customer as the one who ended it
+
 - GIVEN the portal user of Fysio Linde B.V. with an active Maandabonnement Kracht Basis
 - WHEN they open Subscriptions in the portal, choose Cancel subscription and pick Switched provider with a short text
 - THEN the portal confirms the cancellation with its effective date
 - AND staff see the profile ended by the customer with that reason
 
 #### Scenario: A member cancels without a reason
+
+@e2e exclude covered in part by tests/Unit/Service/SubscriptionCancellationServiceTest.php::testAPausedSubscriptionEndsWithoutAReason (phpunit: a reason outside the fixed list is stored as not-given with no note). Not asserted: the portal's skipped reason question itself
 
 - GIVEN the same portal user
 - WHEN they cancel and skip the reason question
@@ -379,6 +384,7 @@ consumer without a portal account. The signed link MUST expire when the
 withdrawal period ends and MUST NOT open any other appointment.
 
 #### Scenario: A guest finds the withdrawal button from the confirmation mail
+@e2e exclude covered in part by tests/Unit/Service/Booking/WithdrawalLinkServiceTest.php::testAValidLinkOpensItsAppointmentUntilThePeriodEnds (phpunit: a signed link opens its appointment until the withdrawal period ends) and tests/Unit/Controller/PortalWithdrawalControllerTest.php::testAValidLinkWithdraws (phpunit: the link withdraws). Not asserted: the page showing the appointment and the button with its confirmation step
 
 - GIVEN M. Visser booked Knippen en kleuren through the widget of Kapsalon Knip on 2026-09-20 for 2026-10-15
 - WHEN she opens the withdrawal link in her confirmation mail on 2026-09-24
@@ -396,6 +402,7 @@ withdrawal period ends and MUST NOT open any other appointment.
 Shillinq's portal contribution SHALL declare the audience `employer`. For a subject with that audience it SHALL answer a manifest labelled "Facturen" holding only the `salesInvoices` and `paymentRequests` collections, with the customer's fields, and only the `pay` action. Both collections and the action SHALL be scoped by the company the session signs in for (portaliq `scopeClaim: "session.kvk"`): a row is the employer's when the customer it names (`customerId` on an invoice, `debtor.customerMasterId` on a payment request) is a `CustomerMaster` whose `kvkNumber` is the session's KVK number, through a one-hop join on `CustomerMaster`. The pay receiver SHALL accept the `employer` audience and SHALL treat as the owner only the customers registered under the assertion's `kvk` claim; without that claim, or with another company's number, nothing is payable, and a stored portal-account claim does not make an employer the owner (decision 29 Nov 2026, b-shillinq 04:24:23Z option (a)). So that a raised invoice reaches that scope, the contribution raise SHALL accept an optional `kvkNumber` (eight digits) on a recipient's debtor: the debtor resolver SHALL first take the customer with that `kvkNumber` in the administration, before the email lookup, and a customer it creates SHALL carry that `kvkNumber`; a malformed number SHALL be ignored.
 
 #### Scenario: An employer lists and pays an academy invoice
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionProviderTest.php::testTheEmployerManifestListsTheInvoicesAndThePayAction (phpunit: the employer manifest lists the invoices and payment requests with only the pay action) and tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAnEmployerPaysAnIssuedInvoice (phpunit: an employer signed in for the KVK number gets a checkout). Not asserted: the eHerkenning sign-in and the checkout amount
 
 - GIVEN learniq raised a course booking with the employer's company (KVK `12345678`) as the debtor's customer
 - WHEN the employer signs in to the portal with eHerkenning for KVK `12345678` and audience `employer`
@@ -420,6 +427,7 @@ Shillinq's portal contribution SHALL declare the audience `employer`. For a subj
 @e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheEmployerManifestListsTheInvoicesAndThePayAction (phpunit)
 
 #### Scenario: Another company does not pay
+@e2e exclude covered in part by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAnEmployerPaysOnlyForItsSessionCompany (phpunit: another company's number, no number and a malformed number are refused and nothing is saved). Not asserted: the other company's invoices missing from the list
 
 - GIVEN an employer session for KVK `87654321`, or a session without a KVK number
 - WHEN pay is chosen for an invoice of the company with KVK `12345678`
@@ -431,6 +439,7 @@ Shillinq's portal contribution SHALL declare the audience `employer`. For a subj
 The `customer` manifest MUST carry one page with `homeSection: true` and `menu: false` (portaliq's contract: its blocks join the overview another app opens /mijn with). It MUST hold a `salesInvoices` block with `display: rows`, the label "Facturen", at most three rows newest first, titled by its first line's item name (`titleTemplate: '{invoiceLines.0.itemName}'`, the invoice number when it has no lines), `amountField: grossAmount` and `statusField: lifecycleState`, a sub line "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" (`subtitleTemplate`) and, for `paid`, `written-off`, `cancelled` and `declined`, "factuur {invoiceNumber} · {invoiceDate}" (`subtitleTemplates`), followed by a cta "Alle facturen" to the salesInvoices page. The salesInvoices collection MUST name each lifecycle state in the customer's words (`issued` "Open", `paid` "Betaald", `overdue` "Te laat", ...). No other audience gets such a page.
 
 #### Scenario: Wilma's Facturen card on Mijn Zuidwaard
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionScenariosTest.php::testTheOverviewCardTitlesAndSubLinesTheInvoices (phpunit: the card shows the first line's item name, the sub line wording, three rows newest first) and tests/Unit/Portal/PortalContributionProviderTest.php::testTheCustomerReadsHerInvoicesOnTheOverview (phpunit: only the customer manifest holds the page). Not asserted: the rendered amounts and dates on Mijn Zuidwaard
 
 - GIVEN Wilma Brands (audience `customer`, claim `customerMasterId` her debtor) with a paid deposit invoice of € 6.560 and an open thermostat invoice of € 185
 - WHEN she opens /mijn on Mijn Zuidwaard
@@ -448,11 +457,13 @@ A Dutch portal MUST read them in Dutch and an English one in English. Identifier
 tones MUST NOT be translated.
 
 #### Scenario: Wilma Brands reads her invoices in English
+@e2e exclude covered by tests/Unit/Portal/PortalContributionScenariosTest.php::testTheInvoiceCardReadsInEnglish (phpunit)
 - GIVEN a portal with locales nl and en
 - WHEN the overview is read with `?lang=en`
 - THEN the invoice card reads "Invoices" and "All invoices", and an unpaid invoice reads "Unpaid"
 
 #### Scenario: The same card in Dutch
+@e2e exclude covered by tests/Unit/Portal/PortalContributionScenariosTest.php::testTheInvoiceCardReadsInDutch (phpunit)
 - GIVEN the same portal
 - WHEN the overview is read in Dutch
 - THEN the card reads "Facturen" and "Alle facturen", and an unpaid invoice reads "Open"
@@ -462,6 +473,7 @@ tones MUST NOT be translated.
 The `salesInvoices` collection MUST declare a `filter` on `lifecycleState` that lists only the states of an invoice sent to the customer (issued, overdue, disputed, paid, written-off, cancelled, declined), for every audience that reads it, so a draft invoice or one waiting for approval never shows in the portal, in the list or by id.
 
 #### Scenario: Wilma does not see a draft invoice
+@e2e exclude covered by tests/Unit/Portal/PortalContributionScenariosTest.php::testADraftInvoiceIsFilteredOut (phpunit: the filter lists only the sent states for every audience that reads invoices) and tests/Unit/Portal/PortalContributionProviderTest.php::testOnlySentInvoicesReachThePortal (phpunit)
 - GIVEN Wilma Brands has her open thermostat invoice and a draft invoice
 - WHEN she opens Facturen in Mijn Zuidwaard
 - THEN she sees the open invoice and her paid down payment, not the draft
@@ -471,6 +483,7 @@ The `salesInvoices` collection MUST declare a `filter` on `lifecycleState` that 
 Shillinq MUST contribute, for the `customer` audience, a collection `myBilling` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `deliveryMethod`, `iban`, `ibanHolder` and `paymentTermDays`, with `detail.fields` naming `deliveryMethod`, `iban` and `paymentTermDays`, and a page `billingOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myBilling}` that shows it as a detail card "Payment and invoices": how invoices reach her, the account for refunds in groups of four with the name on the account behind it ("{value} · {ibanHolder}", the bare account when no name is kept), and the payment term as "{value} days · iDEAL or bank transfer".
 
 #### Scenario: Wilma reads Betalen en facturen under Mijn gegevens
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionScenariosTest.php::testShePaysAndGetsInvoicesCardOnHerDetails (phpunit: the page, the non-listable record scoped to her own debtor and the wording of the three lines). Not asserted: the values portaliq renders, and a customer without a debtor reading no card
 - GIVEN Wilma Brands' debtor DEB-2017 sends invoices by e-mail, holds IBAN NL98BANK0000123456 in the name of W. Brands and a payment term of 14 days
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Betalen en facturen" with "Facturen ontvang je: in dit portaal en per e-mail, als pdf", "Rekening voor terugbetalingen: NL98 BANK 0000 1234 56 · W. Brands" and "Betaaltermijn: 14 dagen · iDEAL of overmaken", as board zuidwaard/PtAccount
@@ -481,6 +494,7 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myBilling` 
 Shillinq MUST contribute, for the `customer` audience, a collection `myContact` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `legalName`, `email`, `telephone`, `contactPreference` ("Best reached", how she prefers to be reached in her own words), `address` (format `address`) and `language` (in words), and a page `contactOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myContact}` that shows it as a detail card "Contact details".
 
 #### Scenario: Wilma reads her contact details under Mijn gegevens
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionScenariosTest.php::testSheReadsHerContactDetails (phpunit: the page, the six fields and their words). Not asserted: the values portaliq renders
 - GIVEN Wilma Brands' debtor DEB-2017 holds her name, e-mail address, 06 1234 5678, "overdag per sms, na 18.00 uur bellen", Dijkweg 14 in Zuiddrecht and language nl
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Liefst bereikbaar: overdag per sms, na 18.00 uur bellen", "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
@@ -490,6 +504,7 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 `myContact` MUST declare one row action, `contactEdit`: a `type: update` action on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, `minTrust: low`) whose `fields` are only `telephone` and `contactPreference`, with no `set`, so portaliq shows it as "Wijzigen" in the head of the Contact card and asks the two values. Name, e-mail address, address and language MUST NOT be in its fields: the e-mail address is where her portal sign-in link goes, which only staff or a substantial session may change (portaliq security review H2).
 
 #### Scenario: Wilma changes when she is best reached
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionScenariosTest.php::testSheChangesOnlyHowSheIsReached and tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerChangesHowSheIsReached (phpunit: the update action writes only the phone number and the preference on her own debtor). Not asserted: the saved text showing on the Contact card
 - GIVEN Wilma Brands' debtor DEB-2017 holds "overdag per sms, na 18.00 uur bellen"
 - WHEN she presses "Wijzigen" beside Contactgegevens on Mijn gegevens, writes "liefst na 17.00 uur bellen" and saves
 - THEN her debtor holds the new text, Contactgegevens reads it, and her e-mail address is unchanged
@@ -499,6 +514,7 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 `CustomerMaster` MUST carry `customerNumber` (the number the customer quotes, not the debtor number `customerId`) and `customerSince` (a date). Shillinq MUST contribute, for the `customer` audience, a collection `myCustomerLine` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `customerSince` and `customerNumber`, and a page `customerLineOnDetails` with `detailsSection: true`, `detailsLead: true`, `menu: false` and `record: {collection: myCustomerLine}` whose one text block reads "Customer since {customerSince} · customer number {customerNumber}" with `customerSince` written as month and year (portaliq's `months`). A debtor without either field reads no line.
 
 #### Scenario: Wilma reads the line under Mijn gegevens
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionScenariosTest.php::testSheReadsSinceWhenAndHerCustomerNumber (phpunit: the lead text block with its month and year). Not asserted: the rendered line
 - GIVEN Wilma Brands' debtor DEB-2017 holds customer number K-2024-0388 and customer since 12 June 2024
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" right under the heading, as board zuidwaard/PtAccount
@@ -508,6 +524,7 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 Shillinq MUST contribute, for the `customer` audience, a collection `myConsents` on her own `CustomerConsent` objects (scope field `customerId`, claim `customerMasterId`, not listable) projecting `title`, `description`, `kind` and `state`, a page `consentsOnDetails` with `detailsSection: true` and `menu: false` that shows them as rows with the state as a pill, and two `type: update` row actions, `consentOn` and `consentOff`, that write only `state`, take its value from the server (`set`) and are offered only on a consent in the other state (`rowWhen` `off` resp. `on`). A signed mandate (state `signed`) offers no switch.
 
 #### Scenario: Wilma turns on the photo of her installation
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerSwitchesHerConsents (phpunit: the two update actions write only the state and are offered only in the other state, a signed mandate has no switch). Not asserted: the stored change on her CustomerConsent and the rendered pills
 - GIVEN Wilma Brands has the signed ISDE mandate, looking along with her heat pump switched on and the photo of her installation on the website switched off
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Machtigingen en toestemmingen" with the three, "Getekend"/"Ondertekend" on the mandate without a button, "Aan" with "Uitzetten" on looking along and "Uit" with "Aanzetten" on the photo, as board zuidwaard/PtAccount
@@ -519,6 +536,7 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myConsents`
 Shillinq MUST declare on its `salesInvoices` collection a `documents` provider `invoiceDocuments` with the label "Documents", and its page `salesInvoices` MUST carry a `documents` block on that collection after its detail block, so portaliq lists the papers of the invoice the detail shows. The provider MUST answer, for one invoice portaliq proved to be the customer's, only the files on that invoice that OpenRegister holds a share for (what publishing a file creates), each titled by its file name without the extension, dated by its last change, with its type and size; an internal file in the same folder MUST NOT be listed. Without OpenRegister, or when the read fails, it MUST answer nothing.
 
 #### Scenario: Wilma opens the proof of payment of her down payment
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionScenariosTest.php::testTheInvoicePageListsItsDocuments (phpunit: the documents provider and the blocks on the invoice page, the proof only on a paid invoice). Not asserted: the shared pdfs the provider lists and the download
 - GIVEN the zuidwaard example set filed "Factuur VF-2026-0288" and "Betaalbewijs aanbetaling VF-2026-0288" as shared pdfs on Wilma Brands' paid down payment, and "Factuur VF-2026-0318" on her open thermostat invoice
 - WHEN she opens the down payment on Facturen in Mijn Zuidwaard
 - THEN she reads "Documenten" under the invoice with both papers, each with its day, "PDF" and its size, as board zuidwaard/PtInvoices's "Factuur als pdf" and "Betaalbewijzen"
@@ -533,6 +551,7 @@ portal `subscriptions` collection SHALL expose both, so the portal can measure
 an environment's users and storage in use against them.
 
 #### Scenario: The portal reads the contracted seats and storage
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionScenariosTest.php::testTheSubscriptionsCarryTheContractedSeatsAndStorage (phpunit: the subscriptions collection projects both fields). Not asserted: the values 420 and 2000000000000 on a row
 
 - GIVEN Gemeente Noorderwaard's active subscription of 420 licences and 2 TB
 - WHEN the portal reads the customer's subscriptions
