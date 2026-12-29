@@ -19571,6 +19571,7 @@
                                 "totalInclVat",
                                 "peppolSentAt",
                                 "peppolMessageId",
+                                "acknowledgedAt",
                                 "statusCode",
                                 "administrationId"
                             ],
@@ -19635,12 +19636,16 @@
                                     "order": 15,
                                     "label": "Peppol Message ID"
                                 },
-                                "statusCode": {
+                                "acknowledgedAt": {
                                     "order": 16,
+                                    "label": "Acknowledged by supplier"
+                                },
+                                "statusCode": {
+                                    "order": 17,
                                     "label": "Status"
                                 },
                                 "administrationId": {
-                                    "order": 17,
+                                    "order": 18,
                                     "label": "Administration"
                                 }
                             }

@@ -380,6 +380,10 @@
         {
             "appVersion": "0.6.0-beta.24",
             "versionsSha256": "f881af7164e9c15a29624cef8ebddeaafd3e178b23c0c5d7cc30008549bcb457"
+        },
+        {
+            "appVersion": "0.6.0-beta.25",
+            "versionsSha256": "60db103cd6182042b00cb43aad4605e15ccdd5fe4d774ac4a177b61f569993b0"
         }
     ],
     "versions": {
@@ -775,7 +779,7 @@
         "schema:ProvisionDisclosureTabel": "0.1.0",
         "schema:ProvisionMovement": "0.1.0",
         "schema:PublicSectorStatement": "0.1.0",
-        "schema:PurchaseOrder": "0.2.0",
+        "schema:PurchaseOrder": "0.3.0",
         "schema:PurchaseOrderLine": "0.1.0",
         "schema:QdmttReturn": "0.2.0",
         "schema:QualifyingAsset": "0.1.0",

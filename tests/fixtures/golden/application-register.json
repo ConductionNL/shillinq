@@ -2180,6 +2180,13 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\PurchaseOrderAcknowledgerInterface'",
+            "'OCA\\\\Shillinq\\\\Service\\\\PurchaseOrderAcknowledgementService'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\PurchaseOrderServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\PurchaseOrderService'"
         ]
