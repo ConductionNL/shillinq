@@ -131,6 +131,7 @@ The system SHALL satisfy this requirement: The `ProjectAssignment` schema SHALL 
 | `state` | enum | Yes | `planned`, `active`, `completed` |
 
 #### Scenario: A planned assignment can be activated
+@e2e exclude covered by tests/Unit/Scenario/ProjectAssignmentActivationScenarioTest.php::testAPlannedAssignmentAndItsActiveFormBothValidate and testTheLifecycleActivatesAPlannedAssignment (phpunit): the assignment validates as planned and as active, and the lifecycle's ungated activate transition leads from planned to active; hours logging that references the assignment is another scenario's concern; seen red with activate leading to completed
 
 - **GIVEN** a `ProjectAssignment` in `state: "planned"`
 - **WHEN** the operator transitions to `active`
