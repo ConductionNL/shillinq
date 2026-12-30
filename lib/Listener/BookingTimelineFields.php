@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Shillinq\Listener;
  * {@see BookingCreatedTimelinePublishListener} and
  * {@see BookingLifecycleTransitionListener}.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
  */
 final class BookingTimelineFields {
 
@@ -42,7 +42,7 @@ final class BookingTimelineFields {
 	 *
 	 * @return bool TRUE when the schema is "Appointment".
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
 	 */
 	public function isAppointmentSchema(string $schema): bool {
 		$normalised = strtolower(trim($schema));
@@ -57,7 +57,7 @@ final class BookingTimelineFields {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
 	 */
 	public function contactId(array $appointment): string {
 		return trim((string)($appointment['pipelinqContactId'] ?? ''));
@@ -71,7 +71,7 @@ final class BookingTimelineFields {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
 	 */
 	public function externalId(array $appointment): string {
 		return trim((string)($appointment['appointmentId'] ?? ''));
@@ -87,7 +87,7 @@ final class BookingTimelineFields {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
 	 */
 	public function metadata(array $appointment): array {
 		return [

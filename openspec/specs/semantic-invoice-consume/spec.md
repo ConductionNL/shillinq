@@ -48,6 +48,8 @@ editing the schemas' owning fragments), merged additively by
 - **THEN** it MUST return the `ARInvoice` schema, with no ambiguity WARN from
   a second shillinq schema implementing the same kind
 
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testExactlyOneSchemaImplementsEachKind (phpunit)
+
 #### Scenario: ns#Contract resolves to Contract
 
 - **GIVEN** shillinq is installed and `bookkeeping-ifrs15-revenue`'s
@@ -59,7 +61,10 @@ editing the schemas' owning fragments), merged additively by
   full definitions, it is the one definition that was always meant to answer
   this kind
 
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testExactlyOneSchemaImplementsEachKind (phpunit)
+
 #### Scenario: Absent provider stays null-safe
+@e2e exclude the resolver is OpenRegister's (ADR-048), not shillinq's: no code under lib/ resolves a semantic kind, so the null answer for an absent provider cannot be asserted in this repository. What this change adds is only the schema declarations, which tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php asserts (phpunit); null-safe degradation belongs in OpenRegister's resolver tests
 
 - **GIVEN** shillinq is not installed (or disabled)
 - **WHEN** any of the four kinds is resolved
@@ -127,6 +132,7 @@ resolved and/or an ADR-041 intake listener lands.
 @e2e exclude cross-app backend handoff; asserted via OR-side integration tests of the semantic-object-handoff engine, no shillinq UI surface in this change
 
 #### Scenario: Accepted pipelinq quote lands as a shillinq contract
+@e2e exclude partly covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffRulesAreKeyedToKinds and ::testHandoffMappingsNeverSetALifecycleState (phpunit: the rule is declared on the quote kind and sets no lifecycle state); the handoff engine is OpenRegister's and runs only on a live pipelinq and shillinq pair, so the created Contract and its validation are not asserted in this repository
 
 - **GIVEN** pipelinq and shillinq are installed and the OR handoff engine is
   live
@@ -139,6 +145,7 @@ resolved and/or an ADR-041 intake listener lands.
   `required` list demanding IFRS-15 fields)
 
 #### Scenario: Activated handed-off contract yields exactly one draft AR invoice
+@e2e exclude partly covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffMappingsNeverSetALifecycleState (phpunit: the invoice rule maps no lifecycle state, so what it creates starts as draft); the manual trigger and the one-invoice boundary belong to OpenRegister's handoff engine and are not asserted in this repository
 
 - **GIVEN** a shillinq `Contract` created by H1 (provenance present) with
   `direction = outbound` that has been activated
@@ -158,6 +165,8 @@ resolved and/or an ADR-041 intake listener lands.
 - **THEN** they MUST reference kinds (`ns#Quote`, `ns#Contract`,
   `ns#Invoice`) and MUST NOT contain a pipelinq schema slug, a shillinq
   schema slug as a resolution key, or an app id as the routing key
+
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffRulesAreKeyedToKinds (phpunit)
 
 ### Requirement: REQ-SIC-003 — Handed-off objects SHALL carry provenance links back to their source objects
 
@@ -188,6 +197,7 @@ chain MUST degrade null-safe when the providing app is uninstalled later.
 @e2e exclude additive schema properties + stored provenance; asserted via schema import + object round-trip checks, no UI change in this change
 
 #### Scenario: Handed-off invoice links to its contract
+@e2e exclude partly covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testDemoHandedOffInvoiceIsADraftLinkedToItsContract (phpunit: sourceContractReference holds the contract's pointer on the demo invoice); the engine-written relation entry and the audit trail's sourceApp and correlationId are written by OpenRegister and are not asserted in this repository
 
 - **GIVEN** an `ARInvoice` created by H2
 - **WHEN** the object is read
@@ -203,6 +213,8 @@ chain MUST degrade null-safe when the providing app is uninstalled later.
 - **WHEN** it is validated
 - **THEN** it MUST validate with `sourceContractReference` absent/null — the
   provenance properties MUST NOT be required
+
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testProvenancePointersAreBoundAndOptional (phpunit)
 
 ### Requirement: REQ-SIC-004 — Handed-off objects SHALL start in the schema's initial lifecycle state and never trigger accounting side effects on arrival
 
@@ -224,7 +236,10 @@ lifecycle.
 - **THEN** `lifecycleState` MUST be `draft`, no GLTransaction MUST have been
   materialised, and the invoice MUST NOT have been dispatched
 
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffMappingsNeverSetALifecycleState, ::testDemoHandedOffInvoiceIsADraftLinkedToItsContract (phpunit)
+
 #### Scenario: Handoff cannot inject a non-initial state
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffMappingsNeverSetALifecycleState (phpunit: no handoff mapping sets lifecycleState or status, so what a rule creates starts in the schema's initial state)
 
 - **GIVEN** a (malformed or malicious) handoff payload proposing
   `lifecycleState = issued`
@@ -255,6 +270,7 @@ dead a second way.
 @e2e exclude declarative notification rules; delivery is asserted via the OR notification engine's own tests + a manual NC bell check during verification
 
 #### Scenario: Handed-off contract notifies the finance group
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffNotificationsGoToTheFinanceGroupOnlyWithProvenance (phpunit: the created-trigger rule sends to the shillinq-finance group with a nl and en subject that names the number and carries no amount)
 
 - **GIVEN** the notification rules are imported
 - **WHEN** H1 creates a `Contract` with `sourceQuoteReference` set
@@ -263,6 +279,7 @@ dead a second way.
   the declared metadata fields
 
 #### Scenario: Operator-created objects do not notify as handoffs
+@e2e exclude covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffNotificationsGoToTheFinanceGroupOnlyWithProvenance (phpunit: the rule's filter requires the provenance pointer to hold a value, seen failing when the filter field is changed)
 
 - **GIVEN** an operator creates a `Contract` without provenance
 - **WHEN** the `created` trigger evaluates
@@ -289,6 +306,8 @@ survive that consolidation:
 
 
 #### Scenario: Consolidation re-points the marker, consumers unchanged
+@e2e exclude describes a future schema merge that has not happened, so there is nothing to run; partly covered by tests/Unit/Settings/SemanticInvoiceConsumeFragmentTest.php::testHandoffRulesAreKeyedToKinds and ::testExactlyOneSchemaImplementsEachKind (phpunit: the handoff rules name kinds, never a schema slug or an app id, and exactly one schema implements each kind, so the marker can move to another schema without a consumer change). Re-test when the consolidation lands.
+
 
 - **GIVEN** a future consolidation replaces `ARInvoice` with a merged canonical
   invoice schema

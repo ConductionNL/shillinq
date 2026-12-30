@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use RuntimeException;
 /**
  * Tests for the RBAC-scoped compliance export endpoint's error handling.
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
  */
 final class ComplianceExportControllerTest extends TestCase {
 

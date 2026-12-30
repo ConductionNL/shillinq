@@ -31,6 +31,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
+use OCA\Shillinq\Service\Ledger\ChartRoleMissingException;
+use OCA\Shillinq\Service\Ledger\LeaseLineAccounts;
 use OCA\Shillinq\Util\ObjectIdentifier;
 
 /**
@@ -52,6 +54,7 @@ class ExemptLeaseReclassificationBooking {
 	 * @param ObjectTransitionRunnerInterface $transitions    Posts a saved journal entry.
 	 * @param RegisterLocation                $settings       The register slug.
 	 * @param ChartRoleAccounts               $roles          Resolves the bank account.
+	 * @param LeaseLineAccounts               $lineAccounts   Resolves a recognition line's account from the chart.
 	 */
 	public function __construct(
 		private readonly ExemptLeaseExpense $expense,
@@ -61,6 +64,7 @@ class ExemptLeaseReclassificationBooking {
 		private readonly ObjectTransitionRunnerInterface $transitions,
 		private readonly RegisterLocation $settings,
 		private readonly ChartRoleAccounts $roles,
+		private readonly LeaseLineAccounts $lineAccounts,
 	) {
 	}//end __construct()
 
@@ -153,7 +157,7 @@ class ExemptLeaseReclassificationBooking {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @throws ExemptLeaseAccountMissingException When a recognition line has no account carrying its lease subtype.
+	 * @throws ChartRoleMissingException When the administration's chart marks roles but not one a recognition line needs.
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
@@ -164,7 +168,7 @@ class ExemptLeaseReclassificationBooking {
 			'journalNumber'    => $this->recognitionNumber(lease: $posting->lease, from: $term['from']),
 			'entryDate'        => $term['from'],
 			'description'      => 'IFRS 16 reclassification of lease '.(string) ($posting->lease['leaseNumber'] ?? '').' after extension',
-			'lines'            => $this->recognitionLines(accounts: $posting->accounts, opening: $opening),
+			'lines'            => $this->recognitionLines(administrationId: (string) ($posting->lease['administrationId'] ?? ''), opening: $opening),
 			'journalType'      => 'manual',
 			'approvalState'    => 'not-required',
 			'administrationId' => (string) ($posting->lease['administrationId'] ?? ''),
@@ -206,21 +210,21 @@ class ExemptLeaseReclassificationBooking {
 	}//end recognitionNumber()
 
 	/**
-	 * The recognition's journal lines, each posted to the account that carries its lease subtype.
+	 * The recognition's journal lines, each posted to the account the administration's chart gives its lease role.
 	 *
-	 * @param list<array<string,mixed>> $accounts The administration's accounts.
-	 * @param array<string,mixed>       $opening  The recognition result.
+	 * @param string              $administrationId The administration.
+	 * @param array<string,mixed> $opening          The recognition result.
 	 *
 	 * @return list<array<string,mixed>>
 	 *
+	 * @throws ChartRoleMissingException When the administration's chart marks roles but not one a line needs.
+	 *
 	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
 	 */
-	private function recognitionLines(array $accounts, array $opening): array {
-		$byType = array_column($accounts, 'accountNumber', 'leaseAccountSubtype');
-
+	private function recognitionLines(string $administrationId, array $opening): array {
 		return array_map(
 			fn (array $line): array => [
-				'accountNumber' => $this->accountFor(byType: $byType, subtype: (string) $line['leaseAccountSubtype']),
+				'accountNumber' => $this->lineAccounts->accountForLine(line: $line, administrationId: $administrationId),
 				'side'          => $line['side'],
 				'amount'        => $line['amount'],
 				'description'   => $line['narrative'],
@@ -228,27 +232,6 @@ class ExemptLeaseReclassificationBooking {
 			$opening['journalLines']
 		);
 	}//end recognitionLines()
-
-	/**
-	 * The account number that carries a lease subtype.
-	 *
-	 * @param array<string,mixed> $byType  The administration's account numbers by lease subtype.
-	 * @param string              $subtype The lease subtype.
-	 *
-	 * @return string
-	 *
-	 * @throws ExemptLeaseAccountMissingException When no account carries the subtype.
-	 *
-	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
-	 */
-	private function accountFor(array $byType, string $subtype): string {
-		$number = (string) ($byType[$subtype] ?? '');
-		if ($number === '') {
-			throw new ExemptLeaseAccountMissingException(subtype: $subtype);
-		}
-
-		return $number;
-	}//end accountFor()
 
 	/**
 	 * Save a journal entry as a draft and post it.

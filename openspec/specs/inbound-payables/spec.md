@@ -19,6 +19,7 @@ Shillinq SHALL publish `OCA\Shillinq\Event\PayableRaisedEvent` carrying amount, 
 @e2e exclude covered by tests/Unit/Service/InboundPayableServiceTest.php::testAnAppRaisesAPayable (phpunit)
 
 #### Scenario: A retry does not pay twice
+@e2e exclude a domain rule on events and journal entries, not browser behaviour; covered by tests/Unit/Service/InboundPayableServiceTest.php::testARetryAnswersTheFirstPayableAndAClashIsRefused (phpunit)
 
 - GIVEN that payable
 - WHEN dossiq raises DWS-2026-0042 again with the same amount and IBAN
@@ -29,6 +30,7 @@ Shillinq SHALL publish `OCA\Shillinq\Event\PayableRaisedEvent` carrying amount, 
 A user with `payment.administer` SHALL approve a requested payable, which books debit the expense account (from `inboundPayableExpenseAccounts`, by category, else by app) and credit `inboundPayableAccount`, and moves it to `approved`. Without an expense account the approval SHALL be refused before anything is booked.
 
 #### Scenario: A treasurer approves the penalty
+@e2e exclude a domain rule on events and journal entries, not browser behaviour; covered by tests/Unit/Service/InboundPayableServiceTest.php::testApproveBooksTheExpenseAndCallsBack (phpunit)
 
 - GIVEN the requested payable with category `dwangsom` mapped to 4390 and `inboundPayableAccount` 1610
 - WHEN the treasurer approves it
@@ -39,6 +41,7 @@ A user with `payment.administer` SHALL approve a requested payable, which books 
 A user with `payment.administer` SHALL mark an approved payable paid with a bank reference, bank account and date, which books debit `inboundPayableAccount` and credit the bank and moves it to `paid`, and SHALL reject a requested payable with a reason, which books nothing and moves it to `rejected`.
 
 #### Scenario: The payout leaves the bank
+@e2e exclude a domain rule on events and journal entries, not browser behaviour; covered by tests/Unit/Service/InboundPayableServiceTest.php::testMarkPaidClearsAgainstTheBankAndCallsBack (phpunit)
 
 - GIVEN the approved payable
 - WHEN the treasurer marks it paid with SEPA-777 from bank account 1100 on 2026-10-20
@@ -49,6 +52,7 @@ A user with `payment.administer` SHALL mark an approved payable paid with a bank
 After approve, mark paid and reject, shillinq SHALL post `{contractVersion, payableId, reference, correlationId, status, amount, currency, actualPaymentDate, bankReference, reason}` to the payable's callback URL with header `X-Shillinq-Signature` set to the hex HMAC-SHA256 of the body under the app's secret in `inboundPayableCallbackSecrets`. Without a secret it SHALL NOT send, and SHALL record why in `callbackError`. A failed callback SHALL NOT undo the step.
 
 #### Scenario: Dossiq hears that the penalty was paid
+@e2e exclude a domain rule on events and journal entries, not browser behaviour; covered by tests/Unit/Service/InboundPayableServiceTest.php::testMarkPaidClearsAgainstTheBankAndCallsBack (phpunit)
 
 - GIVEN a secret for dossiq
 - WHEN the payable is marked paid
@@ -59,12 +63,14 @@ After approve, mark paid and reject, shillinq SHALL post `{contractVersion, paya
 The app that raised a payable SHALL be able to withdraw it with `PayableCancelRequestedEvent` (source app, reference, reason) while it is `requested`, which moves it to `cancelled` with `cancelledAt` and `cancelledReason`, books nothing and sends no callback. Withdrawing a `cancelled` payable SHALL answer it again. An `approved`, `paid` or `rejected` payable, an unknown reference or an empty reason SHALL be refused and change nothing.
 
 #### Scenario: Dossiq withdraws a penalty payout under objection
+@e2e exclude a domain rule on events and journal entries, not browser behaviour; covered by tests/Unit/Service/InboundPayableServiceTest.php::testTheAppWithdrawsARequestedPayable (phpunit)
 
 - GIVEN dossiq raised payable DWS-2026-0042 and finance has not acted on it
 - WHEN dossiq sends the cancel command with reason "Bezwaar ingediend"
 - THEN the payable reads `cancelled` with that reason, and no journal entry and no callback follow
 
 #### Scenario: Finance already approved it
+@e2e exclude a domain rule on events and journal entries, not browser behaviour; covered by tests/Unit/Service/InboundPayableServiceTest.php::testWithdrawingIsRefusedOnceFinanceActed (phpunit)
 
 - GIVEN finance approved payable DWS-2026-0042
 - WHEN dossiq sends the cancel command

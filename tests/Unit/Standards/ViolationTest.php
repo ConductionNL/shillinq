@@ -11,13 +11,13 @@ namespace OCA\Shillinq\Tests\Unit\Standards;
 
 use JsonSerializable;
 use OCA\Shillinq\Standards\Violation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for Violation: what a rule violation serialises to.
- *
- * @covers \OCA\Shillinq\Standards\Violation
  */
+#[CoversClass(\OCA\Shillinq\Standards\Violation::class)]
 class ViolationTest extends TestCase {
 
 	/**

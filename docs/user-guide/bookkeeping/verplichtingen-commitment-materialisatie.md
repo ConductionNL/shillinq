@@ -8,7 +8,7 @@ description: How approving a purchase order or activating a contract automatical
 
 Dutch `verplichtingenadministratie` (BBV / Comptabiliteitswet) requires
 that budget is consumed **when the organisation becomes legally
-bound** — a purchase order is approved, a contract is signed — not
+bound**, a purchase order is approved, a contract is signed, not
 when the invoice later arrives. This guide covers the two additions
 that close that loop: automatic commitment creation from approvals,
 and a per-budget-line committed-vs-realised report.
@@ -26,11 +26,11 @@ how to read the committed-vs-realised report for a budget line.
   for your administration (Mandates and Budgets set up under
   **Commitments**).
 
-## Section 1 — Automatic commitment creation
+## Section 1: Automatic commitment creation
 
 When a purchase order reaches **Goedgekeurd** (approved), or a
 contract reaches **Active**, shillinq automatically raises a matching
-`Verplichting` (commitment) — you no longer need to open one by hand.
+`Verplichting` (commitment). You no longer need to open one by hand.
 The commitment carries a `Source reference` back to the originating
 purchase order or contract, and one budget line (`Verplichtingsregel`)
 per budget coding combination (programme + cost centre + fiscal year +
@@ -40,10 +40,10 @@ GL account).
   across several fiscal years, one budget line is created per year,
   each reserving budget independently.
 - **Repeated approvals.** Re-approving the same order never creates a
-  duplicate commitment — the source reference is the idempotency key.
+  duplicate commitment. The source reference is the idempotency key.
 - **Insufficient budget.** If there is not enough free budget room and
   no override-mandate applies, the purchase-order approval itself is
-  denied with the existing "insufficient budget" message — the
+  denied with the existing "insufficient budget" message. The
   commitment is never created unfunded.
 - **Override-mandate.** When an override-mandate holder (e.g. the CFO)
   covers the amount, the commitment is created anyway, the override
@@ -54,7 +54,7 @@ GL account).
   amount, the commitment is created in **In goedkeuring** (pending
   approval) status, exactly as if it had been raised manually.
 
-## Section 2 — Committed vs. realised per budget line
+## Section 2: Committed vs. realised per budget line
 
 Navigate to **Commitments → Committed vs. realised**. The table shows,
 for every budget coding combination, four columns:
@@ -74,9 +74,9 @@ columns to per-line granularity, so a controller can immediately see
 ## Troubleshooting
 
 - **A purchase-order approval fails with an "insufficient budget"
-  error.** This is expected fail-closed behaviour — either request an
+  error.** This is expected fail-closed behaviour. Either request an
   override-mandate, or reduce the order amount / wait for budget room
   to free up.
 - **No rows appear in the committed-vs-realised report.** No
-  commitments have been raised yet for this administration — approve
+  commitments have been raised yet for this administration. Approve
   a purchase order or activate a contract first.

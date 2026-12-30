@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -57,7 +57,7 @@ final class TaggedFileStore {
 	 *
 	 * @return Folder|null The leaf folder, or null when a segment is not a folder.
 	 *
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
 	 */
 	public function ensureFolder(Folder $base, array $segments): ?Folder {
 		$current = $base;
@@ -79,7 +79,7 @@ final class TaggedFileStore {
 	 *
 	 * @return string A name that does not yet exist in the folder.
 	 *
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
 	 */
 	public function uniqueName(Folder $folder, string $name): string {
 		if ($folder->nodeExists($name) === false) {
@@ -103,7 +103,7 @@ final class TaggedFileStore {
 	 *
 	 * @return void
 	 *
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
 	 */
 	public function applyTags(int $fileId, array $tags): void {
 		foreach ($tags as $tagName) {

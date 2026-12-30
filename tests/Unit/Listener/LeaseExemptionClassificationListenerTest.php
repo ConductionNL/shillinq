@@ -86,12 +86,12 @@ final class LeaseExemptionClassificationListenerTest extends TestCase {
 	 * @return LeaseExemptionClassificationListener
 	 */
 	private function listener(?array $policies, string $schema='LeaseContract'): LeaseExemptionClassificationListener {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		$resolver->method('matchesSchema')->willReturnCallback(
 			static fn (?object $entity, string $expectedSlug): bool => $expectedSlug === $schema
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('findAll')->willReturnCallback(
@@ -105,7 +105,7 @@ final class LeaseExemptionClassificationListenerTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('shillinq');
 
 		return new LeaseExemptionClassificationListener(
@@ -113,7 +113,7 @@ final class LeaseExemptionClassificationListenerTest extends TestCase {
 			classifier: new LeaseExemptionClassifier(),
 			objectService: $objects,
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end listener()
 

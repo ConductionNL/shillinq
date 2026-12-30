@@ -33,6 +33,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -44,15 +45,15 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * REQ-RPPO-001: one ProviderPayout per reported settlement, matched and booked.
  *
- * @covers \OCA\Shillinq\Service\Payout\PayoutIntakeService
- * @uses   \OCA\Shillinq\Service\Payout\PayoutMatchingService
- * @uses   \OCA\Shillinq\Service\Payout\PayoutPostingRule
- * @uses   \OCA\Shillinq\Service\PaymentRevenueAccountResolver
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.1
  */
+#[CoversClass(\OCA\Shillinq\Service\Payout\PayoutIntakeService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payout\PayoutMatchingService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payout\PayoutPostingRule::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentRevenueAccountResolver::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[UsesClass(RegisterSlug::class)]
 #[UsesClass(ObjectRows::class)]
 final class PayoutIntakeServiceTest extends TestCase {

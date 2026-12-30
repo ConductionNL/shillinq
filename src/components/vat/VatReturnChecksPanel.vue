@@ -13,7 +13,7 @@
  Rendered in VATReturnDetail's sidebar tab "Checks" (sidebar widgets get the
  loaded return as `objectData`).
 
- @spec openspec/changes/tax-vat-return-from-books/specs/bookkeeping-vat-btw-filing/spec.md
+ @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 -->
 
 <template>
@@ -72,7 +72,7 @@ export default {
 		 * The rows to show.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.3
 		 */
 		rows() {
 			return checkRows(this.checks)
@@ -82,7 +82,7 @@ export default {
 		 * The return's id.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.3
 		 */
 		returnId() {
 			return String(
@@ -97,7 +97,7 @@ export default {
 			/**
 			 * Run the checks once the return is loaded.
 			 *
-			 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.3
+			 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.3
 			 */
 			handler() {
 				this.load()
@@ -111,7 +111,7 @@ export default {
 		/**
 		 * Ask the server for the checks.
 		 *
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.3
 		 */
 		async load() {
 			if (this.returnId === '') {

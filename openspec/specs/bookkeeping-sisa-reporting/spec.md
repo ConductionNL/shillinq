@@ -96,6 +96,7 @@ Schema.org annotation: `schema:Report`.
   finding-severity-to-opinion mapping (0 findings = unqualified, 1-2 major
   = qualified, 3+ major or any critical = adverse, overdue remediation
   = disclaimer).
+@e2e exclude covered in part by tests/Unit/Service/SisaReportingServiceTest.php::testCalculateAuditOpinionAdverseCritical (phpunit: one critical finding and no major ones gives adverse), with the rest of the mapping in testCalculateAuditOpinionUnqualified, ::testCalculateAuditOpinionQualifiedOneMajor, ::testCalculateAuditOpinionQualifiedTwoMajor, ::testCalculateAuditOpinionAdverseThreeMajor and ::testCalculateAuditOpinionDisclaimerOverdue. Not asserted: the opinion being set when the report is finalized
 
 ### REQ-SISA-003: The `AuditDocument` schema SHALL declare a fixed minimum field set
 
@@ -370,6 +371,7 @@ The app SHALL compute, per specific grant received and year, the spending and in
 - WHEN the controller opens the SiSa appendix for 2026
 - THEN the spending indicator for D8 reads EUR 120,000
 - AND output indicators without a value are marked as missing
+@e2e exclude covered in part by tests/Unit/PublicSector/SisaAppendixTest.php::testTheSpendingOfASpecificGrantIsSummedFromTheBooksAndAnEmptyOutputIsMissing (phpunit: a specific grant with regulation code D8 and EUR 120,000 of posted spending in 2026 gives a D8/01 spending indicator of 120,000 from the books, with entered indicators read as entered and an empty one flagged missing). Not asserted: the appendix page
 
 ### Requirement: The appendix is exported for the annual accounts (REQ-SISA-013)
 
@@ -380,3 +382,4 @@ The app SHALL export the appendix as a table in the column order of the BZK temp
 - GIVEN a complete appendix for 2026
 - WHEN the controller chooses export
 - THEN a CSV downloads with one row per indicator in the BZK column order
+@e2e exclude covered in part by tests/Unit/PublicSector/SisaAppendixTest.php::testTheExportHasOneLinePerIndicatorInTheTemplateColumnOrder (phpunit: the CSV has a header and one line per indicator in the template column order, and a spreadsheet formula in a description is neutralised). Not asserted: the export action and the download

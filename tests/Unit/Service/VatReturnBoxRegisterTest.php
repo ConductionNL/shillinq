@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -117,7 +117,7 @@ final class VatReturnBoxRegisterTest extends TestCase {
 		self::assertTrue($first['success'], (string)($first['message'] ?? ''));
 
 		$boxes = [];
-		foreach ($store->setSchema('VatTariff')->findAll() as $tariff) {
+		foreach ($store->setSchema('VatTariff')->findAllRows() as $tariff) {
 			$boxes[$tariff['code']] = ($tariff['section'] ?? null);
 			self::assertSame([], RegisterSchema::errors(slug: 'VatTariff', object: $tariff), $tariff['code']);
 		}
@@ -140,6 +140,6 @@ final class VatReturnBoxRegisterTest extends TestCase {
 
 		$second = $service->seedBtwTariffs();
 		self::assertSame(0, $second['seeded']);
-		self::assertCount(10, $store->setSchema('VatTariff')->findAll());
+		self::assertCount(10, $store->setSchema('VatTariff')->findAllRows());
 	}//end testTheTariffSeederSeedsEveryTariffWithItsBoxOnce()
 }//end class

@@ -61,21 +61,21 @@ final class LeaseExemptionSupersedeListenerTest extends TestCase {
 	 * @return LeaseExemptionSupersedeListener
 	 */
 	private function listener(array $policies): LeaseExemptionSupersedeListener {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		$resolver->method('matchesSchema')->willReturnCallback(
 			static fn (?object $entity, string $expectedSlug): bool => $expectedSlug === 'LeasePortfolioExemption'
 		);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('findAll')->willReturn($policies);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object): ObjectEntityInterface {
 				$this->saved[] = $object;
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(type: ObjectEntityInterface::class);
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('shillinq');
 
 		return new LeaseExemptionSupersedeListener(
@@ -83,7 +83,7 @@ final class LeaseExemptionSupersedeListenerTest extends TestCase {
 			classifier: new LeaseExemptionClassifier(),
 			objectService: $objects,
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			container: $this->containerWithoutDeferral()
 		);
 	}//end listener()
@@ -94,7 +94,7 @@ final class LeaseExemptionSupersedeListenerTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function containerWithoutDeferral(): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(
 			new class ('no deferral') extends \RuntimeException implements NotFoundExceptionInterface {
 			}

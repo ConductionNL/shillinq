@@ -511,7 +511,7 @@
         },
         "x-openregister-aggregations": {
           "ib47TotalsPerTaxYear": {
-            "description": "Per-tax-year IB47 aggregation grouping IB47Record by (belastingjaar, opdrachtgeverId). Produces betalingenTotaal per recipient per year. Used for the final yearly batch assembly and for the dry-run vs final reconciliation invariant: final totals MUST equal sum of 12 monthly dry-runs (€0 tolerance).",
+            "description": "Per-tax-year IB47 aggregation grouping IB47Record by (belastingjaar, opdrachtgeverId). Produces betalingenTotaal per recipient per year. Used for the final yearly batch assembly and for the dry-run vs final reconciliation invariant: final totals MUST equal sum of 12 monthly dry-runs (€0 tolerance). BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "isDryRun": false
             },
@@ -535,7 +535,7 @@
             ]
           },
           "ib47DryRunTotalsPerMonth": {
-            "description": "Monthly dry-run aggregation for the reconciliation invariant check. Must equal the final yearly batch totals per recipient (€0 tolerance).",
+            "description": "Monthly dry-run aggregation for the reconciliation invariant check. Must equal the final yearly batch totals per recipient (€0 tolerance). BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "isDryRun": true
             },
@@ -555,7 +555,7 @@
             ]
           },
           "ib47ReconciliationCheck": {
-            "description": "Invariant check: final yearly batch totals per recipient MUST equal the sum of 12 monthly dry-run totals (€0 tolerance). Surfaced as a non-blocking warning when the invariant is violated before submission.",
+            "description": "Invariant check: final yearly batch totals per recipient MUST equal the sum of 12 monthly dry-run totals (€0 tolerance). Surfaced as a non-blocking warning when the invariant is violated before submission. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "taxYear",
               "clientId",

@@ -157,7 +157,7 @@
 		"KorDrempelMonitor": [
 			"uitgeslotenPosten"
 		],
-		"KostenpostDetail": [
+		"CostItemDetail": [
 			"kostencategorie"
 		],
 		"LeningDetail": [
@@ -238,12 +238,6 @@
 			"passivaTotal",
 			"resultaatTotal",
 			"balansSluit"
-		],
-		"Waterschapsbelastingen": [
-			"heffingType"
-		],
-		"WaterschapsbelastingenDetail": [
-			"heffingType"
 		],
 		"WerknemerDetail": [
 			"inDienstSinds",

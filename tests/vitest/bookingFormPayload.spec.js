@@ -6,7 +6,7 @@
  * decides it), `confirm` for "confirm at once", and the conflict override as
  * `overrideConflict` in the body (the server never read `?force=1`).
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

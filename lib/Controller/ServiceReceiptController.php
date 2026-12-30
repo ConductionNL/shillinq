@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+ * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * Service-receipt (prestatieverklaring) REST endpoints (create / add line /
  * confirm / accept).
  *
- * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+ * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
  */
 class ServiceReceiptController extends Controller {
 	/**
@@ -106,7 +106,7 @@ class ServiceReceiptController extends Controller {
 	 *                      validation; 401 anonymous; 404 on cross-tenant;
 	 *                      500 without stack trace.
 	 *
-	 * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+	 * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
@@ -141,7 +141,7 @@ class ServiceReceiptController extends Controller {
 	 *                      401 anonymous; 404 cross-tenant or missing
 	 *                      receipt/PO line.
 	 *
-	 * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+	 * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function addLine(string $id): JSONResponse {
@@ -171,7 +171,7 @@ class ServiceReceiptController extends Controller {
 	 *                      validation; 401 anonymous; 404 cross-tenant or
 	 *                      missing receipt; 409 on lifecycle conflict.
 	 *
-	 * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+	 * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function confirm(string $id): JSONResponse {
@@ -205,7 +205,7 @@ class ServiceReceiptController extends Controller {
 	 *                      validation; 401 anonymous; 404 cross-tenant or
 	 *                      missing receipt; 409 on lifecycle conflict.
 	 *
-	 * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+	 * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function accept(string $id): JSONResponse {

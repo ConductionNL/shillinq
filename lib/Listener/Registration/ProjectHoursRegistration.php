@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Shillinq\Listener\AssignmentHoursListener;
 use OCA\Shillinq\Listener\PrepaidDrawdownListener;
+use OCA\Shillinq\Listener\SickDayForecastListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -57,6 +58,11 @@ final class ProjectHoursRegistration {
 		// An approved humaniq time entry draws down a prepaid pool (REQ-RETN-015).
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
 			$context->registerEventListener(event: $event, listener: PrepaidDrawdownListener::class);
+		}
+
+		// A registered sick day recalculates the urencriterium forecast (REQ-URC-003).
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
+			$context->registerEventListener(event: $event, listener: SickDayForecastListener::class);
 		}
 
 	}//end register()

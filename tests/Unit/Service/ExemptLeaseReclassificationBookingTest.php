@@ -23,7 +23,6 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
-use OCA\Shillinq\Service\ExemptLeaseAccountMissingException;
 use OCA\Shillinq\Service\ExemptLeaseExpense;
 use OCA\Shillinq\Service\ExemptLeasePosting;
 use OCA\Shillinq\Service\ExemptLeaseReclassification;
@@ -31,6 +30,8 @@ use OCA\Shillinq\Service\ExemptLeaseReclassificationBooking;
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
 use OCA\Shillinq\Service\LeaseRecognitionService;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
+use OCA\Shillinq\Service\Ledger\ChartRoleMissingException;
+use OCA\Shillinq\Service\Ledger\LeaseLineAccounts;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Support\Cents;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -42,7 +43,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Covers OCA\Shillinq\Service\ExemptLeaseReclassificationBooking.
  */
-#[UsesClass(ExemptLeaseAccountMissingException::class)]
+#[UsesClass(LeaseLineAccounts::class)]
+#[UsesClass(ChartRoleMissingException::class)]
 #[CoversClass(ExemptLeaseReclassificationBooking::class)]
 #[UsesClass(ExemptLeasePosting::class)]
 #[UsesClass(ExemptLeaseExpense::class)]
@@ -103,8 +105,6 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 	private static function accounts(): array {
 		return [
 			['accountNumber' => '4410', 'leaseAccountSubtype' => 'short-term-lease-expense'],
-			['accountNumber' => '0710', 'leaseAccountSubtype' => 'rou-vehicles'],
-			['accountNumber' => '0810', 'leaseAccountSubtype' => 'lease-liability-noncurrent'],
 		];
 	}//end accounts()
 
@@ -115,9 +115,9 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 	 *
 	 * @return ExemptLeaseReclassificationBooking
 	 */
-	private function booking(array $objects): ExemptLeaseReclassificationBooking {
+	private function booking(array $objects, string $missingRole=''): ExemptLeaseReclassificationBooking {
 		$schema  = '';
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 		$service->method('setRegister')->willReturnSelf();
 		$service->method('setSchema')->willReturnCallback(
 			function (string $name) use (&$schema, $service): ObjectServiceInterface {
@@ -133,29 +133,38 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 		$service->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$schema): ObjectEntityInterface {
 				$this->saved[] = [$schema, $object];
-				$entity        = $this->createMock(originalClassName: ObjectEntityInterface::class);
+				$entity        = $this->createMock(type: ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn(['id' => 'obj-'.count($this->saved)]);
 				return $entity;
 			}
 		);
 
-		$transitions = $this->createMock(originalClassName: ObjectTransitionRunnerInterface::class);
+		$transitions = $this->createMock(type: ObjectTransitionRunnerInterface::class);
 		$transitions->method('run')->willReturnCallback(
 			function (string $objectId, string $action): void {
 				$this->posted[$objectId] = $action;
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: RegisterLocation::class);
+		$settings = $this->createMock(type: RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
-		$roles = $this->createMock(originalClassName: ChartRoleAccounts::class);
-		$roles->method('accountFor')->willReturn('1020');
+		$roles = $this->createMock(type: ChartRoleAccounts::class);
+		$roles->method('accountFor')->willReturnCallback(
+			static function (string $role) use ($missingRole): string {
+				if ($role === $missingRole) {
+					throw new ChartRoleMissingException($role);
+				}
+
+				return ['rou-vehicles' => '1570', 'lease-liability-noncurrent' => '2440'][$role] ?? '1020';
+			}
+		);
 
 		return new ExemptLeaseReclassificationBooking(
 			objectService: $service,
 			transitions: $transitions,
 			settings: $settings,
 			roles: $roles,
+			lineAccounts: new LeaseLineAccounts(roleAccounts: $roles),
 			expense: new ExemptLeaseExpense(),
 			reclassifier: new ExemptLeaseReclassification(),
 			recognition: new LeaseRecognitionService(calculator: new LeaseAmortizationCalculator())
@@ -201,7 +210,7 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 
 		$recognition = $journals[2][1];
 		self::assertSame('2024-03-01', $recognition['entryDate']);
-		self::assertSame(['0710', '0810'], array_column($recognition['lines'], 'accountNumber'));
+		self::assertSame(['1570', '2440'], array_column($recognition['lines'], 'accountNumber'));
 		self::assertSame(['debit', 'credit'], array_column($recognition['lines'], 'side'));
 		self::assertGreaterThan(0.0, $recognition['lines'][0]['amount']);
 		self::assertSame($recognition['lines'][0]['amount'], $recognition['lines'][1]['amount']);
@@ -257,22 +266,22 @@ final class ExemptLeaseReclassificationBookingTest extends TestCase {
 	}//end testAnAlreadyBookedReclassificationIsNotBookedTwice()
 
 	/**
-	 * A recognition line with no account carrying its lease subtype refuses the reclassification before anything is posted.
+	 * A recognition line whose role the administration's chart cannot resolve refuses the reclassification before anything is posted.
 	 *
 	 * @return void
 	 */
 	public function testAMissingRecognitionAccountRefusesBeforeAnythingIsPosted(): void {
 		$objects = [
-			'Account'      => [['accountNumber' => '4410', 'leaseAccountSubtype' => 'short-term-lease-expense']],
+			'Account'      => self::accounts(),
 			'JournalEntry' => [self::booked(month: '2024-01')],
 		];
-		$booking = $this->booking(objects: $objects);
+		$booking = $this->booking(objects: $objects, missingRole: 'rou-vehicles');
 
 		try {
 			$booking->reclassify(lease: self::lease(), term: ['months' => 24, 'from' => '2024-03-01']);
 			self::fail('The reclassification should be refused.');
-		} catch (ExemptLeaseAccountMissingException $e) {
-			self::assertSame('rou-vehicles', $e->subtype());
+		} catch (ChartRoleMissingException $e) {
+			self::assertSame('rou-vehicles', $e->getMessage());
 		}
 
 		self::assertSame([], $this->saved);

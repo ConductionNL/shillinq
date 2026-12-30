@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\InventoryValuationReportService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,15 +33,14 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the row normalisation and fallbacks of InventoryValuationReportService.
- *
- * @covers \OCA\Shillinq\Service\InventoryValuationReportService
- * @uses   \OCA\Shillinq\Service\StockLocation
- * @uses   \OCA\Shillinq\Service\StockLocationKey
- * @uses   \OCA\Shillinq\Service\StockMoveReplay
- * @uses   \OCA\Shillinq\Service\StockWindow
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\InventoryValuationReportService::class)]
+#[UsesClass(\OCA\Shillinq\Service\StockLocation::class)]
+#[UsesClass(\OCA\Shillinq\Service\StockLocationKey::class)]
+#[UsesClass(\OCA\Shillinq\Service\StockMoveReplay::class)]
+#[UsesClass(\OCA\Shillinq\Service\StockWindow::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 #[UsesClass(ObjectRows::class)]
 final class InventoryValuationReportEdgeTest extends TestCase {

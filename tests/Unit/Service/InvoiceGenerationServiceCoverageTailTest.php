@@ -41,6 +41,8 @@ use OCA\Shillinq\Service\VATCalculationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Service\Billing\PassThroughBilling;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -51,26 +53,25 @@ use RuntimeException;
 
 /**
  * The generator over an in-memory register with real collaborators.
- *
- * @covers \OCA\Shillinq\Service\InvoiceGenerationService
- * @uses   \OCA\Shillinq\Request\InvoiceGenerationRequest
- * @uses   \OCA\Shillinq\Service\BillableInvoiceRecords
- * @uses   \OCA\Shillinq\Service\BillableRateService
- * @uses   \OCA\Shillinq\Service\PaymentTerm
- * @uses   \OCA\Shillinq\Service\BillingModelEngine
- * @uses   \OCA\Shillinq\Service\EffectiveVersionPicker
- * @uses   \OCA\Shillinq\Service\RegisterRecordFinder
- * @uses   \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Service\StoredMoney
- * @uses   \OCA\Shillinq\Service\InvoiceDeduplicationService
- * @uses   \OCA\Shillinq\Service\RateCardResolver
- * @uses   \OCA\Shillinq\Service\RetainerResolver
- * @uses   \OCA\Shillinq\Service\Tax\VatTariffResolver
- * @uses   \OCA\Shillinq\Service\VATCalculationService
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\InvoiceGenerationService::class)]
+#[UsesClass(\OCA\Shillinq\Request\InvoiceGenerationRequest::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableInvoiceRecords::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableRateService::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentTerm::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillingModelEngine::class)]
+#[UsesClass(\OCA\Shillinq\Service\EffectiveVersionPicker::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterRecordFinder::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\StoredMoney::class)]
+#[UsesClass(\OCA\Shillinq\Service\InvoiceDeduplicationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\RateCardResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\RetainerResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\Tax\VatTariffResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\VATCalculationService::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class InvoiceGenerationServiceCoverageTailTest extends TestCase {
 	use BacksObjectService;
 

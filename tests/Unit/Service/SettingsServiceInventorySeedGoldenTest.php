@@ -32,7 +32,9 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -43,16 +45,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Inventory seed golden tests.
  *
- * @covers \OCA\Shillinq\Service\SettingsService
- * @covers \OCA\Shillinq\Service\InventorySeedService
- * @covers \OCA\Shillinq\Service\Seed\SeedImporter
- * @uses   \OCA\Shillinq\Service\Seed\SeedImport
- * @uses   \OCA\Shillinq\Service\Seed\SeedMessages
- * @uses   \OCA\Shillinq\Service\RegisterLocation
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[CoversClass(\OCA\Shillinq\Service\InventorySeedService::class)]
+#[CoversClass(\OCA\Shillinq\Service\Seed\SeedImporter::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedImport::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedMessages::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterLocation::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class SettingsServiceInventorySeedGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/settings-inventory-seed-golden.json';

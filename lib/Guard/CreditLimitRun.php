@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Shillinq\Guard;
 /**
  * One credit-limit check: what it reads and which invoices count toward it.
  *
- * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md
  */
 final class CreditLimitRun {
 	/**
@@ -101,7 +101,7 @@ final class CreditLimitRun {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md
 	 */
 	public function customerQuery(): array {
 		return [
@@ -117,7 +117,7 @@ final class CreditLimitRun {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md
 	 */
 	public function invoicePageQuery(int $page): array {
 		return [
@@ -136,7 +136,7 @@ final class CreditLimitRun {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md
 	 */
 	public function countsTowardOutstanding(mixed $line): bool {
 		$status = (string)($line['status'] ?? '');

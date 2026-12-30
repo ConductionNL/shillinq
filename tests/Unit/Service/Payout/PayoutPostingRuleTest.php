@@ -27,20 +27,22 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Service\Payout\PayoutPostingRule;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A payout books net to the bank, fees to bank costs, refunds against debtors and gross off clearing.
  *
- * @covers \OCA\Shillinq\Service\Payout\PayoutPostingRule
- * @uses   \OCA\Shillinq\Service\PaymentRevenueAccountResolver
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses   \OCA\Shillinq\Service\Ledger\ChartRoleAccounts
- * @uses   \OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.4
  */
+#[CoversClass(\OCA\Shillinq\Service\Payout\PayoutPostingRule::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentRevenueAccountResolver::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\ChartRoleAccounts::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class PayoutPostingRuleTest extends TestCase {
 
 	/**

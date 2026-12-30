@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-6
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,7 +48,7 @@ interface SmsProviderAdapterInterface {
 	 *
 	 * @return SmsSendResult Outcome of the send attempt (status + provider reference, no PII).
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-6
 	 */
 	public function send(
 		string $connectorId,

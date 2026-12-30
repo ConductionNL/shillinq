@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\Bunq;
 
 use OCA\Shillinq\Service\External\Bunq\BunqSyncResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The result value-object carries what it was built with.
- *
- * @covers \OCA\Shillinq\Service\External\Bunq\BunqSyncResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Bunq\BunqSyncResult::class)]
 final class BunqSyncResultTest extends TestCase {
 
 	/**

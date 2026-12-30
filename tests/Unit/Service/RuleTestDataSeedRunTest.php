@@ -210,7 +210,7 @@ final class RuleTestDataSeedRunTest extends TestCase {
 	 * @return array<string, int>
 	 */
 	private function runSeed(object $service, ?IUser $admin=null): array {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
@@ -265,7 +265,7 @@ final class RuleTestDataSeedRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testBackfillsATransaction(): void {
-		$admin   = $this->createMock(originalClassName: IUser::class);
+		$admin   = $this->createMock(type: IUser::class);
 		$service = self::objectService(
 			rows: [
 				'GLTransaction' => [

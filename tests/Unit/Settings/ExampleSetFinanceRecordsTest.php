@@ -154,4 +154,150 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 		$this->assertSame(expected: ['pieter'], actual: $members['shillinq_bookkeeper'] ?? null);
 		$this->assertSame(expected: ['pieter'], actual: $members['shillinq_controller'] ?? null);
 	}//end testPieterIsInTheGroupsThatReadTheRecords()
+
+	/**
+	 * The dashboard's receivables are current: every sales invoice is dated
+	 * relative to the install day, bills one of the set's own debtors, and its
+	 * amounts add up; one is overdue, one is paid, the rest are open.
+	 *
+	 * @spec openspec/changes/zuiddrecht-finance-seed/specs/example-set-finance/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDashboardInvoicesAreCurrentAndBillTheSetsDebtors(): void {
+		$objects  = self::objects();
+		$debtors  = [];
+		$invoices = [];
+		foreach ($objects as $key => $object) {
+			if ($object['schema'] === 'CustomerMaster') {
+				$debtors[] = '{{object:' . $key . '.id}}';
+			}
+
+			if ($object['schema'] === 'ARInvoice') {
+				$invoices[$key] = $object['data'];
+			}
+		}
+
+		$this->assertCount(expectedCount: 3, haystack: $debtors);
+		$this->assertCount(expectedCount: 5, haystack: $invoices);
+
+		$overdue = 0;
+		foreach ($invoices as $key => $invoice) {
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{date:-?\d+\}\}$/', string: $invoice['invoiceDate'], message: $key);
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{date:-?\d+\}\}$/', string: $invoice['dueDate'], message: $key);
+			$this->assertContains(needle: $invoice['customerId'], haystack: $debtors, message: $key);
+			$gross = $invoice['netAmount'] + $invoice['vatAmount'];
+			$lines = array_sum(array_column($invoice['invoiceLines'], 'netAmount'));
+			$this->assertEqualsWithDelta(expected: $invoice['grossAmount'], actual: $gross, delta: 0.001, message: $key);
+			$this->assertEqualsWithDelta(expected: $invoice['netAmount'], actual: $lines, delta: 0.001, message: $key);
+
+			$due = (int)substr($invoice['dueDate'], 7, -2);
+			if ($invoice['lifecycleState'] === 'issued' && $due < 0) {
+				$overdue++;
+			}
+		}
+
+		$this->assertSame(expected: 1, actual: $overdue, message: 'one open invoice is past its due date');
+		$states = array_values(array_unique(array_column($invoices, 'lifecycleState')));
+		sort($states);
+		$this->assertSame(expected: ['issued', 'paid'], actual: $states);
+	}//end testTheDashboardInvoicesAreCurrentAndBillTheSetsDebtors()
+
+	/**
+	 * The creditor side: De Linde invoiced the first delivery of the purchase
+	 * order, approved and due relative to the install day, its amounts adding up.
+	 *
+	 * @spec openspec/changes/zuiddrecht-finance-seed/specs/example-set-finance/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheSupplierInvoiceMatchesTheOrderAndAddsUp(): void {
+		$invoice = self::objects()['inkoopfactuur-de-linde-2026-0412'] ?? null;
+
+		$this->assertNotNull(actual: $invoice);
+		$this->assertSame(expected: 'SupplierInvoice', actual: $invoice['schema']);
+		$data = $invoice['data'];
+		$this->assertSame(expected: '{{object:payee-de-linde.id}}', actual: $data['supplierId']);
+		$this->assertSame(expected: ['{{object:purchase-order-io-2026-0087.id}}'], actual: $data['matchedPoIds']);
+		$this->assertSame(expected: 'approved', actual: $data['statusCode']);
+		$this->assertMatchesRegularExpression(pattern: '/^\{\{date:\d+\}\}$/', string: $data['dueDate']);
+		$this->assertSame(expected: $data['totalInclVat'], actual: $data['totalExclVat'] + $data['totalVat']);
+		$this->assertSame(expected: $data['totalExclVat'], actual: array_sum(array_column($data['lines'], 'lineExtension')));
+		$order = self::objects()['purchase-order-io-2026-0087']['data'];
+		$this->assertLessThanOrEqual(
+			expected: $order['totalExclVat'],
+			actual: $data['totalExclVat'],
+			message: 'a partial delivery bills no more than the order'
+		);
+	}//end testTheSupplierInvoiceMatchesTheOrderAndAddsUp()
+
+	/**
+	 * The ledger behind the revenue, result and cash figures: six full months
+	 * of posted, balanced transactions, dated relative to the install day, on
+	 * RGS MKB chart accounts the set itself declares in ADM-001 (revenue,
+	 * expenses, bank and debtors), because a fresh install seeds no chart there.
+	 *
+	 * @spec openspec/changes/zuiddrecht-finance-seed/specs/example-set-finance/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheLedgerIsPostedBalancedAndOnTheShippedChart(): void {
+		$chart = [];
+		$seed  = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/seeds/rgs-3.5-mkb.json'), true);
+		foreach ($seed['accounts'] as $account) {
+			$chart[$account['accountNumber']] = $account['accountType'];
+		}
+
+		$headers  = [];
+		$sums     = [];
+		$types    = [];
+		$declared = [];
+		foreach (self::objects() as $key => $object) {
+			if ($object['schema'] === 'GLTransaction') {
+				$headers['{{object:' . $key . '.id}}'] = $object['data'];
+			}
+
+			if ($object['schema'] === 'Account') {
+				$declared[$object['data']['accountNumber']] = $object['data']['accountType'];
+			}
+		}
+
+		foreach (self::objects() as $key => $object) {
+			if ($object['schema'] !== 'GLLine') {
+				continue;
+			}
+
+			$line = $object['data'];
+			$this->assertArrayHasKey(key: $line['transactionId'], array: $headers, message: $key);
+			$this->assertSame(expected: $headers[$line['transactionId']]['periodId'], actual: $line['periodId'], message: $key);
+			$this->assertArrayHasKey(key: $line['accountNumber'], array: $chart, message: $key);
+			$this->assertSame(
+				expected: $chart[$line['accountNumber']],
+				actual: ($declared[$line['accountNumber']] ?? null),
+				message: $key . ': the set declares the account'
+			);
+			$types[$chart[$line['accountNumber']]] = true;
+			$signed = $line['amount'];
+			if ($line['side'] === 'credit') {
+				$signed = -$line['amount'];
+			}
+
+			$sums[$line['transactionId']] = ($sums[$line['transactionId']] ?? 0.0) + $signed;
+		}
+
+		$this->assertCount(expectedCount: 24, haystack: $headers);
+		$months = [];
+		foreach ($headers as $ref => $header) {
+			$this->assertSame(expected: 'posted', actual: $header['state'], message: $ref);
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{date:m-[1-6]\+\d{1,2}\}\}$/', string: $header['postingDate'], message: $ref);
+			$this->assertSame(expected: '{{month:' . substr($header['postingDate'], 7, 3) . '}}', actual: $header['periodId'], message: $ref);
+			$this->assertEqualsWithDelta(expected: 0.0, actual: $sums[$ref] ?? null, delta: 0.001, message: $ref . ' balances');
+			$months[$header['periodId']] = true;
+		}
+
+		$this->assertCount(expectedCount: 6, haystack: $months);
+		ksort($types);
+		$this->assertSame(expected: ['assets', 'expenses', 'revenue'], actual: array_keys($types));
+		$this->assertSame(expected: 'assets', actual: $chart['1020']);
+	}//end testTheLedgerIsPostedBalancedAndOnTheShippedChart()
 }//end class

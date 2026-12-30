@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\KnownCostScheduleExpanderInterface;
 use OCA\Shillinq\Service\RecurringModifierExpander;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -73,9 +74,7 @@ final class MonthCountingScheduleExpander implements KnownCostScheduleExpanderIn
 	}
 }//end class
 
-/**
- * @covers \OCA\Shillinq\Service\RecurringModifierExpander
- */
+#[CoversClass(\OCA\Shillinq\Service\RecurringModifierExpander::class)]
 class RecurringModifierExpanderTest extends TestCase {
 
 	/**

@@ -1,22 +1,22 @@
 ---
 sidebar_position: 11
 title: Post a journal entry
-description: Author a manual journal entry (memoriaalboeking), a recurring template, or a reversing accrual — Shillinq materialises a balanced general-ledger transaction on post, with audit and approval-gate from OpenRegister.
+description: Author a manual journal entry (memoriaalboeking), a recurring template, or a reversing accrual. Shillinq materialises a balanced general-ledger transaction on post, with audit and approval-gate from OpenRegister.
 ---
 
 # Post a journal entry
 
 Shillinq's *journal entries* (*journaalposten*) are the human-authored
 construct above the general ledger. Every invoice, every bill, every
-bank line eventually lives in the GL — but the journal-entry page is
+bank line eventually lives in the GL. But the journal-entry page is
 where you author the postings the rest of the system cannot derive on
 its own. T1 of the bookkeeping foundation ships three sub-types:
 
-- **Manual** (*memoriaalboeking*) — a one-off correction, write-off,
+- **Manual** (*memoriaalboeking*). A one-off correction, write-off,
   reclassification, or opening-balance entry.
-- **Recurring** — a template that materialises a posting on a cadence
+- **Recurring**: a template that materialises a posting on a cadence
   (monthly subscription, depreciation schedule, periodic accrual).
-- **Reversing** — an accrual that automatically posts the opposite
+- **Reversing**: an accrual that automatically posts the opposite
   side at the start of the next designated period (year-end accrual,
   prepaid-expense recognition).
 
@@ -26,7 +26,7 @@ materialises exactly one balanced `GLTransaction` (per
 and gates the transition through OpenRegister's approval-workflow
 abstraction (per
 [REQ-JE-008](../../../openspec/changes/add-shillinq-bookkeeping-foundation/specs/bookkeeping-journal-entries/spec.md))
-— **never** through an app-local approvers table.
+**never** through an app-local approvers table.
 
 ## Goal
 
@@ -46,13 +46,13 @@ approval-gate has cleared.
 - The **bookkeeping role** on the Shillinq instance.
 - For an above-threshold journal: an approver in the
   `bookkeeping-approver` role (configured through OR's
-  approval-workflow extension — not through Shillinq).
+  approval-workflow extension. Not through Shillinq).
 
 ## Steps
 
 1. Open **Bookkeeping → Journaalposten** from the Shillinq navigation
    and click **New journal**. The journal form opens. Pick the
-   `journalType` — *manual*, *recurring*, or *reversing*. Set the
+   `journalType`. *manual*, *recurring*, or *reversing*. Set the
    **entry date** and a human-readable **description**.
 
    ![New journal form](/screenshots/user-guide/user/11-post-journal-entry-01.png)
@@ -82,7 +82,7 @@ approval-gate has cleared.
    starts from), `endsOn` (an end date, or *null* for open-ended), and
    `count` (a number of occurrences, or *null* for unbounded). The
    OpenRegister `ScheduledWorkflow` primitive consumes this cadence and
-   materialises a new `GLTransaction` per tick — Shillinq does **not**
+   materialises a new `GLTransaction` per tick. Shillinq does **not**
    run its own background job.
 
    ![Recurring cadence configuration](/screenshots/user-guide/user/11-post-journal-entry-04.png)
@@ -95,7 +95,7 @@ approval-gate has cleared.
 
 6. Click **Post**. If the administration policy says journals above a
    threshold (commonly €5 000) require approval, the journal
-   transitions `draft → pending` with `approvalState: pending` — an
+   transitions `draft → pending` with `approvalState: pending`. An
    approver in the configured role then approves or rejects. Below
    threshold (or when no policy applies), the journal transitions
    `draft → posted` directly with `approvalState: not-required` and
@@ -134,4 +134,4 @@ events, and the timestamps.
 - [Read your trial balance](09-trial-balance.md), where the materialised `GLTransaction` ultimately rolls up.
 - [Read your financial statements](08-financial-statements.md), the period-end view of all posted journals.
 - [Shillinq architecture overview](../../Technical/architecture.md), RGS, BBV, OR lifecycle, approval-workflow.
-- Foundation spec: [`add-shillinq-bookkeeping-foundation`](../../../openspec/changes/add-shillinq-bookkeeping-foundation/proposal.md) — the three deltas (chart of accounts, general ledger, journal entries).
+- Foundation spec: [`add-shillinq-bookkeeping-foundation`](../../../openspec/changes/add-shillinq-bookkeeping-foundation/proposal.md). The three deltas (chart of accounts, general ledger, journal entries).

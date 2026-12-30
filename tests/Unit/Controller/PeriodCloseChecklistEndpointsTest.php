@@ -32,15 +32,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Controller\PeriodCloseController
- * @uses   \OCA\Shillinq\Controller\PeriodCloseActor
- * @uses   \OCA\Shillinq\Kernel\Exception\PeriodCloseException
- */
+#[CoversClass(\OCA\Shillinq\Controller\PeriodCloseController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\PeriodCloseActor::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\PeriodCloseException::class)]
 final class PeriodCloseChecklistEndpointsTest extends TestCase {
 
 	/**

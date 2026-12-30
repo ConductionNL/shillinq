@@ -1,10 +1,10 @@
 ---
 sidebar_position: 2
-title: BADO Controleprotocol — Developer Guide
+title: BADO Controleprotocol. Developer Guide
 description: Technical reference for the Shillinq BADO controleprotocol stack (7 schemas, lifecycle state machines, OpenConnector events, aggregation queries, PDF/A export service, integration points, testing strategy).
 ---
 
-# BADO Controleprotocol — Developer Guide
+# BADO Controleprotocol: Developer Guide
 
 This document is the technical companion to the
 `bookkeeping-bado-controleprotocol` OpenSpec change. It explains the schema
@@ -17,7 +17,7 @@ toolchain. Audience: backend developers, integrators, SREs.
 
 The BADO stack is **declarative-first**: the seven schemas, their lifecycle,
 RBAC, events, aggregations and worked-example seeds live in
-`lib/Settings/register.d/bookkeeping-bado-controleprotocol.json` — an OpenAPI
+`lib/Settings/register.d/bookkeeping-bado-controleprotocol.json`. An OpenAPI
 3.1 fragment OpenRegister compiles into per-app register state.
 
 The cross-schema decision logic that the declarative engine cannot yet
@@ -33,9 +33,9 @@ ADR-031 (`requires:` callouts):
 
 One read-only HTTP controller exposes the aggregation + export:
 
-- `GET /api/bado/controleprotocol/aggregation?protocol_id={id}` — returns
+- `GET /api/bado/controleprotocol/aggregation?protocol_id={id}`: returns
   the server-computed per-topic aggregation + proposed opinion.
-- `GET /api/bado/controleprotocol/accountantsdossier?protocol_id={id}` —
+- `GET /api/bado/controleprotocol/accountantsdossier?protocol_id={id}`,
   builds and persists the bundle ZIP and returns the envelope (sha256,
   zipPath, signaturePending, retentionYears).
 
@@ -107,12 +107,12 @@ draft ──[submit]──> in-review ──[adopt]──> adopted ──[supers
 ```
 
 - `submit` (`draft → in-review`): `requires: BadoControleprotocolService::canSubmitForReview`
-  — all header fields must be populated; on transition the
+  all header fields must be populated; on transition the
   ToleranceMatrix + Materialiteit lock.
 - `adopt` (`in-review → adopted`): `requires: BadoControleprotocolService::canAdopt`
-  — `adoptionDecision.besluitnummer` + `datum` must be set; on transition
+  `adoptionDecision.besluitnummer` + `datum` must be set; on transition
   the system emits `audit.protocol.adopted` via OpenConnector.
-- `supersede` (`adopted → superseded`): purely declarative — a new
+- `supersede` (`adopted → superseded`): purely declarative. A new
   protocol for the same (organisation, auditYear) supersedes the old one.
 
 ### AuditFinding
@@ -123,10 +123,10 @@ open ──[agree]──> agreed ──[resolveAgreed]──> resolved
   └──[dispute]──> disputed ──[resolveDisputed]──> resolved
 ```
 
-- `agree`: `requires: BadoControleprotocolService::hasControllerResponse` —
+- `agree`: `requires: BadoControleprotocolService::hasControllerResponse`,
   controller-response field non-empty.
 - `resolveAgreed` / `resolveDisputed`: `requires: BadoControleprotocolService::isFourEyeComplete`
-  — both axes (`rechtmatigheid`, `getrouwheid`) carry severity AND both
+  both axes (`rechtmatigheid`, `getrouwheid`) carry severity AND both
   `controllerResponse` + `auditorConclusion` are populated.
 
 ### Materialiteit
@@ -185,7 +185,7 @@ Pipeline:
 6. Aggregate per topic: count by severity + sum cents per axis.
 7. Verdict: `materieelCount > 0 → adverse`, else
    `teCorrigerenCount > 0 → qualified`, else `acceptable`.
-8. Opinion (`deriveOpinion`): BADO decision tree — pervasive scope
+8. Opinion (`deriveOpinion`): BADO decision tree. Pervasive scope
    limitation → `oordeelonthouding`, materieel pervasive →
    `afkeurend`, materieel local → `met-beperking`, otherwise →
    `goedkeurend`.
@@ -294,16 +294,16 @@ resolved (cross-tenant or non-existent), 500 on unexpected failure.
 Three layers:
 
 1. **Pure-logic unit tests** (`BadoControleprotocolCalculatorTest`,
-   `BadoControleprotocolFragmentTest`) — assert tolerance-ceiling
+   `BadoControleprotocolFragmentTest`). Assert tolerance-ceiling
    validation, severity classification, opinion decision tree, fragment
    integrity (every `requires:` resolves to a real public method on the
    service).
 2. **Hermetic integration tests** (`BadoControleprotocolEndToEndTest`,
-   `BadoSisaBijlageIIATest`, `BadoFindingEscalationTest`) — wire the
+   `BadoSisaBijlageIIATest`, `BadoFindingEscalationTest`). Wire the
    production service + calculator + exporter through `InMemoryObjectService`
    and exercise the full lifecycle, the SiSa-bijlage IIA roll-up and the
    four-eye escalation workflow. No NC bootstrap, no OR runtime, no PKI.
-3. **Live-instance smoke tests** — out-of-scope for this PR; the
+3. **Live-instance smoke tests**: out-of-scope for this PR; the
    accountantsdossier export is exercised via the Playwright e2e
    harness once the docudesk adapter is wired.
 
@@ -321,18 +321,18 @@ the tests stay hermetic + portable.
 
 ## 11. Compliance references
 
-- BADO — Besluit Accountantscontrole Decentrale Overheden (Stb. 2006, 21),
+- BADO: Besluit Accountantscontrole Decentrale Overheden (Stb. 2006, 21),
   Article 5 lid 2 (statutory ceilings).
-- Gemeentewet art. 213 — accountantscontrole jaarrekening.
-- BBV — Besluit begroting en verantwoording provincies en gemeenten.
-- Notitie Materialiteit en Tolerantie (Commissie BBV) —
+- Gemeentewet art. 213. Accountantscontrole jaarrekening.
+- BBV: Besluit begroting en verantwoording provincies en gemeenten.
+- Notitie Materialiteit en Tolerantie (Commissie BBV),
   materialiteit ≤ 1% lasten / baten / balanstotaal.
-- Kadernota Rechtmatigheid — rechtmatigheidsoordeel + tolerantie.
-- SiSa-bijlage IIA — Ministerie van BZK, jaarlijkse update.
-- NV COS 700 / NV COS 705 — auditor opinion + qualification framework.
-- NV COS 230 — vier-ogen-principe.
-- NV COS 530 — monetary-unit-sampling.
-- ISO 19005-1:2005 — PDF/A-1 archival format.
-- ETSI EN 319 142-1 — PAdES B-LT long-term signature profile.
-- Archiefwet + Selectielijst Gemeenten 2020 (21.1) — 7-jaar retentie.
-- AFM Toezicht — vergunningsnummer-eis op `signOff`.
+- Kadernota Rechtmatigheid: rechtmatigheidsoordeel + tolerantie.
+- SiSa-bijlage IIA: Ministerie van BZK, jaarlijkse update.
+- NV COS 700 / NV COS 705: auditor opinion + qualification framework.
+- NV COS 230: vier-ogen-principe.
+- NV COS 530: monetary-unit-sampling.
+- ISO 19005-1:2005. PDF/A-1 archival format.
+- ETSI EN 319 142-1: PAdES B-LT long-term signature profile.
+- Archiefwet + Selectielijst Gemeenten 2020 (21.1). 7-jaar retentie.
+- AFM Toezicht: vergunningsnummer-eis op `signOff`.

@@ -25,13 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\RvO;
 
 use Error;
 use OCA\Shillinq\Service\External\RvO\RvORequestResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for RvORequestResult.
- *
- * @covers \OCA\Shillinq\Service\External\RvO\RvORequestResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\RvO\RvORequestResult::class)]
 class RvORequestResultTest extends TestCase {
 
 	/**

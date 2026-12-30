@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\IcpService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A non-iterable OpenRegister result yields no rows.
- *
- * @covers \OCA\Shillinq\Service\IcpService
  */
+#[CoversClass(\OCA\Shillinq\Service\IcpService::class)]
 final class IcpServiceCoverageTailTest extends TestCase {
 
 	/**

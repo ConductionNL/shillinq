@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Reporting\Statement;
 
+use OCA\Shillinq\Tests\Support\TestDoubles;
 use OCA\Shillinq\Reporting\StatementCalculator;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\FiscalYearContextService;
@@ -104,7 +105,7 @@ final class VanDijkLedger {
 	 * @return StatementCalculator
 	 */
 	public static function calculator(TestCase $test, array $rows): StatementCalculator {
-		$location = $test->getMockBuilder(RegisterLocation::class)->disableOriginalConstructor()->getMock();
+		$location = TestDoubles::builder($test, RegisterLocation::class)->disableOriginalConstructor()->getMock();
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 
 		return new StatementCalculator(new InMemoryObjectServiceStub($rows), $location, self::fiscalYears(test: $test));
@@ -119,10 +120,10 @@ final class VanDijkLedger {
 	 */
 	public static function fiscalYears(TestCase $test): FiscalYearContextService {
 		return new FiscalYearContextService(
-			$test->getMockBuilder(ContainerInterface::class)->getMock(),
-			$test->getMockBuilder(AdministrationContextService::class)->disableOriginalConstructor()->getMock(),
-			$test->getMockBuilder(IAppConfig::class)->getMock(),
-			$test->getMockBuilder(LoggerInterface::class)->getMock()
+			TestDoubles::builder($test, ContainerInterface::class)->getMock(),
+			TestDoubles::builder($test, AdministrationContextService::class)->disableOriginalConstructor()->getMock(),
+			TestDoubles::builder($test, IAppConfig::class)->getMock(),
+			TestDoubles::builder($test, LoggerInterface::class)->getMock()
 		);
 	}//end fiscalYears()
 

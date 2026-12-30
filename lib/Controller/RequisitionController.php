@@ -96,7 +96,7 @@ class RequisitionController extends Controller {
 	 *                      401 anonymous; 404 on cross-tenant; 500 without stack trace.
 	 *
 	 * @spec openspec/specs/purchase-requisition/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
@@ -129,7 +129,7 @@ class RequisitionController extends Controller {
 	 *                      invalid state; 500 without stack trace.
 	 *
 	 * @spec openspec/specs/purchase-requisition/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	#[NoAdminRequired]
 	public function submit(string $id): JSONResponse {
@@ -165,7 +165,7 @@ class RequisitionController extends Controller {
 	 *                      not submitted or budget insufficient; 500 without stack trace.
 	 *
 	 * @spec openspec/specs/purchase-requisition/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	#[NoAdminRequired]
 	public function approve(string $id): JSONResponse {
@@ -198,7 +198,7 @@ class RequisitionController extends Controller {
 	 *                      invalid state; 500 without stack trace.
 	 *
 	 * @spec openspec/specs/purchase-requisition/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	#[NoAdminRequired]
 	public function reject(string $id): JSONResponse {
@@ -235,7 +235,7 @@ class RequisitionController extends Controller {
 	 *                      500 without stack trace.
 	 *
 	 * @spec openspec/specs/purchase-requisition/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	#[NoAdminRequired]
 	public function convert(string $id): JSONResponse {
@@ -424,7 +424,7 @@ class RequisitionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	private function mapRuntimeError(\RuntimeException $e): JSONResponse {
 		$this->logger->error('RequisitionController: requisition action rejected', ['exception' => $e]);

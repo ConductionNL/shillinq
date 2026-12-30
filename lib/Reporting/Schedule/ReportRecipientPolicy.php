@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCP\IGroupManager;
 /**
  * Splits a schedule's recipients into those the owner may share with and the rest.
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
  */
 class ReportRecipientPolicy implements ReportRecipientPolicyInterface {
 
@@ -60,7 +60,7 @@ class ReportRecipientPolicy implements ReportRecipientPolicyInterface {
 	 *
 	 * @return array<int, string> The refused entries, empty when all are allowed.
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
 	 */
 	public function refused(string $ownerId, string $administrationId, array $recipients): array {
 		$refused = [];

@@ -96,7 +96,7 @@ final class ExemptLeaseExpenseBookingTest extends TestCase {
 	 */
 	private function booking(array $objects): ExemptLeaseExpenseBooking {
 		$schema  = '';
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 		$service->method('setRegister')->willReturnSelf();
 		$service->method('setSchema')->willReturnCallback(
 			function (string $name) use (&$schema, $service): ObjectServiceInterface {
@@ -112,22 +112,22 @@ final class ExemptLeaseExpenseBookingTest extends TestCase {
 		$service->method('saveObject')->willReturnCallback(
 			function (array $object): ObjectEntityInterface {
 				$this->saved[] = $object;
-				$entity        = $this->createMock(originalClassName: ObjectEntityInterface::class);
+				$entity        = $this->createMock(type: ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn(['id' => 'je-'.count($this->saved)]);
 				return $entity;
 			}
 		);
 
-		$transitions = $this->createMock(originalClassName: ObjectTransitionRunnerInterface::class);
+		$transitions = $this->createMock(type: ObjectTransitionRunnerInterface::class);
 		$transitions->method('run')->willReturnCallback(
 			function (string $objectId, string $action): void {
 				$this->posted[$objectId] = $action;
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: RegisterLocation::class);
+		$settings = $this->createMock(type: RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
-		$roles = $this->createMock(originalClassName: ChartRoleAccounts::class);
+		$roles = $this->createMock(type: ChartRoleAccounts::class);
 		$roles->method('accountFor')->willReturn('1020');
 
 		return new ExemptLeaseExpenseBooking(

@@ -481,6 +481,12 @@
             "example": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeeff/eneco-2026-04-0001.pdf",
             "title": "Source Document URI"
           },
+          "legacySourceDocumentUri": {
+            "type": "string",
+            "nullable": true,
+            "title": "Earlier source document link",
+            "description": "A docudesk://files/... link this record held before sourceDocumentUri took the attachment form, kept here by the upgrade when it could not map the link to an attachment."
+          },
           "sourceDocumentApp": {
             "type": "string",
             "enum": ["docudesk", "external"],
@@ -856,7 +862,7 @@
             ]
           },
           "agedPayablesTimeline": {
-            "description": "Aged Payables Timeline report: payment due dates with amounts and vendor summary. Excludes paid / written-off / voided.",
+            "description": "Aged Payables Timeline report: payment due dates with amounts and vendor summary. Excludes paid / written-off / voided. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "APTransaction",
             "where": {
               "state": {
@@ -894,7 +900,7 @@
             ]
           },
           "vendorOpenApBalance": {
-            "description": "Per-vendor open AP balance used by Vendor detail view and pre-payment-run checks. Aggregates open (state in issued/partially-paid/overdue/disputed) APTransaction totals by vendorId.",
+            "description": "Per-vendor open AP balance used by Vendor detail view and pre-payment-run checks. Aggregates open (state in issued/partially-paid/overdue/disputed) APTransaction totals by vendorId. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "APTransaction",
             "where": {
               "state": {

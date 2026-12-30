@@ -47,7 +47,7 @@ final class LeaseExemptionSupersedeJobTest extends TestCase {
 	 * @return LeaseExemptionSupersedeJob
 	 */
 	private function job(?object $listener): LeaseExemptionSupersedeJob {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		if ($listener === null) {
 			$container->method('get')->willThrowException(
 				new class ('not bound') extends \RuntimeException implements NotFoundExceptionInterface {
@@ -60,10 +60,10 @@ final class LeaseExemptionSupersedeJobTest extends TestCase {
 		return new LeaseExemptionSupersedeJob(
 			container: $container,
 			logger: new NullLogger(),
-			organisation: $this->createMock(originalClassName: OrganisationService::class),
-			userManager: $this->createMock(originalClassName: IUserManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			organisation: $this->createMock(type: OrganisationService::class),
+			userManager: $this->createMock(type: IUserManager::class),
+			userSession: $this->createMock(type: IUserSession::class),
+			time: $this->createMock(type: ITimeFactory::class)
 		);
 	}//end job()
 
@@ -73,7 +73,7 @@ final class LeaseExemptionSupersedeJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachBufferedEntryIsStamped(): void {
-		$listener = $this->createMock(originalClassName: LeaseExemptionSupersedeListener::class);
+		$listener = $this->createMock(type: LeaseExemptionSupersedeListener::class);
 		$seen     = [];
 		$listener->method('runDeferredStamp')->willReturnCallback(
 			function (array $entry) use (&$seen): void {

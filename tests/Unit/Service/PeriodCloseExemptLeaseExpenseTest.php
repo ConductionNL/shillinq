@@ -84,18 +84,18 @@ final class PeriodCloseExemptLeaseExpenseTest extends TestCase {
 	 * @return PeriodCloseService
 	 */
 	private function periodClose(ExemptLeaseExpenseBooking $booking): PeriodCloseService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('shillinq');
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturn(true);
-		$ageing = $this->createMock(originalClassName: SuspenseAgeingService::class);
+		$ageing = $this->createMock(type: SuspenseAgeingService::class);
 		$ageing->method('hasUnresolvedItems')->willReturn(false);
 
 		return new PeriodCloseService(
 			appConfig: $config,
 			groupManager: $groups,
 			suspenseAgeing: $ageing,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $this->store,
 			exemptLeaseExpense: $booking,
 		);
@@ -108,7 +108,7 @@ final class PeriodCloseExemptLeaseExpenseTest extends TestCase {
 	 */
 	public function testClosingAQuarterBooksEachMonth(): void {
 		$months  = [];
-		$booking = $this->createMock(originalClassName: ExemptLeaseExpenseBooking::class);
+		$booking = $this->createMock(type: ExemptLeaseExpenseBooking::class);
 		$booking->method('bookMonth')->willReturnCallback(
 			static function (string $administrationId, string $month) use (&$months): array {
 				$months[] = $administrationId.' '.$month;
@@ -128,7 +128,7 @@ final class PeriodCloseExemptLeaseExpenseTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingExpenseAccountRefusesTheClose(): void {
-		$booking = $this->createMock(originalClassName: ExemptLeaseExpenseBooking::class);
+		$booking = $this->createMock(type: ExemptLeaseExpenseBooking::class);
 		$booking->method('bookMonth')->willThrowException(new ExemptLeaseAccountMissingException(subtype: 'short-term-lease-expense'));
 
 		try {
@@ -138,7 +138,7 @@ final class PeriodCloseExemptLeaseExpenseTest extends TestCase {
 			self::assertStringContainsString(needle: 'GL account for short-term lease expense not found', haystack: $e->getMessage());
 		}
 
-		$period = (array) $this->store->setSchema('FiscalPeriod')->findAll()[0];
+		$period = $this->store->setSchema('FiscalPeriod')->findAllRows()[0];
 		self::assertSame(expected: 'closing', actual: $period['state']);
 	}//end testMissingExpenseAccountRefusesTheClose()
 }//end class

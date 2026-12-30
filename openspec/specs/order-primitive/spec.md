@@ -39,7 +39,7 @@ One read-only Order index (slug `OrderPrimitive`) over purchase orders, subsidie
 
 ### Requirement: REQ-ORD-001 — Order is a single typed primitive
 The system SHALL offer purchase orders, sales orders, subsidies and ZZP engagements
-through one `Order` schema discriminated by `orderType` (`purchase | sales | subsidie |
+through one `Order` schema discriminated by `orderType` (`purchase | sales | subsidy |
 engagement`) and a `direction` (`incoming | outgoing`), as a read-only unified index
 over the separate schemas. `PurchaseOrder`, `Subsidie` and `DBAOpdracht` SHALL stay the
 records their domain services write and read; no step deletes or retires them.
@@ -50,25 +50,29 @@ records their domain services write and read; no step deletes or retires them.
 > were dropped; no data is deleted.
 
 #### Scenario: the source records stay
-@e2e exclude data-model rule (no browser surface): covered by FoldIntoOrderTest (sources untouched) and the absence of any retire step in appinfo/info.xml.
+@e2e exclude data-model rule (no browser surface): covered by FoldIntoOrderTest::testSourceRecordsStayUnchangedAfterTheFold (the three source schemas hold exactly their rows after the fold, and no retire step for them is in appinfo/info.xml).
 - **WHEN** the fold has run
 - **THEN** every Subsidie, PurchaseOrder and DBAOpdracht row still exists unchanged
   and remains the record its services use.
 
 #### Scenario: a subsidie is an Order of type subsidie
+@e2e exclude data-model rule (no browser surface): covered by phpunit tests/Unit/Settings/OrderPrimitiveSchemaTest.php::testASubsidyOrderCarriesTheSchemeTheDecisionAndTheFiveStateAmounts, which fails when the field group loses a field named here.
 - **WHEN** a grant is recorded
-- **THEN** it is an `Order` with `orderType = subsidie` carrying the regeling,
-  beschikking and the five state-amounts on its `subsidie` field group.
+- **THEN** it is an `Order` with `orderType = subsidy` carrying the scheme
+  (`schemeName`, `schemeArticle`), the decision (`decisionUri`) and the five
+  state-amounts on its `subsidy` field group.
 
 #### Scenario: a purchase order is an Order of type purchase
+@e2e exclude data-model rule (no browser surface): covered by phpunit tests/Unit/Settings/OrderPrimitiveSchemaTest.php::testAPurchaseOrderCarriesTheSupplierAndTheAmountFields, which fails when the field group loses a field named here.
 - **WHEN** a PO is raised
 - **THEN** it is an `Order` with `orderType = purchase` carrying supplier + 3-way fields.
 
 #### Scenario: a DBA engagement is an Order of type engagement
+@e2e exclude data-model rule (no browser surface): covered by phpunit tests/Unit/Settings/OrderPrimitiveSchemaTest.php::testAnEngagementOrderCarriesTheModelAgreementAndTheRiskLevel, which fails when the field group loses a field named here.
 - **WHEN** a ZZP engagement (DBAOpdracht) is recorded
 - **THEN** it is an `Order` with `orderType = engagement` carrying the
-  modelovereenkomst reference, risicoklasse (risicoNiveau) and DBA-specific
-  fields on its `engagement` field group.
+  model agreement reference (`modelAgreementId`), risk level (`riskLevel`) and
+  DBA-specific fields on its `engagement` field group.
 
 ### Requirement: REQ-ORD-002 — Type-aware lifecycle preserves each domain's states
 Each `orderType` SHALL retain its own lifecycle state vocabulary, enforced by
@@ -77,12 +81,13 @@ audit field dropped in the merge.
 
 #### Scenario: subsidie keeps its statutory lifecycle
 - **WHEN** a subsidie Order advances
-- **THEN** it follows aanvraag → verleend → vastgesteld → uitbetaald → teruggevorderd
-  → afgehandeld, identical to the Subsidie schema.
+- **THEN** it follows request → granted → determined → disbursed → reclaimed → handled
+  (the English names of aanvraag, verleend, vastgesteld, uitbetaald,
+  teruggevorderd and afgehandeld), identical to the Subsidie schema.
 
 #### Scenario: a transition never crosses orderType boundaries
-- **WHEN** an Order of `orderType = subsidie` is evaluated for a transition
-- **THEN** only transitions tagged `orderType = subsidie` (and whose `from`/`to`
+- **WHEN** an Order of `orderType = subsidy` is evaluated for a transition
+- **THEN** only transitions tagged `orderType = subsidy` (and whose `from`/`to`
   states belong to the subsidie vocabulary) are legal — a purchase or
   engagement transition can never apply.
 

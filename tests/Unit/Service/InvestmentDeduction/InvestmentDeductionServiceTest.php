@@ -33,6 +33,8 @@ use OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService;
 use OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionTables;
 use OCA\Shillinq\Service\RegisterBinding;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -40,17 +42,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Bakkerij De Korenaar's 2026 investments, over the shipped 2026 tables.
- *
- * @covers \OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService
- * @covers \OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionTables
- * @uses   \OCA\Shillinq\Service\RegisterBinding
- * @uses   \OCA\Shillinq\Guard\InvesteringsaftrekEligibilityGuard
- * @uses   \OCA\Shillinq\Guard\AssetEligibilityCheck
- * @uses   \OCA\Shillinq\Guard\KiaSchalenLookup
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses   \OCA\Shillinq\Kernel\Exception\InvestmentDeductionRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService::class)]
+#[CoversClass(\OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionTables::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
+#[UsesClass(\OCA\Shillinq\Guard\InvesteringsaftrekEligibilityGuard::class)]
+#[UsesClass(\OCA\Shillinq\Guard\AssetEligibilityCheck::class)]
+#[UsesClass(\OCA\Shillinq\Guard\KiaSchalenLookup::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\InvestmentDeductionRefusedException::class)]
 class InvestmentDeductionServiceTest extends TestCase {
 
 	/**

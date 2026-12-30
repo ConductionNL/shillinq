@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-15
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Aggregates onderneming + loondienst hours and emits the grotendeels-criterium marking.
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-15
  */
 final class GrotendeelsCriteriumService {
 	/**
@@ -66,7 +66,7 @@ final class GrotendeelsCriteriumService {
 	 *
 	 * @return float Total onderneming hours (post-cap).
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-15
 	 */
 	public function telOndernemingsUren(array $dagregistraties): float {
 		$total = 0.0;
@@ -94,7 +94,7 @@ final class GrotendeelsCriteriumService {
 	 *
 	 * @return string NIET_TOEPASSELIJK / GROTENDEELS_ONDERNEMING / NIET_GROTENDEELS_ONDERNEMING.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-15
 	 */
 	public function classifeer(float $enterpriseHours, float $employmentHours): string {
 		return $this->guard->bepaalGrotendeelsCriterium(
@@ -116,7 +116,7 @@ final class GrotendeelsCriteriumService {
 	 *
 	 * @return array{largelyCriterium: string, blokkeertZelfstandigenaftrek: bool}
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-15
 	 */
 	public function bouwPatch(array $dagregistraties, float $employmentHours): array {
 		$enterpriseHours = $this->telOndernemingsUren(dagregistraties: $dagregistraties);
