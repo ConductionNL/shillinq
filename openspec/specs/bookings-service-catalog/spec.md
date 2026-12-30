@@ -71,8 +71,10 @@ Schema.org annotation: `schema:Service`.
 #### Scenario: Schema validator accepts a minimal service
 
 - **GIVEN** the schema
-- **WHEN** `{name:"Haircut", code:"haircut", duration:30, basePrice:25.00, currency:"EUR", serviceCategory:"Hair", status:"active", administrationId:"adm-1"}` is saved
+- **WHEN** `{serviceId:"svc-1", name:"Haircut", code:"haircut", duration:30, basePrice:25.00, currency:"EUR", serviceCategory:"Hair", status:"active", administrationId:"adm-1"}` is saved
 - **THEN** validation MUST pass.
+
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testAMinimalServiceValidatesAndNeedsItsIdentifyingFields (phpunit)
 
 #### Scenario: Negative durations and buffers are rejected
 

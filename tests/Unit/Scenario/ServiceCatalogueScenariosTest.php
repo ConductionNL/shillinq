@@ -82,6 +82,34 @@ final class ServiceCatalogueScenariosTest extends TestCase
     }//end testAServiceMovesFromActiveToArchivedAndBack()
 
     /**
+     * Scenario: Schema validator accepts a minimal service.
+     *
+     * @return void
+     */
+    public function testAMinimalServiceValidatesAndNeedsItsIdentifyingFields(): void
+    {
+        $service = [
+            'serviceId'        => 'svc-1',
+            'administrationId' => 'adm-1',
+            'code'             => 'haircut',
+            'name'             => 'Haircut',
+            'duration'         => 30,
+            'basePrice'        => 25.00,
+            'currency'         => 'EUR',
+            'serviceCategory'  => 'Hair',
+            'status'           => 'active',
+        ];
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'Service', object: $service));
+
+        foreach (['serviceId', 'administrationId', 'code', 'name', 'duration', 'serviceCategory'] as $field) {
+            $incomplete = $service;
+            unset($incomplete[$field]);
+            $errors = RegisterSchema::errors(slug: 'Service', object: $incomplete);
+            $this->assertNotSame(expected: [], actual: $errors, message: $field . ' is required');
+        }
+    }//end testAMinimalServiceValidatesAndNeedsItsIdentifyingFields()
+
+    /**
      * Scenarios: Fixed-price service; Dynamic-price service signals complexity ahead.
      *
      * @return void
