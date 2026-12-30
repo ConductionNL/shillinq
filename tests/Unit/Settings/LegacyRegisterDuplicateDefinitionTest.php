@@ -49,7 +49,6 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 		'SalesOrderLine',
 		'VatCorrection',
 		'VatReturn',
-		'Voorziening',
 		'ZzpDeduction',
 	];
 
