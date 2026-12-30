@@ -149,6 +149,54 @@ final class InventoryValuationReportServiceTest extends TestCase {
 	}//end testValuationAsOfBeforeIssue()
 
 	/**
+	 * A stock of 100 units at a unit cost of 45.00 is valued at 100 x 45.00 = 4500.00.
+	 *
+	 * @spec openspec/specs/inventory-stock-tracking/spec.md#cost-is-used-for-valuation
+	 *
+	 * @return void
+	 */
+	public function testAStockIsValuedAtItsQuantityTimesItsUnitCost(): void {
+		$os = new InMemoryObjectService();
+		$os->seed(
+			schema: 'StockMove',
+			rows: [
+				[
+					'id' => 'mv-1',
+					'itemId' => 'LAPTOP-001',
+					'movementType' => 'receipt',
+					'destinationLocationId' => 'WH-A',
+					'quantity' => 100.0,
+					'unitCost' => 45.0,
+					'lifecycleState' => 'posted',
+					'postedAt' => '2026-04-01T09:00:00Z',
+					'administrationId' => 'adm-1',
+				],
+			]
+		);
+		$os->seed(
+			schema: 'InventoryValuation',
+			rows: [
+				[
+					'id' => 'iv-1',
+					'productId' => 'LAPTOP-001',
+					'warehouse' => 'WH-A',
+					'status' => 'active',
+					'valuationMethod' => 'FIFO',
+					'administrationId' => 'adm-1',
+				],
+			]
+		);
+
+		$report = $this->makeService(os: $os)->valuationAsOf(administrationId: 'adm-1', asOfDate: '2026-04-30');
+
+		self::assertSame(4500.0, $report['totalValue']);
+		self::assertSame(100.0, $report['totalQuantity']);
+		self::assertSame(45.0, $report['lines'][0]['unitCost']);
+		self::assertSame(4500.0, $report['lines'][0]['totalValue']);
+
+	}//end testAStockIsValuedAtItsQuantityTimesItsUnitCost()
+
+	/**
 	 * As-of a date AFTER the 35-unit issue: FIFO consumes 30@10 + 5@12,
 	 * leaving 15@12 = 180,00, qty 15.
 	 *
