@@ -30,7 +30,10 @@ use OCA\Shillinq\Service\LeaseTransitionPosting;
 use OCA\Shillinq\Service\LeaseTransitionWizard;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Service\Ledger\LeaseLineAccounts;
+use OCA\Shillinq\Service\LeaseRouSubtype;
+use OCA\Shillinq\Support\Cents;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -41,6 +44,11 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(LeaseTransitionPosting::class)]
 #[CoversClass(PostLeaseTransitionAction::class)]
+#[UsesClass(LeaseAmortizationCalculator::class)]
+#[UsesClass(LeaseRecognitionService::class)]
+#[UsesClass(LeaseRouSubtype::class)]
+#[UsesClass(LeaseTransitionWizard::class)]
+#[UsesClass(Cents::class)]
 final class LeaseTransitionPostingTest extends TestCase {
 
 	/**
