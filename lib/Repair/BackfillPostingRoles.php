@@ -274,133 +274,21 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 	/**
 	 * Add the lease accounts of its chart seed to each administration that has none of them.
 	 *
-	 * The chart an administration was seeded from is the shipped seed its accounts match most; a
-	 * chart without lease accounts (the BBV seed) adds nothing. A number already in use is left
-	 * as it is and its role is named in a warning.
-	 *
 	 * @param IOutput $output The repair-step output.
 	 *
 	 * @return void
 	 */
 	private function addLeaseAccounts(IOutput $output): void {
 		$read = $this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: 'Account');
-		$rows = array_map(fn (mixed $row): array => $this->rowPayload(row: $row), $read);
-		$byAdministration = [];
-		foreach ($rows as $account) {
-			$administrationId = (string)($account['administrationId'] ?? '');
-			if ($administrationId !== '' && $administrationId !== 'template') {
-				$byAdministration[$administrationId][] = $account;
-			}
-		}
-
-		$seeds = $this->seedAccounts();
-		foreach ($byAdministration as $administrationId => $accounts) {
-			$this->addLeaseAccountsTo(output: $output, administrationId: (string)$administrationId, accounts: $accounts, seeds: $seeds);
-		}
-	}//end addLeaseAccounts()
-
-	/**
-	 * Add the missing lease accounts of one administration's chart seed.
-	 *
-	 * @param IOutput                                     $output           The repair-step output.
-	 * @param string                                      $administrationId The administration.
-	 * @param list<array<string, mixed>>                  $accounts         Its accounts.
-	 * @param array<string, list<array<string, mixed>>>   $seeds            The seeds' accounts by seed file.
-	 *
-	 * @return void
-	 */
-	private function addLeaseAccountsTo(IOutput $output, string $administrationId, array $accounts, array $seeds): void {
-		$used  = array_column($accounts, 'accountNumber');
-		$roles = array_column($accounts, 'postingRole');
-		foreach (self::leaseAccountsOf(seed: $this->chartSeedOf(accounts: $accounts, seeds: $seeds)) as $leaseAccount) {
-			if (in_array($leaseAccount['postingRole'], $roles, true) === true) {
-				continue;
-			}
-
-			if (in_array($leaseAccount['accountNumber'], $used, true) === true) {
-				$output->warning(
-					sprintf(
-						'Shillinq: administration %s uses account number %s for something else, so the %s role is still unmarked; '
-						.'mark one of its accounts before the first lease posting.',
-						$administrationId,
-						$leaseAccount['accountNumber'],
-						$leaseAccount['postingRole']
-					)
-				);
-				continue;
-			}
-
-			$this->objectService->saveObject(
-				object: ['administrationId' => $administrationId] + $leaseAccount,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->registerSlug, schema: 'Account')),
-				_rbac: false,
-				_multitenancy: false
-			);
-			$output->info(
-				sprintf(
-					'Shillinq: account %s %s added to administration %s as the %s account.',
-					$leaseAccount['accountNumber'],
-					$leaseAccount['name'],
-					$administrationId,
-					$leaseAccount['postingRole']
-				)
-			);
-		}
-	}//end addLeaseAccountsTo()
-
-	/**
-	 * The shipped seed an administration's accounts match most, by account number and name.
-	 *
-	 * @param list<array<string, mixed>>                $accounts The administration's accounts.
-	 * @param array<string, list<array<string, mixed>>> $seeds    The seeds' accounts by seed file.
-	 *
-	 * @return list<array<string, mixed>> The seed's accounts, none when no seed matches.
-	 */
-	private function chartSeedOf(array $accounts, array $seeds): array {
-		$have = [];
-		foreach ($accounts as $account) {
-			$have[self::identity(account: $account)] = true;
-		}
-
-		$best  = [];
-		$score = 0;
-		foreach ($seeds as $seedAccounts) {
-			$matches = count(array_filter($seedAccounts, static fn (array $seedAccount): bool => isset($have[self::identity(account: $seedAccount)])));
-			if ($matches > $score) {
-				$best  = $seedAccounts;
-				$score = $matches;
-			}
-		}
-
-		return $best;
-	}//end chartSeedOf()
-
-	/**
-	 * An account's identity in a chart: its number and lower-case name.
-	 *
-	 * @param array<string, mixed> $account The account.
-	 *
-	 * @return string
-	 */
-	private static function identity(array $account): string {
-		return ((string)($account['accountNumber'] ?? '') . '|' . mb_strtolower(trim((string)($account['name'] ?? ''))));
-	}//end identity()
-
-	/**
-	 * The accounts of a seed that carry a lease role.
-	 *
-	 * @param list<array<string, mixed>> $seed The seed's accounts.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private static function leaseAccountsOf(array $seed): array {
-		$lease = array_filter(
-			$seed,
-			static fn (array $account): bool => preg_match('/^(lease|rou)-/', (string)($account['postingRole'] ?? '')) === 1
+		$save = fn (array $account) => $this->objectService->saveObject(
+			object: $account,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->registerSlug, schema: 'Account')),
+			_rbac: false,
+			_multitenancy: false
 		);
-
-		return array_values(array_map(static fn (array $account): array => ['accountNumber' => (string)$account['accountNumber']] + $account, $lease));
-	}//end leaseAccountsOf()
+		$backfill = new LeaseAccountBackfill(output: $output, seeds: $this->seedAccounts(), save: $save);
+		$backfill->run(rows: array_map(fn (mixed $row): array => $this->rowPayload(row: $row), $read));
+	}//end addLeaseAccounts()
 
 	/**
 	 * The accounts of every shipped seed, by seed file.
