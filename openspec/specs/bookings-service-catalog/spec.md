@@ -213,6 +213,7 @@ Dependent specs (e.g., `bookings-resource-allocation`, `bookings-availability`) 
 and validate `resourceTypeRef` according to their own requirements.
 
 #### Scenario: Service linked to a resource type
+@e2e exclude covered by tests/Unit/Service/ServiceCatalogResourceTypeSchemaTest.php::testAServiceCanNameItsResourceType (phpunit): the schema accepts `resourceTypeRef: "hairdresser"` and keeps it a string for the dependent spec to read; the resource matching itself belongs to that dependent spec
 
 - **GIVEN** a service with `resourceTypeRef: "hairdresser"`
 - **WHEN** a dependent booking spec queries the service
@@ -220,6 +221,7 @@ and validate `resourceTypeRef` according to their own requirements.
   resource-matching logic.
 
 #### Scenario: Service with no resource requirement
+@e2e exclude covered by tests/Unit/Service/ServiceCatalogResourceTypeSchemaTest.php::testAServiceWithoutAResourceRequirementIsValid (phpunit): the schema accepts null and an absent `resourceTypeRef` and never requires it; the dependent spec's handling of null is not in this app
 
 - **GIVEN** a service with `resourceTypeRef: null` (e.g., a subscription or product)
 - **WHEN** a dependent booking spec processes the service
