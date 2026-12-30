@@ -7,8 +7,9 @@
  * (Programma, Taakveld, Voorziening and Reserve objects that carry a budgetId)
  * to BudgetProgramme, BudgetTaskField, BudgetProvision and BudgetReserve, where
  * the budget exports and the overrun guard read them. Reference records and
- * standing provisions and reserves without a budgetId stay where they are. Re-running it
- * changes nothing: a line already on the English schema is not written again.
+ * standing provisions and reserves without a budgetId stay where they are.
+ * Re-running it changes nothing: a line already on the English schema is not
+ * written again.
  *
  * @category Repair
  * @package  OCA\Shillinq\Repair
@@ -161,8 +162,7 @@ class MoveBudgetLines implements IRepairStep {
 		}
 
 		if ($this->isAlsoStanding(schema: $move['from'], payload: $payload) === true) {
-			$copyId = self::copyIdOf(id: $id, schema: $move['to']);
-			return (int)$this->copyOnce(move: $move, line: ['id' => $copyId, 'payload' => $payload]);
+			return $this->copyAndKeep(move: $move, line: ['id' => $id, 'payload' => $payload]);
 		}
 
 		$this->copyOnce(move: $move, line: ['id' => $id, 'payload' => $payload]);
@@ -173,6 +173,29 @@ class MoveBudgetLines implements IRepairStep {
 		return 1;
 
 	}//end moveLine()
+
+	/**
+	 * Copy an object that is also a standing record to the budget schema, and keep it.
+	 *
+	 * The copy gets an id of its own. A copy that an earlier version of this
+	 * step saved under the original id counts as done, so it is not copied twice.
+	 *
+	 * @param array{register: string, from: string, to: string} $move The register and the schemas.
+	 * @param array{id: string, payload: array<string, mixed>}  $line The original id and the object's values.
+	 *
+	 * @return int 1 when a copy was written, 0 when it was already there.
+	 */
+	private function copyAndKeep(array $move, array $line): int {
+		$scoped = $this->objectService->setRegister($move['register'])->setSchema($move['to']);
+		if (ObjectIdentifier::findOne(scoped: $scoped, id: $line['id']) !== null) {
+			return 0;
+		}
+
+		$copy = ['id' => self::copyIdOf(id: $line['id'], schema: $move['to']), 'payload' => $line['payload']];
+
+		return (int)$this->copyOnce(move: $move, line: $copy);
+
+	}//end copyAndKeep()
 
 	/**
 	 * Whether an object also carries the field only a standing record of its schema has.

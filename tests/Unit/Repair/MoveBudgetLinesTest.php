@@ -242,13 +242,30 @@ class MoveBudgetLinesTest extends TestCase {
 		$this->store['Reserve'] = ['r3' => $both];
 
 		$this->step()->run($this->output);
+		$this->step()->run($this->output);
 
 		$copies = $this->store['BudgetReserve'];
-		self::assertCount(expectedCount: 1, haystack: $copies);
+		self::assertCount(expectedCount: 1, haystack: $copies, message: 'the second run adds no copy');
 		self::assertNotSame(expected: 'r3', actual: (string)array_key_first(array: $copies), message: 'the copy has an id of its own');
 		self::assertSame(expected: array_diff_key($both, ['id' => true]), actual: array_diff_key(reset($copies), ['id' => true]));
 		self::assertSame(expected: $both, actual: $this->store['Reserve']['r3'], message: 'the standing reserve is kept');
 	}//end testAReserveWithBothFieldSetsIsCopiedAndKept()
+
+	/**
+	 * A copy an earlier version of the step saved under the original id is not copied again.
+	 *
+	 * @return void
+	 */
+	public function testACopyUnderTheOriginalIdIsNotCopiedAgain(): void {
+		$both = ['id' => 'v4', 'budgetId' => 'b1', 'name' => 'Groot onderhoud', 'basis' => 'b', 'bbvArticle44Category' => 'b'];
+		$this->store['Voorziening'] = ['v4' => $both];
+		$this->store['BudgetProvision'] = ['v4' => $both];
+
+		$this->step()->run($this->output);
+
+		self::assertSame(expected: ['v4'], actual: array_keys(array: $this->store['BudgetProvision']));
+		self::assertSame(expected: $both, actual: $this->store['Voorziening']['v4'], message: 'the standing provision is kept');
+	}//end testACopyUnderTheOriginalIdIsNotCopiedAgain()
 
 	/**
 	 * A second run creates no duplicates.
