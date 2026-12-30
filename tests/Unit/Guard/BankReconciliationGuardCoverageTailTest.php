@@ -24,16 +24,17 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Guard\BankReconciliationGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A parent whose serialisation is not an array counts as not found.
- *
- * @covers \OCA\Shillinq\Guard\BankReconciliationGuard
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Guard\BankReconciliationGuard::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class BankReconciliationGuardCoverageTailTest extends TestCase {
 
 	/**

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-22
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Provider adapter that records masked sends to the application log.
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-22
  */
 final class LogSmsProviderAdapter implements SmsProviderAdapterInterface {
 	/**
@@ -63,7 +63,7 @@ final class LogSmsProviderAdapter implements SmsProviderAdapterInterface {
 	 *
 	 * @return SmsSendResult Pending result with a synthetic reference and segment count.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-22
 	 */
 	public function send(
 		string $connectorId,

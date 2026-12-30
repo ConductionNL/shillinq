@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ifrs-16-lease/specs/bookkeeping-lease-disclosures/spec.md
+ * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -258,6 +258,41 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertSame(0.0, $table['totalLeaseLiabilityNoncurrent']);
 
 	}//end testExemptLeaseExpenseOnly()
+
+	/**
+	 * Short-term and low-value expense are separate lines next to the capitalised depreciation (REQ-LE-004).
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#scenario-disclosure-table-separates-exemption-expenses
+	 *
+	 * @return void
+	 */
+	public function testShortTermAndLowValueExpenseAreSeparateLines(): void {
+		$base = [
+			'status' => 'active',
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'ibrPercent' => 0.0,
+			'administrationId' => 'adm-1',
+			'extensionOptions' => [],
+		];
+		$leases = [
+			array_merge($base, ['@self' => ['slug' => 'st-1'], 'assetClass' => 'vehicle', 'classification' => 'short-term-exempt', 'nonCancellableTermMonths' => 12, 'basePaymentAmount' => 500.0]),
+			array_merge($base, ['@self' => ['slug' => 'st-2'], 'assetClass' => 'vehicle', 'classification' => 'short-term-exempt', 'nonCancellableTermMonths' => 6, 'basePaymentAmount' => 1000.0]),
+			array_merge($base, ['@self' => ['slug' => 'lv-1'], 'assetClass' => 'IT-hardware', 'classification' => 'low-value-exempt', 'nonCancellableTermMonths' => 36, 'basePaymentAmount' => 50.0]),
+			array_merge($base, ['@self' => ['slug' => 'lv-2'], 'assetClass' => 'IT-hardware', 'classification' => 'low-value-exempt', 'nonCancellableTermMonths' => 12, 'basePaymentAmount' => 25.0]),
+			array_merge($base, ['@self' => ['slug' => 'cap-1'], 'assetClass' => 'real-estate', 'classification' => 'IFRS16-capitalised', 'nonCancellableTermMonths' => 36, 'basePaymentAmount' => 1000.0, 'ibrPercent' => 4.0]),
+		];
+
+		$table = $this->buildService($leases)->generateForPeriod('adm-1', '2026');
+
+		// 12 x 500 + 6 x 1,000 = 12,000 short-term; 36 x 50 + 12 x 25 = 2,100 low-value.
+		self::assertEqualsWithDelta(12000.0, $table['totalShortTermLeaseExpense'], 0.01);
+		self::assertEqualsWithDelta(2100.0, $table['totalLowValueLeaseExpense'], 0.01);
+		// Only the capitalised lease depreciates and carries a liability.
+		self::assertGreaterThan(0.0, $table['totalRouDepreciationInPeriod']);
+		self::assertGreaterThan(0.0, $table['totalLeaseLiabilityCurrent']);
+
+	}//end testShortTermAndLowValueExpenseAreSeparateLines()
 
 	/**
 	 * Liability-weighted IBR averages two leases of the same class (REQ-LD-003).

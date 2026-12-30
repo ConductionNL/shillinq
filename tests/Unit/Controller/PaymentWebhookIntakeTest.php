@@ -42,7 +42,7 @@ final class PaymentWebhookIntakeTest extends TestCase {
 	 * @return PaymentWebhookIntake
 	 */
 	private function intake(string $secret, string $header, string $signature): PaymentWebhookIntake {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($secret): string {
 				if ($app === 'shillinq' && str_starts_with($key, 'deposit_webhook_secret_') === true) {
@@ -53,7 +53,7 @@ final class PaymentWebhookIntakeTest extends TestCase {
 			}
 		);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static function (string $name) use ($header, $signature): string {
 				if ($name === $header) {

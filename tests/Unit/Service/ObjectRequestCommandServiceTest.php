@@ -30,17 +30,18 @@ use OCA\Shillinq\Service\DebtorCreditService;
 use OCA\Shillinq\Service\ObjectRequestCommandService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Refusals and failure handling of the refund / credit commands.
- *
- * @covers \OCA\Shillinq\Service\ObjectRequestCommandService
- * @uses   \OCA\Shillinq\Event\PaymentSettlementCommandEvent
- * @uses   \OCA\Shillinq\Event\PaymentRefundRequestedEvent
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\ObjectRequestCommandService::class)]
+#[UsesClass(\OCA\Shillinq\Event\PaymentSettlementCommandEvent::class)]
+#[UsesClass(\OCA\Shillinq\Event\PaymentRefundRequestedEvent::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ObjectRequestCommandServiceTest extends TestCase {
 
 	/**

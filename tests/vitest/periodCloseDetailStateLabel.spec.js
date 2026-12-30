@@ -6,7 +6,7 @@
  * each known FiscalPeriod state, `open` when there is no state, and the raw
  * state for any other value.
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-9
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Import;
 
 use OCA\Shillinq\Service\Import\AuditfileParser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,9 +31,8 @@ use PHPUnit\Framework\TestCase;
  *
  * Both are driven through a test-only stream wrapper, which libxml reads via
  * PHP's own stream layer.
- *
- * @covers \OCA\Shillinq\Service\Import\AuditfileParser
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\AuditfileParser::class)]
 final class AuditfileParserStreamTailTest extends TestCase {
 
 	/**

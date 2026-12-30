@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\HrmqCostRateAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -63,10 +65,9 @@ class HrmqCostRateServiceStub {
  * The hrmq-absent case is also the one this fleet has been bitten by: naming a
  * missing app's type anywhere the container resolves eagerly is fatal, so the
  * structural test below pins that no hrmq type appears in the constructor.
- *
- * @covers \OCA\Shillinq\Service\HrmqCostRateAdapter
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\HrmqCostRateAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class HrmqCostRateAdapterTest extends TestCase {
 
 	/**

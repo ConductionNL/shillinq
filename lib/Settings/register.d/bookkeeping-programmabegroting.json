@@ -652,11 +652,11 @@
           ]
         }
       },
-      "Reserve": {
-        "slug": "Reserve",
+      "BudgetReserve": {
+        "slug": "BudgetReserve",
         "icon": "PiggyBankOutline",
         "version": "0.1.0",
-        "title": "Reserve",
+        "title": "Budget reserve",
         "description": "Reserve balance and mutations per BBV Article 44 (REQ-006). eindsaldo = beginsaldo + toevoegingen - onttrekkingen.",
         "x-schema-org": "schema:MonetaryAmount",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
@@ -733,13 +733,29 @@
             "example": "adm-gov-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a budget reserve is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
-      "Voorziening": {
-        "slug": "Voorziening",
+      "BudgetProvision": {
+        "slug": "BudgetProvision",
         "icon": "ShieldHalfFull",
         "version": "0.1.0",
-        "title": "Voorziening",
+        "title": "Budget provision",
         "description": "Provision balance and mutations per BBV Article 44 (REQ-006). eindsaldo = beginsaldo + dotaties - vrijval - aanwendingen.",
         "x-schema-org": "schema:MonetaryAmount",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
@@ -819,6 +835,22 @@
             "example": "adm-gov-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a budget provision is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "Paragraaf": {
@@ -999,11 +1031,11 @@
           ]
         }
       },
-      "Begrotingswijziging": {
-        "slug": "Begrotingswijziging",
+      "BudgetAmendment": {
+        "slug": "BudgetAmendment",
         "icon": "FileDocumentEditOutline",
         "version": "0.1.0",
-        "title": "Begrotingswijziging",
+        "title": "Budget amendment",
         "description": "Event-sourced delta amendment to a vastgestelde begroting (REQ-009). Carries a draft → vastgesteld lifecycle gated by BegrotingswijzigingGuard (raadsbesluit FK required). The current stand = vastgestelde basis + Σ(vastgestelde wijzigingen), stacked by BegrotingswijzigingStacker.",
         "x-schema-org": "schema:Action",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
@@ -1113,6 +1145,22 @@
               "requires": "OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard::canVaststellen"
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Budget Amendment is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       }
     },
@@ -1270,7 +1318,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Reserve",
+          "schema": "BudgetReserve",
           "slug": "res-algemeen"
         },
         "budgetId": "pb-gem-2027",
@@ -1286,7 +1334,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Voorziening",
+          "schema": "BudgetProvision",
           "slug": "vz-onderhoud"
         },
         "budgetId": "pb-gem-2027",
@@ -1370,7 +1418,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "bw-2027-w001"
         },
         "budgetId": "pb-gem-2027",

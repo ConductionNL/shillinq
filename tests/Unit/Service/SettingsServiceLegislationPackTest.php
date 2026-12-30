@@ -26,6 +26,8 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,17 +35,16 @@ use RuntimeException;
 
 /**
  * Tests for seeding an administration from a country's legislation pack.
- *
- * @covers \OCA\Shillinq\Service\SettingsService
- * @uses   \OCA\Shillinq\Service\RegisterLocation
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder
- * @uses   \OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction
- * @uses   \OCA\Shillinq\Service\Seed\SeedImporter
- * @uses   \OCA\Shillinq\Service\Seed\SeedImport
- * @uses   \OCA\Shillinq\Service\Seed\SeedMessages
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterLocation::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder::class)]
+#[UsesClass(\OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedImporter::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedImport::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedMessages::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class SettingsServiceLegislationPackTest extends TestCase {
 
 	/**

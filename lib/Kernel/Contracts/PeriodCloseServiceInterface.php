@@ -74,7 +74,7 @@ interface PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException On a forbidden / not-found / invalid-state / validation error.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function closePeriod(string $periodId, string $administrationId, string $userId): array;
 
@@ -86,7 +86,7 @@ interface PeriodCloseServiceInterface {
 	 *
 	 * @return array<string,mixed>|null The record, or null when not found / out of scope.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function getPeriodForClose(string $periodId, string $administrationId): ?array;
 
@@ -104,7 +104,7 @@ interface PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException On a forbidden / not-found / invalid-state error.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function lockForAudit(string $periodId, string $administrationId, string $userId): array;
 
@@ -124,7 +124,7 @@ interface PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException On a forbidden / not-found / invalid-state / validation error.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function reopenPeriod(string $periodId, string $administrationId, string $closeReason, string $userId): array;
 
@@ -139,7 +139,7 @@ interface PeriodCloseServiceInterface {
 	 *
 	 * @throws PeriodCloseException On a forbidden / not-found / invalid-state error.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function startClose(string $periodId, string $administrationId, string $userId): array;
 }//end interface

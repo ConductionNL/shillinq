@@ -8,7 +8,7 @@
  CnAppNav (manifest.menu) and per-route page dispatch
  (manifest.pages[].type → Cn{Dashboard,Settings,Index,Detail,Logs}Page).
 
- @spec openspec/changes/shillinq-manifest-tier4/tasks.md#2.2
+ @spec openspec/changes/archive/2026-06-14-shillinq-manifest-tier4/tasks.md
 -->
 <template>
 	<CnAppRoot
@@ -76,7 +76,7 @@ import { initializeStores } from './store/store.js'
  * this same module on demand for its own fallback sidebar, so both share one
  * chunk.
  *
- * @spec openspec/changes/shillinq-manifest-tier4/tasks.md#2.2
+ * @spec openspec/changes/archive/2026-06-14-shillinq-manifest-tier4/tasks.md
  */
 const CnObjectSidebar = defineAsyncComponent(() =>
 	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(

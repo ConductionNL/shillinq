@@ -469,6 +469,8 @@ final class FeeScheduleServiceTest extends TestCase {
 	 * The fee for the object's own variant wins over the type's; another variant falls back to the type's.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-trees-on-the-felling-route
 	 */
 	public function testTheVariantsFeeWinsOverTheTypes(): void {
 		$service = $this->service(
@@ -595,12 +597,12 @@ final class FeeScheduleServiceTest extends TestCase {
 			}
 		};
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 		$service = new FeeScheduleService(
 			objectService: new DuckObjectServiceAdapter(inner: $double),
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$resolved = $service->resolveForObject(

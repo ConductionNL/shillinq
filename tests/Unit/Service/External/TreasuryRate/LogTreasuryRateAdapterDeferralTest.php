@@ -25,15 +25,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\TreasuryRate;
 
 use OCA\Shillinq\Service\External\TreasuryRate\LogTreasuryRateAdapter;
 use OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateAdapterInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for LogTreasuryRateAdapter's deferral notes.
- *
- * @covers \OCA\Shillinq\Service\External\TreasuryRate\LogTreasuryRateAdapter
- * @uses \OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\TreasuryRate\LogTreasuryRateAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult::class)]
 class LogTreasuryRateAdapterDeferralTest extends TestCase {
 
 	/**
@@ -45,7 +46,7 @@ class LogTreasuryRateAdapterDeferralTest extends TestCase {
 	 */
 	private function adapterLogging(string $message): LogTreasuryRateAdapter {
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('info')->with($message, $this->isType('array'));
+		$logger->expects($this->once())->method('info')->with($message, $this->isArray());
 		$logger->expects($this->never())->method('warning');
 		$logger->expects($this->never())->method('error');
 

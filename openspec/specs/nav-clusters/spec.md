@@ -108,6 +108,8 @@ design.md §6, which nothing could open before deletion either).
 this change's manifest edits.
 
 #### Scenario: check:nav-reachability reports zero new orphans after the restructure
+@e2e exclude covered by the gate tests/validate-nav-reachability.js (`npm run check:nav-reachability`, run by the `frontend-checks` job of .github/workflows/ci.yml): it exits non-zero on any orphan that is not in tests/nav-reachability-baseline.json, so a new orphan turns CI red
+
 - **GIVEN** the restructured `src/manifest.json` + `src/manifest.d/*.json` +
   `src/menu-layout.json`
 - **WHEN** `npm run check:nav-reachability` runs
@@ -115,6 +117,8 @@ this change's manifest edits.
 
 
 #### Scenario: A dangling dialog page's deletion is not a regression
+@e2e exclude covered in part by the same gate (tests/validate-nav-reachability.js): a deleted page can no longer be reported as an orphan, but no test checks that the four dangling `config.createDialog` pages provided nothing reachable before they went
+
 - **GIVEN** `VATReturnCreateDialog` is deleted by this change
 - **WHEN** the reachability check runs
 - **THEN** `VATReturnCreateDialog` does not appear in the new-orphan list
@@ -146,6 +150,8 @@ than one level of children below a top-level cluster — ADR-097 Decision 6.
 - **THEN** no node's children carry their own `children` array (max depth:
   top-level → leaf, or top-level → group → leaf)
 
+@e2e exclude covered by tests/vitest/navClustersDepth.spec.js (vitest)
+
 
 ### Requirement: REQ-NAVC-006 — Relocations are preferred over removals; any `menu-layout.json#removals` entry MUST be reachability-gate-verified
 
@@ -164,6 +170,8 @@ orphaned 140 pages the last time `menu-layout.json#removals` was populated
 without it (`menu-layout.json`'s own `_removals_note`).
 
 #### Scenario: No removals entry is added without a passing reachability check
+@e2e exclude covered by the same gate in CI (`npm run check:nav-reachability` runs on every commit of a PR, so a `removals` entry that orphans a page fails it); the gate cannot tell whether it was run on the exact commit before the entry was added
+
 - **GIVEN** this change's final `src/menu-layout.json`
 - **WHEN** `removals` is non-empty
 - **THEN** `npm run check:nav-reachability` has been run against the exact
@@ -184,7 +192,15 @@ for an id that is no longer orphaned is a stale exception per
 `nav-reachability-gate` REQ-NAVR-003, and this change is the one responsible
 for pruning these 25 specifically.
 
+A page that cannot get a menu entry or link stays in the baseline with a
+reason that names the cause and never says it waits on this change.
+`BookingsForm` is drawn inline in the calendar page's side panel, and the
+consolidated detail pages `CostCenterDetail`, `CostObjectDetail` and
+`ConsolidationsDetail` are reached by their own URL after the duplicate index
+pages were merged into the canonical ones.
+
 #### Scenario: All 25 IA-gap baseline entries are pruned
+@e2e exclude covered by tests/vitest/validateNavReachability.spec.js::names no exception as waiting on nav-six-clusters (vitest)
 - **GIVEN** `tests/nav-reachability-baseline.json` as seeded by
   `nav-reachability-gate`, carrying the 25 IA-gap ids in its `exceptions`
   map
@@ -212,6 +228,8 @@ the restructure and report both totals (and the delta) in the PR
 description. The after-total MUST be at or under the existing budget.
 
 #### Scenario: Manifest budget passes after the restructure
+@e2e exclude covered by the gate tests/check-manifest-budget.js (`npm run check:manifest-budget`, in the `frontend-checks` job of .github/workflows/ci.yml): it exits 0 only while the manifest stays within the byte budget, and it passes on feature/test-coverage today
+
 - **GIVEN** the restructured `src/manifest.json` + `src/manifest.d/*.json`
 - **WHEN** `node tests/check-manifest-budget.js` runs
 - **THEN** it exits 0 (`PASS`)
@@ -254,6 +272,8 @@ adapters-w8.json`), and MUST NOT author the ADR-097 amendment itself
 orchestrator as a cross-repo follow-up task).
 
 #### Scenario: No page route changes
+@e2e exclude no test: nothing compares every page's `route` before and after a restructure, so only a review of the manifest diff can check it
+
 - **GIVEN** this change's full diff
 - **WHEN** every page's `route` field before and after is compared
 - **THEN** every route that existed before this change still exists,

@@ -10,14 +10,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards;
 
 use OCA\Shillinq\Standards\RuleCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the versioned static RuleCatalogue (the operative bookkeeping
  * rule corpus loaded from lib/Standards/rules/*.json).
- *
- * @covers \OCA\Shillinq\Standards\RuleCatalogue
  */
+#[CoversClass(\OCA\Shillinq\Standards\RuleCatalogue::class)]
 class RuleCatalogueTest extends TestCase {
 
 	/**

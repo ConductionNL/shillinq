@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
  */
 class ExpenseCategoryAccountListener implements IEventListener {
 	/**
@@ -74,7 +74,7 @@ class ExpenseCategoryAccountListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
 	 */
 	public function handle(Event $event): void {
 		$write = new PreSaveWrite();

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-10
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -130,7 +130,7 @@ final class StockMoveTransitionedListenerTest extends TestCase {
 			);
 		}
 
-		$schemas ??= $this->createStub(originalClassName: SchemaDefinitionsInterface::class);
+		$schemas ??= $this->createStub(type: SchemaDefinitionsInterface::class);
 
 		return new StockMoveTransitionedListener($fifo, $average, $cogs, $logger, $objectService, $schemas);
 
@@ -218,7 +218,7 @@ final class StockMoveTransitionedListenerTest extends TestCase {
 	 * @spec openspec/specs/inventory-valuation-fifo-avg/spec.md
 	 */
 	public function testASchemaIdIsResolvedToItsSlug(): void {
-		$schemas = $this->createMock(originalClassName: SchemaDefinitionsInterface::class);
+		$schemas = $this->createMock(type: SchemaDefinitionsInterface::class);
 		$schemas->method('definition')->willReturnCallback(
 			static fn (string $schema): ?array => ['539' => ['slug' => 'StockMove'], '540' => ['slug' => 'Invoice']][$schema] ?? null
 		);

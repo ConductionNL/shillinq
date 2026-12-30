@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: Public sector (IPSAS & BBV)
-description: Public-sector accounting — the accrual IPSAS standards (IPSASB) and the Dutch BBV (Besluit begroting en verantwoording provincies en gemeenten).
+description: Public-sector accounting. The accrual IPSAS standards (IPSASB) and the Dutch BBV (Besluit begroting en verantwoording provincies en gemeenten).
 ---
 
 # Public-sector accounting
@@ -9,13 +9,13 @@ description: Public-sector accounting — the accrual IPSAS standards (IPSASB) a
 Two frameworks here: **IPSAS** for international public-sector accrual reporting,
 and the Dutch **BBV** for municipal and provincial budgeting and reporting.
 
-## IPSAS — International Public Sector Accounting Standards
+## IPSAS: International Public Sector Accounting Standards
 
 IPSAS are issued by the **International Public Sector Accounting Standards Board
 (IPSASB)** under IFAC. They are accrual-basis standards for governments and
 public-sector entities; adoption is voluntary per jurisdiction but widely used.
-**IPSAS is largely converged with [IFRS](./ifrs.md)** for the public sector —
-most accrual IPSAS are adapted from a specific IAS/IFRS — and adds public-sector
+**IPSAS is largely converged with [IFRS](./ifrs.md)** for the public sector,
+most accrual IPSAS are adapted from a specific IAS/IFRS. And adds public-sector
 specifics (non-exchange revenue, social benefits, budget reporting) where IFRS
 has no equivalent.
 
@@ -80,7 +80,7 @@ conservation) and the sustainability standard **SRS 1** (climate disclosures).
 
 **Cash-Basis IPSAS:** *Financial Reporting Under the Cash Basis of Accounting*
 (revised 2017) is a single standalone standard for entities not yet on full
-accrual — framed as a transitional stepping-stone. See
+accrual. Framed as a transitional stepping-stone. See
 [Revised Cash Basis IPSAS](https://www.ipsasb.org/publications/revised-cash-basis-ipsas).
 
 ## Dutch BBV {#dutch-bbv}
@@ -100,28 +100,28 @@ accountability statement) in its annual accounts.
 
 | Article / topic | Scope | Source |
 |---|---|---|
-| Art. 1–6 — General provisions | Definitions, accounting principles, EMU-saldo | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 7 — Opbouw begroting | Budget = beleidsbegroting (programmaplan + paragrafen) + financiële begroting | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 8 — Programmaplan | Programmes: objectives, activities, estimated baten/lasten | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 9 — Verplichte paragrafen | Mandates the cross-programme paragraphs | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 10 — Lokale heffingen | Local levies/taxes paragraph | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 11 — Weerstandsvermogen en risicobeheersing | Financial resilience and risk management | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 12 — Onderhoud kapitaalgoederen | Maintenance of capital assets | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 13 — Financiering | Financing / treasury | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 14 — Bedrijfsvoering | Operations | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 15 — Verbonden partijen | Connected/affiliated parties | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 16 — Grondbeleid | Land policy | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 17–21 — Overzicht baten en lasten & financiële positie | Revenue/expense overview and statement of financial position (incl. EMU-saldo, art. 20) | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 22–23 — Meerjarenraming | Multi-year forecasts | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 24–58b — Jaarstukken / jaarrekening | Annual accounts: overzicht baten en lasten (27), balans (30–50), toelichting (51–58) | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
-| Art. 59–65 — Waardering, activeren en afschrijven | Valuation, capitalisation and depreciation of assets | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 1–6. General provisions | Definitions, accounting principles, EMU-saldo | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 7. Opbouw begroting | Budget = beleidsbegroting (programmaplan + paragrafen) + financiële begroting | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 8. Programmaplan | Programmes: objectives, activities, estimated baten/lasten | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 9. Verplichte paragrafen | Mandates the cross-programme paragraphs | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 10. Lokale heffingen | Local levies/taxes paragraph | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 11. Weerstandsvermogen en risicobeheersing | Financial resilience and risk management | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 12. Onderhoud kapitaalgoederen | Maintenance of capital assets | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 13. Financiering | Financing / treasury | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 14. Bedrijfsvoering | Operations | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 15. Verbonden partijen | Connected/affiliated parties | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 16. Grondbeleid | Land policy | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 17–21. Overzicht baten en lasten & financiële positie | Revenue/expense overview and statement of financial position (incl. EMU-saldo, art. 20) | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 22–23. Meerjarenraming | Multi-year forecasts | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 24–58b. Jaarstukken / jaarrekening | Annual accounts: overzicht baten en lasten (27), balans (30–50), toelichting (51–58) | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
+| Art. 59–65. Waardering, activeren en afschrijven | Valuation, capitalisation and depreciation of assets | [BWBR0014606](https://wetten.overheid.nl/BWBR0014606/2025-04-17) |
 | Commissie BBV | Issues interpretive guidance and stellige uitspraken | [commissiebbv.nl](https://www.commissiebbv.nl/) |
 
-## US GASB — state & local government {#us-gasb}
+## US GASB: state & local government {#us-gasb}
 
 The **Governmental Accounting Standards Board (GASB)**, a board of the FAF, sets
 US GAAP for **state and local governments** (~90,000 entities and their pension
-systems) — the US counterpart to IPSAS and the Dutch BBV. GASB uses a distinctive
+systems). The US counterpart to IPSAS and the Dutch BBV. GASB uses a distinctive
 dual model (government-wide accrual statements + fund-based modified accrual).
 Recent: **GASB 103** (financial reporting model improvements, effective FY
 beginning after 15 Jun 2025) and **GASB 105** (subsequent events).
@@ -135,11 +135,11 @@ beginning after 15 Jun 2025) and **GASB 105** (subsequent events).
 > You already ship IPSAS and the [Dutch BBV](#dutch-bbv); GASB is the symmetric US
 > public-sector basis.
 
-## US FASAB — federal government {#us-fasab}
+## US FASAB: federal government {#us-fasab}
 
 The **Federal Accounting Standards Advisory Board (FASAB)** sets accounting
 standards for the **US federal government** and its agencies (under the CFO Act).
-Niche — relevant only to federal-agency / government-contractor customers.
+Niche. Relevant only to federal-agency / government-contractor customers.
 
 | Element | What it is | Source |
 |---|---|---|

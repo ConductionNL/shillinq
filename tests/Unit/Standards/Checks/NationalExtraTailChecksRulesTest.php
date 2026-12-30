@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\NationalExtraTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,10 +30,10 @@ use PHPUnit\Framework\TestCase;
  * Each statement-schema, size-threshold, effective-date, filing-window, mandate
  * and SAF-T predicate passes on a complete object and fails on the defect it names.
  *
- * @covers \OCA\Shillinq\Standards\Checks\NationalExtraTailChecks
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\NationalExtraTailChecks::class)]
 final class NationalExtraTailChecksRulesTest extends TestCase {
 
 	/**

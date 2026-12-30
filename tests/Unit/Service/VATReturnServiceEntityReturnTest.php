@@ -167,7 +167,7 @@ final class VATReturnServiceEntityReturnTest extends TestCase {
 			}
 		};
 		$service = new VATReturnService(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			logger: new NullLogger(),
 			objectService: new DuckObjectServiceAdapter(inner: $objectService),
 		);

@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,9 +54,8 @@ use PHPUnit\Framework\TestCase;
  *     `relatedSchema` (ADR-062 rule 7 retired that dialect on 2026-07-08) and
  *     the canonical property-level `$ref` that replaced it. Checking only the
  *     retired key would leave this invariant declared but enforced nowhere.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class UrenDomainSubjectLinkTest extends TestCase {
 
 	/**

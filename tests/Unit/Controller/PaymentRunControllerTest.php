@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/payment-run-sepa-export/specs/payment-run-sepa-export/spec.md
+ * @spec openspec/specs/payment-run-sepa-export/spec.md
  */
 
 declare(strict_types=1);
@@ -156,6 +156,8 @@ class PaymentRunControllerTest extends TestCase {
 	 * is invoked.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-unauthorised-export-is-rejected
 	 */
 	public function testUnauthorisedExportRejected(): void {
 		$export = $this->createMock(PaymentRunExportService::class);
@@ -225,7 +227,7 @@ class PaymentRunControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-004
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-004
 	 */
 	public function testAuthorisedReconcileSucceeds(): void {
 		$request = $this->createMock(IRequest::class);

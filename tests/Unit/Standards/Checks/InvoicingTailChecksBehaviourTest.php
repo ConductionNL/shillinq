@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\InvoicingTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,11 +31,11 @@ use PHPUnit\Framework\TestCase;
  * exactly the rules that name it, and nothing else. The same holds for an
  * invoice in each zero-rate or exempt VAT category.
  *
- * @covers \OCA\Shillinq\Standards\Checks\InvoicingTailChecks
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\InvoicingTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class InvoicingTailChecksBehaviourTest extends TestCase {
 
 	/**

@@ -8,11 +8,10 @@ use OCA\Shillinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Shillinq\Portal\PortalAssertionVerifier;
 use OCA\Shillinq\Portal\PortalContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Portal\PortalContractRegistrar
- */
+#[CoversClass(\OCA\Shillinq\Portal\PortalContractRegistrar::class)]
 class PortalContractRegistrarTest extends TestCase {
 
 	public function testRegisterAliasesTheAssertionVerifierContract(): void {

@@ -24,12 +24,11 @@ namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 use DateTimeImmutable;
 use OCA\Shillinq\Service\Dunning\DunningStageChoice;
 use OCA\Shillinq\Service\Dunning\DunningStageSelector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Service\Dunning\DunningStageChoice
- */
+#[CoversClass(\OCA\Shillinq\Service\Dunning\DunningStageChoice::class)]
 class DunningStageChoiceTest extends TestCase {
 
 	/**

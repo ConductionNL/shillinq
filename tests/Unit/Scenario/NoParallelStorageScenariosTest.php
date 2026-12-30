@@ -102,6 +102,8 @@ class NoParallelStorageScenariosTest extends TestCase
      * database mapper, and no table or migration is declared.
      *
      * @return void
+     *
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-reviewer-confirms-no-parallel-wbso-table
      */
     public function testTheAppOwnsNoDatabaseLayerForAnyDomain(): void {
         $this->assertSame(expected: [], actual: $this->dbFiles(), message: 'lib/Db must hold no PHP class');

@@ -25,7 +25,7 @@
  *
  * @link https://shillinq.nl
  *
- * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters, PEAR.Commenting.FunctionComment, Squiz.Operators.ComparisonOperatorUsage, Squiz.PHP.DisallowInlineIf
  */
@@ -49,7 +49,7 @@ use OCP\IRequest;
 /**
  * First-time setup status + actions for the abstract setup wizard.
  *
- * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 class SetupController extends Controller {
 	/**
@@ -105,8 +105,8 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse `{ version, completed, steps: { <id>: { done } } }`.
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-ledger-multi-administration/specs/bookkeeping-multi-administratie/spec.md#requirement-a-new-administration-starts-from-an-office-template-req-lma-004
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
@@ -139,7 +139,7 @@ class SetupController extends Controller {
 	 *
 	 * @return array<string, bool> Keyed by step id.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function stepsDone(): array {
 		$done = [
@@ -181,7 +181,7 @@ class SetupController extends Controller {
 	 *
 	 * @return array<string, array{done: bool}>
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function stepReport(array $done, bool $requiredDone): array {
 		return [
@@ -201,7 +201,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse `{ success }`.
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function saveConfig(): DataResponse {
@@ -229,7 +229,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse|null
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function storedDatasetRefusal(mixed $dataset): ?DataResponse {
 		if ($dataset === null) {
@@ -295,7 +295,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse `{ success, message, detail }`.
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function runAction(string $actionId): DataResponse {
@@ -320,7 +320,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse 200 with the seed detail; 500 when the seed fails.
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function initAdministration(): DataResponse {
 		$this->settingsService->loadConfigurationForced();
@@ -348,7 +348,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse 200 with the seed detail; 500 when no code was reported.
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function recordAdministration(array $result): DataResponse {
 		$adminId = (string)($result['administrationCode'] ?? '');
@@ -369,7 +369,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse 200 when seeded; 422 while a required step is open.
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function seedReferenceData(): DataResponse {
 		$region = $this->config(key: 'legal_region');
@@ -395,7 +395,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) LegislationPackSeeder::countryOfTemplate() is a pure lookup of a template's country.
 	 */
@@ -433,7 +433,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse The outcome, carrying the counts.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function loadDataset(): DataResponse {
 		$picked = $this->pickedDataset();
@@ -468,7 +468,7 @@ class SetupController extends Controller {
 	 *
 	 * @return string|DataResponse The dataset ('' when none), or the refusal of an unknown posted one.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function pickedDataset(): string|DataResponse {
 		$picked = $this->config(key: self::DATASET_KEY);
@@ -488,7 +488,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse|null The refusal, or null when the dataset is known.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function refuseDataset(mixed $value): ?DataResponse {
 		$named = $this->datasetName(value: $value);
@@ -512,7 +512,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse `{ success, message }`.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function installDemoData(string $dataset): DataResponse {
 		try {

@@ -47,7 +47,7 @@ interface AdministrationManagementAccessInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	public function canManage(string $administrationId): bool;
 }//end interface

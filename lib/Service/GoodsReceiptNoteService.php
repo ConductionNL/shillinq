@@ -847,17 +847,7 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 	 * @return string
 	 */
 	private function buildMovementNumber(string $grnNumber, string $grnLineId): string {
-		$base = $grnNumber;
-		if (str_starts_with($grnNumber, 'GRN-') === true) {
-			$base = 'SM-' . substr($grnNumber, 4);
-		}
-
-		$suffix = preg_replace('/[^A-Za-z0-9]/', '', $grnLineId) ?? '';
-		if ($suffix !== '') {
-			$base .= '-' . strtoupper(substr($suffix, 0, 12));
-		}
-
-		return (new StockMoveNumber())->normalise(candidate: $base);
+		return (new StockMoveNumber())->forReceiptLine(grnNumber: $grnNumber, grnLineId: $grnLineId);
 	}//end buildMovementNumber()
 
 	/**

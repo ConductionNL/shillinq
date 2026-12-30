@@ -58,6 +58,7 @@ user OR to a `Detachering` record from REQ-DPA-002), `weekISO`
 ADR-022 on the `goedgekeurd` transition.
 
 #### Scenario: An uren-staat must be goedgekeurd before being afgesloten
+@e2e exclude not covered, spec drift: the WBSO fragment declares `WbsoBeschikking`, `SoUurregistratie` and `WbsoMededeling` only; there is no `SoUrenStaat` schema, so no transition from `draft` to `afgesloten` exists to refuse.
 
 - **GIVEN** an `SoUrenStaat` in `state: 'draft'`
 - **WHEN** an operator attempts the `afgesloten` transition
@@ -114,6 +115,7 @@ docudesk template output-channel declaration. No
 `lib/Service/RvoSubmissieClient.php`.
 
 #### Scenario: Mededeling upload flows via openconnector
+@e2e exclude not covered, spec drift: no WBSO code sends a mededeling through an openconnector source or records an RvO response. Only the submit guard is tested, in tests/Unit/Service/WbsoSnoAdministratieFragmentTest.php::testMededelingSubmitIsGuarded.
 
 - **GIVEN** a generated docudesk mededeling document
 - **WHEN** the operator triggers the upload
@@ -133,6 +135,7 @@ for regular S&O and 40% for starters). The afdracht is a
 show both values for reconciliation.
 
 #### Scenario: Projected and RvO mededeling appear side by side in the hours detail view
+@e2e exclude not covered, spec drift: `WbsoAdministratieService::realisatieSummary` reports realised hours per beschikking with its `rvoReference`; nothing compares a projected afdracht with an RvO amount or raises a reconciliation warning.
 
 - **GIVEN** a Q1 with €40 000 projected afdracht and an RvO
   mededeling returning €38 500
@@ -150,6 +153,7 @@ Kwartaalrapportages + Jaarrapport, and Afdrachtvermindering. Per
 ADR-024 Tier-4, no bespoke Vue files.
 
 #### Scenario: WBSO menu toggles with the feature flag
+@e2e exclude not covered, spec drift: the WBSO manifest fragment declares no `featureFlags.mkb-wbso`. Its Bookkeeping menu entries (Chart of Accounts, Transactions, Documents) are always present, so there is no flag state to switch.
 
 - **GIVEN** the manifest declares `featureFlags.mkb-wbso`
 - **WHEN** the flag is ON
@@ -168,6 +172,7 @@ does not declare, and neither offers a write: postings go through the
 ledger and documents are issued in their own pages.
 
 #### Scenario: The transactions list shows a posted ledger entry
+@e2e exclude partly covered by tests/Unit/Service/WbsoTransactionServiceTest.php::testTheListReadsTheLedgerOfTheAdministration (phpunit) — the list returns `MEM-2026-0007`, 2026-03-31, amount 125.5 from the debit lines, status posted, with one read per period. Not covered: the page that renders the rows and the absence of a create button.
 
 - **GIVEN** a posted `GLTransaction` `MEM-2026-0007` dated 2026-03-31 with
   debit lines of 100.00 and 25.50
@@ -177,6 +182,7 @@ ledger and documents are issued in their own pages.
 - **AND** the page offers no create button.
 
 #### Scenario: The documents list shows an issued invoice
+@e2e exclude partly covered by tests/Unit/Service/WbsoDocumentServiceTest.php::testTheListReadsTheFinancialDocumentsOfTheAdministration and ::testATypeNarrowsTheList (phpunit) — the list returns `INV-2026-0042` with its type, date and status, and a type filter narrows it. Not covered: the page itself and the link from a row to the invoice's page.
 
 - **GIVEN** an `ARInvoice` `INV-2026-0042` issued 2026-04-02
 - **WHEN** the caller filters Bookkeeping > Documents on type `invoice`

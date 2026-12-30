@@ -32,6 +32,7 @@ use OCA\Shillinq\Service\WidgetService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -206,9 +207,8 @@ class WidgetApiControllerAppointmentsTest extends TestCase {
 	 * @param string                    $message The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidPayloads
 	 */
+	#[DataProvider('invalidPayloads')]
 	public function testInvalidPayloadIsRefusedWithItsMessage(array $payload, string $message): void {
 		$this->authorise();
 		$this->settings->expects(self::never())->method('isOpenRegisterAvailable');
@@ -243,9 +243,8 @@ class WidgetApiControllerAppointmentsTest extends TestCase {
 	 * @param array<string,string|null> $payload The action arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider acceptedPayloads
 	 */
+	#[DataProvider('acceptedPayloads')]
 	public function testAcceptedPayloadIsForwarded(array $payload): void {
 		$this->authorise();
 		$this->settings->method('isOpenRegisterAvailable')->willReturn(true);
@@ -404,9 +403,8 @@ class WidgetApiControllerAppointmentsTest extends TestCase {
 	 * @param string              $logged The error that is logged.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider failedResults
 	 */
+	#[DataProvider('failedResults')]
 	public function testFailedWriteIsLoggedAndAServerError(array $result, string $logged): void {
 		$this->authorise();
 		$this->settings->method('isOpenRegisterAvailable')->willReturn(true);

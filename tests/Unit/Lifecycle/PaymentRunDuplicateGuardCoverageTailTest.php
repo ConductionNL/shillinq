@@ -26,6 +26,8 @@ use ArrayIterator;
 use OCA\Shillinq\Kernel\Contracts\PaymentBlockCheckerInterface;
 use OCA\Shillinq\Lifecycle\PaymentRunDuplicateGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,11 +35,10 @@ use Psr\Log\LoggerInterface;
 /**
  * An object service whose findAll() answers something other than an array is
  * read as "no records": the run is checked for blocked lines only and allowed.
- *
- * @covers \OCA\Shillinq\Lifecycle\PaymentRunDuplicateGuard
- * @uses   \OCA\Shillinq\Lifecycle\PaymentRunExportCheck
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\PaymentRunDuplicateGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\PaymentRunExportCheck::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class PaymentRunDuplicateGuardCoverageTailTest extends TestCase {
 
 	/**

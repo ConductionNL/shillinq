@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\IAppConfig;
 /**
  * Computes a per-beschikking realisatie summary from the S&O hour administration.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
@@ -73,7 +73,7 @@ class WbsoAdministratieService implements WbsoAdministratieServiceInterface {
 	 *
 	 * @return array{data: array<int,array<string,mixed>>, total: int}
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
 	 */
 	public function realisatieSummary(string $administrationId): array {
 		$beschikkingen = $this->fetchBeschikkingen(administrationId: $administrationId);

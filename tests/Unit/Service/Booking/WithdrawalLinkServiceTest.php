@@ -102,6 +102,8 @@ final class WithdrawalLinkServiceTest extends TestCase {
 	 * A link whose appointment id was changed, re-signed with another secret or cut opens nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-tampered-link-opens-nothing
 	 */
 	public function testATamperedLinkOpensNothing(): void {
 		$now = new DateTimeImmutable('2026-09-24T14:05:00+02:00');

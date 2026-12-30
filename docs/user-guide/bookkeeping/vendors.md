@@ -6,7 +6,7 @@ description: Manage your supplier (vendor) master data in Shillinq, linked to Ne
 
 # Vendors
 
-The **Vendors** page shows all suppliers (*leveranciers*) you have worked with in Shillinq. Vendor records are not stored separately in Shillinq — they are **Nextcloud Contacts** enriched with financial details like payment terms and default GL accounts.
+The **Vendors** page shows all suppliers (*leveranciers*) you have worked with in Shillinq. Vendor records are not stored separately in Shillinq. They are **Nextcloud Contacts** enriched with financial details like payment terms and default GL accounts.
 
 ![Vendors index showing empty state](/screenshots/vendors.png)
 
@@ -27,11 +27,11 @@ Vendors are created implicitly when you first use a contact in a bill. To pre-co
 2. Click **+ Add vendor**.
 3. Search for and select a Nextcloud Contact.
 4. Configure:
-   - `paymentTerms` — default number of days to pay (e.g. 30)
-   - `defaultGlAccount` — the expense account to pre-fill on new bills (e.g. `83600` for ICT costs)
-   - `currency` — default currency for bills from this vendor
-   - `vatNumber` — supplier's VAT number (shown on bills for cross-border verification)
-   - `iban` — payment bank account (used for payment runs)
+   - `paymentTerms`: default number of days to pay (e.g. 30)
+   - `defaultGlAccount`: the expense account to pre-fill on new bills (e.g. `83600` for ICT costs)
+   - `currency`: default currency for bills from this vendor
+   - `vatNumber`: supplier's VAT number (shown on bills for cross-border verification)
+   - `iban`: payment bank account (used for payment runs)
 5. Save.
 
 ## Look a company up in the KvK
@@ -59,6 +59,6 @@ The **Vendor** detail also shows which open bills are eligible for the next paym
 
 ## Related
 
-- [Import a bill](../../guides/import-bills.md) — record a supplier invoice
-- [Accounts Payable](../../guides/import-bills.md) — the full AP workflow
-- [Bank Reconciliation](../../guides/import-bank-statements.md) — match payments to bills
+- [Import a bill](../../guides/import-bills.md): record a supplier invoice
+- [Accounts Payable](../../guides/import-bills.md): the full AP workflow
+- [Bank Reconciliation](../../guides/import-bank-statements.md): match payments to bills

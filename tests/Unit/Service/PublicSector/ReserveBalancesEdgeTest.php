@@ -88,7 +88,7 @@ final class ReserveBalancesEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChainNamesEachYearAndCarriesTheBalance(): void {
-		$records = $this->createMock(originalClassName: PublicSectorRecords::class);
+		$records = $this->createMock(type: PublicSectorRecords::class);
 		$reserve = ['id' => 'r-1', 'name' => 'Buffer', 'openingBalanceYear' => 2025, 'openingBalance' => 500.0];
 		$mutations = [['year' => 2025, 'kind' => 'addition', 'amount' => 100.0, 'status' => 'realised']];
 

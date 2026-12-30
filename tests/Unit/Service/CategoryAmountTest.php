@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\CategoryAmount;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A category with its amount in cents.
- *
- * @covers \OCA\Shillinq\Service\CategoryAmount
  */
+#[CoversClass(\OCA\Shillinq\Service\CategoryAmount::class)]
 final class CategoryAmountTest extends TestCase {
 	/**
 	 * The constructor keeps both values.

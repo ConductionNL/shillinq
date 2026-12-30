@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-02-aggregation-compliance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-02-aggregation-compliance/tasks.md
  */
 
 declare(strict_types=1);

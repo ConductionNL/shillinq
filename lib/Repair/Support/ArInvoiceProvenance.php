@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+ * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use DateTimeImmutable;
 /**
  * Derives the provenance an old ARInvoice lost, never overwriting a value.
  *
- * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+ * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
  */
 final class ArInvoiceProvenance {
 	/**
@@ -64,7 +64,7 @@ final class ArInvoiceProvenance {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/shillinq-invoice-quick-draft/spec.md (REQ-IQD-008)
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md (REQ-IQD-008)
 	 */
 	public function isQuickDraft(array $invoice): bool {
 		return str_starts_with((string)($invoice['invoiceNumber'] ?? ''), self::QUICK_DRAFT_PREFIX);
@@ -77,7 +77,7 @@ final class ArInvoiceProvenance {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
 	 */
 	public function hasRecurringGap(array $invoice): bool {
 		if ($this->isBlank(value: $invoice['recurringProfileId'] ?? null) === true
@@ -96,7 +96,7 @@ final class ArInvoiceProvenance {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/shillinq-invoice-quick-draft/spec.md (REQ-IQD-008)
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md (REQ-IQD-008)
 	 */
 	public function hasQuickDraftGap(array $invoice): bool {
 		return $this->isBlank(value: $invoice['customerReference'] ?? null) === true || $this->hasLineGap(invoice: $invoice);
@@ -111,7 +111,7 @@ final class ArInvoiceProvenance {
 	 *
 	 * @return string|null The profile id, self::AMBIGUOUS, or null.
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
 	 */
 	public function matchProfile(array $invoice, array $profiles): ?string {
 		$known = (string)($invoice['recurringProfileId'] ?? '');
@@ -146,7 +146,7 @@ final class ArInvoiceProvenance {
 	 *
 	 * @return array<string, mixed> The invoice with its gaps filled.
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
 	 */
 	public function fillFromProfile(array $invoice, string $profileId, array $profile): array {
 		if ($this->isBlank(value: $invoice['recurringProfileId'] ?? null) === true) {
@@ -173,7 +173,7 @@ final class ArInvoiceProvenance {
 	 *
 	 * @return array<string, mixed> The invoice with its gaps filled.
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/shillinq-invoice-quick-draft/spec.md (REQ-IQD-008)
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md (REQ-IQD-008)
 	 */
 	public function fillFromAudit(array $invoice, array $created): array {
 		$reference = $this->createdValue(created: $created, field: 'customerReference');

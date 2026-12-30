@@ -1,0 +1,4 @@
+- [x] Decided in refinement: remove
+- [x] Write the OpenSpec change recording the removal
+- [x] Remove the service, its test and the jaaropgave parts of the docs
+- [x] Run the orphaned-write-capability gate (CI): lib/ holds no jaaropgave service or controller, so there is nothing for it to flag (ConductionNL/shillinq#4965)

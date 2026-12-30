@@ -44,8 +44,8 @@
  *
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
  *
- * @spec openspec/changes/purchasing-order-dispatch-and-receipt/specs/bookkeeping-purchase-order-3way/spec.md
- * @spec openspec/changes/purchasing-order-dispatch-and-receipt/tasks.md
+ * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md
+ * @spec openspec/changes/archive/2026-11-24-purchasing-order-dispatch-and-receipt/tasks.md
  *
  * @e2e bookkeeping-purchase-order-3way::a-buyer-sends-an-order-to-a-peppol-supplier
  * @e2e bookkeeping-purchase-order-3way::sending-an-order-runs-the-declared-transition

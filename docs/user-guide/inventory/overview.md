@@ -6,7 +6,7 @@ description: Manage products, stock levels, barcodes, lot tracking, and inventor
 
 # Inventory
 
-The **Inventory** section of Shillinq tracks your physical stock — what products you hold, where they are, how many there are, and what they are worth. It integrates directly with the financial ledger so every inventory movement automatically generates an accounting entry.
+The **Inventory** section of Shillinq tracks your physical stock. What products you hold, where they are, how many there are, and what they are worth. It integrates directly with the financial ledger so every inventory movement automatically generates an accounting entry.
 
 ![Inventory products list](/screenshots/inventory-products.png)
 
@@ -14,7 +14,7 @@ The **Inventory** section of Shillinq tracks your physical stock — what produc
 
 ### Products
 
-The **Products** list is your product master — every item you buy, sell, or manufacture. Each product record contains:
+The **Products** list is your product master. Every item you buy, sell, or manufacture. Each product record contains:
 
 | Field | Purpose |
 |-------|---------|
@@ -45,7 +45,7 @@ Manage GS1 / EAN / QR codes assigned to products. Multiple barcodes can be assig
 
 ### Lots & Batches
 
-Track individual production lots or batches — required for food, pharma, and other regulated industries. Each lot carries a production date, expiry date, and the quantity still available from that lot.
+Track individual production lots or batches. Required for food, pharma, and other regulated industries. Each lot carries a production date, expiry date, and the quantity still available from that lot.
 
 ### Expiry alerts
 
@@ -82,6 +82,6 @@ Every inventory movement (goods receipt, goods issue, revaluation) generates an 
 
 ## Related
 
-- [Purchasing & Inventory](../purchasing/overview.md) — purchase orders, goods receipts, supplier invoices
-- [Chart of accounts](../bookkeeping/chart-of-accounts.md) — configure stock and COGS GL accounts
-- [Fixed assets](../bookkeeping/fixed-assets.md) — for equipment and long-term assets (not inventory)
+- [Purchasing & Inventory](../purchasing/overview.md): purchase orders, goods receipts, supplier invoices
+- [Chart of accounts](../bookkeeping/chart-of-accounts.md): configure stock and COGS GL accounts
+- [Fixed assets](../bookkeeping/fixed-assets.md): for equipment and long-term assets (not inventory)
