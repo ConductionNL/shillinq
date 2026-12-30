@@ -293,8 +293,7 @@ most 100% (0.1% rounding room), checked on save by
 The manifest MUST declare the "BBV" menu entry with the page
 `BBVComplianceDashboard` (`/bbv-dashboard`), the Budget Mapping index
 `BudgetBBVMappings` (`/budget-mappings`) and the detail
-`BudgetBBVMappingDetail` (`/budget-mappings/:id`, plus
-`/budget-mappings/by-programme/:id`).
+`BudgetBBVMappingDetail` (`/budget-mappings/:id`).
 
 #### Scenario: Opening the dashboard from the menu
 

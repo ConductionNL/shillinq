@@ -180,6 +180,7 @@ every transition with actor, before/after, hash chain.
   immutable (subsequent edit attempts MUST fail).
 
 #### Scenario: Reversing requires a compensating posting
+@e2e exclude covered by tests/Unit/Lifecycle/GLReversalGuardCompensatingPostingTest.php::testTheAdapterDeniesAReverseWithoutACompensatingPosting (phpunit)
 
 @e2e exclude spec drift, pinned by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testTheReverseTransitionDeclaresNoGuardForTheCompensatingPosting (phpunit): reverse is the only transition into reversed, but it declares no guard or precondition that looks for the compensating posting, so a direct reversal is not rejected by the lifecycle; the rule is only in the transition's description
 
