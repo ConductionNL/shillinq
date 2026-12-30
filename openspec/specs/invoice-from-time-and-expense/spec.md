@@ -331,6 +331,8 @@ For retainer/mixed billing models, system MUST query RetainerSchedule and apply 
 - **THEN** line item is created: retainer €3,000 (month=May 2026)
 - **AND** if retainer schedule changes (e.g., increases to €4,000), this historical invoice retains €3,000
 
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationGoldenTest.php::testAMonthlyRetainerIsBilledFromTheScheduleAndKeptAfterItChanges (phpunit)
+
 ---
 
 ### Requirement: VAT/BTW Compliance (Dutch)
