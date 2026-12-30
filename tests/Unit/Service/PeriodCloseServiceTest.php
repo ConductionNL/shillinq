@@ -117,6 +117,13 @@ final class PeriodCloseServiceTest extends TestCase {
 			public ?array $saved = null;
 
 			/**
+			 * The schema slug of every object persisted via saveObject(), in order.
+			 *
+			 * @var array<int,string>
+			 */
+			public array $writes = [];
+
+			/**
 			 * Active schema slug.
 			 *
 			 * @var string
@@ -195,6 +202,7 @@ final class PeriodCloseServiceTest extends TestCase {
 				$register = $options->target->register ?? '';
 				$schema = $options->target->schema ?? '';
 				$this->saved = $object;
+				$this->writes[] = $schema;
 				return $object;
 			}//end saveObject()
 		};
@@ -265,6 +273,30 @@ final class PeriodCloseServiceTest extends TestCase {
 		self::assertSame('closed', $this->objectService->saved['state']);
 
 	}//end testClosePeriodTransitionsAndStamps()
+
+	/**
+	 * Closing the last period of a fiscal year writes only that period: no opening-balance journal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-period-close/spec.md
+	 */
+	public function testClosingAYearEndPeriodWritesNoOpeningBalanceJournal(): void {
+		$record = array_merge(
+			$this->period('closing', [['category' => 'ap', 'resolved' => true]]),
+			['periodId' => '2025-Q4', 'startDate' => '2025-10-01', 'endDate' => '2025-12-31', 'fiscalYear' => 2025]
+		);
+		$service = $this->buildService($record);
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->groupManager->method('isInGroup')->willReturn(true);
+
+		$result = $service->closePeriod('2025-Q4', 'adm-1', 'alice@org.nl');
+
+		self::assertSame('closed', $result['state']);
+		self::assertSame(['FiscalPeriod'], $this->objectService->writes);
+		self::assertSame('2025-Q4', $this->objectService->saved['periodId']);
+
+	}//end testClosingAYearEndPeriodWritesNoOpeningBalanceJournal()
 
 	/**
 	 * Closing is blocked when a mandatory checklist item is unresolved (REQ-PC-002).

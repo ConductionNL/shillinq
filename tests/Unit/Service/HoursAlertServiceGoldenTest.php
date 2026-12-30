@@ -126,7 +126,7 @@ final class HoursAlertServiceGoldenTest extends TestCase {
 	public function testOmslagAlertGolden(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with(
-			'HoursAlertService: bouwOmslagAlert called for non-escalating transition',
+			'HoursAlertService: buildSwitchAlert called for non-escalating transition',
 			['oldStatus' => 'CRITICAL', 'newStatus' => 'RISK']
 		);
 		$service = new HoursAlertService(logger: $logger);
@@ -135,12 +135,12 @@ final class HoursAlertServiceGoldenTest extends TestCase {
 		$this->assertSame(
 			$this->seeded(type: 'APPORTIONMENT_CRITICAL', urgency: 'CRITICAL', date: $today)
 			+ ['cause' => 'Prognose-omslag van RISK naar CRITICAL', 'actionPerspective' => self::TEKORT],
-			$service->bouwOmslagAlert(year: $this->year(forecast: 1150.0), oldStatus: 'RISK', newStatus: 'CRITICAL')
+			$service->buildSwitchAlert(year: ['thresholdStatus' => 'CRITICAL'] + $this->year(forecast: 1150.0), oldStatus: 'RISK')
 		);
 		$this->assertSame(
 			$this->seeded(type: 'APPORTIONMENT_RISK', urgency: 'WARNING', date: $today)
 			+ ['cause' => 'Prognose-omslag van CRITICAL naar RISK', 'actionPerspective' => self::TEKORT],
-			$service->bouwOmslagAlert(year: $this->year(forecast: 1150.0), oldStatus: 'CRITICAL', newStatus: 'RISK')
+			$service->buildSwitchAlert(year: ['thresholdStatus' => 'RISK'] + $this->year(forecast: 1150.0), oldStatus: 'CRITICAL')
 		);
 
 	}//end testOmslagAlertGolden()

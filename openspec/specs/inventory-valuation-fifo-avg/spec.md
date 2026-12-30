@@ -71,8 +71,7 @@ OpenRegister built-in fields (`id`, `uuid`, `version`, `createdAt`,
 per `adr-000-data-model.md` preamble.
 
 #### Scenario: Schema validator accepts a minimal valuation record
-@e2e exclude spec drift, measured with the register validator: the example record is refused with "The required properties (administrationId) are missing"; the same record with an `administrationId` validates. The scenario's example needs that field
-
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationAcceptanceScenariosTest.php::testInventoryValuationAcceptsAMinimalValuationRecord (phpunit): the real register schema accepts a record with quantity, unitCost, totalValue, valuationMethod, date, status and administrationId; the schema also requires administrationId, which this scenario does not list
 
 - **GIVEN** the `InventoryValuation` schema is loaded
 - **WHEN** an object `{quantity: 50, unitCost: 12.5, totalValue: 625, valuationMethod: "FIFO", date: "2026-05-01T00:00:00Z", status: "active"}` is validated

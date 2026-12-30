@@ -51,6 +51,8 @@ HTTP status and a sanitised message without the token otherwise. All
 three endpoints MUST require the shillinq admin setting.
 
 #### Scenario: Testing an unreachable pipelinq
+@e2e exclude covered in part by tests/Unit/Service/Pipelinq/PipelinqConfigTest.php::testTestConnectionFailureOn5xx (phpunit: a /health answer of 503 gives `success` false and status 503). Not covered: the message text "Pipelinq returned HTTP 503."
+
 
 - GIVEN an endpoint whose `/health` answers 503
 - WHEN the admin presses Test connection
@@ -134,6 +136,8 @@ clamped to 1..100 and `offset` to 0 or more. History pages are not cached
 across requests.
 
 #### Scenario: The detail asks for the five latest
+@e2e exclude covered in part by tests/Unit/Service/Pipelinq/KlantbeeldPageQueryTest.php::testDefaultsAndPath (phpunit: the default klantbeeld query asks for limit 5 from offset 0). Not covered: the newest-first ordering of twelve transactions, which pipelinq decides
+
 
 - GIVEN a linked contact with twelve transactions
 - WHEN the klantbeeld is read with the defaults
@@ -161,6 +165,8 @@ an unknown or inaccessible appointment and 503 when OpenRegister is
 unavailable.
 
 #### Scenario: A linked booking
+@e2e exclude covered by tests/Unit/Controller/BookingDetailControllerTest.php::testLinkedBookingHydratesProfileAndHistory (phpunit)
+
 
 - GIVEN an appointment linked to contact `KVK-123`
 - WHEN its detail is requested
@@ -172,6 +178,8 @@ When the adapter fails, the endpoint MUST still answer 200 with the
 appointment and a `contactError`, so the booking detail renders.
 
 #### Scenario: Pipelinq errors on the profile
+@e2e exclude covered in part by tests/Unit/Controller/BookingDetailControllerTest.php::testAdapterFailureDegradesGracefully (phpunit: the appointment is returned with 200, `contactError` says pipelinq is temporarily unavailable without the upstream status or path, and the contact is null)
+
 
 - GIVEN the contact read fails
 - WHEN the booking detail is requested
@@ -184,6 +192,8 @@ The appointment detail (`AfspraakDetail.vue`) MUST show
 "not linked" hint when the booking has no contact.
 
 #### Scenario: Not linked
+@e2e exclude covered in part by tests/Unit/Controller/BookingDetailControllerTest.php::testUnlinkedBookingSetsNotLinkedFlag (phpunit: an unlinked appointment answers `notLinkedToPipelinq` true with no contact and no klantbeeld). Not covered: the card text
+
 
 - GIVEN an unlinked appointment
 - WHEN its detail opens
@@ -195,6 +205,8 @@ The detail MUST show `KlantbeeldTimeline` with the recent transactions,
 and distinct empty, unavailable and hidden states.
 
 #### Scenario: History unavailable
+@e2e exclude covered in part by tests/Unit/Controller/BookingDetailControllerTest.php::testKlantbeeldUnavailableKeepsProfile (phpunit: the profile stays when the klantbeeld is unavailable). Not covered: the history section's unavailable state in the page
+
 
 - GIVEN the klantbeeld result is unavailable
 - WHEN the detail renders
@@ -207,6 +219,8 @@ and distinct empty, unavailable and hidden states.
 retry and breaker, and MUST return an outcome instead of throwing.
 
 #### Scenario: A publish succeeds
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqPublishOutcomesTest.php::testASuccessIsLoggedAtInfoAndReportedAsSuccess (phpunit)
+
 
 - GIVEN pipelinq accepts the event
 - WHEN it is published

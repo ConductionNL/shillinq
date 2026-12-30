@@ -342,6 +342,8 @@ produces a material revaluation movement per REQ-MC-006.
   orchestrator or "specific service" as the posting actor; this change
   attributes to the specific service that computed the revaluation)
 
+@e2e exclude covered by tests/Unit/Service/Treasury/FxRevaluationServiceTest.php::testAPostedRevaluationCarriesTheRunAndTheMarkFieldForField (phpunit: the posting carries positionId, priorRate, closingRate, rateSource and postedBy `SYSTEM:FxRevaluationService`)
+
 
 ### Requirement: REQ-MC-010: Settlement of a foreign-currency AR invoice MUST post the realised FX gain/loss as a balanced GL entry
 

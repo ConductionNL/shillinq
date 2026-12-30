@@ -4,7 +4,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
@@ -19,7 +19,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
@@ -39,7 +39,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
@@ -63,7 +63,7 @@
                 }
             },
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
@@ -83,7 +83,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
@@ -98,7 +98,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
@@ -113,7 +113,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
@@ -133,7 +133,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
@@ -148,7 +148,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
@@ -172,7 +172,7 @@
         ],
         "calls": [
             "register:shillinq",
-            "schema:Paragraaf",
+            "schema:BudgetParagraph",
             {
                 "findAll": {
                     "filters": {
