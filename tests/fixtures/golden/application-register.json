@@ -2418,6 +2418,13 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\SourceDocumentAttachmentLookupInterface'",
+            "'OCA\\\\Shillinq\\\\Repair\\\\Support\\\\UnmappedFilesPathLookup'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\SpendAnalyticsServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\SpendAnalyticsService'"
         ]
@@ -2984,6 +2991,14 @@
         "registerService",
         [
             "'OCA\\\\Shillinq\\\\Lifecycle\\\\BalanceGuard::isInvoiceBalanced'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Lifecycle\\\\GLReversalGuard::hasCompensatingPosting'",
             "Closure",
             "true"
         ]
