@@ -87,6 +87,7 @@ action MUST fail gracefully with `success: false` and a human-readable
 message rather than throwing.
 
 #### Scenario: Operator forces a configuration re-import
+@e2e exclude covered by tests/Unit/Service/SettingsServiceLoadActionTest.php::testTheLoadActionForcesTheImportAndReportsTheVersion (phpunit): the `load` action hands OpenRegister the import with `force` true and answers `success: true` with the imported version
 
 
 - **GIVEN** OpenRegister is installed and `shillinq_register.json` is present
@@ -95,6 +96,7 @@ message rather than throwing.
   response MUST report `success: true` with the imported `version`.
 
 #### Scenario: Re-import attempted without OpenRegister
+@e2e exclude covered by tests/Unit/Service/SettingsServiceLoadActionTest.php::testTheLoadActionAnswersAFailureWithoutOpenRegister (phpunit): the `load` action answers `success: false` with "OpenRegister is not installed or enabled.", imports nothing and does not throw
 
 
 - **GIVEN** OpenRegister is not installed
