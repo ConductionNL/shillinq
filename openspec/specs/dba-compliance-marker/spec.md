@@ -269,6 +269,7 @@ and storage of the WBA-assessment as a formal beoordelingsresultaat per opdracht
 - **WHEN** WBA result "indicatie buiten dienstbetrekking" is uploaded
 - **THEN** result MUST be stored as formal `wbaBeoordelingResultaat` on DBAOpdracht
 - **AND** validity period (1 year per WBA-policy) MUST be tracked
+@e2e exclude covered by tests/Unit/Controller/DBAControllerTest.php::testUploadWbaStampsServerComputedValidity (phpunit: the uploaded result is saved on the DBAOpdracht and `wbaValidTo` is the server's date 365 days ahead, whatever the client sends)
 
 ### Requirement: REQ-DBA-014: VBAR (Vervangbaarheid) bewijslast
 

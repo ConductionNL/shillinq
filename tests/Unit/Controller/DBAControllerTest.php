@@ -980,6 +980,8 @@ final class DBAControllerTest extends TestCase {
 	 * uploadWba stores the outcome and stamps a server-computed validity window
 	 * of WBA_GELDIGHEID_DAGEN days — the client never supplies wbaValidTo.
 	 *
+	 * @spec openspec/specs/dba-compliance-marker/spec.md#scenario-wba-indicatie-buiten-dienstbetrekking
+	 *
 	 * @return void
 	 */
 	public function testUploadWbaStampsServerComputedValidity(): void {
