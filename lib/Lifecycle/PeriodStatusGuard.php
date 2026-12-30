@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-19
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCA\Shillinq\Util\ObjectRows;
 /**
  * Lifecycle precondition guard for the continuous-close feature.
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-19
  */
 class PeriodStatusGuard {
 	/**
@@ -105,7 +105,7 @@ class PeriodStatusGuard {
 	 *
 	 * @return bool True when the posting may proceed.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-19
 	 */
 	public function postingAllowed(array|string $transaction): bool {
 		try {

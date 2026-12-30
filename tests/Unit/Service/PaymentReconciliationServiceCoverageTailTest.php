@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\PaymentReconciliationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A confirmation summary without a capture time is dated today.
- *
- * @covers \OCA\Shillinq\Service\PaymentReconciliationService
  */
+#[CoversClass(\OCA\Shillinq\Service\PaymentReconciliationService::class)]
 final class PaymentReconciliationServiceCoverageTailTest extends TestCase {
 
 	/**

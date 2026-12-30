@@ -21,17 +21,18 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting\Statement;
 
 use OCA\Shillinq\Reporting\ProfitLossComparison;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The compared profit and loss (REQ-RFS-001).
- *
- * @covers \OCA\Shillinq\Reporting\ProfitLossComparison
- * @uses   \OCA\Shillinq\Reporting\StatementCalculator
- * @uses   \OCA\Shillinq\Reporting\StatementPeriods
- * @uses   \OCA\Shillinq\Service\FiscalYearContextService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Reporting\ProfitLossComparison::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
+#[UsesClass(\OCA\Shillinq\Service\FiscalYearContextService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class ProfitLossComparisonTest extends TestCase {
 
 	/**

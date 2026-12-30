@@ -113,6 +113,36 @@ class SupplierInvoiceBookingGuardTest extends TestCase {
 	}//end testACleanInvoiceMayBeBooked()
 
 	/**
+	 * An invoice of a blocked supplier is refused, and the refusal names the block and its reason.
+	 *
+	 * @return void
+	 */
+	public function testABlockedSuppliersInvoiceIsRefusedNamingTheBlock(): void {
+		$records = SupplierInvoiceChecksTest::records();
+		$records['Payee'][0]['lifecycleState'] = 'blocked';
+		$records['Payee'][0]['paymentBlockReason'] = 'credit hold';
+
+		$result = $this->guardOver(records: $records)->check($this->invoice(), 'bookWithoutOrder', 'alice');
+
+		$this->assertFalse($result->isAllowed());
+		$this->assertStringContainsString('blocked (credit hold)', (string)$result->getMessage());
+
+	}//end testABlockedSuppliersInvoiceIsRefusedNamingTheBlock()
+
+	/**
+	 * An invoice of an active supplier is let through.
+	 *
+	 * @return void
+	 */
+	public function testAnActiveSuppliersInvoiceIsLetThrough(): void {
+		$records = SupplierInvoiceChecksTest::records();
+		$records['Payee'][0]['lifecycleState'] = 'active';
+
+		$this->assertTrue($this->guardOver(records: $records)->check($this->invoice(), 'bookWithoutOrder', 'alice')->isAllowed());
+
+	}//end testAnActiveSuppliersInvoiceIsLetThrough()
+
+	/**
 	 * A line linked to a purchase order keeps the three-way match.
 	 *
 	 * @return void

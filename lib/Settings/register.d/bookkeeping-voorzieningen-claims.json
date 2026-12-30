@@ -523,7 +523,7 @@
         },
         "x-openregister-aggregations": {
           "provisionRollForward": {
-            "description": "Declarative roll-forward emitting ProvisionMovement records per Provision per period. Closing of period N is the opening of period N+1. When the OpenRegister aggregation engine cannot express the prior-period carry, the same arithmetic is recomputed from the prior ProvisionMovement closing balance via the real ObjectService API.",
+            "description": "Declarative roll-forward emitting ProvisionMovement records per Provision per period. Closing of period N is the opening of period N+1. When the OpenRegister aggregation engine cannot express the prior-period carry, the same arithmetic is recomputed from the prior ProvisionMovement closing balance via the real ObjectService API. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "ProvisionMovement",
             "groupBy": [
               "ProvisionMovement.provision",
@@ -1444,7 +1444,7 @@
         },
         "x-openregister-aggregations": {
           "provisionDisclosureGeneration": {
-            "description": "Declarative shape of the disclosure-table generation. Joins ProvisionMovement records per provisionType per period, computes the sum buckets and emits one ProvisionDisclosureTabel per (period, provisionType). When the engine cannot template the merge, the same arithmetic is rebuilt from ProvisionMovement + ContingentLiability via the real ObjectService API.",
+            "description": "Declarative shape of the disclosure-table generation. Joins ProvisionMovement records per provisionType per period, computes the sum buckets and emits one ProvisionDisclosureTabel per (period, provisionType). When the engine cannot template the merge, the same arithmetic is rebuilt from ProvisionMovement + ContingentLiability via the real ObjectService API. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "join": {
               "from": "ProvisionMovement.provision",
               "through": "Provision",

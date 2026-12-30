@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Generates UrenAlert records from UrencriteriumYear state transitions and quarter-end dates.
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -86,7 +86,7 @@ final class HoursAlertService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
 	 */
 	public function isKwartaalEinde(string $date): bool {
 		return in_array(substr($date, 5), self::QUARTER_END_MD, true);
@@ -102,7 +102,7 @@ final class HoursAlertService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
 	 */
 	public function isSwitch(string $oldStatus, string $newStatus): bool {
 		$oldRank = (self::SEVERITY_RANK[$oldStatus] ?? -1);
@@ -122,7 +122,7 @@ final class HoursAlertService {
 	 *
 	 * @return array<string, mixed> UrenAlert shape.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
 	 */
 	public function buildQuarterAlert(array $year, string $date): array {
 		$this->logNonQuarterEnd(date: $date);

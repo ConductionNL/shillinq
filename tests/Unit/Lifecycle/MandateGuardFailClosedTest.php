@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Lifecycle\MandateGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,8 @@ use stdClass;
  * A mandate transition without the mandate is refused, a mandate whose
  * fields cannot be read is refused and logged, and dormancy starts exactly
  * 36 months back. Dates are relative to today, so no clock is pinned.
- *
- * @covers \OCA\Shillinq\Lifecycle\MandateGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\MandateGuard::class)]
 final class MandateGuardFailClosedTest extends TestCase {
 
 	/**

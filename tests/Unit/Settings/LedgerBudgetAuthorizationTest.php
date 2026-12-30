@@ -35,11 +35,12 @@ final class LedgerBudgetAuthorizationTest extends TestCase {
 			'BbvProgrammeBudget' => ['BbvProgrammeBudget'],
 			'BbvStatement' => ['BbvStatement'],
 			'BbvTaakveld' => ['BbvTaakveld'],
-			'Begrotingswijziging' => ['Begrotingswijziging'],
+			'BudgetAmendment' => ['BudgetAmendment'],
 			'BudgetBBVMapping' => ['BudgetBBVMapping'],
 			'BudgetLine' => ['BudgetLine'],
 			'BudgetLineDerivation' => ['BudgetLineDerivation'],
 			'BudgetProgramme' => ['BudgetProgramme'],
+			'BudgetProvision' => ['BudgetProvision'],
 			'BudgetTaskField' => ['BudgetTaskField'],
 			'BudgetScenario' => ['BudgetScenario'],
 			'BudgetScenarioModifier' => ['BudgetScenarioModifier'],
@@ -85,7 +86,7 @@ final class LedgerBudgetAuthorizationTest extends TestCase {
 			'TrialBalance' => ['TrialBalance'],
 			'TrialBalanceLine' => ['TrialBalanceLine'],
 			'Voorziening' => ['Voorziening'],
-			'WaterschapHeffingPosting' => ['WaterschapHeffingPosting'],
+			'WaterBoardLevyPosting' => ['WaterBoardLevyPosting'],
 			'WipBalance' => ['WipBalance'],
 		];
 	}

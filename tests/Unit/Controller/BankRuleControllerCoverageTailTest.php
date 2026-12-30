@@ -30,14 +30,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A bank line whose serialisation is not an array is left out of the preview candidates.
- *
- * @covers \OCA\Shillinq\Controller\BankRuleController
  */
+#[CoversClass(\OCA\Shillinq\Controller\BankRuleController::class)]
 final class BankRuleControllerCoverageTailTest extends TestCase {
 
 	/**

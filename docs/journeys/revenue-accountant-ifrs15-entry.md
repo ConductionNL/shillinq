@@ -24,7 +24,7 @@ balance at month-end.
 1. **Open Bookkeeping → Revenue Recognition (IFRS 15) → Contracts** and click
    *Add contract*. Fill in:
    - `contractNumber`: C-2026-001
-   - `customerId`: ABC SaaS BV (picked from the Nextcloud contact list — no
+   - `customerId`: ABC SaaS BV (picked from the Nextcloud contact list. No
      bespoke customer entity per ADR-022)
    - `signedAt`: 2026-01-01, `startDate`: 2026-01-01, `endDate`: 2028-12-31
    - `fixedConsideration`: EUR 360,000
@@ -34,11 +34,11 @@ balance at month-end.
    - `lifecycleState`: `draft`.
 
 2. **Switch to Performance Obligations** and add three rows under the contract:
-   - **PO-1 SaaS Subscription** — satisfactionPattern `over-time`, outputMethod
+   - **PO-1 SaaS Subscription**: satisfactionPattern `over-time`, outputMethod
      `time-elapsed`, sspAmount EUR 300,000.
-   - **PO-2 Implementation Service** — satisfactionPattern `point-in-time`,
+   - **PO-2 Implementation Service**: satisfactionPattern `point-in-time`,
      sspAmount EUR 40,000, planned completion 2026-02-28.
-   - **PO-3 Usage-based Add-on** — satisfactionPattern `over-time`, outputMethod
+   - **PO-3 Usage-based Add-on**: satisfactionPattern `over-time`, outputMethod
      `units-delivered`, sspAmount EUR 80,000.
 
 3. **Allocate the transaction price**. The Price Allocation view fills in the

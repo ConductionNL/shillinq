@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-general-ledger/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-general-ledger/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use OCA\Shillinq\Support\RegisterSlug;
  * Referenced from shillinq_register.json GLTransaction.x-openregister-lifecycle
  * transitions.post.requires as OCA\Shillinq\Lifecycle\BalanceGuard::isBalanced.
  *
- * @spec openspec/changes/bookkeeping-general-ledger/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-general-ledger/tasks.md#task-7
  */
 class BalanceGuard {
 	/**
@@ -76,7 +76,7 @@ class BalanceGuard {
 	 *
 	 * @return bool True when the transaction is balanced and may be posted.
 	 *
-	 * @spec openspec/changes/bookkeeping-general-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-general-ledger/tasks.md#task-7
 	 */
 	public function isBalanced(string $transactionId): bool {
 		try {

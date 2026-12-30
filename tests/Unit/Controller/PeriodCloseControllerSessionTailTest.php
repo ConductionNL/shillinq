@@ -28,6 +28,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,9 +36,8 @@ use Psr\Log\LoggerInterface;
  * The entry check sees a user, but the actor resolution reads the session
  * again; when the user is gone by then the request is answered 401 and the
  * service is never asked to change the period.
- *
- * @covers \OCA\Shillinq\Controller\PeriodCloseController
  */
+#[CoversClass(\OCA\Shillinq\Controller\PeriodCloseController::class)]
 final class PeriodCloseControllerSessionTailTest extends TestCase {
 
 	/**

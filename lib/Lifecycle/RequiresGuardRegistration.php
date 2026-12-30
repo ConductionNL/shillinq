@@ -65,6 +65,7 @@ final class RequiresGuardRegistration {
 		'OCA\Shillinq\Guard\OssThresholdGuard::canEnableVoluntary',
 		'OCA\Shillinq\Guard\RetentionGuard::allowsDisposal',
 		'OCA\Shillinq\Guard\RetentionGuard::requiresReview',
+		'OCA\Shillinq\Guard\RgsMappingGuard::requireEveryAccountMapped',
 		'OCA\Shillinq\Guard\StatementVerifyGuard::requireResolvedAndSignedOff',
 		'OCA\Shillinq\Guard\StatementVerifyGuard::verifyStatementBalance',
 		'OCA\Shillinq\Lifecycle\AnnualReportGuard::canOpmaken',

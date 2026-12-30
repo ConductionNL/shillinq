@@ -44,7 +44,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
  */
 
 declare(strict_types=1);
@@ -72,7 +72,7 @@ use OCA\Shillinq\Support\Cents;
  *     #506): early-return refactor deferred pending full behavioral
  *     verification of each branch.
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
  */
 class StockReservationGuard {
 	/**
@@ -101,7 +101,7 @@ class StockReservationGuard {
 	 *
 	 * @return bool True on successful reservation; false on collision / error.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	public function reserveReservation(array $move): bool {
 		try {
@@ -128,7 +128,7 @@ class StockReservationGuard {
 	 *
 	 * @throws \Throwable When the InventoryStock lookup fails.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	private function applyReservation(array $move): bool {
 		$sourceLocationId = ($move['sourceLocationId'] ?? null);
@@ -171,7 +171,7 @@ class StockReservationGuard {
 	 *
 	 * @return bool True when the CAS succeeded; false on insufficient stock or collision.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	private function reserveOnRow(array $move, array $row, int $cents): bool {
 		$availableCents = ($this->cents(value: ($row['quantityOnHand'] ?? 0)) - $this->cents(value: ($row['quantityReserved'] ?? 0)));
@@ -203,7 +203,7 @@ class StockReservationGuard {
 	 *
 	 * @return bool True when the location is set.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	private function hasLocation(mixed $locationId): bool {
 		return $locationId !== null && $locationId !== '';
@@ -217,7 +217,7 @@ class StockReservationGuard {
 	 *
 	 * @return bool True on success; false on CAS collision or error.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	public function commitReservation(array $move): bool {
 		try {
@@ -244,7 +244,7 @@ class StockReservationGuard {
 	 *
 	 * @throws \Throwable When an InventoryStock lookup or write fails.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	private function applyCommit(array $move): bool {
 		$cents = $this->cents(value: ($move['quantity'] ?? 0));
@@ -281,7 +281,7 @@ class StockReservationGuard {
 	 *
 	 * @throws \Throwable When the InventoryStock lookup fails.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	private function commitSource(array $move, int $cents): bool {
 		$sourceLocationId = $move['sourceLocationId'];
@@ -328,7 +328,7 @@ class StockReservationGuard {
 	 *
 	 * @throws \Throwable When the InventoryStock lookup fails.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	private function commitDestination(array $move, int $cents): bool {
 		$administrationId = (string)($move['administrationId'] ?? '');
@@ -365,7 +365,7 @@ class StockReservationGuard {
 	 *
 	 * @return bool True on success.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	public function releaseReservation(array $move): bool {
 		try {
@@ -392,7 +392,7 @@ class StockReservationGuard {
 	 *
 	 * @throws \Throwable When the InventoryStock lookup fails.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-7
 	 */
 	private function applyRelease(array $move): bool {
 		$sourceLocationId = ($move['sourceLocationId'] ?? null);
@@ -650,7 +650,7 @@ class StockReservationGuard {
 	 *
 	 * @return bool True when the reservation is collateralised.
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-16
 	 */
 	public function checkReservationDoesNotExceedOnHand(array $stock): bool {
 		try {

@@ -303,6 +303,8 @@ final class RequisitionConversionServiceTest extends TestCase {
 	 * (REQ-REQ-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/purchase-requisition/spec.md#scenario-an-approved-requisition-converts-with-the-link-intact
 	 */
 	public function testApprovedRequisitionConvertsToLinkedPurchaseOrder(): void {
 		$saved = [];
@@ -361,6 +363,8 @@ final class RequisitionConversionServiceTest extends TestCase {
 	 * by the same fail-closed guard (REQ-REQ-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/purchase-requisition/spec.md#scenario-an-unapproved-requisition-cannot-convert
 	 */
 	public function testUnapprovedRequisitionCannotConvert(): void {
 		foreach (['draft', 'submitted', 'rejected', 'converted'] as $status) {
@@ -418,6 +422,8 @@ final class RequisitionConversionServiceTest extends TestCase {
 	 * a PurchaseOrder always needs a supplier.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/purchase-requisition/spec.md#scenario-an-approved-requisition-with-no-preferred-supplier-cannot-convert
 	 */
 	public function testConvertRefusesWhenNoPreferredSupplier(): void {
 		$saved = [];

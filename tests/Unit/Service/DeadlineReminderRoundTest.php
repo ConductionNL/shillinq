@@ -23,14 +23,14 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Shillinq\Service\DeadlineReminderRound;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * One user's reminder round: the stored sent-map, day counting and persisting.
- *
- * @covers \OCA\Shillinq\Service\DeadlineReminderRound
  */
+#[CoversClass(\OCA\Shillinq\Service\DeadlineReminderRound::class)]
 final class DeadlineReminderRoundTest extends TestCase {
 
 	/**

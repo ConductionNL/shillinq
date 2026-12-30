@@ -282,7 +282,7 @@ class BbvAdministrationSeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded + skipped counts, message.
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	public function seedBbvProgrammes(string $administrationId): array {
 		$refusal = $this->demoSeedRefusal(administrationId: $administrationId, missingMessage: 'administrationId is required for BBVProgramme seed.');
@@ -320,7 +320,7 @@ class BbvAdministrationSeedService {
 	 *
 	 * @return array<string,mixed>|null The refusal, or null to go on seeding.
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	private function demoSeedRefusal(string $administrationId, string $missingMessage): array|null {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -341,7 +341,7 @@ class BbvAdministrationSeedService {
 	 *
 	 * @return \Closure(mixed): (array<string,mixed>|null)
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	private function programmeMatch(string $administrationId): \Closure {
 		return static function ($programme) use ($administrationId): ?array {
@@ -375,7 +375,7 @@ class BbvAdministrationSeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded + skipped counts, message.
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	public function seedBudgetBbvMappings(string $administrationId): array {
 		$refusal = $this->demoSeedRefusal(administrationId: $administrationId, missingMessage: 'administrationId is required for BudgetBBVMapping seed.');
@@ -412,7 +412,7 @@ class BbvAdministrationSeedService {
 	 *
 	 * @return \Closure(mixed): (array<string,mixed>|null)
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	private function budgetMappingMatch(string $administrationId): \Closure {
 		return static function ($mapping) use ($administrationId): ?array {

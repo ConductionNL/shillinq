@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Payment;
 
 use OCA\Shillinq\Service\Payment\PaymentTargetLookup;
 use OCA\Shillinq\Service\Payment\PortalPaymentTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -29,9 +30,8 @@ use stdClass;
  * The invoice slug query of a payment target lookup.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\Payment\PaymentTargetLookup
  */
+#[CoversClass(\OCA\Shillinq\Service\Payment\PaymentTargetLookup::class)]
 final class PaymentTargetLookupTest extends TestCase {
 
 	/**

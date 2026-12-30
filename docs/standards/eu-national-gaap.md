@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: EU national GAAP & the Directive
-description: The EU layer beneath IFRS — Accounting Directive 2013/34/EU, EU-endorsed IFRS, and the major national GAAPs (German HGB, French PCG, Italian OIC, Spanish PGC).
+description: The EU layer beneath IFRS. Accounting Directive 2013/34/EU, EU-endorsed IFRS, and the major national GAAPs (German HGB, French PCG, Italian OIC, Spanish PGC).
 ---
 
 # EU national GAAP & the Accounting Directive
@@ -22,7 +22,7 @@ official portals; links point to the authoritative standard-setter or law.
 ## EU Accounting Directive 2013/34/EU
 
 The Directive is the legal backbone every member-state GAAP transposes. It sets
-the layouts, recognition/measurement options, disclosures, and — crucially — the
+the layouts, recognition/measurement options, disclosures, and, crucially, the
 **size categories** that drive disclosure and audit relief.
 
 | Size category | Basis (2 of 3 criteria) | Typical relief | Source |
@@ -33,12 +33,12 @@ the layouts, recognition/measurement options, disclosures, and — crucially —
 | **Large** | above medium | full accounts + audit | [Directive 2013/34/EU](https://eur-lex.europa.eu/eli/dir/2013/34/oj/eng) |
 
 > Thresholds are revised periodically (last EU-level uplift via a 2023 delegated
-> act) and transposed per member state — confirm the current national figures.
+> act) and transposed per member state. Confirm the current national figures.
 > The Dutch transposition is [art. 2:395a–398 BW](./dutch-gaap.md).
 
 ## EU-endorsed IFRS {#eu-endorsed-ifrs}
 
-What is legally binding in the EU is not raw IASB IFRS but **EU-endorsed IFRS** —
+What is legally binding in the EU is not raw IASB IFRS but **EU-endorsed IFRS**,
 IFRS as adopted by the European Commission on EFRAG's advice under the IAS
 Regulation. It can **lag** IASB issuance until endorsement completes (e.g. a new
 standard like IFRS 18 is not EU-law until endorsed) and has historically carried
@@ -71,13 +71,13 @@ bookkeeping runs on the **DATEV SKR03 / SKR04** standard charts of accounts.
 
 ## French PCG {#french-pcg}
 
-The **Plan Comptable Général (PCG)** — currently **ANC Règlement 2014-03**, issued
-by the **Autorité des normes comptables (ANC)** — is France's GAAP and a *legally
+The **Plan Comptable Général (PCG)**. Currently **ANC Règlement 2014-03**, issued
+by the **Autorité des normes comptables (ANC)**. Is France's GAAP and a *legally
 mandatory* chart of accounts (unlike Germany's de-facto SKR).
 
 | Element | What it is | Source |
 |---|---|---|
-| PCG (ANC Règlement 2014-03) | The mandatory French chart of accounts + recognition/measurement rules | [ANC — Plan Comptable Général](https://www.anc.gouv.fr/plan-comptable-general-0) |
+| PCG (ANC Règlement 2014-03) | The mandatory French chart of accounts + recognition/measurement rules | [ANC. Plan Comptable Général](https://www.anc.gouv.fr/plan-comptable-general-0) |
 | Consolidated PCG (1 Jan 2026) | Current consolidated version | [PCG 1 Jan 2026 (PDF)](https://www.anc.gouv.fr/files/anc/files/1_Normes_fran%C3%A7aises/Reglements/Recueils/PCG_janvier2026/PCG--1er-janvier-2026.pdf) |
 
 ## Italian OIC {#italian-oic}
@@ -88,7 +88,7 @@ Italian non-listed entities apply the **Codice Civile** supplemented by the
 
 | Element | What it is | Source |
 |---|---|---|
-| OIC standards | Italian accounting principles supplementing the Civil Code | [OIC — use of IFRS by jurisdiction (Italy)](https://www.ifrs.org/use-around-the-world/use-of-ifrs-standards-by-jurisdiction/view-jurisdiction/italy/) |
+| OIC standards | Italian accounting principles supplementing the Civil Code | [OIC. Use of IFRS by jurisdiction (Italy)](https://www.ifrs.org/use-around-the-world/use-of-ifrs-standards-by-jurisdiction/view-jurisdiction/italy/) |
 
 ## Spanish PGC {#spanish-pgc}
 
@@ -105,15 +105,15 @@ y Auditoría de Cuentas). Broadly IFRS-aligned.
 A Dutch BV reports on BW2/RJ; a German GmbH on HGB; a French SARL on the PCG. When
 a group spans jurisdictions, more than one basis applies and the
 [Standards policy](./index.md#how-shillinq-uses-this-the-standards-policy) decides
-which wins. **IFRS for SMEs is deliberately *not* in the catalogue** — despite
+which wins. **IFRS for SMEs is deliberately *not* in the catalogue**. Despite
 being the IASB's purpose-built private-entity standard (3rd edition, 2025), **no
 EU member state has adopted it** because it conflicts with the Accounting
 Directive; the EU's SME layer is the national GAAPs above.
 
 ## Sources
 
-- [Directive 2013/34/EU — EUR-Lex](https://eur-lex.europa.eu/eli/dir/2013/34/oj/eng)
-- [IAS Regulation 1606/2002 summary — EUR-Lex](https://eur-lex.europa.eu/EN/legal-content/summary/international-accounting-standards-ias-regulation.html)
-- [HGB — gesetze-im-internet.de](https://www.gesetze-im-internet.de/hgb/) · [DRSC](https://alt.drsc.de/service/drs/standards/index.php)
-- [ANC — Plan Comptable Général](https://www.anc.gouv.fr/plan-comptable-general-0)
+- [Directive 2013/34/EU: EUR-Lex](https://eur-lex.europa.eu/eli/dir/2013/34/oj/eng)
+- [IAS Regulation 1606/2002 summary: EUR-Lex](https://eur-lex.europa.eu/EN/legal-content/summary/international-accounting-standards-ias-regulation.html)
+- [HGB: gesetze-im-internet.de](https://www.gesetze-im-internet.de/hgb/) · [DRSC](https://alt.drsc.de/service/drs/standards/index.php)
+- [ANC: Plan Comptable Général](https://www.anc.gouv.fr/plan-comptable-general-0)
 - [OIC / Italy (IFRS jurisdiction)](https://www.ifrs.org/use-around-the-world/use-of-ifrs-standards-by-jurisdiction/view-jurisdiction/italy/) · [ICAC (Spain)](https://www.icac.gob.es/)

@@ -76,7 +76,7 @@ class DeadlineCalendarSettingsController extends Controller {
 	 * @return JSONResponse `{categories: {filing: {enabled, leadDays}, …}}`.
 	 *
 	 * @spec openspec/specs/compliance-deadline-calendar/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -109,7 +109,7 @@ class DeadlineCalendarSettingsController extends Controller {
 	 * @return JSONResponse The saved settings (same shape as index()).
 	 *
 	 * @spec openspec/specs/compliance-deadline-calendar/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

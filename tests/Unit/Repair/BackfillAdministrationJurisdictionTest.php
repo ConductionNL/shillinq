@@ -28,17 +28,19 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Administrations saved before jurisdictions existed are Dutch.
  *
- * @covers \OCA\Shillinq\Repair\BackfillAdministrationJurisdiction
- * @uses   \OCA\Shillinq\Service\SettingsService
  *
  * @spec openspec/changes/archive/2026-11-24-ledger-foreign-legislation/specs/bookkeeping-multi-administratie/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Repair\BackfillAdministrationJurisdiction::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
 final class BackfillAdministrationJurisdictionTest extends TestCase {
 
 	/**
@@ -92,8 +94,7 @@ final class BackfillAdministrationJurisdictionTest extends TestCase {
 					['id' => 'a-1', 'name' => 'Zonder jurisdictie'],
 					['id' => 'a-2', 'name' => 'Belgisch', 'jurisdiction' => 'BE'],
 				],
-			],
-			findAllRendersEntities: true
+			]
 		);
 		$settings = $this->createMock(RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');

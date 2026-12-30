@@ -38,9 +38,9 @@
  *
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
  *
- * @spec openspec/changes/bookings-messages-and-embedding/specs/bookings-self-service-widget/spec.md
- * @spec openspec/changes/bookings-messages-and-embedding/specs/bookings-confirm-flow/spec.md
- * @spec openspec/changes/bookings-messages-and-embedding/tasks.md
+ * @spec openspec/specs/bookings-self-service-widget/spec.md
+ * @spec openspec/specs/bookings-confirm-flow/spec.md
+ * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md
  *
  * @e2e bookings-self-service-widget::a-booking-from-the-customer-website
  * @e2e bookings-confirm-flow::a-self-booked-appointment-sends-the-request

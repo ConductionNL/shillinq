@@ -8,7 +8,7 @@
   reconcile flag is OFF by default — counts are reference points; operators
   approve a stock correction separately so audit trails stay clean.
 
-  @spec openspec/changes/inventory-mobile-scanner/tasks.md#T3.4
+  @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 -->
 <template>
 	<InventoryOperationForm

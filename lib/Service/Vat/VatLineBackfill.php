@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Stamps posted ledger lines with their VAT tariff, box and amount kind.
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
  */
 class VatLineBackfill implements VatLineBackfillInterface {
 	use ReadsSourceRowsInBatches;
@@ -98,7 +98,7 @@ class VatLineBackfill implements VatLineBackfillInterface {
 	 *
 	 * @return array{stamped:int,unresolved:int} Lines written, and VAT-relevant lines left unresolved.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
 	 */
 	public function run(): array {
 		$register = $this->registerLocation->getRegisterSlug();

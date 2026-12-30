@@ -101,7 +101,7 @@ final class BudgetScenarioDefaultPromoterTest extends TestCase {
 		$this->assertTrue($outcome['verified']);
 		$this->assertSame(1, $outcome['defaultCount']);
 
-		$rows = $store->setRegister('shillinq')->setSchema('BudgetScenario')->findAll();
+		$rows = $store->setRegister('shillinq')->setSchema('BudgetScenario')->findAllRows();
 		$byId = [];
 		foreach ($rows as $row) {
 			$byId[$row['id']] = $row;
@@ -137,7 +137,7 @@ final class BudgetScenarioDefaultPromoterTest extends TestCase {
 		$this->assertTrue($outcome['verified']);
 		$this->assertSame(1, $outcome['defaultCount']);
 
-		$rows = $store->setRegister('shillinq')->setSchema('BudgetScenario')->findAll();
+		$rows = $store->setRegister('shillinq')->setSchema('BudgetScenario')->findAllRows();
 		$this->assertTrue($rows[0]['isDefault']);
 
 	}//end testPromotingWithNoExistingDefault()
@@ -172,7 +172,7 @@ final class BudgetScenarioDefaultPromoterTest extends TestCase {
 		$this->assertNull($outcome['demotedScenarioId']);
 		$this->assertSame(1, $outcome['defaultCount']);
 
-		$rows = $store->setRegister('shillinq')->setSchema('BudgetScenario')->findAll();
+		$rows = $store->setRegister('shillinq')->setSchema('BudgetScenario')->findAllRows();
 		$byId = [];
 		foreach ($rows as $row) {
 			$byId[$row['id']] = $row;
@@ -210,7 +210,7 @@ final class BudgetScenarioDefaultPromoterTest extends TestCase {
 
 		$promoter->promote(scenarioId: 'scn-a');
 
-		$rows = $store->setRegister('shillinq')->setSchema('BudgetScenario')->findAll();
+		$rows = $store->setRegister('shillinq')->setSchema('BudgetScenario')->findAllRows();
 		$byId = [];
 		foreach ($rows as $row) {
 			$byId[$row['id']] = $row;
@@ -422,7 +422,7 @@ final class BudgetScenarioDefaultPromoterTest extends TestCase {
 			$outcome
 		);
 		$rows = [];
-		foreach ($store->setRegister('shillinq')->setSchema('BudgetScenario')->findAll() as $row) {
+		foreach ($store->setRegister('shillinq')->setSchema('BudgetScenario')->findAllRows() as $row) {
 			$rows[$row['id']] = [$row['isDefault'], $row['status']];
 		}
 

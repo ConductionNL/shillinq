@@ -66,6 +66,9 @@ use RuntimeException;
  * Generates ordinary ARInvoice records from due RecurringInvoiceProfile
  * records and advances their schedule.
  *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Issuing, scheduling and the held periods of one profile share the period arithmetic.
+ * @SuppressWarnings(PHPMD.StaticAccess) The schedule helpers are pure static functions, shared with MissedPeriodHold.
+ *
  * @spec openspec/specs/recurring-invoicing/spec.md
  */
 class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
@@ -151,7 +154,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * @throws \RuntimeException When the profile is malformed.
 	 *
 	 * @spec openspec/specs/recurring-invoicing/spec.md
-	 * @spec openspec/changes/billing-inherited-defects/specs/recurring-invoicing/spec.md (REQ-RIN-010)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-010)
 	 */
 	public function generateForProfile(array $profile): array {
 		$profileId = (string)($profile['id'] ?? $profile['uuid'] ?? '');
@@ -186,6 +189,63 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	}//end generateForProfile()
 
 	/**
+	 * Decide one held period of a profile: issue its invoice, or skip it. Either way the period
+	 * leaves the profile's `heldPeriods`; the schedule (`nextRunDate`, `lastBillingPeriod`) stays
+	 * where the run left it.
+	 *
+	 * @param array<string,mixed> $profile       The RecurringInvoiceProfile.
+	 * @param HeldPeriodDecision  $decision      The held period and whether to issue or skip it.
+	 *
+	 * @return array<string,mixed> Result: ['invoice' => array|null, 'profile' => array, 'billingPeriod' => string].
+	 *
+	 * @throws RuntimeException When the period is not held on the profile.
+	 *
+	 * @spec openspec/changes/bounded-catch-up-holds-older-periods/proposal.md
+	 */
+	public function decideHeldPeriod(array $profile, HeldPeriodDecision $decision): array {
+		$billingPeriod = $decision->billingPeriod;
+		$held = array_values((array)($profile['heldPeriods'] ?? []));
+		$rest = array_values(array_filter($held, static fn (array $entry): bool => ($entry['billingPeriod'] ?? '') !== $billingPeriod));
+		if (count($rest) === count($held)) {
+			throw new RuntimeException('Period ' . $billingPeriod . ' is not held on this profile');
+		}
+
+		$invoice = null;
+		if ($decision->issue === true) {
+			$invoice = $this->issueHeldInvoice(profile: $profile, billingPeriod: $billingPeriod);
+		}
+
+		$profile['heldPeriods'] = $rest;
+		$saved = $this->saveObject(schema: 'RecurringInvoiceProfile', object: $profile);
+
+		return ['invoice' => $invoice, 'profile' => $saved, 'billingPeriod' => $billingPeriod];
+	}//end decideHeldPeriod()
+
+	/**
+	 * The invoice of a held period, or the live one when it already exists.
+	 *
+	 * @param array<string,mixed> $profile       The profile.
+	 * @param string              $billingPeriod The held period key (Y-m).
+	 *
+	 * @return array<string,mixed> The invoice.
+	 */
+	private function issueHeldInvoice(array $profile, string $billingPeriod): array {
+		$profileId = (string)($profile['id'] ?? $profile['uuid'] ?? '');
+		$generated = $this->findGeneratedInvoices(profileId: $profileId, billingPeriod: $billingPeriod);
+		$existing = self::liveInvoice(rows: $generated);
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		$period = self::periodFor(profile: $profile, billingPeriod: $billingPeriod);
+		$period->sequence = (count($generated) + 1);
+		$invoice = $this->saveGeneratedInvoice(period: $period);
+		$this->sendIssued(profile: $profile, invoice: $invoice);
+
+		return $invoice;
+	}//end issueHeldInvoice()
+
+	/**
 	 * Mail an auto-issued invoice of a profile whose delivery channel is
 	 * email (sales-invoice-sending REQ-SIS-007). A draft is never sent, and a
 	 * failed send does not undo the invoice: the run reports it and the
@@ -196,7 +256,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return string The send's status (sent, recorded or failed), or '' when nothing was sent.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-4.1
 	 */
 	private function sendIssued(array $profile, array $invoice): string {
 		if ($this->sending === null || self::mailsOnIssue(profile: $profile, invoice: $invoice) === false) {
@@ -228,7 +288,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private static function mailsOnIssue(array $profile, array $invoice): bool {
 		return ($profile['issueMode'] ?? '') === 'auto-issue'
@@ -243,7 +303,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private static function referenceOf(array $invoice): string {
 		$reference = (string)($invoice['id'] ?? ($invoice['uuid'] ?? ''));
@@ -351,8 +411,8 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * x-openregister-scheduled-workflows handler. Selects all active,
 	 * due profiles and generates each (REQ-RIN-002).
 	 *
-	 * Auto-issue profiles catch up at most ONE missed period per run; older
-	 * missed periods are surfaced for manual generation. draft-for-review
+	 * Auto-issue profiles issue the newest missed period; older missed periods
+	 * are held on the profile (`heldPeriods`) for the operator to issue or skip. draft-for-review
 	 * profiles catch up all missed periods as drafts (handled by repeated
 	 * daily runs — each run advances exactly one period) (REQ-RIN-004).
 	 *
@@ -374,7 +434,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 			}
 
 			try {
-				$results[] = $this->generateForProfile(profile: $profile);
+				$results[] = $this->generateForProfile(profile: MissedPeriodHold::apply(profile: $profile, today: $today));
 			} catch (\Throwable $e) {
 				$this->logger->error(
 					'RecurringInvoiceGenerator: scheduled run failed for a profile',
@@ -401,8 +461,8 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * @return array<string,mixed> The ARInvoice payload.
 	 *
 	 * @spec openspec/specs/recurring-invoicing/spec.md
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
-	 * @spec openspec/changes/billing-inherited-defects/specs/recurring-invoicing/spec.md (REQ-RIN-010)
+	 * @spec openspec/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-010)
 	 */
 	public static function buildArInvoicePayload(
 		array $profile,
@@ -563,7 +623,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return string The category code.
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
+	 * @spec openspec/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
 	 */
 	private static function vatCategory(int $vatRate): string {
 		if ($vatRate > 0) {
@@ -888,7 +948,7 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 *
 	 * @return array<int,array<string,mixed>> The invoices for the key.
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/recurring-invoicing/spec.md (REQ-RIN-010)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-010)
 	 */
 	private function findGeneratedInvoices(string $profileId, string $billingPeriod): array {
 		return $this->findAll(

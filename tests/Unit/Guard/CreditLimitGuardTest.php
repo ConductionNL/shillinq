@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -83,9 +83,9 @@ class CreditLimitGuardTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 
@@ -168,6 +168,8 @@ class CreditLimitGuardTest extends TestCase {
 
 	/**
 	 * Outstanding + this invoice exceeds the limit → denied.
+	 *
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#scenario-invoice-issuance-blocked-when-credit-limit-would-be-exceeded
 	 *
 	 * @return void
 	 */

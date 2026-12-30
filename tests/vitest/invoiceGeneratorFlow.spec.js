@@ -7,7 +7,7 @@
  * The template is rendered on the server renderer (no DOM in this suite) to
  * check what each billing model shows.
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

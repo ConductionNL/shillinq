@@ -5,7 +5,7 @@
  * The three-way match list and exception panel name every match status,
  * including a delivery outside the date tolerance.
  *
- * @spec openspec/changes/three-way-match-delivery-date-exception/specs/bookkeeping-three-way-matching-engine/spec.md
+ * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Repair\Support;
 
 use OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,10 +46,9 @@ final class SystemIdentityStep {
 }//end class
 
 /**
- * @covers \OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity
- *
  * @spec openspec/specs/app-administration/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity::class)]
 final class RunsUnderSystemIdentityTest extends TestCase {
 
 	/**

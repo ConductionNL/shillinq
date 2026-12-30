@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-11
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Aggregates UrenDagregistratie into a per-day total with the reistijd-cap applied.
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-11
  */
 final class UrenTallyService {
 
@@ -80,7 +80,7 @@ final class UrenTallyService {
 	 *
 	 * @return array{totalHours: float, perCategory: array<string, float>, overages: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-11
 	 */
 	public function tallyDag(array $entries): array {
 		$total = 0.0;
@@ -165,7 +165,7 @@ final class UrenTallyService {
 	 *
 	 * @return array{currentHours: float, calculatedOn: string}
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-11
 	 */
 	public function tallyYearToDate(array $entries, string $now): array {
 		$total = 0.0;

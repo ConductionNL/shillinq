@@ -36,6 +36,7 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -286,10 +287,10 @@ class ReportScheduleControllerTest extends TestCase {
 	 * @param array<string, mixed> $change  The change.
 	 * @param string               $message The refusal.
 	 *
-	 * @dataProvider invalidChanges
 	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidChanges')]
 	public function testAnInvalidChangeIsRefused(array $change, string $message): void {
 		$response = $this->controller($change, 'anna')->update('sched-1');
 

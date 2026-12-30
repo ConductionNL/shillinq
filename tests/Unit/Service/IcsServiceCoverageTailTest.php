@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\Booking\TimezoneResolver;
 use OCA\Shillinq\Service\IcsService;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -31,10 +33,9 @@ use Psr\Log\NullLogger;
  * When the appointment year cannot be bracketed (year 10000 makes the
  * year-boundary timestamp unparseable), the VTIMEZONE falls back to a single
  * zero-offset STANDARD block and a warning is logged.
- *
- * @covers \OCA\Shillinq\Service\IcsService
- * @uses   \OCA\Shillinq\Service\Booking\TimezoneResolver
  */
+#[CoversClass(\OCA\Shillinq\Service\IcsService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Booking\TimezoneResolver::class)]
 final class IcsServiceCoverageTailTest extends TestCase {
 
 	/**

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * The batch writes invoices in the administration, so the administration is
  * checked before anything is read (ADR-005): another administration is 404.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 class InvoiceBatchController extends Controller {
 
@@ -89,8 +89,8 @@ class InvoiceBatchController extends Controller {
 	 * @return JSONResponse 201 with the InvoiceBatch and its outcomes; 400 for
 	 *                      a bad request; 404 for an administration the user may not see.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `issue` and `send` are fields of the request body, bound by the framework.
 	 */
@@ -136,7 +136,7 @@ class InvoiceBatchController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private function administrationRefusal(string $administrationId, string $notFound): ?JSONResponse {
 		if (preg_match(self::ID_PATTERN, $administrationId) !== 1) {

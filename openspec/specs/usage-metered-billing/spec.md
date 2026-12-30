@@ -34,7 +34,7 @@ and `ratingMethod` (`flat` | `graduated`), plus `unitPriceCents` (flat) or a
 null = unbounded), a `vatRate`, and an optional `glRevenueAccount`.
 
 #### Scenario: UsageRatePlan declares the pricing contract
-@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
+@e2e exclude a static register/schema rule with no runtime behaviour in the page; covered by tests/Unit/Settings/UsageMeteredBillingRegisterTest.php::testUsageRatePlanDeclaresThePricingContract (phpunit)
 - **GIVEN** `lib/Settings/register.d/usage-metered-billing.json`
 - **WHEN** the `UsageRatePlan` schema is inspected
 - **THEN** `resourceType`, `unit`, `ratingMethod`, `tiers` and `vatRate` are declared, and the seed `objects` include a graduated `api_calls` plan
@@ -49,13 +49,13 @@ all remaining volume. Tiers supplied out of order MUST be normalised ascending
 first.
 
 #### Scenario: Graduated tiers price each slice at its own rate
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule with no screen of its own; covered by tests/Unit/Service/UsageRatingCalculatorTest.php::testGraduatedTierRating (phpunit), which asserts 37000 cents for 12500 calls
 - **GIVEN** a plan with tiers `[{upTo:1000,5},{upTo:10000,3},{upTo:null,2}]`
 - **WHEN** a quantity of 12500 is rated
 - **THEN** the cost is `1000x5 + 9000x3 + 2500x2 = 37000` cents
 
 #### Scenario: Flat rating multiplies quantity by unit price
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule with no screen of its own; covered by tests/Unit/Service/UsageRatingCalculatorTest.php::testFlatRating (phpunit), which asserts 500 cents for 100 units
 - **GIVEN** a plan with `ratingMethod: "flat"` and `unitPriceCents: 5`
 - **WHEN** a quantity of 100 is rated
 - **THEN** the cost is 500 cents
@@ -72,7 +72,7 @@ persistence path every other billing model uses — no separate invoicing code
 path.
 
 #### Scenario: A metered reading rates and lands on a drafted invoice
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call with no screen of its own; covered by tests/Unit/Service/MeteredInvoiceGenerationTest.php::testMeteredReadingRatesAndLandsOnInvoice (phpunit), which asserts one usage line of 370.00 with VAT 77.70 and the invoice net 370.00
 - **GIVEN** a 12500-call `MeterReading` linked to the graduated `api_calls` plan
 - **WHEN** `draftInvoice()` is called with `billingModel: "usage"`
 - **THEN** exactly one `BillableInvoiceLine` of `sourceType: "usage"` is persisted with `costAmount` €370.00 and `vatAmount` €77.70, and the `BillableInvoice.netAmount` is €370.00
@@ -84,7 +84,7 @@ invoiced` (with an `invoiceId` set on the `invoiced` state) so a reading is
 never double-billed.
 
 #### Scenario: MeterReading lifecycle is declared
-@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
+@e2e exclude a static register/schema rule with no runtime behaviour in the page; covered by tests/Unit/Settings/UsageMeteredBillingRegisterTest.php::testMeterReadingLifecycleIsDeclared (phpunit)
 - **GIVEN** the `MeterReading` schema
 - **WHEN** its `x-openregister-lifecycle` is inspected
 - **THEN** it declares states `unrated`, `rated` and `invoiced` on the `status` field
@@ -101,12 +101,14 @@ a user rate selected readings against their rate plan.
 - WHEN the bookkeeper imports a CSV with 3 rows for customer Hosting Noord, one of them with quantity -5
 - THEN the meter readings page shows 2 new unrated readings
 - AND the import result names row 3 as refused because the quantity is negative
+- @e2e usage-metered-billing::a-bookkeeper-imports-a-month-of-readings
 
 #### Scenario: Rating a reading shows its amount
 
 - GIVEN an unrated reading of 250 GB on "Opslag per GB"
 - WHEN the bookkeeper chooses rate on it
 - THEN the reading shows status rated and an amount of EUR 30.00
+- @e2e usage-metered-billing::rating-a-reading-shows-its-amount
 
 ### Requirement: Usage is a billing model in the invoice generator (REQ-USB-002)
 
@@ -121,12 +123,14 @@ them invoiced so it is not billed again.
 - WHEN the bookkeeper opens the invoice generator, chooses usage, the customer and September, and saves the draft
 - THEN the draft invoice has two usage lines totalling EUR 42.00 before VAT
 - AND both readings show status invoiced with that invoice
+- @e2e usage-metered-billing::a-bookkeeper-bills-september-usage
 
 #### Scenario: An invoiced reading is not offered again
 
 - GIVEN a reading already invoiced
 - WHEN the bookkeeper generates another usage invoice for the same period
 - THEN that reading is not listed
+- @e2e usage-metered-billing::an-invoiced-reading-is-not-offered-again
 
 ## Summary
 
@@ -158,6 +162,8 @@ nothing.
 - **THEN** shillinq SHALL draft one usage invoice for `cust-9001` in `adm-1` with two lines
 - **AND** the event SHALL be accepted with that invoice's id and number
 
+@e2e exclude A same-process event between two apps has no browser surface; covered by tests/Unit/Service/BillablePeriodInvoiceServiceTest.php::testATenantMonthBecomesADraftInvoice (phpunit), which asserts the usage invoice for cust-9001 in adm-1 with two readings and the invoice id; the invoice number is not asserted
+
 #### Scenario: A refund is a credit line on the month
 
 - **GIVEN** customer `cust-9001` in administration `adm-1` carries `externalReference` `t-42`
@@ -182,9 +188,13 @@ nothing.
 - **THEN** the event SHALL be accepted with the same invoice and `duplicated: true`
 - **AND** no second invoice SHALL be drafted
 
+@e2e exclude A same-process event between two apps has no browser surface; covered by tests/Unit/Service/BillablePeriodInvoiceServiceTest.php::testTheSameMonthTwiceAnswersWithTheSameInvoice (phpunit)
+
 #### Scenario: No customer carries the tenant
 
 - **GIVEN** no `CustomerMaster` carries `externalReference` `t-77`
 - **WHEN** dossiq raises the event for `t-77`
 - **THEN** the event SHALL be refused naming the reference
 - **AND** nothing SHALL be written
+
+@e2e exclude A same-process event between two apps has no browser surface; covered by tests/Unit/Service/BillablePeriodInvoiceServiceTest.php::testNoCustomerCarriesTheTenant (phpunit)

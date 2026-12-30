@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * x-openregister-lifecycle transitions.approve.requires as
  * OCA\Shillinq\Lifecycle\AuditorStatementGuard::canApprove.
  *
- * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
  */
 class AuditorStatementGuard {
 	/**
@@ -82,7 +82,7 @@ class AuditorStatementGuard {
 	 *
 	 * @return bool True when the auditor statement may be approved.
 	 *
-	 * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
 	 */
 	public function canApprove(string $statementId, ?array $object = null): bool {
 		try {
@@ -106,7 +106,7 @@ class AuditorStatementGuard {
 	 *
 	 * @throws \Throwable When the statement lookup fails.
 	 *
-	 * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
 	 */
 	private function approvable(string $statementId, array|null $object): bool {
 		if ($object === null) {
@@ -127,7 +127,7 @@ class AuditorStatementGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
 	 */
 	private function allFindingsResolved(mixed $findings): bool {
 		if (is_array($findings) === false) {

@@ -30,6 +30,8 @@ use OCA\Shillinq\Service\Payout\CaptureBookingService;
 use OCA\Shillinq\Service\Payout\CounterSaleSettlement;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,13 +40,13 @@ use Psr\Log\LoggerInterface;
 /**
  * REQ-RPPO-006: the capture of a counter sale issues it before it is settled; a failed payment cancels it.
  *
- * @covers \OCA\Shillinq\Service\PaymentReconciliationService
- * @uses   \OCA\Shillinq\Service\PaymentSettlementService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-3.2
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\PaymentReconciliationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentSettlementService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class PaymentReconciliationCounterSaleTest extends TestCase {
 
 	/**

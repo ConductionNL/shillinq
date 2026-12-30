@@ -14,15 +14,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\HoursForecastService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * The per-month forecast before it is split into named steps.
- *
- * @covers \OCA\Shillinq\Service\HoursForecastService
  */
+#[CoversClass(HoursForecastService::class)]
 final class UrenPrognosePerMonthTest extends TestCase {
 
 	/**

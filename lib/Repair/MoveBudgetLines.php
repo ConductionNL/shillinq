@@ -4,9 +4,10 @@
  * Move Budget Lines
  *
  * Moves the budget lines saved before the programme budget had its own schemas
- * (Programma and Taakveld objects that carry a budgetId) to BudgetProgramme and
- * BudgetTaskField, where the budget exports and the overrun guard read them.
- * Reference records without a budgetId stay where they are. Re-running it
+ * (Programma, Taakveld and Voorziening objects that carry a budgetId) to
+ * BudgetProgramme, BudgetTaskField and BudgetProvision, where the budget
+ * exports and the overrun guard read them. Reference records and standing
+ * provisions without a budgetId stay where they are. Re-running it
  * changes nothing: a line already on the English schema is not written again.
  *
  * @category Repair
@@ -56,6 +57,19 @@ class MoveBudgetLines implements IRepairStep {
 	private const MOVES = [
 		'Programma' => 'BudgetProgramme',
 		'Taakveld' => 'BudgetTaskField',
+		'Voorziening' => 'BudgetProvision',
+	];
+
+	/**
+	 * A field that only the standing record of a schema carries. While the two
+	 * definitions were merged, every object needed both sets of fields, so an
+	 * object that has this field as well as a budgetId is both: it is copied to
+	 * the budget schema and also kept where it is.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STANDING_FIELDS = [
+		'Voorziening' => 'bbvArticle44Category',
 	];
 
 	/**
@@ -145,6 +159,10 @@ class MoveBudgetLines implements IRepairStep {
 		}
 
 		$this->copyOnce(move: $move, line: ['id' => $id, 'payload' => $payload]);
+		if ($this->isAlsoStanding(schema: $move['from'], payload: $payload) === true) {
+			return 1;
+		}
+
 		$this->objectService->setRegister($move['register'])->setSchema($move['from'])->deleteObject(
 			new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $move['register'], schema: $move['from']))
 		);
@@ -152,6 +170,21 @@ class MoveBudgetLines implements IRepairStep {
 		return 1;
 
 	}//end moveLine()
+
+	/**
+	 * Whether an object also carries the field only a standing record of its schema has.
+	 *
+	 * @param string               $schema  The schema the object is stored under.
+	 * @param array<string, mixed> $payload The object's values.
+	 *
+	 * @return bool True when the object is also a standing record and must be kept.
+	 */
+	private function isAlsoStanding(string $schema, array $payload): bool {
+		$field = (self::STANDING_FIELDS[$schema] ?? '');
+
+		return $field !== '' && (string)($payload[$field] ?? '') !== '';
+
+	}//end isAlsoStanding()
 
 	/**
 	 * Save one line under its new schema with its old id, unless it is already there.

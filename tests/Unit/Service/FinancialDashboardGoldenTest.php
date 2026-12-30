@@ -181,7 +181,7 @@ final class FinancialDashboardGoldenTest extends TestCase {
 			'te-1' => ['uuid' => 'te-1', 'date' => '2026-04-02', 'hours' => 6.0, 'billable' => true, 'approvalState' => 'approved'],
 			'te-2' => ['uuid' => 'te-2', 'date' => '2026-03-03', 'hours' => 2.0, 'billable' => false, 'approvalState' => 'approved'],
 		];
-		$hours = $this->createMock(originalClassName: HumaniqHoursReader::class);
+		$hours = $this->createMock(type: HumaniqHoursReader::class);
 		$hours->method('entriesBetween')->willReturnCallback(
 			function (string $from, string $until) use ($noStore, $entries, &$events): ?array {
 				$events[] = ['hours', $from, $until];
@@ -192,7 +192,7 @@ final class FinancialDashboardGoldenTest extends TestCase {
 				return $entries;
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($noStore, $store, $hours): object {
 				if ($id === HumaniqHoursReader::class) {

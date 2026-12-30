@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Integration;
 
 use OCA\Shillinq\Integration\IntegrationContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the registrations IntegrationContractRegistrar makes.
- *
- * @covers \OCA\Shillinq\Integration\IntegrationContractRegistrar
  */
+#[CoversClass(\OCA\Shillinq\Integration\IntegrationContractRegistrar::class)]
 final class IntegrationContractRegistrarTest extends TestCase {
 
 	/**

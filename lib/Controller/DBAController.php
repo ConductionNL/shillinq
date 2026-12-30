@@ -409,7 +409,7 @@ class DBAController extends Controller {
 	 * @return JSONResponse The updated opdracht.
 	 *
 	 * @spec openspec/specs/dba-compliance-marker/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]
 	public function setTussenkomstMode(): JSONResponse {
@@ -928,7 +928,7 @@ class DBAController extends Controller {
 	 * @throws OCSForbiddenException When unauthenticated or not a member of
 	 *                               the object's administration.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function ensureAdministrationAccess(array $assignment): void {
 		$administrationId = (string)($assignment['administrationId'] ?? '');

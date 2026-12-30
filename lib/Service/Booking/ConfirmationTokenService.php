@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-11
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-11
  */
 class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 
@@ -157,7 +157,7 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 	 *                                         when openconnector is unavailable (email is logged for
 	 *                                         operator review).
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function issueAndSend(array $appointment, array $customer, string $issuedBy = 'system'): array {
 		$appointmentId = (string)($appointment['appointmentId'] ?? '');
@@ -378,7 +378,7 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 	 *
 	 * @return array<string, mixed>|null OR record (flat array) or NULL.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-11
 	 */
 	public function findActiveTokenForAppointment(string $appointmentId): ?array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {

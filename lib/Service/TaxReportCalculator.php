@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-8
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use OCA\Shillinq\Support\Cents;
  * arrays/scalars so the logic is unit-testable in isolation. TaxReportService
  * wires this helper to live GLLine + Account data.
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-8
  */
 class TaxReportCalculator {
 	/**
@@ -65,7 +65,7 @@ class TaxReportCalculator {
 	 *
 	 * @return int Amount in whole cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-8
 	 */
 	public function toCents(mixed $amount): int {
 		return Cents::fromEuros(amount: $amount);
@@ -78,7 +78,7 @@ class TaxReportCalculator {
 	 *
 	 * @return float Money amount.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-8
 	 */
 	public function fromCents(int $cents): float {
 		return ($cents / 100);
@@ -93,7 +93,7 @@ class TaxReportCalculator {
 	 *
 	 * @return bool True for revenue/expense account types.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-23
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-23
 	 */
 	public function isTaxRelevant(string $accountType): bool {
 		return in_array($accountType, array_merge(self::REVENUE_TYPES, self::EXPENSE_TYPES), true);
@@ -119,7 +119,7 @@ class TaxReportCalculator {
 	 *                             specialDeductions, netTaxableIncome (floats),
 	 *                             untaggedCount (int) and breakdown (per-account rows).
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-8
 	 */
 	public function aggregate(array $rows): array {
 		$run = new VpbStatementRun();
@@ -215,7 +215,7 @@ class TaxReportCalculator {
 	 *
 	 * @return string One of 'special', 'nonOperating', 'revenue', 'operating', or ''.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-8
 	 */
 	private function bucketFor(string $accountType, string $taxTreatment): string {
 		if ($taxTreatment === 'special') {
@@ -246,7 +246,7 @@ class TaxReportCalculator {
 	 *
 	 * @return array<string,array<string,mixed>> The updated breakdown map.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-8
 	 */
 	private function accumulateAccount(array $byAccount, array $row, int $amountCents): array {
 		$accountKey = (string)($row['accountNumber'] ?? '');
@@ -300,7 +300,7 @@ class TaxReportCalculator {
 	 *
 	 * @return float Estimated Vpb liability.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-25
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-25
 	 */
 	public function estimateLiability(float $netTaxableIncome): float {
 		$netCents = $this->toCents(amount: $netTaxableIncome);

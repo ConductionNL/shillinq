@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Command;
 
 use OCA\Shillinq\Command\HoursSubjectAuditCommand;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -30,9 +31,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The count that must read zero on every install before the subject overlay is retired.
- *
- * @covers \OCA\Shillinq\Command\HoursSubjectAuditCommand
  */
+#[CoversClass(\OCA\Shillinq\Command\HoursSubjectAuditCommand::class)]
 class HoursSubjectAuditCommandTest extends TestCase {
 
 	/**

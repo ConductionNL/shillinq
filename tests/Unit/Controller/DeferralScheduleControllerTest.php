@@ -31,14 +31,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Controller\DeferralScheduleController
- * @uses   \OCA\Shillinq\Kernel\Exception\DeferralRefusedException
- */
+#[CoversClass(\OCA\Shillinq\Controller\DeferralScheduleController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\DeferralRefusedException::class)]
 final class DeferralScheduleControllerTest extends TestCase {
 
 	/**
