@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SettingsService;
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -229,18 +230,13 @@ final class PeriodCloseFragmentTest extends TestCase {
 	}//end testSeedObjectsAreConsistent()
 
 	/**
-	 * A quarterly period with every required field passes the FiscalPeriod schema's own rules.
-	 *
-	 * The register declares which fields are required, their types and the state enum; this
-	 * checks a quarterly period against exactly those, so a new required field or a changed
-	 * enum fails here until the period payload is updated.
+	 * A quarterly period passes OpenRegister's own validator on the merged FiscalPeriod schema.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/bookkeeping-period-close/spec.md
 	 */
 	public function testAValidQuarterlyPeriodSatisfiesTheSchema(): void {
-		$schema = $this->fragment()['components']['schemas']['FiscalPeriod'];
 		$period = [
 			'periodId' => '2026-Q1',
 			'name' => 'Q1 2026',
@@ -251,27 +247,10 @@ final class PeriodCloseFragmentTest extends TestCase {
 			'state' => 'open',
 		];
 
-		foreach ($schema['required'] as $field) {
-			self::assertArrayHasKey($field, $period, "Required field $field is missing from the period");
-		}
+		self::assertSame([], RegisterSchema::errors('FiscalPeriod', $period));
 
-		foreach ($period as $field => $value) {
-			$declared = $schema['properties'][$field];
-			$type = match ($declared['type']) {
-				'integer' => is_int($value),
-				default => is_string($value),
-			};
-			self::assertTrue($type, "Field $field does not match its declared type {$declared['type']}");
-			if (($declared['format'] ?? null) === 'date') {
-				self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $value, "Field $field is not a date");
-			}
-
-			if (isset($declared['enum']) === true) {
-				self::assertContains($value, $declared['enum'], "Field $field holds a value outside its enum");
-			}
-		}
-
-		self::assertLessThanOrEqual($period['endDate'], $period['startDate']);
+		$period['state'] = 'archived';
+		self::assertNotSame([], RegisterSchema::errors('FiscalPeriod', $period));
 
 	}//end testAValidQuarterlyPeriodSatisfiesTheSchema()
 

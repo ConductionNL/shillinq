@@ -79,7 +79,7 @@ Schema.org annotation: `schema:DateRange` (per shillinq config.yaml
 - **WHEN** `{periodId: "2026-Q1", name: "Q1 2026", startDate: "2026-01-01", endDate: "2026-03-31", fiscalYear: "FY2026", administrationId: "adm-1", state: "open"}` is saved
 - **THEN** validation MUST pass.
 
-@e2e exclude covered in part by tests/Unit/Service/PeriodCloseFragmentTest.php::testAValidQuarterlyPeriodSatisfiesTheSchema (phpunit: a quarterly period holds every required field of the FiscalPeriod schema, with the declared types, date format and state enum). Not asserted: OpenRegister's own validator run, and the example's `fiscalYear: "FY2026"`, which the schema (an integer) does not accept
+@e2e exclude covered in part by tests/Unit/Service/PeriodCloseFragmentTest.php::testAValidQuarterlyPeriodSatisfiesTheSchema (phpunit: OpenRegister's own validator accepts the quarterly period and refuses a state outside the enum). Not asserted: the example's `fiscalYear: "FY2026"`, which the schema (an integer) does not accept
 
 #### Scenario: Overlapping periods within one administration are rejected
 
