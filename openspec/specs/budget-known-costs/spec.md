@@ -26,7 +26,7 @@ by this change.
   checks pass unchanged), and it is eligible for expansion by
   `KnownCostScheduleExpander` from `validFrom` onward, indefinitely
 
-@e2e budget-known-costs::recurring-cost-derives-budget-line
+@e2e budget-known-costs::a-recurring-cost-with-no-contract-is-a-valid-budgetable-row
 
 #### Scenario: A recurring cost tagged to a contract is distinguishable from one that is not
 
@@ -37,7 +37,7 @@ by this change.
   `source: "contract"` and the second's to a `BudgetLine` with `source:
   "recurring"`
 
-@e2e budget-known-costs::contract-linked-cost-tags-source-contract
+@e2e budget-known-costs::a-recurring-cost-tagged-to-a-contract-is-distinguishable-from-one-that-is-not
 
 ### Requirement: REQ-BKC-002 — A `CashflowRecurring` row linked to a `Contract` MUST stay within that contract's own dates
 
@@ -138,7 +138,7 @@ by `KnownCostBudgetWriterTest::testRegenerationIsIdempotent`
 
 @e2e exclude covered by tests/Unit/Service/KnownCostBudgetWriterTest.php::testMultipleRecurringRowsTargetingSameLedgerGroupSum (phpunit)
 
-@e2e budget-known-costs::derivation-audit-trail-visible
+@e2e budget-known-costs::an-operator-can-trace-a-derived-budget-line-back-to-its-source-recurring-costs
 
 ### Requirement: REQ-BKC-005 — An operator's direct edit to a derived `BudgetLine` MUST be detected and respected, not silently overwritten
 
@@ -258,7 +258,7 @@ the `Budgets` top-level navigation group, showing `sourceType`,
 - **THEN** both contributing `CashflowRecurring` rows are listed and
   linked, and `lastGeneratedAt` is shown
 
-@e2e budget-known-costs::derivation-audit-trail-visible
+@e2e budget-known-costs::an-operator-can-trace-a-derived-budget-line-back-to-its-source-recurring-costs
 
 ### Requirement: REQ-BKC-010 — Weekly and fortnightly recurring costs MUST expand via exact occurrence-date enumeration, never an averaged monthly factor
 

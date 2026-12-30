@@ -94,4 +94,37 @@ class ApprovalThresholdTest extends TestCase {
 		self::assertFalse($this->allows(['approvedBy' => null] + $subject));
 		self::assertFalse($this->allows(['approvedAmount' => 'n/a'] + $subject));
 	}//end testApprovalOfAnotherAmountOrWithoutApproverIsRefused()
+
+	/**
+	 * A missing amount counts as zero, so it never needs an approval.
+	 *
+	 * @return void
+	 */
+	public function testMissingAmountCountsAsZero(): void {
+		self::assertTrue($this->allows(['approvalThreshold' => 100]));
+	}//end testMissingAmountCountsAsZero()
+
+	/**
+	 * An approver that is not a string, or an approved amount that is missing, does not count.
+	 *
+	 * @return void
+	 */
+	public function testNonStringApproverOrMissingApprovedAmountIsRefused(): void {
+		$over = ['amount' => 150, 'approvalThreshold' => 100];
+		self::assertFalse($this->allows($over + ['approvedBy' => 7, 'approvedAmount' => 150]));
+		self::assertFalse($this->allows($over + ['approvedBy' => 'alice']));
+	}//end testNonStringApproverOrMissingApprovedAmountIsRefused()
+
+	/**
+	 * The amount is read from the field the caller names.
+	 *
+	 * @return void
+	 */
+	public function testReadsTheNamedAmountField(): void {
+		$guard   = new ApprovalThreshold();
+		$subject = ['amount' => 10, 'totalClaimed' => 500, 'approvalThreshold' => 100];
+
+		self::assertTrue($guard->allows(subject: $subject, amountField: 'amount'));
+		self::assertFalse($guard->allows(subject: $subject, amountField: 'totalClaimed'));
+	}//end testReadsTheNamedAmountField()
 }//end class

@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\StampPostingAction;
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -75,7 +76,25 @@ final class StampPostingActionTest extends TestCase {
 		self::assertSame('2036-12-31', $result['retentionUntil']);
 		self::assertSame('alice', $result['auditTrail'][0]['user']);
 		self::assertSame('post', $result['auditTrail'][0]['action']);
+		$postedAt = (new \DateTimeImmutable($result['auditTrail'][0]['timestamp']))->getTimestamp();
+		self::assertEqualsWithDelta(time(), $postedAt, 5, 'the trail names the moment of posting');
 	}//end testThePostIsStampedWithThePostingUser()
+
+	/**
+	 * Scenario: A posted entry is locked, kept and on the audit trail.
+	 *
+	 * The register runs this action on the post transition, so a posted entry
+	 * leaves the lifecycle locked, kept and on the audit trail.
+	 *
+	 * @return void
+	 */
+	public function testThePostTransitionRunsTheStampAction(): void {
+		$transition = RegisterSchema::schema(slug: 'GLTransaction')['x-openregister-lifecycle']['transitions']['post'];
+		$actions    = array_column($transition['actions'], 'action');
+
+		self::assertSame('posted', $transition['to']);
+		self::assertContains(StampPostingAction::class, $actions);
+	}//end testThePostTransitionRunsTheStampAction()
 
 	/**
 	 * A post outside a session (a job, occ) is recorded as the system.

@@ -18,4 +18,5 @@ The jaaropgave is produced by Humaniq; Shillinq SHALL carry no statement code.
 - **GIVEN** the change is merged
 - **WHEN** the code of shillinq is searched for a jaaropgave service
 - **THEN** none exists and the docs point at Humaniq
-- @e2e exclude covered by NoJaaropgaveServiceTest::testNoCodeIsNamedAfterTheJaaropgave and NoJaaropgaveServiceTest::testTheGuidePointsAtHumaniq (phpunit): no file, class or function in lib/ is named after the jaaropgave, and the payroll user guide names Humaniq for it
+
+@e2e exclude covered by tests/Unit/Scenario/PayrollEngineJaaropgaveHomeScenarioTest.php::testNoJaaropgaveServiceExists and ::testTheDocsPointAtHumaniq (phpunit)

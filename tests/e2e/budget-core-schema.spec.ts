@@ -31,10 +31,12 @@
  * Spec scenarios covered:
  *   - The Budgets navigation group and its pages are reachable
  *   - A fresh import ships day-one, P&L-shaped LedgerGroup data
+ *   - A nested `LedgerGroup` is reachable from its parent
  *   - A manually entered budget line persists its 12 monthly amounts
  *
  * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
  * @e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
+ * @e2e budget-core-schema::a-nested-ledgergroup-is-reachable-from-its-parent
  * @e2e budget-core-schema::a-manually-entered-budget-line-persists-its-12-monthly-amounts
  *
  * Fixtures (30 Nov 2026 live pass): every index here is scoped to the
@@ -331,7 +333,7 @@ test.describe('budget-core-schema — LedgerGroup seeded data (REQ-BCS-005)', ()
 	})
 
 	/**
-	 * @e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
+	 * @e2e budget-core-schema::a-nested-ledgergroup-is-reachable-from-its-parent
 	 *
 	 * REQ-BCS-004 scenario: a nested LedgerGroup is reachable from its
 	 * parent's detail page through the `children` relatedCollection

@@ -235,7 +235,7 @@ fallback are missing, the reminder is skipped and nothing is sent. A booking
 without a number is normal, not an error, so it is neither logged as a failure
 nor retried (REQ-SMS-008).
 
-@e2e exclude covered by SmsReminderDispatcherTest::testUsesFallbackNumber and SmsReminderDispatcherTest::testNoNumberAnywhereIsSkipped (phpunit): a booking without a number is sent to the channel's fallback number, and with no fallback either the result is skipped and nothing is sent
+@e2e exclude covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testUsesFallbackNumber and ::testNoNumberAnywhereIsSkipped (phpunit)
 
 #### Scenario: No number anywhere skips the reminder
 

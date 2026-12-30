@@ -46,7 +46,7 @@ reasoning) MUST render one row per family, sourced from
 declared `sourceSlug`, the dormant/live badge (unchanged existing behaviour),
 and the provisioning status defined by REQ-ICO-003.
 
-@e2e integration-config-to-openconnector::roster-page-lists-all-15-families
+@e2e integration-config-to-openconnector::the-roster-page-lists-all-15-declared-families
 
 #### Scenario: The roster page lists all 15 declared families
 
@@ -77,7 +77,7 @@ resolveDormancy()`'s existing pattern), and the row MUST still render with a
 deep link to openconnector's Source admin rather than failing the whole
 roster response.
 
-@e2e integration-config-to-openconnector::provisioned-row-shows-slug-status
+@e2e integration-config-to-openconnector::a-provisioned-source-shows-its-slug-status
 
 #### Scenario: A provisioned source shows its slug status
 
@@ -183,7 +183,7 @@ to openconnector's Source admin is a well-formed URL, and at least one row
 whose `sourceSlug` matches a real provisioned source shows the `provisioned`
 status.
 
-@e2e integration-config-to-openconnector::deep-links-are-well-formed
+@e2e integration-config-to-openconnector::every-rows-deep-link-is-a-well-formed-url
 
 #### Scenario: Every row's deep link is a well-formed URL
 

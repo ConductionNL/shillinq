@@ -87,4 +87,27 @@ class Iv3ExportLifecycleScenariosTest extends TestCase {
 		$this->assertSame(expected: 'selectielijst:5.1.4', actual: $retention['rule']);
 		$this->assertSame(expected: 'P10Y', actual: $retention['period']);
 	}//end testTheExportDeclaresATenYearRetention()
+
+	/**
+	 * Scenario: a minimal generated export satisfies the Iv3Export schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-iv3-reporting/spec.md#scenario-a-minimal-generated-export-validates
+	 */
+	public function testAMinimalGeneratedExportSatisfiesTheSchema(): void {
+		$export = [
+			'administrationId' => 'gem-a',
+			'reportingYear' => 2026,
+			'reportingQuarter' => 'Q1',
+			'iv3Version' => '2026.1',
+			'buckets' => ['1.1' => 1000],
+			'state' => 'generated',
+		];
+
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'Iv3Export', object: $export));
+
+		unset($export['iv3Version']);
+		$this->assertNotSame(expected: [], actual: RegisterSchema::errors(slug: 'Iv3Export', object: $export));
+	}//end testAMinimalGeneratedExportSatisfiesTheSchema()
 }//end class
