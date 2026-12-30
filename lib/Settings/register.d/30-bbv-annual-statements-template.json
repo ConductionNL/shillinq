@@ -82,6 +82,17 @@
           ]
         },
         {
+            "key": "general-items",
+            "title": "Algemene posten",
+            "type": "rows",
+            "columns": [
+                {"field": "programmePlan.generalFundingSources", "title": "Algemene dekkingsmiddelen"},
+                {"field": "programmePlan.overhead", "title": "Overhead"},
+                {"field": "programmePlan.vpbCharge", "title": "Heffing vennootschapsbelasting (VPB)"},
+                {"field": "programmePlan.unforeseen", "title": "Onvoorzien"}
+            ]
+        },
+        {
           "key": "paragraphs",
           "title": "Verplichte paragrafen (art. 9 BBV)",
           "type": "rows",

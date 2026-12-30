@@ -43,6 +43,12 @@ class BbvAnnualStatementsParityTest extends TestCase {
 	 * @var array<string, mixed>
 	 */
 	private const STATEMENT = [
+		'programmePlan' => [
+			'generalFundingSources' => 1250000.5,
+			'overhead'              => 300000,
+			'vpbCharge'             => '12.34',
+			'unforeseen'            => 0,
+		],
 		'taskFields'  => [
 			['code' => '0.1', 'name' => 'Bestuur', 'estimatedRevenue' => 10.5, 'estimatedExpense' => 2000],
 			'skip',
@@ -78,6 +84,34 @@ class BbvAnnualStatementsParityTest extends TestCase {
 		self::assertSame(expected: 2099.99, actual: round(array_sum(array_column(array: $groups, column_key: $columns[1])), 2));
 
 	}//end testTheTaskFieldsGiveTheOldFigures()
+
+	/**
+	 * The general items of the programme plan give the old four amounts.
+	 *
+	 * Old output (golden): Algemene dekkingsmiddelen EUR 1.250.000,50, Overhead EUR 300.000,00,
+	 * Heffing vennootschapsbelasting (VPB) EUR 12,34, Onvoorzien EUR 0,00.
+	 *
+	 * @return void
+	 */
+	public function testTheGeneralItemsGiveTheOldFigures(): void {
+		$section = self::section(key: 'general-items');
+
+		$cells = [];
+		foreach ($section['columns'] as $column) {
+			$cells[(string) $column['title']] = (float) self::dotted(data: self::STATEMENT, path: (string) $column['field']);
+		}
+
+		self::assertSame(
+			expected: [
+				'Algemene dekkingsmiddelen'            => 1250000.5,
+				'Overhead'                             => 300000.0,
+				'Heffing vennootschapsbelasting (VPB)' => 12.34,
+				'Onvoorzien'                           => 0.0,
+			],
+			actual: $cells
+		);
+
+	}//end testTheGeneralItemsGiveTheOldFigures()
 
 	/**
 	 * The fixed-asset rows give the old amounts and the old total.
@@ -129,6 +163,28 @@ class BbvAnnualStatementsParityTest extends TestCase {
 		return $groups;
 
 	}//end grouped()
+
+	/**
+	 * A dotted path into the statement, as a rows column without items reads it.
+	 *
+	 * @param array<string, mixed> $data The statement.
+	 * @param string               $path The path, for example `programmePlan.overhead`.
+	 *
+	 * @return mixed
+	 */
+	private static function dotted(array $data, string $path): mixed {
+		$value = $data;
+		foreach (explode(separator: '.', string: $path) as $part) {
+			if (is_array($value) === false) {
+				return null;
+			}
+
+			$value = ($value[$part] ?? null);
+		}
+
+		return $value;
+
+	}//end dotted()
 
 	/**
 	 * One section of the shipped template, by key.

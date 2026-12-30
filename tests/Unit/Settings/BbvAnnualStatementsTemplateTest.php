@@ -41,7 +41,7 @@ class BbvAnnualStatementsTemplateTest extends TestCase {
 		self::assertSame(expected: 'statement-bbv-annual-statements', actual: $template['slug']);
 		self::assertSame(expected: 'BbvStatement', actual: $template['dataSource']['schema']);
 		self::assertSame(
-			expected: ['key-facts', 'programmes', 'paragraphs', 'task-fields', 'annual-accounts', 'fixed-assets'],
+			expected: ['key-facts', 'programmes', 'general-items', 'paragraphs', 'task-fields', 'annual-accounts', 'fixed-assets'],
 			actual: array_column(array: $template['sections'], column_key: 'key')
 		);
 
