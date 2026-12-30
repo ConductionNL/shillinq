@@ -195,6 +195,8 @@ ADR-031 / design.md Decision D3), not an orchestration in a PHP
 service.
 
 #### Scenario: Posting a balanced manual journal succeeds
+@e2e exclude covered in part by tests/Unit/Lifecycle/JournalEntryGuardTest.php::testBalancedInlineJournalCanPost (phpunit: the post guard accepts a balanced journal). Not covered: the materialised transaction, its reference back on the journal and the audit entry
+
 
 - **GIVEN** a draft manual journal with 2 lines summing to balanced
 - **WHEN** the operator posts it
@@ -203,6 +205,8 @@ service.
   transaction; **AND** `JournalEntry.state` MUST be `posted`.
 
 #### Scenario: Posting an unbalanced journal fails atomically
+@e2e exclude covered in part by tests/Unit/Lifecycle/JournalEntryGuardTest.php::testUnbalancedJournalCannotPost (phpunit: the post guard refuses an unbalanced journal). Not covered: that no GLTransaction is created, that the journal stays draft and the Dutch error text; those are lifecycle outcomes of OpenRegister
+
 
 - **GIVEN** a draft journal whose `lines` are unbalanced
 - **WHEN** the operator tries to post
@@ -300,6 +304,8 @@ the void operator and timestamp per OR's audit-trail-immutable
 abstraction.
 
 #### Scenario: Voiding without reversal fails
+@e2e exclude covered in part by tests/Unit/Lifecycle/JournalEntryGuardTest.php::testCannotVoidWhenGlTransactionNotReversed and ::testCanVoidWhenGlTransactionReversed (phpunit: the void guard refuses while the materialised transaction is still posted and allows it once reversed). Not covered: the Dutch error text, which the guard does not produce
+
 
 - **GIVEN** a posted journal whose materialised GL transaction has
   not been reversed
@@ -387,12 +393,16 @@ non-deductible. The posted transaction SHALL still balance, and a line at
 100 percent SHALL post as before.
 
 #### Scenario: A fuel bill is split 70 to 30
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionDeductibleTest.php::testAFuelBillIsSplitSeventyToThirty (phpunit)
+
 
 - GIVEN account 4520 Autokosten at 70 percent deductible with private share to 1810 Privé-opnames
 - WHEN the bookkeeper posts a fuel invoice of EUR 100.00 plus EUR 21.00 VAT on 4520
 - THEN the general ledger shows 4520 debit EUR 70.00, input VAT debit EUR 14.70, 1810 debit EUR 36.30 marked non-deductible, and the creditor credit EUR 121.00
 
 #### Scenario: A line override wins over the account
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionDeductibleTest.php::testALineOverrideWinsOverTheAccount (phpunit)
+
 
 - GIVEN the same account at 70 percent
 - WHEN a line on 4520 carries a deductible percentage of 100 for a business-only trip
