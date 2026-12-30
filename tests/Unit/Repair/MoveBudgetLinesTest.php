@@ -73,9 +73,11 @@ class MoveBudgetLinesTest extends TestCase {
 			'Programma' => [],
 			'Taakveld' => [],
 			'Voorziening' => [],
+			'Reserve' => [],
 			'BudgetProgramme' => [],
 			'BudgetTaskField' => [],
 			'BudgetProvision' => [],
+			'BudgetReserve' => [],
 		];
 		$this->output = $this->createMock(IOutput::class);
 	}//end setUp()
@@ -170,6 +172,31 @@ class MoveBudgetLinesTest extends TestCase {
 			message: 'the standing provision is neither copied nor removed'
 		);
 	}//end testABudgetProvisionMovesAndAStandingProvisionStays()
+
+	/**
+	 * A reserve saved as a budget line moves to BudgetReserve; a standing reserve stays.
+	 *
+	 * @return void
+	 */
+	public function testABudgetReserveMovesAndAStandingReserveStays(): void {
+		$this->store['Reserve'] = [
+			'r1' => ['id' => 'r1', 'budgetId' => 'b1', 'type' => 'bestemmingsreserve', 'name' => 'Sportpark', 'closingBalance' => 800.0],
+			'r2' => ['id' => 'r2', 'name' => 'Algemene reserve', 'kind' => 'algemeen', 'plafondCents' => 500000],
+		];
+
+		$this->step()->run($this->output);
+
+		self::assertSame(
+			expected: ['id' => 'r1', 'budgetId' => 'b1', 'type' => 'bestemmingsreserve', 'name' => 'Sportpark', 'closingBalance' => 800.0],
+			actual: $this->store['BudgetReserve']['r1']
+		);
+		self::assertSame(expected: ['r1'], actual: array_keys(array: $this->store['BudgetReserve']));
+		self::assertSame(
+			expected: ['r2'],
+			actual: array_keys(array: $this->store['Reserve']),
+			message: 'the standing reserve is neither copied nor removed'
+		);
+	}//end testABudgetReserveMovesAndAStandingReserveStays()
 
 	/**
 	 * A second run creates no duplicates.

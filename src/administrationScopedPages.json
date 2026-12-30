@@ -51,6 +51,7 @@
 		"BudgetLineDerivation",
 		"BudgetProgramme",
 		"BudgetProvision",
+		"BudgetReserve",
 		"BudgetScenario",
 		"BudgetScenarioModifier",
 		"BudgetTaskField",

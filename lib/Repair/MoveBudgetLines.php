@@ -4,10 +4,10 @@
  * Move Budget Lines
  *
  * Moves the budget lines saved before the programme budget had its own schemas
- * (Programma, Taakveld and Voorziening objects that carry a budgetId) to
- * BudgetProgramme, BudgetTaskField and BudgetProvision, where the budget
- * exports and the overrun guard read them. Reference records and standing
- * provisions without a budgetId stay where they are. Re-running it
+ * (Programma, Taakveld, Voorziening and Reserve objects that carry a budgetId)
+ * to BudgetProgramme, BudgetTaskField, BudgetProvision and BudgetReserve, where
+ * the budget exports and the overrun guard read them. Reference records and
+ * standing provisions and reserves without a budgetId stay where they are. Re-running it
  * changes nothing: a line already on the English schema is not written again.
  *
  * @category Repair
@@ -58,6 +58,7 @@ class MoveBudgetLines implements IRepairStep {
 		'Programma' => 'BudgetProgramme',
 		'Taakveld' => 'BudgetTaskField',
 		'Voorziening' => 'BudgetProvision',
+		'Reserve' => 'BudgetReserve',
 	];
 
 	/**
