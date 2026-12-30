@@ -384,6 +384,14 @@
         {
             "appVersion": "0.6.0-beta.25",
             "versionsSha256": "60db103cd6182042b00cb43aad4605e15ccdd5fe4d774ac4a177b61f569993b0"
+        },
+        {
+            "appVersion": "0.6.0-beta.28",
+            "versionsSha256": "4ba811cc0cb81fb7748ada90d983f93c79c1c962e1ba682a6ec6420c8a8549f0"
+        },
+        {
+            "appVersion": "0.6.0-beta.29",
+            "versionsSha256": "4ba811cc0cb81fb7748ada90d983f93c79c1c962e1ba682a6ec6420c8a8549f0"
         }
     ],
     "versions": {
@@ -551,7 +559,7 @@
         "schema:DefinitieveAanslag": "0.1.0",
         "schema:Delivery": "0.1.0",
         "schema:DepositPayment": "0.1.0",
-        "schema:DepreciationSchedule": "0.1.1",
+        "schema:DepreciationSchedule": "0.1.2",
         "schema:Derivaat": "0.1.0",
         "schema:DeterminationLetter": "0.1.0",
         "schema:DirectDebitBatch": "0.1.0",
@@ -653,7 +661,7 @@
         "schema:InnovatieboxAuditEvent": "0.1.0",
         "schema:InnovatieboxElection": "0.1.0",
         "schema:InnovatieboxTariff": "0.1.0",
-        "schema:IntegralCostPrice": "0.1.0",
+        "schema:IntegralCostPrice": "0.2.0",
         "schema:IntercompanyJournalEntry": "0.1.0",
         "schema:IntercompanyLoan": "0.1.0",
         "schema:IntercompanyMatch": "0.1.0",
@@ -907,7 +915,7 @@
         "schema:VatCode": "0.1.1",
         "schema:VatCorrection": "0.2.0",
         "schema:VatFiscalUnity": "0.1.0",
-        "schema:VatReturn": "0.2.0",
+        "schema:VatReturn": "0.2.1",
         "schema:VatReturnFiling": "0.3.0",
         "schema:VatTariff": "0.5.0",
         "schema:VendorPerformance": "0.1.0",

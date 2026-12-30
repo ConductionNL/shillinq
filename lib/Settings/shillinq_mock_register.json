@@ -27876,7 +27876,6 @@
         "targetRefs": [
           "Voorbeeld Targetrefs 1"
         ],
-        "state": "candidate",
         "administrationId": "Voorbeeld Administrationid 1",
         "partial": false,
         "confidenceScore": 0.0,
@@ -27911,7 +27910,6 @@
         "targetRefs": [
           "Voorbeeld Targetrefs 2"
         ],
-        "state": "confirmed",
         "administrationId": "Voorbeeld Administrationid 2",
         "partial": false,
         "confidenceScore": 1.0,
@@ -27946,7 +27944,6 @@
         "targetRefs": [
           "Voorbeeld Targetrefs 3"
         ],
-        "state": "rejected",
         "administrationId": "Voorbeeld Administrationid 3",
         "partial": false,
         "confidenceScore": 1.0,
