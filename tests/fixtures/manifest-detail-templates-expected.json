@@ -1868,8 +1868,8 @@
     }
   },
   {
-    "id": "KostenpostDetail",
-    "route": "/bookkeeping/r-d-subsidies/:subsidieId/kostenposten/:id",
+    "id": "CostItemDetail",
+    "route": "/bookkeeping/r-d-subsidies/:subsidieId/cost-items/:id",
     "type": "detail",
     "title": "Cost item",
     "config": {
@@ -4421,8 +4421,8 @@
     }
   },
   {
-    "id": "KostenDragerDetail",
-    "route": "/bookkeeping/dimensions/kostendragers/:id",
+    "id": "CostObjectDetail",
+    "route": "/bookkeeping/dimensions/cost-objects/:id",
     "type": "detail",
     "title": "Cost object",
     "config": {
@@ -5393,7 +5393,7 @@
               "label": "Status"
             }
           ],
-          "rowRoute": "KostenpostDetail"
+          "rowRoute": "CostItemDetail"
         }
       ],
       "indexRoute": "RDSubsidies",
