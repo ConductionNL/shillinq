@@ -407,12 +407,16 @@
         },
         {
             "appVersion": "0.6.0-beta.33",
-            "versionsSha256": "536322a1f246a89ff90006dff8ff103fcdfa99bb822116135d7d103ed99fc058"
+            "versionsSha256": "3a5743f73767da679520b925302c5b3dfe8ca157d48b5dd3783b7304529d9f13"
+        },
+        {
+            "appVersion": "0.6.0-beta.34",
+            "versionsSha256": "69b68adc323cf39f2c55a24ad95f0871ba2ad7c0f198b0cc4b4c4c7712db852f"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
-        "register:shillinq": "0.7.12",
+        "register:shillinq": "0.7.13",
         "schema:ACMReport": "0.1.0",
         "schema:APInvoice": "0.2.1",
         "schema:APTransaction": "0.4.1",
@@ -486,6 +490,7 @@
         "schema:BudgetBBVMapping": "0.3.0",
         "schema:BudgetLine": "0.1.0",
         "schema:BudgetLineDerivation": "0.1.0",
+        "schema:BudgetParagraph": "0.1.0",
         "schema:BudgetProgramme": "0.2.0",
         "schema:BudgetProvision": "0.1.0",
         "schema:BudgetReserve": "0.1.0",
