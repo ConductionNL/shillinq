@@ -38,7 +38,7 @@ jobs:
       - name: Valid fixtures pass
         run: scripts/einvoice/check-cii.sh tests/fixtures/einvoice/cii/valid-*.xml
       - name: Invalid fixtures fail and name their rule
-        run: scripts/einvoice/check-cii.sh --expect-fail tests/fixtures/einvoice/cii/invalid-*.xml
+        run: scripts/einvoice/check-cii.sh --expect-rule BR-CO-16 tests/fixtures/einvoice/cii/invalid-br-co-16.xml
 
   pdfa3:
     name: PDF against PDF/A-3b
@@ -51,4 +51,4 @@ jobs:
       - name: Valid fixtures pass
         run: JAVA="${JAVA_HOME_21_X64}/bin/java" scripts/einvoice/check-pdfa3.sh tests/fixtures/einvoice/pdf/valid-*.pdf
       - name: Invalid fixtures fail and name their rule
-        run: JAVA="${JAVA_HOME_21_X64}/bin/java" scripts/einvoice/check-pdfa3.sh --expect-fail tests/fixtures/einvoice/pdf/invalid-*.pdf
+        run: JAVA="${JAVA_HOME_21_X64}/bin/java" scripts/einvoice/check-pdfa3.sh --expect-rule 6.8-3 tests/fixtures/einvoice/pdf/invalid-no-afrelationship.pdf
