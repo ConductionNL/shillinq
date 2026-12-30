@@ -71,6 +71,7 @@ OpenRegister built-in fields (`id`, `uuid`, `version`, `createdAt`,
 per `adr-000-data-model.md`'s top-of-file note.
 
 #### Scenario: Schema validator accepts a minimal lot
+@e2e exclude covered by tests/Unit/Scenario/InventoryLotAcceptanceScenariosTest.php::testInventoryLotAcceptsAMinimalLot (phpunit): the real register schema accepts a lot with lotNumber, productId, quantity and lotStatus; the schema names the product field productId, where this scenario says productSku
 
 - **GIVEN** the `InventoryLot` schema is loaded
 - **WHEN** an object `{lotNumber: "LOT-2026-001", productSku: "DV-KAT-SENIOR-2KG", quantity: 240, lotStatus: "active"}` is validated
