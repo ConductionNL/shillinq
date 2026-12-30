@@ -109,7 +109,7 @@ final class CancellationPolicySnapshotTest extends TestCase {
 			}
 		};
 
-		$snapshot = (new CancellationPolicySnapshot())->forAdministration(objectService: $service, registerSlug: 'shillinq', administrationId: 'adm-1');
+		$snapshot = (new CancellationPolicySnapshot())->forAdministration(objectService: $service, scope: ['registerSlug' => 'shillinq', 'administrationId' => 'adm-1']);
 
 		$this->assertSame(expected: 'shillinq', actual: $service->seen['register']);
 		$this->assertSame(expected: 'CancellationPolicy', actual: $service->seen['schema']);
@@ -175,7 +175,7 @@ final class CancellationPolicySnapshotTest extends TestCase {
 		};
 		$snapshot = new CancellationPolicySnapshot();
 
-		$this->assertNull(actual: $snapshot->forAdministration(objectService: $empty, registerSlug: 'shillinq', administrationId: 'adm-1'));
-		$this->assertNull(actual: $snapshot->forAdministration(objectService: $failing, registerSlug: 'shillinq', administrationId: 'adm-1'));
+		$this->assertNull(actual: $snapshot->forAdministration(objectService: $empty, scope: ['registerSlug' => 'shillinq', 'administrationId' => 'adm-1']));
+		$this->assertNull(actual: $snapshot->forAdministration(objectService: $failing, scope: ['registerSlug' => 'shillinq', 'administrationId' => 'adm-1']));
 	}//end testWithoutAnActivePolicyThereIsNoSnapshot()
 }//end class

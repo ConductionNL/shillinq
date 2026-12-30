@@ -413,23 +413,37 @@ class WidgetService implements WidgetServiceInterface {
 			$appointment['appliedPolicy'] = $policy;
 		}
 
+		$saved = $this->saveAppointment(objectService: $objectService, appointment: $appointment);
+		if ($saved === null) {
+			return ['code' => 500, 'error' => 'create_failed'];
+		}
+
+		$this->invalidateSlots(request: $request);
+
+		return $this->createdResponse(saved: ObjectRows::serialised(record: $saved), appointment: $appointment);
+	}//end storeAppointment()
+
+	/**
+	 * Save the appointment, or null when the save fails.
+	 *
+	 * @param object $objectService The OpenRegister object service.
+	 * @param array<string,mixed> $appointment The Appointment object.
+	 *
+	 * @return mixed The saved record, or null.
+	 */
+	private function saveAppointment(object $objectService, array $appointment): mixed {
 		try {
-			$saved = $objectService->saveObject(
+			return $objectService->saveObject(
 				object: $appointment,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: 'Appointment')),
 				_rbac: false
 			);
 		} catch (\Throwable $e) {
-			$context = ['exception' => $e->getMessage(), 'administrationId' => $request['administrationId']];
+			$context = ['exception' => $e->getMessage(), 'administrationId' => ($appointment['administrationId'] ?? '')];
 			$this->logger->error('WidgetService: appointment save failed', $context);
-			return ['code' => 500, 'error' => 'create_failed'];
+			return null;
 		}
-
-		$saved = ObjectRows::serialised(record: $saved);
-		$this->invalidateSlots(request: $request);
-
-		return $this->createdResponse(saved: $saved, appointment: $appointment);
-	}//end storeAppointment()
+	}//end saveAppointment()
 
 	/**
 	 * Invalidate the cached slots of the booked date so the next read updates.
@@ -486,8 +500,7 @@ class WidgetService implements WidgetServiceInterface {
 	private function policySnapshot(object $objectService, string $administrationId): ?array {
 		return (new CancellationPolicySnapshot())->forAdministration(
 			objectService: $objectService,
-			registerSlug: RegisterSlug::fromConfig(config: $this->appConfig),
-			administrationId: $administrationId
+			scope: ['registerSlug' => RegisterSlug::fromConfig(config: $this->appConfig), 'administrationId' => $administrationId]
 		);
 	}//end policySnapshot()
 

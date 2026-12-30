@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Booking;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Service\CancellationService;
 use OCA\Shillinq\Service\External\DepositPayment\DepositPaymentAdapterInterface;
@@ -82,11 +84,7 @@ class AppointmentRefundPayer {
 	 * @spec openspec/specs/bookings-cancellation-rules/spec.md#requirement-cancellation-service-layer
 	 */
 	public function pay(object $objects, array $cancelled): array {
-		$amount = (int)($cancelled['refundAmount'] ?? 0);
-		if ($amount <= 0
-			|| ($cancelled['refundStatus'] ?? null) !== CancellationService::REFUND_STATUS_PENDING
-			|| $this->deposits->isDormant() === true
-		) {
+		if ($this->isPayable(cancelled: $cancelled) === false) {
 			return $cancelled;
 		}
 
@@ -95,38 +93,60 @@ class AppointmentRefundPayer {
 			return $cancelled;
 		}
 
-		return $this->cancellation->settleRefund(
-			appointment: $cancelled,
-			paid: $this->refunded(deposit: $deposit, amount: $amount, appointmentId: (string)($cancelled['appointmentId'] ?? ''))
-		);
+		$paidAt = null;
+		if ($this->refunded(deposit: $deposit, cancelled: $cancelled) === true) {
+			$paidAt = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		}
+
+		return $this->cancellation->settleRefund(appointment: $cancelled, paidAt: $paidAt);
 	}//end pay()
+
+	/**
+	 * Whether the appointment has a pending refund the adapter can be asked for.
+	 *
+	 * @param array<string, mixed> $cancelled The cancelled appointment.
+	 *
+	 * @return bool
+	 */
+	private function isPayable(array $cancelled): bool {
+		$pending = ($cancelled['refundStatus'] ?? null) === CancellationService::REFUND_STATUS_PENDING;
+		return (int)($cancelled['refundAmount'] ?? 0) > 0 && $pending === true && $this->deposits->isDormant() === false;
+	}//end isPayable()
 
 	/**
 	 * Ask the adapter for the refund: true when it paid it.
 	 *
-	 * @param array<string, mixed> $deposit       The paid deposit.
-	 * @param int                  $amount        The refund in cents.
-	 * @param string               $appointmentId The appointment, for the correlation id.
+	 * @param array<string, mixed> $deposit   The paid deposit.
+	 * @param array<string, mixed> $cancelled The cancelled appointment, for the amount and the correlation id.
 	 *
 	 * @return bool Whether the refund was paid.
 	 */
-	private function refunded(array $deposit, int $amount, string $appointmentId): bool {
+	private function refunded(array $deposit, array $cancelled): bool {
 		try {
-			$result = $this->deposits->initiateRefund(
-				(string)($deposit['paymentIntentId'] ?? ''),
-				[
-					'amount' => ['value' => $amount, 'currency' => (string)($deposit['currencyCode'] ?? 'EUR')],
-					'reason' => 'bookingCancelled',
-					'metadata' => ['depositPaymentId' => (string)($deposit['id'] ?? ''), 'creditNoteId' => null, 'correlationId' => 'cancellation-'.$appointmentId],
-				]
-			);
+			$result = $this->deposits->initiateRefund((string)($deposit['paymentIntentId'] ?? ''), $this->refundRequest(deposit: $deposit, cancelled: $cancelled));
 		} catch (Throwable $e) {
-			$this->logger->error('Shillinq: refunding a cancelled appointment failed', ['appointmentId' => $appointmentId, 'exception' => $e->getMessage()]);
+			$this->logger->error('Shillinq: refunding a cancelled appointment failed', ['appointmentId' => (string)($cancelled['appointmentId'] ?? ''), 'exception' => $e->getMessage()]);
 			return false;
 		}
 
 		return $result->lifecycleState === self::REFUNDED_STATE;
 	}//end refunded()
+
+	/**
+	 * The refund the adapter is asked for.
+	 *
+	 * @param array<string, mixed> $deposit   The paid deposit.
+	 * @param array<string, mixed> $cancelled The cancelled appointment.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function refundRequest(array $deposit, array $cancelled): array {
+		return [
+			'amount' => ['value' => (int)($cancelled['refundAmount'] ?? 0), 'currency' => (string)($deposit['currencyCode'] ?? 'EUR')],
+			'reason' => 'bookingCancelled',
+			'metadata' => ['depositPaymentId' => (string)($deposit['id'] ?? ''), 'creditNoteId' => null, 'correlationId' => 'cancellation-'.(string)($cancelled['appointmentId'] ?? '')],
+		];
+	}//end refundRequest()
 
 	/**
 	 * The appointment's paid deposit, or null.
@@ -142,8 +162,25 @@ class AppointmentRefundPayer {
 			return null;
 		}
 
+		$deposit = ObjectIdentifier::recordWithId(candidate: $this->findDeposit(objects: $objects, id: $id));
+		if ($deposit === null || in_array((string)($deposit['state'] ?? ''), self::PAID_DEPOSIT_STATES, true) === false) {
+			return null;
+		}
+
+		return $deposit;
+	}//end depositOf()
+
+	/**
+	 * Read the deposit record, or null when it cannot be read.
+	 *
+	 * @param object $objects OpenRegister's object service.
+	 * @param string $id      The deposit id.
+	 *
+	 * @return mixed The record or null.
+	 */
+	private function findDeposit(object $objects, string $id): mixed {
 		try {
-			$found = ObjectIdentifier::findScopedOrNull(
+			return ObjectIdentifier::findScopedOrNull(
 				scoped: $objects->setRegister($this->settings->getRegisterSlug())->setSchema('DepositPayment'),
 				id: $id,
 				named: ['_rbac' => false, '_multitenancy' => false]
@@ -155,12 +192,5 @@ class AppointmentRefundPayer {
 			);
 			return null;
 		}
-
-		$deposit = ObjectIdentifier::recordWithId(candidate: $found);
-		if ($deposit === null || in_array((string)($deposit['state'] ?? ''), self::PAID_DEPOSIT_STATES, true) === false) {
-			return null;
-		}
-
-		return $deposit;
-	}//end depositOf()
+	}//end findDeposit()
 }//end class

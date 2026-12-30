@@ -46,6 +46,20 @@ function bracketFee(bracket, cost) {
 }
 
 /**
+ * The cost, brackets and start of an appointment that can carry a fee, or null.
+ *
+ * @param {object} appointment The appointment.
+ * @return {{cost: number, brackets: object[], start: Date}|null} The fee inputs, null when no fee can apply.
+ */
+function feeInputs(appointment) {
+	const cost = Math.max(0, Number(appointment?.appointmentCost || 0))
+	const brackets = appointment?.appliedPolicy?.lateFeeBrackets
+	const start = new Date(String(appointment?.startTime || ''))
+	const usable = cost > 0 && Array.isArray(brackets) && brackets.length > 0 && !Number.isNaN(start.getTime())
+	return usable ? { cost, brackets, start } : null
+}
+
+/**
  * The fee and refund a cancellation at `now` would give.
  *
  * @param {object} appointment The appointment: appointmentCost (cents), startTime, appliedPolicy.lateFeeBrackets.
@@ -54,13 +68,11 @@ function bracketFee(bracket, cost) {
  * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
  */
 export function estimateRefund(appointment, now = new Date()) {
-	const cost = Math.max(0, Number(appointment?.appointmentCost || 0))
-	const brackets = appointment?.appliedPolicy?.lateFeeBrackets
-	const start = new Date(String(appointment?.startTime || ''))
-	if (cost === 0 || !Array.isArray(brackets) || brackets.length === 0 || Number.isNaN(start.getTime())) {
-		return { fee: 0, refund: cost }
+	const inputs = feeInputs(appointment)
+	if (inputs === null) {
+		return { fee: 0, refund: Math.max(0, Number(appointment?.appointmentCost || 0)) }
 	}
-	const bracket = matchBracket(brackets, wholeDaysBetween(now, start))
-	const fee = bracket ? bracketFee(bracket, cost) : 0
-	return { fee, refund: cost - fee }
+	const bracket = matchBracket(inputs.brackets, wholeDaysBetween(now, inputs.start))
+	const fee = bracket ? bracketFee(bracket, inputs.cost) : 0
+	return { fee, refund: inputs.cost - fee }
 }

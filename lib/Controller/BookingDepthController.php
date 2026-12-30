@@ -410,22 +410,34 @@ class BookingDepthController extends Controller {
 
 		$policy = (new CancellationPolicySnapshot())->forAdministration(
 			objectService: $objectService,
-			registerSlug: $registerSlug,
-			administrationId: (string)$input['administrationId']
+			scope: ['registerSlug' => $registerSlug, 'administrationId' => (string)$input['administrationId']]
 		);
 
 		foreach ($plan['generated'] as $appointment) {
 			$appointment['appointmentId'] = $input['seriesId'] . '-' . ((int)$appointment['recurrenceIndex']);
-			if ($policy !== null) {
-				$appointment['appliedPolicy'] = $policy;
-			}
-
-			$objectService->saveObject(
-				object: $appointment,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'Appointment'))
-			);
+			$this->saveAppointment(objectService: $objectService, appointment: $appointment + ['appliedPolicy' => $policy], registerSlug: $registerSlug);
 		}
 	}//end storeSeries()
+
+	/**
+	 * Save one generated Appointment, with the policy snapshot only when there is one.
+	 *
+	 * @param object $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $appointment The Appointment, `appliedPolicy` null without a policy.
+	 * @param string $registerSlug The register to save into.
+	 *
+	 * @return void
+	 */
+	private function saveAppointment(object $objectService, array $appointment, string $registerSlug): void {
+		if ($appointment['appliedPolicy'] === null) {
+			unset($appointment['appliedPolicy']);
+		}
+
+		$objectService->saveObject(
+			object: $appointment,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'Appointment'))
+		);
+	}//end saveAppointment()
 
 	/**
 	 * Load a single Appointment by its logical appointmentId.

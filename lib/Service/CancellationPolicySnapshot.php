@@ -40,35 +40,44 @@ class CancellationPolicySnapshot {
 	 * The active policy of the administration as an appointment keeps it.
 	 *
 	 * @param object $objectService The OpenRegister object service.
-	 * @param string $registerSlug The register the policy lives in.
-	 * @param string $administrationId The administration the appointment belongs to.
+	 * @param array{registerSlug: string, administrationId: string} $scope The register the policy lives in and the administration the appointment belongs to.
 	 *
 	 * @return array<string,mixed>|null The snapshot, null without an active policy.
 	 *
 	 * @spec openspec/specs/bookings-cancellation-rules/spec.md
 	 */
-	public function forAdministration(object $objectService, string $registerSlug, string $administrationId): ?array {
-		try {
-			$records = $objectService
-				->setRegister($registerSlug)
-				->setSchema('CancellationPolicy')
-				->findAll(
-					config: [
-						'filters' => ['administrationId' => $administrationId, 'lifecycleState' => 'active'],
-						'limit' => 1,
-					],
-					_rbac: false, _multitenancy: false,
-				);
-		} catch (Throwable) {
-			return null;
-		}
-
-		foreach ($records as $record) {
+	public function forAdministration(object $objectService, array $scope): ?array {
+		foreach ($this->activePolicies(objectService: $objectService, scope: $scope) as $record) {
 			return $this->snapshotOf(policy: ObjectRows::serialised(record: $record));
 		}
 
 		return null;
 	}//end forAdministration()
+
+	/**
+	 * The active policy records of the administration; none when the read fails.
+	 *
+	 * @param object $objectService The OpenRegister object service.
+	 * @param array{registerSlug: string, administrationId: string} $scope The register and the administration.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function activePolicies(object $objectService, array $scope): iterable {
+		try {
+			return $objectService
+				->setRegister($scope['registerSlug'])
+				->setSchema('CancellationPolicy')
+				->findAll(
+					config: [
+						'filters' => ['administrationId' => $scope['administrationId'], 'lifecycleState' => 'active'],
+						'limit' => 1,
+					],
+					_rbac: false, _multitenancy: false,
+				);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end activePolicies()
 
 	/**
 	 * The fields of a policy an appointment keeps.
