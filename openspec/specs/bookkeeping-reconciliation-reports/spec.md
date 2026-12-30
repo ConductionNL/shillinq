@@ -253,6 +253,7 @@ NO `VarianceReportService.php`. Same ADR-031 anti-pattern prohibition as AR/AP.
 - **WHEN** scanned for `lib/Service/*Variance*.php`,
   `lib/Service/*Report*.php`
 - **THEN** no such files SHALL exist (other than any unrelated report services).
+- @e2e exclude covered by NoAppLocalAuditOrVarianceCodeTest::testNoVarianceReportServiceExists (phpunit): no `lib/Service/*Variance*.php` file exists; the other report services in lib/Service are unrelated to reconciliation
 
 #### Scenario: Variance aggregation excludes open reconciliations
 

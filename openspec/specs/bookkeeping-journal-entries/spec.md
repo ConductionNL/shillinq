@@ -37,6 +37,7 @@ abstraction per ADR-022; no app-local audit table.
   appending to an app-local events log
 - **THEN** no such code SHALL exist; the audit trail comes from OR
   per ADR-022.
+- @e2e exclude covered by NoAppLocalAuditOrVarianceCodeTest::testNoCodeDuplicatesTheAuditTrail (phpunit): no file of lib/ names a journal_audit table or keeps its own events log
 
 ### REQ-JE-002: The `JournalEntry` schema SHALL declare a fixed minimum field set
 
