@@ -50,6 +50,7 @@ use OCA\Shillinq\Kernel\Contracts\NoShowFeeCaptureServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RecurringSeriesServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Service\CancellationPolicySnapshot;
+use OCA\Shillinq\Support\RefusesUnreadyRequests;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -69,6 +70,8 @@ use Throwable;
  *     pending a dedicated refactor.
  */
 class BookingDepthController extends Controller {
+	use RefusesUnreadyRequests;
+
 	/**
 	 * Construct the controller.
 	 *
@@ -137,20 +140,7 @@ class BookingDepthController extends Controller {
 	 * @return JSONResponse|null The refusal, or null when the capture may proceed.
 	 */
 	private function refuseNoShowRequest(string $appointmentId): JSONResponse|null {
-		if ($this->context->currentUserId() === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($appointmentId === '') {
-			return new JSONResponse(['error' => 'appointmentId is required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		if ($this->settings->isOpenRegisterAvailable() === false) {
-			return new JSONResponse(['error' => 'OpenRegister unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return null;
-
+		return $this->refusalBeforeLookup(userId: $this->context->currentUserId(), appointmentId: $appointmentId);
 	}//end refuseNoShowRequest()
 
 	/**

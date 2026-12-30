@@ -35,6 +35,7 @@ use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Service\Booking\AppointmentRefundPayer;
 use OCA\Shillinq\Service\CancellationService;
+use OCA\Shillinq\Support\RefusesUnreadyRequests;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -50,6 +51,8 @@ use Throwable;
  * @spec openspec/specs/bookings-cancellation-rules/spec.md
  */
 class AppointmentCancelController extends Controller {
+	use RefusesUnreadyRequests;
+
 	/**
 	 * The cancellation fields the route answers with.
 	 *
@@ -98,7 +101,7 @@ class AppointmentCancelController extends Controller {
 	public function cancel(string $appointmentId = ''): JSONResponse {
 		$userId        = $this->context->currentUserId();
 		$appointmentId = trim($appointmentId);
-		$refusal       = $this->preflightRefusal(userId: $userId, appointmentId: $appointmentId);
+		$refusal       = $this->refusalBeforeLookup(userId: $userId, appointmentId: $appointmentId);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -110,30 +113,6 @@ class AppointmentCancelController extends Controller {
 			return new JSONResponse(['error' => 'Cancellation failed'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end cancel()
-
-	/**
-	 * The refusal for a caller or request that cannot cancel at all, or null.
-	 *
-	 * @param mixed  $userId        The caller, null when anonymous.
-	 * @param string $appointmentId The trimmed appointment id.
-	 *
-	 * @return JSONResponse|null 401, 400 or 503, or null when the request may go on.
-	 */
-	private function preflightRefusal(mixed $userId, string $appointmentId): ?JSONResponse {
-		if ($userId === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($appointmentId === '') {
-			return new JSONResponse(['error' => 'appointmentId is required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		if ($this->settings->isOpenRegisterAvailable() === false) {
-			return new JSONResponse(['error' => 'OpenRegister unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return null;
-	}//end preflightRefusal()
 
 	/**
 	 * Cancel the appointment the caller may act on.
