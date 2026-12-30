@@ -127,7 +127,7 @@ final class HoursAlertServiceTest extends TestCase {
 		self::assertSame('2026-09-30', $alert['triggerDate']);
 		self::assertSame(45.0, $alert['deficit']);
 		self::assertGreaterThanOrEqual(3, count($alert['actionPerspective']));
-		self::assertContainsOnly('string', $alert['actionPerspective']);
+		self::assertContainsOnlyString($alert['actionPerspective']);
 
 	}//end testQ3EndWithForecastShortfallRaisesAlertWithActions()
 
