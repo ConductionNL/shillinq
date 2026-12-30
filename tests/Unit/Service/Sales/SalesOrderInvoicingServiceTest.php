@@ -174,6 +174,8 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 	 * An accepted quote becomes a draft sales order with both lines at the same quantities and prices.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#scenario-a-salesperson-orders-an-accepted-quote
 	 */
 	public function testAnAcceptedQuoteBecomesADraftSalesOrderWithItsLines(): void {
 		$order = $this->service()->orderFromQuote('Q-2026-031', 'adm-korenaar');
@@ -247,6 +249,8 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 	 * A quote that is still being negotiated is refused, and nothing is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#scenario-a-quote-that-is-still-being-negotiated-is-refused
 	 */
 	public function testAQuoteThatIsNotAcceptedIsRefused(): void {
 		$this->store->saveObject(
@@ -327,6 +331,8 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 	 * Of 10 oven trays with 4 invoiced, the draft invoice takes the other 6 at the order price, and the order is invoiced.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#scenario-a-bookkeeper-invoices-an-order-in-two-parts
 	 */
 	public function testAConfirmedOrderIsInvoicedForWhatIsLeft(): void {
 		$invoice = $this->service()->invoiceFromOrder('SO-Q-2026-020', 'adm-korenaar');
@@ -453,6 +459,8 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 	 * A fully invoiced order is refused, and nothing is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#scenario-a-fully-invoiced-order-is-refused
 	 */
 	public function testAnInvoicedOrderIsRefused(): void {
 		$this->service()->invoiceFromOrder(self::ORDER_ID, 'adm-korenaar');

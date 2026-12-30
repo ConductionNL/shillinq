@@ -217,6 +217,9 @@ class DelegateSigningMigrationRepairTest extends TestCase {
 
 	/**
 	 * Objects with a signatureFingerprint and no signingRequestRef are backfilled.
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-an-already-signed-report-keeps-its-provenance-and-stays-valid
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-accounting-status-is-never-dropped-by-the-migration
 	 */
 	public function testBackfillsLegacyObjects(): void {
 		$records = [
@@ -247,6 +250,8 @@ class DelegateSigningMigrationRepairTest extends TestCase {
 
 	/**
 	 * Objects that already have a signingRequestRef are skipped (idempotency).
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-accounting-status-is-never-dropped-by-the-migration
 	 */
 	public function testSkipsAlreadyMigratedObjects(): void {
 		$records = [

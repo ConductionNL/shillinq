@@ -24,8 +24,7 @@ with namespace `OCA\Shillinq\BackgroundJob`.
 - **WHEN** `lib/Cron/` and `lib/Job/` are checked for existence
 - **THEN** neither directory exists
 
-@e2e exclude filesystem-layout check, verified by `ls lib/Cron lib/Job`
-returning "No such file or directory"; not a browser flow.
+@e2e exclude filesystem-layout check, not a browser flow; covered by tests/Unit/AppInfo/BackgroundJobLayoutTest.php::testTheDeprecatedJobDirectoriesDoNotExist (phpunit)
 
 #### Scenario: Every moved class carries the new namespace
 
@@ -99,9 +98,7 @@ actually shipped at the time and are not live references.
 - **WHEN** each file's `use` statement for `PipelinqTimelineRetryJob` is read
 - **THEN** it reads `use OCA\Shillinq\BackgroundJob\PipelinqTimelineRetryJob;`
 
-@e2e exclude verified by `grep -rn "Shillinq\\Cron\\" lib/ tests/` returning
-zero matches outside `openspec/changes/archive/`; a source-scan check, not a
-browser flow.
+@e2e exclude a source-scan check, not a browser flow; covered by tests/Unit/AppInfo/BackgroundJobLayoutTest.php::testTheTimelineRetryConsumersImportTheNewNamespace and ::testNoSourceOrTestReferencesTheOldJobNamespaces (phpunit)
 
 #### Scenario: The full unit suite has no regression from the move
 

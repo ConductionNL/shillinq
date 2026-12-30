@@ -371,14 +371,14 @@ original fail-closed behaviour), not an error.
 
 
 #### Scenario: The assigned approver is reminded daily while a report remains overdue
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/OverdueVerantwoordingNotificationTest.php::testOnOverdueNotificationRuleShape (phpunit): the onOverdue rule is scheduled every 86400 seconds, filters on isOverdue and addresses the approverUserId field. That ScheduledNotificationJob and AnnotationNotificationDispatcher actually deliver it, and re-fire it, is OpenRegister's behaviour and is not asserted here.
 
 - **GIVEN** a `SubsidieVerantwoording` object with `isOverdue: true` and a non-empty `approverUserId`
 - **WHEN** `ScheduledNotificationJob` evaluates the `onOverdue` rule's `filter` against the object's stored data
 - **THEN** `AnnotationNotificationDispatcher` MUST dispatch the notification to the `approverUserId` user, re-firing again after each subsequent `intervalSec` while the object still matches the filter
 
 #### Scenario: An overdue record with no assigned approver receives no notification
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/OverdueVerantwoordingNotificationTest.php::testOnOverdueNotificationRuleShape (phpunit): the rule's only recipient is the approverUserId field. That OpenRegister resolves an empty field to zero recipients is not asserted here.
 
 - **GIVEN** a `SubsidieVerantwoording` object with `isOverdue: true` and an empty/absent `approverUserId`
 - **WHEN** `ScheduledNotificationJob` evaluates the `onOverdue` rule

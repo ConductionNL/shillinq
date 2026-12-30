@@ -196,6 +196,8 @@ class IntercompanyLinkListenerTest extends TestCase {
 	 * persisted on BOTH sides (REQ-GLTAX-002).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/revive-gl-tax-capabilities/spec.md#scenario-a-diverging-counter-side-is-flagged-with-its-variance
 	 */
 	public function testDivergingCounterSideIsFlaggedWithItsVariance(): void {
 		$source = $this->sourceEntry(amount: 1000.0);

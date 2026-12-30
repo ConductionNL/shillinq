@@ -114,6 +114,46 @@ final class ZzpUrencriteriumTrackerFragmentTest extends TestCase {
 	}//end testFragmentDeclaresAllSchemas()
 
 	/**
+	 * Scenarios "Q1-bewijsdossier export" and "Bewijsdossier bij controle": the
+	 * evidence record keeps the export's hash, file, format and retention
+	 * term, so a later control can find it and validate the file against it.
+	 *
+	 * @return void
+	 */
+	public function testAnEvidenceDossierKeepsItsHashFormatAndRetentionTerm(): void {
+		$evidence = $this->fragment()['components']['schemas']['UrenEvidence'];
+		$props = $evidence['properties'];
+
+		foreach (['sha256', 'fileRef', 'exportFormat', 'retentionTerm', 'period', 'perCategory'] as $field) {
+			self::assertArrayHasKey($field, $props, "UrenEvidence must declare $field");
+		}
+
+		self::assertSame(['PDF-A3', 'XLSX'], $props['exportFormat']['enum']);
+		self::assertSame('date', $props['retentionTerm']['format']);
+		self::assertContains('retentionTerm', $evidence['required']);
+		self::assertContains('period', $evidence['required']);
+
+	}//end testAnEvidenceDossierKeepsItsHashFormatAndRetentionTerm()
+
+	/**
+	 * Scenario "Urencriterium-bewijs naar IB-aangifte": the return's deduction
+	 * record has a place for the tracker's evidence and for whether the
+	 * deduction is permitted, with the 1225-hour threshold as its default.
+	 *
+	 * @return void
+	 */
+	public function testTheIbAangifteDeductionPointsAtTheTrackerEvidence(): void {
+		$path = __DIR__ . '/../../../lib/Settings/register.d/30-bookkeeping-ib-aangifte-zzp.json';
+		$data = json_decode((string)file_get_contents($path), true);
+		$props = $data['components']['schemas']['IBOndernemersaftrek']['properties'];
+
+		self::assertSame(1225, $props['hoursCriterion']['properties']['threshold']['default']);
+		self::assertArrayHasKey('evidenceRef', $props['hoursCriterion']['properties']);
+		self::assertArrayHasKey('permitted', $props['selfEmployedDeduction']['properties']);
+
+	}//end testTheIbAangifteDeductionPointsAtTheTrackerEvidence()
+
+	/**
 	 * The fragment does NOT redeclare the existing monolith UrenRegistratie schema
 	 * (ADR-037: no shape collision with the billable time-tracking ledger).
 	 *

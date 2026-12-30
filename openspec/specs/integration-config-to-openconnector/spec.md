@@ -161,6 +161,7 @@ change.
 
 
 #### Scenario: The diff touches no adapter interface or webhook receiver file
+@e2e exclude a property of one historical change diff, checked when that change was reviewed; it describes no behaviour of the running app, so no test can assert it
 
 - **GIVEN** this change's implementation diff
 - **WHEN** it is inspected for changes under `lib/Service/External/**` or to

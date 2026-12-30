@@ -36,12 +36,16 @@ anti-pattern list ("Home-grown audit trails") this is review-blocking.
 
 #### Scenario: Reviewer confirms no parallel audit storage
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingRekenkamerAuditPackScenariosTest.php::testTheAppHasNoAuditMapperButShipsAuditServices (phpunit): there is no audit mapper under lib/Db, but lib/Service ships AuditExportService, AuditLedger and AuditPackageRun, so the `lib/Service/Audit*.php` half of the scenario does not hold as written
+
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `audit_*`, `event_log_*`,
   `change_log_*` or `lib/Service/Audit*.php`
 - **THEN** no such classes or files SHALL exist.
 
 #### Scenario: Every financial register declares audit on
+
+@e2e exclude a server-side schema rule with no screen of its own; covered by tests/Unit/Scenario/BookkeepingRekenkamerAuditPackScenariosTest.php::testEveryFinancialSchemaDeclaresTheAuditTrailOn (phpunit: ten financial schemas declare `x-openregister-audit-trail` with `enabled: true`, the OR-canonical form)
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
 - **WHEN** every register declared by T1 + T2 + T3 is inspected
@@ -178,6 +182,7 @@ group membership.
   excluding fields like email, phone, address, social security number.
 
 #### Scenario: Export audit trail is itself audited
+@e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testAnExportRequestIsRecordedAsARegisterEvent (phpunit: recordExportRequest writes a register audit event with the caller as actor and the scope and format as details). Spec drift, found by reading the code: the event action is `compliance.export_requested`, not `export_request`, and no test asserts the timestamp. Needs the spec or the action name corrected.
 
 @e2e exclude covered by tests/Unit/Service/ComplianceExportServiceTest.php::testAnExportRequestIsRecordedAsARegisterEvent (phpunit): the entry is read back from the register audit trail, which no screen shows
 
@@ -211,6 +216,7 @@ Each event MUST include:
 - A human-readable `summary` for the Nextcloud Activity UI
 
 #### Scenario: Staff member sees approval in Nextcloud Activity feed
+@e2e exclude covered in part by tests/Unit/Service/ApprovalActivityEmitterTest.php::testEmitApprovalApprovedCarriesActorAndComment (phpunit: an approval publishes one activity event carrying the approver, the object summary and the comment). Not covered: the entry as rendered in the feed, its timestamp and its link to the record.
 
 - **GIVEN** an `ApprovalRequest` approved by Manager B
 - **WHEN** Staff member A views their Activity feed (Nextcloud dashboard)

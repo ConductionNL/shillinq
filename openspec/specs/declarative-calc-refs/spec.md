@@ -72,6 +72,7 @@ op over a `concat` of the contributing values.
 A calc that evaluates an open-ended rule catalogue and emits a heterogeneous structured array SHALL remain an imperative PHP guard service and SHALL be recorded as a justified ADR-031 exception in the design document. It SHALL NOT be forced into a single `@ref` or `@aggregate` declarative shape.
 
 #### Scenario: ComplianceReport scoring stays imperative
+@e2e exclude covered by tests/Unit/Scenario/DeclarativeCalcRefsImperativeScenarioTest.php::testComplianceReportScoringStaysImperative (phpunit)
 
 - **GIVEN** `ComplianceReport.complianceScore` and `ComplianceReport.criteriaResults`, which
   iterate every active BankingRule for the administration with type-specific branching and

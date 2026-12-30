@@ -325,7 +325,10 @@ trait PaymentPlanFixture {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function all(string $schema): array {
-		return $this->store->setSchema($schema)->findAll();
+		return array_map(
+			static fn ($row): array => $row->getObject(),
+			$this->store->setSchema($schema)->findAll()
+		);
 
 	}//end all()
 }//end trait

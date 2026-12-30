@@ -169,6 +169,8 @@ class CreditLimitGuardTest extends TestCase {
 	/**
 	 * Outstanding + this invoice exceeds the limit → denied.
 	 *
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#scenario-invoice-issuance-blocked-when-credit-limit-would-be-exceeded
+	 *
 	 * @return void
 	 */
 	public function testDeniesWhenExceedsLimit(): void {

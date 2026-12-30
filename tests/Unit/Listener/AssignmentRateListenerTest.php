@@ -179,6 +179,8 @@ final class AssignmentRateListenerTest extends TestCase {
 	 * Setting billing role senior on Chris's assignment makes it show EUR 120.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-setting-a-role-updates-the-shown-rate
 	 */
 	public function testSettingARoleUpdatesTheShownRate(): void {
 		$senior = array_merge($this->chris, ['billingRoleId' => 'role-senior']);

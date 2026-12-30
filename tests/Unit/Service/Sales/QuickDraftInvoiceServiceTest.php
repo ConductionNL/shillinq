@@ -147,9 +147,12 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 
 	/**
 	 * The server computes the totals and ignores totals, number, state and
-	 * administration sent by the browser.
+	 * administration sent by the browser. The reference and each line's GL
+	 * account are kept on the draft.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md#scenario-the-reference-and-gl-account-survive-the-save
 	 */
 	public function testTheServerTotalsNumbersAndStampsTheDraft(): void {
 		$invoice = $this->service()->draft(
@@ -297,10 +300,46 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	}//end testATakenNumberIsNotReused()
 
 	/**
+	 * Two hours of consulting become one invoice line in `invoiceLines`, and the
+	 * empty line is dropped; the payload has no `lines` key (REQ-IQD-006).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md#scenario-a-consultancy-drafts-two-hours-of-work
+	 */
+	public function testAConsultancyDraftsTwoHoursOfWork(): void {
+		$invoice = $this->service()->draft(
+			administrationId: 'adm-1',
+			request: self::request(
+				['lines' => [
+					['description' => ' Consulting ', 'quantity' => 2, 'unitPrice' => 100, 'vatRate' => 21],
+					['description' => '', 'quantity' => 1, 'unitPrice' => 0, 'vatRate' => 21],
+				]]
+			)
+		);
+
+		$this->assertCount(1, $invoice['invoiceLines']);
+		$line = $invoice['invoiceLines'][0];
+		$this->assertSame('1', $line['lineId']);
+		$this->assertSame('Consulting', $line['itemName']);
+		$this->assertSame(100.0, (float)$line['netPrice']);
+		$this->assertSame(200.0, (float)$line['netAmount']);
+		$this->assertSame(21.0, (float)$line['vatRate']);
+		$this->assertSame('S', $line['vatCategory']);
+		$this->assertSame('C62', $line['unitCode']);
+		$this->assertArrayNotHasKey('lines', $invoice);
+		$this->assertSame(200.0, (float)$invoice['netAmount']);
+		$this->assertSame(42.0, (float)$invoice['vatAmount']);
+		$this->assertSame(242.0, (float)$invoice['grossAmount']);
+	}//end testAConsultancyDraftsTwoHoursOfWork()
+
+	/**
 	 * OpenRegister drops an undeclared property, so every key the draft
 	 * writes, and every key of its lines, is declared on ARInvoice.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md#scenario-the-reference-and-gl-account-survive-the-save
 	 */
 	public function testEveryWrittenKeyIsDeclared(): void {
 		$root = dirname(__DIR__, 4) . '/lib/Settings';

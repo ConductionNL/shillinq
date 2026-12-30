@@ -216,6 +216,29 @@ final class BadoControleprotocolCalculatorTest extends TestCase {
 	}//end testClassifySeverityAboveQualificationIsMaterieel()
 
 	/**
+	 * REQ-006: the scenario's first finding, a EUR 1.4M lawfulness exception on a EUR 120M base, is te-corrigeren.
+	 *
+	 * Ceilings on EUR 120M: approval 1% = EUR 1.2M, qualification 3% = EUR 3.6M; EUR 1.4M sits between them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md#scenario-finding-classification-and-aggregation
+	 */
+	public function testAnExceptionBetweenTheCeilingsOfTheScenarioBaseIsTeCorrigeren(): void {
+		$finding = [
+			'amount' => 1400000.0,
+			'lawfulness' => 'exception',
+			'faithfulness' => 'faithful',
+		];
+
+		$ceilings = $this->calc->ceilingCentsForAxis(120000000.0, $this->defaultRow, 'lawfulness');
+		self::assertSame(120000000, $ceilings['approvalCents']);
+		self::assertSame(360000000, $ceilings['qualificationCents']);
+		self::assertSame('te-corrigeren', $this->calc->classifySeverity($finding, $this->defaultRow, 120000000.0));
+
+	}//end testAnExceptionBetweenTheCeilingsOfTheScenarioBaseIsTeCorrigeren()
+
+	/**
 	 * REQ-006: findingType drives the axis when explicit outcomes are absent.
 	 *
 	 * @return void
