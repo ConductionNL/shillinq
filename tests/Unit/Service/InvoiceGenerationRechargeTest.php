@@ -264,6 +264,27 @@ final class InvoiceGenerationRechargeTest extends TestCase {
 	}//end testAnItemOfAClaimBilledWholeIsRefused()
 
 	/**
+	 * Scenario "Prevent Duplicate Time Entry" of invoice-from-time-and-expense: a time entry
+	 * a posted invoice already bills is refused, and no invoice is created.
+	 *
+	 * @return void
+	 */
+	public function testATimeEntryOfAPostedInvoiceIsNotBilledAgain(): void {
+		$this->store->saveObject(
+			object: ['id' => 'inv-2026-001', 'administrationId' => 'adm-kade', 'status' => 'posted', 'timeEntryIds' => ['te-1', 'te-2']],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'BillableInvoice'))
+		);
+
+		try {
+			$this->service->draftInvoice(self::request([]));
+			self::fail('A time entry of a posted invoice must be refused.');
+		} catch (RuntimeException $refusal) {
+			self::assertStringContainsString('Conflict: source ids already invoiced', $refusal->getMessage());
+			self::assertStringContainsString('inv-2026-001', $refusal->getMessage());
+		}
+	}//end testATimeEntryOfAPostedInvoiceIsNotBilledAgain()
+
+	/**
 	 * Posting the invoice that holds every pass-through item closes the claim.
 	 *
 	 * @return void

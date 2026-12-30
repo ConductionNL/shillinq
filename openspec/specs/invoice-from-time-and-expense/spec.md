@@ -313,6 +313,8 @@ Before generating invoice, system MUST check for duplicate source IDs:
 - **THEN** validation fails: "Conflict: time-002 is already invoiced in 2026-001"
 - **AND** user must resolve conflict (cancel old invoice, or exclude time-002 from new invoice)
 
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationRechargeTest.php::testATimeEntryOfAPostedInvoiceIsNotBilledAgain (phpunit)
+
 ---
 
 ### Requirement: Retainer Schedule Integration
