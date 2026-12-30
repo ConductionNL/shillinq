@@ -87,8 +87,12 @@ final class BackfillPostingRolesTest extends TestCase {
 
 		$saved = [];
 		foreach ($store->savedOf('Account') as $account) {
-			$saved[$account['administrationId'] . ':' . $account['accountNumber']] = $account['postingRole'];
 			self::assertSame([], RegisterSchema::errors(slug: 'Account', object: $account), 'the saved account validates');
+			if (preg_match('/^(lease|rou)-/', $account['postingRole']) === 1) {
+				continue;
+			}
+
+			$saved[$account['administrationId'] . ':' . $account['accountNumber']] = $account['postingRole'];
 		}
 
 		ksort($saved);
@@ -162,4 +166,107 @@ final class BackfillPostingRolesTest extends TestCase {
 
 		(new BackfillPostingRoles($settings, $this->createMock(LoggerInterface::class), (new InMemoryObjectStore())->mock($this)))->run($output);
 	}//end testAFailureIsReportedAndLogged()
+
+	/**
+	 * The lease roles the account rows of an administration were saved with.
+	 *
+	 * @param InMemoryObjectStore $store          The store.
+	 * @param string              $administration The administration.
+	 *
+	 * @return array<string, string> Role by account number.
+	 */
+	private static function addedLeaseRoles(InMemoryObjectStore $store, string $administration): array {
+		$added = [];
+		foreach ($store->savedOf('Account') as $account) {
+			if ($account['administrationId'] === $administration && preg_match('/^(lease|rou)-/', $account['postingRole']) === 1) {
+				$added[$account['accountNumber']] = $account['postingRole'];
+			}
+		}
+
+		ksort($added);
+		return $added;
+	}//end addedLeaseRoles()
+
+	/**
+	 * Run the repair over a store and return the warnings it gave.
+	 *
+	 * @param InMemoryObjectStore $store The store.
+	 *
+	 * @return list<string>
+	 */
+	private function runRepair(InMemoryObjectStore $store): array {
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$warnings = [];
+		$output   = $this->createMock(IOutput::class);
+		$output->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+		(new BackfillPostingRoles($settings, $this->createMock(LoggerInterface::class), $store->mock($this)))->run($output);
+
+		return $warnings;
+	}//end runRepair()
+
+	/**
+	 * An MKB administration seeded before the lease accounts gets them, with their roles, where the number is free.
+	 *
+	 * @return void
+	 */
+	public function testTheUpgradeAddsTheMissingLeaseAccounts(): void {
+		$store = new InMemoryObjectStore();
+		$store->rows['Account'] = [
+			self::account('m1', 'mkb-1', '1230', 'BTW-vordering', ['postingRole' => 'input-vat']),
+			self::account('m2', 'mkb-1', '2310', 'Vooruitontvangen bedragen', ['postingRole' => 'advances']),
+		];
+
+		$this->runRepair($store);
+
+		$added = self::addedLeaseRoles(store: $store, administration: 'mkb-1');
+		self::assertContains('lease-liability-current', $added);
+		self::assertContains('lease-liability-noncurrent', $added);
+		self::assertContains('lease-restoration-obligation', $added);
+		self::assertContains('lease-modification-gain-loss', $added);
+		self::assertContains('rou-vehicles', $added);
+		foreach ($store->savedOf('Account') as $account) {
+			self::assertSame([], RegisterSchema::errors(slug: 'Account', object: $account), 'the saved account validates');
+		}
+	}//end testTheUpgradeAddsTheMissingLeaseAccounts()
+
+	/**
+	 * A number already used for something else is not overwritten, and the unmarked role is warned about.
+	 *
+	 * @return void
+	 */
+	public function testAUsedNumberIsLeftAloneAndWarnedAbout(): void {
+		$store = new InMemoryObjectStore();
+		$store->rows['Account'] = [
+			self::account('m1', 'mkb-1', '1230', 'BTW-vordering', ['postingRole' => 'input-vat']),
+			self::account('m2', 'mkb-1', '2340', 'Iets anders'),
+		];
+
+		$warnings = $this->runRepair($store);
+
+		self::assertArrayNotHasKey('2340', self::addedLeaseRoles(store: $store, administration: 'mkb-1'));
+		self::assertCount(1, array_filter($warnings, static fn (string $w): bool => str_contains($w, 'account number 2340') === true && str_contains($w, 'lease-liability-current') === true));
+		self::assertSame('Iets anders', $store->rows['Account'][1]['name']);
+	}//end testAUsedNumberIsLeftAloneAndWarnedAbout()
+
+	/**
+	 * A BBV administration gets no lease account.
+	 *
+	 * @return void
+	 */
+	public function testABbvAdministrationGetsNoLeaseAccount(): void {
+		$store = new InMemoryObjectStore();
+		$bbv   = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/seeds/rgs-bbv.json'), true)['accounts'];
+		foreach (array_slice($bbv, 0, 12) as $index => $seed) {
+			$store->rows['Account'][] = self::account('b' . $index, 'bbv-1', (string)$seed['accountNumber'], (string)$seed['name']);
+		}
+
+		$this->runRepair($store);
+
+		self::assertSame([], self::addedLeaseRoles(store: $store, administration: 'bbv-1'));
+	}//end testABbvAdministrationGetsNoLeaseAccount()
 }//end class
