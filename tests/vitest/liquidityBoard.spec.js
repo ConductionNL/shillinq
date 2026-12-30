@@ -44,14 +44,10 @@ function schemasOf(w) {
 }
 
 describe('Liquidity board', () => {
-	it('keeps its route, the PDF export and the chart cell', () => {
+	it('keeps its route, the add-scenario action and the chart cell', () => {
 		expect(page.route).toBe('/cashflow/dashboard')
 		expect(page.type).toBe('dashboard')
-		expect(page.config.headerActions.map((a) => a.id)).toEqual([
-			'export-cashflow-pdf',
-			'add-scenario',
-		])
-		expect(page.config.headerActions[0].label).toBe('Export PDF')
+		expect(page.config.headerActions.map((a) => a.id)).toEqual(['add-scenario'])
 		expect(
 			page.config.layout.find((l) => l.id === 'layout-chart').widgetId,
 		).toBe('cashflow-13week-chart')

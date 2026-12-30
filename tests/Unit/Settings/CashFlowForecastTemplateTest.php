@@ -189,4 +189,39 @@ final class CashFlowForecastTemplateTest extends TestCase {
 			$this->assertContains($column['field'], self::properties('CashflowRecurring'));
 		}
 	}
+
+	/**
+	 * The Export PDF action sends the engine's generate body: every required
+	 * template parameter inside `parameters`, read from the horizon itself.
+	 *
+	 * @return void
+	 */
+	public function testExportActionPassesTheTemplateParametersInTheEngineBody(): void {
+		$manifest = self::read(__DIR__.'/../../../src/manifest.json');
+		$action   = null;
+		foreach ($manifest['pages'] as $page) {
+			foreach (($page['config']['actions'] ?? []) as $candidate) {
+				if (($candidate['id'] ?? '') === 'export-cashflow-pdf') {
+					$action = $candidate;
+				}
+			}
+		}
+
+		$this->assertNotNull($action);
+		$this->assertSame('/apps/openregister/api/reports/generate', $action['url']);
+		$this->assertArrayNotHasKey('params', $action);
+		$this->assertSame(
+			[
+				'templateId' => 'cash-flow-forecast',
+				'format' => 'pdf',
+				'parameters' => ['horizonId' => '@self.horizonId', 'administrationId' => '@self.administrationId'],
+			],
+			$action['payload']
+		);
+		foreach (self::template()['parameters'] ?? [] as $parameter) {
+			if (($parameter['required'] ?? false) === true) {
+				$this->assertArrayHasKey($parameter['name'], $action['payload']['parameters']);
+			}
+		}
+	}
 }

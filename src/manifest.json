@@ -18684,11 +18684,13 @@
                         "type": "api-call",
                         "method": "POST",
                         "url": "/apps/openregister/api/reports/generate",
-                        "params": {
+                        "payload": {
                             "templateId": "cash-flow-forecast",
                             "format": "pdf",
-                            "horizonId": "@self.horizonId",
-                            "administrationId": "@self.administrationId"
+                            "parameters": {
+                                "horizonId": "@self.horizonId",
+                                "administrationId": "@self.administrationId"
+                            }
                         },
                         "download": true,
                         "filename": "cashflow-forecast.pdf",
