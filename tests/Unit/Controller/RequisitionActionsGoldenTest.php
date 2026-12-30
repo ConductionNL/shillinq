@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
+use OCA\Shillinq\Tests\Support\DataSets;
 use OCA\Shillinq\Controller\RequisitionController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\RequisitionConversionService;
@@ -89,6 +90,15 @@ final class RequisitionActionsGoldenTest extends TestCase {
 	}//end actions()
 
 	/**
+	 * The first 3 columns of actions().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function actionsLeading3(): array {
+		return DataSets::leading(sets: self::actions(), count: 3);
+	}//end actionsLeading3()
+
+	/**
 	 * Call an action.
 	 *
 	 * @param string $method The action.
@@ -135,7 +145,7 @@ final class RequisitionActionsGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('actions')]
+	#[DataProvider('actionsLeading3')]
 	public function testRefusals(string $method, bool $hasId, string $notFound): void {
 		$this->requisitions->expects(self::never())->method(self::anything());
 		$this->conversion->expects(self::never())->method(self::anything());

@@ -38,8 +38,8 @@ final class StatementParserCamtGoldenTest extends TestCase {
 	 */
 	public function testParsedLinesMatchGolden(): void {
 		$parser = new StatementParser(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			logger: new NullLogger(),
 		);
 

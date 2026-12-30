@@ -84,11 +84,11 @@ final class SupplierInvoiceWarningListenerFailSoftTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->checks = $this->createMock(originalClassName: SupplierInvoiceChecks::class);
-		$this->resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$settings = $this->createMock(originalClassName: RegisterLocation::class);
+		$this->checks = $this->createMock(type: SupplierInvoiceChecks::class);
+		$this->resolver = $this->createMock(type: ListenerSchemaResolver::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$settings = $this->createMock(type: RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
 		$this->listener = new SupplierInvoiceWarningListener(
 			checks: $this->checks,

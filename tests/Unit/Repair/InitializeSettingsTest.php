@@ -98,12 +98,12 @@ class InitializeSettingsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->bbvSeedService = $this->createMock(originalClassName: BbvSeedService::class);
-		$this->manifestService = $this->createMock(originalClassName: StatementManifestService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->bbvSeedService = $this->createMock(type: BbvSeedService::class);
+		$this->manifestService = $this->createMock(type: StatementManifestService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->output = $this->createMock(type: IOutput::class);
 
 		$this->repairStep = new InitializeSettings(
 			settingsService: $this->settingsService,
@@ -283,11 +283,17 @@ class InitializeSettingsTest extends TestCase {
 		$this->settingsService->expects($this->never())
 			->method('seedAllocationRules');
 
-		$this->output->expects($this->atLeastOnce())
-			->method('warning')
-			->with($this->stringContains(string: 'administration_id'));
+		// The unconfigured project seeders warn too; one of the warnings must name administration_id.
+		$warnings = [];
+		$this->output->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
 
 		$this->repairStep->run(output: $this->output);
+
+		$this->assertNotEmpty(array_filter($warnings, static fn (string $message): bool => str_contains($message, 'administration_id')));
 
 	}//end testRunSkipsSeedWhenAdministrationIdUnset()
 

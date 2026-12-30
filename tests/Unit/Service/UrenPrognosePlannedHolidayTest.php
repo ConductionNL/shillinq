@@ -46,7 +46,7 @@ final class UrenPrognosePlannedHolidayTest extends TestCase {
 			$tallies[gmdate(format: 'Y-m-d', timestamp: ($endTs - ($i * 86400)))] = 5.0;
 		}
 
-		$service = new UrenPrognoseService(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new UrenPrognoseService(logger: $this->createMock(type: LoggerInterface::class));
 
 		return $service->bouwPrognose(
 			input: [

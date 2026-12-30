@@ -404,7 +404,7 @@ class WidgetServiceTest extends TestCase {
 		);
 		$this->offerCanonicalSlot();
 		$seen = [];
-		$links = $this->createMock(originalClassName: WithdrawalLinkService::class);
+		$links = $this->createMock(type: WithdrawalLinkService::class);
 		$links->method('forAppointment')->willReturnCallback(
 			static function (array $appointment) use (&$seen): string {
 				$seen = $appointment;
@@ -443,7 +443,7 @@ class WidgetServiceTest extends TestCase {
 			saved: ['appointmentId' => 'apt-new', 'status' => 'pending_confirmation'],
 		);
 		$this->offerCanonicalSlot();
-		$links = $this->createMock(originalClassName: WithdrawalLinkService::class);
+		$links = $this->createMock(type: WithdrawalLinkService::class);
 		$links->method('forAppointment')->willReturn(null);
 		$links->method('lastDayFor')->willReturn('2026-12-04');
 		$this->resolve(objectService: $objectService, links: $links);

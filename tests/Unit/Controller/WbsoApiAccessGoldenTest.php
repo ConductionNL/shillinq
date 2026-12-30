@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
+use OCA\Shillinq\Tests\Support\DataSets;
 use OCA\Shillinq\Controller\WbsoAccountApiController;
 use OCA\Shillinq\Controller\WbsoDocumentApiController;
 use OCA\Shillinq\Controller\WbsoTransactionApiController;
@@ -121,6 +122,33 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 		];
 
 	}//end actions()
+
+	/**
+	 * The first 6 columns of actions().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function actionsLeading6(): array {
+		return DataSets::leading(sets: self::actions(), count: 6);
+	}//end actionsLeading6()
+
+	/**
+	 * The first 5 columns of actions().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function actionsLeading5(): array {
+		return DataSets::leading(sets: self::actions(), count: 5);
+	}//end actionsLeading5()
+
+	/**
+	 * The first 3 columns of actions().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function actionsLeading3(): array {
+		return DataSets::leading(sets: self::actions(), count: 3);
+	}//end actionsLeading3()
 
 	/**
 	 * Build the controller of a kind with recording collaborators.
@@ -235,7 +263,7 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('actions')]
+	#[DataProvider('actionsLeading3')]
 	public function testAnonymousCallerIsRefused(string $kind, string $method, ?string $argument): void {
 		$this->loggedIn = false;
 
@@ -257,7 +285,7 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('actions')]
+	#[DataProvider('actionsLeading5')]
 	public function testCallerWithoutTheRoleIsRefused(string $kind, string $method, ?string $argument, ?array $roles, string $refusal): void {
 		if ($roles === null) {
 			self::assertTrue(true, 'read action: no role is required');
@@ -350,7 +378,7 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('actions')]
+	#[DataProvider('actionsLeading6')]
 	public function testPostingRightsAreRequiredToBook(string $kind, string $method, ?string $argument, ?array $roles, string $refusal, bool $books): void {
 		$this->roles = ['administrator', 'bookkeeper', 'auditor'];
 		$this->params = ['administration_id' => 'adm-2'];

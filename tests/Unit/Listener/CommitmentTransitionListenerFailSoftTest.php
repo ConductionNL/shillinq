@@ -72,9 +72,9 @@ final class CommitmentTransitionListenerFailSoftTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->emitter = $this->createMock(originalClassName: BudgetImpactEmitter::class);
-		$this->resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->emitter = $this->createMock(type: BudgetImpactEmitter::class);
+		$this->resolver = $this->createMock(type: ListenerSchemaResolver::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new CommitmentTransitionListener(
 			emitter: $this->emitter,
 			schemaResolver: $this->resolver,

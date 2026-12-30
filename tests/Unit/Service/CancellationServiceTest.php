@@ -54,7 +54,7 @@ final class CancellationServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$this->service = new CancellationService(logger: $logger);
 
 	}//end setUp()
@@ -330,7 +330,7 @@ final class CancellationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMalformedInputsGiveAFullRefund(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Shillinq: unparseable startTime for refund calc: not-a-date');
 		$service = new CancellationService(logger: $logger);

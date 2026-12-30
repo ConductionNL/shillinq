@@ -77,15 +77,15 @@ final class IntegriqCloudEventListenerFailSoftTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
-		$this->reconciliation = $this->createMock(originalClassName: PaymentReconciliationService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->resolver = $this->createMock(type: ListenerSchemaResolver::class);
+		$this->reconciliation = $this->createMock(type: PaymentReconciliationService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new IntegriqCloudEventListener(
 			schemaResolver: $this->resolver,
 			reconciliation: $this->reconciliation,
 			logger: $this->logger,
-			inboundInvoices: $this->createMock(originalClassName: SelfBilledInvoiceIntake::class),
-			payoutIntake: $this->createMock(originalClassName: PayoutIntakeService::class),
+			inboundInvoices: $this->createMock(type: SelfBilledInvoiceIntake::class),
+			payoutIntake: $this->createMock(type: PayoutIntakeService::class),
 		);
 	}//end setUp()
 
