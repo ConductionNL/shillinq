@@ -159,8 +159,7 @@ class MoveBudgetLines implements IRepairStep {
 		}
 
 		$this->copyOnce(move: $move, line: ['id' => $id, 'payload' => $payload]);
-		$standing = (self::STANDING_FIELDS[$move['from']] ?? '');
-		if ($standing !== '' && (string)($payload[$standing] ?? '') !== '') {
+		if ($this->isAlsoStanding(schema: $move['from'], payload: $payload) === true) {
 			return 1;
 		}
 
@@ -171,6 +170,21 @@ class MoveBudgetLines implements IRepairStep {
 		return 1;
 
 	}//end moveLine()
+
+	/**
+	 * Whether an object also carries the field only a standing record of its schema has.
+	 *
+	 * @param string               $schema  The schema the object is stored under.
+	 * @param array<string, mixed> $payload The object's values.
+	 *
+	 * @return bool True when the object is also a standing record and must be kept.
+	 */
+	private function isAlsoStanding(string $schema, array $payload): bool {
+		$field = (self::STANDING_FIELDS[$schema] ?? '');
+
+		return $field !== '' && (string)($payload[$field] ?? '') !== '';
+
+	}//end isAlsoStanding()
 
 	/**
 	 * Save one line under its new schema with its old id, unless it is already there.
