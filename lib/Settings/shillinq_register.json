@@ -19237,11 +19237,6 @@
         },
         "validations": {
           "onCreate": {
-            "warehouseNoParent": {
-              "condition": "locationType IN ('warehouse', 'in-transit') AND parentLocationId IS NOT NULL",
-              "message": "Warehouse and in-transit locations must not have a parent.",
-              "messageNl": "Warehouse- en in-transit-locaties mogen geen bovenliggende locatie hebben."
-            },
             "maxDepth": {
               "condition": "hierarchyDepth(parentLocationId) >= 4",
               "message": "Location hierarchy exceeds maximum depth of 4.",
