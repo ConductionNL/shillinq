@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/inventory-stock-movement-ledger/spec.md
+ * @spec openspec/specs/inventory-cogs-posting/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * A goods receipt line resolves to the valuation its stock movement produced.
+ * A goods-receipt line resolves to the valuation its stock move last touched, inside one administration.
+ *
+ * @spec openspec/specs/inventory-cogs-posting/spec.md
  */
 #[CoversClass(ReceiptValuationLookup::class)]
 #[UsesClass(StockMoveNumber::class)]
@@ -49,44 +51,54 @@ use Psr\Log\LoggerInterface;
 final class ReceiptValuationLookupTest extends TestCase {
 
 	/**
-	 * Every query the lookup sent, as schema => filters.
+	 * The schema each query went to, with its filters, in order.
 	 *
-	 * @var array<int, array{schema: string, filters: array<string, mixed>}>
+	 * @var list<array{schema: string, filters: array<string, string>}>
 	 */
 	private array $queries = [];
 
 	/**
-	 * Build a lookup over a store that answers per schema.
+	 * A lookup in administration `adm-1` over a register holding the given rows per schema.
 	 *
-	 * @param array<string, array<int, array<string, mixed>>> $answers The rows per schema.
+	 * Each row is returned for a query on its schema when every filter matches one of its fields.
 	 *
-	 * @return ReceiptValuationLookup The lookup, scoped to administration "adm-1".
+	 * @param array<string, list<array<string, mixed>>> $rows Rows per schema.
+	 *
+	 * @return ReceiptValuationLookup The lookup.
 	 */
-	private function lookup(array $answers): ReceiptValuationLookup {
-		$config = $this->createMock(type: IAppConfig::class);
+	private function lookup(array $rows): ReceiptValuationLookup {
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => $default
 		);
 
 		$schema  = '';
-		$objects = $this->createMock(type: ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnCallback(
-			function (string $value) use (&$schema, $objects): ObjectServiceInterface {
-				$schema = $value;
+			function (string $name) use (&$schema, $objects): ObjectServiceInterface {
+				$schema = $name;
 				return $objects;
 			}
 		);
 		$objects->method('findAll')->willReturnCallback(
-			function (array $config=[]) use (&$schema, $answers): array {
-				$this->queries[] = ['schema' => $schema, 'filters' => $config['filters']];
-				return ($answers[$schema] ?? []);
+			function (array $config=[]) use (&$schema, $rows): array {
+				$filters         = $config['filters'];
+				$this->queries[] = ['schema' => $schema, 'filters' => $filters];
+				$found           = [];
+				foreach ($rows[$schema] ?? [] as $row) {
+					if (array_intersect_assoc($filters, $row) === $filters) {
+						$found[] = $row;
+					}
+				}
+
+				return $found;
 			}
 		);
 
 		$records = new SchemaRecordStore(
 			binding: new RegisterBinding(objectService: $objects, appConfig: $config),
-			log: new RecordStoreLog(logger: $this->createMock(type: LoggerInterface::class), source: 'ReceiptValuationLookupTest')
+			log: new RecordStoreLog(logger: $this->createStub(LoggerInterface::class), source: 'ReceiptValuationLookupTest')
 		);
 
 		return new ReceiptValuationLookup(records: $records, administrationId: 'adm-1');
@@ -94,100 +106,129 @@ final class ReceiptValuationLookupTest extends TestCase {
 	}//end lookup()
 
 	/**
-	 * A blank receipt number or line id resolves to nothing without any query.
+	 * The movement number of a receipt line, as the posting derives it.
 	 *
-	 * @return void
+	 * @param string $grn  The goods-receipt number.
+	 * @param string $line The receipt line id.
+	 *
+	 * @return string The movement number.
 	 */
-	public function testABlankReceiptReferenceFindsNothingWithoutQuerying(): void {
-		$lookup = $this->lookup(answers: []);
+	private static function move(string $grn, string $line): string {
+		return (new StockMoveNumber())->forReceiptLine(grnNumber: $grn, grnLineId: $line);
 
-		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: '', grnLineId: 'line-1'));
-		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-1', grnLineId: ''));
-		$this->assertSame(expected: [], actual: $this->queries);
-
-	}//end testABlankReceiptReferenceFindsNothingWithoutQuerying()
+	}//end move()
 
 	/**
-	 * Without a stock movement for the line there is no valuation query.
+	 * The receipt line's stock move leads to the valuation that move last updated.
 	 *
 	 * @return void
 	 */
-	public function testAReceiptWithoutAStockMoveFindsNothing(): void {
-		$lookup = $this->lookup(answers: []);
+	public function testAReceiptLineResolvesToTheValuationItsMoveLastTouched(): void {
+		$lookup = $this->lookup(
+			rows: [
+				'StockMove'          => [['uuid' => 'move-1', 'administrationId' => 'adm-1', 'movementNumber' => self::move(grn: 'GRN-2026-001', line: 'line-a')]],
+				'InventoryValuation' => [['uuid' => 'val-9', 'administrationId' => 'adm-1', 'lastStockMoveUuid' => 'move-1']],
+			]
+		);
 
-		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-1', grnLineId: 'line-1'));
+		$this->assertSame(expected: 'val-9', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-001', grnLineId: 'line-a'));
+		$this->assertSame(
+			expected: [
+				['schema' => 'StockMove', 'filters' => ['administrationId' => 'adm-1', 'movementNumber' => self::move(grn: 'GRN-2026-001', line: 'line-a')]],
+				['schema' => 'InventoryValuation', 'filters' => ['administrationId' => 'adm-1', 'lastStockMoveUuid' => 'move-1']],
+			],
+			actual: $this->queries
+		);
+	}//end testAReceiptLineResolvesToTheValuationItsMoveLastTouched()
+
+	/**
+	 * A row that carries its uuid only in `@self`, or only an `id`, still resolves.
+	 *
+	 * @return void
+	 */
+	public function testTheIdIsReadFromSelfOrId(): void {
+		$lookup = $this->lookup(
+			rows: [
+				'StockMove'          => [['@self' => ['uuid' => 'move-2'], 'administrationId' => 'adm-1', 'movementNumber' => self::move(grn: 'GRN-7', line: 'l1')]],
+				'InventoryValuation' => [['id' => 'val-3', 'administrationId' => 'adm-1', 'lastStockMoveUuid' => 'move-2']],
+			]
+		);
+
+		$this->assertSame(expected: 'val-3', actual: $lookup->valuationIdFor(grnNumber: 'GRN-7', grnLineId: 'l1'));
+	}//end testTheIdIsReadFromSelfOrId()
+
+	/**
+	 * An empty receipt number or line id asks nothing of the register and finds no valuation.
+	 *
+	 * @return void
+	 */
+	public function testAnIncompleteReceiptLineQueriesNothing(): void {
+		$lookup = $this->lookup(rows: []);
+
+		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: '', grnLineId: 'line-a'));
+		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: 'GRN-1', grnLineId: ''));
+		$this->assertSame(expected: [], actual: $this->queries);
+	}//end testAnIncompleteReceiptLineQueriesNothing()
+
+	/**
+	 * A receipt line with no stock move finds no valuation and does not look for one.
+	 *
+	 * @return void
+	 */
+	public function testNoStockMoveMeansNoValuation(): void {
+		$lookup = $this->lookup(
+			rows: ['InventoryValuation' => [['uuid' => 'val-9', 'administrationId' => 'adm-1', 'lastStockMoveUuid' => '']]]
+		);
+
+		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-001', grnLineId: 'line-a'));
 		$this->assertCount(expectedCount: 1, haystack: $this->queries);
 		$this->assertSame(expected: 'StockMove', actual: $this->queries[0]['schema']);
-
-	}//end testAReceiptWithoutAStockMoveFindsNothing()
+	}//end testNoStockMoveMeansNoValuation()
 
 	/**
-	 * A stock movement without any id stops the lookup there.
+	 * A stock move without any id stops the lookup there, without asking for a valuation.
 	 *
 	 * @return void
 	 */
 	public function testAStockMoveWithoutAnIdFindsNothing(): void {
-		$lookup = $this->lookup(answers: ['StockMove' => [['movementNumber' => 'SM-2026-1-LINE1']]]);
-
-		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-1', grnLineId: 'line-1'));
-		$this->assertCount(expectedCount: 1, haystack: $this->queries);
-
-	}//end testAStockMoveWithoutAnIdFindsNothing()
-
-	/**
-	 * The movement is looked up by its derived number, and the valuation by that movement's uuid.
-	 *
-	 * @return void
-	 */
-	public function testTheValuationIsFoundThroughTheMovementNumberAndUuid(): void {
 		$lookup = $this->lookup(
-			answers: [
-				'StockMove'          => [['uuid' => 'move-uuid-1']],
-				'InventoryValuation' => [['uuid' => 'val-uuid-9']],
+			rows: [
+				'StockMove'          => [['administrationId' => 'adm-1', 'movementNumber' => self::move(grn: 'GRN-2026-001', line: 'line-a')]],
+				'InventoryValuation' => [['uuid' => 'val-9', 'administrationId' => 'adm-1', 'lastStockMoveUuid' => '']],
 			]
 		);
 
-		$this->assertSame(expected: 'val-uuid-9', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-1', grnLineId: 'line-1'));
-		$this->assertCount(expectedCount: 2, haystack: $this->queries);
-		$this->assertSame(expected: 'StockMove', actual: $this->queries[0]['schema']);
-		$this->assertSame(
-			expected: ['administrationId' => 'adm-1', 'movementNumber' => 'SM-2026-1-LINE1'],
-			actual: $this->queries[0]['filters']
-		);
-		$this->assertSame(expected: 'InventoryValuation', actual: $this->queries[1]['schema']);
-		$this->assertSame(
-			expected: ['administrationId' => 'adm-1', 'lastStockMoveUuid' => 'move-uuid-1'],
-			actual: $this->queries[1]['filters']
-		);
-
-	}//end testTheValuationIsFoundThroughTheMovementNumberAndUuid()
+		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-001', grnLineId: 'line-a'));
+		$this->assertCount(expectedCount: 1, haystack: $this->queries);
+	}//end testAStockMoveWithoutAnIdFindsNothing()
 
 	/**
-	 * A movement without a valuation yet resolves to nothing.
+	 * A stock move of another administration is not used, so the line finds no valuation.
 	 *
 	 * @return void
 	 */
-	public function testAMovementWithoutAValuationFindsNothing(): void {
-		$lookup = $this->lookup(answers: ['StockMove' => [['uuid' => 'move-uuid-1']]]);
+	public function testAMoveOfAnotherAdministrationIsNotUsed(): void {
+		$lookup = $this->lookup(
+			rows: [
+				'StockMove'          => [['uuid' => 'move-1', 'administrationId' => 'adm-2', 'movementNumber' => self::move(grn: 'GRN-2026-001', line: 'line-a')]],
+				'InventoryValuation' => [['uuid' => 'val-9', 'administrationId' => 'adm-2', 'lastStockMoveUuid' => 'move-1']],
+			]
+		);
 
-		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-1', grnLineId: 'line-1'));
-		$this->assertCount(expectedCount: 2, haystack: $this->queries);
-
-	}//end testAMovementWithoutAValuationFindsNothing()
+		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-001', grnLineId: 'line-a'));
+	}//end testAMoveOfAnotherAdministrationIsNotUsed()
 
 	/**
-	 * The id is read from the uuid, then the @self uuid, then the plain id.
+	 * A stock move that no valuation points at gives an empty valuation id.
 	 *
 	 * @return void
 	 */
-	public function testTheIdFallsBackFromUuidToSelfUuidToId(): void {
-		$moves = ['StockMove' => [['uuid' => 'move-uuid-1']]];
+	public function testAMoveWithoutValuationGivesNoValuation(): void {
+		$lookup = $this->lookup(
+			rows: ['StockMove' => [['uuid' => 'move-1', 'administrationId' => 'adm-1', 'movementNumber' => self::move(grn: 'GRN-2026-001', line: 'line-a')]]]
+		);
 
-		$self = $this->lookup(answers: $moves + ['InventoryValuation' => [['@self' => ['uuid' => 'self-uuid'], 'id' => 'plain']]]);
-		$this->assertSame(expected: 'self-uuid', actual: $self->valuationIdFor(grnNumber: 'GRN-2026-1', grnLineId: 'line-1'));
-
-		$plain = $this->lookup(answers: $moves + ['InventoryValuation' => [['id' => 'plain']]]);
-		$this->assertSame(expected: 'plain', actual: $plain->valuationIdFor(grnNumber: 'GRN-2026-1', grnLineId: 'line-1'));
-
-	}//end testTheIdFallsBackFromUuidToSelfUuidToId()
+		$this->assertSame(expected: '', actual: $lookup->valuationIdFor(grnNumber: 'GRN-2026-001', grnLineId: 'line-a'));
+		$this->assertCount(expectedCount: 2, haystack: $this->queries);
+	}//end testAMoveWithoutValuationGivesNoValuation()
 }//end class
