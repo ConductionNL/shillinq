@@ -101,8 +101,7 @@ The system SHALL satisfy this requirement: The `FixedAsset` schema SHALL declare
 Schema.org annotation: `schema:Thing` (tangible asset).
 
 #### Scenario: Schema validator accepts a minimal asset
-@e2e exclude spec drift, measured with the register validator: the example record is refused with "The required properties (assetCategory) are missing". The alias fields it uses (`assetType`, `purchaseDate`, `purchaseCost`, `usefulLifeYears`, `status`) do not replace the required base fields `assetCategory`, `acquisitionDate`, `acquisitionCost`, `currency`, `usefulLifeMonths`, `residualValue`, `lifecycleState` and the three account numbers. Needs a decision on which shape is the minimal one
-
+@e2e exclude spec drift, measured with the register validator: the example record is refused with "The required properties (assetCategory) are missing". The alias fields it uses (`assetType`, `purchaseDate`, `purchaseCost`, `usefulLifeYears`, `status`) do not replace the required base fields `assetCategory`, `acquisitionDate`, `acquisitionCost`, `currency`, `usefulLifeMonths`, `residualValue`, `lifecycleState` and the three account numbers. Needs a decision on which shape is the minimal one. The same schema accepts a minimal asset with the base fields: tests/Unit/Scenario/FixedAssetSchemaScenariosTest.php::testAMinimalFixedAssetIsAccepted (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** `{assetNumber:"ASSET-2026-0001", name:"Company Car", assetType:"vehicle", purchaseDate:"2026-01-15", purchaseCost:25000, usefulLifeYears:5, depreciationMethod:"linear", administrationId:"adm-1", status:"active"}` is saved
@@ -268,8 +267,7 @@ cost center.
   for all future calculations; **AND** no GL posting is required.
 
 #### Scenario: Proportional split creates separate schedule
-@e2e exclude covered in part by tests/Unit/Service/DepreciationCalculatorSplitTest.php::testSplitAllocatesCostAndResidualProportionally (phpunit: a 30% split leaves 70% of cost and residual on the original and gives the new asset 30%, with a reference to the source asset). Not covered: that the transfer creates the new FixedAsset record and its own schedule
-
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testProportionalSplitCreatesSeparateSchedule (phpunit)
 
 - **GIVEN** `FixedAsset ASSET-002` worth €10,000 transferred 30% to a
   new department

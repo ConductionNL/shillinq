@@ -111,7 +111,7 @@ change the invoice's lifecycle state, and every change SHALL appear in the
 object's audit trail with actor and time.
 
 #### Scenario: A bookkeeper holds an invoice until the credit note arrives
-@e2e tests/e2e/payment-block-pages.spec.ts
+@e2e payment-control-guards::a-bookkeeper-holds-an-invoice-until-the-credit-note-arrives
 
 - GIVEN a bookkeeper on the detail page of overdue invoice 2026-0419 of EUR 605.00
 - WHEN they press Block payment and enter the reason Wacht op creditnota
@@ -120,7 +120,7 @@ object's audit trail with actor and time.
 - AND the audit trail names the bookkeeper and the time
 
 #### Scenario: A block needs a reason
-@e2e tests/e2e/payment-block-pages.spec.ts
+@e2e payment-control-guards::a-block-needs-a-reason
 
 - GIVEN the Block payment dialog on an invoice
 - WHEN the bookkeeper confirms with an empty reason
@@ -134,7 +134,7 @@ block on a payee SHALL NOT stop its invoices being received, issued or
 posted.
 
 #### Scenario: A bookkeeper blocks a supplier whose IBAN changed
-@e2e tests/e2e/payment-block-pages.spec.ts
+@e2e payment-control-guards::a-bookkeeper-blocks-a-supplier-whose-iban-changed
 
 - GIVEN a bookkeeper on the payee detail page of Schoonmaakbedrijf De Vries
 - WHEN they press Block payment with the reason IBAN change under verification

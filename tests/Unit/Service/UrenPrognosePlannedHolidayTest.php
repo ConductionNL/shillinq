@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\UrenPrognoseService;
+use OCA\Shillinq\Service\HoursForecastService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -46,9 +46,9 @@ final class UrenPrognosePlannedHolidayTest extends TestCase {
 			$tallies[gmdate(format: 'Y-m-d', timestamp: ($endTs - ($i * 86400)))] = 5.0;
 		}
 
-		$service = new UrenPrognoseService(logger: $this->createMock(type: LoggerInterface::class));
+		$service = new HoursForecastService(logger: $this->createMock(type: LoggerInterface::class));
 
-		return $service->bouwPrognose(
+		return $service->buildForecast(
 			input: [
 				'asOf'         => '2026-07-01',
 				'calendarYear' => 2026,
@@ -73,7 +73,7 @@ final class UrenPrognosePlannedHolidayTest extends TestCase {
 		$with    = $this->forecast(vakanties: ['2026-07-15/2026-08-09']);
 
 		// Without the holiday the steady pace reaches the norm.
-		self::assertGreaterThanOrEqual(expected: 1225.0, actual: $without['totalForecast']);
+		self::assertGreaterThanOrEqual(minimum: 1225.0, actual: $without['totalForecast']);
 
 		// The holiday months are cut; the months after it are not.
 		self::assertEqualsWithDelta(expected: ($without['perMonthPrognose']['2026-07'] / 2), actual: $with['perMonthPrognose']['2026-07'], delta: 0.01);
@@ -82,8 +82,8 @@ final class UrenPrognosePlannedHolidayTest extends TestCase {
 		self::assertSame(expected: ['2026-07-15/2026-08-09'], actual: $with['vakanties']);
 
 		// The year total drops under the norm, and the chance of reaching it drops with it.
-		self::assertLessThan(expected: 1225.0, actual: $with['totalForecast']);
-		self::assertLessThan(expected: $without['kansAchievedNorm'], actual: $with['kansAchievedNorm']);
+		self::assertLessThan(maximum: 1225.0, actual: $with['totalForecast']);
+		self::assertLessThan(maximum: $without['kansAchievedNorm'], actual: $with['kansAchievedNorm']);
 		// Still above 80% of the norm, so the chance halves rather than collapsing.
 		self::assertSame(expected: $without['prognoseConfidence'], actual: $without['kansAchievedNorm']);
 		self::assertSame(expected: round(num: ($with['prognoseConfidence'] * 0.5), precision: 2), actual: $with['kansAchievedNorm']);
