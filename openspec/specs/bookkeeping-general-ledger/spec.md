@@ -123,6 +123,8 @@ that lets the transition succeed.
   validation error.
 
 #### Scenario: Line currency must match parent (T1 single-currency)
+@e2e exclude spec drift, found by reading the code: nothing in lib/ compares a `GLLine` currency with its parent transaction's, so a USD line on a EUR transaction is not refused with a currency mismatch error. Needs a story of its own
+
 
 - **GIVEN** the multi-currency extension is NOT installed AND a
   parent transaction with `currency: "EUR"`
@@ -141,6 +143,8 @@ that lets the transition succeed.
   `post`-transition time.
 
 #### Scenario: Post transition rejects line whose periodId does not match parent's
+@e2e exclude spec drift, found by reading the code: no guard compares a line's `periodId` with its parent's on the post transition, so the "line periodId does not match parent" error does not exist. Needs a story of its own
+
 
 - **GIVEN** a draft transaction with `periodId: "2026-Q1"` and a
   child `GLLine` whose `periodId` is `"2026-Q2"`
@@ -378,6 +382,8 @@ MUST NOT abort because the declared action has no handler.
 - AND no error about an unresolved lifecycle action appears
 
 #### Scenario: A posted entry is locked, kept and on the audit trail
+@e2e exclude covered in part by tests/Unit/Lifecycle/PostingStampsTest.php::testAStampedBalancedEntryMeetsEveryMandatoryRule (phpunit: stamping the EUR 1,200 memorial entry of 2026-09-20 locks it, marks it intact, keeps it until 2036-12-31 and records the user and the moment of the post). Not covered: that the post transition calls the stamp
+
 
 - GIVEN the balanced memorial entry of the scenario above, dated 2026-09-20
 - WHEN the bookkeeper presses Post transaction
@@ -403,6 +409,8 @@ transaction.
 
 
 #### Scenario: A rent allocation splits a posted cost over two departments
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/EvaluateAllocationRulesActionTest.php::testAMatchingRuleSplitsTheCostAndStaysBalanced (phpunit: a 40/60 rule on account 4000 adds debit lines of EUR 480 on BZ and EUR 720 on SD and the transaction still balances). Not covered: that the rule runs as part of the post transition
+
 
 - GIVEN an active per-posting allocation rule that moves 40 percent of account 4000 to cost centre Burgerzaken and 60 percent to Sociaal Domein
 - WHEN a transaction with EUR 1,200 debit on 4000 posts
@@ -410,6 +418,8 @@ transaction.
 - AND the transaction still balances in total
 
 #### Scenario: A transaction no rule matches posts unchanged
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/EvaluateAllocationRulesActionTest.php::testNoMatchingRuleWritesNothing (phpunit: with no active matching rule the action writes no line). Not covered: that the transaction then posts
+
 
 - GIVEN no active rule matches account 1100
 - WHEN a transaction on 1100 and 1200 posts
@@ -512,6 +522,8 @@ A `JournalEntry` line SHALL accept `costCenterCode`, `costCarrierCode` and `proj
 The journal entry post guard SHALL refuse the post when a line's code names no active `AnalyticalDimension` of the matching type in the entry's administration on the entry date, and SHALL name the line and the code in the refusal. Lines without codes SHALL post as before.
 
 #### Scenario: A cost centre humaniq knows but shillinq does not
+@e2e exclude covered in part by tests/Unit/Lifecycle/LineDimensionCheckTest.php::testACodeThatIsNoActiveDimensionOfItsKindIsRefused (phpunit: cost centre KP-900 is refused with the message that it does not exist or is not active in this administration, naming the line). Not covered: that the entry stays a draft
+
 
 - GIVEN a draft journal entry with a line on cost centre KP-900, which no dimension in the administration carries
 - WHEN a bookkeeper posts it
