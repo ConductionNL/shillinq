@@ -408,9 +408,24 @@ class BookingDepthController extends Controller {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'AppointmentSeries'))
 		);
 
-		$snapshot = new CancellationPolicySnapshot(registerSlug: $registerSlug);
-		$policy   = $snapshot->forAdministration(objectService: $objectService, administrationId: (string)$input['administrationId']);
-		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'Appointment'));
+		$this->storeAppointments(input: $input, plan: $plan);
+	}//end storeSeries()
+
+	/**
+	 * Save every generated Appointment of a series, each stamped with the
+	 * administration's active cancellation policy when one is defined.
+	 *
+	 * @param array<string, string|int> $input The request fields.
+	 * @param array{generated: array<int, array<string, mixed>>, skipped: array<int, mixed>} $plan The planned series.
+	 *
+	 * @return void
+	 */
+	private function storeAppointments(array $input, array $plan): void {
+		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+		$registerSlug  = $this->settings->getRegisterSlug();
+		$snapshot      = new CancellationPolicySnapshot(registerSlug: $registerSlug);
+		$policy        = $snapshot->forAdministration(objectService: $objectService, administrationId: (string)$input['administrationId']);
+		$options       = new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'Appointment'));
 		foreach ($plan['generated'] as $appointment) {
 			$appointment['appointmentId'] = $input['seriesId'] . '-' . ((int)$appointment['recurrenceIndex']);
 			if ($policy !== null) {
@@ -419,7 +434,7 @@ class BookingDepthController extends Controller {
 
 			$objectService->saveObject(object: $appointment, options: $options);
 		}
-	}//end storeSeries()
+	}//end storeAppointments()
 
 	/**
 	 * Load a single Appointment by its logical appointmentId.

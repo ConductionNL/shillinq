@@ -407,11 +407,7 @@ class WidgetService implements WidgetServiceInterface {
 	 * @return array<string,mixed> The response.
 	 */
 	private function storeAppointment(object $objectService, array $request): array {
-		$policy      = $this->policySnapshot(objectService: $objectService, administrationId: $request['administrationId']);
-		$appointment = $this->appointmentRecord(request: $request);
-		if ($policy !== null) {
-			$appointment['appliedPolicy'] = $policy;
-		}
+		$appointment = $this->stampedAppointment(objectService: $objectService, request: $request);
 		try {
 			$saved = ObjectRows::serialised(record: $this->saveAppointment(objectService: $objectService, appointment: $appointment));
 		} catch (\Throwable $e) {
@@ -426,6 +422,19 @@ class WidgetService implements WidgetServiceInterface {
 
 		return $this->createdResponse(saved: $saved, appointment: $appointment);
 	}//end storeAppointment()
+
+	/**
+	 * The appointment record, carrying the active cancellation policy when one is defined.
+	 *
+	 * @param object              $objectService The OpenRegister object service.
+	 * @param array<string,mixed> $request       The validated request.
+	 *
+	 * @return array<string,mixed> The record to save.
+	 */
+	private function stampedAppointment(object $objectService, array $request): array {
+		$policy = $this->policySnapshot(objectService: $objectService, administrationId: $request['administrationId']);
+		return $this->appointmentRecord(request: $request) + ($policy === null ? [] : ['appliedPolicy' => $policy]);
+	}//end stampedAppointment()
 
 	/**
 	 * Save one appointment record in the register.
