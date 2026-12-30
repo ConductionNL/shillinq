@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  * SettingsService runs these seeds and supplies the OpenRegister availability
  * check and the configured default administration.
  *
- * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
  */
 class InventorySeedService {
 
@@ -74,7 +74,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-barcode-sku/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
 	 */
 	public function seedInventoryBarcodes(): array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -121,7 +121,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	public function seedInventoryLots(): array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -155,7 +155,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	private function importLots(mixed $lots, string $administrationId): array {
 		// Deduplication key (administrationId, lotNumber): idempotent re-runs per REQ-LOT-002.
@@ -188,7 +188,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string,mixed> Result with success/seeded/skipped/message.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-12
 	 */
 	public function seedInventoryValuationExamples(string $administrationId): array {
 		$refusal = $this->seedRefusal(administrationId: $administrationId, missingMessage: 'administrationId is required for InventoryValuation seed.');
@@ -217,7 +217,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string,mixed> Result with success/seeded/skipped/message.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-12
 	 */
 	private function importValuations(mixed $valuations, string $administrationId): array {
 		// Dedup key (productId, warehouse, status=active, administrationId) per REQ-INV-005.
@@ -264,7 +264,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	public function seedInventoryStockExamples(string $administrationId): array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -291,7 +291,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	private function importStock(array $allRows, string $administrationId): array {
 		// Deduplication key (administrationId, productSku, locationCode): REQ-IST-002.
@@ -326,7 +326,7 @@ class InventorySeedService {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	private function readStockRows(): array {
 		$seedFiles = [
@@ -352,7 +352,7 @@ class InventorySeedService {
 	 *
 	 * @return mixed The file's `stock` rows.
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	private function stockFileRows(string $seedPath): mixed {
 		if (file_exists($seedPath) === false) {
@@ -403,7 +403,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded + skipped counts, message.
 	 *
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-11
 	 */
 	public function seedInventoryGLConfig(string $administrationId): array {
 		$refusal = $this->seedRefusal(administrationId: $administrationId, missingMessage: 'administrationId must not be empty.');
@@ -440,7 +440,7 @@ class InventorySeedService {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded + skipped counts, message.
 	 *
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-11
 	 */
 	private function importGlConfig(mixed $configs, string $administrationId): array {
 		// One configuration per administration.

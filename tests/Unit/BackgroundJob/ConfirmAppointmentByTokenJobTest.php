@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Psr\Log\NullLogger;
  * A queued token confirmation runs off the request path, once, and only for
  * the appointment's active token.
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  */
 class ConfirmAppointmentByTokenJobTest extends TestCase {
 

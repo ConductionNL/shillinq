@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs/bookkeeping-financial-administration/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs/bookkeeping-financial-administration/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Lifecycle precondition guards for Transaction.post and Transaction.reverse.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs/bookkeeping-financial-administration/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs/bookkeeping-financial-administration/spec.md
  */
 class WbsoTransactionGuard {
 	/**

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * A token confirmation runs on behalf of the token's issuer, or is queued;
  * it never runs as the system here.
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  */
 class TokenConfirmationRunnerTest extends TestCase {
 

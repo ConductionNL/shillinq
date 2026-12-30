@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use Psr\Log\NullLogger;
  *
  * The caller (anna) owns adm-a and is a plain member of adm-b; adm-c is not theirs.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
  */
 final class AdministrationMemberControllerTest extends TestCase {
 

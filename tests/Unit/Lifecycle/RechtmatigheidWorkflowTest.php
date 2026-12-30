@@ -34,13 +34,13 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-11
- * @spec openspec/changes/bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-13
- * @spec openspec/changes/bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-14
- * @spec openspec/changes/bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-17
- * @spec openspec/changes/bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-22
- * @spec openspec/changes/bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-28
- * @spec openspec/changes/bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-29
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-28
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-rechtmatigheidsverantwoording/tasks.md#task-29
  */
 
 declare(strict_types=1);

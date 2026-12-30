@@ -45,7 +45,7 @@ interface PaymentRequestPortalScopeInterface {
 	 *
 	 * @return bool True when stamp() would change the request.
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function needsStamp(array $request): bool;
 
@@ -57,7 +57,7 @@ interface PaymentRequestPortalScopeInterface {
 	 *
 	 * @return array<string, mixed> The request, stamped when the rule applies.
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function stamp(array $request): array;
 }//end interface

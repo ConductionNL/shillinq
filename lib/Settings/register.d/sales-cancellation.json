@@ -152,7 +152,7 @@
     },
     "x-openregister-aggregations": {
      "cancellationReasons": {
-      "description": "Ended subscriptions per quarter of the effective date and per reason code: how many, and the monthly recurring amount lost (REQ-SCX-002).",
+      "description": "Ended subscriptions per quarter of the effective date and per reason code: how many, and the monthly recurring amount lost (REQ-SCX-002). BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
       "filter": {
        "status": "ended"
       },
@@ -237,6 +237,11 @@
      "channel",
      "refundStatus"
     ],
+    "authorization": {
+     "create": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"],
+     "read": ["shillinq_admin", "shillinq_ar_controller", "shillinq_auditor", "shillinq_bookkeeper", "shillinq_controller"],
+     "update": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"]
+    },
     "properties": {
      "appointmentId": {
       "type": "string",

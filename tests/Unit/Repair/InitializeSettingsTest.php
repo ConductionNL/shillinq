@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/spec/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-spec/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -334,7 +334,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	public function testDemoSeedSkippedWhenNotDevelopmentEnv(): void {
 		putenv('APP_ENV=production');
@@ -482,7 +482,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsSkipsWhenObjectServiceUnavailable(): void {
 		$this->container->method('get')
@@ -509,7 +509,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsSkipsWhenRegisterNotYetPresent(): void {
 		$objectService = new class {
@@ -551,7 +551,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsNoOpWhenNoContractObjectsFound(): void {
 		$objectService = new class {
@@ -596,7 +596,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsMigratesIfrs15ShapedAndSkipsClmShaped(): void {
 		$sourceObjects = [
@@ -698,7 +698,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsWarnsAndContinuesWhenSaveObjectFails(): void {
 		$sourceObjects = [

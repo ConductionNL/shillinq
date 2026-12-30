@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bbv-compliance/specs/bookkeeping-bbv-compliance/spec.md
+ * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -248,15 +248,15 @@ final class RgsAccountMapperScoringTest extends TestCase {
 	 */
 	public function testReadFailuresAndFallback(): void {
 		self::assertSame(
-			['success' => false, 'suggestions' => [], 'skipped' => 0, 'message' => 'no openregister'],
+			['success' => false, 'suggestions' => [], 'unmatched' => [], 'skipped' => 0, 'message' => 'no openregister'],
 			$this->mapper(null)->suggestMappings('adm-1')
 		);
 		self::assertSame(
-			['success' => false, 'suggestions' => [], 'skipped' => 0, 'message' => 'accounts down'],
+			['success' => false, 'suggestions' => [], 'unmatched' => [], 'skipped' => 0, 'message' => 'accounts down'],
 			$this->mapper(new RgsFixtureObjectService(['Account' => 'throw:accounts down']))->suggestMappings('adm-1')
 		);
 		self::assertSame(
-			['success' => false, 'suggestions' => [], 'skipped' => 0, 'message' => 'mapping down'],
+			['success' => false, 'suggestions' => [], 'unmatched' => [], 'skipped' => 0, 'message' => 'mapping down'],
 			$this->mapper(new RgsFixtureObjectService(['RgsDecentraalRekening' => 'throw:rgs down', 'BbvAccountMapping' => 'throw:mapping down']))->suggestMappings('adm-1')
 		);
 

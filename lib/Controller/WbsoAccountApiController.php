@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Account REST API (REQ-WBSO-001 / REQ-WBSO-005 / REQ-WBSO-006).
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
  */
 class WbsoAccountApiController extends Controller {
 	/**
@@ -121,7 +121,7 @@ class WbsoAccountApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -145,7 +145,7 @@ class WbsoAccountApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	#[NoAdminRequired]
 	public function hierarchy(): JSONResponse {
@@ -171,7 +171,7 @@ class WbsoAccountApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	#[NoAdminRequired]
 	public function show(string $accountNumber): JSONResponse {
@@ -198,7 +198,7 @@ class WbsoAccountApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
@@ -227,7 +227,7 @@ class WbsoAccountApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	#[NoAdminRequired]
 	public function update(string $accountNumber): JSONResponse {

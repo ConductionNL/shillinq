@@ -308,23 +308,27 @@ A `utilization` derived field MUST be available per person per
 period via `x-openregister-calculations`:
 
 ```
-utilization = billableHoursThisPeriod / capacityHoursThisPeriod
+utilization = billableHoursThisPeriod / capacityHoursThisPeriod × 100
 ```
 
-Where `capacityHoursThisPeriod` is sourced from a per-person
-`capacityHoursPerWeek` operator-set field (default 40), multiplied
-by working weeks in the period. Per ADR-031, no
-`UtilizationService`.
+The result is a percentage, rounded to one decimal. Billable hours
+are the person's billable hour entries in the period that were not
+rejected. `capacityHoursThisPeriod` is the assignment's
+`capacityHoursPerWeek` (default 40) times the weeks in the period,
+counted as the weekdays in the period divided by five. Holidays and
+leave are not subtracted. Per ADR-031, no `UtilizationService`.
 
 #### Scenario: A 75% utilisation surfaces
 
-- **GIVEN** `user-1` has 130 billable hours in Q1 2026 and
-  capacity of `40 hours/week × 13 weeks − 12 holiday hours =
-  508 hours` for Q1, the simplest computation
-- **WHEN** the utilisation aggregation runs
-- **THEN** the result MUST be approximately 0.26 (rounded
-  reasonably; the spec does not pin the holiday-hour shape — that
-  is an administration-policy parameter).
+- **GIVEN** `user-1` is assigned to a project at 40 hours a week
+  for Q1 2026, which has 64 weekdays, so a capacity of
+  `40 × 64 / 5 = 512` hours
+- **AND** `user-1` has 384 approved billable hours in Q1 2026
+- **WHEN** the utilisation for Q1 2026 is read
+- **THEN** the utilisation of `user-1` MUST be 75 (a percentage),
+  with 384 billable hours and 512 capacity hours
+
+@e2e exclude computation, not a page: covered by tests/Unit/Service/ProjectUtilisationTest.php::testASeventyFivePercentUtilisationSurfaces (phpunit)
 
 ### REQ-CPA-012: Project administration SHALL be reachable through the shillinq manifest navigation
 

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/btw-suppletie-detection/specs/bookkeeping-vat-btw-filing/spec.md
+ * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -356,7 +356,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function testComputeCurrentDeclarationsDoesNotPersist(): void {
 		$stub = $this->fakeObjectService($this->ledger($this->q1Sale()));
@@ -390,7 +390,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function testALateSaleShowsItsDeltaInItsBox(): void {
 		$entries = $this->q1Sale();
@@ -441,7 +441,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function testLateInputVatLowersTheCorrection(): void {
 		$entries = $this->q1Sale();
@@ -466,7 +466,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function testDetectReturnsNullWhenNoDrift(): void {
 		$stub = $this->fakeObjectService($this->ledger($this->q1Sale()) + $this->filedQ1());
@@ -750,7 +750,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function testInABrokenFiscalYearTheGrensAppliesToTheYearsTotal(): void {
 		$correction = [
@@ -783,7 +783,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function testCheckingABrokenFiscalYearTotalsTheCorrectionsOfItsReturns(): void {
 		$entries = $this->q1Sale();
@@ -831,7 +831,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function testACalendarFiscalYearIsRefused(): void {
 		$stub = $this->fakeObjectService(['Administration' => [['id' => 'adm-1', 'nonCalendarFiscalYear' => false]]]);
@@ -852,7 +852,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function testTheNameOfAFiscalYear(): void {
 		self::assertSame('2025/2026', VatFiscalYearCorrectionService::label(start: '2025-07-01', end: '2026-06-30'));

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -177,7 +177,7 @@ final class GrConsolidationFragmentTest extends TestCase {
 
 	/**
 	 * Merging the fragment onto the monolith adds the two schemas without
-	 * dropping the pre-existing ConsolidationGroup / ConsolidatedReport schemas.
+	 * dropping the pre-existing ConsolidatedReport schema (ConsolidationGroup lives in its own fragment now).
 	 *
 	 * @return void
 	 */
@@ -186,7 +186,6 @@ final class GrConsolidationFragmentTest extends TestCase {
 		$frag = $this->fragment();
 
 		// Pre-existing consolidation schemas are present before the merge.
-		self::assertArrayHasKey(key: 'ConsolidationGroup', array: $base['components']['schemas']);
 		self::assertArrayHasKey(key: 'ConsolidatedReport', array: $base['components']['schemas']);
 		$objectsBefore = count(($base['objects'] ?? []));
 
@@ -198,7 +197,6 @@ final class GrConsolidationFragmentTest extends TestCase {
 		self::assertArrayHasKey(key: 'EliminationRule', array: $schemas);
 
 		// Pre-existing consolidation schemas survive the merge.
-		self::assertArrayHasKey(key: 'ConsolidationGroup', array: $schemas);
 		self::assertArrayHasKey(key: 'ConsolidatedReport', array: $schemas);
 
 		// Seed objects are concatenated, not replaced.

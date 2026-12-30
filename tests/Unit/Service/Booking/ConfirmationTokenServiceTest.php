@@ -525,7 +525,7 @@ class ConfirmationTokenServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testTheTokenRecordsItsIssuer(): void {
 		$appointment = ['appointmentId' => 'a-1', 'serviceName' => 'Paspoort'];

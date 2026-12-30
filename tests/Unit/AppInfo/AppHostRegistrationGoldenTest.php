@@ -50,6 +50,7 @@ use stdClass;
 #[CoversClass(\OCA\Shillinq\AppInfo\Application::class)]
 #[UsesClass(\OCA\Shillinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Shillinq\Service\Pipelinq\CustomerBridgeMetricsService::class)]
+#[UsesClass(\OCA\Shillinq\AppInfo\DashboardControllerFactory::class)]
 #[RunTestsInSeparateProcesses]
 final class AppHostRegistrationGoldenTest extends TestCase {
 

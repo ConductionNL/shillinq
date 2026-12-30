@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-17
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
 /**
  * GET /api/revenue-cutoff — per-contract IFRS 15 revenue cut-off for a period.
  *
- * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-17
  */
 class RevenueController extends Controller {
 	/**
@@ -90,7 +90,7 @@ class RevenueController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-17
 	 */
 	#[NoAdminRequired]
 	public function cutoff(): JSONResponse {
@@ -163,7 +163,7 @@ class RevenueController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function accessRefusal(string $administrationId): ?JSONResponse {
 		if ($this->context->canAccess(administrationId: $administrationId) === false) {
@@ -195,7 +195,7 @@ class RevenueController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-17
 	 */
 	private function computed(string $administrationId, string $periodEnd): JSONResponse {
 		try {

@@ -47,7 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * accessor the saved entity has.
  *
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
 #[CoversClass(\OCA\Shillinq\Controller\TimelineDeadLetterController::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]

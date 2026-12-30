@@ -46,6 +46,7 @@ require_once __DIR__ . '/InMemoryObjectService.php';
 #[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
 #[UsesClass(\OCA\Shillinq\Service\RecordStoreLog::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\PostedTransactionLookup::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class GRIRClearingEdgeCaseTest extends TestCase {
 

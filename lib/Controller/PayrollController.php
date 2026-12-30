@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
  * the same note on VATReturnController), so nothing downstream refuses either.
  * The membership check is the whole guard.
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  */
 class PayrollController extends Controller {
 
@@ -94,7 +94,7 @@ class PayrollController extends Controller {
 	 * @return JSONResponse 200 with the LoonStrook payload; 400 on a bad param;
 	 *                      404 when a record is missing; 500 without a stack trace.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function loonstrook(): JSONResponse {
@@ -114,7 +114,7 @@ class PayrollController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the LHAfdracht payload; 400/500 as above.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function lhAfdracht(): JSONResponse {
@@ -134,7 +134,7 @@ class PayrollController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the Loonjournaalpost payload; 400/500 as above.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function journaalpost(): JSONResponse {
@@ -287,7 +287,7 @@ class PayrollController extends Controller {
 	 *
 	 * @return JSONResponse|null A refusal to return to the client, or null when authorised.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	private function requireAccessibleAdministration(string $administrationId): ?JSONResponse {
 		if ($this->context->canAccess(administrationId: $administrationId) === false) {

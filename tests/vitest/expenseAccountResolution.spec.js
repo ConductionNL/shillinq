@@ -5,7 +5,7 @@
  * The account a receipt posts to, as the receipt and claim pages show it next
  * to the docudesk suggestion (expenses-category-mapping task 3.3).
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
  */
 
 import { describe, expect, it } from 'vitest'

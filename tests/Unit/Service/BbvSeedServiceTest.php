@@ -173,14 +173,110 @@ class BbvSeedServiceTest extends TestCase {
 	}//end testMissingObjectServiceFailsGracefully()
 
 	/**
+	 * A catalogue whose rows the schema refuses is reported, and the catalogues after it are still seeded (shillinq#4311).
+	 *
+	 * @return void
+	 */
+	public function testARefusedCatalogueDoesNotStopTheOthers(): void {
+		$objectService = $this->buildObjectServiceStub(existingRows: [], refuse: 'BeleidsIndicator');
+		$this->container->method('get')->willReturn($objectService);
+
+		$result = (new BbvSeedService(container: $this->container, appConfig: $this->appConfig, logger: $this->logger))->seedAll();
+
+		self::assertFalse(condition: $result['success']);
+		self::assertStringContainsString(needle: 'beleidsindicatoren-bbv-2025.json', haystack: $result['message']);
+		self::assertArrayNotHasKey(key: 'BeleidsIndicator', array: $result['counts']);
+		self::assertSame(expected: 5, actual: $result['counts']['BbvAccountMapping']['seeded']);
+
+	}//end testARefusedCatalogueDoesNotStopTheOthers()
+
+	/**
+	 * Every seeded row carries the required properties of the schema it is saved into, as the register declares them.
+	 *
+	 * @return void
+	 */
+	public function testEverySeededRowCarriesItsSchemasRequiredProperties(): void {
+		$objectService = $this->buildObjectServiceStub(existingRows: []);
+		$this->container->method('get')->willReturn($objectService);
+
+		(new BbvSeedService(container: $this->container, appConfig: $this->appConfig, logger: $this->logger))->seedAll();
+
+		$required = $this->requiredBySchema();
+		self::assertNotSame(expected: [], actual: $objectService->saved);
+		foreach ($objectService->saved as $saved) {
+			self::assertArrayHasKey(key: $saved['schema'], array: $required);
+			foreach ($required[$saved['schema']] as $property) {
+				self::assertArrayHasKey(
+					key: $property,
+					array: $saved['object'],
+					message: $saved['schema'] . ' seed row ' . json_encode($saved['object']) . ' lacks ' . $property
+				);
+				self::assertNotNull(actual: $saved['object'][$property], message: $saved['schema'] . '.' . $property . ' is null');
+			}
+		}
+
+	}//end testEverySeededRowCarriesItsSchemasRequiredProperties()
+
+	/**
+	 * A second run finds every row of the first, the account mappings included, and creates nothing.
+	 *
+	 * @return void
+	 */
+	public function testASecondRunCreatesNothing(): void {
+		$objectService = $this->buildObjectServiceStub(existingRows: []);
+		$this->container->method('get')->willReturn($objectService);
+		$service = new BbvSeedService(container: $this->container, appConfig: $this->appConfig, logger: $this->logger);
+
+		$service->seedAll();
+		$second = $service->seedAll();
+
+		foreach ($second['counts'] as $schema => $counts) {
+			self::assertSame(expected: 0, actual: $counts['seeded'], message: $schema . ' seeded again');
+		}
+
+		self::assertSame(expected: 5, actual: $second['counts']['BbvAccountMapping']['skipped']);
+
+	}//end testASecondRunCreatesNothing()
+
+	/**
+	 * The required list of each schema the seeder writes, merged over the register and its fragments.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private function requiredBySchema(): array {
+		$settings = __DIR__ . '/../../../lib/Settings/';
+		$files    = array_merge([$settings . 'shillinq_register.json'], glob($settings . 'register.d/*.json'));
+		$required = [];
+		foreach ($files as $file) {
+			$schemas = (json_decode((string)file_get_contents($file), true)['components']['schemas'] ?? []);
+			foreach (['Taakveld', 'EconomischeCategorie', 'BeleidsIndicator', 'BbvAccountMapping'] as $name) {
+				if (isset($schemas[$name]['required']) === true) {
+					$required[$name] = $schemas[$name]['required'];
+				}
+			}
+		}
+
+		return $required;
+
+	}//end requiredBySchema()
+
+	/**
 	 * Build a fluent ObjectService stub matched by composite filters.
 	 *
 	 * @param array<int,array<string,mixed>> $existingRows Pre-existing rows used to test dedup.
+	 * @param string|null                    $refuse       A schema whose saves are refused, as OpenRegister refuses an invalid row.
 	 *
 	 * @return object
 	 */
-	private function buildObjectServiceStub(array $existingRows): object {
-		return new class($existingRows) {
+	private function buildObjectServiceStub(array $existingRows, ?string $refuse=null): object {
+		return new class($existingRows, $refuse) {
+			/**
+			 * A schema whose saves are refused.
+			 *
+			 * @var string|null
+			 */
+			private ?string $refuse;
+
 			/**
 			 * Pre-existing rows used to test dedup.
 			 *
@@ -206,9 +302,11 @@ class BbvSeedServiceTest extends TestCase {
 			 * Initialise the fluent stub.
 			 *
 			 * @param array<int,array<string,mixed>> $existingRows Pre-existing rows.
+			 * @param string|null                    $refuse       A schema whose saves are refused.
 			 */
-			public function __construct(array $existingRows) {
+			public function __construct(array $existingRows, ?string $refuse) {
 				$this->existingRows = $existingRows;
+				$this->refuse       = $refuse;
 			}//end __construct()
 
 			/**
@@ -273,6 +371,10 @@ class BbvSeedServiceTest extends TestCase {
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): void {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
+				if ($schema === $this->refuse) {
+					throw new \RuntimeException('The required property (administrationId) is missing.');
+				}
+
 				$this->saved[] = ['object' => $object, 'schema' => $schema];
 				// Add to existingRows so a subsequent invocation in the same run dedupes.
 				$this->existingRows[] = $object;

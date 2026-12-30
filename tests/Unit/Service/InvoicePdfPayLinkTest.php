@@ -30,6 +30,7 @@ use OCA\Shillinq\Service\Payment\PayLinkService;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Shillinq\Service\InvoicePdfGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Service\Payment\PayLinkService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Tax\ReverseChargeNotice::class)]
 final class InvoicePdfPayLinkTest extends TestCase {
 
 	private const PAGE = 'https://portal.example/betalen?lang=nl';

@@ -218,7 +218,7 @@ export default {
 			]
 		},
 
-		/** @spec openspec/changes/three-way-match-delivery-date-exception/specs/bookkeeping-three-way-matching-engine/spec.md */
+		/** @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md */
 		statusOptions() {
 			return [
 				{
@@ -398,7 +398,7 @@ export default {
 		 *
 		 * @param {string} statusCode The match status.
 		 * @return {string} The translated label.
-		 * @spec openspec/changes/three-way-match-delivery-date-exception/specs/bookkeeping-three-way-matching-engine/spec.md
+		 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
 		 */
 		statusLabel(statusCode) {
 			const labels = {

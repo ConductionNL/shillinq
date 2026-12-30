@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-24
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-24
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the save (CWE-863).
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-24
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-24
  */
 class UrenDagregistratieGuard implements UrenDagregistratieGuardInterface {
 
@@ -94,7 +94,7 @@ class UrenDagregistratieGuard implements UrenDagregistratieGuardInterface {
 	 *
 	 * @return bool True when the record may be saved.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-24
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-24
 	 */
 	public function validateOnSave(array $entry): bool {
 		try {
@@ -124,7 +124,7 @@ class UrenDagregistratieGuard implements UrenDagregistratieGuardInterface {
 	 *
 	 * @return array{countedHours: float, capNote: ?string} Counted hours + note.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-24
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-24
 	 */
 	public function pasReistijdCapToe(string $category, float $hours): array {
 		if ($category !== 'TRAVEL_TIME_BUSINESS' || $hours <= self::REISTIJD_CAP_PER_DAY) {
@@ -154,7 +154,7 @@ class UrenDagregistratieGuard implements UrenDagregistratieGuardInterface {
 	 * @return string|null "Backfill T+N dagen" when registered after the work date,
 	 *                     or null when registered on the same day or earlier.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-24
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-24
 	 */
 	public function bepaalBackfillLabel(string $date, string $registrationMoment): ?string {
 		$days = $this->backfillDays(date: $date, registrationMoment: $registrationMoment);

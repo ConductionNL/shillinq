@@ -41,7 +41,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-shillinq-period-close/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-period-close/tasks.md#task-11
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use Psr\Log\LoggerInterface;
  * Repair step that backfills FiscalPeriod records for every distinct
  * historical (administrationId, periodId) tuple appearing on GLLine.
  *
- * @spec openspec/changes/add-shillinq-period-close/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-period-close/tasks.md#task-11
  */
 class BackfillFiscalPeriods implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -92,7 +92,7 @@ class BackfillFiscalPeriods implements IRepairStep {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/add-shillinq-period-close/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-period-close/tasks.md#task-11
 	 */
 	public function getName(): string {
 		return 'Shillinq: backfill FiscalPeriod records from historical GLLine.periodId values';
@@ -106,7 +106,7 @@ class BackfillFiscalPeriods implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-period-close/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-period-close/tasks.md#task-11
 	 */
 	public function run(IOutput $output): void {
 		// Under a system identity: an upgrade has no session, and OpenRegister

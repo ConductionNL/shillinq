@@ -366,7 +366,7 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 		);
 		$this->assertContains('info: RenameCommitmentSchemas: "Verplichting" -> "Commitment".', $this->said);
 		$this->assertContains('info: RenameCommitmentSchemas: "Mandate" -> "SpendingMandate".', $this->said);
-		$this->assertSame('info: RenameCommitmentSchemas: renamed 3 of 8 schema slug(s).', end($this->said));
+		$this->assertSame('info: RenameCommitmentSchemas: renamed 3 of 11 schema slug(s).', end($this->said));
 
 	}//end testRenamesOwnSchemasRetitlesStockTitlesAndRepointsObjects()
 
@@ -398,7 +398,7 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 			. 'Refusing to merge them automatically — resolve the duplicate by hand.',
 			$this->said
 		);
-		$this->assertSame('info: RenameCommitmentSchemas: renamed 0 of 8 schema slug(s).', end($this->said));
+		$this->assertSame('info: RenameCommitmentSchemas: renamed 0 of 11 schema slug(s).', end($this->said));
 
 	}//end testRefusesToMergeWhenBothSlugsExist()
 
@@ -425,7 +425,7 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 
 		$this->assertSame(['7' => 'OrderFulfilment'], $this->column('openregister_schemas', 'slug'));
 		$this->assertSame(['7' => 'OpdrachtUitvoering'], $this->column('openregister_schemas', 'title'));
-		$this->assertSame('info: RenameCommitmentSchemas: renamed 1 of 8 schema slug(s).', end($this->said));
+		$this->assertSame('info: RenameCommitmentSchemas: renamed 1 of 11 schema slug(s).', end($this->said));
 
 	}//end testATitleFailureIsLoggedAndAMissingObjectsTableIsSkipped()
 
@@ -501,7 +501,7 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 
 		$this->assertSame(['7' => 'OrderFulfilment'], $this->column('openregister_schemas', 'slug'));
 		$this->assertSame(['1' => 'OpdrachtUitvoering'], $this->column('openregister_objects', 'schema'));
-		$this->assertSame('info: RenameCommitmentSchemas: renamed 1 of 8 schema slug(s).', end($this->said));
+		$this->assertSame('info: RenameCommitmentSchemas: renamed 1 of 11 schema slug(s).', end($this->said));
 
 	}//end testAFailedObjectRepointIsLogged()
 }//end class

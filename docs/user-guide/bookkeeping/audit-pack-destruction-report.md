@@ -1,10 +1,10 @@
 ---
 sidebar_position: 96
-title: Audit Pack — Destruction Report
-description: Track and certify the disposal of bookkeeping records per Archiefwet — mark records for destruction, approve in batches, and prove compliance to external auditors.
+title: Audit Pack. Destruction Report
+description: Track and certify the disposal of bookkeeping records per Archiefwet. Mark records for destruction, approve in batches, and prove compliance to external auditors.
 ---
 
-# Audit Pack — Destruction Report
+# Audit Pack: Destruction Report
 
 > Capability `bookkeeping-rekenkamer-audit-pack`, requirements
 > REQ-RAP-003 + REQ-RAP-008. See ADR-022 (audit-trail-immutable
@@ -24,7 +24,7 @@ By the end of this guide you will be able to:
 - Mark a batch for destruction with the right legal basis
   (`selectielijstCode`) and approve as a compliance officer.
 - Execute the destruction so the record transitions to
-  `destruction-completed` (a TERMINAL state — the record is preserved
+  `destruction-completed` (a TERMINAL state. The record is preserved
   as proof, NEVER truly deleted).
 - Hand the auditor a verification trail with hash-chain certification.
 
@@ -33,9 +33,9 @@ By the end of this guide you will be able to:
 ```
 active
   └─→ marked-for-destruction   (compliance officer + record ≥ 7 years)
-        ├─→ active             (rollback / unmark — allowed while the
+        ├─→ active             (rollback / unmark - allowed while the
         │                       destruction order is unexecuted)
-        └─→ destruction-completed (execution — TERMINAL)
+        └─→ destruction-completed (execution - TERMINAL)
 ```
 
 Key rules enforced by `lib/Lifecycle/DestructionScheduleGuard`:
@@ -47,7 +47,7 @@ Key rules enforced by `lib/Lifecycle/DestructionScheduleGuard`:
   the `shillinq-destruction-runner` system actor (for scheduled jobs).
 - **Marked → active** is the rollback path; allowed while the
   destruction order is unexecuted.
-- **Destruction-completed** is TERMINAL — `canModify` and `canDelete`
+- **Destruction-completed** is TERMINAL: `canModify` and `canDelete`
   both return `false`. The record itself is preserved (Archiefwet
   requires proof of destruction; "destruction-completed" IS the proof,
   not a true delete).
@@ -71,10 +71,10 @@ every bookkeeping / procurement register plus the dedicated
 | Lifecycle transition | The `lifecycle:from→to` action. |
 | Legal basis (Selectielijst/Archiefwet) | `selectielijstCode` (default `5.1.2` for Financial Records) + `legalBasis` citation. |
 
-## Worked example — batch of 50 invoices from 2016
+## Worked example: batch of 50 invoices from 2016
 
 A compliance officer (Eve) inspects fifty `APInvoice` records dated
-2016-Q4 — all older than 7 years. She:
+2016-Q4. All older than 7 years. She:
 
 1. Selects them and clicks **Mark for destruction**.
 2. Confirms the legal basis: `selectielijstCode: 5.1.2`
@@ -94,12 +94,12 @@ A compliance officer (Eve) inspects fifty `APInvoice` records dated
 
 External auditors verify destructions in three steps:
 
-1. **Read the Destruction Report** — every entry shows the OR
+1. **Read the Destruction Report**: every entry shows the OR
    audit-trail row certifying the transition.
-2. **Walk the hash chain** — OR's verification API returns
+2. **Walk the hash chain**: OR's verification API returns
    `valid: true` for every entry whose `eventHash` chains correctly
    back to its `previousHash`.
-3. **Confirm the legal basis** — the `selectielijstCode` and
+3. **Confirm the legal basis**: the `selectielijstCode` and
    `legalBasis` fields cite the Archiefwet article that authorised the
    destruction; the auditor checks this against the organisation's
    selectielijst.
@@ -116,7 +116,7 @@ the batch:
    compliance officer as actor.
 
 Once the destruction is `destruction-completed`, this option is no
-longer available — the state is terminal.
+longer available. The state is terminal.
 
 ## What is NOT supported
 
@@ -126,16 +126,16 @@ longer available — the state is terminal.
 - **Hard deletion.** Destruction is a state transition; the record
   itself is never `DELETE FROM …`'d. Archiefwet requires the proof to
   be queryable years after the fact.
-- **External SIEM / log shipping.** Out of scope per proposal Scope —
+- **External SIEM / log shipping.** Out of scope per proposal Scope,
   owned by Nextcloud / cluster ops.
 
 ## Related surfaces
 
-- `Bookkeeping → Signing audit trail` — REQ-RAP-002 (approval-side
+- `Bookkeeping → Signing audit trail`: REQ-RAP-002 (approval-side
   trail; the destruction-schedule approval itself shows up here too).
-- `Bookkeeping → Change History` — REQ-RAP-004 (every mutation in
+- `Bookkeeping → Change History`: REQ-RAP-004 (every mutation in
   scope, not just destruction).
-- `Bookkeeping → Compliance Export` — REQ-RAP-005 (CSV / JSON export
+- `Bookkeeping → Compliance Export`: REQ-RAP-005 (CSV / JSON export
   for external auditors with PII excluded).
 
 ## Compliance citations

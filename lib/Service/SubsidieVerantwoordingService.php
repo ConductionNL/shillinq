@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Auto-generation rules for SubsidieVerantwoording and AuditorStatement records.
  *
- * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
  */
 class SubsidieVerantwoordingService {
 	/**
@@ -91,7 +91,7 @@ class SubsidieVerantwoordingService {
 	 *
 	 * @return array<string,mixed> The draft SubsidieVerantwoording payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
 	 */
 	public function buildVerantwoordingForGrant(array $grant, ?string $reportDate = null): array {
 		$report = $reportDate;
@@ -130,7 +130,7 @@ class SubsidieVerantwoordingService {
 	 *
 	 * @return array<string,mixed>|null The pending AuditorStatement payload, or null when below threshold.
 	 *
-	 * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
 	 */
 	public function buildAuditorStatementForVerantwoording(
 		array $accountability,
@@ -168,7 +168,7 @@ class SubsidieVerantwoordingService {
 	 *
 	 * @return bool True when the amount is at or above the auditor threshold.
 	 *
-	 * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
 	 */
 	public function requiresAuditorStatement(float $awardedAmount): bool {
 		return $awardedAmount >= $this->resolveThreshold();

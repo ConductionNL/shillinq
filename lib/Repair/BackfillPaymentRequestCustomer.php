@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+ * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Throwable;
 /**
  * Stamps `customerId` on payment requests without an invoice.
  *
- * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+ * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
  */
 class BackfillPaymentRequestCustomer implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -84,7 +84,7 @@ class BackfillPaymentRequestCustomer implements IRepairStep {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function getName(): string {
 		return 'Shillinq: give payment requests without an invoice their customer, so the portal lists them';
@@ -97,7 +97,7 @@ class BackfillPaymentRequestCustomer implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function run(IOutput $output): void {
 		try {

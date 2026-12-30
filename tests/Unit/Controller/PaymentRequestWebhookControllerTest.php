@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/shillinq-payment-webhook-controller-test-coverage/specs/ar-invoice-payment-links/spec.md (REQ-APL-009)
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-009)
  */
 
 declare(strict_types=1);

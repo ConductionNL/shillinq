@@ -26,7 +26,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#requirement-req-vbtw-004-the-btw-journal-shall-be-derived-from-period-filtered-gl-aggregations
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters, PEAR.Commenting.FunctionComment, Squiz.PHP.DisallowInlineIf
  */
@@ -91,7 +91,7 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	public static function reportType(): string {
 		return 'vat-return';
@@ -102,7 +102,7 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	public static function supportedFormats(): array {
 		return ['xml'];
@@ -118,7 +118,7 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @throws RuntimeException When the format is not XML or the period has no prepared return.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	public function generate(array $context, string $format): GeneratedFile {
 		if ($format !== 'xml') {
@@ -239,7 +239,7 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	private function preparedReturn(array $context): ?array {
 		$wanted = $this->periodOf($this->contextString($context, 'period'));
@@ -287,7 +287,7 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @return array{period:string,year:int,number:int}|null Null when it is none of the three.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	private function periodOf(string $period): ?array {
 		if (preg_match('/^(\d{4})-Q([1-4])$/', $period, $match) === 1) {
@@ -314,7 +314,7 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @return array<string,array{base:int,vat:int}>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	private function boxTotals(string $returnId): array {
 		$boxes = [];
@@ -348,7 +348,7 @@ final class VatReturnReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	private function writeRubriek(XMLWriter $writer, string $code, string $label, array $amounts): void {
 		$baseCt = $amounts['base'];

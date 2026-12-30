@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ifrs-16-lease/specs/bookkeeping-lease-reassessment/spec.md
+ * @spec openspec/specs/bookkeeping-lease-reassessment/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Shillinq\Service\LeaseReassessmentService::class)]
 #[UsesClass(\OCA\Shillinq\Service\LeaseAmortizationCalculator::class)]
 #[UsesClass(\OCA\Shillinq\Service\LeaseEventRequest::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseRouSubtype::class)]
 #[UsesClass(\OCA\Shillinq\Service\LeaseRemeasurementRun::class)]
 #[UsesClass(\OCA\Shillinq\Service\LeaseRecords::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]

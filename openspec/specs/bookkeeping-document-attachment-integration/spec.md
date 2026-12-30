@@ -78,6 +78,7 @@ validated by a pattern matcher (e.g.
 `sourceDocumentApp = docudesk`.
 
 #### Scenario: Valid docudesk URI is accepted
+@e2e exclude covered by tests/Unit/Settings/SourceDocumentUriPatternTest.php::testAValidDocudeskUriIsAccepted (phpunit)
 
 - **GIVEN** an `APInvoice` is saved with
   `sourceDocumentUri: "docudesk://attachments/0d4e9c7f-1234-4567-89ab-cdef01234567/invoice.pdf"`
@@ -86,6 +87,7 @@ validated by a pattern matcher (e.g.
 - **THEN** validation MUST pass.
 
 #### Scenario: Malformed docudesk URI is rejected
+@e2e exclude covered by tests/Unit/Settings/SourceDocumentUriPatternTest.php::testAMalformedDocudeskUriIsRefused (phpunit)
 
 - **GIVEN** an `APInvoice` is saved with
   `sourceDocumentUri: "docudesk://not-a-uuid"` and

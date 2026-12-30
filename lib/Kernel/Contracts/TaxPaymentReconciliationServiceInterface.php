@@ -45,7 +45,7 @@ interface TaxPaymentReconciliationServiceInterface {
 	 *
 	 * @return array{matched: bool, paymentAmount: float, glAmount: float, variance: float, glLineCount: int}
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-18
 	 */
 	public function reconcile(string $administrationId, string $paymentId): array;
 }//end interface

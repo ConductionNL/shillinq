@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for BookingEventListener.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  */
 class BookingEventListenerTest extends TestCase {
 
@@ -79,7 +79,7 @@ class BookingEventListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-6
 	 */
 	public function testListenerIgnoresNonBookingEvent(): void {
 		$event = $this->createMock(type: Event::class);
@@ -100,7 +100,7 @@ class BookingEventListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-6
 	 */
 	public function testListenerDoesNotFireForAnonymousEventWithBookingSchema(): void {
 		// phpcs:disable
@@ -126,7 +126,7 @@ class BookingEventListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-6
 	 */
 	public function testListenerIgnoresEmptyBookingPayload(): void {
 		$event = $this->createMock(type: Event::class);

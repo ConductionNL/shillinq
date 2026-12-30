@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Registers the guard tags of the expense claim transitions.
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
  */
 final class ExpenseClaimRegistration {
 	/**
@@ -110,7 +110,7 @@ final class ExpenseClaimRegistration {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.4
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach (array_keys(self::GUARDS) as $tag) {

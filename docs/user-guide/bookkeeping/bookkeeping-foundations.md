@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Bookkeeping foundations
-description: The core concepts behind Shillinq — accounts, ledgers, double-entry bookkeeping, and the difference between a bill and an invoice.
+description: The core concepts behind Shillinq. Accounts, ledgers, double-entry bookkeeping, and the difference between a bill and an invoice.
 ---
 
 # Bookkeeping foundations
@@ -13,13 +13,13 @@ your first transaction.
 ## The general ledger (grootboek)
 
 The **general ledger** is the master record of every financial transaction in
-your organisation. Every time money moves — from sales, purchases, payroll,
-taxes — the ledger captures it. In Dutch bookkeeping this is called the
+your organisation. Every time money moves. From sales, purchases, payroll,
+taxes. The ledger captures it. In Dutch bookkeeping this is called the
 *grootboek*.
 
 The ledger is divided into named **accounts**. Each account tracks one specific
 type of financial activity (e.g. "Revenue from consulting", "Office supplies",
-"Bank — main account"). When you open the **Chart of Accounts** in Shillinq
+"Bank. Main account"). When you open the **Chart of Accounts** in Shillinq
 you are looking at the index of your ledger.
 
 ## Accounts
@@ -35,14 +35,14 @@ the transactions of one type. Each account has:
 | `normalBalance` | `credit` | Whether the account grows on debit or credit |
 
 Shillinq uses the **RGS** (Referentie Grootboekschema) numbering scheme by
-default — a Dutch national standard that makes your accounts comparable to
+default. A Dutch national standard that makes your accounts comparable to
 those of any other Dutch company. See [RGS account numbering](rgs-account-numbering.md)
 for a full explanation.
 
 ## Double-entry bookkeeping
 
 Every financial transaction in Shillinq is recorded with **at least two
-entries** — a debit and a credit — and these must always balance to zero. This
+entries**, a debit and a credit, and these must always balance to zero. This
 is called *double-entry bookkeeping* (*dubbel boekhouden*).
 
 A simple example: you pay a €100 supplier invoice:
@@ -50,7 +50,7 @@ A simple example: you pay a €100 supplier invoice:
 | Account | Debit | Credit |
 |---------|-------|--------|
 | Accounts payable (crediteuren) | €100 | |
-| Bank — main account | | €100 |
+| Bank. Main account | | €100 |
 
 The supplier account decreases (you no longer owe that money) and the bank
 account decreases (the money left your account). Both sides equal €100 so the
@@ -60,10 +60,10 @@ You never need to enter debits and credits manually in Shillinq. When you
 record a bill, create an invoice, or import a bank statement, Shillinq
 generates the correct journal entries automatically based on the account type
 of each line. The double-entry layer is there for auditors, accountants, and
-financial reports — as a daily user you work with bills, invoices, and
+financial reports. As a daily user you work with bills, invoices, and
 bank transactions instead.
 
-## Bills vs. invoices — the most important distinction
+## Bills vs. invoices: the most important distinction
 
 Shillinq uses two terms that sound similar but are opposites:
 
@@ -106,8 +106,8 @@ You → Invoice (AR) → Customer pays → Bank reconciliation → Settled
 
 The three daily actions that keep your books up to date:
 
-1. **Import bills** — record what you owe suppliers.
-2. **Create invoices** — record what customers owe you.
-3. **Import bank** — match payments on both sides.
+1. **Import bills**: record what you owe suppliers.
+2. **Create invoices**: record what customers owe you.
+3. **Import bank**: match payments on both sides.
 
 Each of these has a step-by-step guide in the [Guides](../../guides) section.

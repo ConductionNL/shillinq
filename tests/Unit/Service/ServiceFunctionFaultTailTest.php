@@ -62,6 +62,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Shillinq\Service\FinancialDashboardService::class)]
 #[UsesClass(\OCA\Shillinq\Service\Booking\TimezoneResolver::class)]
 #[UsesClass(\OCA\Shillinq\Service\FinancialSeriesCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\SupplierInvoicePayables::class)]
 final class ServiceFunctionFaultTailTest extends TestCase {
 
 	/**

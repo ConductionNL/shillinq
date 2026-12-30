@@ -16,7 +16,7 @@
  * fragment's menu[] from the start must be attributed "no menu entry in any
  * base/fragment menu[]", not "removals".
  *
- * @spec openspec/changes/nav-reachability-gate/specs/nav-reachability/spec.md#req-navr-005
+ * @spec openspec/specs/nav-reachability/spec.md#req-navr-005
  */
 
 import {
@@ -245,5 +245,92 @@ describe('validate-nav-reachability — card and open-page edges', () => {
 			'ProfitLoss',
 			'Reports',
 		])
+	})
+})
+
+describe('validate-nav-reachability — related collection edges', () => {
+	const pages = [
+		{
+			id: 'ReportDetail',
+			config: {
+				relatedCollections: [
+					{
+						title: 'Review workflow',
+						schema: 'ReviewWorkflow',
+						rowRoute: 'ReviewDetail',
+					},
+					{ title: 'Notes', schema: 'Note' },
+					{ title: 'Stray', schema: 'Stray', route: 'NotALink' },
+				],
+			},
+		},
+		{ id: 'ReviewDetail', config: {} },
+		{ id: 'NotALink', config: {} },
+	]
+
+	it('reads the rowRoute of a related collection, nothing else', () => {
+		expect(linkListTargets(pages[0].config)).toEqual(['ReviewDetail'])
+	})
+
+	it('reaches the row page of a related collection of a reachable page', () => {
+		const { orphans } = computeReachable({
+			pages,
+			menu: [{ id: 'report', route: 'ReportDetail' }],
+		})
+
+		expect(orphans).toEqual(['NotALink'])
+	})
+
+	it('reaches nothing through the collections of a page no menu entry reaches', () => {
+		const { orphans } = computeReachable({ pages, menu: [] })
+
+		expect(orphans).toEqual(['NotALink', 'ReportDetail', 'ReviewDetail'])
+	})
+})
+
+describe('validate-nav-reachability — the reconciliation report page', () => {
+	it('is opened from the reconciliation detail page, not carried as a baseline exception', async () => {
+		const { readFileSync } = await import('node:fs')
+		const manifest = JSON.parse(
+			readFileSync(
+				new URL('../../src/manifest.json', import.meta.url),
+				'utf8',
+			),
+		)
+		const baseline = JSON.parse(
+			readFileSync(
+				new URL('../nav-reachability-baseline.json', import.meta.url),
+				'utf8',
+			),
+		)
+		const detail = manifest.pages.find(
+			(page) => page.id === 'ReconciliationDetail',
+		)
+
+		expect(linkListTargets(detail.config)).toContain(
+			'ReconciliationReportDetail',
+		)
+		expect(Object.keys(baseline.exceptions)).not.toContain(
+			'ReconciliationReportDetail',
+		)
+	})
+})
+
+describe('validate-nav-reachability — the baseline reasons', () => {
+	it('names no exception as waiting on nav-six-clusters', async () => {
+		const { readFileSync } = await import('node:fs')
+		const baseline = JSON.parse(
+			readFileSync(
+				new URL('../nav-reachability-baseline.json', import.meta.url),
+				'utf8',
+			),
+		)
+		const waiting = Object.entries(baseline.exceptions)
+			.filter(([, reason]) =>
+				reason.includes('to be resolved by nav-six-clusters'),
+			)
+			.map(([id]) => id)
+
+		expect(waiting).toEqual([])
 	})
 })

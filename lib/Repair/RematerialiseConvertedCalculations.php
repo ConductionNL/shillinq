@@ -51,7 +51,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/revive-declarative-calc-layer/tasks.md#4-verification
+ * @spec openspec/changes/archive/2026-07-22-revive-declarative-calc-layer/tasks.md#4-verification
  */
 
 declare(strict_types=1);
@@ -80,7 +80,7 @@ use Psr\Log\LoggerInterface;
  * `materialise: true`, so pre-existing objects backfill the newly-computed
  * derived fields exactly as OR's `RematerialiseCalculationsCommand` would.
  *
- * @spec openspec/changes/revive-declarative-calc-layer/tasks.md#4-verification
+ * @spec openspec/changes/archive/2026-07-22-revive-declarative-calc-layer/tasks.md#4-verification
  */
 class RematerialiseConvertedCalculations implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -150,7 +150,7 @@ class RematerialiseConvertedCalculations implements IRepairStep {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/revive-declarative-calc-layer/tasks.md#4-verification
+	 * @spec openspec/changes/archive/2026-07-22-revive-declarative-calc-layer/tasks.md#4-verification
 	 */
 	public function getName(): string {
 		return 'Shillinq: rematerialise converted calc fields on existing objects (revive-declarative-calc-layer)';
@@ -166,7 +166,7 @@ class RematerialiseConvertedCalculations implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/revive-declarative-calc-layer/tasks.md#4-verification
+	 * @spec openspec/changes/archive/2026-07-22-revive-declarative-calc-layer/tasks.md#4-verification
 	 */
 	public function run(IOutput $output): void {
 		// One full pass per installed version: a repair without an upgrade has nothing new to materialise.

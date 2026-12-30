@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-05-detail-controller-inject/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-05-detail-controller-inject/tasks.md
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-05-detail-controller-inject/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-05-detail-controller-inject/tasks.md
  */
 class BookingDetailController extends Controller {
 	/**
@@ -140,7 +140,7 @@ class BookingDetailController extends Controller {
 	 *                      empty; 404 when missing; 503 when OR
 	 *                      unavailable.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-05-detail-controller-inject/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-05-detail-controller-inject/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $id = ''): JSONResponse {
