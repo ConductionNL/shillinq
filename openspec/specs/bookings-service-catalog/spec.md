@@ -175,6 +175,7 @@ Transitions:
 - `archived → active`: Allowed for restoration.
 
 #### Scenario: Draft service is not bookable
+@e2e exclude covered by tests/Unit/Service/WidgetServiceTest.php::testListPublicServicesLeavesOutDraftAndArchivedServices and testCreateAppointmentRejectsDraftService (phpunit): the public catalogue leaves a draft service out and the booking gate refuses it
 
 - **GIVEN** a service with `status: draft`
 - **WHEN** a booking system queries available services
