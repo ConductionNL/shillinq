@@ -1409,6 +1409,13 @@
                     "order": 10
                 },
                 {
+                    "id": "CashflowHorizons",
+                    "label": "Forecast horizons",
+                    "icon": "CalendarRange",
+                    "route": "CashflowHorizons",
+                    "order": 15
+                },
+                {
                     "id": "CashflowScenarios",
                     "label": "Scenarios",
                     "icon": "SourceBranch",
@@ -18549,6 +18556,148 @@
                     "expected-inflows",
                     "expected-outflows"
                 ]
+            }
+        },
+        {
+            "id": "CashflowHorizons",
+            "route": "/cashflow/horizons",
+            "type": "index",
+            "title": "Forecast horizons",
+            "config": {
+                "register": "shillinq",
+                "schema": "CashflowForecastHorizon",
+                "columns": [
+                    {
+                        "key": "horizonStart",
+                        "label": "Start",
+                        "sortable": true
+                    },
+                    {
+                        "key": "horizonEnd",
+                        "label": "End",
+                        "sortable": true
+                    },
+                    {
+                        "key": "openingBalance",
+                        "label": "Opening balance (EUR)"
+                    },
+                    {
+                        "key": "lifecycleState",
+                        "label": "State",
+                        "sortable": true
+                    }
+                ],
+                "defaultSort": [
+                    {
+                        "field": "horizonStart",
+                        "order": "desc"
+                    }
+                ],
+                "detailRoute": "CashflowHorizonDetail",
+                "filters": [
+                    {
+                        "key": "administrationId",
+                        "label": "Administration"
+                    }
+                ],
+                "documentationUrl": "https://shillinq.conduction.nl/user-guide/cashflow/overview"
+            }
+        },
+        {
+            "id": "CashflowHorizonDetail",
+            "route": "/cashflow/horizons/:id",
+            "type": "detail",
+            "title": "Forecast horizon",
+            "config": {
+                "register": "shillinq",
+                "schema": "CashflowForecastHorizon",
+                "_note": "A 13-week forecast horizon. The Export PDF action renders the cash-flow-forecast report template on OpenRegister's report engine for this horizon (REQ-CF-016); shillinq carries no report code for it.",
+                "widgets": [
+                    {
+                        "id": "details",
+                        "type": "data",
+                        "title": "Details",
+                        "content": {
+                            "columns": 2,
+                            "include": [
+                                "horizonId",
+                                "administrationId",
+                                "horizonStart",
+                                "horizonEnd",
+                                "openingBalance",
+                                "rolledOn",
+                                "lifecycleState",
+                                "crisisModeActive"
+                            ],
+                            "overrides": {
+                                "horizonId": {
+                                    "order": 1,
+                                    "label": "Horizon"
+                                },
+                                "administrationId": {
+                                    "order": 2,
+                                    "label": "Administration"
+                                },
+                                "horizonStart": {
+                                    "order": 3,
+                                    "label": "Start"
+                                },
+                                "horizonEnd": {
+                                    "order": 4,
+                                    "label": "End"
+                                },
+                                "openingBalance": {
+                                    "order": 5,
+                                    "label": "Opening balance (EUR)"
+                                },
+                                "rolledOn": {
+                                    "order": 6,
+                                    "label": "Rolled on"
+                                },
+                                "lifecycleState": {
+                                    "order": 7,
+                                    "label": "State"
+                                },
+                                "crisisModeActive": {
+                                    "order": 8,
+                                    "label": "Crisis mode"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "layout": [
+                    {
+                        "id": "1",
+                        "widgetId": "details",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 6
+                    }
+                ],
+                "actions": [
+                    {
+                        "id": "export-cashflow-pdf",
+                        "label": "Export PDF",
+                        "icon": "DatabaseExportOutline",
+                        "type": "api-call",
+                        "method": "POST",
+                        "url": "/apps/openregister/api/reports/generate",
+                        "params": {
+                            "templateId": "cash-flow-forecast",
+                            "format": "pdf",
+                            "horizonId": "@self.horizonId",
+                            "administrationId": "@self.administrationId"
+                        },
+                        "download": true,
+                        "filename": "cashflow-forecast.pdf",
+                        "successMessage": "Cashflow forecast exported.",
+                        "errorMessage": "The cashflow forecast could not be exported.",
+                        "description": "Export this horizon's 13-week forecast as a PDF for a bank or accountant meeting."
+                    }
+                ],
+                "indexRoute": "CashflowHorizons"
             }
         },
         {
