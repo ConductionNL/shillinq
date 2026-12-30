@@ -44,7 +44,6 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 		'IbAangifteExport',
 		'IcpStatement',
 		'Paragraaf',
-		'Reserve',
 		'SalesOrder',
 		'SalesOrderLine',
 		'VatCorrection',

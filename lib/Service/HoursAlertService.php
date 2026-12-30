@@ -104,7 +104,7 @@ final class HoursAlertService {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
 	 */
-	public function isOmslag(string $oldStatus, string $newStatus): bool {
+	public function isSwitch(string $oldStatus, string $newStatus): bool {
 		$oldRank = (self::SEVERITY_RANK[$oldStatus] ?? -1);
 		$newRank = (self::SEVERITY_RANK[$newStatus] ?? -1);
 		if ($oldRank < 0 || $newRank < 0) {
@@ -112,7 +112,7 @@ final class HoursAlertService {
 		}
 
 		return ($newRank > $oldRank && $newRank >= self::SEVERITY_RANK['RISK']);
-	}//end isOmslag()
+	}//end isSwitch()
 
 	/**
 	 * Build a quarterly informative alert for an onderneming.
@@ -228,9 +228,9 @@ final class HoursAlertService {
 	 * @return void
 	 */
 	private function meldNietEscalerend(string $oldStatus, string $newStatus): void {
-		if ($this->isOmslag(oldStatus: $oldStatus, newStatus: $newStatus) === false) {
+		if ($this->isSwitch(oldStatus: $oldStatus, newStatus: $newStatus) === false) {
 			$this->logger->debug(
-				'HoursAlertService: bouwOmslagAlert called for non-escalating transition',
+				'HoursAlertService: buildSwitchAlert called for non-escalating transition',
 				['oldStatus' => $oldStatus, 'newStatus' => $newStatus]
 			);
 		}
@@ -243,15 +243,15 @@ final class HoursAlertService {
 	 * When a registered sick period triggered the recalculation, pass the alert
 	 * through {@see withSickPeriod()} so its cause names that period.
 	 *
-	 * @param array<string, mixed> $year      UrencriteriumYear record.
+	 * @param array<string, mixed> $year      UrencriteriumYear record after the switch: its thresholdStatus is the new status.
 	 * @param string               $oldStatus Previous status.
-	 * @param string               $newStatus New status.
 	 *
 	 * @return array<string, mixed> UrenAlert shape.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
-	public function bouwOmslagAlert(array $year, string $oldStatus, string $newStatus): array {
+	public function buildSwitchAlert(array $year, string $oldStatus): array {
+		$newStatus = (string)($year['thresholdStatus'] ?? '');
 		$this->meldNietEscalerend(oldStatus: $oldStatus, newStatus: $newStatus);
 		$alert = $this->omslagSeed(year: $year, newStatus: $newStatus);
 
@@ -263,14 +263,14 @@ final class HoursAlertService {
 		$alert['actionPerspective'] = $this->handelingsperspectief(year: $year);
 
 		return $alert;
-	}//end bouwOmslagAlert()
+	}//end buildSwitchAlert()
 
 	/**
 	 * The switch alert with the sick period that caused it named in its cause.
 	 *
 	 * Without a complete period (a start and an end date) the alert is returned unchanged.
 	 *
-	 * @param array<string, mixed>                $alert      A switch alert from {@see bouwOmslagAlert()}.
+	 * @param array<string, mixed>                $alert      A switch alert from {@see buildSwitchAlert()}.
 	 * @param array{start?: string, end?: string} $sickPeriod The sick period that triggered the recalculation, dates Y-m-d.
 	 *
 	 * @return array<string, mixed> The alert.
