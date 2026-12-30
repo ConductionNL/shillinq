@@ -212,6 +212,8 @@ On first consolidation of a newly acquired subsidiary, the system MUST compare t
 **THEN:**
 - The system computes goodwill €500,000, capitalises it under immateriële vaste activa, and starts a 10-year linear amortisation (`amortizationMethod=RJ-linear-10yr`).
 
+<!-- @e2e exclude covered in part by tests/Unit/Scenario/BookkeepingConsolidationCommercialScenariosTest.php::testGoodwillIsThePriceAboveTheFairValue (phpunit: the declared calculation gives 500,000 for 1,500,000 against 1,000,000). Not covered: the capitalisation under immateriële vaste activa and the 10-year amortisation, which are not built in lib/ -->
+
 #### Scenario: Badwill is booked to the P&L
 
 **GIVEN:**
@@ -222,6 +224,8 @@ On first consolidation of a newly acquired subsidiary, the system MUST compare t
 
 **THEN:**
 - The system computes badwill −€200k and books it per RJ 216 directly as a bate in the verwervingsjaar V&W (after fair-value re-assessment).
+
+<!-- @e2e exclude covered in part by tests/Unit/Scenario/BookkeepingConsolidationCommercialScenariosTest.php::testBadwillIsNegative (phpunit: the declared calculation gives -200,000 for 800,000 against 1,000,000). Not covered: the booking to the V&W, which is not built in lib/ -->
 
 ### Requirement: Maintain a full audit trail per elimination and an accountant review workflow (REQ-CONS-008)
 
