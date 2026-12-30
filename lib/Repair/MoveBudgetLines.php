@@ -61,6 +61,18 @@ class MoveBudgetLines implements IRepairStep {
 	];
 
 	/**
+	 * A field that only the standing record of a schema carries. While the two
+	 * definitions were merged, every object needed both sets of fields, so an
+	 * object that has this field as well as a budgetId is both: it is copied to
+	 * the budget schema and also kept where it is.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STANDING_FIELDS = [
+		'Voorziening' => 'bbvArticle44Category',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterLocationInterface $location      Names the shillinq register.
@@ -147,6 +159,11 @@ class MoveBudgetLines implements IRepairStep {
 		}
 
 		$this->copyOnce(move: $move, line: ['id' => $id, 'payload' => $payload]);
+		$standing = (self::STANDING_FIELDS[$move['from']] ?? '');
+		if ($standing !== '' && (string)($payload[$standing] ?? '') !== '') {
+			return 1;
+		}
+
 		$this->objectService->setRegister($move['register'])->setSchema($move['from'])->deleteObject(
 			new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $move['register'], schema: $move['from']))
 		);
