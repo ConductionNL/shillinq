@@ -26,15 +26,15 @@ use OCA\Shillinq\Controller\KnownCostController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\KnownCostBudgetWriter;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The operator-triggered regeneration: who may run it, for which
  * administration, and what comes back.
- *
- * @covers \OCA\Shillinq\Controller\KnownCostController
  */
+#[CoversClass(\OCA\Shillinq\Controller\KnownCostController::class)]
 class KnownCostControllerTest extends TestCase {
 
 	private const SUMMARY = ['created' => 2, 'updated' => 1, 'overridden' => 1, 'skippedFiscalYears' => [2025]];

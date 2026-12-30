@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-003)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-003)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -187,6 +187,37 @@ final class DebtorCreditServiceTest extends TestCase {
 		$this->assertSame('dc-open', $credits[0]['object']['id']);
 		$this->assertSame('used', $credits[0]['object']['state']);
 	}//end testApplyOpenCreditSkipsEmptyAndIdlessCredits()
+
+	/**
+	 * Joris's open credit of 85.00 pays a new request of 60.00 at once: the request is
+	 * settled by credit, the credit keeps 25.00 and stays open (REQ-ORC-004).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-joriss-credit-pays-the-next-event
+	 */
+	public function testOpenCreditPaysTheNextRequestAndKeepsTheRest(): void {
+		$store = new InMemoryObjectServiceStub(
+			[
+				'DebtorCredit' => [
+					['id' => 'dc-joris', 'debtorKey' => 'joris@example.nl', 'administrationId' => 'adm-1', 'state' => 'open', 'amount' => 85.0, 'remaining' => 85.0],
+				],
+			]
+		);
+		$request = self::request(['amount' => 60.0, 'debtor' => ['email' => 'Joris@Example.nl']]);
+
+		$result = $this->service($store)->applyOpenCredit($request, 'app:larpinq');
+
+		$this->assertSame('credit', $result['settlements'][0]['method']);
+		$this->assertSame(60.0, $result['settlements'][0]['amount']);
+		$this->assertSame('dc-joris', $result['settlements'][0]['reference']);
+		$this->assertSame('credit', $result['settledVia'] ?? null);
+		$this->assertNotSame('', (string)($result['settledAt'] ?? ''));
+		$credits = array_values(array_filter($store->saved, static fn (array $save): bool => $save['schema'] === 'DebtorCredit'));
+		$this->assertCount(1, $credits);
+		$this->assertSame(25.0, $credits[0]['object']['remaining']);
+		$this->assertSame('open', $credits[0]['object']['state']);
+	}//end testOpenCreditPaysTheNextRequestAndKeepsTheRest()
 
 	/**
 	 * Keeping credit records an open DebtorCredit row that points at the posted JournalEntry.

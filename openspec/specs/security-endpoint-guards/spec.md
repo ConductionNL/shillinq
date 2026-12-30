@@ -40,6 +40,7 @@ MUST enforce, not merely exist.
 - **THEN** the response is 200 and the submission is deleted
 
 #### Scenario: A guard call that never denies is treated as no guard
+@e2e exclude a review rule for classifying a controller helper, not behaviour a request can reach: whether a helper can deny is judged from its implementation, which the route-auth and semantic-auth gates read statically. No runtime test applies.
 
 - **GIVEN** a controller method body containing a call to a helper named
   `ensure*`/`authorize*`/`require*`
@@ -57,6 +58,7 @@ positional `#[AuthorizedAdminSetting(Application::APP_ID)]` form), never
 `#[NoAdminRequired]`.
 
 #### Scenario: An admin-only monitoring endpoint rejects a non-admin caller
+@e2e exclude covered in part by tests/Unit/Controller/AdminSettingEndpointsAreClosedToUsersTest.php::testNoAdminSettingMethodIsOpenedToUsersOrThePublic (phpunit): every method of the app's controllers that carries `#[AuthorizedAdminSetting]` is neither `#[NoAdminRequired]` nor `#[PublicPage]`, so Nextcloud's middleware has nothing that lets a non-admin through. Not run here: the middleware turning a real non-admin request away, which is the framework's behaviour
 
 - **GIVEN** an authenticated user who is not a Nextcloud admin
 - **WHEN** they call an endpoint annotated `#[AuthorizedAdminSetting]`
@@ -74,6 +76,7 @@ machine-readable kebab-case slug — and the real exception MUST be logged
 server-side via `LoggerInterface->error()`.
 
 #### Scenario: A failed CBS submission deletion returns a slug, not exception text
+@e2e exclude partly covered by tests/Unit/Controller/CBSSubmissionControllerTest.php::testAFailedDeletionHidesTheExceptionTextAndLogsIt (phpunit): the body carries no fragment of the exception and the exception is logged; the controller answers slug `internal` with an unlocalized "Failed to delete CBS submission", not `cbs-submission-delete-failed` with localized text as the scenario says
 
 - **GIVEN** `CBSSubmissionController::destroy()` catches a `\Throwable` while
   deleting the underlying object
@@ -83,6 +86,7 @@ server-side via `LoggerInterface->error()`.
 - **AND** the real exception is logged via `$this->logger->error(...)`
 
 #### Scenario: No response body across the fixed 16 controllers contains raw exception text
+@e2e exclude covered by tests/Unit/Controller/FixedControllersLeakNoExceptionTextTest.php::testNoFixedControllerReturnsRawExceptionText (phpunit) for the 16 controllers; the grep over all of lib/Controller still finds 22 other controllers with the shape (story #4559)
 
 - **GIVEN** the 16 controllers this change modifies
   (`BankStatementImportController`, `BillingIntakeController`,
@@ -105,6 +109,7 @@ insufficient — it cannot distinguish "the guard works" from "the guard denies
 everyone."
 
 #### Scenario: A re-guarded method's test suite covers both directions
+@e2e exclude a review-time rule about the shape of the test suite itself, enforced by the diff check and reviewers (a changed controller method needs its 403 and its success test), not behaviour a request can reach.
 
 - **GIVEN** a controller method fixed by this change
 - **WHEN** its `tests/Unit/Controller/*Test.php` coverage is inspected

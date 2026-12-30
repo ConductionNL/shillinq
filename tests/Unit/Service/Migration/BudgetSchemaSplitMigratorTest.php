@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-003
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-003
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

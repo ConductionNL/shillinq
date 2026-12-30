@@ -890,7 +890,7 @@
               "declaredAmount",
               "euCoFundingAmount"
             ],
-            "description": "Kwartaal-actuals-aggregatie per period + cost-category voor de declaratie-rapportage."
+            "description": "Kwartaal-actuals-aggregatie per period + cost-category voor de declaratie-rapportage. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432."
           }
         },
         "x-openregister-notifications": {

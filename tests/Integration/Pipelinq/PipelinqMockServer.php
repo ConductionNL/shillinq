@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
  */
 
 declare(strict_types=1);

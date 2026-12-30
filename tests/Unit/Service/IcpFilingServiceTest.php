@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-icp-opgaaf/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-icp-opgaaf/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -276,6 +276,62 @@ final class IcpFilingServiceTest extends TestCase {
 		self::assertNotEmpty($this->lastStub->saved['IcpOpgaaf']);
 
 	}//end testCreateCorrectionReattachesEvidence()
+
+	/**
+	 * A correction carries its reason and exactly the corrective line, and is the one saved (REQ-ICP-008).
+	 *
+	 * @return void
+	 */
+	public function testCreateCorrectionCarriesTheReasonAndTheOneCorrectiveLine(): void {
+		$service = $this->buildService([], [], []);
+		$result = $service->createCorrection(
+			administrationId: 'adm-1',
+			correctsPeriod: '2026-Q1',
+			correctiveLines: [
+				['buyerVatId' => 'BE0123456789', 'supplyType' => 'S', 'amountExclVat' => 1200.0],
+			],
+			reason: 'Omitted service supply to BE0123456789'
+		);
+
+		self::assertSame('Omitted service supply to BE0123456789', $result['correctionReason']);
+		self::assertCount(1, $result['lines']);
+		self::assertSame('BE0123456789', $result['lines'][0]['buyerVatId']);
+		self::assertSame('S', $result['lines'][0]['supplyType']);
+		self::assertSame(1200.0, $result['lines'][0]['amountExclVat']);
+		self::assertSame([], $result['evidence'], 'no prior check, so nothing to attach');
+		self::assertSame('2026-Q1', $this->lastStub->saved['IcpOpgaaf'][0]['correctsPeriod']);
+		self::assertSame('Omitted service supply to BE0123456789', $this->lastStub->saved['IcpOpgaaf'][0]['correctionReason']);
+
+	}//end testCreateCorrectionCarriesTheReasonAndTheOneCorrectiveLine()
+
+	/**
+	 * A buyer whose number was found invalid later still gets the original valid evidence,
+	 * and an outage record is not evidence (REQ-ICP-008, REQ-ICP-009).
+	 *
+	 * @return void
+	 */
+	public function testCorrectionKeepsTheOriginalEvidenceWhenTheNumberIsNowInvalid(): void {
+		$validations = [
+			['administrationId' => 'adm-1', 'vatId' => 'BE0123456789', 'valid' => true, 'requestId' => 'ORIGINAL', 'validationTimestamp' => '2026-03-10T09:00:00+00:00'],
+			['administrationId' => 'adm-1', 'vatId' => 'BE0123456789', 'valid' => false, 'requestId' => 'LATER-INVALID', 'validationTimestamp' => '2026-06-01T09:00:00+00:00'],
+			['administrationId' => 'adm-1', 'vatId' => 'BE0123456789', 'valid' => true, 'outage' => true, 'requestId' => 'OUTAGE-REUSE', 'validationTimestamp' => '2026-06-02T09:00:00+00:00'],
+		];
+
+		$service = $this->buildService([], $validations, []);
+		$result = $service->createCorrection(
+			administrationId: 'adm-1',
+			correctsPeriod: '2026-Q1',
+			correctiveLines: [
+				['buyerVatId' => 'BE0123456789', 'supplyType' => 'G', 'amountExclVat' => 500.0],
+			],
+			reason: 'Late goods supply'
+		);
+
+		self::assertCount(1, $result['evidence']);
+		self::assertSame('ORIGINAL', $result['evidence'][0]['requestId']);
+		self::assertTrue($result['evidence'][0]['valid']);
+
+	}//end testCorrectionKeepsTheOriginalEvidenceWhenTheNumberIsNowInvalid()
 
 	/**
 	 * The inspection bundle ZIP carries the XBRL, kenmerk, and supplies CSV (REQ-ICP-010).

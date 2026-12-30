@@ -92,7 +92,7 @@ class DepreciationScheduleGoldenTest extends TestCase {
 				unset($row['id'], $row['uuid'], $row['@self'], $row['journalNumber'], $row['assetRef']);
 				return $row;
 			},
-			$this->store->setSchema($schema)->findAll()
+			$this->store->setSchema($schema)->findAllRows()
 		);
 
 	}//end rows()

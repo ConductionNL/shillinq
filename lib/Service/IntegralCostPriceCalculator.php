@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-5
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use DateTimeZone;
 /**
  * Side-effect-free Integral Cost Price arithmetic helper (REQ-WMO-002).
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-5
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  */
 class IntegralCostPriceCalculator {
 	/**
@@ -65,7 +65,7 @@ class IntegralCostPriceCalculator {
 	 *
 	 * @return int Amount in whole cents (half-even rounding).
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-5
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	public function toCents(mixed $amount): int {
 		return (int)round((float)($amount ?? 0) * 100, 0, PHP_ROUND_HALF_EVEN);
@@ -78,7 +78,7 @@ class IntegralCostPriceCalculator {
 	 *
 	 * @return float Money amount in EUR.
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-5
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	public function fromCents(int $cents): float {
 		return ($cents / 100);
@@ -293,6 +293,8 @@ class IntegralCostPriceCalculator {
 	 *                                   unitLabel, appliedRate, omzetEur, status).
 	 *
 	 * @return array<string,mixed> IKP record matching the schema.
+	 *
+	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md#req-wmo-002
 	 */
 	public function compose(array $input): array {
 		$costs = $this->composeCosts(input: $input);
@@ -306,7 +308,7 @@ class IntegralCostPriceCalculator {
 		);
 
 		return $this->recordHeader(input: $input) + [
-			'componenten' => $this->componentAmounts(costs: $costs),
+			'components' => $this->componentAmounts(costs: $costs),
 			'totalCost' => $this->fromCents(cents: $totaleCostCents),
 		] + $pricing->fields() + [
 			'compliant' => $this->isCompliantPricing(pricing: $pricing, totaleCostCents: $totaleCostCents),

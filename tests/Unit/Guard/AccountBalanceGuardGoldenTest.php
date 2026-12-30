@@ -102,9 +102,9 @@ class AccountBalanceGuardGoldenTest extends TestCase {
 				return array_slice($this->rows, (int)$params['offset'], (int)$params['limit']);
 			}//end findAll()
 		};
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('reg-c');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message, array $context=[]): void {
 				$this->calls[] = ['error', $message, $context];

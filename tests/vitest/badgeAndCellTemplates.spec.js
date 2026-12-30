@@ -7,7 +7,7 @@
  * the budget grid cell (budget only, actual, a text-labelled deviation, an
  * account row).
  *
- * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T4.2
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  * @spec openspec/changes/archive/2026-11-24-budget-grid-view/specs/budget-grid-view/spec.md#req-bgv-004
  */
 

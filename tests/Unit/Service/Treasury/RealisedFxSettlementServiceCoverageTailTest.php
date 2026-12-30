@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Service\Treasury;
 
 use OCA\Shillinq\Service\Treasury\RealisedFxSettlementService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,13 +32,12 @@ use Psr\Log\LoggerInterface;
 /**
  * A duck-typed ObjectService whose findAll() answers null yields no rate
  * rows, so nothing is posted and no lookup failure is logged.
- *
- * @covers \OCA\Shillinq\Service\Treasury\RealisedFxSettlementService
- * @uses   \OCA\Shillinq\Service\Treasury\RealisedFxSettlementRun
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Treasury\RealisedFxSettlementService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Treasury\RealisedFxSettlementRun::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class RealisedFxSettlementServiceCoverageTailTest extends TestCase {
 
 	/**

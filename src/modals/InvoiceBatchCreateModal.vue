@@ -15,7 +15,7 @@
  invoices and on Invoice batches (src/utils/invoiceBatchActions.js), so it
  lives in its own file (hydra gate-13).
 
- @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 -->
 
 <template>
@@ -210,7 +210,7 @@ export default {
 		 * The administration's customers, by name.
 		 *
 		 * @return {Array<object>} Select options.
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 		 */
 		customerOptions() {
 			return this.customerRows.map((customer) => ({
@@ -228,7 +228,7 @@ export default {
 		 * The request the form holds now.
 		 *
 		 * @return {object} The body.
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 		 */
 		body() {
 			return buildBatchRequest({
@@ -247,7 +247,7 @@ export default {
 		 * Why the form cannot be submitted yet, or ''.
 		 *
 		 * @return {string} The reason.
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 		 */
 		problem() {
 			return batchRequestProblem(this.body, t)
@@ -257,7 +257,7 @@ export default {
 		 * The outcome counts of the created batch.
 		 *
 		 * @return {object} The counts.
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 		 */
 		counts() {
 			return batchOutcomeCounts(this.result)
@@ -267,7 +267,7 @@ export default {
 		 * The customers for whom no invoice was written, with the reason.
 		 *
 		 * @return {Array<object>} The outcomes.
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 		 */
 		problems() {
 			const outcomes = Array.isArray(this.result?.outcomes)
@@ -283,7 +283,7 @@ export default {
 	/**
 	 * Load the active administration and its customers.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 	 */
 	async mounted() {
 		this.loading = true
@@ -313,7 +313,7 @@ export default {
 		 *
 		 * @return {object} The line.
 		 *
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 		 */
 		emptyLine() {
 			return emptyBatchLine()
@@ -325,7 +325,7 @@ export default {
 		 * @param {string} id The customer id.
 		 * @return {string} The name.
 		 *
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 		 */
 		customerName(id) {
 			return (
@@ -337,7 +337,7 @@ export default {
 		/**
 		 * Create the batch; a failure keeps the form and its batch reference.
 		 *
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 		 */
 		async submit() {
 			this.error = ''
@@ -359,7 +359,7 @@ export default {
 		/**
 		 * Close, handing back the batch when one was created.
 		 *
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
 		 */
 		close() {
 			this.$emit('close', this.result)

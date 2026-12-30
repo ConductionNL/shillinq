@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\Salarisbureau;
 
 use OCA\Shillinq\Service\External\Salarisbureau\SalarisbureauPayrollRunResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The outcome of a payroll run handed to a salarisbureau.
- *
- * @covers \OCA\Shillinq\Service\External\Salarisbureau\SalarisbureauPayrollRunResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Salarisbureau\SalarisbureauPayrollRunResult::class)]
 final class SalarisbureauPayrollRunResultTest extends TestCase {
 	/**
 	 * The constructor keeps every field and defaults extras to empty.

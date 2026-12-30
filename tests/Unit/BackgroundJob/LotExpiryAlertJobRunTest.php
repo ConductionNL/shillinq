@@ -25,6 +25,7 @@ use DateTimeZone;
 use OCA\Shillinq\BackgroundJob\LotExpiryAlertJob;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,10 +40,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Run the job over a fake store: which lots raise which alerts, how existing
  * alerts are respected, and how failures are contained. "Today" comes from
  * the mocked time factory, never from the clock.
- *
- * @covers \OCA\Shillinq\BackgroundJob\LotExpiryAlertJob
- * @uses   \OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\LotExpiryAlertJob::class)]
+#[UsesClass(\OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem::class)]
 #[UsesClass(ObjectRows::class)]
 class LotExpiryAlertJobRunTest extends TestCase {
 

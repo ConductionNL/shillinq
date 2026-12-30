@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+ * @spec openspec/specs/shillinq-delegate-signing/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -52,7 +52,7 @@ use RuntimeException;
  * SigningConcludedEvent consumed by a listener) — no hard-coded hostnames and
  * no phantom integration registry (REQ-SIGN-001).
  *
- * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+ * @spec openspec/specs/shillinq-delegate-signing/spec.md
  */
 class SigningDelegationService implements SigningDelegationServiceInterface {
 
@@ -108,7 +108,7 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 	 *
 	 * @throws RuntimeException When docudesk is not installed or did not handle the request (fail-closed).
 	 *
-	 * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
 	 */
 	public function requestSignature(
 		array $financeObject,
@@ -218,7 +218,7 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 	 *
 	 * @return string The level as filinq names it.
 	 *
-	 * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
 	 */
 	private static function filinqLevel(string $level): string {
 		$codes = [
@@ -349,7 +349,7 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 	 *
 	 * @return array<string,mixed> Updated finance object.
 	 *
-	 * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
 	 */
 	public function onSigningCallback(
 		array $financeObject,

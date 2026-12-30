@@ -53,7 +53,7 @@ interface RevenueCutoffServiceInterface {
 	 *
 	 * @return array{data: array<int,array<string,mixed>>, total: int}
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-17
 	 */
 	public function compute(string $administrationId, string $periodEnd, array $billedByContract = []): array;
 }//end interface

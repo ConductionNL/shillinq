@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refusal carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException::class)]
 final class ChartTemplateRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and older InvalidArgumentException catches still match.

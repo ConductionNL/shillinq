@@ -32,6 +32,8 @@ use OCA\Shillinq\Service\Migration\GlLineFiscalYearBackfillMigrator;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,11 +41,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests the register wiring of BackfillGlLineFiscalYear.
- *
- * @covers \OCA\Shillinq\Repair\BackfillGlLineFiscalYear
- *
- * @uses \OCA\Shillinq\Service\Migration\GlLineFiscalYearBackfillMigrator
  */
+#[CoversClass(\OCA\Shillinq\Repair\BackfillGlLineFiscalYear::class)]
+#[UsesClass(\OCA\Shillinq\Service\Migration\GlLineFiscalYearBackfillMigrator::class)]
 final class BackfillGlLineFiscalYearTest extends TestCase {
 
 	/**

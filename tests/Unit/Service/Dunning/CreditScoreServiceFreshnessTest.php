@@ -27,6 +27,8 @@ use OCA\Shillinq\Service\Dunning\CreditScoreService;
 use OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService;
 use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -34,12 +36,12 @@ use Psr\Log\NullLogger;
 require_once __DIR__ . '/../InMemoryObjectService.php';
 
 /**
- * @covers \OCA\Shillinq\Service\Dunning\CreditScoreService
- * @uses   \OCA\Shillinq\Service\Dunning\CreditScoreQuery
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\Dunning\CreditScoreService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Dunning\CreditScoreQuery::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 class CreditScoreServiceFreshnessTest extends TestCase {
 	use BacksObjectService;
 

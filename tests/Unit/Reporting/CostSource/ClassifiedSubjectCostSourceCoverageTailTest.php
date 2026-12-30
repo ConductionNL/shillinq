@@ -27,6 +27,8 @@ use OCA\Shillinq\Reporting\CostSource\ClassifiedSubjectCostSource;
 use OCA\Shillinq\Service\HrmqCostRateAdapter;
 use OCA\Shillinq\Service\SubjectCostService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,12 +36,11 @@ use Psr\Log\LoggerInterface;
 /**
  * An hours read that answers something other than an array leaves the source
  * without rows, and no cost is computed.
- *
- * @covers \OCA\Shillinq\Reporting\CostSource\ClassifiedSubjectCostSource
- * @uses   \OCA\Shillinq\Reporting\CostSource\SubjectCostSourceConfiguration
- * @uses   \OCA\Shillinq\Reporting\CostSource\ReportPeriod
- * @uses   \OCA\Shillinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Shillinq\Reporting\CostSource\ClassifiedSubjectCostSource::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\CostSource\SubjectCostSourceConfiguration::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\CostSource\ReportPeriod::class)]
+#[UsesClass(\OCA\Shillinq\Support\FleetAppId::class)]
 final class ClassifiedSubjectCostSourceCoverageTailTest extends TestCase {
 
 	/**

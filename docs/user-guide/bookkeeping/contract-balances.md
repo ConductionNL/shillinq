@@ -22,9 +22,9 @@ Exactly one of the two is non-zero for a given contract / period.
 **Bookkeeping → Revenue Recognition (IFRS 15) → Contract Balances** lists one
 row per contract per period:
 
-- `assetAmount`, `accrualAmount` — when recognised > billed.
-- `liabilityAmount`, `deferredRevenueAmount` — when billed > recognised.
-- `priorPeriodBalance`, `currentPeriodMovement` — for trend analysis.
+- `assetAmount`, `accrualAmount`. When recognised > billed.
+- `liabilityAmount`, `deferredRevenueAmount`. When billed > recognised.
+- `priorPeriodBalance`, `currentPeriodMovement`. For trend analysis.
 
 Filter by customer for receivables-style cash-flow planning.
 
@@ -39,8 +39,8 @@ Every night a scheduled job runs the IFRS 15.116-119 derivation:
    revenue control accounts.
 5. POST fresh GL lines for the current snapshot.
 
-The reverse-then-post pattern is **idempotent** — re-running on the same
-snapshot yields identical rows and identical GL — so a retry after a transient
+The reverse-then-post pattern is **idempotent**. Re-running on the same
+snapshot yields identical rows and identical GL. So a retry after a transient
 failure is safe.
 
 ## Fiscal-period open check
@@ -50,7 +50,7 @@ open flag. If the period is **closed**, the cut-off job:
 
 - still computes the read-only snapshot (so a controller can inspect what
   *would* post),
-- but does **not** write GL lines — instead it logs a
+- but does **not** write GL lines: instead it logs a
   `period_closed_no_post` event and exits zero.
 
 This is the "fails gracefully if period closed" behaviour the integration
@@ -75,7 +75,7 @@ If the cut-off fails mid-run (e.g. the database is briefly offline):
 
 1. The reverse-then-post pattern means there is no half-written state.
 2. Re-run the job by triggering `GET /api/revenue/cutoff` with the same
-   `period_end` parameter — see the
+   `period_end` parameter. See the
    [Revenue Recognition API](../../api/revenue-recognition.md).
 3. Confirm the audit-trail log shows two runs for the period; the second
    run produced identical rows.

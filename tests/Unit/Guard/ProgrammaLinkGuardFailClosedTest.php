@@ -24,15 +24,14 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\ProgrammaLinkGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
-/**
- * @covers \OCA\Shillinq\Guard\ProgrammaLinkGuard
- */
+#[CoversClass(\OCA\Shillinq\Guard\ProgrammaLinkGuard::class)]
 final class ProgrammaLinkGuardFailClosedTest extends TestCase {
 	use DelegatesObjectService;
 

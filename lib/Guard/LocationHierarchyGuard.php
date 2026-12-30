@@ -23,8 +23,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-7
- * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-18
+ * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-18
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,8 +47,8 @@ use Psr\Log\LoggerInterface;
  * All methods receive pre-fetched location arrays from the OR engine; no direct DB
  * access occurs here.
  *
- * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-7
- * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-18
+ * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-18
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -83,7 +83,7 @@ class LocationHierarchyGuard {
 	 *
 	 * @throws InvalidArgumentException When hierarchy depth would exceed MAX_DEPTH.
 	 *
-	 * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-7
 	 */
 	public function validateDepth(?string $parentLocationId, array $allLocations): void {
 		if ($parentLocationId === null) {
@@ -119,7 +119,7 @@ class LocationHierarchyGuard {
 	 *
 	 * @throws InvalidArgumentException When circular reference would be created.
 	 *
-	 * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-18
 	 */
 	public function validateNoCircle(string $locationId, ?string $parentLocationId, array $allLocations): void {
 		if ($parentLocationId === null) {
@@ -148,7 +148,7 @@ class LocationHierarchyGuard {
 	 *
 	 * @return int Total number of descendant locations at all depth levels.
 	 *
-	 * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-7
 	 */
 	public function countDescendants(string $locationId, array $allLocations): int {
 		$count = 0;
@@ -173,7 +173,7 @@ class LocationHierarchyGuard {
 	 *
 	 * @return string Full slash-separated path from warehouse root (e.g. "W-01 / Z-01 / B-100").
 	 *
-	 * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-7
 	 */
 	public function buildPath(array $location, array $allLocations): string {
 		$segments = [$location['locationCode'] ?? $location['name'] ?? ''];
@@ -203,7 +203,7 @@ class LocationHierarchyGuard {
 	 *
 	 * @return int Depth in hierarchy (0 = warehouse, max 3 = bin per REQ-LOC-003).
 	 *
-	 * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-7
 	 */
 	public function computeDepth(array $location, array $allLocations): int {
 		$depth   = 0;
@@ -227,7 +227,7 @@ class LocationHierarchyGuard {
 	 *
 	 * @return string One of: 'In Stock', 'Low Stock', 'Empty', 'Over Capacity'.
 	 *
-	 * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-inventory-multi-warehouse/tasks.md#task-19
 	 */
 	public function stockBadge(float $stockQuantity, ?float $capacity): string {
 		if ($stockQuantity <= 0.0) {

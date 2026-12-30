@@ -62,7 +62,7 @@ interface ContributionDeclineServiceInterface {
 	 *
 	 * @return string One of DECLINED, FORBIDDEN, DOWNSTREAM_ERROR.
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function decline(array $claims, string $target, ?DateTimeImmutable $now = null): string;
 }//end interface

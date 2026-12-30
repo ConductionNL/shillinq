@@ -46,7 +46,7 @@ interface VendorPerformanceAggregationInterface {
 	 *
 	 * @return array<int,array<string,mixed>> The persisted scorecards.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function aggregateAdministrationForPeriod(string $administrationId, string $period): array;
 }//end interface

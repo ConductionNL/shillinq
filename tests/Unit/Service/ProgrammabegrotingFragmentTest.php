@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md
+ * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -103,7 +103,7 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 			'Voorziening',
 			'Paragraaf',
 			'Meerjarenraming',
-			'Begrotingswijziging',
+			'BudgetAmendment',
 		];
 		foreach ($expected as $name) {
 			self::assertArrayHasKey($name, $schemas, "Fragment must declare $name");
@@ -141,7 +141,7 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 	 * @return void
 	 */
 	public function testBegrotingswijzigingLifecycleWiredToGuard(): void {
-		$schema = $this->fragment()['components']['schemas']['Begrotingswijziging'];
+		$schema = $this->fragment()['components']['schemas']['BudgetAmendment'];
 		$lifecycle = $schema['x-openregister-lifecycle'];
 		self::assertSame(
 			'OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard::canVaststellen',

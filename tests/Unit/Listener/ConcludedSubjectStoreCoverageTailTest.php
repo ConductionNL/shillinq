@@ -24,16 +24,17 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Listener\ConcludedSubjectStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A found entity whose serialisation is not an array counts as not found.
- *
- * @covers \OCA\Shillinq\Listener\ConcludedSubjectStore
- * @uses   \OCA\Shillinq\Listener\SubjectRef
- * @uses   \OCA\Shillinq\Listener\FoundSubject
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Listener\ConcludedSubjectStore::class)]
+#[UsesClass(\OCA\Shillinq\Listener\SubjectRef::class)]
+#[UsesClass(\OCA\Shillinq\Listener\FoundSubject::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ConcludedSubjectStoreCoverageTailTest extends TestCase {
 
 	/**

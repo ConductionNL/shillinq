@@ -22,15 +22,15 @@ namespace OCA\Shillinq\Tests\Unit\Service\Migration;
 
 use OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator;
 use OCA\Shillinq\Service\Migration\GlLineFiscalYearBackfillMigrator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rows that are not rows, blank values and unusable identities are skipped,
  * never stamped.
- *
- * @covers \OCA\Shillinq\Service\Migration\GlLineFiscalYearBackfillMigrator
- * @covers \OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator
  */
+#[CoversClass(\OCA\Shillinq\Service\Migration\GlLineFiscalYearBackfillMigrator::class)]
+#[CoversClass(\OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator::class)]
 final class GlLineBackfillEdgeCasesTest extends TestCase {
 
 	/**

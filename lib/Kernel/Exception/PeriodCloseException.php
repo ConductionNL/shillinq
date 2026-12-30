@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ namespace OCA\Shillinq\Kernel\Exception;
 /**
  * Carries a stable status sentinel for HTTP mapping in the controller.
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
  */
 class PeriodCloseException extends \RuntimeException {
 
@@ -59,7 +59,7 @@ class PeriodCloseException extends \RuntimeException {
 	 *
 	 * @return string The status sentinel.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
 	 */
 	public function getStatus(): string {
 		return $this->status;

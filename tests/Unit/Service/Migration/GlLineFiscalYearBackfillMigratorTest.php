@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Migration;
 
 use OCA\Shillinq\Service\Migration\GlLineFiscalYearBackfillMigrator;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -42,13 +43,13 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * A transaction carrying no fiscal year is not indexed at all.
 	 *
 	 * Indexing it against `''` would let classify() call a line resolved while
 	 * stamping an empty year — a row that counts as backfilled and answers
 	 * nothing, which is the exact failure the whole step exists to avoid.
 	 */
+	#[Test]
 	public function testTransactionWithoutFiscalYearIsNotIndexed(): void {
 		$index = $this->migrator->indexFiscalYearsByTransaction([
 			['id' => 'tx-1', 'fiscalYearId' => 'fy-2026-nl'],
@@ -61,9 +62,9 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * A transaction is indexed under every identity a line might reference it by.
 	 */
+	#[Test]
 	public function testTransactionIndexedUnderEveryIdentity(): void {
 		$index = $this->migrator->indexFiscalYearsByTransaction([
 			[
@@ -82,9 +83,9 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * A line with no resolvable parent is UNRESOLVABLE, not silently stamped.
 	 */
+	#[Test]
 	public function testUnresolvableLineIsClassifiedNotStamped(): void {
 		$index = $this->migrator->indexFiscalYearsByTransaction([
 			['id' => 'tx-1', 'fiscalYearId' => 'fy-2026-nl'],
@@ -105,13 +106,13 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * A line that already carries a fiscal year is never rewritten.
 	 *
 	 * Re-pointing a posted line to a different year is a bigger decision than
 	 * a backfill gets to make, so the existing value wins even when the parent
 	 * now disagrees.
 	 */
+	#[Test]
 	public function testExistingFiscalYearIsNeverOverwritten(): void {
 		$line = ['transactionId' => 'tx-1', 'fiscalYearId' => 'fy-2025-nl'];
 
@@ -122,9 +123,9 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * Stamping preserves every other field on the row.
 	 */
+	#[Test]
 	public function testStampPreservesEveryOtherField(): void {
 		$line = [
 			'transactionId' => 'tx-1',
@@ -142,7 +143,6 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * One unresolvable row does NOT abort the batch.
 	 *
 	 * This is the deliberate difference from the administration backfill, where
@@ -151,6 +151,7 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	 * unresolved row shows up as a null bucket, which is visible. Aborting here
 	 * would trade a visible gap for no backfill at all.
 	 */
+	#[Test]
 	public function testUnresolvableRowDoesNotAbortTheBatch(): void {
 		$report = $this->migrator->backfillBatch(
 			[
@@ -173,11 +174,11 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * A parent that disagrees with an already-stamped line is REPORTED.
 	 *
 	 * Silently keeping either value hides a real inconsistency in posted books.
 	 */
+	#[Test]
 	public function testDisagreementWithParentIsReported(): void {
 		$report = $this->migrator->backfillBatch(
 			[['transactionId' => 'tx-1', 'fiscalYearId' => 'fy-2024-nl']],
@@ -192,9 +193,9 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * A second run over already-backfilled rows writes nothing.
 	 */
+	#[Test]
 	public function testSecondRunIsANoOp(): void {
 		$lines = [['transactionId' => 'tx-1']];
 		$transactions = [['id' => 'tx-1', 'fiscalYearId' => 'fy-2026-nl']];
@@ -210,9 +211,9 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * countMissingFiscalYearId() reports a TOTAL, including blank strings.
 	 */
+	#[Test]
 	public function testCountMissingCountsBlanksAsMissing(): void {
 		$this->assertSame(3, $this->migrator->countMissingFiscalYearId([
 			['fiscalYearId' => 'fy-2026-nl'],
@@ -223,9 +224,9 @@ class GlLineFiscalYearBackfillMigratorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * A report that accounts for fewer rows than were seen is refused.
 	 */
+	#[Test]
 	public function testCountMismatchThrows(): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessageMatches('/classified/');

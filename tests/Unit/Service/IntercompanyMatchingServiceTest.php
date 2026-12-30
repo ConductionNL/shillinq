@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-15
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -247,6 +247,77 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 		self::assertNotContains('EliminationJournal', $stub->savedSchemas);
 
 	}//end testMatchRelationPeriodOutsideRaisesMismatch()
+
+	/**
+	 * Binnen-tolerantie auto-resolve: EUR 7 apart on EUR 100,000 is within the
+	 * EUR 10 and 0.5% limits, so the pair is stamped within-tolerance and the
+	 * common amount is eliminated without a mismatch for the manual queue.
+	 *
+	 * @return void
+	 */
+	public function testSevenEuroDifferenceIsWithinToleranceAndEliminatesTheCommonAmount(): void {
+		$stub = $this->buildStub(
+			relations: [
+				[
+					'relationId' => 'rel1',
+					'administrationId' => 'adm1',
+					'entityAId' => 'entA',
+					'entityBId' => 'entB',
+					'defaultAccountA' => '8200',
+					'defaultAccountB' => '4400',
+					'toleranceAbsolute' => 10.0,
+					'toleranceRelative' => 0.5,
+				],
+			],
+			transactions: [
+				['id' => 't1', 'sourceAdministrationId' => 'entA', 'debitAmount' => 100000.0, 'creditAmount' => 0.0, 'currency' => 'EUR'],
+				['id' => 't2', 'sourceAdministrationId' => 'entB', 'debitAmount' => 99993.0, 'creditAmount' => 0.0, 'currency' => 'EUR'],
+			]
+		);
+
+		$match = $this->service($stub)->matchRelationPeriod('rel1', 'period-1');
+
+		self::assertSame('within-tolerance', $match['matchStatus']);
+		self::assertContains('EliminationJournal', $stub->savedSchemas);
+		self::assertNotContains('IntercompanyMismatch', $stub->savedSchemas);
+		self::assertSame(99993.0, $stub->savedObjects['EliminationJournal'][0]['totalDebit']);
+
+	}//end testSevenEuroDifferenceIsWithinToleranceAndEliminatesTheCommonAmount()
+
+	/**
+	 * Buiten-tolerantie: EUR 15 apart exceeds the EUR 10 absolute limit, so the
+	 * pair is stamped outside-tolerance, nothing is eliminated and the mismatch
+	 * goes to the exception queue.
+	 *
+	 * @return void
+	 */
+	public function testFifteenEuroDifferenceIsOutsideToleranceAndQueuesAMismatch(): void {
+		$stub = $this->buildStub(
+			relations: [
+				[
+					'relationId' => 'rel1',
+					'administrationId' => 'adm1',
+					'entityAId' => 'entA',
+					'entityBId' => 'entB',
+					'defaultAccountA' => '8200',
+					'defaultAccountB' => '4400',
+					'toleranceAbsolute' => 10.0,
+					'toleranceRelative' => 0.0,
+				],
+			],
+			transactions: [
+				['id' => 't1', 'sourceAdministrationId' => 'entA', 'debitAmount' => 100000.0, 'creditAmount' => 0.0, 'currency' => 'EUR'],
+				['id' => 't2', 'sourceAdministrationId' => 'entB', 'debitAmount' => 99985.0, 'creditAmount' => 0.0, 'currency' => 'EUR'],
+			]
+		);
+
+		$match = $this->service($stub)->matchRelationPeriod('rel1', 'period-1');
+
+		self::assertSame('outside-tolerance', $match['matchStatus']);
+		self::assertContains('IntercompanyMismatch', $stub->savedSchemas);
+		self::assertNotContains('EliminationJournal', $stub->savedSchemas);
+
+	}//end testFifteenEuroDifferenceIsOutsideToleranceAndQueuesAMismatch()
 
 	/**
 	 * Matched intercompany sales eliminate cleanly: 100,000 booked on both

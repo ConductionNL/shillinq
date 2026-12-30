@@ -17,18 +17,18 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\InvoiceGenerationService;
 use OCA\Shillinq\Service\TimeIntakeService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * The body parser before it is split into named steps.
- *
- * @covers \OCA\Shillinq\Service\TimeIntakeService
- * @uses \OCA\Shillinq\Service\TimeIntakePayloadParser
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\TimeIntakePayloadParser::class)]
+#[CoversClass(\OCA\Shillinq\Service\TimeIntakeService::class)]
+#[UsesClass(\OCA\Shillinq\Service\TimeIntakePayloadParser::class)]
 final class TimeIntakeStructureTest extends TestCase {
 
 	/**

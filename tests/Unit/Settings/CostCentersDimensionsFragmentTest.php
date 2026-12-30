@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-cost-centers-dimensions/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-cost-centers-dimensions/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

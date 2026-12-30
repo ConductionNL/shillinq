@@ -26,6 +26,8 @@ use OCA\Shillinq\Repair\AlignPurchaseOrderStatusCode;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -117,12 +119,12 @@ final class AlignPurchaseOrderStore {
 /**
  * An order sent under the old field gets the declared state once.
  *
- * @covers \OCA\Shillinq\Repair\AlignPurchaseOrderStatusCode
- * @uses \OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
  *
  * @spec openspec/changes/archive/2026-11-24-purchasing-order-dispatch-and-receipt/tasks.md#task-1.1
  */
+#[CoversClass(\OCA\Shillinq\Repair\AlignPurchaseOrderStatusCode::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class AlignPurchaseOrderStatusCodeTest extends TestCase {
 
 	/**

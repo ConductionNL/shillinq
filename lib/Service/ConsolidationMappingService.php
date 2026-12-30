@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-19
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
  * Pre-positioned hooks for the future bookkeeping-consolidatie spec
  * (REQ-MA-005).
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-19
  *
  * @SuppressWarnings(PHPMD.LongVariable) Pre-existing debt (issue #506):
  *     not in the project's calibrated length threshold; deferred pending
@@ -87,7 +87,7 @@ class ConsolidationMappingService {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-19
 	 */
 	public function findActiveMapping(string $sourceAdministrationId, string $destinationAdministrationId, ?DateTimeImmutable $asOf = null): ?array {
 		if (in_array('', [$sourceAdministrationId, $destinationAdministrationId], true) === true) {
@@ -135,7 +135,7 @@ class ConsolidationMappingService {
 	 *
 	 * @return string The destination GL account number.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-19
 	 */
 	public function applyAccountRule(array $mapping, string $sourceAccount): string {
 		if ($sourceAccount === '') {
@@ -187,7 +187,7 @@ class ConsolidationMappingService {
 	 *
 	 * @return array{mapped:array<int,array{source:string,destination:string}>,unmapped:array<int,string>}
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-19
 	 */
 	public function applyMapping(array $mapping, array $sourceAccounts): array {
 		$mapped = [];
@@ -214,7 +214,7 @@ class ConsolidationMappingService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-19
 	 */
 	public function shouldEliminate(array $intercompanyEntry): bool {
 		if ((bool)($intercompanyEntry['eliminateOnConsolidation'] ?? false) === false) {
@@ -244,7 +244,7 @@ class ConsolidationMappingService {
 	 *
 	 * @return string|null The elimination GL account number, or null when unconfigured.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-19
 	 */
 	public function resolveEliminationAccount(array $intercompanyEntry, ?array $mapping): ?string {
 		$explicit = (string)($intercompanyEntry['eliminationAccount'] ?? '');
@@ -273,7 +273,7 @@ class ConsolidationMappingService {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-19
 	 */
 	public function pickMostRecent(iterable $candidates, DateTimeImmutable $asOf): ?array {
 		$pick = new MappingPick();

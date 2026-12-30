@@ -255,7 +255,7 @@
         },
         "x-openregister-aggregations": {
           "rateByCountryCategoryDate": {
-            "description": "Declarative shape of the rate resolution OssRateResolver performs: select the EuVatRate row for (countryCode, rateCategory) whose validFrom <= invoiceDate and (validUntil is null or validUntil >= invoiceDate). When the OR aggregation engine cannot express the validity-window selection, OssRateResolver computes it in PHP from the real ObjectService API.",
+            "description": "Declarative shape of the rate resolution OssRateResolver performs: select the EuVatRate row for (countryCode, rateCategory) whose validFrom <= invoiceDate and (validUntil is null or validUntil >= invoiceDate). When the OR aggregation engine cannot express the validity-window selection, OssRateResolver computes it in PHP from the real ObjectService API. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "EuVatRate",
             "groupBy": [
               "countryCode",
@@ -341,7 +341,7 @@
         },
         "x-openregister-aggregations": {
           "b2cEuTurnoverByYear": {
-            "description": "Declarative shape of the counter OssThresholdGuard computes: sum Invoice.netAmount for invoices whose ossContext.ossEligible is true within the calendar year, excluding cancelled invoices, credit notes and B2B reverse-charge supplies. Grouped by destination country and quarter for the breakdown. The PHP guard is the ADR-031 fallback for the cross-period, conditional sum.",
+            "description": "Declarative shape of the counter OssThresholdGuard computes: sum Invoice.netAmount for invoices whose ossContext.ossEligible is true within the calendar year, excluding cancelled invoices, credit notes and B2B reverse-charge supplies. Grouped by destination country and quarter for the breakdown. The PHP guard is the ADR-031 fallback for the cross-period, conditional sum. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "administrationId",
               "ossContext.destinationCountry"
@@ -592,7 +592,7 @@
         },
         "x-openregister-aggregations": {
           "linesByCountryRate": {
-            "description": "Declarative shape of the quarterly aggregation OssReturnGenerator performs: group OSS-eligible Invoice/CreditNote lines in the period by (ossContext.destinationCountry, ossContext.appliedRateCategory), summing taxable base and VAT amount net of credit notes. The PHP service is the ADR-031 fallback for the cross-document, conditional group-by.",
+            "description": "Declarative shape of the quarterly aggregation OssReturnGenerator performs: group OSS-eligible Invoice/CreditNote lines in the period by (ossContext.destinationCountry, ossContext.appliedRateCategory), summing taxable base and VAT amount net of credit notes. The PHP service is the ADR-031 fallback for the cross-document, conditional group-by. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "ossContext.destinationCountry",
               "ossContext.appliedRateCategory"

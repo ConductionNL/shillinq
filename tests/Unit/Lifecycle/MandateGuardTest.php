@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-sepa-direct-debit/specs/bookkeeping-sepa-direct-debit/spec.md
+ * @spec openspec/specs/bookkeeping-sepa-direct-debit/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -60,6 +60,26 @@ class MandateGuardTest extends TestCase {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
 		self::assertTrue($this->guard->canActivate(mandateId: 'm1', object: $object));
 	}//end testCoreConsumerActivates()
+
+	/**
+	 * The registered CORE mandate of the scenario, with all its fields, may activate (REQ-SDD-001).
+	 *
+	 * @return void
+	 */
+	public function testTheRegisteredCoreMandateActivatesWithItsOwnReference(): void {
+		$object = [
+			'scheme' => 'CORE',
+			'type' => 'recurring',
+			'debtorIban' => 'NL91ABNA0417164300',
+			'debtorAccountType' => 'consumer',
+			'signedAt' => '2026-05-10',
+			'signedBy' => 'J. de Vries',
+			'mandateReference' => 'MAND-2026-0042',
+		];
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canActivate(mandateId: 'm1', object: $object));
+	}//end testTheRegisteredCoreMandateActivatesWithItsOwnReference()
 
 	/**
 	 * B2B + consumer is a scheme mismatch and cannot activate (REQ-SDD-001).
