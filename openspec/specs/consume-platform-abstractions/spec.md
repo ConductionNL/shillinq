@@ -94,6 +94,8 @@ in the owning repository.
 - **AND** shillinq MUST document the real path/auth shape (`docs/api/third-party-rest-access.md`) so a third-party integrator is not misled by OpenRegister's own self-generated OAS
 - **AND** the enforcement/import gaps MUST be filed as a follow-up issue in the openconnector repository
 
+@e2e exclude covered in part by tests/Unit/Scenario/ThirdPartyGatewayBoundaryScenarioTest.php::testNoGatewayEndpointOrConsumerConfigurationIsShippedAndThePathIsDocumented (phpunit: no Endpoint or Consumer fragment is shipped and docs/api/third-party-rest-access.md documents the real path; the follow-up issue in openconnector is a tracker item no test can hold)
+
 ### Requirement: REQ-CPA-005 — Evidence-bearing record types SHALL expose the files leaf on their detail pages
 
 Every record type whose schema stores a document/attachment URI SHALL render

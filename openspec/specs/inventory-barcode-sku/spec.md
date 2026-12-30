@@ -68,6 +68,8 @@ transformations (ADR-031 exception path applies).
 - **WHEN** the SKU generator is invoked with the product and template
 - **THEN** the generated SKU MUST be `AP-NK-M-000` (per the template rules mapping Apparel→AP, Nike→NK, and color→hex)
 
+@e2e exclude covered by tests/Unit/Service/SkuGeneratorTest.php::testApparelTemplateProducesMappedSku (phpunit)
+
 #### Scenario: Reviewer confirms SKU template file structure is valid JSON
 
 - **GIVEN** `lib/Settings/sku-templates.json` exists and is valid JSON
@@ -190,6 +192,8 @@ objects without these fields remain valid.
 - **GIVEN** a product with no `skuTemplate`, `defaultBarcode`, or `barcodeFormat` fields
 - **WHEN** the product is read from the register
 - **THEN** the product MUST validate successfully (fields are optional).
+
+@e2e exclude covered by tests/Unit/Scenario/InventoryItemBarcodeFieldsScenarioTest.php::testAnItemWithoutTheBarcodeFieldsStillValidates (phpunit)
 
 #### Scenario: New product can be created with barcode template
 

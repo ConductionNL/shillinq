@@ -96,6 +96,30 @@ class CreateComplianceReportActionTest extends TestCase {
 	}//end testTheReportCarriesTheResultsAndTheScore()
 
 	/**
+	 * Scenario: Compliance score is auto-calculated from passing rules.
+	 *
+	 * Five rules, four pass and one fails: the score is 80, all five rules are listed in order
+	 * with their outcome, and the report is still a draft.
+	 *
+	 * @return void
+	 */
+	public function testFourPassingRulesOutOfFiveScoreEightyAndListAllFive(): void {
+		$results = [
+			['ruleNumber' => 'R1', 'status' => 'pass'],
+			['ruleNumber' => 'R2', 'status' => 'pass'],
+			['ruleNumber' => 'R3', 'status' => 'fail'],
+			['ruleNumber' => 'R4', 'status' => 'pass'],
+			['ruleNumber' => 'R5', 'status' => 'pass'],
+		];
+		$base   = CreateComplianceReportAction::reportFor(account: ['id' => 'a'], now: new DateTimeImmutable('2026-01-02T03:04:05+00:00'));
+		$report = CreateComplianceReportAction::withResults(report: $base, criteriaResults: $results);
+
+		$this->assertSame(80.0, $report['complianceScore']);
+		$this->assertSame($results, $report['criteriaResults']);
+		$this->assertSame('draft', $report['status']);
+	}//end testFourPassingRulesOutOfFiveScoreEightyAndListAllFive()
+
+	/**
 	 * The rules are evaluated before the service is scoped to ComplianceReport, because the
 	 * validator scopes the same shared service to BankingRule; the report is saved under its own schema.
 	 *
