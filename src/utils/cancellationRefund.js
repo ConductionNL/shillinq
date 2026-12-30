@@ -54,13 +54,56 @@ function bracketFee(bracket, cost) {
  * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
  */
 export function estimateRefund(appointment, now = new Date()) {
-	const cost = Math.max(0, Number(appointment?.appointmentCost || 0))
-	const brackets = appointment?.appliedPolicy?.lateFeeBrackets
-	const start = new Date(String(appointment?.startTime || ''))
-	if (cost === 0 || !Array.isArray(brackets) || brackets.length === 0 || Number.isNaN(start.getTime())) {
-		return { fee: 0, refund: cost }
-	}
-	const bracket = matchBracket(brackets, wholeDaysBetween(now, start))
+	const cost = costOf(appointment)
+	const bracket = cost === 0 ? null : bracketAt(appointment, now)
 	const fee = bracket ? bracketFee(bracket, cost) : 0
 	return { fee, refund: cost - fee }
+}
+
+/**
+ * The late-fee bracket that applies when cancelling at `now`.
+ *
+ * @param {object} appointment The appointment: startTime, appliedPolicy.lateFeeBrackets.
+ * @param {Date} now The moment of cancelling.
+ * @return {object|null} The bracket, null without a policy or a valid start.
+ */
+function bracketAt(appointment, now) {
+	const brackets = lateFeeBrackets(appointment)
+	const start = startOf(appointment)
+	if (brackets.length === 0 || start === null) {
+		return null
+	}
+	return matchBracket(brackets, wholeDaysBetween(now, start))
+}
+
+/**
+ * The cost of the appointment in cents.
+ *
+ * @param {object} appointment The appointment.
+ * @return {number} The cost, 0 when it has none.
+ */
+function costOf(appointment) {
+	return Math.max(0, Number(appointment?.appointmentCost || 0))
+}
+
+/**
+ * The start of the appointment.
+ *
+ * @param {object} appointment The appointment.
+ * @return {Date|null} The start, null when it has none or it is not a date.
+ */
+function startOf(appointment) {
+	const start = new Date(String(appointment?.startTime || ''))
+	return Number.isNaN(start.getTime()) ? null : start
+}
+
+/**
+ * The late-fee brackets the appointment was booked under.
+ *
+ * @param {object} appointment The appointment.
+ * @return {Array<object>} The brackets, empty without a policy.
+ */
+function lateFeeBrackets(appointment) {
+	const brackets = appointment?.appliedPolicy?.lateFeeBrackets
+	return Array.isArray(brackets) ? brackets : []
 }

@@ -37,7 +37,7 @@ final class CancellationPolicySnapshotTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStoredPolicyKeepsItsFiveFields(): void {
-		$snapshot = (new CancellationPolicySnapshot())->snapshotOf(
+		$snapshot = (new CancellationPolicySnapshot(registerSlug: 'shillinq'))->snapshotOf(
 			policy: [
 				'policyId' => 'pol-1',
 				'minNoticeDays' => '2',
@@ -109,7 +109,7 @@ final class CancellationPolicySnapshotTest extends TestCase {
 			}
 		};
 
-		$snapshot = (new CancellationPolicySnapshot())->forAdministration(objectService: $service, registerSlug: 'shillinq', administrationId: 'adm-1');
+		$snapshot = (new CancellationPolicySnapshot(registerSlug: 'shillinq'))->forAdministration(objectService: $service, administrationId: 'adm-1');
 
 		$this->assertSame(expected: 'shillinq', actual: $service->seen['register']);
 		$this->assertSame(expected: 'CancellationPolicy', actual: $service->seen['schema']);
@@ -173,9 +173,9 @@ final class CancellationPolicySnapshotTest extends TestCase {
 				throw new RuntimeException('register unavailable');
 			}
 		};
-		$snapshot = new CancellationPolicySnapshot();
+		$snapshot = new CancellationPolicySnapshot(registerSlug: 'shillinq');
 
-		$this->assertNull(actual: $snapshot->forAdministration(objectService: $empty, registerSlug: 'shillinq', administrationId: 'adm-1'));
-		$this->assertNull(actual: $snapshot->forAdministration(objectService: $failing, registerSlug: 'shillinq', administrationId: 'adm-1'));
+		$this->assertNull(actual: $snapshot->forAdministration(objectService: $empty, administrationId: 'adm-1'));
+		$this->assertNull(actual: $snapshot->forAdministration(objectService: $failing, administrationId: 'adm-1'));
 	}//end testWithoutAnActivePolicyThereIsNoSnapshot()
 }//end class

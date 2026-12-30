@@ -51,6 +51,13 @@ use Throwable;
  */
 class AppointmentCancelController extends Controller {
 	/**
+	 * The cancellation fields the route answers with.
+	 *
+	 * @var array<int, string>
+	 */
+	private const ANSWER_FIELDS = ['appointmentId', 'cancelledAt', 'cancelledReason', 'refundAmount', 'refundStatus', 'cancelledBy'];
+
+	/**
 	 * Construct the controller.
 	 *
 	 * @param IRequest $request The request.
@@ -89,18 +96,11 @@ class AppointmentCancelController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function cancel(string $appointmentId = ''): JSONResponse {
-		$userId = $this->context->currentUserId();
-		if ($userId === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
+		$userId        = $this->context->currentUserId();
 		$appointmentId = trim($appointmentId);
-		if ($appointmentId === '') {
-			return new JSONResponse(['error' => 'appointmentId is required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		if ($this->settings->isOpenRegisterAvailable() === false) {
-			return new JSONResponse(['error' => 'OpenRegister unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		$refusal       = $this->preflightRefusal(userId: $userId, appointmentId: $appointmentId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -110,6 +110,30 @@ class AppointmentCancelController extends Controller {
 			return new JSONResponse(['error' => 'Cancellation failed'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end cancel()
+
+	/**
+	 * The refusal for a caller or request that cannot cancel at all, or null.
+	 *
+	 * @param mixed  $userId        The caller, null when anonymous.
+	 * @param string $appointmentId The trimmed appointment id.
+	 *
+	 * @return JSONResponse|null 401, 400 or 503, or null when the request may go on.
+	 */
+	private function preflightRefusal(mixed $userId, string $appointmentId): ?JSONResponse {
+		if ($userId === null) {
+			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($appointmentId === '') {
+			return new JSONResponse(['error' => 'appointmentId is required'], Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($this->settings->isOpenRegisterAvailable() === false) {
+			return new JSONResponse(['error' => 'OpenRegister unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return null;
+	}//end preflightRefusal()
 
 	/**
 	 * Cancel the appointment the caller may act on.
@@ -122,23 +146,10 @@ class AppointmentCancelController extends Controller {
 	private function cancelFor(string $appointmentId, string $userId): JSONResponse {
 		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 		$appointment   = $this->loadAppointment(objectService: $objectService, appointmentId: $appointmentId);
-		if ($appointment === null) {
-			return new JSONResponse(['error' => 'Appointment not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		if ($this->context->canAccess((string)($appointment['administrationId'] ?? '')) === false) {
-			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$reason     = trim((string)$this->request->getParam('reason', 'customer_request'));
-		$validation = $this->cancellation->validateCancellation(appointment: $appointment, reason: $reason);
-		if ($validation['allowed'] === false) {
-			$status = Http::STATUS_BAD_REQUEST;
-			if ($validation['code'] === 'already_cancelled') {
-				$status = Http::STATUS_CONFLICT;
-			}
-
-			return new JSONResponse(['error' => $validation['code'], 'message' => $validation['message']], $status);
+		$reason        = trim((string)$this->request->getParam('reason', 'customer_request'));
+		$refusal       = $this->refusalFor(appointment: $appointment, reason: $reason);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -147,26 +158,87 @@ class AppointmentCancelController extends Controller {
 			return new JSONResponse(['error' => 'invalid_cancellation', 'message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		$cancelled['status']      = 'cancelled';
-		$cancelled['cancelledBy'] = $userId;
+		return $this->settle(objectService: $objectService, cancelled: array_merge($cancelled, ['status' => 'cancelled', 'cancelledBy' => $userId, 'appointmentId' => $appointmentId]));
+	}//end cancelFor()
+
+	/**
+	 * Why this appointment cannot be cancelled by this caller, or null.
+	 *
+	 * @param array<string, mixed>|null $appointment The loaded appointment, null when missing.
+	 * @param string                    $reason      The cancellation reason.
+	 *
+	 * @return JSONResponse|null 404, 403, 409 or 400, or null when it can be cancelled.
+	 */
+	private function refusalFor(?array $appointment, string $reason): ?JSONResponse {
+		if ($appointment === null) {
+			return new JSONResponse(['error' => 'Appointment not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($this->mayAct(appointment: $appointment) === false) {
+			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $this->validationRefusal(appointment: $appointment, reason: $reason);
+	}//end refusalFor()
+
+	/**
+	 * The refusal when the cancellation rules do not allow this cancellation, or null.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param string               $reason      The cancellation reason.
+	 *
+	 * @return JSONResponse|null 409 or 400, or null when the rules allow it.
+	 */
+	private function validationRefusal(array $appointment, string $reason): ?JSONResponse {
+		$validation = $this->cancellation->validateCancellation(appointment: $appointment, reason: $reason);
+		if ($validation['allowed'] === true) {
+			return null;
+		}
+
+		return new JSONResponse(['error' => $validation['code'], 'message' => $validation['message']], $this->refusalStatus(code: (string)$validation['code']));
+	}//end validationRefusal()
+
+	/**
+	 * Whether the caller may act on the appointment's administration.
+	 *
+	 * @param array<string, mixed> $appointment The appointment.
+	 *
+	 * @return bool
+	 */
+	private function mayAct(array $appointment): bool {
+		return $this->context->canAccess((string)($appointment['administrationId'] ?? ''));
+	}//end mayAct()
+
+	/**
+	 * The HTTP status for a refused cancellation: 409 when it is already cancelled, else 400.
+	 *
+	 * @param string $code The validation code.
+	 *
+	 * @return int
+	 */
+	private function refusalStatus(string $code): int {
+		return ($code === 'already_cancelled') ? Http::STATUS_CONFLICT : Http::STATUS_BAD_REQUEST;
+	}//end refusalStatus()
+
+	/**
+	 * Pay the refund, save the cancelled appointment and answer with its cancellation.
+	 *
+	 * @param object               $objectService OpenRegister object service.
+	 * @param array<string, mixed> $cancelled     The cancelled appointment.
+	 *
+	 * @return JSONResponse
+	 */
+	private function settle(object $objectService, array $cancelled): JSONResponse {
 		$cancelled = $this->refunds->pay(objects: $objectService, cancelled: $cancelled);
 		$objectService->saveObject(
 			object: $cancelled,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->settings->getRegisterSlug(), schema: 'Appointment'))
 		);
 
-		return new JSONResponse(
-			[
-				'appointmentId' => $appointmentId,
-				'cancelledAt' => $cancelled['cancelledAt'],
-				'cancelledReason' => $cancelled['cancelledReason'],
-				'refundAmount' => $cancelled['refundAmount'],
-				'refundStatus' => $cancelled['refundStatus'],
-				'cancelledBy' => $userId,
-			],
-			Http::STATUS_OK,
-		);
-	}//end cancelFor()
+		$answer = array_map(static fn (string $field): mixed => ($cancelled[$field] ?? null), self::ANSWER_FIELDS);
+
+		return new JSONResponse(array_combine(self::ANSWER_FIELDS, $answer), Http::STATUS_OK);
+	}//end settle()
 
 	/**
 	 * Load one appointment by its logical id.
@@ -183,20 +255,24 @@ class AppointmentCancelController extends Controller {
 			->findAll(['filters' => ['appointmentId' => $appointmentId], 'limit' => 1]);
 
 		foreach ($records as $record) {
-			if (is_array($record) === true) {
-				return $record;
-			}
-
-			if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
-				$serialised = $record->jsonSerialize();
-				if (is_array($serialised) === true) {
-					return $serialised;
-				}
-
-				return null;
-			}
+			return $this->asRecord(record: $record);
 		}
 
 		return null;
 	}//end loadAppointment()
+
+	/**
+	 * A found record as a plain array, or null when it has no array form.
+	 *
+	 * @param mixed $record An array or a serialisable object.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function asRecord(mixed $record): ?array {
+		if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
+			$record = $record->jsonSerialize();
+		}
+
+		return is_array($record) === true ? $record : null;
+	}//end asRecord()
 }//end class

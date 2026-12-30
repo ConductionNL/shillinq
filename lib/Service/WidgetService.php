@@ -407,29 +407,35 @@ class WidgetService implements WidgetServiceInterface {
 	 * @return array<string,mixed> The response.
 	 */
 	private function storeAppointment(object $objectService, array $request): array {
-		$appointment = $this->appointmentRecord(request: $request);
 		$policy      = $this->policySnapshot(objectService: $objectService, administrationId: $request['administrationId']);
-		if ($policy !== null) {
-			$appointment['appliedPolicy'] = $policy;
-		}
-
+		$appointment = $this->appointmentRecord(request: $request) + ($policy === null ? [] : ['appliedPolicy' => $policy]);
 		try {
-			$saved = $objectService->saveObject(
-				object: $appointment,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: 'Appointment')),
-				_rbac: false
-			);
+			$saved = ObjectRows::serialised(record: $this->saveAppointment(objectService: $objectService, appointment: $appointment));
 		} catch (\Throwable $e) {
-			$context = ['exception' => $e->getMessage(), 'administrationId' => $request['administrationId']];
-			$this->logger->error('WidgetService: appointment save failed', $context);
+			$this->logger->error('WidgetService: appointment save failed', ['exception' => $e->getMessage(), 'administrationId' => $request['administrationId']]);
 			return ['code' => 500, 'error' => 'create_failed'];
 		}
 
-		$saved = ObjectRows::serialised(record: $saved);
 		$this->invalidateSlots(request: $request);
 
 		return $this->createdResponse(saved: $saved, appointment: $appointment);
 	}//end storeAppointment()
+
+	/**
+	 * Save one appointment record in the register.
+	 *
+	 * @param object              $objectService The OpenRegister object service.
+	 * @param array<string,mixed> $appointment   The appointment record.
+	 *
+	 * @return mixed What the object service saved.
+	 */
+	private function saveAppointment(object $objectService, array $appointment): mixed {
+		return $objectService->saveObject(
+			object: $appointment,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: 'Appointment')),
+			_rbac: false
+		);
+	}//end saveAppointment()
 
 	/**
 	 * Invalidate the cached slots of the booked date so the next read updates.
@@ -484,9 +490,8 @@ class WidgetService implements WidgetServiceInterface {
 	 * @return array<string,mixed>|null The snapshot, null without a policy.
 	 */
 	private function policySnapshot(object $objectService, string $administrationId): ?array {
-		return (new CancellationPolicySnapshot())->forAdministration(
+		return (new CancellationPolicySnapshot(registerSlug: RegisterSlug::fromConfig(config: $this->appConfig)))->forAdministration(
 			objectService: $objectService,
-			registerSlug: RegisterSlug::fromConfig(config: $this->appConfig),
 			administrationId: $administrationId
 		);
 	}//end policySnapshot()

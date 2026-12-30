@@ -418,7 +418,7 @@ final class CancellationServiceTest extends TestCase {
 		$service = new CancellationService($this->createMock(\Psr\Log\LoggerInterface::class));
 		$input   = ['refundStatus' => 'pending', 'refundAmount' => 500];
 
-		$result = $service->settleRefund($input, true, new \DateTimeImmutable('2026-12-28T10:00:00+02:00'));
+		$result = $service->settleRefund($input, new \DateTimeImmutable('2026-12-28T10:00:00+02:00'));
 
 		self::assertSame('processed', $result['refundStatus']);
 		self::assertSame('2026-12-28T08:00:00Z', $result['refundedAt']);
@@ -433,7 +433,7 @@ final class CancellationServiceTest extends TestCase {
 	public function testARefusedRefundBecomesFailed(): void {
 		$service = new CancellationService($this->createMock(\Psr\Log\LoggerInterface::class));
 
-		$result = $service->settleRefund(['refundStatus' => 'pending'], false);
+		$result = $service->settleRefund(['refundStatus' => 'pending'], null);
 
 		self::assertSame('failed', $result['refundStatus']);
 		self::assertArrayNotHasKey('refundedAt', $result);
@@ -448,6 +448,6 @@ final class CancellationServiceTest extends TestCase {
 		$service = new CancellationService($this->createMock(\Psr\Log\LoggerInterface::class));
 
 		$this->expectException(\InvalidArgumentException::class);
-		$service->settleRefund(['refundStatus' => 'processed'], true);
+		$service->settleRefund(['refundStatus' => 'processed'], new \DateTimeImmutable('2026-12-28T10:00:00Z'));
 	}//end testASettledRefundCannotBeSettledAgain()
 }//end class

@@ -17,90 +17,6 @@
  @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
 -->
 
-<template>
-	<CnDialog
-		:name="t('shillinq', 'Cancel appointment')"
-		size="normal"
-		data-testid="cancel-appointment-modal"
-		@closing="close">
-		<div class="cap">
-			<dl class="cap__facts">
-				<dt>{{ t('shillinq', 'Customer') }}</dt>
-				<dd>{{ appointment.customerId || '—' }}</dd>
-				<dt>{{ t('shillinq', 'Service') }}</dt>
-				<dd>{{ appointment.serviceId || '—' }}</dd>
-				<dt>{{ t('shillinq', 'When') }}</dt>
-				<dd>{{ when }}</dd>
-				<dt>{{ t('shillinq', 'Amount') }}</dt>
-				<dd>{{ money(appointment.appointmentCost) }}</dd>
-			</dl>
-
-			<section class="cap__terms" data-testid="cancel-appointment-terms">
-				<h3>{{ t('shillinq', 'Terms that came with this appointment') }}</h3>
-				<ul v-if="brackets.length > 0">
-					<li v-for="(bracket, index) in brackets" :key="index">
-						{{ bracketText(bracket) }}
-					</li>
-				</ul>
-				<p v-else>
-					{{ t('shillinq', 'No cancellation fee: the whole amount is refunded.') }}
-				</p>
-				<p class="cap__hint">
-					{{ t('shillinq', 'The terms were recorded when the appointment was made. A later change to the policy does not change them.') }}
-				</p>
-			</section>
-
-			<template v-if="!result">
-				<p data-testid="cancel-appointment-estimate">
-					{{ t('shillinq', 'Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.', { fee: money(estimate.fee), refund: money(estimate.refund) }) }}
-				</p>
-				<NcSelect
-					v-model="reason"
-					:options="reasonOptions"
-					label="label"
-					:reduce="(option) => option.id"
-					:clearable="false"
-					:inputLabel="t('shillinq', 'Reason')"
-					data-testid="cancel-appointment-reason" />
-				<p class="cap__hint">
-					{{ t('shillinq', 'After cancelling, the appointment shows who cancelled it, when and why, and the refund goes to the payment provider. This cannot be undone.') }}
-				</p>
-			</template>
-
-			<dl v-else class="cap__facts" data-testid="cancel-appointment-result">
-				<dt>{{ t('shillinq', 'Cancellation fee') }}</dt>
-				<dd>{{ money(fee) }}</dd>
-				<dt>{{ t('shillinq', 'Refund') }}</dt>
-				<dd>{{ money(result.refundAmount) }}</dd>
-				<dt>{{ t('shillinq', 'Refund status') }}</dt>
-				<dd>{{ refundStatusLabel }}</dd>
-			</dl>
-
-			<p
-				v-if="error"
-				class="cap__error"
-				role="alert"
-				data-testid="cancel-appointment-error">
-				{{ error }}
-			</p>
-		</div>
-
-		<template #actions>
-			<NcButton @click="close">
-				{{ result ? t('shillinq', 'Close') : t('shillinq', 'Keep appointment') }}
-			</NcButton>
-			<NcButton
-				v-if="!result"
-				variant="error"
-				:disabled="submitting || appointmentId === ''"
-				data-testid="cancel-appointment-submit"
-				@click="submit">
-				{{ t('shillinq', 'Cancel appointment') }}
-			</NcButton>
-		</template>
-	</CnDialog>
-</template>
-
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
@@ -271,6 +187,90 @@ export default {
 	},
 }
 </script>
+
+<template>
+	<CnDialog
+		:name="t('shillinq', 'Cancel appointment')"
+		size="normal"
+		data-testid="cancel-appointment-modal"
+		@closing="close">
+		<div class="cap">
+			<dl class="cap__facts">
+				<dt>{{ t('shillinq', 'Customer') }}</dt>
+				<dd>{{ appointment.customerId || '—' }}</dd>
+				<dt>{{ t('shillinq', 'Service') }}</dt>
+				<dd>{{ appointment.serviceId || '—' }}</dd>
+				<dt>{{ t('shillinq', 'When') }}</dt>
+				<dd>{{ when }}</dd>
+				<dt>{{ t('shillinq', 'Amount') }}</dt>
+				<dd>{{ money(appointment.appointmentCost) }}</dd>
+			</dl>
+
+			<section class="cap__terms" data-testid="cancel-appointment-terms">
+				<h3>{{ t('shillinq', 'Terms that came with this appointment') }}</h3>
+				<ul v-if="brackets.length > 0">
+					<li v-for="(bracket, index) in brackets" :key="index">
+						{{ bracketText(bracket) }}
+					</li>
+				</ul>
+				<p v-else>
+					{{ t('shillinq', 'No cancellation fee: the whole amount is refunded.') }}
+				</p>
+				<p class="cap__hint">
+					{{ t('shillinq', 'The terms were recorded when the appointment was made. A later change to the policy does not change them.') }}
+				</p>
+			</section>
+
+			<template v-if="!result">
+				<p data-testid="cancel-appointment-estimate">
+					{{ t('shillinq', 'Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.', { fee: money(estimate.fee), refund: money(estimate.refund) }) }}
+				</p>
+				<NcSelect
+					v-model="reason"
+					:options="reasonOptions"
+					label="label"
+					:reduce="(option) => option.id"
+					:clearable="false"
+					:inputLabel="t('shillinq', 'Reason')"
+					data-testid="cancel-appointment-reason" />
+				<p class="cap__hint">
+					{{ t('shillinq', 'After cancelling, the appointment shows who cancelled it, when and why, and the refund goes to the payment provider. This cannot be undone.') }}
+				</p>
+			</template>
+
+			<dl v-else class="cap__facts" data-testid="cancel-appointment-result">
+				<dt>{{ t('shillinq', 'Cancellation fee') }}</dt>
+				<dd>{{ money(fee) }}</dd>
+				<dt>{{ t('shillinq', 'Refund') }}</dt>
+				<dd>{{ money(result.refundAmount) }}</dd>
+				<dt>{{ t('shillinq', 'Refund status') }}</dt>
+				<dd>{{ refundStatusLabel }}</dd>
+			</dl>
+
+			<p
+				v-if="error"
+				class="cap__error"
+				role="alert"
+				data-testid="cancel-appointment-error">
+				{{ error }}
+			</p>
+		</div>
+
+		<template #actions>
+			<NcButton @click="close">
+				{{ result ? t('shillinq', 'Close') : t('shillinq', 'Keep appointment') }}
+			</NcButton>
+			<NcButton
+				v-if="!result"
+				variant="error"
+				:disabled="submitting || appointmentId === ''"
+				data-testid="cancel-appointment-submit"
+				@click="submit">
+				{{ t('shillinq', 'Cancel appointment') }}
+			</NcButton>
+		</template>
+	</CnDialog>
+</template>
 
 <style scoped>
 .cap {
