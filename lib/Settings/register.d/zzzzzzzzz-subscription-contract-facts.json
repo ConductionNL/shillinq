@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "client-subscription-contract-facts",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Gives RecurringInvoiceProfile the two contract facts a client's contract block shows that no schema held: the client's purchase number and where the data of the subscribed environment is kept (board commonground/PtInvoices 'Je contract'). Moves RecurringInvoiceProfile to 0.5.0; named zzzzzzzzz- so it sorts after zzzzzzzz-integer-columns-hold-large-values, which set 0.4.1.",
+    "spec": "openspec/changes/client-subscription-contract-facts/specs/portal-contribution/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "RecurringInvoiceProfile": {
+        "version": "0.5.0",
+        "properties": {
+          "purchaseOrderNumber": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true,
+            "title": "Purchase number",
+            "description": "The purchase order number the customer gave for this subscription. The portal shows it on the contract block.",
+            "example": "PO-2026-0412"
+          },
+          "dataLocation": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true,
+            "title": "Data location",
+            "description": "Where the data of the subscribed environment is kept, in words the customer reads. The portal shows it on the contract block.",
+            "example": "Nederland (Amsterdam)"
+          }
+        }
+      }
+    }
+  }
+}

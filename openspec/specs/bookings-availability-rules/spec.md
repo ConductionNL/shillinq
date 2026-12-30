@@ -262,6 +262,7 @@ The `src/manifest.d/bookings-availability-rules.json` ADR-037 fragment MUST decl
 `node tests/validate-manifest.js` MUST exit 0 after the fragment is added.
 
 #### Scenario: Operator opens the Availability Rules index
+@e2e exclude covered in part by tests/Unit/Scenario/AvailabilityRulesIndexScenariosTest.php::testTheIndexIsReachableFromTheSalesMenuAndListsResourceStatusAndDates (phpunit): the page declares the columns and the menu entry, but no grouping by resource (the index sorts by rule id), so that half is spec drift and needs a seeded AvailabilityRule in a browser run
 
 - **GIVEN** the operator logged into Shillinq with at least one `AvailabilityRule` record
 - **WHEN** they click `Verkoop → Beschikbaarheidsregels`

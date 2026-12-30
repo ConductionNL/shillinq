@@ -68,6 +68,8 @@ transformations (ADR-031 exception path applies).
 - **WHEN** the SKU generator is invoked with the product and template
 - **THEN** the generated SKU MUST be `AP-NK-M-000` (per the template rules mapping Apparel→AP, Nike→NK, and color→hex)
 
+@e2e exclude covered by tests/Unit/Service/SkuGeneratorTest.php::testApparelTemplateProducesMappedSku (phpunit)
+
 #### Scenario: Reviewer confirms SKU template file structure is valid JSON
 
 - **GIVEN** `lib/Settings/sku-templates.json` exists and is valid JSON
@@ -97,6 +99,7 @@ OpenRegister built-in fields (`id`, `uuid`, `version`, `createdAt`,
 per `adr-000-data-model.md`'s top-of-file note.
 
 #### Scenario: Schema validator accepts a minimal barcode
+@e2e exclude covered by tests/Unit/Scenario/BarcodeAcceptanceScenariosTest.php::testBarcodeAcceptsAMinimalBarcode (phpunit): the real register schema accepts a barcode with barcode, barcodeType, format, productId, uomCode and quantity; the schema names the product field productId, where this scenario says productSku
 
 - **GIVEN** the `Barcode` schema is loaded
 - **WHEN** an object `{barcode: "5410317126589", barcodeType: "EAN", format: "EAN-13", productSku: "DV-KAT-SENIOR-2KG", uomCode: "EA", quantity: 1}` is validated
@@ -191,11 +194,15 @@ objects without these fields remain valid.
 - **WHEN** the product is read from the register
 - **THEN** the product MUST validate successfully (fields are optional).
 
+@e2e exclude covered by tests/Unit/Scenario/InventoryItemBarcodeFieldsScenarioTest.php::testAnItemWithoutTheBarcodeFieldsStillValidates (phpunit)
+
 #### Scenario: New product can be created with barcode template
 
 - **GIVEN** the `InventoryItem` schema is patched with the three fields
 - **WHEN** a new product is created with `skuTemplate: "RETAIL_APPAREL_TEMPLATE"`
 - **THEN** the product MUST be saved successfully.
+
+@e2e exclude covered by tests/Unit/Scenario/InventoryItemCreatedWithTemplateScenarioTest.php::testANewItemWithASkuTemplateIsSaved (phpunit)
 
 ### REQ-SKU-007: The system SHALL expose a barcode lookup endpoint for POS scanning
 

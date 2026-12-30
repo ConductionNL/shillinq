@@ -51,6 +51,7 @@ HTTP status and a sanitised message without the token otherwise. All
 three endpoints MUST require the shillinq admin setting.
 
 #### Scenario: Testing an unreachable pipelinq
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConfigTest.php::testTestConnectionFailureOn5xx (phpunit), which answers /health with 503 and asserts success false, status 503 and the message "Pipelinq returned HTTP 503."
 
 - GIVEN an endpoint whose `/health` answers 503
 - WHEN the admin presses Test connection
@@ -134,6 +135,8 @@ clamped to 1..100 and `offset` to 0 or more. History pages are not cached
 across requests.
 
 #### Scenario: The detail asks for the five latest
+@e2e exclude covered in part by tests/Unit/Service/Pipelinq/KlantbeeldPageQueryTest.php::testDefaultsAndPath (phpunit: the default klantbeeld query asks for limit 5 from offset 0). Not covered: the newest-first ordering of twelve transactions, which pipelinq decides
+
 
 - GIVEN a linked contact with twelve transactions
 - WHEN the klantbeeld is read with the defaults
@@ -146,6 +149,7 @@ page, and exhausted retries, an open breaker or a malformed body MUST give
 an `unavailable` result with a WARNING log.
 
 #### Scenario: Pipelinq is down
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqKlantbeeldTest.php::testKlantbeeldUnavailableWhenEveryAttemptAnswers500 (phpunit)
 
 - GIVEN pipelinq answers 500 on every attempt
 - WHEN the klantbeeld is read
@@ -161,6 +165,7 @@ an unknown or inaccessible appointment and 503 when OpenRegister is
 unavailable.
 
 #### Scenario: A linked booking
+@e2e exclude covered by tests/Unit/Controller/BookingDetailControllerTest.php::testLinkedBookingHydratesProfileAndHistory (phpunit)
 
 - GIVEN an appointment linked to contact `KVK-123`
 - WHEN its detail is requested
@@ -172,6 +177,8 @@ When the adapter fails, the endpoint MUST still answer 200 with the
 appointment and a `contactError`, so the booking detail renders.
 
 #### Scenario: Pipelinq errors on the profile
+@e2e exclude covered in part by tests/Unit/Controller/BookingDetailControllerTest.php::testAdapterFailureDegradesGracefully (phpunit: the appointment is returned with 200, `contactError` says pipelinq is temporarily unavailable without the upstream status or path, and the contact is null)
+
 
 - GIVEN the contact read fails
 - WHEN the booking detail is requested
@@ -184,6 +191,8 @@ The appointment detail (`AfspraakDetail.vue`) MUST show
 "not linked" hint when the booking has no contact.
 
 #### Scenario: Not linked
+@e2e exclude covered in part by tests/Unit/Controller/BookingDetailControllerTest.php::testUnlinkedBookingSetsNotLinkedFlag (phpunit: an unlinked appointment answers `notLinkedToPipelinq` true with no contact and no klantbeeld). Not covered: the card text
+
 
 - GIVEN an unlinked appointment
 - WHEN its detail opens
@@ -195,6 +204,8 @@ The detail MUST show `KlantbeeldTimeline` with the recent transactions,
 and distinct empty, unavailable and hidden states.
 
 #### Scenario: History unavailable
+@e2e exclude covered in part by tests/Unit/Controller/BookingDetailControllerTest.php::testKlantbeeldUnavailableKeepsProfile (phpunit: the profile stays when the klantbeeld is unavailable). Not covered: the history section's unavailable state in the page
+
 
 - GIVEN the klantbeeld result is unavailable
 - WHEN the detail renders
@@ -207,6 +218,7 @@ and distinct empty, unavailable and hidden states.
 retry and breaker, and MUST return an outcome instead of throwing.
 
 #### Scenario: A publish succeeds
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqTimelineAuthHandlingTest.php::testSuccessOutcomeOn201 (phpunit)
 
 - GIVEN pipelinq accepts the event
 - WHEN it is published
@@ -247,6 +259,7 @@ API token" (without the token), MUST alert the admin through the
 pipelinq admin notifier and MUST NOT be queued for retry.
 
 #### Scenario: A revoked token
+@e2e exclude covered by tests/Unit/Listener/BookingLifecycleTransitionListenerTest.php::testAuthRejectedOutcomeFiresAdminNotifierAndSkipsRetry (phpunit)
 
 - GIVEN pipelinq answers 401
 - WHEN a lifecycle event is published
@@ -261,6 +274,7 @@ after 1, 5 and 30 minutes; a tick that runs before `nextRetryAt`
 reschedules itself; a successful retry deletes the entry.
 
 #### Scenario: The second try succeeds
+@e2e exclude covered by tests/Unit/BackgroundJob/PipelinqTimelineRetryJobTest.php::testSuccessfulRetryDrainsEntry (phpunit)
 
 - GIVEN a queued `booking.created` event
 - WHEN the job runs after a minute and pipelinq accepts it

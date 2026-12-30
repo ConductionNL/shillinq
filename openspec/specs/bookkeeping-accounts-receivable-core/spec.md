@@ -131,6 +131,7 @@ visual indicator only.
   EUR 1.210; **AND** `ARInvoice.glTransactionId` MUST be set.
 
 #### Scenario: Written-off invoice posts a compensating GL entry
+<!-- @e2e exclude partly covered by tests/Unit/Service/DunningRunServiceTest.php::testAWriteOffOfFiveHundredDebitsBadDebtAndCreditsReceivables (phpunit) — a EUR 500 write-off posts one balanced GL transaction that debits bad-debt expense 500 and credits the AR control account 500. Spec drift: the posting is made by the dunning write-off (`DunningRunService::writeOff`), not by the `written-off` transition of the invoice. Not asserted: the actor and timestamp in the audit trail -->
 
 - **GIVEN** `ARInvoice` in state `overdue` with outstanding balance
   EUR 500

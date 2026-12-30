@@ -298,6 +298,7 @@ so an operator dashboard tile can surface the total count of unresolved
 tie-out differences across every computed aansluiting.
 
 #### Scenario: Aansluiting Resultaten page surfaces the drill-down
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingAansluitingenScenariosTest.php::testResultDetailPageSurfacesTheDrillDown (phpunit); the rendered page and button states are not asserted
 
 - **GIVEN** the manifest declares the Aansluiting Resultaten pages
 - **WHEN** an operator opens an `AansluitingResult` detail
@@ -307,6 +308,7 @@ tie-out differences across every computed aansluiting.
   current status.
 
 #### Scenario: Open-count aggregation excludes resolved results
+@e2e exclude covered by tests/Unit/Scenario/AansluitingOpenCountScenariosTest.php::testOpenCountByAdministrationCountsOpenResultsAndLeavesResolvedOnesOut (phpunit), which applies the declaration's filter and groupBy to the scenario's five records, and by tests/Unit/Scenario/BookkeepingAansluitingenScenariosTest.php::testOpenCountAggregationOnlyCountsOpenResults (phpunit), which asserts the declaration; the run inside OpenRegister is not exercised here
 
 - **GIVEN** 3 `AansluitingResult` records in status `open` and 2 in status
   `resolved` for one administration

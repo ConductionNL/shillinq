@@ -336,7 +336,10 @@ class UnifyAnalyticalDimensionsTest extends TestCase {
 	}//end testBothFamiliesBecomeDimensionsWithTheirFields()
 
 	/**
-	 * An existing dimension is skipped and a missing code is logged.
+	 * An existing dimension is skipped and a missing code is logged. On an
+	 * instance that is already migrated nothing is created or changed.
+	 *
+	 * @spec openspec/specs/bookkeeping-cost-centers-dimensions/spec.md#scenario-running-the-migration-twice
 	 *
 	 * @return void
 	 */
