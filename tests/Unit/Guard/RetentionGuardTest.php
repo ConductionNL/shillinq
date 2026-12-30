@@ -59,7 +59,7 @@ class RetentionGuardTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->guard = new RetentionGuard(logger: $this->logger);
 
 	}//end setUp()

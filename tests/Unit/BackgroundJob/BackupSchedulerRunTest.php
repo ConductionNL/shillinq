@@ -44,7 +44,7 @@ final class BackupSchedulerRunTest extends TestCase {
 		$store = new AdministrationBackupStore(
 			objectService: new \stdClass(),
 			register: 'books',
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$now = new DateTimeImmutable('2026-12-22T10:00:00+00:00');
 

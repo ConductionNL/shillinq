@@ -185,4 +185,44 @@ final class HoursQuarterAlertRunTest extends TestCase {
 		$this->assertSame(0, $counts['years']);
 
 	}//end testAnotherCalendarYearGetsNoAlert()
+
+	/**
+	 * A run that is a day late (1 October) saves the 30 September alerts with
+	 * that trigger date, and a run on 2 October saves no duplicates.
+	 *
+	 * @return void
+	 */
+	public function testALateRunCatchesUpTheMissedQuarterEndWithoutDuplicates(): void {
+		$this->givenYear(forecast: 1180.0);
+		$run = $this->alertRun();
+
+		$late = $run->run(today: '2026-10-01');
+
+		$this->assertSame(['QUARTER_END', 'FORECAST_RISK_DROP'], $this->savedTypes());
+		$this->assertSame(['years' => 1, 'saved' => 2, 'alreadySaved' => 0], $late);
+		foreach ($this->store['UrenAlert'] as $alert) {
+			$this->assertSame('2026-09-30', $alert['triggerDate']);
+		}
+
+		$next = $run->run(today: '2026-10-02');
+
+		$this->assertCount(2, $this->store['UrenAlert']);
+		$this->assertSame(['years' => 1, 'saved' => 0, 'alreadySaved' => 2], $next);
+
+	}//end testALateRunCatchesUpTheMissedQuarterEndWithoutDuplicates()
+
+	/**
+	 * A quarter end more than the catch-up days ago is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAQuarterEndLongPastIsNotCaughtUp(): void {
+		$this->givenYear(forecast: 1180.0);
+
+		$counts = $this->alertRun()->run(today: '2026-10-04');
+
+		$this->assertSame([], $this->savedTypes());
+		$this->assertSame(0, $counts['years']);
+
+	}//end testAQuarterEndLongPastIsNotCaughtUp()
 }//end class

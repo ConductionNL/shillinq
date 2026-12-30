@@ -37,6 +37,8 @@ class CancellationReasonGuardTest extends TestCase {
 	 * A staff end without a code is refused, with the reason.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-staff-cannot-end-without-a-reason
 	 */
 	public function testAStaffEndWithoutACodeIsRefused(): void {
 		$result = (new CancellationReasonGuard())->check(['status' => 'ended'], 'endFromActive', 'anna');

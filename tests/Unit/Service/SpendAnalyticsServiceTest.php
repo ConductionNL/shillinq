@@ -250,6 +250,8 @@ final class SpendAnalyticsServiceTest extends TestCase {
 
 	/**
 	 * spend-by-supplier sums gross invoice totals over committed states.
+	 *
+	 * @spec openspec/specs/spend-analytics/spec.md#scenario-spend-by-supplier-sums-committed-invoice-totals-per-vendor
 	 */
 	public function testSpendBySupplierCorrectTotals(): void {
 		$runner = new InMemoryAggregationRunner();
@@ -341,6 +343,8 @@ final class SpendAnalyticsServiceTest extends TestCase {
 
 	/**
 	 * spend-by-category sums debit AP expense postings by GL account.
+	 *
+	 * @spec openspec/specs/spend-analytics/spec.md#scenario-spend-by-category-sums-debit-ap-expense-postings-per-gl-account
 	 */
 	public function testSpendByCategoryCorrectTotals(): void {
 		$runner = new InMemoryAggregationRunner();

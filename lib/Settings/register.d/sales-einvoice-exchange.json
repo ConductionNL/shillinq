@@ -108,6 +108,15 @@
         },
         "x-spec": "openspec/changes/archive/2026-11-24-sales-einvoice-exchange/specs/bookkeeping-einvoicing-ubl-peppol/spec.md",
         "type": "object",
+        "authorization": {
+          "read": [
+            "shillinq_bookkeeper",
+            "shillinq_controller",
+            "shillinq_ar_controller",
+            "shillinq_auditor",
+            "shillinq_admin"
+          ]
+        },
         "required": [
           "receivedAt",
           "reason"

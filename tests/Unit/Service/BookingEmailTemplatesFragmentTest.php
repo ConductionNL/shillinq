@@ -112,6 +112,9 @@ final class BookingEmailTemplatesFragmentTest extends TestCase {
 	 * Every template schema carries the draft -> published -> archived lifecycle.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-email-templates/spec.md#scenario-publish-a-template-from-draft
+	 * @spec openspec/specs/notification-booking-email-templates/spec.md#scenario-archive-an-active-template
 	 */
 	public function testLifecycleDraftPublishedArchived(): void {
 		$schemas = ($this->loadFragment()['components']['schemas'] ?? []);

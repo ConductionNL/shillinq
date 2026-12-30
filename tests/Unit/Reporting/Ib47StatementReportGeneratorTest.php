@@ -156,7 +156,7 @@ final class Ib47StatementReportGeneratorTest extends TestCase {
 			}//end saveObject()
 		};
 		$this->objects = new DuckObjectServiceAdapter(inner: $this->store);
-		$config        = $this->createMock(originalClassName: IAppConfig::class);
+		$config        = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			callback: static fn (string $app, string $key, string $default = ''): string => $default
 		);

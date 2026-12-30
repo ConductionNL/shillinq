@@ -230,7 +230,7 @@ final class RegisterRequiresGuardAdapterTest extends TestCase {
 			guard: $guard,
 			method: 'canVoid',
 			denyMessage: 'no',
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		self::assertTrue(condition: $voids->check(['id' => 'je-1', 'state' => 'posted'], 'void', 'user-1')->isAllowed());
 		self::assertFalse(condition: $voids->check(['@self' => ['id' => 'je-2']], 'void', 'user-1')->isAllowed());
@@ -239,7 +239,7 @@ final class RegisterRequiresGuardAdapterTest extends TestCase {
 			guard: $guard,
 			method: 'canExecute',
 			denyMessage: 'no',
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		self::assertTrue(condition: $runs->check(['uuid' => 'run-1'], 'execute', 'user-1')->isAllowed());
 

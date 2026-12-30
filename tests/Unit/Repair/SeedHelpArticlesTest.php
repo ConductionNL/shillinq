@@ -145,6 +145,8 @@ final class SeedHelpArticlesTest extends TestCase {
 	 * A new file is created, a changed one updated by its uuid, an unchanged one skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md#scenario-an-upgrade-refreshes-a-changed-article
 	 */
 	public function testNewChangedAndUnchangedFiles(): void {
 		$vat = (string)file_get_contents($this->root . '/docs/user-guide/bookkeeping/vat.md');

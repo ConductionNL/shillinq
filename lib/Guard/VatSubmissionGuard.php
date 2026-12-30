@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * computed, the return is not submitted.
  *
  * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
- * @spec openspec/changes/vat-threshold-on-computed-amount/specs/bookkeeping-vat-btw-filing/spec.md
+ * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
  */
 class VatSubmissionGuard {
 	/**

@@ -170,6 +170,8 @@ final class GeneralLedgerScenariosTest extends TestCase {
 	 * running balances 100.00 and 70.00.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-running-balance-per-account
 	 */
 	public function testRunningBalancePerAccount(): void {
 		$generator = $this->generator(
@@ -195,6 +197,8 @@ final class GeneralLedgerScenariosTest extends TestCase {
 	 * Generating for period P2026-03 holds only the lines with that periodId.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-period-filter-narrows-the-lines
 	 */
 	public function testPeriodFilterNarrowsTheLines(): void {
 		$generator = $this->generator(

@@ -307,6 +307,7 @@ CBS-CPI feed, or any change to `CashflowWeek`/`CashflowForecastHorizon`/
 `CashflowARProjection`/`CashflowBufferPolicy`.
 
 #### Scenario: No grid, projection, scenario, chart, or 13-week-engine code appears in this change's diff
+@e2e exclude a property of one historical change diff, checked when that change was reviewed; it describes no behaviour of the running app, so no test can assert it
 
 - **GIVEN** this change's implementation diff
 - **WHEN** it is inspected

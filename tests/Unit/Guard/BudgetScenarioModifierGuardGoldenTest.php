@@ -99,9 +99,9 @@ class BudgetScenarioModifierGuardGoldenTest extends TestCase {
 				return $this->siblings;
 			}//end findAll()
 		};
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message, array $context=[]): void {
 				$this->calls[] = ['info', $message, $context];

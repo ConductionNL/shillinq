@@ -65,8 +65,8 @@ class BookingEventListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->notificationService = $this->createMock(originalClassName: BookingNotificationService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->notificationService = $this->createMock(type: BookingNotificationService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->listener = new BookingEventListener(
 			notificationService: $this->notificationService,
@@ -82,7 +82,7 @@ class BookingEventListenerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-6
 	 */
 	public function testListenerIgnoresNonBookingEvent(): void {
-		$event = $this->createMock(originalClassName: Event::class);
+		$event = $this->createMock(type: Event::class);
 
 		$this->notificationService
 			->expects(static::never())
@@ -129,7 +129,7 @@ class BookingEventListenerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-6
 	 */
 	public function testListenerIgnoresEmptyBookingPayload(): void {
-		$event = $this->createMock(originalClassName: Event::class);
+		$event = $this->createMock(type: Event::class);
 
 		$this->notificationService
 			->expects(static::never())

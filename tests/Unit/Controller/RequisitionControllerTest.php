@@ -253,6 +253,8 @@ final class RequisitionControllerTest extends TestCase {
 	 * Approving inside another tenant's administration is masked as 404 (ADR-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/purchase-requisition/spec.md#scenario-cross-tenant-access-is-masked-as-not-found
 	 */
 	public function testApproveForeignAdministrationReturns404(): void {
 		$this->withParams(['administrationId' => 'adm-other']);

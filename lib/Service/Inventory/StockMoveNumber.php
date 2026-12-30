@@ -43,6 +43,34 @@ final class StockMoveNumber {
 	private const MAX_LENGTH = 32;
 
 	/**
+	 * The movement number of the StockMove a goods receipt line posts.
+	 *
+	 * `GRN-<n>` becomes `SM-<n>`, followed by the first twelve letters and
+	 * digits of the line id, so the receipt and the clearing posting that
+	 * looks the move up again derive the same number.
+	 *
+	 * @param string $grnNumber The goods receipt note number.
+	 * @param string $grnLineId The goods receipt line id.
+	 *
+	 * @return string The movement number, in the accepted form.
+	 *
+	 * @spec openspec/specs/inventory-stock-movement-ledger/spec.md
+	 */
+	public function forReceiptLine(string $grnNumber, string $grnLineId): string {
+		$base = $grnNumber;
+		if (str_starts_with($grnNumber, 'GRN-') === true) {
+			$base = 'SM-' . substr($grnNumber, 4);
+		}
+
+		$suffix = preg_replace('/[^A-Za-z0-9]/', '', $grnLineId) ?? '';
+		if ($suffix !== '') {
+			$base .= '-' . strtoupper(substr($suffix, 0, 12));
+		}
+
+		return $this->normalise(candidate: $base);
+	}//end forReceiptLine()
+
+	/**
 	 * The number in the accepted form.
 	 *
 	 * @param string $candidate The derived number.

@@ -388,6 +388,10 @@
         {
             "appVersion": "0.6.0-beta.27",
             "versionsSha256": "2bb6c12a067aca4fc37d64b4d87c64e5bcc9997d3ea5e2d23d4bf4c483489d8a"
+        },
+        {
+            "appVersion": "0.6.0-beta.29",
+            "versionsSha256": "5713c4da130c99557280996855c0565ec670cb40dda029f968e915b1536b515b"
         }
     ],
     "versions": {
@@ -911,7 +915,7 @@
         "schema:VatCode": "0.1.1",
         "schema:VatCorrection": "0.2.0",
         "schema:VatFiscalUnity": "0.1.0",
-        "schema:VatReturn": "0.2.0",
+        "schema:VatReturn": "0.2.1",
         "schema:VatReturnFiling": "0.3.0",
         "schema:VatTariff": "0.5.0",
         "schema:VendorPerformance": "0.1.0",

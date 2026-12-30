@@ -93,13 +93,13 @@ final class Ib47ControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->batches = $this->createMock(originalClassName: Ib47BatchServiceInterface::class);
-		$this->context = $this->createMock(originalClassName: AdministrationContextServiceInterface::class);
-		$this->groups  = $this->createMock(originalClassName: IGroupManager::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->batches = $this->createMock(type: Ib47BatchServiceInterface::class);
+		$this->context = $this->createMock(type: AdministrationContextServiceInterface::class);
+		$this->groups  = $this->createMock(type: IGroupManager::class);
+		$this->session = $this->createMock(type: IUserSession::class);
+		$this->request = $this->createMock(type: IRequest::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('officer');
 		$this->session->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturnCallback(
@@ -240,7 +240,7 @@ final class Ib47ControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedOutIsUnauthorised(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->session = $session;
 		$this->batches->expects($this->never())->method('prepare');

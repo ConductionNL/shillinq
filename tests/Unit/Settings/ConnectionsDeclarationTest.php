@@ -278,7 +278,7 @@ final class ConnectionsDeclarationTest extends TestCase {
 	 */
 	public function testAnUnavailableFamilyHasNoCallerInLib(): void {
 		$sources = $this->callerSources();
-		$this->assertGreaterThan(expected: 500, actual: count($sources), message: 'the walker must see lib/');
+		$this->assertGreaterThan(minimum: 500, actual: count($sources), message: 'the walker must see lib/');
 
 		foreach ($this->declaration()['connections'] as $connection) {
 			$port = self::PORTS[$connection['key']];

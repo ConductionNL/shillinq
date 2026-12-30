@@ -66,8 +66,8 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(type: IEventDispatcher::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -200,6 +200,8 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	 * A log-provider source is dormant even when it hands back a URL.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md#scenario-off-by-default-no-link
 	 */
 	public function testALogProviderSourceIsDormantWithoutALink(): void {
 		$this->integriqAnswers(
@@ -230,6 +232,8 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md#scenario-on-the-sandbox-checkout-is-handed-out
 	 */
 	public function testSandboxPaymentsHandsOutTheLogProviderCheckout(): void {
 		$this->dispatcher->expects($this->exactly(2))->method('dispatchTyped')->willReturnCallback(
@@ -246,7 +250,7 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 		);
 
 		$switch = 'false';
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$switch): string {
 				if ($app === 'shillinq' && $key === SettingsService::SANDBOX_PAYMENTS_KEY) {

@@ -43,6 +43,8 @@ Each trigger type MUST carry an event payload containing:
 - **WHEN** the booking is saved and the status transitions to `confirmed`
 - **THEN** the `booking.created` event MUST be emitted with all required payload fields
 
+@e2e exclude covered in part by tests/Unit/Listener/BookingEventListenerRoutingTest.php::testANewBookingFiresTheCreatedTrigger (phpunit): a created booking object reaches the trigger evaluation as `created` with its full payload; the `confirmed` status transition is not asserted
+
 #### Scenario: booking.changed event includes before/after values
 
 - **GIVEN** an organizer reschedules a booking from 2026-06-01 10:00 to 2026-06-01 14:00
@@ -54,6 +56,8 @@ Each trigger type MUST carry an event payload containing:
 - **GIVEN** a booking with status `confirmed`
 - **WHEN** the booking is cancelled
 - **THEN** the `booking.cancelled` event MUST be emitted with status `cancelled`
+
+@e2e exclude covered in part by tests/Unit/Listener/BookingEventListenerRoutingTest.php::testARemovedBookingFiresTheCancelledTrigger (phpunit): a deleted booking object is routed as `cancelled`; cancellation by status change is not mapped by the listener
 
 #### Scenario: booking.reminder event fires on schedule
 
@@ -213,6 +217,7 @@ OpenRegister with fields:
 The audit record MUST be tamper-evident (hash-chained per OR standard).
 
 #### Scenario: Audit record created on send
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (phpunit): a send that succeeds on a later channel saves one NotificationDelivery row with status sent and the channel; the test does not assert the sentAt value
 
 - **GIVEN** a notification is sent to alice@example.com via email
 - **WHEN** the send completes successfully
@@ -221,6 +226,7 @@ The audit record MUST be tamper-evident (hash-chained per OR standard).
 @e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (the sent row carries its status, channel and a sentAt timestamp) (phpunit)
 
 #### Scenario: Audit record logs failure reason
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (phpunit): when every channel fails the row has status failed, failureReason and retryCount; the reason is the fixed text 'all channels exhausted', not the SMTP error, and the count is the number of channels tried
 
 - **GIVEN** a notification send fails (e.g., SMTP error)
 - **WHEN** all retry attempts are exhausted
@@ -242,6 +248,7 @@ Rate-limit violations are logged with reason and the excess notification is
 queued for manual review.
 
 #### Scenario: Rate-limit enforced per booking
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testBookingHourLimitSuppressesSend (phpunit): a full booking hour stops the send and logs a warning; the notification is dropped, not queued, and nothing flags it for admin review
 
 - **GIVEN** 10 notifications have been sent for booking X in the current hour
 - **WHEN** a new trigger fires for booking X

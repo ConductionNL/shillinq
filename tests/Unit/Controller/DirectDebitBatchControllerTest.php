@@ -107,8 +107,8 @@ class DirectDebitBatchControllerTest extends TestCase {
 	 * @return DirectDebitBatchController
 	 */
 	private function controller(array $params=[], bool $user=true, ?DirectDebitBatchService $batches=null, ?\OCA\OpenRegister\Contract\ObjectServiceInterface $lookup=null, ?LoggerInterface $logger=null): DirectDebitBatchController {
-		$store = new InMemoryObjectServiceStub(data: self::records(), findAllRendersEntities: true);
-		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
+		$store = new InMemoryObjectServiceStub(data: self::records());
+		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 		$session = $this->createMock(IUserSession::class);
