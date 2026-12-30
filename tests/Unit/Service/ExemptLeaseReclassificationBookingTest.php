@@ -29,6 +29,7 @@ use OCA\Shillinq\Service\ExemptLeaseReclassification;
 use OCA\Shillinq\Service\ExemptLeaseReclassificationBooking;
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
 use OCA\Shillinq\Service\LeaseRecognitionService;
+use OCA\Shillinq\Service\LeaseRouSubtype;
 use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCA\Shillinq\Service\Ledger\ChartRoleMissingException;
 use OCA\Shillinq\Service\Ledger\LeaseLineAccounts;
@@ -43,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Covers OCA\Shillinq\Service\ExemptLeaseReclassificationBooking.
  */
+#[UsesClass(LeaseRouSubtype::class)]
 #[UsesClass(LeaseLineAccounts::class)]
 #[UsesClass(ChartRoleMissingException::class)]
 #[CoversClass(ExemptLeaseReclassificationBooking::class)]
