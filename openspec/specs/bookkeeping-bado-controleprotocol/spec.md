@@ -236,6 +236,7 @@ bookkeeping-rekenkamer-audit-pack subscribers can lock the relevant year against
 retroactive edits.
 
 #### Scenario: Protocol adoption triggers downstream locking
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BadoProtocolAdoptionEventScenarioTest.php::testAdoptingAProtocolAnnouncesItWithTheAuditYear (phpunit) — the `adopt` transition (in-review to adopted) announces `audit.protocol.adopted` with the organisation, the audit year and the effective dates. Not built: no subscriber in lib/ locks the audit year or marks the rekenkamer investigations, so the two downstream outcomes are not asserted -->
 
 ```
 GIVEN a Controleprotocol 2026 transitions to adopted status
