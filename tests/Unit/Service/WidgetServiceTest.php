@@ -249,6 +249,24 @@ class WidgetServiceTest extends TestCase {
 	}//end testCreateAppointmentRejectsInactiveService()
 
 	/**
+	 * Scenario: Draft service is not bookable (bookings-service-catalog).
+	 *
+	 * @return void
+	 */
+	public function testCreateAppointmentRejectsDraftService(): void {
+		$draft = $this->bookableService();
+		$draft['status'] = 'draft';
+
+		$objectService = $this->buildObjectService(services: [$draft], appointments: [], saved: null);
+		$this->container->method('get')->willReturn($objectService);
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame(404, $result['code'], 'a draft service must not be bookable');
+
+	}//end testCreateAppointmentRejectsDraftService()
+
+	/**
 	 * A public service of another administration cannot be booked through
 	 * this administration's key, and nothing is saved.
 	 *
