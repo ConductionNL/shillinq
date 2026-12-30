@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The rule is read from the merged register and its condition is evaluated
- * here with the operators it uses (and, or, in, ==, var), the way
+ * here with the operators it uses (and, or, in, ==, !, var), the way
  * OpenRegister's NamedConditionEvaluator reads a condition node tree.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
@@ -59,6 +59,7 @@ final class LocationParentRequiredTest extends TestCase {
 			'or'    => array_reduce($values, fn($carry, $value) => $carry || $value, false),
 			'in'    => in_array($values[0], $values[1], true),
 			'=='    => $values[0] === $values[1],
+			'!'     => $values[0] === false,
 			default => self::fail('Unsupported operator ' . $operator),
 		};
 	}
@@ -67,13 +68,14 @@ final class LocationParentRequiredTest extends TestCase {
 	 * Whether the register's rule refuses this location.
 	 *
 	 * @param array<string,mixed> $location The location under test.
+	 * @param string              $name     The validation to evaluate.
 	 *
 	 * @return bool
 	 */
-	private function refused(array $location): bool {
+	private function refused(array $location, string $name='zoneOrBinRequiresParent'): bool {
 		$schema = RegisterSchema::schema('Location');
-		$rule   = $schema['x-openregister-validations']['zoneOrBinRequiresParent'] ?? null;
-		$this->assertIsArray($rule, 'The Location schema must declare the zoneOrBinRequiresParent validation');
+		$rule   = $schema['x-openregister-validations'][$name] ?? null;
+		$this->assertIsArray($rule, 'The Location schema must declare the ' . $name . ' validation');
 		$this->assertSame('refuse', $rule['severity']);
 
 		return $this->evaluate($rule['condition'], $location) === true;
@@ -112,5 +114,30 @@ final class LocationParentRequiredTest extends TestCase {
 		$this->assertFalse($this->refused(['locationType' => 'zone', 'parentLocationId' => 'loc-w01']));
 		$this->assertFalse($this->refused(['locationType' => 'warehouse']));
 		$this->assertFalse($this->refused(['locationType' => 'in-transit']));
+	}
+
+	/**
+	 * A warehouse or in-transit location with a parent is refused, and the message says these types take none.
+	 *
+	 * @return void
+	 */
+	public function testWarehouseOrInTransitWithAParentIsRefused(): void {
+		$this->assertTrue($this->refused(['locationType' => 'warehouse', 'parentLocationId' => 'loc-w02'], 'warehouseNoParent'));
+		$this->assertTrue($this->refused(['locationType' => 'in-transit', 'parentLocationId' => 'loc-w02'], 'warehouseNoParent'));
+
+		$rule = RegisterSchema::schema('Location')['x-openregister-validations']['warehouseNoParent'];
+		$this->assertSame('refuse', $rule['severity']);
+		$this->assertStringContainsString('no parent', $rule['message']['en']);
+	}
+
+	/**
+	 * A zone with a parent, and a parentless or empty-parent warehouse, pass the rule.
+	 *
+	 * @return void
+	 */
+	public function testAZoneWithAParentAndAParentlessWarehouseSave(): void {
+		$this->assertFalse($this->refused(['locationType' => 'zone', 'parentLocationId' => 'loc-w01'], 'warehouseNoParent'));
+		$this->assertFalse($this->refused(['locationType' => 'warehouse'], 'warehouseNoParent'));
+		$this->assertFalse($this->refused(['locationType' => 'warehouse', 'parentLocationId' => ''], 'warehouseNoParent'));
 	}
 }

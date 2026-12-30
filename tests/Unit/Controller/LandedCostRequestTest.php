@@ -16,8 +16,6 @@
  *
  * @spec openspec/specs/inventory-accounting-correctness/spec.md
  *
- * @covers \OCA\Shillinq\Controller\LandedCostRequest
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -28,8 +26,10 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\LandedCostRequest;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Controller\LandedCostRequest::class)]
 final class LandedCostRequestTest extends TestCase {
 	private function req(array $params): LandedCostRequest {
 		$request = $this->createMock(IRequest::class);

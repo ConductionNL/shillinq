@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 /**
  * Says why an expense category's account may not be saved, or nothing.
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
  */
 final class ExpenseCategoryAccountCheck {
 	/**
@@ -66,7 +66,7 @@ final class ExpenseCategoryAccountCheck {
 	 *
 	 * @return string|null The refusal, naming the account.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
 	 */
 	public function refusal(array $category): ?string {
 		$number = trim((string)($category['expenseAccount'] ?? ''));
@@ -101,7 +101,7 @@ final class ExpenseCategoryAccountCheck {
 	 *
 	 * @return array<string, mixed>|null The account.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
 	 */
 	private function account(string $number, string $administrationId): ?array {
 		$rows = $this->objectService

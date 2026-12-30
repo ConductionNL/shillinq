@@ -26,6 +26,7 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,10 +34,10 @@ use Psr\Log\LoggerInterface;
  * Inside a transaction the guard selects the object row carrying the
  * resource id FOR UPDATE and reports whether a row was locked.
  *
- * @covers \OCA\Shillinq\Service\Booking\TransactionalGuard
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Booking\TransactionalGuard::class)]
 final class TransactionalGuardRowLockQueryTest extends TestCase {
 
 	/**

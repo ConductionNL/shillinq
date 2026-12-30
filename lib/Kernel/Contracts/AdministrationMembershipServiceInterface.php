@@ -54,7 +54,7 @@ interface AdministrationMembershipServiceInterface {
 	 * @throws InvalidArgumentException When the role or an option is invalid.
 	 * @throws DomainException When the user already holds a membership of the administration.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	public function addMember(string $administrationId, string $userId, array $grant): array;
 }//end interface

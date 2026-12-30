@@ -44,7 +44,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ namespace OCA\Shillinq\Service;
  * Pure budget-vs-actuals arithmetic over a {@see BudgetVsActualsReader}
  * context bundle (REQ-BCS-008).
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
  */
 class BudgetVsActualsCalculator {
 	/**
@@ -70,7 +70,7 @@ class BudgetVsActualsCalculator {
 	 *
 	 * @return integer The budgeted amount, in EUR cents.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
 	 */
 	public function budgetedAmount(string $ledgerGroupKey, int $monthNumber, array $context): int {
 		$field = $this->monthField(monthNumber: $monthNumber);
@@ -111,7 +111,7 @@ class BudgetVsActualsCalculator {
 	 *
 	 * @return integer The actual amount, in EUR cents.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
 	 */
 	public function actualAmount(string $ledgerGroupKey, string $monthKey, array $context): int {
 		$index = ($context['ledgerGroupKeyToIndex'][$ledgerGroupKey] ?? null);

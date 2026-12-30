@@ -25,13 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\Digipoort;
 
 use Error;
 use OCA\Shillinq\Service\External\Digipoort\DigipoortSubmissionResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DigipoortSubmissionResult.
- *
- * @covers \OCA\Shillinq\Service\External\Digipoort\DigipoortSubmissionResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Digipoort\DigipoortSubmissionResult::class)]
 class DigipoortSubmissionResultTest extends TestCase {
 
 	/**

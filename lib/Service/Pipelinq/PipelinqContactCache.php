@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The read-through contact cache and the fallbacks of a failed contact lookup, split out of the adapter.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
  */
 class PipelinqContactCache {
 	/**
@@ -58,7 +58,7 @@ class PipelinqContactCache {
 	 *
 	 * @return PipelinqContact
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function serveCachedContact(string $id, PipelinqContact $contact): PipelinqContact {
 		$this->logger->debug(
@@ -81,7 +81,7 @@ class PipelinqContactCache {
 	 *
 	 * @return PipelinqContact
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function storeFetchedContact(string $id, array $payload): PipelinqContact {
 		$contact = PipelinqContact::fromApiPayload(externalId: $id, payload: $payload);
@@ -99,7 +99,7 @@ class PipelinqContactCache {
 	 *
 	 * @return PipelinqContact The fallback DTO.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function cacheNotFoundContact(string $id): PipelinqContact {
 		$this->logger->debug(
@@ -124,7 +124,7 @@ class PipelinqContactCache {
 	 *
 	 * @return PipelinqContact The fallback DTO.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function malformedContactFallback(string $id, PipelinqTransportException $error): PipelinqContact {
 		$this->logger->warning(
@@ -151,7 +151,7 @@ class PipelinqContactCache {
 	 *
 	 * @throws PipelinqTransportException When no cache entry can be served.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function serveStaleContact(string $id, PipelinqTransportException $error): PipelinqContact {
 		$stale = $this->readCachedContact(key: PipelinqContactAdapter::CONTACT_CACHE_KEY_PREFIX . $id);
@@ -182,7 +182,7 @@ class PipelinqContactCache {
 	 *
 	 * @return PipelinqContact|null
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function readCachedContact(string $key): ?PipelinqContact {
 		$raw = $this->cache->get($key);
@@ -215,7 +215,7 @@ class PipelinqContactCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function writeCachedContact(string $key, PipelinqContact $contact): void {
 		try {

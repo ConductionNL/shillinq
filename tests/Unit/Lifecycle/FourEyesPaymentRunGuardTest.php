@@ -156,6 +156,8 @@ class FourEyesPaymentRunGuardTest extends TestCase {
 	 * A DIFFERENT authorised user may approve a batch they did not prepare.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-four-eyes/spec.md#scenario-a-different-authorised-user-can-release-the-batch
 	 */
 	public function testDifferentUserMayApprove(): void {
 		$this->container->method('get')->willReturn(
@@ -173,6 +175,8 @@ class FourEyesPaymentRunGuardTest extends TestCase {
 	 * THE control: the user who prepared the batch CANNOT self-approve it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-four-eyes/spec.md#scenario-the-preparer-cannot-self-approve
 	 */
 	public function testPreparerCannotSelfApprove(): void {
 		$this->container->method('get')->willReturn(
@@ -190,6 +194,8 @@ class FourEyesPaymentRunGuardTest extends TestCase {
 	 * The self-approval denial names the remedy and ships in English and Dutch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-four-eyes/spec.md#scenario-self-approval-denial-message-is-actionable-and-translated
 	 */
 	public function testSelfApprovalMessageIsActionableAndTranslated(): void {
 		$message = FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL;
@@ -213,6 +219,8 @@ class FourEyesPaymentRunGuardTest extends TestCase {
 	 * A user who MODIFIED the draft (not just created it) also cannot approve.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-four-eyes/spec.md#scenario-a-user-who-modified-the-draft-cannot-approve-it
 	 */
 	public function testDraftModifierCannotApprove(): void {
 		$this->container->method('get')->willReturn(

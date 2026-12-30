@@ -26,16 +26,17 @@ use DomainException;
 use OCA\Shillinq\Service\PublicSector\LawfulnessParagraph;
 use OCA\Shillinq\Service\PublicSector\PublicSectorRecords;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-RV-011: the paragraph totals over real-shaped GL transactions, lines,
  * accounts, reserves, a tolerance and findings.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\LawfulnessParagraph
- * @uses   \OCA\Shillinq\Service\LedgerActuals
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\LawfulnessParagraph::class)]
+#[UsesClass(\OCA\Shillinq\Service\LedgerActuals::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 class LawfulnessParagraphTest extends TestCase {
 
 	/**

@@ -74,7 +74,7 @@ class McpInvocationAuditTest extends TestCase {
 	 */
 	public function testWithoutTheRecorderOnlyTheAuditLogIsWritten(): void {
 		$events = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$audit = new McpInvocationAudit(dispatcher: $this->dispatcher(events: $events), container: $this->container(recorder: null), logger: $logger);

@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\Uwv;
 
 use OCA\Shillinq\Service\External\Uwv\LogUwvLoonaangifteAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Service\External\Uwv\LogUwvLoonaangifteAdapter
- * @uses \OCA\Shillinq\Service\External\Uwv\UwvStatusResult
- */
+#[CoversClass(\OCA\Shillinq\Service\External\Uwv\LogUwvLoonaangifteAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Uwv\UwvStatusResult::class)]
 final class LogUwvLoonaangifteAdapterTest extends TestCase {
 
 	/**

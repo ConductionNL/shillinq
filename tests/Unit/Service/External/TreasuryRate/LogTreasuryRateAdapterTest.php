@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\TreasuryRate;
 
 use OCA\Shillinq\Service\External\TreasuryRate\LogTreasuryRateAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Service\External\TreasuryRate\LogTreasuryRateAdapter
- * @uses \OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult
- */
+#[CoversClass(\OCA\Shillinq\Service\External\TreasuryRate\LogTreasuryRateAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult::class)]
 final class LogTreasuryRateAdapterTest extends TestCase {
 
 	/**

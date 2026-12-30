@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * x-openregister-lifecycle transitions.{submit,resubmit}.requires as
  * OCA\Shillinq\Lifecycle\WbsoMededelingGuard::canSubmit.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
  */
 class WbsoMededelingGuard {
 	/**
@@ -92,7 +92,7 @@ class WbsoMededelingGuard {
 	 *
 	 * @return bool True when the mededeling may be submitted.
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
 	 */
 	public function canSubmit(string $mededelingId, ?array $object = null): bool {
 		try {

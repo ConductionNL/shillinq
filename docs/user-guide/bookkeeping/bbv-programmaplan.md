@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: BBV Programmaplan
-description: CRUD workflow for the Programma register — programmanummer, doelstellingen, beleidsindicatoren — and how it ties into the BBV-mapping approval queue.
+description: CRUD workflow for the Programma register, programmanummer, doelstellingen, beleidsindicatoren, and how it ties into the BBV-mapping approval queue.
 ---
 
 # BBV Programmaplan
@@ -32,7 +32,7 @@ By the end of this guide you can:
 
 - The active administration is BBV-eligible (see
   [overview](./bbv-compliance-overview.md)).
-- The `Taakveld` register has been seeded — confirm by visiting
+- The `Taakveld` register has been seeded: confirm by visiting
   **Shillinq → Overheid → BBV → Taakveld register**. The seed
   ships 53 gemeente / 14 provincie / 10–12 waterschap taakvelden;
   if the page is empty the post-migration repair step has not run
@@ -48,7 +48,7 @@ By the end of this guide you can:
 3. The index lists every Programma for the active administration
    in the current boekjaar, sorted by `nummer`.
 
-## Section 1 — Index view
+## Section 1: Index view
 
 The index is a sortable table with the columns:
 
@@ -64,29 +64,29 @@ The index is a sortable table with the columns:
 
 Use the **+ Programma toevoegen** action to open the detail form.
 
-## Section 2 — Detail form
+## Section 2: Detail form
 
 The detail form is split into four sections:
 
-1. **Programmagegevens** — nummer (int 0-99), naam, omschrijving,
+1. **Programmagegevens**: nummer (int 0-99), naam, omschrijving,
    portefeuillehouder, boekjaar (defaults to current).
-2. **Taakvelden** — a multi-select against the `Taakveld`
+2. **Taakvelden**: a multi-select against the `Taakveld`
    register. The list is automatically filtered to the
    administration's overheidslaag.
-3. **Doelstellingen** — a nested array editor; each row carries
+3. **Doelstellingen**: a nested array editor; each row carries
    `wat` (free text), `wanneer` (date) and `kpi` (free text).
    Add as many as needed; the BBV does not prescribe a count.
-4. **Beleidsindicatoren** — references the `BeleidsIndicator`
+4. **Beleidsindicatoren**: references the `BeleidsIndicator`
    register. The 39 fixed indicatoren are pre-loaded; you can
    add custom indicatoren by creating BeleidsIndicator rows
    first (see "RGS-mapping" below for the same pattern).
 
 Saving the form persists the Programma in `draft` versie. The
 **Publiceren** action moves it to `begroting` and triggers the
-sluitend-check on the underlying `MeerjarenBudget` rows — see
+sluitend-check on the underlying `MeerjarenBudget` rows. See
 [Meerjarenraming](./bbv-meerjarenraming.md).
 
-## Section 3 — RGS-mapping {#rgs-mapping}
+## Section 3: RGS-mapping {#rgs-mapping}
 
 The Programmaplan workspace embeds a **BBV-mapping approval**
 panel sourced from `OCA\Shillinq\Service\BbvMigration\RgsAccountMapper`.
@@ -108,21 +108,21 @@ reject each suggestion; approval mutates the Account record's
 `rgsDecentraalCode`, `taakveld` and `economischeCategorie` fields
 through the regular OR PUT, and audit-trails the operator.
 
-## Section 4 — Versie en publicatie
+## Section 4: Versie en publicatie
 
 The `versie` enum captures the BBV reporting cycle:
 
-- `begroting` — initial budget (T-1, before October).
-- `burap-1` / `burap-2` — bestuursrapportages in T.
-- `marap` — managementrapportage (optional, per administration).
-- `tussenrapportage` — ad-hoc tussenrapportage.
-- `jaarrekening` — annual account (T+1, before July).
+- `begroting`: initial budget (T-1, before October).
+- `burap-1` / `burap-2`: bestuursrapportages in T.
+- `marap`: managementrapportage (optional, per administration).
+- `tussenrapportage`: ad-hoc tussenrapportage.
+- `jaarrekening`: annual account (T+1, before July).
 
 Each publication produces an immutable snapshot via the OR audit
 trail; subsequent edits create a new row under the same
 `(nummer, boekjaar)` with the next versie.
 
-## Section 5 — Troubleshooting
+## Section 5: Troubleshooting
 
 ### Publish blocked: "REQ-BBV-003: jaar 2028 niet sluitend"
 
@@ -153,9 +153,9 @@ next migration wave. Continue with the meerjarenraming workflow.
 
 ## See also
 
-- [Meerjarenraming](./bbv-meerjarenraming.md) — multi-year
+- [Meerjarenraming](./bbv-meerjarenraming.md): multi-year
   budgeting and the sluitend-validation that gates publication.
-- [Paragrafen](./bbv-paragrafen.md) — the seven obligatory
+- [Paragrafen](./bbv-paragrafen.md): the seven obligatory
   paragrafen for the jaarrekening.
-- [BBV Compliance Dashboard](./bbv-compliance-dashboard.md) —
+- [BBV Compliance Dashboard](./bbv-compliance-dashboard.md),
   real-time KPI cards and exception alerts.

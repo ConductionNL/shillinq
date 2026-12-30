@@ -51,7 +51,7 @@ interface PayrollServiceInterface {
 	 *
 	 * @return array<string,mixed> The LHAfdracht payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function berekenLHAfdracht(string $administrationId, string $periodId, float $finalLeviesWKR = 0.0): array;
 
@@ -70,7 +70,7 @@ interface PayrollServiceInterface {
 	 *
 	 * @throws \RuntimeException When a required record is missing.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function berekenLoonStrook(string $administrationId, string $employeeId, string $periodId): array;
 
@@ -89,7 +89,7 @@ interface PayrollServiceInterface {
 	 *
 	 * @return array<string,mixed> The Loonjournaalpost payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function bouwLoonjournaalpost(string $administrationId, string $periodId): array;
 }//end interface

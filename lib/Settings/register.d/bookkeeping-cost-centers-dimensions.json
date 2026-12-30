@@ -281,7 +281,7 @@
         },
         "x-openregister-aggregations": {
           "segmentPnl": {
-            "description": "Segment P&L per cost-center: debit/credit sums of non-eliminated GLLine amounts, grouped by costCenterCode + periodId + accountNumber. Returns EVERY cost-center; narrow to one with the extraFilter query params (?costCenterCode=.). It does not correlate on @self: no caller supplies a parent row. Parent roll-up over the parentCode tree is NOT included here; byCostCenterHierarchy does that through the join.",
+            "description": "Segment P&L per cost-center: debit/credit sums of non-eliminated GLLine amounts, grouped by costCenterCode + periodId + accountNumber. Returns EVERY cost-center; narrow to one with the extraFilter query params (?costCenterCode=.). It does not correlate on @self: no caller supplies a parent row. Parent roll-up over the parentCode tree is NOT included here; byCostCenterHierarchy does that through the join. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "from": "GLLine",
             "where": {
               "eliminationFlag": false
@@ -311,7 +311,7 @@
             ]
           },
           "segmentPnlByCostObject": {
-            "description": "Segment P&L per cost-object: debit/credit sums of non-eliminated GLLine amounts, grouped by costCarrierCode + periodId + accountNumber. Returns EVERY cost-object; narrow to one with the extraFilter query params (?costCarrierCode=.). Replaces the retired KostenDrager.segmentPnl; the field is costCarrierCode: kostenDragerCode is not declared on GLLine and matched nothing.",
+            "description": "Segment P&L per cost-object: debit/credit sums of non-eliminated GLLine amounts, grouped by costCarrierCode + periodId + accountNumber. Returns EVERY cost-object; narrow to one with the extraFilter query params (?costCarrierCode=.). Replaces the retired KostenDrager.segmentPnl; the field is costCarrierCode: kostenDragerCode is not declared on GLLine and matched nothing. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "from": "GLLine",
             "where": {
               "eliminationFlag": false

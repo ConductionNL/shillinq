@@ -29,15 +29,16 @@ use OCA\Shillinq\Listener\InvestmentAssetListener;
 use OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Only an active FixedAsset reaches the eligibility record, through the real event classes.
- *
- * @covers \OCA\Shillinq\Listener\InvestmentAssetListener
- * @uses   \OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService
  */
+#[CoversClass(\OCA\Shillinq\Listener\InvestmentAssetListener::class)]
+#[UsesClass(\OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService::class)]
 class InvestmentAssetListenerTest extends TestCase {
 
 	/**

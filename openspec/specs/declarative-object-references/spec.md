@@ -22,6 +22,7 @@ via the reverse relation. This is declarative per ADR-031 — no service class c
   `format: uuid`, and `inversedBy: lines`
 
 #### Scenario: /used on a seeded GLTransaction resolves its GLLines
+@e2e exclude the seed data holds the edge; the endpoint belongs to OpenRegister; covered by tests/Unit/Scenario/ReferenceSeedClusterScenariosTest.php::testEverySeededTransactionIsReferencedByGlLines (phpunit)
 
 - **GIVEN** a seeded `GLTransaction` object and seeded `GLLine` objects whose `transactionId`
   holds that transaction's UUID
@@ -59,6 +60,7 @@ what the relation graph resolves; the RGS code is not removed by this pilot.
   `format: uuid`, and MUST retain `accountNumber` as a string
 
 #### Scenario: /uses on a seeded GLLine resolves its Account
+@e2e exclude the seed data holds the edge; the endpoint belongs to OpenRegister; covered by tests/Unit/Scenario/ReferenceSeedClusterScenariosTest.php::testSeededGlLineAccountReferencesResolveToSeededAccounts (phpunit)
 
 - **GIVEN** a seeded `GLLine` whose Account reference holds a seeded `Account` object's UUID
 - **WHEN** the OpenRegister `/uses` endpoint is called for the `GLLine` object
@@ -85,6 +87,7 @@ pilot SHALL be the existing `CustomerMaster` schema — NOT the Nextcloud `conta
   `format: uuid`, and `inversedBy: invoices`
 
 #### Scenario: /used on a seeded CustomerMaster resolves its ARInvoices
+@e2e exclude the seed data holds the edge; the endpoint belongs to OpenRegister; covered by tests/Unit/Scenario/ReferenceSeedClusterScenariosTest.php::testEverySeededCustomerIsReferencedByAnInvoice (phpunit)
 
 - **GIVEN** a seeded `CustomerMaster` object and a seeded `ARInvoice` whose `customerId` holds that
   customer's UUID (placeholder UUIDs use `00000000-0000-0000-0000-000000000000`)
@@ -121,6 +124,7 @@ posting graph. The reference is what the relation graph resolves.
   `format: uuid`
 
 #### Scenario: /uses on a seeded ARInvoice resolves both its CustomerMaster and GLTransaction
+@e2e exclude the seed data holds the edges; the endpoint belongs to OpenRegister; covered by tests/Unit/Scenario/ReferenceSeedClusterScenariosTest.php::testSeededInvoiceReferencesItsCustomerAndTransaction (phpunit)
 
 - **GIVEN** a seeded `ARInvoice` whose `customerId` holds a seeded `CustomerMaster` UUID and whose
   `glTransactionId` holds a seeded `GLTransaction` UUID (placeholders use
@@ -144,6 +148,7 @@ Example/placeholder UUIDs in spec and seed text SHALL use the nil UUID
 `00000000-0000-0000-0000-000000000000`.
 
 #### Scenario: Seeded clusters make the relation graph resolve without manual data entry
+@e2e exclude covered by tests/Unit/Scenario/ReferenceSeedClusterScenariosTest.php::testEverySeededTransactionIsReferencedByGlLines, ::testSeededGlLineAccountReferencesResolveToSeededAccounts, ::testEverySeededCustomerIsReferencedByAnInvoice and ::testSeededInvoiceReferencesItsCustomerAndTransaction (phpunit): the four seeded edges the /uses and /used queries follow all resolve inside the seed; the endpoints themselves belong to OpenRegister
 
 - **GIVEN** a freshly imported shillinq register
 - **WHEN** the seeded clusters are queried via `/uses` (from a `GLLine` and from the `ARInvoice`)
@@ -152,6 +157,7 @@ Example/placeholder UUIDs in spec and seed text SHALL use the nil UUID
   end-to-end
 
 #### Scenario: Seed data uses the nil UUID for placeholders, never realistic UUIDs
+@e2e exclude a property of the seed data, not browser behaviour; covered by tests/Unit/Scenario/ReferenceSeedClusterScenariosTest.php::testPlaceholderUuidsInTheSeedsAreTheNilUuid (phpunit)
 
 - **GIVEN** the seed objects and spec examples
 - **WHEN** a placeholder UUID is needed
@@ -167,6 +173,7 @@ objects' scalar keys to UUIDs (if ever required) SHALL be a separately declared 
 follow-up change, not folded into this one.
 
 #### Scenario: No PHP is added by the pilot
+@e2e exclude a property of one historical change diff, checked when that change was reviewed; it describes no behaviour of the running app, so no test can assert it
 
 - **GIVEN** the change diff
 - **WHEN** it is reviewed

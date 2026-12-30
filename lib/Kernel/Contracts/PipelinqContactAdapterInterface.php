@@ -53,7 +53,7 @@ interface PipelinqContactAdapterInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function clearCache(): void;
 
@@ -102,7 +102,7 @@ interface PipelinqContactAdapterInterface {
 	 *
 	 * @return KlantbeeldResult Envelope; never throws.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function fetchKlantbeeld(string $externalId, int $limit = 5, int $offset = 0): KlantbeeldResult;
 
@@ -139,7 +139,7 @@ interface PipelinqContactAdapterInterface {
 	 *                                    no still-valid cache entry can
 	 *                                    be served.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function getContact(string $externalId): PipelinqContact;
 
@@ -176,7 +176,7 @@ interface PipelinqContactAdapterInterface {
 	 *
 	 * @return bool TRUE when the publish succeeded (HTTP 201), FALSE otherwise.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
 	 */
 	public function publishTimelineEvent(TimelineEventDto $event): bool;
 
@@ -204,7 +204,7 @@ interface PipelinqContactAdapterInterface {
 	 *
 	 * @return TimelinePublishOutcome Terminal outcome of the publish.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
 	 */
 	public function publishWithOutcome(TimelineEventDto $event): TimelinePublishOutcome;
 }//end interface

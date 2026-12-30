@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -154,6 +154,61 @@ final class WBSOExportValidationGuardTest extends TestCase {
 		self::assertFalse($allowed);
 
 	}//end testValidateDeniedWhenEntryMissingActivityCode()
+
+	/**
+	 * A refused validation names every untagged entry, not only the first.
+	 *
+	 * @return void
+	 */
+	public function testRefusalNamesEveryUntaggedEntry(): void {
+		$entries = [];
+		for ($i = 1; $i <= 50; $i++) {
+			$tag = 'tag-1';
+			if ($i % 10 === 0) {
+				$tag = null;
+			}
+
+			$entries[] = ['id' => 'ur-'.$i, 'wbsoTagId' => $tag, 'activityCodeId' => 'code-1'];
+		}
+
+		$guard  = $this->buildGuard($entries);
+		$export = ['administrationId' => 'adm-1', 'periodStart' => '2026-01-01', 'periodEnd' => '2026-03-31'];
+
+		self::assertFalse($guard->requireEligibleEntries($export));
+
+		$refusal = $guard->requireEligibleEntriesRefusal($export);
+		self::assertStringStartsWith('5 Urenregistratie entries', $refusal);
+		foreach (['ur-10', 'ur-20', 'ur-30', 'ur-40', 'ur-50'] as $id) {
+			self::assertStringContainsString($id, $refusal);
+		}
+
+		self::assertStringNotContainsString('ur-11', $refusal);
+
+	}//end testRefusalNamesEveryUntaggedEntry()
+
+	/**
+	 * An entry missing only its activity code is listed too; a fully tagged export has no refusal.
+	 *
+	 * @return void
+	 */
+	public function testRefusalCoversMissingActivityCodeAndIsEmptyWhenTagged(): void {
+		$export = ['administrationId' => 'adm-1', 'periodStart' => '2026-01-01', 'periodEnd' => '2026-03-31'];
+
+		$guard = $this->buildGuard(
+			[
+				['id' => 'ur-1', 'wbsoTagId' => 'tag-1', 'activityCodeId' => null],
+				['id' => 'ur-2', 'wbsoTagId' => 'tag-1', 'activityCodeId' => 'code-1'],
+			]
+		);
+		self::assertSame(
+			'1 Urenregistratie entries lack a wbsoTagId or activityCodeId and must be tagged before this export can be validated: ur-1',
+			$guard->requireEligibleEntriesRefusal($export)
+		);
+
+		$tagged = $this->buildGuard([['id' => 'ur-2', 'wbsoTagId' => 'tag-1', 'activityCodeId' => 'code-1']]);
+		self::assertSame('', $tagged->requireEligibleEntriesRefusal($export));
+
+	}//end testRefusalCoversMissingActivityCodeAndIsEmptyWhenTagged()
 
 	/**
 	 * No entries in range — trivially allowed.

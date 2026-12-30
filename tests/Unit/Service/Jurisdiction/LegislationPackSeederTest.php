@@ -26,17 +26,19 @@ use OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder;
 use OCA\Shillinq\Service\Seed\SeedImport;
 use OCA\Shillinq\Service\Seed\SeedImporter;
 use OCA\Shillinq\Service\Seed\SeedMessages;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The Belgian pack as shipped, and seeding an administration from it.
  *
- * @covers \OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder
- * @uses   \OCA\Shillinq\Service\Seed\SeedImport
- * @uses   \OCA\Shillinq\Service\Seed\SeedMessages
  *
  * @spec openspec/changes/archive/2026-11-24-ledger-foreign-legislation/specs/bookkeeping-multi-administratie/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedImport::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedMessages::class)]
 final class LegislationPackSeederTest extends TestCase {
 
 	/**

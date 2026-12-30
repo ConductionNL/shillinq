@@ -48,36 +48,11 @@ use OCA\Shillinq\Support\Cents;
  */
 class WmoComplianceCalculator {
 	/**
-	 * Default weighted-average cost-of-capital rate for vermogenskosten (REQ-WMO-002).
-	 *
-	 * @var float
-	 */
-	public const DEFAULT_WACC = 0.045;
-
-	/**
-	 * Default profit mark-up percentage on total direct + overhead cost.
-	 *
-	 * @var float
-	 */
-	public const DEFAULT_PROFIT_MARKUP = 0.03;
-
-	/**
 	 * Number of days after which a commercial activity is due for annual review.
 	 *
 	 * @var int
 	 */
 	public const REVIEW_INTERVAL_DAYS = 365;
-
-	/**
-	 * The verdict for an activity without a recorded tarief: not compliant, no marge.
-	 *
-	 * @var array{compliant: bool, marge: float, margePercentage: float}
-	 */
-	private const NO_TARIFF_VERDICT = [
-		'compliant' => false,
-		'marge' => 0.0,
-		'margePercentage' => 0.0,
-	];
 
 	/**
 	 * Convert a money amount to integer cents (precision rule).
@@ -104,129 +79,6 @@ class WmoComplianceCalculator {
 	public function fromCents(int $cents): float {
 		return ($cents / 100);
 	}//end fromCents()
-
-	/**
-	 * Sum the indirecteOverhead component map (huisvesting, ict, ...) in cents.
-	 *
-	 * @param array<string,mixed> $overhead The overhead component map.
-	 *
-	 * @return int Total overhead in cents.
-	 *
-	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md
-	 */
-	public function overheadTotalCents(array $overhead): int {
-		$total = 0;
-		foreach ($overhead as $value) {
-			$total += $this->toCents(amount: $value);
-		}
-
-		return $total;
-	}//end overheadTotalCents()
-
-	/**
-	 * Compute the integrale kostprijs from its six statutory components (REQ-WMO-002).
-	 *
-	 * The IKP equals directe loonkosten + directe materialen + directe
-	 * afschrijvingen + indirecte overhead (sum of the BBV-sleutel sub-allocations)
-	 * + vermogenskosten + winstopslag. Returns the totaleKosten and, when
-	 * verkochteEenheden is provided and positive, the kostprijsPerEenheid — both
-	 * as float money rounded to whole cents.
-	 *
-	 * @param array<string,mixed> $componenten The six component groups. indirecteOverhead
-	 *                                         is a map summed internally.
-	 * @param float|null $soldUnits Units sold in the period (null when not tracked).
-	 *
-	 * @return array{totalCost: float, costPricePerUnit: float|null} The cost totals.
-	 *
-	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md
-	 */
-	public function integralCostPrice(array $componenten, ?float $soldUnits = null): array {
-		$overhead = [];
-		if (isset($componenten['indirecteOverhead']) === true && is_array($componenten['indirecteOverhead']) === true) {
-			$overhead = $componenten['indirecteOverhead'];
-		}
-
-		$totalCents = $this->toCents(amount: ($componenten['directPayrollCost'] ?? 0));
-		$totalCents += $this->toCents(amount: ($componenten['directMaterials'] ?? 0));
-		$totalCents += $this->toCents(amount: ($componenten['directDepreciations'] ?? 0));
-		$totalCents += $this->overheadTotalCents(overhead: $overhead);
-		$totalCents += $this->toCents(amount: ($componenten['capitalCost'] ?? 0));
-		$totalCents += $this->toCents(amount: ($componenten['profitMarkup'] ?? 0));
-
-		$perUnit = null;
-		if ($soldUnits !== null && $soldUnits > 0.0) {
-			$perUnit = round(($this->fromCents(cents: $totalCents) / $soldUnits), 2);
-		}
-
-		return [
-			'totalCost' => $this->fromCents(cents: $totalCents),
-			'costPricePerUnit' => $perUnit,
-		];
-
-	}//end integralCostPrice()
-
-	/**
-	 * Compute vermogenskosten from a capital base and WACC rate (REQ-WMO-002).
-	 *
-	 * @param float $capitalBase The activity's capital base in EUR (e.g. equipment book value).
-	 * @param float|null $waccRate The WACC rate (defaults to DEFAULT_WACC when null).
-	 *
-	 * @return float Vermogenskosten in EUR rounded to whole cents.
-	 *
-	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md
-	 */
-	public function vermogenskosten(float $capitalBase, ?float $waccRate = null): float {
-		$rate = ($waccRate ?? self::DEFAULT_WACC);
-		return $this->fromCents(cents: $this->toCents(amount: ($capitalBase * $rate)));
-	}//end vermogenskosten()
-
-	/**
-	 * Compute the profit mark-up as a percentage of the costs-before-mark-up (REQ-WMO-002).
-	 *
-	 * @param float $costsBeforeMarkup Sum of direct + overhead + vermogenskosten in EUR.
-	 * @param float|null $rate The profit mark-up rate (defaults to DEFAULT_PROFIT_MARKUP when null).
-	 *
-	 * @return float Profit mark-up in EUR rounded to whole cents.
-	 *
-	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md
-	 */
-	public function profitMarkup(float $costsBeforeMarkup, ?float $rate = null): float {
-		$pct = ($rate ?? self::DEFAULT_PROFIT_MARKUP);
-		return $this->fromCents(cents: $this->toCents(amount: ($costsBeforeMarkup * $pct)));
-	}//end profitMarkup()
-
-	/**
-	 * Derive the Art. 25i compliance flag, marge and margePercentage (REQ-WMO-002).
-	 *
-	 * An activity is compliant when the gehanteerd tarief covers the integrale
-	 * kostprijs. When verkochteEenheden are tracked the comparison is per unit
-	 * (gehanteerdTarief >= kostprijsPerEenheid); otherwise it is against the
-	 * totaleKosten. When no tarief is recorded the activity cannot yet be judged
-	 * and is treated as non-compliant (a price MUST be set to prove cost coverage).
-	 *
-	 * @param float|null $appliedRate The price charged (per unit or total) in EUR.
-	 * @param float $totalCost The integral cost total in EUR.
-	 * @param float|null $costPricePerUnit The per-unit IKP in EUR (null when units not tracked).
-	 *
-	 * @return array{compliant: bool, marge: float, margePercentage: float} The compliance verdict.
-	 *
-	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md
-	 */
-	public function complianceVerdict(?float $appliedRate, float $totalCost, ?float $costPricePerUnit = null): array {
-		if ($appliedRate === null) {
-			return self::NO_TARIFF_VERDICT;
-		}
-
-		$reference = ($costPricePerUnit ?? $totalCost);
-		$margeCents = ($this->toCents(amount: $appliedRate) - $this->toCents(amount: $reference));
-
-		return [
-			'compliant' => ($margeCents >= 0),
-			'marge' => $this->fromCents(cents: $margeCents),
-			'margePercentage' => $this->margePercentage(margeCents: $margeCents, referenceCents: $this->toCents(amount: $reference)),
-		];
-
-	}//end complianceVerdict()
 
 	/**
 	 * Split a transaction amount across sub-administraties per allocation ratios (REQ-WMO-003).
@@ -261,23 +113,6 @@ class WmoComplianceCalculator {
 
 		return $splits;
 	}//end splitTransaction()
-
-	/**
-	 * The marge as a percentage of the reference, 0 when the reference is not positive.
-	 *
-	 * @param int $margeCents     The marge in cents.
-	 * @param int $referenceCents The reference price in cents.
-	 *
-	 * @return float The percentage, rounded to 2 decimals.
-	 */
-	private function margePercentage(int $margeCents, int $referenceCents): float {
-		if ($referenceCents > 0) {
-			return round((($margeCents / $referenceCents) * 100), 2);
-		}
-
-		return 0.0;
-
-	}//end margePercentage()
 
 	/**
 	 * One split line of an allocation target.

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-treasury-ihb/specs/bookkeeping-treasury-ihb/spec.md
+ * @spec openspec/specs/bookkeeping-treasury-ihb/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -249,6 +249,6 @@ final class TreasuryIhbFragmentTest extends TestCase {
 		}
 
 		// Seed objects concatenate onto the base objects list.
-		self::assertGreaterThanOrEqual(expected: 12, actual: count($merged['objects']));
+		self::assertGreaterThanOrEqual(minimum: 12, actual: count($merged['objects']));
 	}//end testFragmentMergesAdditivelyOntoMonolith()
 }//end class

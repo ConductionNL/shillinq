@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -319,6 +319,25 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 	}//end testIssueConfirmationGeneratesActiveToken()
 
 	/**
+	 * A new confirmation token lasts seven days from the moment it is created.
+	 *
+	 * @spec openspec/specs/bookings-confirm-flow/spec.md#scenario-confirmation-token-is-created-when-appointment-is-made
+	 *
+	 * @return void
+	 */
+	public function testAConfirmationTokenExpiresSevenDaysAfterItIsCreated(): void {
+		$this->service->issueConfirmation($this->seedAppointment());
+
+		$token   = array_values($this->store->records['ConfirmationToken'])[0];
+		$created = new \DateTimeImmutable($token['createdAt']);
+		$expires = new \DateTimeImmutable($token['expiresAt']);
+
+		self::assertSame('active', $token['status']);
+		self::assertLessThan(5, abs(time() - $created->getTimestamp()), 'createdAt is the current time');
+		self::assertSame(7 * 24 * 60 * 60, $expires->getTimestamp() - $created->getTimestamp());
+	}//end testAConfirmationTokenExpiresSevenDaysAfterItIsCreated()
+
+	/**
 	 * Admin-created (confirmed) appointments skip the confirmation flow (REQ-BCF-010).
 	 *
 	 * @return void
@@ -424,6 +443,28 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 		sort($statuses);
 		self::assertSame(['active', 'revoked'], $statuses);
 	}//end testResendRevokesOldTokenAndIssuesNew()
+
+	/**
+	 * The token a resend issues is a fresh one: new id, new hash, seven days from now.
+	 *
+	 * @spec openspec/specs/bookings-confirm-flow/spec.md#scenario-customer-requests-confirmation-email-resend
+	 *
+	 * @return void
+	 */
+	public function testResendIssuesATokenWithAFreshSevenDayExpiry(): void {
+		$appt = $this->seedAppointment();
+		$this->service->issueConfirmation($appt);
+		$before = array_values($this->store->records['ConfirmationToken'])[0];
+
+		$this->service->resend('apt-1');
+
+		$tokens = array_values($this->store->records['ConfirmationToken']);
+		$fresh  = array_values(array_filter($tokens, static fn (array $t): bool => $t['status'] === 'active'));
+		self::assertCount(1, $fresh);
+		self::assertNotSame($before['tokenString'], $fresh[0]['tokenString']);
+		$span = (new \DateTimeImmutable($fresh[0]['expiresAt']))->getTimestamp() - time();
+		self::assertEqualsWithDelta(7 * 24 * 60 * 60, $span, 5);
+	}//end testResendIssuesATokenWithAFreshSevenDayExpiry()
 
 	/**
 	 * cancelExpired cancels pending appointments past their deadline (REQ-BCF-005).

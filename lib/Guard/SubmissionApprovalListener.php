@@ -172,7 +172,7 @@ class SubmissionApprovalListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The object to judge, or null when an approval's amount cannot be computed.
 	 *
-	 * @spec openspec/changes/vat-threshold-on-computed-amount/specs/bookkeeping-vat-btw-filing/spec.md
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
 	private function withLedgerAmount(array $change): ?array {
 		$written = $change['new'];

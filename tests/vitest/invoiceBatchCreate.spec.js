@@ -6,7 +6,7 @@
  * lines and the selected customers become, the reasons the form is not ready,
  * and the outcome counts of the created batch.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

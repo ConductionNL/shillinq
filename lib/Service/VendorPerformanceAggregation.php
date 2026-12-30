@@ -78,7 +78,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
  */
 
 declare(strict_types=1);
@@ -115,7 +115,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Score derivation has
  * four distinct rate computations + trend + eligibility.
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @SuppressWarnings(PHPMD.ShortVariable)
@@ -237,7 +237,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @throws \RuntimeException When the period is malformed.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function calculateMonthlyScore(string $administrationId, string $supplierId, string $period): array {
 		$run = $this->startRun(administrationId: $administrationId, supplierId: $supplierId);
@@ -465,7 +465,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @return int Basis points (0..10000). 0 when no GRN has a comparable date.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function computeOnTimeDeliveryRate(array $grns, array $poIds): int {
 		$eligible = 0;
@@ -503,7 +503,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @return int Basis points (0..10000). 0 when no GRN line has a linked PO line.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function computeQuantityAccuracyRate(array $grns, string $administrationId): int {
 		$eligible = 0;
@@ -583,7 +583,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @return int Basis points (0..10000). 0 when no match exists in the period.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function computePriceAccuracyRate(array $matches): int {
 		$eligible = count($matches);
@@ -611,7 +611,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @return int Basis points (0..10000). 0 when no invoice was evaluated.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function computeInvoiceAccuracyRate(array $matches, array $invoiceIds): int {
 		$byInvoice = self::firstMatchPerInvoice(matches: $matches, invoiceIds: $invoiceIds);
@@ -700,7 +700,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @return int Composite score in basis points (0..10000).
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function weightedOverall(int $onTimeBp, int $qtyBp, int $priceBp, int $invoiceBp): int {
 		$onTimePart = ($onTimeBp * self::WEIGHT_ON_TIME);
@@ -728,7 +728,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @return string One of `improving`, `stable`, `declining`.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function computeScoreTrend(int $currentBp, ?array $priorCard): string {
 		if ($priorCard === null) {
@@ -762,7 +762,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function setAutoReviewEligible(int $overallScoreBp, string $administrationId, string $supplierId): bool {
 		if ($overallScoreBp < self::ELIGIBILITY_THRESHOLD_BP) {
@@ -846,7 +846,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @return array<string,mixed>|null Updated profile or null when no-op.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function autoRelaxToleranceProfile(string $administrationId, string $supplierId): ?array {
 		$profile = $this->records()->findOne(
@@ -898,7 +898,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 *
 	 * @return array<int,array<string,mixed>> The persisted scorecards.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function aggregateAdministrationForPeriod(string $administrationId, string $period): array {
 		if ($administrationId === '' || $period === '') {

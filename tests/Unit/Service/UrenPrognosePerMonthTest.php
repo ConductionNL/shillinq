@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pins UrenPrognoseService's per-month forecast: months from the as-of month
+ * Pins HoursForecastService's per-month forecast: months from the as-of month
  * to December, planned overrides, full and partial holiday months, the
  * seasonal factors, and an unparsable as-of date.
  *
@@ -13,16 +13,16 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\UrenPrognoseService;
+use OCA\Shillinq\Service\HoursForecastService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * The per-month forecast before it is split into named steps.
- *
- * @covers \OCA\Shillinq\Service\UrenPrognoseService
  */
+#[CoversClass(HoursForecastService::class)]
 final class UrenPrognosePerMonthTest extends TestCase {
 
 	/**
@@ -36,8 +36,8 @@ final class UrenPrognosePerMonthTest extends TestCase {
 	 * @return array<string,float>
 	 */
 	private function forecast(string $asOf, array $vakanties, array $assignments, int $year = 2026): array {
-		$service = new UrenPrognoseService(logger: $this->createMock(LoggerInterface::class));
-		$method = new ReflectionMethod(UrenPrognoseService::class, 'perMonthPrognose');
+		$service = new HoursForecastService(logger: $this->createMock(LoggerInterface::class));
+		$method = new ReflectionMethod(HoursForecastService::class, 'perMonthPrognose');
 
 		return $method->invoke($service, ['asOf' => $asOf, 'calendarYear' => $year], ['weekGemiddelde' => 30.0, 'vakanties' => $vakanties, 'plannedAssignments' => $assignments]);
 

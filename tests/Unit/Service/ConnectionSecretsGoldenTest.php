@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Tests\Support\DataSets;
 use OCA\Shillinq\Service\LeaseDecideskWebhookService;
 use OCA\Shillinq\Service\Pipelinq\PipelinqConfig;
 use OCP\Http\Client\IClientService;
@@ -58,6 +59,15 @@ final class ConnectionSecretsGoldenTest extends TestCase {
 		];
 
 	}//end connections()
+
+	/**
+	 * The first 4 columns of connections().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function connectionsLeading4(): array {
+		return DataSets::leading(sets: self::connections(), count: 4);
+	}//end connectionsLeading4()
 
 	/**
 	 * Build the connection over recording doubles; the store holds $stored for every secret.
@@ -138,7 +148,7 @@ final class ConnectionSecretsGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('connections')]
+	#[DataProvider('connectionsLeading4')]
 	public function testNoTokenReadsAsEmpty(string $class, string $getUrl, string $setUrl, string $getToken): void {
 		foreach ([null, '', false, 42, ['x']] as $stored) {
 			self::assertSame('', $this->connection($class, $stored)->{$getToken}(), var_export($stored, true));

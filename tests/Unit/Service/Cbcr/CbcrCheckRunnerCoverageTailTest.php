@@ -26,16 +26,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\Cbcr;
 use OCA\Shillinq\Service\Cbcr\CbcrCheckRunner;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Shillinq\Support\RegisterSlug;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * GIR records over an in-memory register with a blank register setting.
- *
- * @covers \OCA\Shillinq\Service\Cbcr\CbcrCheckRunner
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Cbcr\CbcrCheckRunner::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 #[UsesClass(RegisterSlug::class)]
 final class CbcrCheckRunnerCoverageTailTest extends TestCase {
 

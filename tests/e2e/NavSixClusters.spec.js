@@ -24,11 +24,11 @@
  * `check:manifest-budget` / manifest diff review, not Playwright (design.md
  * §11, spec.md's own `@e2e exclude` scenarios).
  *
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-001
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-003
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-007
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-009
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-001
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-002
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-003
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-007
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-009
  */
 
 import { expect, test } from '@playwright/test'
@@ -205,6 +205,7 @@ test.describe('nav-six-clusters — Dashboard + 6 domain clusters (REQ-NAVC-001.
 		{ route: '/ifrs-15/contracts', name: 'RevenueContracts' },
 	]
 
+	// @e2e nav-clusters::preset-deep-links-resolve
 	for (const link of DEEP_LINKS) {
 		test(`deep link resolves: ${link.name}`, async ({ page }) => {
 			await page.goto(`${APP}${link.route}`)
@@ -219,6 +220,7 @@ test.describe('nav-six-clusters — Dashboard + 6 domain clusters (REQ-NAVC-001.
 		})
 	}
 
+	// @e2e nav-clusters::preset-deep-links-resolve
 	test('a menu[].query preset deep-link pre-filters the canonical page (AnalyticalDimensions, dimensionType=cost-center)', async ({
 		page,
 	}) => {
@@ -258,6 +260,7 @@ test.describe('nav-six-clusters — Dashboard + 6 domain clusters (REQ-NAVC-001.
 		{ route: '/retainer-pools/new', title: 'New retainer pool' },
 	]
 
+	// @e2e nav-clusters::deleted-dialog-routes-gone
 	for (const dialog of DELETED_DIALOG_ROUTES) {
 		test(`deleted dialog route no longer resolves: ${dialog.route}`, async ({
 			page,

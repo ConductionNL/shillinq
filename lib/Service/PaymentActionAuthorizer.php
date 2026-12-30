@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use OCP\IUserSession;
 /**
  * Answers whether the calling user carries a named payment action.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
  */
 final class PaymentActionAuthorizer implements PaymentActionAuthorizerInterface {
 
@@ -74,7 +74,7 @@ final class PaymentActionAuthorizer implements PaymentActionAuthorizerInterface 
 	 *
 	 * @return bool True when the caller carries it.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003)
 	 */
 	public function may(string $action): bool {
 		$user = $this->userSession->getUser();

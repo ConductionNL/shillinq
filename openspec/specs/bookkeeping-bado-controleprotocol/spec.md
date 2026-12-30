@@ -53,6 +53,8 @@ rechtmatigheid, and 3% for onzekerheden — and **SHALL** reject any tolerance
 entry that exceeds the statutory ceiling.
 
 #### Scenario: Tolerance ceiling validation
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolCalculatorTest.php::testValidateCeilingsRejectsQualificationAboveThree and ::testValidateCeilingsAcceptsStatutoryDefaults (phpunit): a 5% qualification ceiling is flagged and the statutory defaults pass. The six generated default rows, the quoted error message and the offer of 3% are not asserted there.
+
 
 ```
 GIVEN a Controleprotocol for gemeente Y being drafted
@@ -75,6 +77,7 @@ amount at the moment the protocol is adopted; subsequent begrotingswijzigingen
 **MUST NOT** mutate an adopted protocol's materialiteit.
 
 #### Scenario: Materialiteit frozen on adoption
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolLifecycleTest.php::testAFrozenMaterialityHasNoTransitionOut (phpunit): the Materialiteit lifecycle only goes from draft to frozen and has no transition out of frozen. The calculation of EUR 120M x 1%, the freezing at adoption, the unchanged amount after a begrotingswijziging and the notification are not asserted there.
 
 ```
 GIVEN a gemeente has adopted Begroting 2026 with lasten of €120M
@@ -98,6 +101,7 @@ can transition from `in-review` to `adopted`, and **SHALL** store the decision
 reference (besluitnummer, datum) in the SiSa-bijlage evidence chain.
 
 #### Scenario: Raadsbesluit linkage required for adoption
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolLifecycleTest.php::testAProtocolIsAdoptedOnlyFromInReviewThroughTheAdoptGuard (the register lets a protocol reach adopted only from in-review, through the adopt guard) and tests/Unit/Service/BadoControleprotocolGuardsTest.php::testAProtocolIsAdoptedOnlyWithADecisionNumberAndDate (phpunit): the adopt guard refuses a protocol without a decision number and date and allows one with both. The quoted error message, the check that the decision exists in the raadzittingen register, the audit.protocol.adopted event and the decision link in the accountantsdossier are not asserted there.
 
 ```
 GIVEN a Controleprotocol 2026 in in-review status (ready for council adoption)
@@ -119,6 +123,7 @@ method (MUS, random, risk-based) and **SHALL** persist a reproducible seed so
 the same sample can be regenerated for accountantsdossier purposes.
 
 #### Scenario: Reproducible sample via seed
+@e2e exclude partly covered by tests/Unit/Service/PublicSector/AuditSampleDrawerTest.php::testTheSameSeedDrawsTheSameLines and ::testAnotherSeedDrawsOtherLines (phpunit): the same seed draws the same lines from a shuffled population, another seed draws others, and the stored sample records the seed. The drawer's method is random selection; monetary-unit sampling, the grootboekposten query and the later AFM verification are not asserted there.
 
 ```
 GIVEN a Controleprotocol 2026 adopted for gemeente Z
@@ -141,6 +146,8 @@ and **SHALL** aggregate findings per programma/taakveld against the matching
 ToleranceMatrix row to produce a per-topic verdict.
 
 #### Scenario: Finding classification and aggregation
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolCalculatorTest.php::testAnExceptionBetweenTheCeilingsOfTheScenarioBaseIsTeCorrigeren (phpunit): the first finding (EUR 1.4M lawfulness exception on a EUR 120M base) is te-corrigeren. The second finding is not covered because the scenario contradicts itself: EUR 2.8M is below the EUR 3.6M qualification ceiling it quotes, and the getrouwheid misstatement of EUR 0.3M is below the approval ceiling, so the code classifies it acceptabel, not materieel.
+
 
 ```
 GIVEN a gemeente has adopted Controleprotocol v2026.1 with 1% materialiteit on lasten
@@ -171,6 +178,8 @@ met beperking; materieel above qualification ceiling → afkeurend; pervasive
 scope-limitation → oordeelonthouding.
 
 #### Scenario: Opinion mechanically derived from findings
+@e2e exclude partly covered by tests/Unit/Service/BadoControleprotocolCalculatorTest.php::testDeriveOpinionGoedkeurend, ::testDeriveOpinionMetBeperking, ::testDeriveOpinionAfkeurend and ::testDeriveOpinionOordeelonthoudingOnScopeLimitation (phpunit): the four opinions follow from topic verdicts. The scenario's rule (materieel findings below the qualification ceiling give met beperking) differs from the code, which counts topics with materieel findings: a majority of topics gives afkeurend. The generated rationale text and the signing step are not asserted.
+
 
 ```
 GIVEN all audit findings are aggregated per programma / taakveld
@@ -227,6 +236,7 @@ bookkeeping-rekenkamer-audit-pack subscribers can lock the relevant year against
 retroactive edits.
 
 #### Scenario: Protocol adoption triggers downstream locking
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BadoProtocolAdoptionEventScenarioTest.php::testAdoptingAProtocolAnnouncesItWithTheAuditYear (phpunit) — the `adopt` transition (in-review to adopted) announces `audit.protocol.adopted` with the organisation, the audit year and the effective dates. Not built: no subscriber in lib/ locks the audit year or marks the rekenkamer investigations, so the two downstream outcomes are not asserted -->
 
 ```
 GIVEN a Controleprotocol 2026 transitions to adopted status

@@ -24,6 +24,7 @@ use OCA\Shillinq\Controller\StockLedgerController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\StockLedgerService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -114,9 +115,8 @@ final class StockLedgerTraceGoldenTest extends TestCase {
 	 * @param string $error The expected error.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badInputs
 	 */
+	#[DataProvider('badInputs')]
 	public function testBadInputIsRefused(array $params, string $error): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->expects(self::never())->method('canAccess');

@@ -7,7 +7,7 @@
  * and the step validation (source refusals, line loading, drafting). Methods
  * and computed properties run bound to a fake `this`.
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

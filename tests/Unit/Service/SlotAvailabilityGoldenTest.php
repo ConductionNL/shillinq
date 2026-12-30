@@ -31,7 +31,9 @@ use OCA\Shillinq\Service\SlotService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -41,11 +43,11 @@ use Stringable;
 /**
  * Slot availability golden tests.
  *
- * @covers \OCA\Shillinq\Service\SlotService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Service\Booking\AvailabilityWindows
  */
+#[CoversClass(\OCA\Shillinq\Service\SlotService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Booking\AvailabilityWindows::class)]
 final class SlotAvailabilityGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/slot-availability-golden.json';

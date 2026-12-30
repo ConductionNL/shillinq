@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 
 use OCA\Shillinq\BackgroundJob\ArchivableDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A filed Document row is read with its fallbacks, and is identified only
  * when it names both its document and its administration.
- *
- * @covers \OCA\Shillinq\BackgroundJob\ArchivableDocument
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\ArchivableDocument::class)]
 final class ArchivableDocumentTest extends TestCase {
 	/**
 	 * The primary fields win over their fallbacks.

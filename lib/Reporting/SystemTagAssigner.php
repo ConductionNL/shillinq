@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -64,7 +64,7 @@ final class SystemTagAssigner {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
 	 */
 	public function assign(int $fileId, string $tagName): void {
 		$tag = $this->resolveTag(tagName: $tagName);

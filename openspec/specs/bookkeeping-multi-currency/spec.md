@@ -342,6 +342,8 @@ produces a material revaluation movement per REQ-MC-006.
   orchestrator or "specific service" as the posting actor; this change
   attributes to the specific service that computed the revaluation)
 
+@e2e exclude covered by tests/Unit/Service/Treasury/FxRevaluationServiceTest.php::testAPostedRevaluationCarriesTheRunAndTheMarkFieldForField (phpunit: the posting carries positionId, priorRate, closingRate, rateSource and postedBy `SYSTEM:FxRevaluationService`)
+
 
 ### Requirement: REQ-MC-010: Settlement of a foreign-currency AR invoice MUST post the realised FX gain/loss as a balanced GL entry
 
@@ -380,6 +382,8 @@ never conflate.
 - **WHEN** it settles
 - **THEN** no `GLTransaction` and no `RealisedFxPosting` are written, the settlement still succeeds, and the reason is reported
 
+@e2e exclude covered by tests/Unit/Service/Treasury/RealisedFxSettlementServiceTest.php::testFunctionalCurrencyInvoicePostsNothing, ::testNoResolvableRatePostsNothing and ::testZeroMovementPostsNothing (phpunit; nothing is saved and the reason is reported without an exception; the caller's settlement itself is not exercised here. With the same-currency check removed the first test fails)
+
 
 ### Requirement: A foreign-currency line is booked at the rate of its date (REQ-BFX-001)
 
@@ -395,6 +399,8 @@ rate SHALL win over a shared one on the same date.
 - GIVEN a USD to EUR rate of 0.9150 dated Friday 2026-09-25 and no later one
 - WHEN a bookkeeper posts a journal entry dated Sunday 2026-09-27 for USD 1,000.00
 - THEN the general ledger detail page shows the line at EUR 915.00 with rate 0.9150, source manual and rate date 2026-09-25
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionFxTest.php::testAUsdEntryOnASundayIsBookedAtFridaysRate (the booked line: EUR 915.00, rate 0.9150, source manual, rate date 2026-09-25) and tests/Unit/Service/Treasury/FxAtBookingResolverTest.php::testAWeekendBookingTakesTheNewestEarlierRate (Friday's rate wins over an earlier and a later one; with the newest-rate choice reversed it fails). The ledger detail page that shows the line is not tested here (phpunit)
 
 ### Requirement: No foreign-currency line posts without a usable rate (REQ-BFX-002)
 
@@ -423,6 +429,8 @@ without a reason MUST be refused.
 - WHEN the entry posts
 - THEN the ledger line shows EUR 18,204.00, rate 0.9102 and source manual
 
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionFxTest.php::testATypedRateWinsAndIsRecordedAsManual (a typed rate with its reason is booked at that rate with source manual; with the typed rate doubled the test fails. The test books GBP 20,000.00, the scenario USD 20,000.00) (phpunit)
+
 ### Requirement: The FX rates page says where rates come from (REQ-BFX-004)
 
 The FX rates page SHALL state whether rates arrive from the rates feed or
@@ -435,6 +443,8 @@ currency pair.
 - WHEN a controller opens the FX rates page
 - THEN it states that rates are entered by hand
 - AND it lists USD to EUR with newest date 2026-09-25
+
+@e2e exclude covered in part by tests/Unit/Service/Treasury/FxRateFeedStatusTest.php::testADormantFeedSaysRatesAreTypedAndListsTheNewestPerPair (the status says rates are entered by hand and lists the newest date per pair, USD to EUR on 2026-09-25 first; with the status text changed the test fails. The page that renders it is not tested here) (phpunit)
 
 ## Summary
 

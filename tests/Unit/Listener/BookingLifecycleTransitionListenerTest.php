@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Psr\Log\AbstractLogger;
  * Verifies the lifecycle listener orchestrates the publish + retry +
  * admin-alert paths correctly.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
  */
 final class BookingLifecycleTransitionListenerTest extends TestCase {
 

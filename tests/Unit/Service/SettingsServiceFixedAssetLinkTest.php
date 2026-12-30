@@ -45,7 +45,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
  */
 
 declare(strict_types=1);

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-21
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCA\Shillinq\Kernel\Model\DunningChannelSendResult;
 /**
  * PostNL outbound port — one method per registered-letter send.
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-21
  */
 interface PostNLAdapterInterface {
 	/**
@@ -48,7 +48,7 @@ interface PostNLAdapterInterface {
 	 *
 	 * @return DunningChannelSendResult The dispatch attempt outcome.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-21
 	 */
 	public function sendRegisteredLetter(array $payload): DunningChannelSendResult;
 }//end interface
