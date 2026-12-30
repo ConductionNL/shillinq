@@ -26,7 +26,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl.
     ]]></description>
-    <version>0.6.0-beta.31</version>
+    <version>0.6.0-beta.32</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -238,6 +238,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Shillinq\Repair\RenameCollidingSchemaSlugs</step>
             <step>OCA\Shillinq\Repair\InitializeSettings</step>
+            <!-- shillinq#4882: after the import has added legacySourceDocumentUri to the four
+                 source-document schemas. Rewrites or keeps aside old docudesk://files/ links. -->
+            <step>OCA\Shillinq\Repair\RepairLegacySourceDocumentUris</step>
             <step>OCA\Shillinq\Repair\InitializeBbvAdministration</step>
             <!-- shillinq#4417: after the import has created the English budget schemas. -->
             <step>OCA\Shillinq\Repair\MoveBudgetLines</step>

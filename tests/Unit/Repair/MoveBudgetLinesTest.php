@@ -29,6 +29,7 @@ use OCA\Shillinq\Repair\MoveBudgetLines;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,7 +39,7 @@ use RuntimeException;
  * Budget lines saved before the English schemas move to them, once.
  */
 #[CoversClass(\OCA\Shillinq\Repair\MoveBudgetLines::class)]
-#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
+#[UsesTrait(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class MoveBudgetLinesTest extends TestCase {
 
@@ -207,11 +208,28 @@ class MoveBudgetLinesTest extends TestCase {
 		$both = ['id' => 'v3', 'budgetId' => 'b1', 'name' => 'Pensioenen', 'basis' => 'a', 'bbvArticle44Category' => 'a'];
 		$this->store['Voorziening'] = ['v3' => $both];
 
+		$messages = [];
+		$this->output->method('info')->willReturnCallback(callback: static function (string $message) use (&$messages): void {
+			$messages[] = $message;
+		});
+
 		$this->step()->run($this->output);
 		$this->step()->run($this->output);
 
-		self::assertSame(expected: $both, actual: $this->store['BudgetProvision']['v3']);
+		$copies = $this->store['BudgetProvision'];
+		self::assertCount(expectedCount: 1, haystack: $copies, message: 'the second run adds no copy');
+		$copyId = (string)array_key_first(array: $copies);
+		self::assertNotSame(expected: 'v3', actual: $copyId, message: 'the copy has an id of its own');
+		self::assertMatchesRegularExpression(pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', string: $copyId);
+		self::assertSame(expected: ['id' => $copyId] + array_diff_key($both, ['id' => true]), actual: $copies[$copyId]);
 		self::assertSame(expected: $both, actual: $this->store['Voorziening']['v3'], message: 'the standing provision is kept');
+		self::assertSame(
+			expected: [
+				'Shillinq: 1 budget line(s) moved to the English budget schemas.',
+				'Shillinq: 0 budget line(s) moved to the English budget schemas.',
+			],
+			actual: $messages
+		);
 	}//end testAProvisionWithBothFieldSetsIsCopiedAndKept()
 
 	/**
@@ -225,7 +243,10 @@ class MoveBudgetLinesTest extends TestCase {
 
 		$this->step()->run($this->output);
 
-		self::assertSame(expected: $both, actual: $this->store['BudgetReserve']['r3']);
+		$copies = $this->store['BudgetReserve'];
+		self::assertCount(expectedCount: 1, haystack: $copies);
+		self::assertNotSame(expected: 'r3', actual: (string)array_key_first(array: $copies), message: 'the copy has an id of its own');
+		self::assertSame(expected: array_diff_key($both, ['id' => true]), actual: array_diff_key(reset($copies), ['id' => true]));
 		self::assertSame(expected: $both, actual: $this->store['Reserve']['r3'], message: 'the standing reserve is kept');
 	}//end testAReserveWithBothFieldSetsIsCopiedAndKept()
 
