@@ -28,15 +28,15 @@ use OCA\Shillinq\Lifecycle\LedgerPostingRegistration;
 use OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The reverse transition is refused without a compensating posting and accepted with one.
- *
- * @covers \OCA\Shillinq\Lifecycle\GLReversalGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\GLReversalGuard::class)]
 final class GLReversalGuardCompensatingPostingTest extends TestCase {
 
 	use ForwardsObjectService;
