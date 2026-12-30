@@ -1,0 +1,152 @@
+<?php
+
+/**
+ * Parity between the old BBV annual statements generator and the engine template.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Settings
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/bbv-annual-statements-engine-template
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Settings;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The template's figures equal the old generator's on the golden layout fixture.
+ *
+ * The statement below is the `full` statement of BbvJaarstukkenLayoutGoldenTest, and the
+ * expected figures are what BbvJaarstukkenReportGenerator rendered for it in
+ * tests/Unit/Reporting/fixtures/bbv-jaarstukken-layout.golden.json: the task-field rows
+ * and their total, and the fixed-asset amounts and their total. The template's sections
+ * are applied the way the engine reads them: a grouped section over list items sums
+ * each metric per group key, a rows section over list items lists each item; an entry
+ * that is not an object is skipped, as the old generator skipped it.
+ */
+class BbvAnnualStatementsParityTest extends TestCase {
+
+	/**
+	 * The `full` statement of the golden layout test, as far as these sections read it.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const STATEMENT = [
+		'taskFields'  => [
+			['code' => '0.1', 'name' => 'Bestuur', 'estimatedRevenue' => 10.5, 'estimatedExpense' => 2000],
+			'skip',
+			['code' => '1.1', 'name' => 'Crisisbeheersing', 'estimatedRevenue' => '0', 'estimatedExpense' => 99.99],
+		],
+		'fixedAssets' => [
+			['name' => 'Raadhuis', 'kind' => 'tangible', 'capitalised' => true, 'acquisitionCost' => 5000000],
+			['name' => 'Software', 'kind' => 'intangible', 'capitalised' => 1, 'acquisitionCost' => 12000.5],
+			'skip',
+		],
+	];
+
+	/**
+	 * The task-field table gives the old rows (revenue and expense per task field) and the old total.
+	 *
+	 * Old output (golden): 0.1 EUR 10,50 / EUR 2.000,00; 1.1 EUR 0,00 / EUR 99,99; total EUR 10,50 / EUR 2.099,99.
+	 *
+	 * @return void
+	 */
+	public function testTheTaskFieldsGiveTheOldFigures(): void {
+		$section = self::section(key: 'task-fields');
+		$groups  = self::grouped(section: $section, items: self::STATEMENT[$section['items']]);
+
+		$columns = array_column(array: $section['metrics'], column_key: 'as');
+		self::assertSame(
+			expected: [
+				'0.1' => [$columns[0] => 10.5, $columns[1] => 2000.0],
+				'1.1' => [$columns[0] => 0.0, $columns[1] => 99.99],
+			],
+			actual: $groups
+		);
+		self::assertSame(expected: 10.5, actual: round(array_sum(array_column(array: $groups, column_key: $columns[0])), 2));
+		self::assertSame(expected: 2099.99, actual: round(array_sum(array_column(array: $groups, column_key: $columns[1])), 2));
+
+	}//end testTheTaskFieldsGiveTheOldFigures()
+
+	/**
+	 * The fixed-asset rows give the old amounts and the old total.
+	 *
+	 * Old output (golden): Raadhuis EUR 5.000.000,00, Software EUR 12.000,50, total EUR 5.012.000,50.
+	 *
+	 * @return void
+	 */
+	public function testTheFixedAssetsGiveTheOldFigures(): void {
+		$section = self::section(key: 'fixed-assets');
+		$fields  = array_column(array: $section['columns'], column_key: 'field');
+		self::assertContains(needle: 'acquisitionCost', haystack: $fields);
+
+		$amounts = [];
+		foreach (self::STATEMENT[$section['items']] as $item) {
+			if (is_array($item) === true) {
+				$amounts[(string) $item['name']] = (float) $item['acquisitionCost'];
+			}
+		}
+
+		self::assertSame(expected: ['Raadhuis' => 5000000.0, 'Software' => 12000.5], actual: $amounts);
+		self::assertSame(expected: 5012000.5, actual: array_sum($amounts));
+
+	}//end testTheFixedAssetsGiveTheOldFigures()
+
+	/**
+	 * A grouped section over list items: each metric summed per group key, in key order.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param array<int, mixed>    $items   The list items.
+	 *
+	 * @return array<string, array<string, float>>
+	 */
+	private static function grouped(array $section, array $items): array {
+		$groups = [];
+		foreach ($items as $item) {
+			if (is_array($item) === false) {
+				continue;
+			}
+
+			$key = (string) $item[$section['groupBy']];
+			foreach ($section['metrics'] as $metric) {
+				self::assertSame(expected: 'sum', actual: $metric['metric']);
+				$groups[$key][$metric['as']] = (($groups[$key][$metric['as']] ?? 0.0) + (float) ($item[$metric['field']] ?? 0));
+			}
+		}
+
+		ksort($groups);
+		return $groups;
+
+	}//end grouped()
+
+	/**
+	 * One section of the shipped template, by key.
+	 *
+	 * @param string $key The section key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function section(string $key): array {
+		$path     = dirname(__DIR__, 3) . '/lib/Settings/register.d/30-bbv-annual-statements-template.json';
+		$template = json_decode((string) file_get_contents($path), true)['objects'][0];
+		foreach ($template['sections'] as $section) {
+			if ($section['key'] === $key) {
+				return $section;
+			}
+		}
+
+		self::fail(message: 'The template has no section ' . $key);
+
+	}//end section()
+}//end class
