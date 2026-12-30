@@ -70,6 +70,7 @@ declarative-looking edit that has no runtime effect, and the refusal MUST be
 recorded with the concrete evidence (file:line citations) that falsified the claim.
 
 #### Scenario: Inventory quarantine status claim is refused after verification
+@e2e exclude covered in part by tests/Unit/Scenario/DispatchIgnoresStockAndProductStatusScenarioTest.php::testQuarantineLivesOnTheLotAndDispatchReadsNoStatusField (phpunit: quarantine is a value of InventoryLot.lotStatus and the dispatch service reads no status field itself; the audit step and the follow-up issue are not code)
 
 - **GIVEN** an audit claims `InventoryStock.status` mirrors `Product.status` and that a declarative `x-openregister-lifecycle` edit alone would make quarantined stock non-sellable
 - **WHEN** the claim is checked against HEAD
