@@ -199,6 +199,7 @@ Transitions:
 `expired` and `exhausted` are terminal states; no outgoing transitions.
 
 #### Scenario: Quarantining a lot prevents it from appearing in pick lists
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotLifecycleScenariosTest.php::testAnActiveLotCanBeQuarantined (phpunit): the register declares the quarantine transition from active to quarantined on lotStatus; no test runs the transition or a pick-list query
 
 - **GIVEN** lot `LOT-2025-099` is in state `active`
 - **WHEN** the operator transitions it to `quarantined`
@@ -207,6 +208,7 @@ Transitions:
   `lotStatus: active`.
 
 #### Scenario: Operator releases a quarantined lot back to active
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotLifecycleScenariosTest.php::testAQuarantinedLotCanBeReleasedBackToActive (phpunit): the register declares the release transition from quarantined to active; no test runs the transition or a pick-list query
 
 - **GIVEN** lot `LOT-2025-099` is in state `quarantined`
 - **WHEN** the operator transitions it to `active`
