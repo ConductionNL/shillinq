@@ -1,0 +1,71 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "financial-dashboard-report-template",
+    "adr": "ADR-037 modular register fragment; ADR-031 schema-declarative business logic",
+    "description": "The financial dashboard as a report template on OpenRegister's engine (shillinq#4303). A seed object in OpenRegister's report-templates register, owned by shillinq. It counts posted GLLine rows, dated and filtered through their GLTransaction and classified through their Account. Turnover is the credit cell minus the debit cell of ledgerByClass row revenue, costs the debit cell minus the credit cell of row expenses, margin turnover minus costs. Cash in is the debit group of cashMovements, cash out its credit group.",
+    "spec": "openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md"
+  },
+  "components": {
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "financial-dashboard"
+        },
+        "name": "Financial dashboard",
+        "slug": "financial-dashboard",
+        "app": "shillinq",
+        "description": "Turnover, costs and cash movements of the posted ledger over a period, the figures of shillinq's financial dashboard.",
+        "parameters": [],
+        "dataSource": {
+          "register": "shillinq",
+          "schema": "GLLine",
+          "filters": {
+            "transactionId.state": "posted"
+          }
+        },
+        "dateField": "transactionId.postingDate",
+        "sections": [
+          {
+            "key": "ledgerByClass",
+            "title": "Posted amounts per account type and side",
+            "type": "grouped",
+            "groupBy": "accountRef.accountType",
+            "columnBy": "side",
+            "metric": "sum",
+            "field": "amount",
+            "rows": [
+              "revenue",
+              "expenses"
+            ]
+          },
+          {
+            "key": "cashMovements",
+            "title": "Cash in and out",
+            "type": "grouped",
+            "filters": {
+              "accountRef.cashFlowCategory": "cash"
+            },
+            "groupBy": "side",
+            "metric": "sum",
+            "field": "amount",
+            "rows": [
+              "debit",
+              "credit"
+            ]
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      }
+    ]
+  }
+}
