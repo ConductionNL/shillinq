@@ -180,6 +180,7 @@ every transition with actor, before/after, hash chain.
   immutable (subsequent edit attempts MUST fail).
 
 #### Scenario: Reversing requires a compensating posting
+@e2e exclude covered by tests/Unit/Lifecycle/GLReversalGuardCompensatingPostingTest.php::testTheAdapterDeniesAReverseWithoutACompensatingPosting (phpunit)
 
 - **GIVEN** a posted transaction `T1`
 - **WHEN** the operator attempts to transition `T1` directly to
