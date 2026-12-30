@@ -97,6 +97,7 @@ OpenRegister built-in fields (`id`, `uuid`, `version`, `createdAt`,
 per `adr-000-data-model.md`'s top-of-file note.
 
 #### Scenario: Schema validator accepts a minimal barcode
+@e2e exclude covered by tests/Unit/Scenario/BarcodeAcceptanceScenariosTest.php::testBarcodeAcceptsAMinimalBarcode (phpunit): the real register schema accepts a barcode with barcode, barcodeType, format, productId, uomCode and quantity; the schema names the product field productId, where this scenario says productSku
 
 - **GIVEN** the `Barcode` schema is loaded
 - **WHEN** an object `{barcode: "5410317126589", barcodeType: "EAN", format: "EAN-13", productSku: "DV-KAT-SENIOR-2KG", uomCode: "EA", quantity: 1}` is validated
