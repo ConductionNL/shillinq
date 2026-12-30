@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "lease-accounts-on-upgrade",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "The Account postingRole enum in ledger-booking-rules.json now lists the lease, right-of-use and opening retained earnings roles the chart seeds carry, so the accounts the upgrade repair adds validate. This fragment only moves the Account schema version, so an existing instance re-imports the register. Named zzzzzzzzz- so it sorts after every fragment that versions Account."
+  },
+  "components": {
+    "schemas": {
+      "Account": {
+        "version": "0.5.2"
+      }
+    }
+  }
+}

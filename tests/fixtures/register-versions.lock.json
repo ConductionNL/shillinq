@@ -384,6 +384,10 @@
         {
             "appVersion": "0.6.0-beta.25",
             "versionsSha256": "60db103cd6182042b00cb43aad4605e15ccdd5fe4d774ac4a177b61f569993b0"
+        },
+        {
+            "appVersion": "0.6.0-beta.27",
+            "versionsSha256": "2bb6c12a067aca4fc37d64b4d87c64e5bcc9997d3ea5e2d23d4bf4c483489d8a"
         }
     ],
     "versions": {
@@ -395,7 +399,7 @@
         "schema:ARInvoice": "0.21.0",
         "schema:Aansluiting": "0.1.0",
         "schema:AansluitingResult": "0.1.0",
-        "schema:Account": "0.5.1",
+        "schema:Account": "0.5.2",
         "schema:AccountingFramework": "0.1.0",
         "schema:ActivityCostAllocation": "0.1.0",
         "schema:ActuarialValuation": "0.1.0",
@@ -551,7 +555,7 @@
         "schema:DefinitieveAanslag": "0.1.0",
         "schema:Delivery": "0.1.0",
         "schema:DepositPayment": "0.1.0",
-        "schema:DepreciationSchedule": "0.1.1",
+        "schema:DepreciationSchedule": "0.1.2",
         "schema:Derivaat": "0.1.0",
         "schema:DeterminationLetter": "0.1.0",
         "schema:DirectDebitBatch": "0.1.0",
@@ -653,7 +657,7 @@
         "schema:InnovatieboxAuditEvent": "0.1.0",
         "schema:InnovatieboxElection": "0.1.0",
         "schema:InnovatieboxTariff": "0.1.0",
-        "schema:IntegralCostPrice": "0.1.0",
+        "schema:IntegralCostPrice": "0.2.0",
         "schema:IntercompanyJournalEntry": "0.1.0",
         "schema:IntercompanyLoan": "0.1.0",
         "schema:IntercompanyMatch": "0.1.0",
