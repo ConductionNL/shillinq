@@ -6813,7 +6813,6 @@
         "Next invoice": "Next invoice",
         "Cancel subscription": "Cancel subscription",
         "Acknowledge order": "Acknowledge order",
-        "Acknowledged at": "Acknowledged at",
         "Acknowledged by supplier": "Acknowledged by supplier",
         "Withdraw from the contract here": "Withdraw from the contract here",
         "Invoices on the overview": "Invoices on the overview",
@@ -7128,7 +7127,14 @@
         "The held period is skipped.": "The held period is skipped.",
         "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.": "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.",
         "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.": "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.",
-        "Go back to quarterly": "Go back to quarterly"
+        "Go back to quarterly": "Go back to quarterly",
+        "Forecast horizons": "Forecast horizons",
+        "Forecast horizon": "Forecast horizon",
+        "Opening balance (EUR)": "Opening balance (EUR)",
+        "Crisis mode": "Crisis mode",
+        "Rolled on": "Rolled on",
+        "Cashflow forecast exported.": "Cashflow forecast exported.",
+        "Export this horizon's 13-week forecast as a PDF for a bank or accountant meeting.": "Export this horizon's 13-week forecast as a PDF for a bank or accountant meeting."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -13311,7 +13311,14 @@ OC.L10N.register(
         "The held period is skipped.": "De vastgehouden periode is overgeslagen.",
         "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.": "Maandelijkse aangifte verplicht vanaf {month} wegens overschrijding EUR 50.000 leveringen goederen in {quarter}.",
         "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.": "Je mag voor {year} terug naar kwartaalaangifte, omdat de leveringen in {previous} onder de drempel bleven. Bevestig om terug te gaan, of blijf maandelijks aangeven.",
-        "Go back to quarterly": "Terug naar kwartaalaangifte"
+        "Go back to quarterly": "Terug naar kwartaalaangifte",
+        "Forecast horizons": "Prognosehorizons",
+        "Forecast horizon": "Prognosehorizon",
+        "Opening balance (EUR)": "Beginsaldo (EUR)",
+        "Crisis mode": "Crisismodus",
+        "Rolled on": "Doorgerold op",
+        "Cashflow forecast exported.": "Kasstroomprognose geëxporteerd.",
+        "Export this horizon's 13-week forecast as a PDF for a bank or accountant meeting.": "Exporteer de prognose van 13 weken van deze horizon als pdf voor een gesprek met de bank of accountant."
     },
     "nplurals=2; plural=(n != 1);"
 )
