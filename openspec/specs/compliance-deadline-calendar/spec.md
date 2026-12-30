@@ -29,6 +29,7 @@ detailed sub-requirements (REQ-CDC-001 … REQ-CDC-007) below are normative —
 synced from the archived `compliance-deadline-calendar` change.
 
 #### Scenario: A filing deadline appears on the calendar and reminds the user
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testVatReturnDeadlineIsPublishedAndLinkedToTheReturn and tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testReminderFiresExactlyOnceWithinLeadTime (phpunit: the filing deadline is published as a VEVENT, and a reminder is raised once within the lead time)
 
 - GIVEN a BTW-aangifte for period 2026-Q1 with a derivable filing due date and the
   filing category enabled
@@ -81,6 +82,7 @@ name the obligation and period (e.g. "BTW-aangifte 2026-Q1") and MUST be removed
 once the corresponding filing reaches a submitted/closed state.
 
 #### Scenario: BTW filing deadline appears on the calendar
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testVatReturnDeadlineIsPublishedAndLinkedToTheReturn (phpunit: a VEVENT named BTW-aangifte with the period and its due date is published)
 
 - GIVEN a VatReturn for period 2026-Q1 with a derivable filing due date
 - WHEN the calendar service runs
@@ -141,6 +143,7 @@ rows or re-implements backend resolution. The existing VTODO task creation MUST
 continue to work; the VEVENT publication is additive alongside it.
 
 #### Scenario: Opzegtermijn deadline is published via the extended bridge
+@e2e exclude covered by tests/Unit/Service/ObligationTaskBridgeTest.php::testCreateTaskAlsoPublishesDeadlineVevent (phpunit: the bridge writes the deadline VEVENT for 2026-06-01 next to the VTODO)
 
 - GIVEN a `ContractObligation` with an opzegtermijn deadline of 2026-06-01
 - WHEN the obligation is created/updated
