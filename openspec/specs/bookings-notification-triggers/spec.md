@@ -60,6 +60,7 @@ Each trigger type MUST carry an event payload containing:
 @e2e exclude covered in part by tests/Unit/Listener/BookingEventListenerRoutingTest.php::testARemovedBookingFiresTheCancelledTrigger (phpunit): a deleted booking object is routed as `cancelled`; cancellation by status change is not mapped by the listener
 
 #### Scenario: booking.reminder event fires on schedule
+<!-- @e2e exclude partly covered by tests/Unit/BackgroundJob/BookingReminderJobGoldenTest.php::testWindowsQueriesAndEvents (phpunit) — the 24 hour window reads confirmed bookings starting 23.5 to 24.5 hours ahead and emits `reminder` with `hoursUntilEvent: 24.0`. Spec drift: 2026-05-31 09:00 to 2026-06-01 10:00 is 25 hours, so the booking is reminded by the run at 10:00, not the one at 09:00 -->
 
 - **GIVEN** a booking scheduled for 2026-06-01 10:00
 - **WHEN** the background job runs at 2026-05-31 09:00 (24 hours before)
