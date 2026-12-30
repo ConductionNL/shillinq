@@ -1,6 +1,6 @@
 {
     "x-shillinq-fragment": "reporting-balance-sheet-template",
-    "x-notes": "The balance sheet as a report template of OpenRegister's report engine (openspec/changes/balance-sheet-on-the-engine). Parameters: administrationId, asOf (the balance date) and yearStart (the first day of the fiscal year that asOf is in). Every section counts the ledger lines that count in the result up to asOf; a line carries accountClass, accountType, postingDate and signedAmount (credit positive). The assets section sets rollUp.sign -1 (openregister#21480), so assets read debit positive; liabilities and equity keep the credit-positive sign. A balance account whose type is none of these (an empty type included) is listed under the section unclassified, credit positive and without a roll-up: the old code placed such an account by the sign of its sum, which a section cannot do (design.md, deliberate differences).",
+    "x-notes": "The balance sheet as a report template of OpenRegister's report engine (openspec/changes/balance-sheet-on-the-engine). Parameters: administrationId, asOf (the balance date) and yearStart (the first day of the fiscal year that asOf is in). Every section counts the ledger lines that count in the result up to asOf; a line carries accountClass, accountType, postingDate and signedAmount (credit positive). The assets section sets rollUp.sign -1 (openregister#21480), so assets read debit positive; liabilities and equity keep the credit-positive sign. A balance account whose type is none of these (an empty type included) is listed under the section unclassified, credit positive and without a roll-up: the old code placed such an account by the sign of its sum, which a section cannot do (design.md, deliberate differences). A section's postingDate filter replaces the data source's, so result-running repeats the asOf bound next to yearStart.",
     "components": {
         "objects": [
             {
@@ -196,6 +196,9 @@
                             "postingDate": {
                                 "gte": {
                                     "$param": "yearStart"
+                                },
+                                "lte": {
+                                    "$param": "asOf"
                                 }
                             }
                         }

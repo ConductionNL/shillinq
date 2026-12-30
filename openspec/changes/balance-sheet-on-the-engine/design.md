@@ -39,3 +39,9 @@ Everything reads OpenRegister's generic render, `POST /apps/openregister/api/rep
 - **Exports.** The page's export action posts the same request with `format` `csv`, `xlsx`, `ods`, `html` or `pdf`, without `section`, and the engine's writer answers the download. shillinq keeps no writer for this report.
 - **Schedules.** A scheduled balance sheet is an engine schedule of this template with its parameter values in the schedule's options, as any other report template.
 - **Route.** `GET /api/statements/balance-sheet` (`financialStatement#balanceSheet`) is removed in task 7, with the method and its tests, not kept as a proxy: a caller asks the engine directly. The `BalanceSheet` schema and its detail page go with it once nothing stores balance sheet objects any more; whether stored ones are kept as history is checked in task 7 against the register's existing data.
+
+## Parity result (task 5)
+
+Rendered on Nextcloud 35 with OpenRegister of 30 December 2026 for the Van Dijk books as of 30 September 2026: assets 174,000 (1100 Bank), liabilities 36,000 (1600 Crediteuren), equity 90,000 (0500) plus the running result 48,000, the result of earlier years 0, difference 0. Every figure equals the old code's. A fully typed chart leaves the unclassified section empty, and with one account per group the tree order equals the number order, so neither deliberate difference shows on this fixture.
+
+One finding while rendering: a section's `postingDate` filter replaces the data source's, so `result-running` first counted the sale of 2 October. The section now carries both bounds, `gte yearStart` and `lte asOf`.
