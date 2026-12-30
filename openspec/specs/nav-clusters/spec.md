@@ -95,6 +95,7 @@ deleted — only its cluster placement or menu reachability may change.
   `RevenueContracts`' title no longer collides with `Contracts`' title
 
 @e2e nav-six-clusters::preset-deep-links-resolve
+@e2e exclude covered by tests/vitest/contractPagesKept.spec.js, 'a KEEP-verdict pair is not merged' (vitest): Contracts and RevenueContracts are both registered with their own routes, and the RevenueContracts title is used by no other page
 
 ### Requirement: REQ-NAVC-004 — Every page deletion MUST leave its capability reachable, verified by the reachability gate
 
