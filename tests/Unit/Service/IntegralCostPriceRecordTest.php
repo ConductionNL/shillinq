@@ -70,7 +70,7 @@ final class IntegralCostPriceRecordTest extends TestCase {
 				'voorlopigRecords' => [
 					'x',
 					[
-						'componenten' => [
+						'components' => [
 							'directPayrollCost' => 1.004,
 							'directMaterials' => 2,
 							'indirecteOverhead' => ['staf' => 0.333, 'ict' => 1],
@@ -79,7 +79,7 @@ final class IntegralCostPriceRecordTest extends TestCase {
 						'totalCost' => 3.333,
 					],
 					[
-						'componenten' => ['directDepreciations' => 4, 'capitalCost' => 0.5, 'indirecteOverhead' => ['staf' => 0.333]],
+						'components' => ['directDepreciations' => 4, 'capitalCost' => 0.5, 'indirecteOverhead' => ['staf' => 0.333]],
 						'totalCost' => 6.667,
 					],
 				],
@@ -93,7 +93,7 @@ final class IntegralCostPriceRecordTest extends TestCase {
 				'commercialActivityId' => 'ca-1',
 				'period' => '2025-YTD',
 				'status' => 'final',
-				'componenten' => [
+				'components' => [
 					'directPayrollCost' => 1.0,
 					'directMaterials' => 2.0,
 					'directDepreciations' => 4.0,
@@ -106,8 +106,8 @@ final class IntegralCostPriceRecordTest extends TestCase {
 				'unitLabel' => 'uur',
 				'costPricePerUnit' => 2.5,
 				'appliedRate' => 2.5,
-				'marge' => 0.0,
-				'margePercentage' => 0.0,
+				'margin' => 0.0,
+				'marginPercentage' => 0.0,
 				'compliant' => true,
 				'finalSignedBy' => 'acc-1',
 				'administrationId' => 'adm-1',
@@ -128,7 +128,7 @@ final class IntegralCostPriceRecordTest extends TestCase {
 		$base = ['commercialActivityId' => 'ca-1', 'administrationId' => 'adm-1', 'fiscalYear' => '2025', 'signedBy' => 'a'];
 
 		$record = $svc->lock($base + ['voorlopigRecords' => [['totalCost' => 5]]]);
-		foreach (['soldUnits', 'unitLabel', 'costPricePerUnit', 'appliedRate', 'marge', 'margePercentage'] as $key) {
+		foreach (['soldUnits', 'unitLabel', 'costPricePerUnit', 'appliedRate', 'margin', 'marginPercentage'] as $key) {
 			self::assertNull($record[$key], $key);
 		}
 
@@ -136,8 +136,8 @@ final class IntegralCostPriceRecordTest extends TestCase {
 
 		$free = $svc->lock($base + ['voorlopigRecords' => [['totalCost' => 0]], 'soldUnits' => 2, 'appliedRate' => 3]);
 		self::assertSame(0.0, $free['costPricePerUnit']);
-		self::assertSame(3.0, $free['marge']);
-		self::assertSame(300.0, $free['margePercentage']);
+		self::assertSame(3.0, $free['margin']);
+		self::assertSame(300.0, $free['marginPercentage']);
 
 	}//end testLockedRecordWithoutPrice()
 
@@ -196,7 +196,7 @@ final class IntegralCostPriceRecordTest extends TestCase {
 				'commercialActivityId' => 'ca-2',
 				'period' => '2026-01',
 				'status' => 'voorlopig',
-				'componenten' => [
+				'components' => [
 					'directPayrollCost' => 100.0,
 					'directMaterials' => 50.0,
 					'directDepreciations' => 0.0,
@@ -209,8 +209,8 @@ final class IntegralCostPriceRecordTest extends TestCase {
 				'unitLabel' => null,
 				'costPricePerUnit' => null,
 				'appliedRate' => null,
-				'marge' => null,
-				'margePercentage' => null,
+				'margin' => null,
+				'marginPercentage' => null,
 				'compliant' => true,
 				'administrationId' => 'adm-2',
 			],

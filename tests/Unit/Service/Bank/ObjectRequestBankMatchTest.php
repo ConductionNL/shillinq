@@ -289,6 +289,8 @@ final class ObjectRequestBankMatchTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-settlement/specs/object-payment-requests/spec.md (REQ-ORS-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-larpinq-sees-the-registration-paid
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-transfer-with-the-reference-and-the-full-amount-is-matched
 	 */
 	public function testConfirmedMatchSettlesAndBooksOnce(): void {
 		$this->given([self::request('pr-1', 'WC26-0042')]);
@@ -335,6 +337,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-settlement/specs/object-payment-requests/spec.md (REQ-ORS-003)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-transfer-for-less-waits-for-the-bookkeeper
 	 */
 	public function testAPartialAmountWaitsForTheBookkeeper(): void {
 		$this->given([self::request('pr-1', 'WC26-0042')]);

@@ -29,14 +29,13 @@ use OCA\Shillinq\Service\RetentionDueService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Shillinq\Controller\RetentionDueController
- */
+#[CoversClass(\OCA\Shillinq\Controller\RetentionDueController::class)]
 final class RetentionDueControllerTest extends TestCase {
 
 	private AdministrationContextServiceInterface&MockObject $context;

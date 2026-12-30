@@ -169,6 +169,7 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-001)
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-larpinq-asks-for-a-refund-of-milas-paid-registration
 	 */
 	public function testARefundIsAcceptedForItsOwnSubject(): void {
 		$event = $this->refund(commands: $this->commands(request: $this->request()));
@@ -192,6 +193,7 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-001)
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-another-app-cannot-refund-larpinqs-request
 	 */
 	public function testRefusedForAnotherAppBeforeSettlementAndTwice(): void {
 		$cases = [
@@ -217,6 +219,7 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-003)
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-joris-keeps-milas-payment-as-credit
 	 */
 	public function testCreditIsKeyedByCustomerMasterOrEmail(): void {
 		$commands = $this->commands(request: $this->request());

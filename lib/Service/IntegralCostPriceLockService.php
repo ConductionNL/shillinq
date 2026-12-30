@@ -115,7 +115,7 @@ class IntegralCostPriceLockService {
 			'period' => (string)($input['fiscalYear'] ?? '') . '-YTD',
 			'calculatedOn' => $now,
 			'status' => 'final',
-			'componenten' => $totals->componenten(),
+			'components' => $totals->componenten(),
 			'totalCost' => round($totals->totalCost, 2),
 		] + $pricing->fields() + [
 			'compliant' => $pricing->coversCostPrice(),

@@ -25,15 +25,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\RvO;
 
 use OCA\Shillinq\Service\External\RvO\RvOAanvraagAdapterInterface;
 use OCA\Shillinq\Service\External\RvO\LogRvOAanvraagAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for LogRvOAanvraagAdapter's deferral.
- *
- * @covers \OCA\Shillinq\Service\External\RvO\LogRvOAanvraagAdapter
- * @uses \OCA\Shillinq\Service\External\RvO\RvORequestResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\RvO\LogRvOAanvraagAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\RvO\RvORequestResult::class)]
 class LogRvOAanvraagAdapterDeferralTest extends TestCase {
 
 	/**

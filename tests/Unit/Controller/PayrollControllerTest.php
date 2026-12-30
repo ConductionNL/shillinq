@@ -31,6 +31,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -236,9 +237,8 @@ final class PayrollControllerTest extends TestCase {
 	 * @param string $serviceMethod The PayrollService method that must not run.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider payrollEndpointProvider
 	 */
+	#[DataProvider('payrollEndpointProvider')]
 	public function testRefusesInaccessibleAdministrationWithoutComputing(
 		string $method,
 		string $serviceMethod

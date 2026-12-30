@@ -37,18 +37,19 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * REQ-ENSIA-012: the submission XML and the statement download, each refused
  * outside the caller's administrations.
- *
- * @covers \OCA\Shillinq\Controller\EnsiaCycleController
- * @uses   \OCA\Shillinq\Service\PublicSector\EnsiaCycleSteps
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Controller\EnsiaCycleController::class)]
+#[UsesClass(\OCA\Shillinq\Service\PublicSector\EnsiaCycleSteps::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class EnsiaCycleControllerTest extends TestCase {
 
 	/**
@@ -88,7 +89,7 @@ class EnsiaCycleControllerTest extends TestCase {
 	 * @return EnsiaCycleController
 	 */
 	private function controller(bool $user=true): EnsiaCycleController {
-		$store = new InMemoryObjectServiceStub(data: self::records(), findAllRendersEntities: true);
+		$store = new InMemoryObjectServiceStub(data: self::records());
 		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user === true ? $this->createMock(IUser::class) : null);

@@ -440,6 +440,7 @@ ADR-031). It SHALL carry `runNumber`, `administrationId`, `executionDate`,
 - **WHEN** the object is saved
 - **THEN** each line carries `payeeId`, `creditorIban`, `amount`, and `apTransactionRef`
 - **AND** `totalAmount` equals the sum of the line `amount`s.
+@e2e exclude covered in part by tests/Unit/Service/PaymentRunLinesSchemaTest.php::testEachLineCarriesPayeeIbanAmountRemittanceAndApReference and ::testTotalAmountIsARequiredNonNegativeNumber (phpunit: the schema requires payeeId, creditorIban, amount and apTransactionRef on every line and a non-negative totalAmount). Not asserted: that totalAmount equals the sum of the line amounts
 
 ### Requirement: REQ-AP-014: The AP menu SHALL collapse to a single group with clean leaf labels
 
@@ -546,6 +547,7 @@ abort because its `requires` tag cannot be resolved.
 - GIVEN a bookkeeper on the AP transaction detail page of invoice 2026-0412 in state received, with lines of EUR 1,500.00 and tax of EUR 315.00 and a total of EUR 1,815.00
 - WHEN they press Issue / post invoice
 - THEN the invoice shows state issued
+@e2e exclude covered in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testAnInvoiceIsIssuedOnlyWhenLinesAndTaxEqualTheTotal (phpunit: lines of EUR 1,500.00 and tax of EUR 315.00 pass the issue guard at a total of EUR 1,815.00). Not asserted: the Issue / post invoice button and the state shown on the AP transaction detail page
 
 #### Scenario: An invoice whose lines do not add up stays received
 
@@ -553,3 +555,4 @@ abort because its `requires` tag cannot be resolved.
 - WHEN the bookkeeper presses Issue / post invoice
 - THEN the transition is refused with a message naming EUR 1,815.00 and EUR 1,850.00
 - AND the invoice stays received
+@e2e exclude covered in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testAnInvoiceIsIssuedOnlyWhenLinesAndTaxEqualTheTotal (phpunit: the same invoice at a total of EUR 1,850.00 is refused by the issue guard). Not asserted: the refusal message naming EUR 1,815.00 and EUR 1,850.00, which the guard only logs, and the invoice staying received on the page

@@ -66,8 +66,7 @@ final class ContributionControllerTest extends TestCase {
 	 */
 	private function controller(array $params, bool $signedIn = true, bool $allowed = true): ContributionController {
 		$this->store = new InMemoryObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-1', 'customerId' => 'G-1', 'administrationId' => 'adm-school-1']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-1', 'customerId' => 'G-1', 'administrationId' => 'adm-school-1']]]
 		);
 
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -167,6 +166,7 @@ final class ContributionControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-teacher-without-the-action-is-refused
 	 */
 	public function testRefusesACallerWithoutThePaymentRequestAction(): void {
 		$response = $this->controller($this->call(), true, false)->raise();
@@ -182,6 +182,7 @@ final class ContributionControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-malformed-call-is-refused-whole
 	 */
 	public function testAMalformedCallAnswers400(): void {
 		$response = $this->controller($this->call(['kind' => 'donation']))->raise();

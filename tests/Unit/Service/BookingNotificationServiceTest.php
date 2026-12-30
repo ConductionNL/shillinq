@@ -162,6 +162,56 @@ class BookingNotificationServiceTest extends TestCase {
 	}//end testRenderTemplateSubstitutesBookingVariables()
 
 	/**
+	 * A confirmation template renders its subject and body from the booking's fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-email-templates/spec.md#scenario-dispatch-confirmation-with-variables-substituted
+	 */
+	public function testAConfirmationIsRenderedFromTheBookingFields(): void {
+		$template = [
+			'subject' => 'Boeking bevestigd: {{ booking.bookingRef }}',
+			'body' => 'Hallo {{ booking.customerName }}, uw boeking op {{ booking.bookingDate }} om {{ booking.bookingTime }} is geconfirmeerd.',
+		];
+		$booking = [
+			'customerName' => 'Femke Jansen',
+			'bookingRef' => 'BK20260521042',
+			'bookingDate' => '22 mei 2026',
+			'bookingTime' => '10:00',
+		];
+
+		$rendered = $this->service->renderTemplate(template: $template, booking: $booking, recipient: []);
+
+		static::assertSame(expected: 'Boeking bevestigd: BK20260521042', actual: $rendered['subject']);
+		static::assertSame(
+			expected: 'Hallo Femke Jansen, uw boeking op 22 mei 2026 om 10:00 is geconfirmeerd.',
+			actual: $rendered['body']
+		);
+	}//end testAConfirmationIsRenderedFromTheBookingFields()
+
+	/**
+	 * A cancellation template carries the booking's cancellation reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-email-templates/spec.md#scenario-include-booking-cancellation-reason-in-email
+	 */
+	public function testACancellationNamesItsReason(): void {
+		$template = [
+			'subject' => 'Geannuleerd',
+			'body' => "Uw boeking {{ booking.bookingRef }} is geannuleerd.\nReden: {{ booking.cancellationReason }}",
+		];
+		$booking = ['bookingRef' => 'BK20260521042', 'cancellationReason' => 'Customer requested'];
+
+		$rendered = $this->service->renderTemplate(template: $template, booking: $booking, recipient: []);
+
+		static::assertSame(
+			expected: "Uw boeking BK20260521042 is geannuleerd.\nReden: Customer requested",
+			actual: $rendered['body']
+		);
+	}//end testACancellationNamesItsReason()
+
+	/**
 	 * Missing template variables render as empty string, not error.
 	 *
 	 * @return void
@@ -475,7 +525,7 @@ class BookingNotificationServiceTest extends TestCase {
 			templateId: 'tmpl-1'
 		);
 
-		static::assertFalse(condition: $result);
+		static::assertSame(expected: 'timeout', actual: $result);
 	}//end testSendViaOpenconnectorReturnsFalseOnException()
 
 	/**
@@ -713,7 +763,7 @@ class BookingNotificationServiceTest extends TestCase {
 			$container->method('get')->with('OCP\Http\Client\IClientService')->willReturn($clientService);
 			$service = new BookingNotificationService(container: $container, appConfig: $this->appConfig, logger: $this->logger, objectService: $this->createMock(ObjectServiceInterface::class));
 
-			self::assertSame($sent, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
+			self::assertSame($sent === true ? null : 'The sms adapter answered HTTP ' . $status, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
 			self::assertSame(
 				[
 					[
@@ -807,6 +857,8 @@ class BookingNotificationServiceTest extends TestCase {
 			self::assertCount(1, $store->saves);
 			[$register, $schema, $row] = $store->saves[0];
 			self::assertSame(['shillinq', 'NotificationDelivery'], [$register, $schema]);
+			self::assertNotSame('', (string)$row['sentAt'], 'the audit row carries its sentAt timestamp');
+			self::assertNotFalse(\DateTimeImmutable::createFromFormat(\DATE_ATOM, (string)$row['sentAt']));
 			unset($row['sentAt']);
 			$expected = [
 				'triggerName' => 'Bevestiging',
@@ -820,7 +872,7 @@ class BookingNotificationServiceTest extends TestCase {
 				'retryCount' => 1,
 			];
 			if ($outcome === 'failed') {
-				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'all channels exhausted', 'retryCount' => 2]);
+				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'The sms adapter answered HTTP 503', 'retryCount' => 2]);
 			}
 
 			self::assertSame($expected, $row);

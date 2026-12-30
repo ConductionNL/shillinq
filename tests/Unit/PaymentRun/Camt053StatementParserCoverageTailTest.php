@@ -22,14 +22,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\PaymentRun;
 
 use OCA\Shillinq\PaymentRun\Camt053StatementParser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Forces preg_replace() to fail (pcre.backtrack_limit = 1) on each of the two
  * namespace-stripping passes.
- *
- * @covers \OCA\Shillinq\PaymentRun\Camt053StatementParser
  */
+#[CoversClass(\OCA\Shillinq\PaymentRun\Camt053StatementParser::class)]
 final class Camt053StatementParserCoverageTailTest extends TestCase {
 
 	private const ENTRIES = '<c:Stmt><c:Ntry><c:Amt Ccy="EUR">5.00</c:Amt><c:CdtDbtInd>DBIT</c:CdtDbtInd>'

@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Validation;
 
 use OCA\Shillinq\Validation\IbanValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Normalisation, per-country lengths, unlisted countries and long bodies.
- *
- * @covers \OCA\Shillinq\Validation\IbanValidator
  */
+#[CoversClass(\OCA\Shillinq\Validation\IbanValidator::class)]
 final class IbanValidatorEdgeCasesTest extends TestCase {
 
 	/**

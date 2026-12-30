@@ -45,7 +45,6 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 		'IcpStatement',
 		'Paragraaf',
 		'ReconciliationMatch',
-		'RepaymentInstallment',
 		'Reserve',
 		'SalesOrder',
 		'SalesOrderLine',

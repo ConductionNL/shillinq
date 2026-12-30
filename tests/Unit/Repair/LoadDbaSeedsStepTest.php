@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Repair;
 use OCA\Shillinq\Repair\LoadDbaSeedsStep;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,12 +39,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * its own schemas, skips a slug that already exists, keeps going past a
  * record that fails, and skips the whole run with a warning when the
  * fragment or OpenRegister is unavailable.
- *
- * @covers \OCA\Shillinq\Repair\LoadDbaSeedsStep
- * @uses \OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity
- * @uses \OCA\Shillinq\Repair\Support\SeedFragment
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Repair\LoadDbaSeedsStep::class)]
+#[UsesClass(\OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Shillinq\Repair\Support\SeedFragment::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class LoadDbaSeedsStepTest extends TestCase {
 
 	/**

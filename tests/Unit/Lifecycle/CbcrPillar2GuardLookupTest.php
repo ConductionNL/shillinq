@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\CbcrPillar2Guard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,13 +33,12 @@ use RuntimeException;
 /**
  * When a transition hands over only an id, the guard reads the CbCR or Pillar 2
  * record itself; a failing read refuses, and the boundaries are exact.
- *
- * @covers \OCA\Shillinq\Lifecycle\CbcrPillar2Guard
- * @uses   \OCA\Shillinq\Lifecycle\GuardObjectLookup
- * @uses   \OCA\Shillinq\Lifecycle\GuardSubject
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\CbcrPillar2Guard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\GuardObjectLookup::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\GuardSubject::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class CbcrPillar2GuardLookupTest extends TestCase {
 
 	/**

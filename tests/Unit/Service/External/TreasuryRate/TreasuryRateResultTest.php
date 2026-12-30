@@ -25,13 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\TreasuryRate;
 
 use Error;
 use OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for TreasuryRateResult.
- *
- * @covers \OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult::class)]
 class TreasuryRateResultTest extends TestCase {
 
 	/**

@@ -29,6 +29,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,10 +38,9 @@ use Psr\Log\LoggerInterface;
  * The role is re-checked against the live session for every operation: when
  * the session no longer has a user, the operation is refused (fail-closed),
  * without consulting the group manager or applying anything.
- *
- * @covers \OCA\Shillinq\Controller\InventoryScanController
- * @uses   \OCA\Shillinq\Controller\ScanActor
  */
+#[CoversClass(\OCA\Shillinq\Controller\InventoryScanController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\ScanActor::class)]
 final class InventoryScanControllerCoverageTailTest extends TestCase {
 
 	/**

@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Shillinq Register",
-    "description": "Shillinq register v0.7.13: MatchingRule is defined once, in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.12: every aggregation that asks for a multi-field groupBy or a projection says it is inert engine-side and blocked on openregister#432. PREVIOUSLY: v0.7.11: BankStatementLine is defined in its register.d fragment only (matchState is gone; status carries the match state). PREVIOUSLY: v0.7.10: Begrotingswijziging is defined once, as BudgetAmendment in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
-    "version": "0.7.13"
+    "description": "Shillinq register v0.7.15: MatchingRule is defined once, in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.14: RepaymentInstallment is defined once, in its register.d fragment: the fragment model (the `status` field) wins and the legacy lifecycle, isOverdue calculation, overdue notification, journalEntryId and authorization moved into it. PREVIOUSLY: v0.7.13: PurchaseOrder carries acknowledgedAt and acknowledgedBySupplierId and an acknowledge transition from sent to sent, for the supplier portal. PREVIOUSLY: v0.7.12: every aggregation that asks for a multi-field groupBy or a projection says it is inert engine-side and blocked on openregister#432. PREVIOUSLY: v0.7.11: BankStatementLine is defined in its register.d fragment only (matchState is gone; status carries the match state). PREVIOUSLY: v0.7.10: Begrotingswijziging is defined once, as BudgetAmendment in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
+    "version": "0.7.15"
   },
   "x-openregister": {
     "type": "application",
@@ -519,7 +519,8 @@
               "from": "posted",
               "to": "reversed",
               "label": "Reverse transaction",
-              "description": "Mark this transaction as reversed. A compensating GLTransaction referencing this one via reversesTransactionId must exist."
+              "description": "Mark this transaction as reversed. A compensating GLTransaction referencing this one via reversesTransactionId must exist.",
+              "requires": "OCA\\Shillinq\\Lifecycle\\GLReversalGuard::hasCompensatingPosting"
             }
           }
         },
@@ -2975,10 +2976,10 @@
           ]
         }
       },
-      "WaterschapHeffingPosting": {
-        "slug": "WaterschapHeffingPosting",
+      "WaterBoardLevyPosting": {
+        "slug": "WaterBoardLevyPosting",
         "icon": "WaterOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "Water Authority Levy Posting",
         "description": "Sector-specific belasting posting for the three waterschapsbelastingen: watersysteemheffing, zuiveringsheffing, and verontreinigingsheffing. On transition to 'posted', materialises a balanced 2-line GLTransaction per T1 with sourceReference back to this posting. Does NOT carry its own ledger lines per design D3.",
         "x-schema-org": "schema:Invoice",
@@ -3111,7 +3112,21 @@
               "from": "draft",
               "to": "posted",
               "label": "Boek aanslag",
-              "description": "Materialise a balanced 2-line GLTransaction (debit receivable, credit revenue) for the aanslagBedrag and set journalEntryId."
+              "description": "Materialise a balanced 2-line GLTransaction (debit receivable, credit revenue) for the assessmentAmount and set journalEntryId.",
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
+                  "description": "Book the levy as one balanced manual journal entry: debit debitAccountNumber and credit creditAccountNumber for assessmentAmount, with sourceReference WaterBoardLevyPosting:<id>, and set glTransactionId. A posting without an amount or an account is refused. Posting again books nothing twice.",
+                  "actionParameters": {
+                    "sourceSchema": "WaterBoardLevyPosting",
+                    "register": "shillinq",
+                    "schema": "GLTransaction",
+                    "linesSchema": "GLLine",
+                    "keepBalanced": true
+                  }
+                }
+              ]
             },
             "reverse": {
               "from": "posted",
@@ -3119,27 +3134,11 @@
               "label": "Storneer aanslag",
               "description": "Materialise a contra-GLTransaction to reverse the original posting."
             }
-          },
-          "hooks": {
-            "onPost": {
-              "trigger": "state:posted",
-              "description": "Materialise a balanced 2-line GLTransaction per T1. Debit debitAccountNumber for aanslagBedrag, credit creditAccountNumber for aanslagBedrag. Set sourceReference to WaterschapHeffingPosting.id. Write journalEntryId FK back to this record. Idempotency key: (administrationId, id) prevents re-posting on repair-step re-run.",
-              "action": "x-openregister-materialise-gl-transaction",
-              "actionParameters": {
-                "debitField": "debitAccountNumber",
-                "creditField": "creditAccountNumber",
-                "amountField": "assessmentAmount",
-                "currency": "EUR",
-                "sourceReference": "@self.id",
-                "journalEntryIdField": "journalEntryId",
-                "idempotencyKey": "(administrationId, id)"
-              }
-            }
           }
         },
         "x-openregister-aggregations": {
           "totalByHeffingType": {
-            "description": "Total aanslag bedrag per heffingType for the administration, excluding reversed postings. Used by the waterschapsbelastingen index page.",
+            "description": "Total aanslag bedrag per levyType for the administration, excluding reversed postings. Used by the waterschapsbelastingen index page.",
             "filter": {
               "state": {
                 "ne": "reversed"
@@ -13957,227 +13956,6 @@
           ]
         }
       },
-      "RepaymentInstallment": {
-        "slug": "RepaymentInstallment",
-        "icon": "CalendarCheckOutline",
-        "version": "0.1.0",
-        "title": "Repayment Installment",
-        "description": "Instalment record within a terugvordering afbetalingsregeling for a Subsidie. FK-linked to Subsidie via subsidieId. Per ADR-022, this is NOT a parallel state machine on Subsidie: it is a separate register record. Per.",
-        "x-schema-org": "schema:LoanOrCredit",
-        "type": "object",
-        "required": [
-          "subsidyId",
-          "installmentNumber",
-          "dueDate",
-          "amount",
-          "state"
-        ],
-        "properties": {
-          "subsidyId": {
-            "type": "string",
-            "format": "uuid",
-            "$ref": "Subsidie",
-            "description": "Reference to the Subsidie this instalment belongs to, as part of its terugvordering afbetalingsregeling.",
-            "example": "sub-terugvordering-uuid",
-            "title": "Subsidy ID"
-          },
-          "installmentNumber": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Sequential instalment number within the repayment plan (1, 2, 3.).",
-            "example": 1,
-            "title": "Installment Number"
-          },
-          "dueDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Date by which this instalment must be paid.",
-            "example": "2026-08-01",
-            "title": "Due Date"
-          },
-          "amount": {
-            "type": "number",
-            "minimum": 0,
-            "description": "Instalment amount in EUR.",
-            "example": 2000.0,
-            "title": "Amount"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "scheduled",
-              "paid",
-              "overdue",
-              "cancelled"
-            ],
-            "description": "Payment state of this instalment.",
-            "default": "scheduled",
-            "example": "scheduled",
-            "title": "State"
-          },
-          "paidDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Date this instalment was paid. Set on transition to paid.",
-            "nullable": true,
-            "example": null,
-            "title": "Paid Date"
-          },
-          "journalEntryId": {
-            "type": "string",
-            "description": "Back-reference to the T1 JournalEntry posting the receipt of this instalment.",
-            "nullable": true,
-            "example": null,
-            "title": "Journal Entry ID"
-          },
-          "isOverdue": {
-            "type": "boolean",
-            "description": "Derived (do not set directly): true when dueDate is past and the instalment is scheduled/overdue. Materialised via x-openregister-calculations.",
-            "nullable": true,
-            "example": false,
-            "title": "Is Overdue"
-          }
-        },
-        "x-openregister-lifecycle": {
-          "field": "state",
-          "initialState": "scheduled",
-          "states": {
-            "scheduled": {
-              "label": "Gepland",
-              "description": "Betaling gepland voor dueDate."
-            },
-            "paid": {
-              "label": "Betaald",
-              "description": "Termijn ontvangen en geboekt."
-            },
-            "overdue": {
-              "label": "Achterstallig",
-              "description": "dueDate verstreken zonder betaling."
-            },
-            "cancelled": {
-              "label": "Geannuleerd",
-              "description": "Termijn geannuleerd (bijv. herstructurering plan)."
-            }
-          },
-          "transitions": {
-            "markPaid": {
-              "from": "scheduled",
-              "to": "paid",
-              "label": "Markeer als betaald",
-              "description": "Registreer ontvangst van de termijn.",
-              "requires": {
-                "fields": [
-                  "paidDate"
-                ]
-              }
-            },
-            "markOverdue": {
-              "from": "scheduled",
-              "to": "overdue",
-              "label": "Markeer als achterstallig",
-              "description": "Auto-transition op dueDate + 1 dag als nog niet betaald.",
-              "timeBased": {
-                "field": "dueDate",
-                "offsetDays": 1
-              }
-            },
-            "cancel": {
-              "from": [
-                "scheduled",
-                "overdue"
-              ],
-              "to": "cancelled",
-              "label": "Annuleer termijn",
-              "description": "Annuleer deze termijn."
-            },
-            "markPaidFromOverdue": {
-              "from": "overdue",
-              "to": "paid",
-              "label": "Markeer als betaald (was achterstallig)",
-              "description": "Registreer alsnog ontvangst van de achterstallige termijn.",
-              "requires": {
-                "fields": [
-                  "paidDate"
-                ]
-              }
-            }
-          }
-        },
-        "x-openregister-calculations": {
-          "isOverdue": {
-            "materialise": true,
-            "targetField": "isOverdue",
-            "expression": {
-              "and": [
-                {
-                  "or": [
-                    {
-                      "eq": [
-                        {
-                          "prop": "state"
-                        },
-                        {
-                          "lit": "scheduled"
-                        }
-                      ]
-                    },
-                    {
-                      "eq": [
-                        {
-                          "prop": "state"
-                        },
-                        {
-                          "lit": "overdue"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "lt": [
-                    {
-                      "prop": "dueDate"
-                    },
-                    {
-                      "now": []
-                    }
-                  ]
-                }
-              ]
-            },
-            "type": "boolean",
-            "description": "Derived flag: true when dueDate is past and instalment is scheduled/overdue (not yet paid or cancelled). JSON-AST: and(or(state=='scheduled', state=='overdue'), dueDate<now). ADR-031.",
-            "example": false
-          }
-        },
-        "x-openregister-notifications": {
-          "onOverdue": {
-            "trigger": "lifecycle.markOverdue",
-            "recipients": [
-              "subsidie-coordinator"
-            ],
-            "channels": [
-              "nc-notification",
-              "email"
-            ],
-            "template": "repayment-instalment-overdue",
-            "description": "Notify subsidie-coordinator when a repayment instalment becomes overdue +."
-          }
-        },
-        "authorization": {
-          "create": [
-            "shillinq_subsidie_coordinator"
-          ],
-          "read": [
-            "shillinq_subsidie_coordinator",
-            "shillinq_auditor",
-            "shillinq_bookkeeper"
-          ],
-          "update": [
-            "shillinq_subsidie_coordinator"
-          ]
-        }
-      },
       "ReconciliationMatch": {
         "slug": "ReconciliationMatch",
         "icon": "CheckCircleOutline",
@@ -15657,7 +15435,7 @@
           },
           "payableOrRefund": {
             "type": "number",
-            "description": "Net payable (positive = afdragen) or refund (negative = teruggave). Equals verschuldigdeOmzetbelasting minus voorbelasting.",
+            "description": "Net payable (positive = afdragen) or refund (negative = teruggave). Equals dueSalesTax minus inputVat.",
             "example": 8000.0,
             "title": "Payable or Refund"
           },
@@ -15752,7 +15530,7 @@
                 }
               },
               "preconditions": {
-                "balanceCheck": "teBetalenOfTeruggave === (verschuldigdeOmzetbelasting - voorbelasting)"
+                "balanceCheck": "payableOrRefund === (dueSalesTax - inputVat)"
               },
               "onTransition": {
                 "dispatchWorkflow": "shillinq-btw-sbr-submission"
@@ -15831,7 +15609,7 @@
             "materialise": true,
             "targetField": "payableOrRefund",
             "type": "number",
-            "description": "Net payable = verschuldigdeOmzetbelasting minus voorbelasting. JSON-AST: verschuldigdeOmzetbelasting - voorbelasting.",
+            "description": "Net payable = dueSalesTax minus inputVat. JSON-AST: dueSalesTax - inputVat.",
             "expression": {
               "-": [
                 {
@@ -19242,11 +19020,6 @@
         },
         "validations": {
           "onCreate": {
-            "warehouseNoParent": {
-              "condition": "locationType IN ('warehouse', 'in-transit') AND parentLocationId IS NOT NULL",
-              "message": "Warehouse and in-transit locations must not have a parent.",
-              "messageNl": "Warehouse- en in-transit-locaties mogen geen bovenliggende locatie hebben."
-            },
             "maxDepth": {
               "condition": "hierarchyDepth(parentLocationId) >= 4",
               "message": "Location hierarchy exceeds maximum depth of 4.",

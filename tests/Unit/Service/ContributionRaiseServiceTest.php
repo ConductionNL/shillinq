@@ -78,7 +78,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 		?InMemoryObjectServiceStub $store = null,
 		string $register = 'shillinq',
 	): ContributionRaiseService {
-		$this->store = ($store ?? new InMemoryObjectServiceStub(data: $data, findAllRendersEntities: true));
+		$this->store = ($store ?? new InMemoryObjectServiceStub(data: $data));
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -228,6 +228,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-who-has-never-been-billed
 	 */
 	public function testRaisesOneInvoiceAndOneRequestPerRecipient(): void {
 		$result = $this->service($this->customers())->raise(
@@ -300,6 +301,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-reduction-for-one-guardian
 	 */
 	public function testAReducedRecipientIsInvoicedAndAskedTheReducedAmount(): void {
 		$reduced = $this->recipient(customer: 'cm-1', child: 'child-a') + ['amount' => 30];
@@ -366,6 +368,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-retried-chunk-bills-nobody-twice
 	 */
 	public function testARepeatedCallBillsNobodyTwice(): void {
 		$service = $this->service($this->customers());
@@ -415,6 +418,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-one-failing-recipient-does-not-stop-the-batch
 	 */
 	public function testOneFailingRecipientDoesNotStopTheOthers(): void {
 		$result = $this->service($this->customers())->raise(
@@ -440,6 +444,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-malformed-call-is-refused-whole
 	 */
 	public function testRefusesAMalformedCall(): void {
 		$service = $this->service($this->customers());
@@ -461,6 +466,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-teacher-without-the-action-is-refused
 	 */
 	public function testRefusesACallerWithoutTheAction(): void {
 		$service = $this->service($this->customers(), false);
@@ -491,7 +497,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 			 * @param bool                 $throw  True to throw, false to answer without an id.
 			 */
 			public function __construct(array $data, private string $faulty, private bool $throw) {
-				parent::__construct(data: $data, findAllRendersEntities: true);
+				parent::__construct(data: $data);
 			}
 
 			/**
@@ -602,7 +608,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 			 * @param array<string, mixed> $data The fixture.
 			 */
 			public function __construct(array $data) {
-				parent::__construct(data: $data, findAllRendersEntities: true);
+				parent::__construct(data: $data);
 			}
 
 			/**

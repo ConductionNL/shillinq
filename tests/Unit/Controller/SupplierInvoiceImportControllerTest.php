@@ -372,6 +372,7 @@ final class SupplierInvoiceImportControllerTest extends TestCase {
 		$data = $response->getData();
 		self::assertSame('pdf-ocr', $data['deferred']);
 		self::assertStringContainsString('PDF OCR extraction is not yet available', $data['error']);
+		self::assertSame(['error', 'deferred'], array_keys($data), 'a deferred PDF carries no extracted fields');
 
 	}//end testPdfImportIsDeferred422()
 

@@ -34,6 +34,8 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -44,21 +46,20 @@ use Psr\Log\LoggerInterface;
  * is a valid VatCorrection of the merged register.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Controller\VatSuppletieController
- * @uses   \OCA\Shillinq\Service\VATReturnService
- * @uses   \OCA\Shillinq\Service\VatSuppletieDetectionService
- * @uses \OCA\Shillinq\Service\SettingsService
- * @uses \OCA\Shillinq\Service\VatCorrectionPostingRun
- * @uses \OCA\Shillinq\Service\Vat\VatFiscalUnityResolver
- * @uses \OCA\Shillinq\Service\Vat\VatLineStamper
- * @uses \OCA\Shillinq\Service\Vat\VatReturnBox
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses \OCA\Shillinq\Service\Vat\VatReturnScan
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Controller\VatSuppletieController::class)]
+#[UsesClass(\OCA\Shillinq\Service\VATReturnService::class)]
+#[UsesClass(\OCA\Shillinq\Service\VatSuppletieDetectionService::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Shillinq\Service\VatCorrectionPostingRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatFiscalUnityResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatLineStamper::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatReturnBox::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatReturnScan::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class VatSuppletieControllerRealServiceTest extends TestCase {
 
 	/**

@@ -22,12 +22,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\FeeScheduleMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Service\FeeScheduleMatcher
- * @uses   \OCA\Shillinq\Support\DateWindow
- */
+#[CoversClass(\OCA\Shillinq\Service\FeeScheduleMatcher::class)]
+#[UsesClass(\OCA\Shillinq\Support\DateWindow::class)]
 class FeeScheduleMatcherTest extends TestCase {
 
 	/**
@@ -91,7 +92,6 @@ class FeeScheduleMatcherTest extends TestCase {
 	/**
 	 * Overlap follows the validity windows.
 	 *
-	 * @dataProvider windows
 	 *
 	 * @param array<string, string> $schedule  The schedule being saved.
 	 * @param array<string, string> $candidate An existing schedule.
@@ -99,6 +99,7 @@ class FeeScheduleMatcherTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('windows')]
 	public function testOverlapFollowsTheWindows(array $schedule, array $candidate, bool $overlaps): void {
 		$this->assertSame($overlaps, (new FeeScheduleMatcher())->overlapsWith(schedule: $schedule, candidate: $candidate));
 	}//end testOverlapFollowsTheWindows()

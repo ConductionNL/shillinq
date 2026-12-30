@@ -163,6 +163,8 @@ class SupplierInvoiceChecksTest extends TestCase {
 	 * An IBAN the payee or its qualification knows is fine, spaces and case aside.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-the-same-iban-written-with-spaces-is-not-a-mismatch
 	 */
 	public function testAKnownIbanIsNoMismatch(): void {
 		$checks = $this->checks(self::records());
@@ -177,6 +179,8 @@ class SupplierInvoiceChecksTest extends TestCase {
 	 * An unknown IBAN is named beside the known one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-a-changed-iban-is-caught-before-payment
 	 */
 	public function testAnUnknownIbanIsAMismatch(): void {
 		$mismatch = $this->checks(self::records())->ibanMismatch(self::ADMIN, self::DRUKKERIJ, 'NL02ABNA0123456789');

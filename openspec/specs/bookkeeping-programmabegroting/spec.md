@@ -73,14 +73,14 @@ The `Programma` register MUST exist with the following minimum field set:
 | `administrationId` | string | Yes | FK to administration |
 
 #### Scenario: Programma aggregates child Taakvelden without rounding error
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+<!-- @e2e exclude covered by tests/Unit/Service/ProgrammaAggregatorTest.php::testAggregatesChildTaakveldenWithoutRoundingDrift (phpunit) — two Taakvelden of 100/500 and 50/450 give batenTotaal 150 and lastenTotaal 950 -->
 
 - **GIVEN** a Programma with two child Taakvelden: T1 (baten 100, lasten 500) and T2 (baten 50, lasten 450)
 - **WHEN** the Programma is saved
 - **THEN** batenTotaal MUST equal 150, lastenTotaal MUST equal 950 (no rounding drift).
 
 #### Scenario: Programma mutation test for saldoNaMutaties
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+<!-- @e2e exclude covered by tests/Unit/Service/ProgrammaAggregatorTest.php::testSaldoNaMutatiesAppliesReserveMutation (phpunit) — saldo -500 with reserve mutation 200 gives -300 -->
 
 - **GIVEN** a Programma with saldoVoorMutaties = -500 and mutatiesReserves = 200
 - **WHEN** the record is saved
@@ -171,7 +171,7 @@ The `Investering` register MUST exist with the following minimum field set:
 | `administrationId` | string | Yes | FK to administration |
 
 #### Scenario: Kapitaallastenschedule computed from afschrijvingstermijn
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+<!-- @e2e exclude covered by tests/Unit/Service/KapitaallastenCalculatorTest.php::testEvenScheduleAcrossTwentyYears (phpunit) — 400000 over 20 years from 2027 gives 20000 for 2027 up to 2046 -->
 
 - **GIVEN** an Investering with bruto 400000, eersteAfschrijvingsjaar 2027, afschrijvingstermijn 20
 - **WHEN** the record is saved
@@ -294,7 +294,7 @@ The system MUST compute:
   with forecast batenStructureel and lastenStructureel values; operator may override.
 
 #### Scenario: Sluitend-criteria evaluated correctly
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+<!-- @e2e exclude covered by tests/Unit/Service/SluitendCalculatorTest.php::testYearSluitendWhenStructureelAndReeelHold (phpunit) — baten 1000 and lasten 900 give saldoStructureel 100 and a sluitend year -->
 
 - **GIVEN** Meerjarenraming for T+1 with batenStructureel 1000, lastenStructureel 900, saldoReëel 100 
   (after nominale correction)
@@ -302,7 +302,7 @@ The system MUST compute:
 - **THEN** saldoStructureel MUST equal 100, sluitend MUST be TRUE.
 
 #### Scenario: Sluitend-criteria fails for early year
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+<!-- @e2e exclude covered by tests/Unit/Service/SluitendCalculatorTest.php::testYearNotSluitendWhenLastenExceedBaten and ::testBegrotingNotSluitendWhenOneYearFails (phpunit) — baten 1000 and lasten 1100 give saldoStructureel -100, and the begroting is then not sluitend -->
 
 - **GIVEN** Meerjarenraming for T+1 with batenStructureel 1000, lastenStructureel 1100, saldoReëel -50 
   (after nominale correction)
@@ -338,7 +338,7 @@ vastgestelde wijziging.
 - **THEN** the transition MUST fail with "raadsbesluit reference required for vaststelling".
 
 #### Scenario: Wijziging delta stacks correctly
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+<!-- @e2e exclude covered by tests/Unit/Service/BegrotingswijzigingStackerTest.php::testVastgesteldeWijzigingStacksOntoBasis (phpunit) — baten 100 and lasten 500 with +50 and -100 read 150 and 400 -->
 
 - **GIVEN** vastgestelde begroting B1 with Programma P1, Taakveld T1 (baten 100, lasten 500)
 - **AND** vastgestelde wijziging W1 with mutatie T1 (baten_delta +50, lasten_delta -100)
@@ -356,14 +356,14 @@ When a `JournalEntry` is materialised (boekstuk posted to GL), the system MUST v
 The error MUST list any draft Begrotingswijziging's that could resolve the overrun once vastgesteld.
 
 #### Scenario: GL posting within budget succeeds
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/BudgetOverrunGuardTest.php::testCanPostWithinStackedBudgetSucceeds (phpunit) — a posting that stays within the authorised lasten is allowed -->
 
 - **GIVEN** Programmabegroting B1 vastgesteld with Programma P1, Taakveld T1 (authorized lasten 500)
 - **WHEN** a GL posting of 400 is booked to T1
 - **THEN** the posting MUST succeed and audit trail MUST record the budget consumption.
 
 #### Scenario: GL posting exceeding budget fails
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/BudgetOverrunGuardTest.php::testCanPostOverBudgetFails (phpunit) — a posting that takes lasten 450 past the authorised 500 is refused -->
 
 - **GIVEN** same setup with authorized lasten 500 and prior postings totalling 450
 - **WHEN** a GL posting of 100 is attempted (would total 550)

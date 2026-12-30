@@ -13,6 +13,7 @@ continue to use `cheap-source-map` or another fast, dev-only devtool. A
 production `npm run build` MUST NOT emit any `*.js.map` file into `js/`.
 
 #### Scenario: A production build emits zero source-map files
+@e2e exclude partly covered by tests/Unit/Settings/WebpackBundleHygieneConfigTest.php::testSourceMapsAreCheapInDevAndOffInProduction (phpunit: the config sets `devtool` to false outside development). Not asserted: that a build emits no `.map` file, which needs a webpack build.
 
 - **GIVEN** `webpack.config.js` with `devtool: isDev ? 'cheap-source-map' :
   false`
@@ -25,6 +26,7 @@ production `npm run build` MUST NOT emit any `*.js.map` file into `js/`.
   for a Playwright spec to assert here.
 
 #### Scenario: A development build still gets fast source maps
+@e2e exclude covered by tests/Unit/Settings/WebpackBundleHygieneConfigTest.php::testSourceMapsAreCheapInDevAndOffInProduction (phpunit reads the `isDev ? 'cheap-source-map' : false` setting).
 
 - **GIVEN** the same `webpack.config.js`
 - **WHEN** `NODE_ENV=development npx webpack --config webpack.config.js`
@@ -57,6 +59,7 @@ component) be absorbed into the new eager
 chunk.
 
 #### Scenario: `main` and `adminSettings` stop each bundling their own copy of the framework
+@e2e exclude partly covered by tests/Unit/Settings/WebpackBundleHygieneConfigTest.php::testSharedGroupsNeedTwoEntriesAndAreInitialOnly (phpunit: the ncVue and vendor groups need two entries and are initial only). Not asserted: the emitted chunk files, which need a webpack build.
 
 - **GIVEN** the `ncVue` and `vendor` cacheGroups defined in
   `webpackConfig.optimization.splitChunks.cacheGroups`
@@ -117,6 +120,7 @@ MUST NOT depend on `shillinq-shared-nc-vue.js`, `shillinq-shared-vendor.js`,
 or any other chunk this change introduces.
 
 #### Scenario: `widget.js` is unaffected by the new splitChunks configuration
+@e2e exclude partly covered by tests/Unit/Settings/WebpackBundleHygieneConfigTest.php::testTheWidgetBundleIsNeverSplit (phpunit: the widget chunk is excluded from splitting by name). Not asserted: the built file's size and modules, which need a webpack build.
 
 - **GIVEN** `optimization.splitChunks.chunks` is `(chunk) => chunk.name !==
   'widget'`
@@ -153,6 +157,7 @@ openregister/custom_apps/shillinq/js/` copy hook in `package.json`.
   diff-inspection check, not a browser flow.
 
 #### Scenario: The dev-instance copy hook keeps working with the new chunk set
+@e2e exclude covered by tests/Unit/Settings/WebpackBundleHygieneConfigTest.php::testTheCopyHookCopiesTheWholeJsDirectory (phpunit: both scripts copy `js/.` as a directory). Not asserted: running the hook against a sibling openregister checkout.
 
 - **GIVEN** `../openregister/custom_apps/shillinq/js/` exists (the shared
   dev instance)

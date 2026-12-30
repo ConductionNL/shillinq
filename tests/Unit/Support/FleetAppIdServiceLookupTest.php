@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Support;
 
 use OCA\Shillinq\Support\FleetAppId;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -22,10 +23,10 @@ use stdClass;
  * and getService() returns the first candidate the container yields as an
  * object, skipping names that throw or yield a non-object.
  *
- * @covers \OCA\Shillinq\Support\FleetAppId
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Support\FleetAppId::class)]
 final class FleetAppIdServiceLookupTest extends TestCase {
 
 	/**

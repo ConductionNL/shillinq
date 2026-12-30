@@ -158,6 +158,8 @@ class GRIRReconciliationControllerTest extends TestCase {
 	 * (REQ-GLTAX-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/revive-gl-tax-capabilities/spec.md#scenario-an-operator-reads-the-grir-saldo-for-a-period
 	 */
 	public function testSaldoReturnsTheReconciliationEnvelope(): void {
 		$controller = $this->controller(

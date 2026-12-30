@@ -40,6 +40,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -233,9 +234,8 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 * @param string|null $argument Route argument.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testAnonymousCallerIsRefused(string $kind, string $method, ?string $argument): void {
 		$this->loggedIn = false;
 
@@ -256,9 +256,8 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 * @param string $refusal Role refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testCallerWithoutTheRoleIsRefused(string $kind, string $method, ?string $argument, ?array $roles, string $refusal): void {
 		if ($roles === null) {
 			self::assertTrue(true, 'read action: no role is required');
@@ -317,9 +316,8 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 * @param array<int,string> $checks The administration checks made.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actionsWithRefusedAdministrations
 	 */
+	#[DataProvider('actionsWithRefusedAdministrations')]
 	public function testRefusedAdministrationIsNotFound(string $kind, string $method, ?string $argument, ?array $roles, array $params, array $checks): void {
 		$this->roles = ['administrator', 'bookkeeper', 'auditor'];
 		$this->params = $params;
@@ -351,9 +349,8 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 * @param bool $books Whether the action books.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testPostingRightsAreRequiredToBook(string $kind, string $method, ?string $argument, ?array $roles, string $refusal, bool $books): void {
 		$this->roles = ['administrator', 'bookkeeper', 'auditor'];
 		$this->params = ['administration_id' => 'adm-2'];
@@ -385,9 +382,8 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 * @param string $serviceMethod Service method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testMalformedIdIsRefused(string $kind, string $method, ?string $argument, ?array $roles, string $refusal, bool $books, ?string $idRefusal, string $serviceMethod): void {
 		if ($idRefusal === null) {
 			self::assertTrue(true, 'the action takes no id');
@@ -422,9 +418,8 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 * @param string $serviceMethod Service method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testAllowedCallerReachesTheService(string $kind, string $method, ?string $argument, ?array $roles, string $refusal, bool $books, ?string $idRefusal, string $serviceMethod): void {
 		$this->roles = ['administrator', 'bookkeeper', 'auditor'];
 		$this->accessible = ['adm-2', 'adm-1'];

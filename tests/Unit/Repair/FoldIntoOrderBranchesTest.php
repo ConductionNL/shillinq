@@ -29,6 +29,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,9 +38,8 @@ use RuntimeException;
 
 /**
  * Branch tests for FoldIntoOrder.
- *
- * @covers \OCA\Shillinq\Repair\FoldIntoOrder
  */
+#[CoversClass(\OCA\Shillinq\Repair\FoldIntoOrder::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class FoldIntoOrderBranchesTest extends TestCase {
 

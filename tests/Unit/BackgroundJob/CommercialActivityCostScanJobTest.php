@@ -12,6 +12,7 @@ namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 use OCA\Shillinq\BackgroundJob\CommercialActivityCostScanJob;
 use OCA\Shillinq\Kernel\Contracts\CommercialActivityCostScanInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -21,9 +22,8 @@ use RuntimeException;
  * REQ-WMO-014: the daily job runs the cross-subsidy scan for today inside
  * OpenRegister's system context, logs the counts and contains a failure, and
  * is registered with the job runner.
- *
- * @covers \OCA\Shillinq\BackgroundJob\CommercialActivityCostScanJob
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\CommercialActivityCostScanJob::class)]
 final class CommercialActivityCostScanJobTest extends TestCase {
 
 	/**
