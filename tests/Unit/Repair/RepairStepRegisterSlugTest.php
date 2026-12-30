@@ -36,6 +36,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,12 +44,11 @@ use RuntimeException;
 
 /**
  * Pins the register-slug wiring of four repair steps.
- *
- * @covers \OCA\Shillinq\Repair\StampJournalTypeOnGlTransactions
- * @covers \OCA\Shillinq\Repair\UnifyAnalyticalDimensions
- * @covers \OCA\Shillinq\Repair\FoldDunningWriteoffIntoArInvoice
- * @covers \OCA\Shillinq\Repair\FoldExpensesAndHoursIntoProject
  */
+#[CoversClass(\OCA\Shillinq\Repair\StampJournalTypeOnGlTransactions::class)]
+#[CoversClass(\OCA\Shillinq\Repair\UnifyAnalyticalDimensions::class)]
+#[CoversClass(\OCA\Shillinq\Repair\FoldDunningWriteoffIntoArInvoice::class)]
+#[CoversClass(\OCA\Shillinq\Repair\FoldExpensesAndHoursIntoProject::class)]
 final class RepairStepRegisterSlugTest extends TestCase {
 
 	/**

@@ -109,7 +109,7 @@ class BookingDepthController extends Controller {
 	 *                      404 missing; 503 when OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/bookings-cancellation-rules/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -222,7 +222,7 @@ class BookingDepthController extends Controller {
 	 *                      missing; 503 when OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/bookings-recurring-series/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

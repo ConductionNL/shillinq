@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ifrs-16-lease/specs/bookkeeping-lease-reassessment/spec.md
+ * @spec openspec/specs/bookkeeping-lease-reassessment/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -61,10 +61,10 @@ final class LeaseDecideskWebhookServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->credentialsManager = $this->createMock(originalClassName: ICredentialsManager::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->credentialsManager = $this->createMock(type: ICredentialsManager::class);
+		$this->clientService = $this->createMock(type: IClientService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new LeaseDecideskWebhookService(
 			appConfig: $this->appConfig,
@@ -160,10 +160,10 @@ final class LeaseDecideskWebhookServiceTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('https://decidesk.example/webhook');
 		$this->credentialsManager->method('retrieve')->willReturn('secret-token');
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(202);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects($this->once())
 			->method('post')
 			->willReturn($response);
@@ -189,10 +189,10 @@ final class LeaseDecideskWebhookServiceTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('https://decidesk.example/webhook');
 		$this->credentialsManager->method('retrieve')->willReturn('');
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(500);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('post')->willReturn($response);
 
 		$this->clientService->method('newClient')->willReturn($client);
@@ -218,7 +218,7 @@ final class LeaseDecideskWebhookServiceTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('https://decidesk.example/webhook');
 		$this->credentialsManager->method('retrieve')->willReturn('');
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('post')->willThrowException(exception: new \RuntimeException(message: 'connection refused'));
 
 		$this->clientService->method('newClient')->willReturn($client);

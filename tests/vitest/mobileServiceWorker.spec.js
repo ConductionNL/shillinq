@@ -79,6 +79,11 @@ describe('mobile.webmanifest', () => {
 		readFileSync(resolve(__dirname, '../../public/mobile.webmanifest'), 'utf8'),
 	)
 
+/**
+ * The manifest the home-screen install reads: name, standalone display, scope, icons.
+ * The browser's Add to home screen prompt is not testable here.
+ * @spec openspec/specs/shillinq-mobile/spec.md#scenario-an-entrepreneur-installs-the-app
+ */
 	it('installs "Shillinq Mobile" standalone on the mobile scope', () => {
 		expect(manifest.name).toBe('Shillinq Mobile')
 		expect(manifest.display).toBe('standalone')

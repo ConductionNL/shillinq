@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Jurisdiction;
 
 use OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A read error from the seed importer is returned as the rows error.
- *
- * @covers \OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder
  */
+#[CoversClass(\OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder::class)]
 final class LegislationPackSeederCoverageTailTest extends TestCase {
 
 	/**

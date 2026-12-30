@@ -21,7 +21,7 @@
  * filter still narrows to zero — the renderer and the filter must hold either
  * way.
  *
- * @spec openspec/changes/migrate-list-views-to-cndatatable/specs/list-views-cndatatable/spec.md
+ * @spec openspec/specs/list-views-cndatatable/spec.md
  */
 
 import { expect, test } from '@playwright/test'

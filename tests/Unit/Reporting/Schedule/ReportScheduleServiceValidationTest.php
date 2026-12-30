@@ -88,9 +88,9 @@ final class ReportScheduleServiceValidationTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunDaySevenIsAcceptedWhenWeekly(): void {
-		$saved = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$saved = $this->createMock(type: ObjectEntityInterface::class);
 		$saved->method('getObject')->willReturn(['id' => 's-1']);
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->expects($this->once())->method('saveObject')->willReturn($saved);
 
 		$result = $this->service(objectService: $objectService)->create(
@@ -128,22 +128,22 @@ final class ReportScheduleServiceValidationTest extends TestCase {
 	 * @return ReportScheduleService
 	 */
 	private function service(?ObjectServiceInterface $objectService=null): ReportScheduleService {
-		$administrations = $this->createMock(originalClassName: AdministrationContextService::class);
+		$administrations = $this->createMock(type: AdministrationContextService::class);
 		$administrations->method('canUserAccess')->willReturn(true);
-		$recipients = $this->createMock(originalClassName: ReportRecipientPolicy::class);
+		$recipients = $this->createMock(type: ReportRecipientPolicy::class);
 		$recipients->method('refused')->willReturnCallback(
 			static fn (string $ownerId, string $administrationId, array $recipients): array => array_values(
 				array_intersect($recipients, ['eve'])
 			)
 		);
-		$calendar = $this->createMock(originalClassName: ReportScheduleCalendar::class);
+		$calendar = $this->createMock(type: ReportScheduleCalendar::class);
 		$calendar->method('nextRunAfter')->willReturn(new DateTimeImmutable('2027-01-05T00:00:00Z'));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ReportScheduleService(
-			objectService: $objectService ?? $this->createMock(originalClassName: ObjectServiceInterface::class),
-			settings: $this->createMock(originalClassName: RegisterLocationInterface::class),
+			objectService: $objectService ?? $this->createMock(type: ObjectServiceInterface::class),
+			settings: $this->createMock(type: RegisterLocationInterface::class),
 			administrations: $administrations,
 			recipients: $recipients,
 			calendar: $calendar,

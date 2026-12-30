@@ -25,19 +25,21 @@ namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 use OCA\Shillinq\Service\Dunning\LogCreditScoreFetchAdapter;
 use OCA\Shillinq\Service\Dunning\LogIncassoBureauAdapter;
 use OCA\Shillinq\Service\Dunning\LogPostNLAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Log-only dunning adapter unit tests.
  *
- * @covers \OCA\Shillinq\Service\Dunning\LogPostNLAdapter
- * @covers \OCA\Shillinq\Service\Dunning\LogIncassoBureauAdapter
- * @covers \OCA\Shillinq\Service\Dunning\LogCreditScoreFetchAdapter
- * @uses   \OCA\Shillinq\Kernel\Model\DunningChannelSendResult
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Dunning\LogPostNLAdapter::class)]
+#[CoversClass(\OCA\Shillinq\Service\Dunning\LogIncassoBureauAdapter::class)]
+#[CoversClass(\OCA\Shillinq\Service\Dunning\LogCreditScoreFetchAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\DunningChannelSendResult::class)]
 final class LogDunningAdaptersTest extends TestCase {
 
 	/**

@@ -1,16 +1,16 @@
 ---
 sidebar_position: 4
-title: NL Payroll Engine — Rollout Plan
+title: NL Payroll Engine. Rollout Plan
 description: Pilot, GA release and post-release monitoring plan for the Shillinq NL payroll engine.
 ---
 
-# NL Payroll Engine — Rollout Plan
+# NL Payroll Engine: Rollout Plan
 
 This plan describes the three-phase rollout from internal pilot to General
 Availability and post-release monitoring. Each phase is gated by exit
 criteria; do **not** proceed to the next phase until every box is checked.
 
-## Phase 1 — Pilot (May 2026 payroll)
+## Phase 1: Pilot (May 2026 payroll)
 
 ### Goal
 
@@ -21,7 +21,7 @@ the real Belastingdienst response for two to three Dutch SMB employers.
 
 | Werkgever | Profile | Loonperiode | Rationale |
 | --- | --- | --- | --- |
-| Conduction B.V. | Internal — seed data reference | MAAND | Baseline; we own all data |
+| Conduction B.V. | Internal. Seed data reference | MAAND | Baseline; we own all data |
 | Pilot customer #1 | 5–10 werknemers; AWF-LAAG | MAAND | Standard SMB profile |
 | Pilot customer #2 | 1–3 DGAs; signed NFA | MAAND | DGA-gebruikelijk-loon edge case |
 
@@ -51,7 +51,7 @@ production data lands in Shillinq.
 - Weekly DGA-loon dashboard review
 - Slack #shillinq-payroll-pilot channel for incident report-out
 
-## Phase 2 — GA Release (June 2026)
+## Phase 2: GA Release (June 2026)
 
 ### Pre-flight
 
@@ -70,7 +70,7 @@ production data lands in Shillinq.
 
 - [ ] Bump `appinfo/info.xml` `<version>` to the GA target (e.g.
       `0.7.0`)
-- [ ] CHANGELOG entry under "## [0.7.0] — 2026-06-XX" enumerating the
+- [ ] CHANGELOG entry under "## [0.7.0]. 2026-06-XX" enumerating the
       seven hand-off services + the three documentation pages
 - [ ] Codeberg PR opened against `development` from
       `feature/payroll-engine-nl/bookkeeping-payroll-engine-nl-finish`
@@ -87,21 +87,21 @@ production data lands in Shillinq.
 - External: Newsletter blurb plus an updated docs.shillinq.io entry
   pointing at the new `Features/payroll-engine-nl/` section
 
-## Phase 3 — Post-Release Monitoring (July 2026 →)
+## Phase 3: Post-Release Monitoring (July 2026 →)
 
 ### Operational dashboards (Shillinq admin)
 
-- **LH-afdracht discrepancy** — alert when the Belastingdienst's
+- **LH-afdracht discrepancy**: alert when the Belastingdienst's
   acknowledged amount differs from our `LHAfdracht.totaalLoonheffing` by
   more than €1,00 per maand per werkgever
-- **SV-premium drift** — UWV publishes premium revisions annually
+- **SV-premium drift**: UWV publishes premium revisions annually
   (september publicatie for next year); track diff between
   `PayrollCalculator::AWF_LAAG_2026` and the latest UWV value
-- **Tax-table hot-patches** — Belastingdienst can publish a
+- **Tax-table hot-patches**: Belastingdienst can publish a
   `LoonheffingTabel` correction mid-year (rare); when it happens we
   create a new immutable row, ALL subsequent berekeningen use it, and
   we report the impact per werkgever
-- **Cumulatieven anomalies** — daily check of stroken with
+- **Cumulatieven anomalies**: daily check of stroken with
   `cumulatievenConsistent=false`; investigate and roll-fix within 24h
 
 ### Quarterly review (Q3 / Q4 / Q1 / Q2)

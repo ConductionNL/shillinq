@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-titel-9-jaarrekening/specs/bookkeeping-titel-9-jaarrekening/spec.md
+ * @spec openspec/specs/bookkeeping-titel-9-jaarrekening/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,6 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\AnnualReportGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,10 @@ use RuntimeException;
  * Covers the empty-id refusals, the id-only AnnualReport lookup, a balans
  * without totals or rubrieken, the empty register-slug fallback and the
  * vaststellen fail-closed path of AnnualReportGuard.
- *
- * @covers \OCA\Shillinq\Lifecycle\AnnualReportGuard
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\AnnualReportGuard::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class AnnualReportGuardGapsTest extends TestCase {
 
 	/**

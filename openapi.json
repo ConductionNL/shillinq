@@ -17187,6 +17187,163 @@
                     }
                 }
             }
+        },
+        "/recurring-invoice-profiles/{profileId}/held-periods/{billingPeriod}": {
+            "post": {
+                "operationId": "held-period-decide",
+                "summary": "Issue or skip one held period of a recurring-invoice profile",
+                "description": "Issue or skip one missed period a scheduled run held on the profile. POST /api/recurring-invoice-profiles/{profileId}/held-periods/{billingPeriod}. Body: { decision }. Needs a signed-in Nextcloud user with access to the profile's administration.",
+                "tags": [
+                    "held-period"
+                ],
+                "parameters": [
+                    {
+                        "name": "profileId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The RecurringInvoiceProfile id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "billingPeriod",
+                        "in": "path",
+                        "required": true,
+                        "description": "The held period key (YYYY-MM).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "decision"
+                                ],
+                                "properties": {
+                                    "decision": {
+                                        "type": "string",
+                                        "enum": [
+                                            "issue",
+                                            "skip"
+                                        ],
+                                        "description": "Issue the held period's invoice, or skip the period."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/recurring-invoice-profiles/{profileId}/held-periods": {
+            "post": {
+                "operationId": "held-period-decide-named",
+                "summary": "Issue or skip one held period named in the body",
+                "description": "Same as the path form, with the period in the body, for the profile detail's form action. POST /api/recurring-invoice-profiles/{profileId}/held-periods. Body: { billingPeriod, decision }.",
+                "tags": [
+                    "held-period"
+                ],
+                "parameters": [
+                    {
+                        "name": "profileId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The RecurringInvoiceProfile id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "billingPeriod",
+                                    "decision"
+                                ],
+                                "properties": {
+                                    "billingPeriod": {
+                                        "type": "string",
+                                        "pattern": "^\\d{4}-\\d{2}$",
+                                        "description": "The held period key (YYYY-MM)."
+                                    },
+                                    "decision": {
+                                        "type": "string",
+                                        "enum": [
+                                            "issue",
+                                            "skip"
+                                        ],
+                                        "description": "Issue the held period's invoice, or skip the period."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
         }
     },
     "components": {

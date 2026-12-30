@@ -6,7 +6,7 @@
  * supplier pages reaches the route, shows valid, invalid and not reachable,
  * and the pages, the handler map and appinfo/routes.php agree.
  *
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
  */
 
 import fs from 'fs'

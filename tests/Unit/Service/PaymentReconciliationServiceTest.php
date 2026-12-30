@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005)
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -371,7 +371,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	public function testAnEntityRowIsReadThroughItsSerialisedForm(): void {
 		$saved = [];
@@ -580,6 +580,8 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 * (REQ-SOPR-002).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-captured-dwangsom-lands-on-the-mapped-revenue-account
 	 */
 	public function testCapturedObjectRequestBooksOnTheMappedRevenueAccount(): void {
 		$saved = [];
@@ -632,6 +634,8 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 * account is worse than a receipt that waits (REQ-SOPR-002).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-an-unmapped-type-does-not-book
 	 */
 	public function testUnmappedRequestTypeDoesNotBook(): void {
 		$request = $this->reconcileUnbookedObjectRequest(requestType: 'deposit', accounts: ['dwangsom' => '8400']);
@@ -751,7 +755,8 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-006)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-006)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-paid-contribution-closes-its-invoice-and-books-nothing-extra
 	 */
 	public function testAnInvoiceBackedObjectRequestSettlesItsInvoiceAndBooksNoReceipt(): void {
 		$saved = [];
@@ -828,7 +833,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-006)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-006)
 	 */
 	public function testAnInvoiceCarryingOnlyLifecycleStateIsSettled(): void {
 		$saved = [];
@@ -853,7 +858,8 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-captured-contribution-emits-the-edge-once
 	 */
 	public function testACaptureStampsTheSettledEdgeOnce(): void {
 		$saved = [];
@@ -885,7 +891,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-009)
 	 */
 	public function testAnUnappliedCaptureWritesNoSettledEdge(): void {
 		$saved = [];
@@ -911,7 +917,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	public function testTheObjectReceiptIsAJournalEntryTheRegisterAccepts(): void {
 		$saved = [];
@@ -949,7 +955,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	public function testARefusedPostingLeavesTheCaptureUnapplied(): void {
 		$saved = [];

@@ -7,7 +7,7 @@
  * they leave, and the message of each failure. Methods run bound to a fake
  * `this` seeded from the real `data()`.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
  */
 
 import axios from '@nextcloud/axios'

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Reads the billable lines of a customer, scoped to an administration.
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 class BillableLinesService implements BillableLinesServiceInterface {
 
@@ -80,7 +80,7 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	 *
 	 * @return array{timeEntries: list<array<string,mixed>>, expenses: list<array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 	 */
 	public function forCustomer(string $administrationId, string $customerId, array $filter): array {
 		$projectId = (string)($filter['projectId'] ?? '');
@@ -118,7 +118,7 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	 *
 	 * @return list<array<string,mixed>>
 	 *
-	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 	 */
 	private function billableTimeEntries(array $scope, array $period): array {
 		$administrationId = (string)$scope['administrationId'];
@@ -145,7 +145,7 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	 *
 	 * @return list<array<string,mixed>>
 	 *
-	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 	 */
 	private function passedOnExpenses(array $scope, array $period): array {
 		$administrationId = (string)$scope['administrationId'];
@@ -179,7 +179,7 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	 *
 	 * @return list<string> The foreign ids, time entries first.
 	 *
-	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 	 */
 	public function foreignLineIds(string $administrationId, string $customerId, array $timeEntryIds, array $expenseIds): array {
 		$projects = $this->customerProjectIds(administrationId: $administrationId, customerId: $customerId);

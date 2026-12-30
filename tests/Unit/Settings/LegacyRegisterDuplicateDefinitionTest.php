@@ -41,14 +41,9 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 	 * @var array<int,string>
 	 */
 	private const WAITING = [
-		'BankStatementLine',
-		'Begrotingswijziging',
 		'IbAangifteExport',
 		'IcpStatement',
-		'MatchingRule',
 		'Paragraaf',
-		'ReconciliationMatch',
-		'RepaymentInstallment',
 		'Reserve',
 		'SalesOrder',
 		'SalesOrderLine',

@@ -54,6 +54,7 @@ not lot-controlled and dispatches unchanged.
 - **THEN** no `issue` `StockMove` is created for that line, and the reason names the past expiry date
 
 #### Scenario: A line with no lots is unaffected
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryCreatesPostedIssueMoveForStockTrackedLine (phpunit): a line whose product has no InventoryLot rows is issued as one posted issue StockMove; it does not drive the lifecycle event
 - **GIVEN** a line's product has no `InventoryLot` rows in the administration
 - **WHEN** the confirmed Delivery is processed
 - **THEN** the line is issued exactly as before this change (no lot constraint applied)
@@ -77,6 +78,7 @@ MUST be considered in FEFO (earliest-expiry-first, null-expiry-last) order.
 - **THEN** exactly one `issue` `StockMove` is created and driven to `posted`, feeding the existing valuation + COGS pipeline unchanged
 
 #### Scenario: A sellable lot is preferred over a quarantined sibling
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryPrefersSellableLotOverQuarantinedSibling (phpunit): the line is issued, not blocked, when an active lot covers it beside a quarantined one; it does not drive the lifecycle event
 - **GIVEN** a line's product has a quarantined lot AND an active, non-expired lot whose quantity covers the line
 - **WHEN** the confirmed Delivery is processed
 - **THEN** the line is issued (one posted `issue` `StockMove`), not blocked

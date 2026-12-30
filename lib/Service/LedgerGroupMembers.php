@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\Shillinq\Service;
 /**
  * Member resolution of one LedgerGroup row.
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
  */
 final class LedgerGroupMembers {
 
@@ -76,7 +76,7 @@ final class LedgerGroupMembers {
 	 *
 	 * @return list<string> The member account numbers.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
 	 */
 	public function resolve(array $accountNumbers): array {
 		$members = $this->rangeMembers(accountNumbers: $accountNumbers);
@@ -102,7 +102,7 @@ final class LedgerGroupMembers {
 	 *
 	 * @return bool True when the account number is inside at least one range.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
 	 */
 	public function inAnyRange(string $accountNumber): bool {
 		if (is_numeric($accountNumber) === false) {

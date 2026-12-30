@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-36
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-36
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
  * GET /api/tax-reports/{year}/{quarter} — quarterly Vpb statement.
  * GET /api/tax-reports/{year}            — annual Vpb summary.
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-36
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-36
  */
 class TaxReportController extends Controller {
 	/**
@@ -97,7 +97,7 @@ class TaxReportController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-36
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-36
 	 */
 	#[NoAdminRequired]
 	public function quarter(string $year, string $quarter): JSONResponse {
@@ -150,7 +150,7 @@ class TaxReportController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-25
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-25
 	 */
 	#[NoAdminRequired]
 	public function annual(string $year): JSONResponse {

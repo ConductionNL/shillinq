@@ -82,6 +82,8 @@ final class PeriodCloseGuardSuspenseTest extends TestCase {
 	 * An empty suspense worklist allows the close.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-an-empty-suspense-worklist-allows-the-close
 	 */
 	public function testEmptySuspenseAllowsClose(): void {
 		$ageing = $this->createMock(SuspenseAgeingService::class);

@@ -40,19 +40,20 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * The controller over a register with one project per administration.
- *
- * @covers \OCA\Shillinq\Controller\ProjectBillableHoursController
- * @uses   \OCA\Shillinq\Service\Billing\ProjectBillableHours
- * @uses   \OCA\Shillinq\Service\Billing\UnavailableBillableHours
- * @uses   \OCA\Shillinq\Service\BillableRateService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Controller\ProjectBillableHoursController::class)]
+#[UsesClass(\OCA\Shillinq\Service\Billing\ProjectBillableHours::class)]
+#[UsesClass(\OCA\Shillinq\Service\Billing\UnavailableBillableHours::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableRateService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ProjectBillableHoursControllerTest extends TestCase {
 	/**
 	 * The controller.

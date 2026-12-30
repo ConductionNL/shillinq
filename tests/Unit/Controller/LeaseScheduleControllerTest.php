@@ -27,6 +27,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,10 @@ use RuntimeException;
  * required and well-formed, the trimmed hand-off to the service, and a
  * service failure turned into a logged 500 without its message.
  *
- * @covers \OCA\Shillinq\Controller\LeaseController
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\LeaseController::class)]
 final class LeaseScheduleControllerTest extends TestCase {
 
 	/**

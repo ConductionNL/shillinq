@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -188,8 +188,8 @@ class BookingReminderJobGoldenTest extends TestCase {
 			$gte = strtotime($params['filters']['startTime[gte]']);
 			$lte = strtotime($params['filters']['startTime[lte]']);
 			self::assertSame(expected: (($endOffset - $startOffset) * 60), actual: $lte - $gte);
-			self::assertGreaterThanOrEqual(expected: $before + ($startOffset * 60), actual: $gte);
-			self::assertLessThanOrEqual(expected: $after + ($startOffset * 60), actual: $gte);
+			self::assertGreaterThanOrEqual(minimum: $before + ($startOffset * 60), actual: $gte);
+			self::assertLessThanOrEqual(maximum: $after + ($startOffset * 60), actual: $gte);
 			self::assertStringEndsWith(suffix: '+00:00', string: $params['filters']['startTime[gte]']);
 		}
 	}//end testWindowsQueriesAndEvents()

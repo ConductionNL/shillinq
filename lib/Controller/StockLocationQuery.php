@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,7 @@ use OCP\IRequest;
 /**
  * Which SKU at which location of which administration is traced.
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
  */
 final class StockLocationQuery {
 	/**
@@ -76,7 +76,7 @@ final class StockLocationQuery {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function isComplete(): bool {
 		return $this->administrationId !== '' && $this->locationId !== '' && $this->sku !== '';
@@ -88,7 +88,7 @@ final class StockLocationQuery {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function isWellFormed(): bool {
 		return preg_match(self::ID_PATTERN, $this->administrationId) === 1
@@ -102,7 +102,7 @@ final class StockLocationQuery {
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function logContext(): array {
 		return [

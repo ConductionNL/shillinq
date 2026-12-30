@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use OCA\Shillinq\Support\Cents;
  * transitions.create.requires as
  * OCA\Shillinq\Lifecycle\EliminationBalanceGuard::isBalanced.
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-16
  */
 class EliminationBalanceGuard {
 	/**
@@ -70,7 +70,7 @@ class EliminationBalanceGuard {
 	 *
 	 * @return bool True when the journal is balanced and may be persisted.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-16
 	 */
 	public function isBalanced(array $journal): bool {
 		try {
@@ -153,7 +153,7 @@ class EliminationBalanceGuard {
 	 *
 	 * @return bool True when the supplied totals are internally consistent.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-16
 	 */
 	private function totalsConsistent(array $journal, array $sums): bool {
 		if (array_key_exists('totalDebit', $journal) === true

@@ -1,10 +1,10 @@
 ---
 sidebar_position: 2
 title: IFRS / IAS (international)
-description: IFRS Accounting Standards issued by the IASB — the full IFRS 1-19 and IAS 1-41 list, plus key requirements for IFRS 15, IFRS 16, IAS 2 and IAS 1 / IFRS 18.
+description: IFRS Accounting Standards issued by the IASB. The full IFRS 1-19 and IAS 1-41 list, plus key requirements for IFRS 15, IFRS 16, IAS 2 and IAS 1 / IFRS 18.
 ---
 
-# IFRS / IAS — International Financial Reporting Standards
+# IFRS / IAS: International Financial Reporting Standards
 
 IFRS Accounting Standards are issued by the **International Accounting Standards
 Board (IASB)** under the **IFRS Foundation**. They are a single set of
@@ -17,7 +17,7 @@ the **IAS Regulation (EC) No 1606/2002**: EU-listed companies must prepare their
 **consolidated** financial statements under EU-endorsed IFRS. Non-listed Dutch
 entities generally apply [Dutch GAAP](./dutch-gaap.md); IFRS is optional for many
 of them. EU-endorsed IFRS can lag IASB-issued IFRS until the endorsement process
-completes — always check endorsement status for newly issued standards
+completes. Always check endorsement status for newly issued standards
 (e.g. IFRS 18).
 
 :::note
@@ -25,7 +25,7 @@ Standard numbers, titles and effective dates below are verified against
 [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/). The full
 text of each standard sits behind the IFRS Navigator; every link points to a
 standard's landing page (no fabricated deep links). Paragraph references in the
-"key requirements" tables are indicative — confirm against the standard text.
+"key requirements" tables are indicative. Confirm against the standard text.
 :::
 
 ## IFRS Accounting Standards (IFRS 1–19)
@@ -100,7 +100,7 @@ live standalone landing page.
 
 The authoritative live list is the [IFRS Standards Navigator](https://www.ifrs.org/issued-standards/list-of-standards/).
 
-## Key requirements — IFRS 15 *Revenue from Contracts with Customers*
+## Key requirements: IFRS 15 *Revenue from Contracts with Customers*
 
 Core principle: recognise revenue to depict the transfer of promised goods or
 services in an amount reflecting the consideration the entity expects to be
@@ -108,17 +108,17 @@ entitled to. The **5-step model**:
 
 | Step | Requirement | Ref. | Source |
 |---|---|---|---|
-| 1 — Identify the contract | Account for a contract only when collection is probable and the 5 criteria are met | IFRS 15.9 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
-| 2 — Identify performance obligations | Identify each distinct good/service (or series) promised | IFRS 15.22–.30 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
-| 3 — Determine the transaction price | Estimate consideration incl. variable consideration, financing, non-cash, payable-to-customer | IFRS 15.47 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
-| 4 — Allocate the transaction price | Allocate based on relative stand-alone selling prices | IFRS 15.73 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
-| 5 — Recognise revenue | Recognise when (or as) control transfers — over time or at a point in time | IFRS 15.31 / .35 / .38 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
+| 1. Identify the contract | Account for a contract only when collection is probable and the 5 criteria are met | IFRS 15.9 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
+| 2. Identify performance obligations | Identify each distinct good/service (or series) promised | IFRS 15.22–.30 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
+| 3. Determine the transaction price | Estimate consideration incl. variable consideration, financing, non-cash, payable-to-customer | IFRS 15.47 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
+| 4. Allocate the transaction price | Allocate based on relative stand-alone selling prices | IFRS 15.73 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
+| 5, Recognise revenue | Recognise when (or as) control transfers, over time or at a point in time | IFRS 15.31 / .35 / .38 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
 | Contract costs | Capitalise incremental costs to obtain & costs to fulfil a contract | IFRS 15.91–.95 | [ifrs.org](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) |
 
 *Paragraph references are indicative; confirm against the standard text. IFRS 15
 is the origin of the converged [ASC 606](./us-gaap.md) revenue model.*
 
-## Key requirements — IFRS 16 *Leases*
+## Key requirements: IFRS 16 *Leases*
 
 Single lessee model: nearly all leases go on-balance-sheet. (Lessor accounting
 retains the IAS 17-style finance/operating split.)
@@ -135,7 +135,7 @@ retains the IAS 17-style finance/operating split.)
 *The single on-balance-sheet model is the key [conflict](./comparisons.md#leases)
 with US GAAP (ASC 842) and Dutch RJ 292, which keep an operating/finance split.*
 
-## Key requirements — IAS 2 *Inventories*
+## Key requirements: IAS 2 *Inventories*
 
 | Key point | Requirement | Ref. | Source |
 |---|---|---|---|
@@ -148,7 +148,7 @@ with US GAAP (ASC 842) and Dutch RJ 292, which keep an operating/finance split.*
 *The LIFO prohibition is the key [conflict](./comparisons.md#inventories) with US
 GAAP, which permits LIFO.*
 
-## Key requirements — IAS 1 → IFRS 18 (Presentation)
+## Key requirements: IAS 1 → IFRS 18 (Presentation)
 
 **IAS 1** governs presentation for periods beginning before 1 Jan 2027; **IFRS
 18** replaces it from **1 Jan 2027** (early application permitted; subject to EU
@@ -158,16 +158,16 @@ endorsement).
 |---|---|---|
 | Complete set of statements | Statement of financial position; P&L and OCI; changes in equity; cash flows (IAS 7); notes | [IAS 1](https://www.ifrs.org/issued-standards/list-of-standards/ias-1-presentation-of-financial-statements/) |
 | Going concern / accrual | Statements prepared on a going-concern and accrual basis | [IAS 1](https://www.ifrs.org/issued-standards/list-of-standards/ias-1-presentation-of-financial-statements/) |
-| **IFRS 18 — P&L categories** | Classify income/expenses into **operating, investing, financing** (plus income-tax and discontinued-operations) | [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/) |
-| **IFRS 18 — required subtotals** | Present two defined subtotals: **operating profit** and **profit before financing and income taxes** | [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/) |
-| **IFRS 18 — MPMs** | Disclose **management-defined performance measures** in a single audited note with reconciliation | [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/) |
-| **IFRS 18 — aggregation** | Enhanced principles for grouping items and the primary-statements-vs-notes decision | [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/) |
+| **IFRS 18. P&L categories** | Classify income/expenses into **operating, investing, financing** (plus income-tax and discontinued-operations) | [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/) |
+| **IFRS 18. Required subtotals** | Present two defined subtotals: **operating profit** and **profit before financing and income taxes** | [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/) |
+| **IFRS 18. MPMs** | Disclose **management-defined performance measures** in a single audited note with reconciliation | [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/) |
+| **IFRS 18. Aggregation** | Enhanced principles for grouping items and the primary-statements-vs-notes decision | [IFRS 18](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/) |
 
 ## Sources
 
 - [IFRS Accounting Standards Navigator (master list)](https://www.ifrs.org/issued-standards/list-of-standards/)
 - [Issued IFRS Standards](https://www.ifrs.org/issued-standards/)
-- [IFRS 18 — Presentation and Disclosure](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/)
-- [IFRS 15 — Revenue from Contracts with Customers](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/)
-- [IFRS 16 — Leases](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-16-leases/)
-- [IAS 2 — Inventories](https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/)
+- [IFRS 18: Presentation and Disclosure](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/)
+- [IFRS 15: Revenue from Contracts with Customers](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/)
+- [IFRS 16: Leases](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-16-leases/)
+- [IAS 2: Inventories](https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/)

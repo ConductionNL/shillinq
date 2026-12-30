@@ -26,6 +26,8 @@ use OCA\Shillinq\Service\Pipelinq\LoggingTimelineRetryQueue;
 use OCA\Shillinq\Kernel\Model\TimelineEventDto;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,11 +35,10 @@ use Psr\Log\LoggerInterface;
  * The fallback queue used before a persistent one exists: every deferred
  * event is a warning naming it, and the running count of deferrals is
  * reported as the dead-letter gauge when metrics are wired.
- *
- * @covers \OCA\Shillinq\Service\Pipelinq\LoggingTimelineRetryQueue
- * @uses \OCA\Shillinq\Kernel\Model\TimelineEventDto
- * @uses \OCA\Shillinq\Service\Pipelinq\CustomerBridgeMetricsService
  */
+#[CoversClass(\OCA\Shillinq\Service\Pipelinq\LoggingTimelineRetryQueue::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\TimelineEventDto::class)]
+#[UsesClass(\OCA\Shillinq\Service\Pipelinq\CustomerBridgeMetricsService::class)]
 final class LoggingTimelineRetryQueueTest extends TestCase {
 
 	/**

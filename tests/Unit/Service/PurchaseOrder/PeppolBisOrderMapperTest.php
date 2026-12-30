@@ -28,6 +28,8 @@ use OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolOrderEnvelope;
 use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -35,10 +37,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The Peppol BIS order carries both parties' endpoints, the contract tags and
  * one line per array line; the log mailer logs the dispatch.
- *
- * @covers \OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper
- * @covers \OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer
  */
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper::class)]
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer::class)]
 #[UsesClass(PeppolOrderEnvelope::class)]
 final class PeppolBisOrderMapperTest extends TestCase {
 
@@ -65,10 +66,10 @@ final class PeppolBisOrderMapperTest extends TestCase {
 	 * @param string $scheme      The scheme.
 	 * @param string $id          The id.
 	 *
-	 * @dataProvider participants
 	 *
 	 * @return void
 	 */
+	#[DataProvider('participants')]
 	public function testEndpointsCarryTheSchemeAndId(string $participant, string $scheme, string $id): void {
 		$xpath = $this->order(['poNumber' => 'PO-1'], buyer: $participant, supplier: '0088:5790000000001');
 

@@ -47,7 +47,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/model-or-references-pilot/tasks.md#verification-tasks
+ * @spec openspec/changes/archive/2026-07-22-model-or-references-pilot/tasks.md#verification-tasks
  */
 
 declare(strict_types=1);

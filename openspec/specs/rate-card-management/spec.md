@@ -36,7 +36,7 @@ client > blended default). No PHP rate-calculation service; lookup is
 declarative aggregation per REQ-RATE-005.
 
 #### Scenario: Reviewer confirms no parallel rate table
-@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
+@e2e exclude a code-shape rule with no runtime behaviour in the page; covered by tests/Unit/Docs/NoParallelRateTableTest.php::testNoMapperNamesAParallelRateTable (phpunit), which scans lib/Db and first proves its pattern catches the four names the spec lists
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -45,7 +45,7 @@ declarative aggregation per REQ-RATE-005.
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: Rate-card version is effective-dated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule with no screen of its own; covered by tests/Unit/Service/RateCardResolverTest.php::testALookupBeforeTheEffectiveDateGetsNoRate (phpunit); a lookup the day before returns no rate and the effective day returns it
 
 - **GIVEN** a `RateCardVersion` with effectiveDate=2026-02-01
 - **WHEN** a rate lookup occurs on 2026-01-31
@@ -93,7 +93,7 @@ The system SHALL satisfy this requirement: The `RateCardVersion` schema SHALL de
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Non-overlapping effective-date windows per template
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule with no screen of its own; covered by tests/Unit/Service/RateCardResolverTest.php::testAdjoiningVersionsEachOwnTheirWindowAndExpiryIsInclusive (phpunit): 15 March answers V1, 15 April answers V2
 
 - **GIVEN** a template with version V1 (2026-01-01 to 2026-03-31)
   and version V2 (2026-04-01 onwards)
@@ -102,7 +102,7 @@ Schema.org annotation: `schema:Thing`.
   2026-04-15 returns V2.
 
 #### Scenario: Version expiry is inclusive
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule with no screen of its own; covered by tests/Unit/Service/RateCardResolverTest.php::testAdjoiningVersionsEachOwnTheirWindowAndExpiryIsInclusive (phpunit), which looks up on the expiry day itself and still gets V1
 
 - **GIVEN** version V1 with expiryDate=2026-03-31
 - **WHEN** rate lookup occurs on 2026-03-31
@@ -179,7 +179,7 @@ Rate lookup aggregation (no PHP service) MUST:
 - **THEN** rate MUST be €95/hour (project tier wins over client).
 
 #### Scenario: Blended default is last resort
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/BillableRateServiceTest.php::testTheBlendedRateIsTheLastTier (phpunit)
 
 - **GIVEN** no user, role, project, or client rate found
 - **WHEN** lookup occurs
@@ -262,6 +262,7 @@ The application MUST declare three manifest entries with `type: index`
    query by lookupDate + resolvedTier + userId.
 
 #### Scenario: Rate-cards index page lists all templates
+@e2e exclude the page is manifest configuration; covered by vitest tests/vitest/rateCardPages.spec.js (the index reads RateCardTemplate and shows name, status and administration). Drift: the page lists the status as a column; it does not group the templates by status as this scenario says.
 
 - **GIVEN** the Rate Cards index page
 - **WHEN** loaded for administrationId="adm-1"
@@ -270,6 +271,7 @@ The application MUST declare three manifest entries with `type: index`
   (active, archived).
 
 #### Scenario: Rate audit trail is queryable
+@e2e exclude the page is manifest configuration; covered by vitest tests/vitest/rateCardPages.spec.js (the index reads RateRecord and shows lookup date, tier and resolved rate; lookup date and tier are fields declared on the schema; the filter itself is not asserted here).
 
 - **GIVEN** the Rate Audit Trail page
 - **WHEN** filtered by resolvedTier="user" + lookupDate
@@ -312,6 +314,7 @@ The application MUST allow querying historical rates:
   the resolved rate at invoice-creation time.
 
 #### Scenario: Historical rate audit is available
+@e2e exclude the page is manifest configuration; covered by vitest tests/vitest/rateCardPages.spec.js (the record's detail page shows its tier, effective window and resolved rate, all declared on RateRecord).
 
 - **GIVEN** an invoice line created on 2026-02-15 at rate €130/hour
 - **WHEN** the operator queries historical rates for that invoice
@@ -379,7 +382,7 @@ resolution MUST be written as a `RateRecord` naming the tier and the schedule.
 - THEN the rate is EUR 120 from the role tier and the value is EUR 540
 
 #### Scenario: The client rate applies to an assignment without a role
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/BillableRateServiceTest.php::testTheClientRateAppliesToAnAssignmentWithoutARole (phpunit)
 
 - GIVEN Chris is assigned with no billing role and the card has client Het Anker at EUR 95
 - WHEN Chris's 2 hours are resolved
@@ -401,7 +404,7 @@ invoice with such an hour ticked SHALL be refused with HTTP 422 naming the perso
 and the date, and no invoice SHALL be written.
 
 #### Scenario: A person without an assignment has no rate
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/BillableRateServiceTest.php::testEachNoRateReason (phpunit)
 
 - GIVEN Dana logged 1 hour on Renovatie Kade 12 and has no assignment to it
 - WHEN the hour is resolved
@@ -423,6 +426,7 @@ SHALL total the unbilled hours, the unbilled value and the hours without a rate.
 When no hours source is connected the card MUST say so instead of showing zero.
 
 #### Scenario: A project manager sees what October is worth
+@e2e exclude covered by tests/Unit/Service/Billing/ProjectBillableHoursTest.php::testAProjectManagerSeesWhatOctoberIsWorth (phpunit)
 
 - GIVEN the October hours of Alice, Bram, Chris and Dana above and none of them invoiced
 - WHEN the project manager opens Renovatie Kade 12 and the Billable hours card for October 2026
@@ -436,6 +440,7 @@ When no hours source is connected the card MUST say so instead of showing zero.
 - THEN Alice's row reads "Billed on 2026-T-0031" and her value is not in the unbilled total
 
 #### Scenario: Without an hours source the card says so
+@e2e exclude covered by tests/Unit/Service/Billing/ProjectBillableHoursTest.php::testWithoutAnHoursSourceTheAnswerSaysSo (phpunit)
 
 - GIVEN no hours source is connected on the instance
 - WHEN the project manager opens the project
@@ -464,12 +469,14 @@ billing model is time and material. Each written line SHALL keep the rate in
 `rateApplied` so a later rate change does not alter it.
 
 #### Scenario: Two people on one invoice keep their own rates
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationBillableRateTest.php::testTwoPeopleOnOneInvoiceKeepTheirOwnRates (phpunit)
 
 - GIVEN Alice's 6 hours at EUR 130 and Bram's 4.5 hours at EUR 120 are ticked
 - WHEN the invoice is saved as draft
 - THEN its lines total EUR 1,320 and carry rateApplied 130 and 120
 
 #### Scenario: A later rate change leaves a drafted line alone
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationBillableRateTest.php::testALaterRateChangeLeavesADraftedLineAlone (phpunit)
 
 - GIVEN the draft above exists
 - WHEN Alice's user rate changes to EUR 140 from 1 October 2026

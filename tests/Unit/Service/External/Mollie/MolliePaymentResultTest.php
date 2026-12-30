@@ -25,13 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\Mollie;
 
 use Error;
 use OCA\Shillinq\Service\External\Mollie\MolliePaymentResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MolliePaymentResult.
- *
- * @covers \OCA\Shillinq\Service\External\Mollie\MolliePaymentResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Mollie\MolliePaymentResult::class)]
 class MolliePaymentResultTest extends TestCase {
 
 	/**

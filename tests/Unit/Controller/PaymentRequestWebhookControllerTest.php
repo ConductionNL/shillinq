@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/shillinq-payment-webhook-controller-test-coverage/specs/ar-invoice-payment-links/spec.md (REQ-APL-009)
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-009)
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 		string $configuredSecret = self::SECRET,
 		?array &$secretQueried = null,
 	): PaymentRequestWebhookController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static function (string $name) use ($signatureValue): string {
 				if ($name === 'Stripe-Signature' || $name === 'X-Mollie-Signature') {
@@ -79,7 +79,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 		);
 
 		$secretQueried = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $key) use ($configuredSecret, &$secretQueried): string {
 				$secretQueried[] = $key;
@@ -87,7 +87,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 			}
 		);
 
-		return new class($request, $appConfig, $recon, $this->createMock(originalClassName: LoggerInterface::class), $rawBody) extends PaymentRequestWebhookController {
+		return new class($request, $appConfig, $recon, $this->createMock(type: LoggerInterface::class), $rawBody) extends PaymentRequestWebhookController {
 			/**
 			 * Construct the test double with an injected raw body.
 			 *
@@ -137,7 +137,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 	 */
 	public function testValidSignatureKnownEventDispatchesReconciliation(): void {
 		$body = json_encode(['id' => 'tr_1', 'status' => 'paid']);
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->expects($this->once())
 			->method('reconcile')
 			->with(
@@ -167,7 +167,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 	 */
 	public function testIdempotentNoopReturns202(): void {
 		$body = json_encode(['id' => 'tr_1', 'status' => 'paid']);
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->method('reconcile')->willReturn(['result' => PaymentReconciliationService::RESULT_NOOP, 'schema' => null]);
 
 		$controller = $this->makeController(rawBody: $body, signatureValue: $this->sign(body: $body), recon: $recon);
@@ -185,7 +185,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 	 */
 	public function testInvalidSignatureReturns400AndNoDispatch(): void {
 		$body = json_encode(['id' => 'tr_1', 'status' => 'paid']);
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->expects($this->never())->method('reconcile');
 
 		$controller = $this->makeController(rawBody: $body, signatureValue: 'deadbeef', recon: $recon);
@@ -204,7 +204,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 	 */
 	public function testMissingSecretFailsClosed(): void {
 		$body = json_encode(['id' => 'tr_1', 'status' => 'paid']);
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->expects($this->never())->method('reconcile');
 
 		$controller = $this->makeController(
@@ -227,7 +227,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnknownGatewayReturns404(): void {
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->expects($this->never())->method('reconcile');
 
 		$secretQueried = null;
@@ -251,7 +251,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyBodyReturns400(): void {
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->expects($this->never())->method('reconcile');
 
 		$controller = $this->makeController(rawBody: '', signatureValue: 'x', recon: $recon);
@@ -269,7 +269,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 	 */
 	public function testMalformedPayloadReturns400(): void {
 		$body = 'not-json';
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->expects($this->never())->method('reconcile');
 
 		$controller = $this->makeController(rawBody: $body, signatureValue: $this->sign(body: $body), recon: $recon);
@@ -289,7 +289,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 	 */
 	public function testUnparseableEventReturns400(): void {
 		$body = json_encode(['id' => 'tr_1', 'status' => 'open']);
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->expects($this->never())->method('reconcile');
 
 		$controller = $this->makeController(rawBody: $body, signatureValue: $this->sign(body: $body), recon: $recon);
@@ -315,7 +315,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 				'data' => ['object' => ['id' => 'pi_99']],
 			]
 		);
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->expects($this->once())
 			->method('reconcile')
 			->with(
@@ -347,7 +347,7 @@ final class PaymentRequestWebhookControllerTest extends TestCase {
 	 */
 	public function testReconcileNotFoundReturns404(): void {
 		$body = json_encode(['id' => 'tr_x', 'status' => 'paid']);
-		$recon = $this->createMock(originalClassName: PaymentReconciliationService::class);
+		$recon = $this->createMock(type: PaymentReconciliationService::class);
 		$recon->method('reconcile')->willReturn(['result' => PaymentReconciliationService::RESULT_NOT_FOUND, 'schema' => null]);
 
 		$controller = $this->makeController(rawBody: $body, signatureValue: $this->sign(body: $body), recon: $recon);

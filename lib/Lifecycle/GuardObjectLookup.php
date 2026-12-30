@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCP\IAppConfig;
 /**
  * The object lookup the lifecycle guards share.
  *
- * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
  */
 final class GuardObjectLookup {
 
@@ -60,7 +60,7 @@ final class GuardObjectLookup {
 	 *
 	 * @return array<string,mixed>|null The resolved object, or null when unavailable.
 	 *
-	 * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
 	 */
 	public function resolve(GuardSubject $subject, array|null $object): array|null {
 		if ($object !== null) {

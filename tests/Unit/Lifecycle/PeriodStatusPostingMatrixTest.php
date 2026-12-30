@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-19
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\PeriodStatusGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -133,9 +134,8 @@ final class PeriodStatusPostingMatrixTest extends TestCase {
 	 * @param string              $message  The expected info line ('' for none).
 	 *
 	 * @return void
-	 *
-	 * @dataProvider matrix
 	 */
+	#[DataProvider('matrix')]
 	public function testThePostingMatrix(string $stage, array $extra, bool $allowed, string $message): void {
 		$status = ['id' => 'ps-1'];
 		if ($stage !== '') {

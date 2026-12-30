@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Psr\Log\AbstractLogger;
 /**
  * Verifies the listener orchestrates the publish path correctly.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
  */
 final class BookingCreatedTimelinePublishListenerTest extends TestCase {
 

@@ -28,16 +28,18 @@ use OCA\Shillinq\Controller\PointOfSalePaymentController;
 use OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException;
 use OCA\Shillinq\Service\Payout\PointOfSalePaymentService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Take payment now: 201 with the mode and the request, or the refusal with its status.
  *
- * @covers \OCA\Shillinq\Controller\PointOfSalePaymentController
- * @uses   \OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-3.1
  */
+#[CoversClass(\OCA\Shillinq\Controller\PointOfSalePaymentController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException::class)]
 final class PointOfSalePaymentControllerTest extends TestCase {
 
 	/**

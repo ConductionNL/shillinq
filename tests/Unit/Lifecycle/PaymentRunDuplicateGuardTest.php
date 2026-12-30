@@ -125,6 +125,8 @@ class PaymentRunDuplicateGuardTest extends TestCase {
 	 * THE control: an invoice already queued in another batch blocks export.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-an-invoice-already-queued-in-another-batch-is-blocked-at-export
 	 */
 	public function testAlreadyBatchedInvoiceIsRejected(): void {
 		$this->withRecords(
@@ -172,6 +174,8 @@ class PaymentRunDuplicateGuardTest extends TestCase {
 	 * An invoice that is already paid blocks export (double-payment prevention).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-an-already-paid-invoice-is-blocked-at-export
 	 */
 	public function testAlreadyPaidInvoiceIsRejected(): void {
 		$this->withRecords(
@@ -192,6 +196,8 @@ class PaymentRunDuplicateGuardTest extends TestCase {
 	 * A clean batch — invoice unpaid and in no other batch — is ALLOWED.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-a-clean-batch-exports
 	 */
 	public function testCleanBatchIsAllowed(): void {
 		$this->withRecords(
@@ -385,6 +391,8 @@ class PaymentRunDuplicateGuardTest extends TestCase {
 	 * REQ-BPR-005: a block set after approval stops the export, naming the invoice.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-a-block-set-after-approval-stops-the-export
 	 */
 	public function testABlockedInvoiceStopsTheExport(): void {
 		$this->withRecords(

@@ -12,8 +12,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-004
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-005
+ * @spec openspec/specs/receipt-extraction-consume/spec.md#req-rxc-004
+ * @spec openspec/specs/receipt-extraction-consume/spec.md#req-rxc-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -363,6 +363,7 @@ final class ExtractionRequestControllerTest extends TestCase {
 	 * REQ-RXC-005: a valid re-request proxies to docudesk and returns 202.
 	 *
 	 * @return void
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-re-request-produces-a-fresh-extraction-draft
 	 */
 	public function testRequestProxiesToDocudesk(): void {
 		$this->request->method('getParam')->willReturnCallback(

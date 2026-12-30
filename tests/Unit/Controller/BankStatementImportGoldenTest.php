@@ -31,6 +31,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -151,7 +152,6 @@ final class BankStatementImportGoldenTest extends TestCase {
 	/**
 	 * Each refusal answers its exact body.
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @param array<string, mixed> $params Request parameters.
 	 * @param int                  $status Expected status.
@@ -160,6 +160,7 @@ final class BankStatementImportGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusals(array $params, int $status, array $body, array $calls): void {
 		$this->params = $params;
 		$response = $this->controller()->import();

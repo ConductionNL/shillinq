@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-11-testing/tasks.md#integration-tests
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-11-testing/tasks.md#integration-tests
  */
 
 declare(strict_types=1);

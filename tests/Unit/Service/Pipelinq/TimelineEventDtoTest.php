@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,12 +32,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Model\TimelineEventDto;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pure value-type tests for the timeline publish DTO.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
  */
 final class TimelineEventDtoTest extends TestCase {
 
@@ -120,10 +121,10 @@ final class TimelineEventDtoTest extends TestCase {
 	 * @param string $externalId External id.
 	 * @param string $contactId Contact id.
 	 *
-	 * @dataProvider invalidFieldsProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidFieldsProvider')]
 	public function testConstructorRejectsEmptyIdentifyingFields(
 		string $type,
 		string $externalId,

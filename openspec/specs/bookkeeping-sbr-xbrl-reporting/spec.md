@@ -96,6 +96,7 @@ Schema.org annotation: `schema:Thing`.
   administration at fiscal year start
 - **THEN** both versions MUST remain available for historical
   reference and prior-year filings.
+@e2e exclude covered in part by tests/Unit/Service/Sbr/XbrlTaxonomyLookupTest.php::testTheLatestEffectiveTaxonomyCarryingTheEntryPointWins (phpunit: with several taxonomy versions registered, the lookup picks the latest effective one carrying the entry point for the period, and skips archived ones). Not asserted: an operator choosing the active taxonomy for an administration at fiscal year start
 
 ### REQ-SBR-003: The `SBRDocumentType` schema SHALL declare filing types and rules
 
@@ -186,6 +187,7 @@ required fields) but outbound submission is T4 scope.
 - **WHEN** the operator requests validation
 - **THEN** the transition to `validated` MUST fail; an error MUST
   name the unmapped accounts.
+@e2e exclude covered in part by tests/Unit/Settings/SbrValidationGuardTest.php::testValidatingNeedsFullMappingCoverageAndABalancedLedger (phpunit: the register declares the draft to validated transition with a guard that unmappedAccountCount equals 0 and a second that glBalanceDelta equals 0, each reading a declared aggregation and carrying an error message). Not asserted: OpenRegister running the guard against a ledger, and the unmapped accounts listed to the operator
 
 #### Scenario: Submission prepares filing contract
 
@@ -195,6 +197,7 @@ required fields) but outbound submission is T4 scope.
   contract (GL snapshot, mapping rules, XBRL metadata) MUST be
   prepared for T4 outbound processing; no actual submission occurs
   in T3.
+@e2e exclude covered in part by tests/Unit/Settings/SbrValidationGuardTest.php::testOnlyAValidatedDocumentCanBeSubmitted (phpunit: the submit transition runs from validated to submitted only). Not asserted: the filing contract content (GL snapshot, mapping rules, XBRL metadata) and the Submit button
 
 #### Scenario: Webhook from Belastingdienst updates filing status
 
@@ -247,6 +250,7 @@ lifecycle.
 - **WHEN** an operator requests validation
 - **THEN** the validation MUST pass; the document MUST transition to
   `validated`.
+@e2e exclude covered in part by tests/Unit/Settings/SbrValidationGuardTest.php::testValidatingNeedsFullMappingCoverageAndABalancedLedger (phpunit: validation is allowed only through the two guards, which pass at zero unmapped accounts and a zero ledger delta). Not asserted: OpenRegister evaluating them for 20 mapped accounts
 
 #### Scenario: Mandatory fields enforce proper setup
 
@@ -278,12 +282,14 @@ state.
 - **WHEN** the aggregation is invoked
 - **THEN** it MUST return a list containing 1 account UUID
   (unmapped).
+@e2e exclude covered in part by tests/Unit/Settings/SbrValidationGuardTest.php::testTheUnmappedCountLooksForActiveAccountsWithoutAnActiveMappingForTheVersion (phpunit: unmappedAccountCount is a count over active accounts that have no active XBRLMapping for the document's taxonomy version). Not asserted: running it on 25 accounts and getting 1 back; the list of uuids is the separate unmappedAccountList aggregation
 
 #### Scenario: Aggregation passes with full coverage
 
 - **GIVEN** 25 accounts in the chart, all 25 with active mappings
 - **WHEN** the aggregation is invoked
 - **THEN** it MUST return an empty list (all accounts covered).
+@e2e exclude covered in part by tests/Unit/Settings/SbrValidationGuardTest.php::testTheUnmappedCountLooksForActiveAccountsWithoutAnActiveMappingForTheVersion (phpunit: the unmapped count is declared over active accounts without an active mapping, so full coverage counts zero). Not asserted: running it on 25 mapped accounts
 
 ### REQ-SBR-008: Filing deadline notifications SHALL alert operators before regulatory deadline
 

@@ -11,16 +11,16 @@ taxes, other income, and other expenses.
 The CBS Submissions module in Shillinq automates the aggregation, validation,
 and IV3 envelope generation. The lifecycle is:
 
-1. **Create** — pick an administration + reporting period + organisation
+1. **Create**: pick an administration + reporting period + organisation
    metadata (legal name, KVK number, tax identification number).
-2. **Generate** — the service reads the active accounts and posted general-ledger
+2. **Generate**: the service reads the active accounts and posted general-ledger
    lines for the period, applies the configured account-range → CBS-classification
    mapping (per administration; defaults to the canonical RGS 4xxx–9xxx ranges),
    accumulates absolute integer-cent amounts per classification, and persists a
    `CBSLine` for each non-zero classification.
-3. **Validate** — structural checks (KVK 8 digits, tax-id `NL[0-9]{10}B[0-9]{2}`,
+3. **Validate**: structural checks (KVK 8 digits, tax-id `NL[0-9]{10}B[0-9]{2}`,
    reporting period present, no duplicate account ranges across classifications).
-4. **Submit** — the IV3-extended JSON envelope is generated with format
+4. **Submit**: the IV3-extended JSON envelope is generated with format
    `iv3-extended` v1.0, generation timestamp, organisation metadata, line
    payload, and a SHA-256 checksum over the canonical payload.
 
@@ -50,18 +50,18 @@ warning in the Nextcloud log; an empty override is equivalent to "no override".
 
 ## Pages
 
-- **CBS Submissions index** — list of submissions per administration, with
+- **CBS Submissions index**: list of submissions per administration, with
   status badge (Draft / Validated / Submitted / Accepted / Rejected) and
   reporting period.
-- **Submission detail** — header (organisation, period, status), aggregated
+- **Submission detail**: header (organisation, period, status), aggregated
   lines, attached IV3 JSON, audit trail.
 
 ## Compliance notes
 
-- Aggregation is integer-cent (REQ-CBS-002) — no float-rounding drift.
+- Aggregation is integer-cent (REQ-CBS-002). No float-rounding drift.
 - The OpenRegister audit trail records every transition (`audit: true` on the
   submission + line schemas).
-- RBAC + multitenancy is enforced by OpenRegister's `ObjectService` — a
+- RBAC + multitenancy is enforced by OpenRegister's `ObjectService`. A
   submission is only visible to operators of the owning administration.
 
 ## Verification

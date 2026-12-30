@@ -13,7 +13,7 @@
  returns (src/utils/vatReturnActions.js), so it lives in its own file
  (hydra gate-13).
 
- @spec openspec/changes/tax-vat-return-from-books/specs/bookkeeping-vat-btw-filing/spec.md
+ @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 -->
 
 <template>
@@ -145,7 +145,7 @@ export default {
 		 * The period kinds.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
 		 */
 		periodOptions() {
 			return [
@@ -159,7 +159,7 @@ export default {
 		 * The VAT regimes.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
 		 */
 		regimeOptions() {
 			return [
@@ -173,7 +173,7 @@ export default {
 		 * The label of the period number field.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
 		 */
 		periodNumberLabel() {
 			return this.period === 'month'
@@ -185,7 +185,7 @@ export default {
 		 * Whether the form is complete.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
 		 */
 		canSubmit() {
 			return (
@@ -199,7 +199,7 @@ export default {
 		 * Link to the prepared return's page.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
 		 */
 		returnUrl() {
 			return vatReturnUrl(this.result?.id || this.result?.['@self']?.id || '')
@@ -209,7 +209,7 @@ export default {
 	/**
 	 * Load the active administration.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
 	 */
 	async mounted() {
 		try {
@@ -233,7 +233,7 @@ export default {
 		/**
 		 * Put the period back on the last finished one of the chosen kind.
 		 *
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
 		 */
 		resetPeriod() {
 			const last = lastFinishedPeriod(this.period)
@@ -244,7 +244,7 @@ export default {
 		/**
 		 * Prepare the return.
 		 *
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
 		 */
 		async submit() {
 			this.error = ''
@@ -267,7 +267,7 @@ export default {
 		/**
 		 * Close the dialog.
 		 *
-		 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
 		 */
 		close() {
 			this.$emit('close', this.result)

@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 
 use OCA\Shillinq\BackgroundJob\DBAFlagGenerationJob;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Amounts with a non-positive mean are never a stable amount.
- *
- * @covers \OCA\Shillinq\BackgroundJob\DBAFlagGenerationJob
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\DBAFlagGenerationJob::class)]
 final class DBAFlagGenerationJobCoverageTailTest extends TestCase {
 
 	/**

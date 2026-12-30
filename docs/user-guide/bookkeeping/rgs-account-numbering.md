@@ -6,8 +6,8 @@ description: How the Dutch Referentie Grootboekschema (RGS) works and how to pic
 
 # RGS account numbering
 
-Shillinq's chart of accounts follows the **RGS** — *Referentie
-Grootboekschema* — the Dutch national standard for account numbering. Using
+Shillinq's chart of accounts follows the **RGS**. *Referentie
+Grootboekschema*. The Dutch national standard for account numbering. Using
 RGS makes your books compatible with Dutch tax software, your accountant's
 tools, and the CBS statistical submissions that many Dutch organisations must
 file.
@@ -44,7 +44,7 @@ The remaining five digits add sub-classification. In practice you need the
 │ │ └──── Category (0 = consulting/professional services)
 │ └────── Group (0 = operating revenue)
 └──────── Class (8 = indirect costs in some schemas;
-                 6/7/8 vary by RGS version — follow RGS 3.4)
+                 6/7/8 vary by RGS version - follow RGS 3.4)
 ```
 
 ## The accounts you definitely need
@@ -56,8 +56,8 @@ Start with these before you add anything else:
 | Number | Name | Use |
 |--------|------|-----|
 | `10000` | Kas | Physical cash (petty cash) |
-| `10100` | Bank — main account | Your primary business bank account |
-| `10110` | Bank — payroll account | Separate payroll bank if applicable |
+| `10100` | Bank. Main account | Your primary business bank account |
+| `10110` | Bank. Payroll account | Separate payroll bank if applicable |
 
 ### Accounts receivable (class 1)
 
@@ -82,9 +82,9 @@ one side to `50000`. Same rule: do not post here manually.
 
 | Number | Name | Use |
 |--------|------|-----|
-| `80000` | Omzet — dienstverlening | Revenue from services |
-| `80010` | Omzet — producten | Revenue from products |
-| `84000` | Omzet — huur | Revenue from renting assets |
+| `80000` | Omzet. Dienstverlening | Revenue from services |
+| `80010` | Omzet. Producten | Revenue from products |
+| `84000` | Omzet. Huur | Revenue from renting assets |
 
 ### Expenses (class 7 or 8)
 

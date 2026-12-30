@@ -12,7 +12,7 @@
     🟡 yellow — Pending changes / sync in progress / last sync stale
     🔴 red    — Offline
 
-  @spec openspec/changes/inventory-mobile-scanner/tasks.md#T4.2
+  @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 -->
 <template>
 	<div class="sync-status-badge">

@@ -26,14 +26,15 @@ use OCA\Shillinq\Service\IcpFilingService;
 use OCA\Shillinq\Service\IcpService;
 use OCA\Shillinq\Service\ViesService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A corrective line without a buyer VAT-ID gets no VIES evidence lookup.
- *
- * @covers \OCA\Shillinq\Service\IcpFilingService
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\IcpFilingService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class IcpFilingServiceCoverageTailTest extends TestCase {
 
 	/**

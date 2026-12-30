@@ -48,6 +48,7 @@ use OCA\Shillinq\Listener\ExtractionCompletedListener;
 use OCA\Shillinq\Listener\AccountDeductibleShareListener;
 use OCA\Shillinq\Listener\FeeScheduleValidationListener;
 use OCA\Shillinq\Listener\InvoiceLayoutContrastListener;
+use OCA\Shillinq\Listener\InvoiceVatRouteListener;
 use OCA\Shillinq\Listener\PaymentBlockLockListener;
 use OCA\Shillinq\Listener\FixedAssetDisposalListener;
 use OCA\Shillinq\Listener\GLTransactionComplianceCacheListener;
@@ -652,6 +653,8 @@ final class ListenerRegistrar {
 		self::registerPreSave(context: $context, listener: InvoiceLayoutContrastListener::class);
 		// An approval of a VAT return or BCF claim is stamped by the server, never written by a client.
 		self::registerPreSave(context: $context, listener: SubmissionApprovalListener::class);
+		// Not a veto: every sales invoice gets its EU VAT route (domestic, ICP or OSS) written in before it is stored.
+		self::registerPreSave(context: $context, listener: InvoiceVatRouteListener::class);
 		// A new inventory item that names a SKU template and has no SKU gets its SKU generated, on create only (REQ-SKU-002).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: InventoryItemSkuListener::class);
 

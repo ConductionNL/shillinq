@@ -22,19 +22,20 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\BudgetGridCalculator;
 use OCA\Shillinq\Service\BudgetVsActualsCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A formula whose first term is empty (a leading form feed survives trim()
  * but counts as whitespace to the operator split) is unresolved; a subtree
  * child index that names no entry is skipped rather than fatal.
- *
- * @covers \OCA\Shillinq\Service\BudgetGridCalculator
- * @uses \OCA\Shillinq\Service\BudgetVsActualsCalculator
- * @uses \OCA\Shillinq\Service\BudgetGridCellRun
- * @uses \OCA\Shillinq\Service\BudgetMonthFields
- * @uses \OCA\Shillinq\Service\LedgerGroupEntryKey
  */
+#[CoversClass(\OCA\Shillinq\Service\BudgetGridCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\BudgetVsActualsCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\BudgetGridCellRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\BudgetMonthFields::class)]
+#[UsesClass(\OCA\Shillinq\Service\LedgerGroupEntryKey::class)]
 final class BudgetGridCalculatorTailTest extends TestCase {
 
 	/**
