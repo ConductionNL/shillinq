@@ -49,14 +49,11 @@ final class UrenTallyService {
 	/**
 	 * Categories that do NOT count toward the urencriterium total.
 	 *
-	 * The UrenCategorie seed has telTMee=true for every standard category, so this
-	 * list is empty by default. The constant is kept as the integration point for
-	 * future categories (e.g. a future "NIET_TELLEND" debug category).
+	 * A sick day (SICK) is registered so the forecast can name it, but it adds no hours.
 	 *
 	 * @var array<int, string>
 	 */
-	// phpcs:ignore -- intentional: integration point for future non-counting categories
-	private const NON_COUNTING_CATEGORIES = []; // @phpstan-ignore-line
+	private const NON_COUNTING_CATEGORIES = ['SICK'];
 
 	/**
 	 * Construct the service.
@@ -121,26 +118,40 @@ final class UrenTallyService {
 	 * @return array{category:string,ingevoerd:float,geteld:float,notitie:string|null}|null
 	 */
 	private function countedEntry(mixed $entry): ?array {
-		if (is_array($entry) === false) {
+		if (is_array($entry) === false || (string)($entry['category'] ?? '') === '') {
 			return null;
 		}
 
-		$category = (string)($entry['category'] ?? '');
-		if ($category === '') {
-			return null;
-		}
+		$category = (string)$entry['category'];
 
-		$hours = (float)($entry['hours'] ?? 0);
+		$hours   = (float)($entry['hours'] ?? 0);
 		$capInfo = $this->guard->pasReistijdCapToe(category: $category, hours: $hours);
 
 		return [
 			'category' => $category,
 			'ingevoerd' => $hours,
-			'geteld' => $capInfo['countedHours'],
+			'geteld' => $this->countedHours(category: $category, capped: $capInfo['countedHours']),
 			'notitie' => $capInfo['capNote'],
 		];
 
 	}//end countedEntry()
+
+	/**
+	 * The hours an entry adds: its capped hours, or none for a non-counting category such as SICK.
+	 *
+	 * @param string $category The entry's category.
+	 * @param float  $capped   Its hours after the travel-time cap.
+	 *
+	 * @return float The counted hours.
+	 */
+	private function countedHours(string $category, float $capped): float {
+		if (in_array($category, self::NON_COUNTING_CATEGORIES, true) === true) {
+			return 0.0;
+		}
+
+		return $capped;
+
+	}//end countedHours()
 
 	/**
 	 * Aggregate YTD UrenDagregistratie entries into a UrencriteriumYear patch.
@@ -159,18 +170,10 @@ final class UrenTallyService {
 	public function tallyYearToDate(array $entries, string $now): array {
 		$total = 0.0;
 		foreach ($entries as $entry) {
-			if (is_array($entry) === false) {
-				continue;
+			$counted = $this->countedEntry(entry: $entry);
+			if ($counted !== null) {
+				$total += $counted['geteld'];
 			}
-
-			$category = (string)($entry['category'] ?? '');
-			if ($category === '') {
-				continue;
-			}
-
-			$hours = (float)($entry['hours'] ?? 0);
-			$cap = $this->guard->pasReistijdCapToe(category: $category, hours: $hours);
-			$total += $cap['countedHours'];
 		}
 
 		$this->logger->info(

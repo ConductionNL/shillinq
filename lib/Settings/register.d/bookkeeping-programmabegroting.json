@@ -1370,7 +1370,6 @@
           "slug": "par-2027-lokaleHeffingen"
         },
         "budgetId": "pb-gem-2027",
-        "financialYear": 2027,
         "type": "lokaleHeffingen",
         "narrative": "De lokale heffingen bestaan uit de OZB, afvalstoffenheffing en rioolheffing. De tarieven stijgen met de nominale ontwikkeling van 2%.",
         "keyFigures": {
@@ -1386,7 +1385,6 @@
           "slug": "par-2027-weerstandsvermogen"
         },
         "budgetId": "pb-gem-2027",
-        "financialYear": 2027,
         "type": "weerstandsvermogenRisicobeheersing",
         "narrative": "Het weerstandsvermogen is toereikend: de weerstandsverhouding bedraagt 1,4 (ruim voldoende per IPO-kader).",
         "keyFigures": {

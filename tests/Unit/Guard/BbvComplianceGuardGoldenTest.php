@@ -180,13 +180,13 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 	 */
 	public function testParagrafenMissingLoggedInOrder(): void {
 		$guard = $this->guard(
-			rows: [['type' => 'financiering'], ['type' => 'lokale-heffingen'], ['type' => 'grondbeleid'], []],
+			rows: [['type' => 'Financing'], ['type' => 'local_levies'], ['type' => 'LandPolicy'], []],
 			config: ['register' => 'reg-x']
 		);
 		$annualAccounts = ['administrationType' => 'province', 'administrationId' => 'p1', 'financialYear' => '2026'];
 		self::assertFalse(condition: $guard->requireParagrafenCompleet($annualAccounts));
 		self::assertSame(
-			expected: [['reg-x', 'Paragraaf', ['filters' => ['administrationId' => 'p1', 'financialYear' => 2026, 'status' => 'determined']]]],
+			expected: [['reg-x', 'Paragraaf', ['filters' => ['administrationId' => 'p1', 'financialYear' => 2026, 'complete' => true]]]],
 			actual: $this->queries
 		);
 		self::assertSame(
@@ -196,7 +196,7 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 				[
 					'administrationId' => 'p1',
 					'financialYear' => 2026,
-					'ontbrekend' => ['weerstandsvermogen', 'onderhoud-kapitaalgoederen', 'bedrijfsvoering', 'verbonden-partijen'],
+					'ontbrekend' => ['Resilience', 'maintenance_capital_goods', 'Operations', 'affiliated_parties'],
 				],
 			]],
 			actual: $this->logs
@@ -211,13 +211,13 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 	public function testParagrafenCompletePasses(): void {
 		$rows  = [];
 		$types = [
-			'lokale-heffingen',
-			'weerstandsvermogen',
-			'onderhoud-kapitaalgoederen',
-			'financiering',
-			'bedrijfsvoering',
-			'verbonden-partijen',
-			'grondbeleid',
+			'local_levies',
+			'Resilience',
+			'maintenance_capital_goods',
+			'Financing',
+			'Operations',
+			'affiliated_parties',
+			'LandPolicy',
 		];
 		foreach ($types as $type) {
 			$rows[] = ['type' => $type];
@@ -228,6 +228,29 @@ class BbvComplianceGuardGoldenTest extends TestCase {
 		self::assertSame(expected: 'shillinq', actual: $this->queries[0][0]);
 		self::assertSame(expected: [], actual: $this->logs);
 	}//end testParagrafenCompletePasses()
+
+	/**
+	 * The mandatory type list is the `type` enum of the Paragraaf schema in the register.
+	 *
+	 * @return void
+	 */
+	public function testRequiredParagrafenMatchTheRegisterEnum(): void {
+		$register = json_decode(
+			json: (string)file_get_contents(filename: dirname(path: __DIR__, levels: 3).'/lib/Settings/shillinq_register.json'),
+			associative: true
+		);
+		$enum     = $register['components']['schemas']['Paragraaf']['properties']['type']['enum'];
+		$required = (new \ReflectionClassConstant(class: BbvComplianceGuard::class, constant: 'REQUIRED_PARAGRAFEN'))->getValue();
+
+		self::assertSame(expected: $enum, actual: $required);
+		self::assertSame(
+			expected: ['type' => 'string', 'complete' => 'boolean'],
+			actual: [
+				'type' => $register['components']['schemas']['Paragraaf']['properties']['type']['type'],
+				'complete' => $register['components']['schemas']['Paragraaf']['properties']['complete']['type'],
+			]
+		);
+	}//end testRequiredParagrafenMatchTheRegisterEnum()
 
 	/**
 	 * A failed paragraaf lookup refuses and logs the error.

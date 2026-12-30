@@ -395,24 +395,28 @@
         },
         {
             "appVersion": "0.6.0-beta.30",
-            "versionsSha256": "c70e21b8fc10c2e1613647de3ca6161dce76bdeab6ee9d5b352a135944c57506"
+            "versionsSha256": "9995e029ac15939b0c3d3ce498b9364d62998f5a4fea7d3ae9af364462af3171"
         },
         {
             "appVersion": "0.6.0-beta.31",
-            "versionsSha256": "b9b02017d1e07060a44e45e77ebbd5231a66909f23841ee0f9a8165cc91ffddb"
+            "versionsSha256": "5619eb72a060434cb6c090748d8d41259f71b044b402a45a7f4bac9778bb2404"
         },
         {
             "appVersion": "0.6.0-beta.32",
-            "versionsSha256": "59d0480f470288b1675b9abe68e2487929ed71348a92135f62625c0d05cfa4a9"
+            "versionsSha256": "7d27fac275c7c88b42d75842d5b786efdb88cfecf0b5bdaa8b21297663e375f3"
+        },
+        {
+            "appVersion": "0.6.0-beta.33",
+            "versionsSha256": "3a5743f73767da679520b925302c5b3dfe8ca157d48b5dd3783b7304529d9f13"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
         "register:shillinq": "0.7.13",
         "schema:ACMReport": "0.1.0",
-        "schema:APInvoice": "0.2.0",
-        "schema:APTransaction": "0.4.0",
-        "schema:ARInvoice": "0.21.0",
+        "schema:APInvoice": "0.2.1",
+        "schema:APTransaction": "0.4.1",
+        "schema:ARInvoice": "0.21.1",
         "schema:Aansluiting": "0.1.0",
         "schema:AansluitingResult": "0.1.0",
         "schema:Account": "0.5.1",
@@ -452,7 +456,7 @@
         "schema:BankReconciliation": "0.1.0",
         "schema:BankReconciliationGroup": "0.1.0",
         "schema:BankReconciliationMatch": "0.1.0",
-        "schema:BankStatement": "0.3.0",
+        "schema:BankStatement": "0.3.1",
         "schema:BankStatementLine": "0.1.0",
         "schema:BankingRule": "0.1.0",
         "schema:Barcode": "0.1.0",

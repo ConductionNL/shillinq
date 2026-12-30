@@ -11,3 +11,19 @@ Any CII XML or PDF/A-3 container that Shillinq claims as Factur-X (profile EN 16
 - **THEN** the job fails and names the rule that broke
 
 @e2e exclude covered by .github/workflows/einvoice-conformance.yml (the invalid fixtures must fail and name their rule)
+
+#### Scenario: A validator that writes no report fails the job
+
+- **GIVEN** veraPDF or Saxon crashes or a jar is missing, so no report is written
+- **WHEN** `scripts/einvoice/check-pdfa3.sh` or `scripts/einvoice/check-cii.sh` runs, with or without `--expect-fail`
+- **THEN** it exits non-zero as an error and prints the validator's error output, instead of counting the file as FAIL
+
+@e2e exclude a CI-script contract with no user surface; covered by running the scripts against a broken input (exit 4) in the PR that added it
+
+#### Scenario: A negative fixture must fail for its own rule
+
+- **GIVEN** `--expect-rule BR-CO-16` (CII) or `--expect-rule 6.8-3` (PDF/A-3)
+- **WHEN** the invalid fixture fails on a different rule, or on none
+- **THEN** the job fails and names the rule it expected and the rules it got
+
+@e2e exclude covered by .github/workflows/einvoice-conformance.yml, which passes the expected rule for each invalid fixture

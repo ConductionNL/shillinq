@@ -208,7 +208,7 @@
           },
           "category": {
             "type": "string",
-            "description": "Belastingdienst-erkende uren-categorie (FK naar UrenCategorie.code).",
+            "description": "Belastingdienst-erkende uren-categorie (FK naar UrenCategorie.code). SICK registreert een ziektedag: die telt niet mee, maar herberekent de prognose.",
             "enum": [
               "BILLABLE_CLIENT_WORK",
               "ACQUISITION",
@@ -216,7 +216,8 @@
               "TRAVEL_TIME_BUSINESS",
               "TRAINING",
               "FICTION_ZEZ",
-              "R_AND_D_WBSO"
+              "R_AND_D_WBSO",
+              "SICK"
             ],
             "example": "ACQUISITION",
             "title": "Categorie"

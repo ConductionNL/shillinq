@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-12
  */
-final class UrenPrognoseService {
+final class HoursForecastService {
 
 	/**
 	 * Stamped model version (REQ-URC-002).
@@ -107,55 +107,86 @@ final class UrenPrognoseService {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-12
 	 */
-	public function bouwPrognose(array $input): array {
-		$asOf = (string)($input['asOf'] ?? gmdate('Y-m-d'));
-		$calendarYear = (int)($input['calendarYear'] ?? (int)substr($asOf, 0, 4));
-		$lopende = (float)($input['currentHours'] ?? 0.0);
-		$dailyTallies = (array)($input['dailyTallies'] ?? []);
-		$vakanties = (array)($input['vakanties'] ?? []);
-		$assignments = (array)($input['geplandeOpdrachten'] ?? []);
-
-		$weeklyWindow = $this->bouwWeeklyWindow(dailyTallies: $dailyTallies, asOf: $asOf);
-		$weekGemiddelde = $this->weekGemiddelde(weeklyWindow: $weeklyWindow);
-		$confidence = $this->confidence(weeklyWindow: $weeklyWindow);
-
-		$perMonth = $this->perMonthPrognose(
-			window: ['asOf' => $asOf, 'calendarYear' => $calendarYear],
-			plan: ['weekGemiddelde' => $weekGemiddelde, 'vakanties' => $vakanties, 'plannedAssignments' => $assignments]
-		);
-
-		$resterend = array_sum($perMonth);
-		$totalPrognose = ($lopende + $resterend);
-
-		$norm = (int)($input['purposeNorm'] ?? 1225);
-		$kansAchievedNorm = $this->kansAchievedNorm(
-			totalPrognose: $totalPrognose,
-			norm: $norm,
-			confidence: $confidence
-		);
-
-		$this->logger->info(
-			'UrenPrognoseService: prognose computed',
-			[
-				'asOf' => $asOf,
-				'modelVersion' => self::MODEL_VERSION,
-				'weekGemiddelde' => $weekGemiddelde,
-				'totalForecast' => $totalPrognose,
-				'confidence' => $confidence,
-			]
-		);
+	public function buildForecast(array $input): array {
+		$rate     = $this->weeklyRate(input: $input);
+		$perMonth = $this->remainingMonths(input: $input, weekGemiddelde: $rate['weekGemiddelde']);
+		$total    = ((float)($input['currentHours'] ?? 0.0) + array_sum($perMonth));
+		$this->logForecast(context: ['asOf' => self::asOf(input: $input), 'totalForecast' => $total] + $rate);
 
 		return [
 			'modelVersion' => self::MODEL_VERSION,
 			'calculatedOn' => gmdate('c'),
 			'perMonthPrognose' => $perMonth,
-			'vakanties' => array_values(array_map('strval', $vakanties)),
-			'totalForecast' => $totalPrognose,
-			'kansAchievedNorm' => $kansAchievedNorm,
-			'prognoseConfidence' => $confidence,
+			'vakanties' => array_values(array_map('strval', (array)($input['vakanties'] ?? []))),
+			'totalForecast' => $total,
+			'kansAchievedNorm' => $this->kansAchievedNorm(totalPrognose: $total, norm: (int)($input['purposeNorm'] ?? 1225), confidence: $rate['confidence']),
+			'prognoseConfidence' => $rate['confidence'],
 		];
 
-	}//end bouwPrognose()
+	}//end buildForecast()
+
+	/**
+	 * Log a computed forecast with the model version.
+	 *
+	 * @param array<string, mixed> $context What was computed.
+	 *
+	 * @return void
+	 */
+	private function logForecast(array $context): void {
+		$this->logger->info('HoursForecastService: prognose computed', ['modelVersion' => self::MODEL_VERSION] + $context);
+
+	}//end logForecast()
+
+	/**
+	 * The mean weekly hours of the rolling window before asOf, and how far that mean can be trusted.
+	 *
+	 * @param array<string, mixed> $input The input bundle.
+	 *
+	 * @return array{weekGemiddelde: float, confidence: float} The rate.
+	 */
+	private function weeklyRate(array $input): array {
+		$weeklyWindow = $this->bouwWeeklyWindow(dailyTallies: (array)($input['dailyTallies'] ?? []), asOf: self::asOf(input: $input));
+
+		return [
+			'weekGemiddelde' => $this->weekGemiddelde(weeklyWindow: $weeklyWindow),
+			'confidence'     => $this->confidence(weeklyWindow: $weeklyWindow),
+		];
+
+	}//end weeklyRate()
+
+	/**
+	 * The day the forecast runs from: the input's asOf, else today.
+	 *
+	 * @param array<string, mixed> $input The input bundle.
+	 *
+	 * @return string The date, Y-m-d.
+	 */
+	private static function asOf(array $input): string {
+		return (string)($input['asOf'] ?? gmdate('Y-m-d'));
+
+	}//end asOf()
+
+	/**
+	 * The forecast hours of each remaining month of the year.
+	 *
+	 * @param array<string, mixed> $input          The input bundle.
+	 * @param float                $weekGemiddelde The mean weekly hours.
+	 *
+	 * @return array<string, float> Hours per month.
+	 */
+	private function remainingMonths(array $input, float $weekGemiddelde): array {
+		$asOf = self::asOf(input: $input);
+
+		return $this->perMonthPrognose(
+			window: ['asOf' => $asOf, 'calendarYear' => (int)($input['calendarYear'] ?? (int)substr($asOf, 0, 4))],
+			plan: [
+				'weekGemiddelde'     => $weekGemiddelde,
+				'vakanties'          => (array)($input['vakanties'] ?? []),
+				'plannedAssignments' => (array)($input['geplandeOpdrachten'] ?? []),
+			]
+		);
+
+	}//end remainingMonths()
 
 	/**
 	 * Build the 12-week (or fewer, when YTD is short) rolling window of weekly
