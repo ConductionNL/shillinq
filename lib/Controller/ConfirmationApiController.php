@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  */
 
 declare(strict_types=1);
@@ -69,8 +69,8 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class ConfirmationApiController extends Controller {
 
@@ -163,7 +163,7 @@ class ConfirmationApiController extends Controller {
 	 *                      401 / 403 / 404 on token failures; 409 when the
 	 *                      appointment cannot be confirmed from its state.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	#[PublicPage]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -192,7 +192,7 @@ class ConfirmationApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	private function confirmValidated(TokenConfirmation $confirmation): JSONResponse {
 		if ($this->registerLocation->isOpenRegisterAvailable() === false) {
@@ -269,7 +269,7 @@ class ConfirmationApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	private function queuedConfirmation(TokenConfirmation $confirmation, array $appointment): JSONResponse {
 		$this->logger->info(
@@ -341,7 +341,7 @@ class ConfirmationApiController extends Controller {
 	 *                      anonymous; 403 when not authorised; 404 when
 	 *                      missing.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	#[NoAdminRequired]
 	public function resend(string $appointmentId = ''): JSONResponse {
@@ -396,7 +396,7 @@ class ConfirmationApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	private function resent(string $appointmentId, array $appointment): JSONResponse {
 		$customer = $this->loadCustomer(appointment: $appointment);
@@ -449,7 +449,7 @@ class ConfirmationApiController extends Controller {
 	 *                      failures so the portal can render localised
 	 *                      error messages.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	#[PublicPage]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -475,7 +475,7 @@ class ConfirmationApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	private function lookedUp(string $token, string $appointmentId): JSONResponse {
 		$result = $this->tokens->validate($appointmentId, $token);

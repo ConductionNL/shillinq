@@ -1,17 +1,17 @@
 ---
 sidebar_position: 22
-title: Booking Email Templates — API Contract
-description: Developer-facing API contract for booking email template dispatch — inputs, outputs, error handling, integration with OR's notification engine.
+title: Booking Email Templates. API Contract
+description: Developer-facing API contract for booking email template dispatch. Inputs, outputs, error handling, integration with OR's notification engine.
 ---
 
-# Booking Email Templates — API Contract
+# Booking Email Templates: API Contract
 
 This page documents the declarative API contract for dispatching booking
 emails through OpenRegister's notification engine using the
 `BookingConfirmationTemplate`, `BookingReminderTemplate`, and
 `BookingCancellationTemplate` schemas.
 
-There is no PHP service class — rendering, dispatch, retry, and observability
+There is no PHP service class. Rendering, dispatch, retry, and observability
 are consumed from OR per ADR-022. The contract below is what the booking
 system (or any caller) needs to know.
 
@@ -87,8 +87,8 @@ display the plain-text body per REQ-BET-006.
 
 The engine picks one template per (event, recipient) pair using:
 
-1. `appliesWhen: status in ['published']` — filter to published templates.
-2. `selectBy.matchLocale: recipient.languagePreference` — pick the
+1. `appliesWhen: status in ['published']`: filter to published templates.
+2. `selectBy.matchLocale: recipient.languagePreference`: pick the
    template whose `locale` matches the customer's language preference.
 3. Fall back to `nl` if no match is found.
 
@@ -97,8 +97,8 @@ the engine picks the most-recently activated one and logs a warning.
 
 ## Variable substitution rules (T14)
 
-- Placeholder syntax is `{{variableName}}` — case sensitive, no spaces.
-- Undefined variables render as empty string — never `undefined` or the
+- Placeholder syntax is `{{variableName}}`: case sensitive, no spaces.
+- Undefined variables render as empty string: never `undefined` or the
   literal `{{variableName}}`.
 - Values are HTML-escaped when substituted into the HTML body (prevents
   injection per T25).
@@ -128,7 +128,7 @@ Templates are validated by the schema's `x-openregister-calculations`:
 | `htmlBodySafe` | HTML body contains only whitelisted elements; no inline `<style>`, `<script>`, `<link>`, or external CSS | NFR-BET-001 / T11 |
 
 A template with `htmlBodySafe: false` or `subjectLineLength > 78` should
-not be published — the admin UI surfaces the warning on the detail view.
+not be published. The admin UI surfaces the warning on the detail view.
 
 ## Permissions
 

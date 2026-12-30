@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Pure calculator that stacks vastgestelde wijzigingen onto the basis taakvelden.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
  */
 class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface {
 	/**
@@ -51,7 +51,7 @@ class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface 
 	 *
 	 * @return array<string,array{revenue:float,expenses:float}> Effective stand keyed by taakveldCode.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
 	 */
 	public function currentStand(array $basisTaskFields, array $wijzigingen): array {
 		$position = $this->basisPosition(basisTaskFields: $basisTaskFields);
@@ -77,7 +77,7 @@ class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface 
 	 *
 	 * @return array<string,array{revenueCents:int,expensesCents:int}>
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
 	 */
 	private function basisPosition(array $basisTaskFields): array {
 		$position = [];
@@ -103,7 +103,7 @@ class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface 
 	 *
 	 * @return array<string,array{revenue:float,expenses:float}>
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
 	 */
 	private function inEuro(array $position): array {
 		$result = [];
@@ -160,7 +160,7 @@ class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface 
 	 *
 	 * @return float The effective authorized lasten in euro.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-27
 	 */
 	public function authorizedLasten(string $taskFieldCode, array $basisTaskFields, array $wijzigingen): float {
 		$position = $this->currentStand(basisTaskFields: $basisTaskFields, wijzigingen: $wijzigingen);

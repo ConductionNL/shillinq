@@ -294,6 +294,25 @@ final class BookkeepingIcpOpgaafScenariosTest extends TestCase {
 	}//end testDivergenceWithinEurOneToleranceSucceeds()
 
 	/**
+	 * Scenario: Divergence exceeds tolerance.
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#scenario-divergence-exceeds-tolerance
+	 *
+	 * @return void
+	 */
+	public function testDivergenceBeyondToleranceDeniesFinalize(): void {
+		$warnings = [];
+		$allowed  = $this->finalize(
+			[$this->supply('2026-05-05', 'BE0123456789', 'L', 87450.12)],
+			[$this->vatReturn(87200.00)],
+			$warnings
+		);
+
+		self::assertFalse($allowed, 'a EUR 250.12 divergence is beyond the EUR 1 tolerance');
+		self::assertSame([], $warnings, 'the BTW-aangifte exists, so the denial is not the missing-return one');
+	}//end testDivergenceBeyondToleranceDeniesFinalize()
+
+	/**
 	 * Scenario: BTW-aangifte does not yet exist for the period.
 	 *
 	 * @return void

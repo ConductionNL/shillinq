@@ -25,13 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\ReportSection;
 use OCA\Shillinq\Reporting\ReportTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Reporting\ReportSection
- * @uses   \OCA\Shillinq\Reporting\ReportTable
- * @uses   \OCA\Shillinq\Reporting\ReportTableCell
- */
+#[CoversClass(\OCA\Shillinq\Reporting\ReportSection::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportTable::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportTableCell::class)]
 final class ReportSectionTest extends TestCase {
 
 	public function testAnEmptySectionSerialisesToNoBlocks(): void {

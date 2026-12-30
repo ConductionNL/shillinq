@@ -26,6 +26,8 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Guard\CashflowRecurringGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,11 +35,9 @@ use RuntimeException;
 use stdClass;
 use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @covers \OCA\Shillinq\Guard\CashflowRecurringGuard
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Support\RegisterSlug
- */
+#[CoversClass(\OCA\Shillinq\Guard\CashflowRecurringGuard::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class CashflowRecurringGuardFailClosedTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject Receives the denials and errors. */

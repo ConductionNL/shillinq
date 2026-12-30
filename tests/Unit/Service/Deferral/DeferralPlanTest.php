@@ -24,11 +24,10 @@ namespace OCA\Shillinq\Tests\Unit\Service\Deferral;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Service\Deferral\DeferralPlan;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Service\Deferral\DeferralPlan
- */
+#[CoversClass(\OCA\Shillinq\Service\Deferral\DeferralPlan::class)]
 final class DeferralPlanTest extends TestCase {
 
 	public function testAnAnnualLicenceReleasesTwelveEqualShares(): void {

@@ -60,8 +60,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-cost-project/tasks.md#phase-4
- * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
+ * @spec openspec/changes/archive/2026-06-14-retire-cost-project/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
  */
 
 declare(strict_types=1);
@@ -83,7 +83,7 @@ use Psr\Log\LoggerInterface;
  * AnalyticalDimension rows (dimensionType=project). Idempotent,
  * fail-safe, collision-safe, never deletes source records.
  *
- * @spec openspec/changes/retire-cost-project/tasks.md#phase-4
+ * @spec openspec/changes/archive/2026-06-14-retire-cost-project/tasks.md
  */
 class RetireCostProjectStep implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -115,7 +115,7 @@ class RetireCostProjectStep implements IRepairStep {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/retire-cost-project/tasks.md#phase-4
+	 * @spec openspec/changes/archive/2026-06-14-retire-cost-project/tasks.md
 	 */
 	public function getName(): string {
 		return 'Shillinq: retire CostProject — convert to project-flavoured AnalyticalDimension (dimensionType=project)';
@@ -128,7 +128,7 @@ class RetireCostProjectStep implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
+	 * @spec openspec/changes/archive/2026-06-14-retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
@@ -427,7 +427,7 @@ class RetireCostProjectStep implements IRepairStep {
 	 *
 	 * @return array<string,mixed> The AnalyticalDimension record to save.
 	 *
-	 * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
+	 * @spec openspec/changes/archive/2026-06-14-retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
 	 */
 	private function buildDimensionRecord(array $source, string $code): array {
 		$record = [
@@ -530,7 +530,7 @@ class RetireCostProjectStep implements IRepairStep {
 	 *
 	 * @return string The target AnalyticalDimension.lifecycleState.
 	 *
-	 * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
+	 * @spec openspec/changes/archive/2026-06-14-retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
 	 */
 	private function mapLifecycleState(string $costProjectState): string {
 		return match ($costProjectState) {

@@ -6,11 +6,10 @@ namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 
 use OCA\Shillinq\BackgroundJob\DBAJobRun;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\BackgroundJob\DBAJobRun
- */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\DBAJobRun::class)]
 class DBAJobRunTest extends TestCase {
 
 	private function jobRun(string $register = 'shillinq', ?object $objects = null): DBAJobRun {

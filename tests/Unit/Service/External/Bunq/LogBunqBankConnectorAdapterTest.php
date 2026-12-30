@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\Bunq;
 
 use OCA\Shillinq\Service\External\Bunq\LogBunqBankConnectorAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Service\External\Bunq\LogBunqBankConnectorAdapter
- * @uses \OCA\Shillinq\Service\External\Bunq\BunqSyncResult
- */
+#[CoversClass(\OCA\Shillinq\Service\External\Bunq\LogBunqBankConnectorAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Bunq\BunqSyncResult::class)]
 final class LogBunqBankConnectorAdapterTest extends TestCase {
 
 	/**

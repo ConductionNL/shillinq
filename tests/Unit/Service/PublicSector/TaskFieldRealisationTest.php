@@ -24,17 +24,18 @@ namespace OCA\Shillinq\Tests\Unit\Service\PublicSector;
 
 use OCA\Shillinq\Service\PublicSector\PublicSectorRecords;
 use OCA\Shillinq\Service\PublicSector\TaskFieldRealisation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-BBV-012: a year's posted lines per BBV task field, and the accounts with
  * postings but no mapping, over real-shaped GL transactions, lines and
  * mappings.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\TaskFieldRealisation
- * @uses   \OCA\Shillinq\Service\LedgerActuals
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\TaskFieldRealisation::class)]
+#[UsesClass(\OCA\Shillinq\Service\LedgerActuals::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class TaskFieldRealisationTest extends TestCase {
 
 	/**

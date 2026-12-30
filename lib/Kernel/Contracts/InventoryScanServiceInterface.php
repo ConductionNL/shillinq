@@ -53,7 +53,7 @@ interface InventoryScanServiceInterface {
 	 *
 	 * @return array{status: string, transactionId: string, resultingQuantity?: float, variance?: float, syncedAt: string, message?: string}
 	 *
-	 * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T1.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function applyOperation(array $operation, string $userId, string $administrationId): array;
 
@@ -67,7 +67,7 @@ interface InventoryScanServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Stock records modified since the cut-off.
 	 *
-	 * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T1.3
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function getStockDelta(?string $since, string $administrationId): array;
 
@@ -83,7 +83,7 @@ interface InventoryScanServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The matching InventoryItem, or null when not found.
 	 *
-	 * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T2.4
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function resolveBarcode(string $barcode, string $administrationId): ?array;
 }//end interface

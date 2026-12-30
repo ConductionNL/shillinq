@@ -450,7 +450,7 @@ class AssetsMethodChangeAndReserveTest extends TestCase {
 	}//end get()
 
 	private function all(string $schema): array {
-		return array_values(array_map(static fn (mixed $row): array => (array)$row, $this->store->setSchema($schema)->findAll()));
+		return array_values(array_map(static fn (mixed $row): array => (array)$row, $this->store->setSchema($schema)->findAllRows()));
 
 	}//end all()
 

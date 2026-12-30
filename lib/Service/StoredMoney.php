@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Stored money as cents.
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  */
 class StoredMoney {
 
@@ -42,7 +42,7 @@ class StoredMoney {
 	 *
 	 * @return int Cents.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function cents(mixed $value): int {
 		if (is_int($value) === true) {

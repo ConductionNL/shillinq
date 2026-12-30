@@ -25,15 +25,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\Digipoort;
 
 use OCA\Shillinq\Service\External\Digipoort\DigipoortSbrAdapterInterface;
 use OCA\Shillinq\Service\External\Digipoort\LogDigipoortSbrAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for LogDigipoortSbrAdapter.
- *
- * @covers \OCA\Shillinq\Service\External\Digipoort\LogDigipoortSbrAdapter
- * @uses \OCA\Shillinq\Service\External\Digipoort\DigipoortSubmissionResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Digipoort\LogDigipoortSbrAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Digipoort\DigipoortSubmissionResult::class)]
 class LogDigipoortSbrAdapterTest extends TestCase {
 
 	/**

@@ -48,7 +48,7 @@ interface PortalPaymentSessionServiceInterface {
 	 * @return PortalPaymentSessionResult
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-002, REQ-SPPI-003, REQ-SPPI-004)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 */
 	public function initiate(array $claims, string $target): PortalPaymentSessionResult;
 
@@ -62,7 +62,7 @@ interface PortalPaymentSessionServiceInterface {
 	 *
 	 * @return PortalPaymentSessionResult
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function initiateForRequest(array $claims, string $target): PortalPaymentSessionResult;
 

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Psr\Log\NullLogger;
  * A queued token confirmation runs off the request path, once, and only for
  * the appointment's active token.
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  */
 class ConfirmAppointmentByTokenJobTest extends TestCase {
 
@@ -59,7 +59,7 @@ class ConfirmAppointmentByTokenJobTest extends TestCase {
 	 */
 	private function runJob(?array $activeToken, ?\Throwable $refusal = null): array {
 		$calls = ['transitions' => [], 'redeemed' => []];
-		$tokens = $this->createMock(originalClassName: ConfirmationTokenServiceInterface::class);
+		$tokens = $this->createMock(type: ConfirmationTokenServiceInterface::class);
 		$tokens->method('findActiveTokenForAppointment')->with('APT-1')->willReturn($activeToken);
 		$tokens->method('markRedeemed')->willReturnCallback(
 			function (array $token) use (&$calls): array {
@@ -67,7 +67,7 @@ class ConfirmAppointmentByTokenJobTest extends TestCase {
 				return $token;
 			}
 		);
-		$transitions = $this->createMock(originalClassName: ObjectTransitionRunnerInterface::class);
+		$transitions = $this->createMock(type: ObjectTransitionRunnerInterface::class);
 		$transitions->expects($this->never())->method('runOnBehalfOf');
 		$transitions->method('runAsSystem')->willReturnCallback(
 			function (string $objectId, string $action, array $data) use (&$calls, $refusal): mixed {
@@ -81,7 +81,7 @@ class ConfirmAppointmentByTokenJobTest extends TestCase {
 		);
 
 		$job = new ConfirmAppointmentByTokenJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			tokens: $tokens,
 			transitions: $transitions,
 			logger: new NullLogger(),

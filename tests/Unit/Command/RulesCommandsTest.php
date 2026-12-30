@@ -24,6 +24,7 @@ use OCA\Shillinq\Command\RulesAuditCommand;
 use OCA\Shillinq\Command\RulesSeedTestDataCommand;
 use OCA\Shillinq\Service\RuleAuditService;
 use OCA\Shillinq\Service\RuleTestDataSeeder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -31,10 +32,9 @@ use Symfony\Component\Console\Tester\CommandTester;
  * The two occ commands over the rule corpus: the audit asks the service for
  * the requested jurisdiction (NL by default) and prints its report; the
  * seeder prints what it backfilled. Both succeed.
- *
- * @covers \OCA\Shillinq\Command\RulesAuditCommand
- * @covers \OCA\Shillinq\Command\RulesSeedTestDataCommand
  */
+#[CoversClass(\OCA\Shillinq\Command\RulesAuditCommand::class)]
+#[CoversClass(\OCA\Shillinq\Command\RulesSeedTestDataCommand::class)]
 final class RulesCommandsTest extends TestCase {
 
 	/**

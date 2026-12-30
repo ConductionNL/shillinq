@@ -24,11 +24,11 @@
  * `check:manifest-budget` / manifest diff review, not Playwright (design.md
  * §11, spec.md's own `@e2e exclude` scenarios).
  *
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-001
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-003
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-007
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-009
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-001
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-002
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-003
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-007
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-009
  */
 
 import { expect, test } from '@playwright/test'

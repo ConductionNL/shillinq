@@ -1,0 +1,98 @@
+{
+	"components": {
+		"schemas": {
+			"RetainerPool": {
+				"properties": {
+					"includedHours": {
+						"type": "number",
+						"minimum": 0,
+						"nullable": true,
+						"title": "Included Hours",
+						"description": "Hours a periodic hour pool holds for its period, such as a monthly support bundle of 8 hours. Empty for a prepaid pool, whose hours are its purchasedHours.",
+						"example": 8
+					},
+					"usedHours": {
+						"type": "number",
+						"readOnly": true,
+						"nullable": true,
+						"title": "Used Hours",
+						"description": "Hours drawn from the pool: the hours of its materialized drawdowns.",
+						"example": 3
+					},
+					"hoursLeft": {
+						"type": "number",
+						"readOnly": true,
+						"nullable": true,
+						"title": "Hours Left",
+						"description": "Hours left in a periodic hour pool's period: includedHours minus usedHours, unclipped. Empty when the pool names no includedHours.",
+						"example": 5
+					}
+				},
+				"x-openregister-calculations": {
+					"usedHours": {
+						"materialise": true,
+						"targetField": "usedHours",
+						"type": "number",
+						"description": "client-support-hours: the materialized drawdown hours of the pool. A save-time snapshot like remainingHours.",
+						"expression": {
+							"coalesce": [
+								{
+									"prop": "@aggregate.drawnHours"
+								},
+								{
+									"lit": 0
+								}
+							]
+						},
+						"dependsOn": [
+							"poolKind"
+						]
+					},
+					"hoursLeft": {
+						"materialise": true,
+						"targetField": "hoursLeft",
+						"type": "number",
+						"description": "client-support-hours: includedHours minus the materialized drawdown hours; null without includedHours.",
+						"expression": {
+							"if": [
+								{
+									"eq": [
+										{
+											"prop": "includedHours"
+										},
+										{
+											"lit": null
+										}
+									]
+								},
+								{
+									"lit": null
+								},
+								{
+									"-": [
+										{
+											"prop": "includedHours"
+										},
+										{
+											"coalesce": [
+												{
+													"prop": "@aggregate.drawnHours"
+												},
+												{
+													"lit": 0
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						"dependsOn": [
+							"includedHours"
+						]
+					}
+				}
+			}
+		}
+	}
+}

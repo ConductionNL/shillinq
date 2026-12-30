@@ -18,6 +18,14 @@
         "x-openregister-purpose": "dimension",
         "x-spec": "openspec/changes/sku-generated-on-save/specs/inventory-barcode-sku/spec.md",
         "type": "object",
+        "authorization": {
+          "read": [
+            "shillinq_warehouse_manager",
+            "shillinq_inventory",
+            "shillinq_bookkeeper",
+            "shillinq_auditor"
+          ]
+        },
         "required": [
           "name"
         ],

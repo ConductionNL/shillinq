@@ -40,7 +40,7 @@ final class BikCalculationRequestTest extends TestCase {
 	 * @return BikCalculationRequest
 	 */
 	private function request(array $params): BikCalculationRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default=null) use ($params): mixed {
 				if (array_key_exists($key, $params) === true) {
@@ -115,7 +115,7 @@ final class BikCalculationRequestTest extends TestCase {
 		[$nowEffective, $nowCalculated] = $this->request(params: [])->dates();
 		$after = new DateTimeImmutable();
 
-		self::assertGreaterThanOrEqual(expected: $before, actual: $nowEffective);
-		self::assertLessThanOrEqual(expected: $after, actual: $nowCalculated);
+		self::assertGreaterThanOrEqual(minimum: $before, actual: $nowEffective);
+		self::assertLessThanOrEqual(maximum: $after, actual: $nowCalculated);
 	}//end testDates()
 }//end class

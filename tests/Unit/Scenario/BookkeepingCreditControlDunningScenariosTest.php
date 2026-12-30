@@ -129,6 +129,55 @@ final class BookkeepingCreditControlDunningScenariosTest extends TestCase {
 	}//end testB2cRenteSplitsAcrossStatutoryRateBoundary()
 
 	/**
+	 * Scenario: B2B handelsrente calculated per art. 6:119a BW (10.15% per 1-1-2026).
+	 *
+	 * The type is stored as its English enum value (RenameDutchValueDecisions).
+	 *
+	 * @return void
+	 */
+	public function testB2bHandelsrenteIsTenPointOneFivePercentIn2026(): void {
+		$rente = $this->rente('B2B', 8400.0, '2026-03-01', '2026-03-23');
+
+		self::assertSame(22, $rente['days']);
+		self::assertSame(51.39, $rente['amount']);
+		self::assertSame(0.1015, $rente['rate']);
+		self::assertSame('COMMERCIAL_INTEREST_B2_B_6_119_A_BW', $rente['type']);
+	}//end testB2bHandelsrenteIsTenPointOneFivePercentIn2026()
+
+	/**
+	 * Scenario: B2C rente calculated per art. 6:119 BW (4% per 1-1-2026).
+	 *
+	 * @return void
+	 */
+	public function testB2cRenteIsFourPercentIn2026(): void {
+		$rente = $this->rente('B2C', 820.0, '2026-03-01', '2026-04-01');
+
+		self::assertSame(31, $rente['days']);
+		self::assertSame(2.79, $rente['amount']);
+		self::assertSame(0.04, $rente['rate']);
+		self::assertSame('STATUTORY_INTEREST_B2_C_6_119_BW', $rente['type']);
+	}//end testB2cRenteIsFourPercentIn2026()
+
+	/**
+	 * Scenario: Partial payment recalculates staffel on remaining saldo. EUR 8.400 owes EUR 795; after EUR 3.000 the
+	 * remaining EUR 5.400 owes less, by the same statutory slabs (15% of the first 2.500, 10% of the next 2.500, 5% of
+	 * the rest).
+	 *
+	 * @return void
+	 */
+	public function testPartialPaymentRecalculatesTheStaffelOnTheRemainingSaldo(): void {
+		$calculator = new BIKStaffelCalculator();
+
+		self::assertSame(795.0, $calculator->staffel(principal: 8400.0)['applied']);
+
+		$remaining = $calculator->staffel(principal: 5400.0);
+		self::assertSame(375.0, $remaining['scale1_0_2500']);
+		self::assertSame(250.0, $remaining['scale2_2500_5000']);
+		self::assertSame(20.0, $remaining['scale3_5000_10000']);
+		self::assertSame(645.0, $remaining['applied']);
+	}//end testPartialPaymentRecalculatesTheStaffelOnTheRemainingSaldo()
+
+	/**
 	 * Scenarios: B2C incassokostenstaffel NOT calculated before day 44 / blocked before the 14-day termijn expires.
 	 *
 	 * The controller maps this refusal to HTTP 422 B2C_GRACE_PERIOD

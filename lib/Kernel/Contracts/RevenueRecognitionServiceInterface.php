@@ -52,7 +52,7 @@ interface RevenueRecognitionServiceInterface {
 	 *
 	 * @return array{recognized:float, oneOff:float, arr:float, currency:string, lineCount:int}
 	 *
-	 * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
 	 */
 	public function computeRecurring(string $administrationId, string $from, string $to): array;
 

@@ -156,12 +156,12 @@ export default {
 			return this.object?.invoiceNumber || ''
 		},
 
-		/** @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3 */
+		/** @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3 */
 		canMail() {
 			return canSendInvoice(this.object)
 		},
 
-		/** @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3 */
+		/** @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3 */
 		sentLine() {
 			return sendingLine(this.localSending || this.object?.sending, this.t)
 		},
@@ -201,7 +201,7 @@ export default {
 		 *
 		 * @param {string} via '' for the customer's method, 'email' for the mail.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
 		 */
 		async onMail(via) {
 			this.mailError = ''

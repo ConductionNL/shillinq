@@ -88,7 +88,7 @@ final class AppointmentCreatedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testTheTokenIsIssuedForTheUserBehindTheBooking(): void {
 		$pending = ['appointmentId' => 'ap-1', 'status' => 'pending_confirmation', 'administrationId' => 'adm-1'];

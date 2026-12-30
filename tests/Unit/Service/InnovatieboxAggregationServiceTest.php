@@ -27,6 +27,8 @@ use OCA\Shillinq\Service\CarryForwardLossService;
 use OCA\Shillinq\Service\InnovatieboxAggregationService;
 use OCA\Shillinq\Service\QualifyingAssetValidator;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -36,12 +38,11 @@ use PHPUnit\Framework\TestCase;
  * tariff, and the grand totals.
  *
  * The access-ticket validator is mocked so no test depends on today's date.
- *
- * @covers \OCA\Shillinq\Service\InnovatieboxAggregationService
- * @uses   \OCA\Shillinq\Service\CarryForwardLossService
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Service\InnovatieboxAggregationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\CarryForwardLossService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 class InnovatieboxAggregationServiceTest extends TestCase {
 
 	/**

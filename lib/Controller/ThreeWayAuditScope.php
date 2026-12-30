@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,7 +27,7 @@ namespace OCA\Shillinq\Controller;
 /**
  * A checked administration and the supplier invoice within it.
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
  */
 final class ThreeWayAuditScope {
 	/**
@@ -49,7 +49,7 @@ final class ThreeWayAuditScope {
 	 *
 	 * @return array<int,array{id: string, administrationId: string}>
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
 	 */
 	public function filtersFor(array $ids): array {
 		$filters = [];

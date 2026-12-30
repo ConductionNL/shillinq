@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/object-payment-requests/spec.md#req-sopr-011
+ * @spec openspec/specs/object-payment-requests/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Account number to task field.
  *
- * @spec openspec/specs/object-payment-requests/spec.md#req-sopr-011
+ * @spec openspec/specs/object-payment-requests/spec.md
  */
 class RevenueTaskFieldLookup {
 
@@ -60,7 +60,7 @@ class RevenueTaskFieldLookup {
 	 *
 	 * @return string|null The task field, e.g. `8.3`, or null.
 	 *
-	 * @spec openspec/specs/object-payment-requests/spec.md#req-sopr-011
+	 * @spec openspec/specs/object-payment-requests/spec.md
 	 */
 	public function forAccount(string $accountNumber): ?string {
 		if ($accountNumber === '') {

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-20
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-20
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCA\Shillinq\Kernel\Model\DunningChannelSendResult;
 /**
  * Incasso-bureau outbound port — one method per dossier POST.
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-20
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-20
  */
 interface IncassoBureauAdapterInterface {
 	/**
@@ -51,7 +51,7 @@ interface IncassoBureauAdapterInterface {
 	 * @return DunningChannelSendResult The dispatch attempt outcome. On success the
 	 *                                  `extras` array MUST carry `dossierId` (provider id).
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-20
 	 */
 	public function transfer(string $administrationId, string $invoiceId, array $dossier): DunningChannelSendResult;
 }//end interface

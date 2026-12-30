@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\AuditorStatementGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,10 +34,9 @@ use RuntimeException;
  * When the transition hands over only an id, the guard reads the statement
  * itself, in the configured register: a missing statement, an unreadable
  * one and a read that throws all deny the approval.
- *
- * @covers \OCA\Shillinq\Lifecycle\AuditorStatementGuard
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\AuditorStatementGuard::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class AuditorStatementGuardLookupTest extends TestCase {
 
 	/**

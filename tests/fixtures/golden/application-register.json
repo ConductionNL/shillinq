@@ -484,6 +484,22 @@
         "registerEventListener",
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\SickDayForecastListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\SickDayForecastListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatedEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\AssignmentRateListener'",
             "0"
         ]
@@ -693,6 +709,30 @@
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatingEvent'",
             "'OCA\\\\Shillinq\\\\Guard\\\\SubmissionApprovalListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceVatRouteListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceVatRouteListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InventoryItemSkuListener'",
             "0"
         ]
     ],
@@ -2149,6 +2189,13 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\PurchaseOrderAcknowledgerInterface'",
+            "'OCA\\\\Shillinq\\\\Service\\\\PurchaseOrderAcknowledgementService'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\PurchaseOrderServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\PurchaseOrderService'"
         ]
@@ -2375,6 +2422,13 @@
         [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\SoftCloseExecutorInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\SoftCloseExecutor'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\SourceDocumentAttachmentLookupInterface'",
+            "'OCA\\\\Shillinq\\\\Repair\\\\Support\\\\UnmappedFilesPathLookup'"
         ]
     ],
     [
@@ -2953,6 +3007,14 @@
     [
         "registerService",
         [
+            "'OCA\\\\Shillinq\\\\Lifecycle\\\\GLReversalGuard::hasCompensatingPosting'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
             "'OCA\\\\Shillinq\\\\Lifecycle\\\\VatReturnChecksGuard::canSubmit'",
             "Closure",
             "true"
@@ -3074,6 +3136,14 @@
         "registerService",
         [
             "'OCA\\\\Shillinq\\\\Guard\\\\RetentionGuard::requiresReview'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Guard\\\\RgsMappingGuard::requireEveryAccountMapped'",
             "Closure",
             "true"
         ]

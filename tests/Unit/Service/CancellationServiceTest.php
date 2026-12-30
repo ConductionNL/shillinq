@@ -54,7 +54,7 @@ final class CancellationServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$this->service = new CancellationService(logger: $logger);
 
 	}//end setUp()
@@ -253,6 +253,7 @@ final class CancellationServiceTest extends TestCase {
 
 		self::assertFalse(condition: $result['allowed']);
 		self::assertSame(expected: 'already_cancelled', actual: $result['code']);
+		self::assertSame(expected: 'Appointment already cancelled at 2026-05-26T14:00:00Z', actual: $result['message']);
 
 	}//end testValidateRejectsAlreadyCancelled()
 
@@ -314,6 +315,7 @@ final class CancellationServiceTest extends TestCase {
 	 */
 	public function testInitiateCancellationThrowsOnAlreadyCancelled(): void {
 		$this->expectException(exception: \InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Appointment already cancelled at 2026-05-26T14:00:00Z');
 		$this->service->initiateCancellation(
 			appointment: ['cancelledAt' => '2026-05-26T14:00:00Z'],
 			reason: 'customer_request'
@@ -328,7 +330,7 @@ final class CancellationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMalformedInputsGiveAFullRefund(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Shillinq: unparseable startTime for refund calc: not-a-date');
 		$service = new CancellationService(logger: $logger);

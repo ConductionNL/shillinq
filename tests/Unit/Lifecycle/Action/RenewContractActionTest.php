@@ -31,14 +31,15 @@ use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\RenewContractAction;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-CLM-002 scenario "Renewal creates a linked successor draft".
- *
- * @covers \OCA\Shillinq\Lifecycle\Action\RenewContractAction
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\RenewContractAction::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class RenewContractActionTest extends TestCase {
 
 	/**

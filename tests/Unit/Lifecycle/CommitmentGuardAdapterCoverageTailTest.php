@@ -25,15 +25,15 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Kernel\Contracts\CommitmentLedgerInterface;
 use OCA\Shillinq\Lifecycle\CommitmentGuardAdapter;
 use OCA\Shillinq\Lifecycle\MandateEnforcer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A mandate guard that says no refuses with the plain message, without
  * asking the ledger for a budget shortfall (only the budget blocker has one).
- *
- * @covers \OCA\Shillinq\Lifecycle\CommitmentGuardAdapter
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\CommitmentGuardAdapter::class)]
 final class CommitmentGuardAdapterCoverageTailTest extends TestCase {
 
 	/**

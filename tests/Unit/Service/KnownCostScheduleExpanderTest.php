@@ -204,6 +204,34 @@ final class KnownCostScheduleExpanderTest extends TestCase {
 	}//end testAnnuallyBooksWholeInAnchorMonth()
 
 	/**
+	 * An annual insurance of EUR 620 from 2024-07-01 with CPI +3.2% is EUR 639.84 in
+	 * July 2025 and stays EUR 620.00 in July 2024: no retroactive reindex (REQ-BKC-003).
+	 *
+	 * @return void
+	 */
+	public function testAnnualCpiIndexedCostIsNotReindexedRetroactively(): void {
+		$recurring = [
+			'standardAmount' => 620.0,
+			'indexationRule' => 'CPI_PAST_YEAR',
+			'cpiRatePercent' => 3.2,
+			'validFrom' => '2024-07-01',
+			'frequency' => 'ANNUALLY',
+			'monthOfYear' => 7,
+			'dagFromMonth' => 1,
+		];
+
+		$in2024 = $this->expander->expand($recurring, 2024);
+		$in2025 = $this->expander->expand($recurring, 2025);
+
+		self::assertSame('amounts', $in2025['kind']);
+		self::assertSame(63984, $in2025['monthlyCents']['07']);
+		self::assertSame(62000, $in2024['monthlyCents']['07']);
+		self::assertSame(0, $in2025['monthlyCents']['06']);
+		self::assertSame(0, $in2025['monthlyCents']['08']);
+
+	}//end testAnnualCpiIndexedCostIsNotReindexedRetroactively()
+
+	/**
 	 * REQ-BKC-010: a calendar month containing 5 weekly occurrences (5
 	 * Mondays) books 5x the per-occurrence amount, not an averaged 52/12
 	 * factor (433) and not a flat x4 approximation (400).

@@ -141,7 +141,7 @@ test.describe('Shillinq: Integrations', () => {
 	})
 
 	/**
-	 * @e2e openspec/changes/archive/2026-11-24-platform-integration-catalogue/specs/integration-catalogue/spec.md#scenario-an-administrator-looks-for-a-payment-provider
+	 * @e2e integration-catalogue::an-administrator-looks-for-a-payment-provider
 	 */
 	test('a bookkeeping catalogue item shows as a card with its status and opens in integriq', async ({
 		page,
@@ -206,7 +206,7 @@ test.describe('Shillinq: Integrations', () => {
 	})
 
 	/**
-	 * @e2e openspec/changes/archive/2026-11-24-platform-integration-catalogue/specs/integration-catalogue/spec.md#scenario-digipoort-is-not-in-the-catalogue
+	 * @e2e integration-catalogue::digipoort-is-not-in-the-catalogue
 	 */
 	test('a connection family without a catalogue item is listed as not available yet, with its reason', async ({
 		page,

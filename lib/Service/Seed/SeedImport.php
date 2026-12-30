@@ -31,7 +31,7 @@ use Closure;
  * of a row, or null to leave the row out. A non-null administration id is
  * stamped on every row that is saved.
  *
- * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
  */
 final class SeedImport {
 

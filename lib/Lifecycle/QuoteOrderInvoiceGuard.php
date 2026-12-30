@@ -58,7 +58,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
  * @spec openspec/specs/inventory-sales-issue-cogs-trigger/spec.md
  */
 
@@ -80,7 +80,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard::<method>. Every guard fails
  * closed: any exception or malformed input denies the transition (CWE-863).
  *
- * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
  */
 class QuoteOrderInvoiceGuard {
 	/**
@@ -108,7 +108,7 @@ class QuoteOrderInvoiceGuard {
 	 *
 	 * @return bool True when the quote may be sent.
 	 *
-	 * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
 	 */
 	public function canSendQuote(string $quoteId, ?array $object = null): bool {
 		return $this->evaluate(
@@ -137,7 +137,7 @@ class QuoteOrderInvoiceGuard {
 	 *
 	 * @return bool True when the quote may be accepted.
 	 *
-	 * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
 	 */
 	public function canAcceptQuote(string $quoteId, ?array $object = null): bool {
 		return $this->evaluate(
@@ -167,7 +167,7 @@ class QuoteOrderInvoiceGuard {
 	 *
 	 * @return bool True when the order may be confirmed.
 	 *
-	 * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
 	 */
 	public function canConfirmOrder(string $orderId, ?array $object = null): bool {
 		return $this->evaluate(
@@ -205,7 +205,7 @@ class QuoteOrderInvoiceGuard {
 	 *
 	 * @return bool True when the delivery may be confirmed.
 	 *
-	 * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
 	 * @spec openspec/specs/inventory-sales-issue-cogs-trigger/spec.md
 	 */
 	public function canConfirmDelivery(string $deliveryId, ?array $object = null): bool {
@@ -225,7 +225,7 @@ class QuoteOrderInvoiceGuard {
 	 *
 	 * @return bool True when the delivery may be confirmed.
 	 *
-	 * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
 	 */
 	private function deliveryConfirmable(string $deliveryId, array|null $object): bool {
 		$delivery = $this->resolveObject(schema: 'Delivery', id: $deliveryId, object: $object);
@@ -256,7 +256,7 @@ class QuoteOrderInvoiceGuard {
 	 *
 	 * @return string The customer reference, or '' when the order or its customer is missing.
 	 *
-	 * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
 	 */
 	private function deliveryCustomer(array $delivery): string {
 		$order = $this->resolveObject(
@@ -315,7 +315,7 @@ class QuoteOrderInvoiceGuard {
 	 *
 	 * @return bool True when the invoice may be issued.
 	 *
-	 * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
 	 */
 	public function canIssueInvoice(string $invoiceId, ?array $object = null): bool {
 		return $this->evaluate(
@@ -352,7 +352,7 @@ class QuoteOrderInvoiceGuard {
 	 *
 	 * @return bool True when the credit note may be issued.
 	 *
-	 * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
 	 */
 	public function canIssueCreditNote(string $creditNoteId, ?array $object = null): bool {
 		return $this->evaluate(
@@ -383,7 +383,7 @@ class QuoteOrderInvoiceGuard {
 	 *
 	 * @return bool True when the hold may be released.
 	 *
-	 * @spec openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md
 	 */
 	public function canReleaseCreditHold(string $holdId, ?array $object = null): bool {
 		return $this->evaluate(

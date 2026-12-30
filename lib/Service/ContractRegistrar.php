@@ -201,6 +201,7 @@ use OCA\Shillinq\Kernel\Contracts\PipelinqContactAdapterInterface;
 use OCA\Shillinq\Kernel\Contracts\PortalPaymentSessionServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ProductCatalogServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ProgrammabegrotingServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\PurchaseOrderAcknowledgerInterface;
 use OCA\Shillinq\Kernel\Contracts\PurchaseOrderServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\QuickDraftInvoiceServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ReceiptCostLayerBackfillInterface;
@@ -226,6 +227,7 @@ use OCA\Shillinq\Kernel\Contracts\SigningDelegationServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\SignoffDecisionServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\SlotServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\SoftCloseExecutorInterface;
+use OCA\Shillinq\Kernel\Contracts\SourceDocumentAttachmentLookupInterface;
 use OCA\Shillinq\Kernel\Contracts\SpendAnalyticsServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\StandardsPolicyServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\StatementIntakeServiceInterface;
@@ -358,6 +360,7 @@ use OCA\Shillinq\Kernel\Contracts\EnsiaCycleStepsInterface;
 use OCA\Shillinq\Kernel\Contracts\LawfulnessParagraphInterface;
 use OCA\Shillinq\Service\PublicSector\EnsiaCycleSteps;
 use OCA\Shillinq\Service\PublicSector\LawfulnessParagraph;
+use OCA\Shillinq\Repair\Support\UnmappedFilesPathLookup;
 
 /**
  * Nextcloud autowires concrete classes but not interfaces, so every contract
@@ -556,6 +559,7 @@ final class ContractRegistrar {
 		PortalPaymentSessionServiceInterface::class => PortalPaymentSessionService::class,
 		ProductCatalogServiceInterface::class => ProductCatalogService::class,
 		ProgrammabegrotingServiceInterface::class => ProgrammabegrotingService::class,
+		PurchaseOrderAcknowledgerInterface::class => PurchaseOrderAcknowledgementService::class,
 		PurchaseOrderServiceInterface::class => PurchaseOrderService::class,
 		QuickDraftInvoiceServiceInterface::class => QuickDraftInvoiceService::class,
 		ReceiptCostLayerBackfillInterface::class => ReceiptCostLayerBackfill::class,
@@ -589,6 +593,7 @@ final class ContractRegistrar {
 		SlotServiceInterface::class => SlotService::class,
 		SmsReminderRunnerInterface::class => SmsReminderRunner::class,
 		SoftCloseExecutorInterface::class => SoftCloseExecutor::class,
+		SourceDocumentAttachmentLookupInterface::class => UnmappedFilesPathLookup::class,
 		SpendAnalyticsServiceInterface::class => SpendAnalyticsService::class,
 		StandardsPolicyServiceInterface::class => StandardsPolicyService::class,
 		StatementIntakeServiceInterface::class => StatementIntakeService::class,

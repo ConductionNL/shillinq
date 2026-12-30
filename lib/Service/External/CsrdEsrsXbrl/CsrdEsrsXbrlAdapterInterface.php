@@ -53,7 +53,7 @@
  * @link https://conduction.nl
  * @link https://www.efrag.org/lab6
  *
- * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
  */
 
 declare(strict_types=1);
@@ -86,7 +86,7 @@ namespace OCA\Shillinq\Service\External\CsrdEsrsXbrl;
  *     `DigipoortSbrAdapterInterface` (filingType: `csrd-xbrl-pack`)
  *     for KvK / AFM transport.
  *
- * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
  */
 interface CsrdEsrsXbrlAdapterInterface {
 	/**

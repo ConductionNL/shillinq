@@ -4,10 +4,12 @@
  * Move Budget Lines
  *
  * Moves the budget lines saved before the programme budget had its own schemas
- * (Programma and Taakveld objects that carry a budgetId) to BudgetProgramme and
- * BudgetTaskField, where the budget exports and the overrun guard read them.
- * Reference records without a budgetId stay where they are. Re-running it
- * changes nothing: a line already on the English schema is not written again.
+ * (Programma, Taakveld, Voorziening and Reserve objects that carry a budgetId)
+ * to BudgetProgramme, BudgetTaskField, BudgetProvision and BudgetReserve, where
+ * the budget exports and the overrun guard read them. Reference records and
+ * standing provisions and reserves without a budgetId stay where they are.
+ * Re-running it changes nothing: a line already on the English schema is not
+ * written again.
  *
  * @category Repair
  * @package  OCA\Shillinq\Repair
@@ -56,6 +58,21 @@ class MoveBudgetLines implements IRepairStep {
 	private const MOVES = [
 		'Programma' => 'BudgetProgramme',
 		'Taakveld' => 'BudgetTaskField',
+		'Voorziening' => 'BudgetProvision',
+		'Reserve' => 'BudgetReserve',
+	];
+
+	/**
+	 * A field that only the standing record of a schema carries. While the two
+	 * definitions were merged, every object needed both sets of fields, so an
+	 * object that has this field as well as a budgetId is both: it is copied to
+	 * the budget schema and also kept where it is.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STANDING_FIELDS = [
+		'Voorziening' => 'bbvArticle44Category',
+		'Reserve' => 'kind',
 	];
 
 	/**
@@ -144,6 +161,10 @@ class MoveBudgetLines implements IRepairStep {
 			return 0;
 		}
 
+		if ($this->isAlsoStanding(schema: $move['from'], payload: $payload) === true) {
+			return $this->copyAndKeep(move: $move, line: ['id' => $id, 'payload' => $payload]);
+		}
+
 		$this->copyOnce(move: $move, line: ['id' => $id, 'payload' => $payload]);
 		$this->objectService->setRegister($move['register'])->setSchema($move['from'])->deleteObject(
 			new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $move['register'], schema: $move['from']))
@@ -154,17 +175,76 @@ class MoveBudgetLines implements IRepairStep {
 	}//end moveLine()
 
 	/**
-	 * Save one line under its new schema with its old id, unless it is already there.
+	 * Copy an object that is also a standing record to the budget schema, and keep it.
+	 *
+	 * The copy gets an id of its own. A copy that an earlier version of this
+	 * step saved under the original id counts as done, so it is not copied twice.
+	 *
+	 * @param array{register: string, from: string, to: string} $move The register and the schemas.
+	 * @param array{id: string, payload: array<string, mixed>}  $line The original id and the object's values.
+	 *
+	 * @return int 1 when a copy was written, 0 when it was already there.
+	 */
+	private function copyAndKeep(array $move, array $line): int {
+		$scoped = $this->objectService->setRegister($move['register'])->setSchema($move['to']);
+		if (ObjectIdentifier::findOne(scoped: $scoped, id: $line['id']) !== null) {
+			return 0;
+		}
+
+		$copy = ['id' => self::copyIdOf(id: $line['id'], schema: $move['to']), 'payload' => $line['payload']];
+
+		return (int)$this->copyOnce(move: $move, line: $copy);
+
+	}//end copyAndKeep()
+
+	/**
+	 * Whether an object also carries the field only a standing record of its schema has.
+	 *
+	 * @param string               $schema  The schema the object is stored under.
+	 * @param array<string, mixed> $payload The object's values.
+	 *
+	 * @return bool True when the object is also a standing record and must be kept.
+	 */
+	private function isAlsoStanding(string $schema, array $payload): bool {
+		$field = (self::STANDING_FIELDS[$schema] ?? '');
+
+		return $field !== '' && (string)($payload[$field] ?? '') !== '';
+
+	}//end isAlsoStanding()
+
+	/**
+	 * The id of the budget copy of an object that is also kept as a standing record.
+	 *
+	 * Derived from the original id and the target schema (a name-based UUID,
+	 * version 5 layout), so each id names one object and a second run finds
+	 * the copy it made before.
+	 *
+	 * @param string $id     The original object's id.
+	 * @param string $schema The schema the copy is saved under.
+	 *
+	 * @return string The copy's UUID.
+	 */
+	private static function copyIdOf(string $id, string $schema): string {
+		$hash = sha1(string: $schema . ':' . $id);
+		$hash[12] = '5';
+		$hash[16] = dechex(num: ((int)hexdec(hex_string: $hash[16]) & 0x3) | 0x8);
+
+		return substr($hash, 0, 8) . '-' . substr($hash, 8, 4) . '-' . substr($hash, 12, 4) . '-' . substr($hash, 16, 4) . '-' . substr($hash, 20, 12);
+
+	}//end copyIdOf()
+
+	/**
+	 * Save one line under its new schema with the given id, unless it is already there.
 	 *
 	 * @param array{register: string, from: string, to: string} $move The register and the schemas.
 	 * @param array{id: string, payload: array<string, mixed>}  $line The line's id, kept so references stay valid, and its values.
 	 *
-	 * @return void
+	 * @return bool True when the line was written, false when it was already there.
 	 */
-	private function copyOnce(array $move, array $line): void {
+	private function copyOnce(array $move, array $line): bool {
 		$scoped = $this->objectService->setRegister($move['register'])->setSchema($move['to']);
 		if (ObjectIdentifier::findOne(scoped: $scoped, id: $line['id']) !== null) {
-			return;
+			return false;
 		}
 
 		$payload = $line['payload'];
@@ -175,6 +255,8 @@ class MoveBudgetLines implements IRepairStep {
 			_rbac: false,
 			_multitenancy: false
 		);
+
+		return true;
 
 	}//end copyOnce()
 }//end class
