@@ -124,7 +124,7 @@ and `ChartOfAccountsMapping` precedents. `effectiveFrom`/`effectiveTo`
 - **THEN** every `Account` with `accountNumber` in `1000`–`1099` is a
   member except `1050`
 
-@e2e budget-core-schema::ledger-group-seeded-on-import
+@e2e exclude covered by tests/Unit/Service/LedgerGroupMembersTest.php::testARangeGroupHonoursAnExplicitExclude (phpunit)
 
 #### Scenario: A nested `LedgerGroup` is reachable from its parent
 
