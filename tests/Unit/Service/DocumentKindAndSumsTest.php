@@ -77,9 +77,9 @@ class DocumentKindAndSumsTest extends TestCase {
 	 */
 	public function testAttributionsSumTheirContributionCents(): void {
 		$flux = new FluxService(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class)
+			appConfig: $this->createMock(type: IAppConfig::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class)
 		);
 
 		$this->assertSame(expected: 0, actual: $flux->sumAttributionsCents([]));
@@ -95,7 +95,7 @@ class DocumentKindAndSumsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCentsOfTurnsEurosIntoCents(): void {
-		$records = new BillableInvoiceRecords(vat: $this->createMock(originalClassName: VATCalculationService::class));
+		$records = new BillableInvoiceRecords(vat: $this->createMock(type: VATCalculationService::class));
 
 		$this->assertSame(expected: 12100, actual: $records->centsOf(['totalInclVat' => 121.0], 'totalInclVat'));
 		$this->assertSame(expected: 1999, actual: $records->centsOf(['totalInclVat' => '19.99'], 'totalInclVat'));

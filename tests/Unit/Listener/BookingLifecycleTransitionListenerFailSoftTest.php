@@ -73,12 +73,12 @@ final class BookingLifecycleTransitionListenerFailSoftTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->adapter = $this->createMock(originalClassName: PipelinqContactAdapter::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->adapter = $this->createMock(type: PipelinqContactAdapter::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new BookingLifecycleTransitionListener(
 			pipelinq: $this->adapter,
-			retryQueue: $this->createMock(originalClassName: TimelineRetryQueue::class),
-			adminAlerts: $this->createMock(originalClassName: PipelinqAdminNotifier::class),
+			retryQueue: $this->createMock(type: TimelineRetryQueue::class),
+			adminAlerts: $this->createMock(type: PipelinqAdminNotifier::class),
 			logger: $this->logger,
 		);
 	}//end setUp()

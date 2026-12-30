@@ -54,7 +54,7 @@ final class IntegriqPaymentBatchAdapterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->dispatcher = $this->createMock(type: IEventDispatcher::class);
 	}//end setUp()
 
 	/**

@@ -47,14 +47,14 @@ final class ReorderProposalJobTest extends TestCase {
 	 */
 	public function testARunProposesAtTheClocksMomentAndLogsTheReport(): void {
 		$now  = new DateTimeImmutable('2026-11-13T06:00:00+00:00');
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('now')->willReturn($now);
 
 		$report    = ['rules' => 3, 'proposed' => 1, 'resolved' => 0, 'unchanged' => 2, 'skipped' => 0, 'failed' => 0];
-		$proposals = $this->createMock(originalClassName: ReorderProposalService::class);
+		$proposals = $this->createMock(type: ReorderProposalService::class);
 		$proposals->expects($this->once())->method('proposeAll')->with($now)->willReturn($report);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with('ReorderProposalJob: daily reorder pass done', $report);
 		$logger->expects($this->never())->method('error');
 
@@ -68,13 +68,13 @@ final class ReorderProposalJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingPassIsLogged(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-13T06:00:00+00:00'));
 
-		$proposals = $this->createMock(originalClassName: ReorderProposalService::class);
+		$proposals = $this->createMock(type: ReorderProposalService::class);
 		$proposals->method('proposeAll')->willThrowException(new RuntimeException('store down'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('ReorderProposalJob: daily reorder pass failed', ['exception' => 'store down']);
 
 		$job = new ReorderProposalJob(time: $time, proposals: $proposals, logger: $logger);
@@ -88,9 +88,9 @@ final class ReorderProposalJobTest extends TestCase {
 	 */
 	public function testTheJobRunsOnceADayAlone(): void {
 		$job = new ReorderProposalJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			proposals: $this->createMock(originalClassName: ReorderProposalService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			time: $this->createMock(type: ITimeFactory::class),
+			proposals: $this->createMock(type: ReorderProposalService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		self::assertSame(86400, (new ReflectionProperty($job, 'interval'))->getValue($job));

@@ -503,7 +503,7 @@ final class PurchaseOrderServiceEdgesTest extends TestCase {
 				'AdministrationMembership' => [['administrationId' => 'adm-1', 'role' => 'teamleider', 'userId' => 'tl-1']],
 			]
 		);
-		$this->logger = $this->createStub(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->buildService(objectService: $os)->createPurchaseOrder(
 			administrationId: 'adm-1',
 			payload: $this->payload(extra: ['frameworkAgreementId' => '', 'notes' => 'Back entrance'])

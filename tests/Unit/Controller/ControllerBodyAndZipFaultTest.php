@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 require_once __DIR__ . '/../Shadow/AppFunctionShadows.php';
 
+use OCA\Shillinq\Tests\Support\DataSets;
 use OCA\Shillinq\Controller\AccountantPortalController;
 use OCA\Shillinq\Controller\AdministrationExportController;
 use OCA\Shillinq\Controller\BankStatementImportController;
@@ -270,6 +271,24 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	}//end zipHelpers()
 
 	/**
+	 * The first 4 columns of zipHelpers().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function zipHelpersLeading4(): array {
+		return DataSets::leading(sets: self::zipHelpers(), count: 4);
+	}//end zipHelpersLeading4()
+
+	/**
+	 * The first 2 columns of zipHelpers().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function zipHelpersLeading2(): array {
+		return DataSets::leading(sets: self::zipHelpers(), count: 2);
+	}//end zipHelpersLeading2()
+
+	/**
 	 * The target to call a ZIP helper on: the class for the static ones, else an instance.
 	 *
 	 * @param string $class  The controller class.
@@ -294,7 +313,7 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('zipHelpers')]
+	#[DataProvider('zipHelpersLeading2')]
 	public function testAMissingZipExtensionIsRefused(string $class, string $tempFile): void {
 		$probed = [];
 		FunctionShadow::set(
@@ -328,7 +347,7 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('zipHelpers')]
+	#[DataProvider('zipHelpersLeading4')]
 	public function testAnUnallocatableTempFileIsRefused(string $class, string $tempFile, string $open, string $message): void {
 		FunctionShadow::set('tempnam', static fn (string $dir, string $prefix): false => false);
 

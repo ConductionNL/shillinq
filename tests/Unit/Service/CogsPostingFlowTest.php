@@ -127,6 +127,8 @@ final class CogsPostingFlowTest extends TestCase {
 					'amount' => 10.01,
 					'currency' => 'EUR',
 					'description' => $description,
+					'subLedgerType' => 'inventory',
+					'subLedgerRef' => 'val-1',
 				],
 				array_diff_key($lines[$i], ['id' => 1])
 			);

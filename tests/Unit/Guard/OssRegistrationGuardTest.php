@@ -30,7 +30,7 @@ class OssRegistrationGuardTest extends TestCase {
 	 * @return OssRegistrationGuard
 	 */
 	private function guard(): OssRegistrationGuard {
-		return new OssRegistrationGuard(threshold: new OssThresholdGuard(logger: $this->createMock(originalClassName: LoggerInterface::class)));
+		return new OssRegistrationGuard(threshold: new OssThresholdGuard(logger: $this->createMock(type: LoggerInterface::class)));
 	}//end guard()
 
 	/**

@@ -88,6 +88,26 @@ final class PostedTransactionLookup {
 	}//end existing()
 
 	/**
+	 * The administration's active InventoryGLConfig row, or null.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string,mixed>|null The config row, or null when none is active.
+	 *
+	 * @spec openspec/specs/inventory-cogs-posting/spec.md
+	 */
+	public function activeInventoryConfig(string $administrationId): ?array {
+		if ($administrationId === '') {
+			return null;
+		}
+
+		return $this->store()->findOne(
+			schema: 'InventoryGLConfig',
+			filters: ['administrationId' => $administrationId, 'isActive' => true]
+		);
+	}//end activeInventoryConfig()
+
+	/**
 	 * The record store on the app's register, logging as the asking service.
 	 *
 	 * @return SchemaRecordStore The record store.

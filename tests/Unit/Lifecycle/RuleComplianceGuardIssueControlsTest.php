@@ -193,7 +193,7 @@ class RuleComplianceGuardIssueControlsTest extends TestCase {
 			guard: $guard,
 			method: $method,
 			denyMessage: $message,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$refused = $adapter->check($invoice, 'issue', 'j.devries');

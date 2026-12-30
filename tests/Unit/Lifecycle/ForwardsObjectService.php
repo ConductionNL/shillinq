@@ -35,7 +35,7 @@ trait ForwardsObjectService {
 	 * @return ObjectServiceInterface
 	 */
 	private function forwardTo(object $stub): ObjectServiceInterface {
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 		$service->method('setRegister')->willReturnCallback(
 			function (string|int $register) use ($stub, $service) {
 				$stub->setRegister((string)$register);
