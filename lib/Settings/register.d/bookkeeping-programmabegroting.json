@@ -735,11 +735,11 @@
           }
         }
       },
-      "Voorziening": {
-        "slug": "Voorziening",
+      "BudgetProvision": {
+        "slug": "BudgetProvision",
         "icon": "ShieldHalfFull",
         "version": "0.1.0",
-        "title": "Voorziening",
+        "title": "Budget provision",
         "description": "Provision balance and mutations per BBV Article 44 (REQ-006). eindsaldo = beginsaldo + dotaties - vrijval - aanwendingen.",
         "x-schema-org": "schema:MonetaryAmount",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
@@ -819,6 +819,22 @@
             "example": "adm-gov-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a budget provision is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "Paragraaf": {
@@ -1302,7 +1318,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Voorziening",
+          "schema": "BudgetProvision",
           "slug": "vz-onderhoud"
         },
         "budgetId": "pb-gem-2027",
