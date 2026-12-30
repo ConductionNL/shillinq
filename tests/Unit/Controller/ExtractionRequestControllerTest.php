@@ -467,6 +467,36 @@ final class ExtractionRequestControllerTest extends TestCase {
 	}//end testRequestCapturesAndPersistsExtractionId()
 
 	/**
+	 * A first-ever extraction request names no draft, so the id has nothing to persist onto
+	 * and the request still succeeds.
+	 *
+	 * @return void
+	 * @spec openspec/specs/gl-account-suggestion-consume/spec.md#scenario-a-first-ever-extraction-request-no-existing-draft-has-nothing-to-persist-onto
+	 */
+	public function testAFirstEverExtractionRequestHasNoDraftToPersistOnto(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, mixed $default = null): mixed {
+				return match ($key) {
+					'documentUri' => 'docudesk://attachments/x/new-invoice.pdf',
+					'docType' => 'supplier-invoice',
+					default => $default,
+				};
+			}
+		);
+		$this->extractionClient->method('requestExtraction')->willReturn(
+			['success' => true, 'statusCode' => 201, 'error' => null, 'extractionId' => 'ext-456']
+		);
+
+		$response = $this->buildController()->request();
+
+		self::assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		self::assertTrue($response->getData()['accepted']);
+		self::assertArrayNotHasKey('error', $response->getData());
+		self::assertSame([], $this->savedObjects, 'No draft exists, so nothing is written.');
+
+	}//end testAFirstEverExtractionRequestHasNoDraftToPersistOnto()
+
+	/**
 	 * Confirm() rejects an unknown/missing schema before touching OR.
 	 *
 	 * @return void

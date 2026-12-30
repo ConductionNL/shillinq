@@ -43,6 +43,8 @@ shillinq draft can be correlated by) and MUST NOT be fabricated or guessed when 
 - **THEN** the request SHALL still succeed (`202`-equivalent acceptance to the caller)
 - **AND** no error SHALL be raised for the absence of a draft to persist the id onto
 
+@e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testAFirstEverExtractionRequestHasNoDraftToPersistOnto (phpunit)
+
 ### Requirement: REQ-GAC-002 — The system SHALL supply shillinq's own active chart-of-accounts as candidate accounts, scoped to the draft's administration
 
 Before requesting a suggestion, the system SHALL load the draft's administration's `Account`
