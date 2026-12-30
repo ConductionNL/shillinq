@@ -125,7 +125,7 @@ class IntegerPropertiesFitTheirColumnTest extends TestCase {
 	public function testALargeValueHasABigintColumn(string $schema, string $name, int $value): void {
 		$maximum = self::integerProperties()[$schema][$name]['maximum'] ?? null;
 		$this->assertIsInt(actual: $maximum, message: "$schema.$name ships $value but declares no maximum, so OpenRegister makes it an INTEGER column");
-		$this->assertGreaterThanOrEqual(expected: $value, actual: $maximum, message: "$schema.$name ships $value above its maximum");
-		$this->assertGreaterThan(expected: self::INTEGER_MAX, actual: $maximum);
+		$this->assertGreaterThanOrEqual(minimum: $value, actual: $maximum, message: "$schema.$name ships $value above its maximum");
+		$this->assertGreaterThan(minimum: self::INTEGER_MAX, actual: $maximum);
 	}//end testALargeValueHasABigintColumn()
 }//end class

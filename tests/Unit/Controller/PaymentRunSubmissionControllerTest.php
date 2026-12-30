@@ -56,7 +56,7 @@ final class PaymentRunSubmissionControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->submissions = $this->createMock(originalClassName: PaymentRunSubmissionServiceInterface::class);
+		$this->submissions = $this->createMock(type: PaymentRunSubmissionServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -69,9 +69,9 @@ final class PaymentRunSubmissionControllerTest extends TestCase {
 	 * @return PaymentRunSubmissionController
 	 */
 	private function controller(?string $uid='dave', bool $access=true, string $source='bank-live'): PaymentRunSubmissionController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnMap([['sourceSlug', '', $source]]);
-		$context = $this->createMock(originalClassName: AdministrationContextServiceInterface::class);
+		$context = $this->createMock(type: AdministrationContextServiceInterface::class);
 		$context->method('currentUserId')->willReturn($uid);
 		$context->method('canAccess')->willReturn($access);
 

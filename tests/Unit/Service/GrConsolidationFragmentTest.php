@@ -201,7 +201,7 @@ final class GrConsolidationFragmentTest extends TestCase {
 
 		// Seed objects are concatenated, not replaced.
 		self::assertGreaterThan(
-			expected: $objectsBefore,
+			minimum: $objectsBefore,
 			actual: count($merged['objects']),
 			message: 'Fragment objects must be appended to the monolith objects list'
 		);

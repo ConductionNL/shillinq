@@ -46,7 +46,7 @@ class LogTreasuryRateAdapterDeferralTest extends TestCase {
 	 */
 	private function adapterLogging(string $message): LogTreasuryRateAdapter {
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('info')->with($message, $this->isType('array'));
+		$logger->expects($this->once())->method('info')->with($message, $this->isArray());
 		$logger->expects($this->never())->method('warning');
 		$logger->expects($this->never())->method('error');
 

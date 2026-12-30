@@ -79,7 +79,7 @@ class DirectDebitCollectionOutcomeActionsTest extends TestCase {
 				$this->ran[] = [$objectId, $action];
 			}
 		);
-		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
+		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 
 		return new SettleDirectDebitCollectionAction(
 			settlement: new InvoiceSettlementService(

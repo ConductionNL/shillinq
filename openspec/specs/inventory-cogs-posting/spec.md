@@ -115,6 +115,8 @@ no partial GL entry is created.
     `InventoryValuation` UUID
   - `InventoryValuation.glTransactionId` updated to the new transaction ID.
 
+@e2e exclude covered by tests/Unit/Service/InventorySubLedgerPostingTest.php::testCogsUsesTheActiveConfigAndCarriesTheSubLedgerReference (phpunit)
+
 #### Scenario: Posting skipped when unitCost is absent
 @e2e exclude covered by tests/Unit/Lifecycle/InventoryPostingGuardTest.php::testCanPostDeniesWhenUnitCostNull (phpunit) — the guard denies posting for a valuation without a unit cost. The test does not assert the logged reason `unitCost_missing`.
 
@@ -174,6 +176,8 @@ The same skip conditions as REQ-CG-002 apply (absent config, absent
   - Cr `1800 GR/IR clearing` € 250,00
   - `subLedgerType: "inventory"`, `subLedgerRef` pointing to the
     `InventoryValuation` UUID.
+
+@e2e exclude covered by tests/Unit/Service/GRIRClearingInventoryConfigTest.php::testReceiptHitsTheConfiguredAccountsWithTheSubLedgerReference (phpunit)
 
 #### Scenario: GR/IR clearing clears when AP invoice is posted
 @e2e exclude partly covered by tests/Unit/Service/GRIRClearingServiceTest.php::testSettleGRIRPostingMaterialisesBalancedSettlementLines (phpunit) — the settlement debits the GR/IR clearing account and credits the payables account of the approved match. Not covered: that account 1800 nets to zero against the receipt posting of the same line.
@@ -240,6 +244,8 @@ The same skip conditions as REQ-CG-002 apply.
   - `subLedgerType: "inventory"`, `subLedgerRef` pointing to the
     `InventoryValuation` UUID.
 
+@e2e exclude covered by tests/Unit/Service/InventorySubLedgerPostingTest.php::testAdjustmentLinesCarryTheSubLedgerFields (phpunit)
+
 #### Scenario: Positive count variance posts a credit to Inventory Adjustment
 @e2e exclude partly covered by tests/Unit/Lifecycle/InventoryPostingGuardTest.php::testCanPostVariancePermitsPositiveDelta and ::testDirectionPositiveReturnsPositive (phpunit: a positive delta is allowed and has the positive direction). Not covered: this scenario's figures, 43.75 on 1400 and 7100.
 
@@ -295,6 +301,8 @@ on `GLTransaction.post` per T1 REQ-GL-005.
 - **WHEN** its `GLLine` rows are inspected
 - **THEN** both lines MUST carry `subLedgerType: "inventory"` and the
   same `subLedgerRef` UUID pointing to the source `InventoryValuation`.
+
+@e2e exclude covered by tests/Unit/Service/GRIRClearingInventoryConfigTest.php::testTheValuationIsFoundThroughTheReceiptMove (phpunit)
 
 ### REQ-CG-006: Inventory GL Posting MUST be reachable through the shillinq manifest navigation
 

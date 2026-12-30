@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Repair;
 
 require_once __DIR__ . '/Support/FunctionShadow.php';
 
+use OCA\Shillinq\Tests\Support\DataSets;
 use OCA\Shillinq\Repair\InitializeSettings;
 use OCA\Shillinq\Service\BbvSeedService;
 use OCA\Shillinq\Service\Migration\RevenueContractRenameMigrator;
@@ -238,6 +239,15 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	}//end seeders()
 
 	/**
+	 * The first 4 columns of seeders().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function seedersLeading4(): array {
+		return DataSets::leading(sets: self::seeders(), count: 4);
+	}//end seedersLeading4()
+
+	/**
 	 * Run one seeder with or without the consultancy arguments.
 	 *
 	 * @param string $seeder      The seeder method.
@@ -273,7 +283,7 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('seeders')]
+	#[DataProvider('seedersLeading4')]
 	public function testMissingSeedFileIsSkipped(string $seeder, string $file, string $label, bool $consultancy): void {
 		$this->missing($file);
 
@@ -294,7 +304,7 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('seeders')]
+	#[DataProvider('seedersLeading4')]
 	public function testUnreadableSeedFileIsSkipped(string $seeder, string $file, string $label, bool $consultancy): void {
 		$this->contents([$file => false]);
 
@@ -315,7 +325,7 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('seeders')]
+	#[DataProvider('seedersLeading4')]
 	public function testInvalidSeedFileIsSkipped(string $seeder, string $file, string $label, bool $consultancy): void {
 		$this->contents([$file => '{"broken":']);
 

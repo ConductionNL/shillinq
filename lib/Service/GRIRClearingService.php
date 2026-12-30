@@ -82,6 +82,7 @@ use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\GRIRClearingServiceInterface;
+use OCA\Shillinq\Service\Inventory\ReceiptValuationLookup;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
@@ -406,8 +407,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 			return $this->notPosted(message: 'Accepted quantity yields a zero or negative clearing amount; skipped');
 		}
 
-		$run->debitAccount = $this->resolvePoLineAccount(poLine: $run->poLine);
-		$run->creditAccount = $this->grIrClearingAccount(toleranceProfileId: $this->toleranceProfileId(poLine: $run->poLine));
+		$this->resolveClearingAccounts(run: $run);
 		$refusal = $this->clearingAccountRefusal(run: $run);
 		if ($refusal === null) {
 			$this->describeClearing(run: $run);
@@ -415,6 +415,107 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 
 		return $refusal;
 	}//end prepareClearing()
+
+	/**
+	 * Set the clearing run's debit and credit accounts: the PO line and the
+	 * clearing configuration first, then the active inventory configuration.
+	 *
+	 * @param GRIRClearingRun $run The clearing run.
+	 *
+	 * @return void
+	 */
+	private function resolveClearingAccounts(GRIRClearingRun $run): void {
+		$run->debitAccount = $this->resolvePoLineAccount(poLine: $run->poLine);
+		$run->creditAccount = $this->grIrClearingAccount(toleranceProfileId: $this->toleranceProfileId(poLine: $run->poLine));
+		$this->applyInventoryConfig(run: $run);
+	}//end resolveClearingAccounts()
+
+	/**
+	 * The administration's active InventoryGLConfig row, or null.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string,mixed>|null The config row.
+	 */
+	private function inventoryConfig(string $administrationId): ?array {
+		return (new PostedTransactionLookup(
+			objectService: $this->objectService,
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			source: 'GRIRClearingService'
+		))->activeInventoryConfig(administrationId: $administrationId);
+	}//end inventoryConfig()
+
+	/**
+	 * Take the receipt's accounts from the administration's active
+	 * InventoryGLConfig, so the entry hits the accounts the administration
+	 * chose and its lines carry the inventory sub-ledger reference.
+	 *
+	 * A PO line that names its own GL account, and a ToleranceProfile that
+	 * names its own clearing account, keep them; the config fills the rest.
+	 * Without an active config nothing changes.
+	 *
+	 * @param GRIRClearingRun $run The clearing run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-cogs-posting/spec.md
+	 */
+	private function applyInventoryConfig(GRIRClearingRun $run): void {
+		$config = $this->inventoryConfig(administrationId: $run->administrationId);
+		if ($config === null) {
+			return;
+		}
+
+		if (trim((string)($run->poLine['glAccount'] ?? '')) === '') {
+			$run->debitAccount = trim((string)($config['inventoryAssetAccountNumber'] ?? ''));
+		}
+
+		if ($this->hasProfileClearingAccount(poLine: $run->poLine) === false) {
+			$run->creditAccount = trim((string)($config['grIrClearingAccountNumber'] ?? ''));
+		}
+
+		$run->inventoryReceipt = true;
+		$run->valuationId = $this->receiptValuationId(run: $run);
+	}//end applyInventoryConfig()
+
+	/**
+	 * The valuation id of the receipt line: the one the line names, else the
+	 * one read back through the receipt's StockMove; '' when there is none yet.
+	 *
+	 * @param GRIRClearingRun $run The clearing run.
+	 *
+	 * @return string The valuation id.
+	 */
+	private function receiptValuationId(GRIRClearingRun $run): string {
+		$named = trim((string)($run->grnLine['inventoryValuationId'] ?? ''));
+		if ($named !== '') {
+			return $named;
+		}
+
+		return (new ReceiptValuationLookup(records: $this->records(), administrationId: $run->administrationId))->valuationIdFor(
+			grnNumber: (string)($run->grn['grnNumber'] ?? ''),
+			grnLineId: (string)($run->grnLine['id'] ?? ($run->grnLine['@self']['id'] ?? ''))
+		);
+	}//end receiptValuationId()
+
+	/**
+	 * Whether the PO line's ToleranceProfile names its own clearing account.
+	 *
+	 * @param array<string,mixed> $poLine The PO line.
+	 *
+	 * @return bool True when the profile overrides the clearing account.
+	 */
+	private function hasProfileClearingAccount(array $poLine): bool {
+		$profileId = $this->toleranceProfileId(poLine: $poLine);
+		if ($profileId === null || $profileId === '') {
+			return false;
+		}
+
+		$profile = $this->records()->findOne(schema: self::SCHEMA_TOLERANCE_PROFILE, filters: ['id' => $profileId]);
+
+		return $profile !== null && trim((string)($profile['grIrClearingAccount'] ?? '')) !== '';
+	}//end hasProfileClearingAccount()
 
 	/**
 	 * The not-posted result when a clearing account is not configured.
@@ -1175,7 +1276,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 					'projectCode' => $line['projectCode'],
 					'periodId' => ($transaction['periodId'] ?? ''),
 					'administrationId' => $administrationId,
-				]
+				] + $this->subLedgerFields(line: $line)
 			);
 			$lineNumber++;
 		}
@@ -1188,6 +1289,26 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 			'message' => 'GR/IR posting materialised',
 		];
 	}//end persistPosting()
+
+	/**
+	 * The sub-ledger type and reference a posting line carries, if any.
+	 *
+	 * @param array<string,mixed> $line The posting line.
+	 *
+	 * @return array<string,string> subLedgerType and subLedgerRef, empty when the line has none.
+	 */
+	private function subLedgerFields(array $line): array {
+		$fields = [];
+		if (($line['subLedgerType'] ?? '') !== '') {
+			$fields['subLedgerType'] = (string)$line['subLedgerType'];
+		}
+
+		if (($line['subLedgerRef'] ?? '') !== '') {
+			$fields['subLedgerRef'] = (string)$line['subLedgerRef'];
+		}
+
+		return $fields;
+	}//end subLedgerFields()
 
 	/**
 	 * Resolve the GL account number from the PO line, with a defensive

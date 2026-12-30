@@ -46,7 +46,7 @@ final class VATReturnServiceNormaliseRowTest extends TestCase {
 	 * @return void
 	 */
 	public function testJsonSerializeIsPreferredOverGetObject(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'r1', 'via' => 'jsonSerialize']);
 		$entity->method('getObject')->willReturn(['id' => 'r1', 'via' => 'getObject']);
 
@@ -61,7 +61,7 @@ final class VATReturnServiceNormaliseRowTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetObjectIsTheFallbackWhenJsonSerializeYieldsNoArray(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn('not-an-array');
 		$entity->method('getObject')->willReturn(['id' => 'r1', 'via' => 'getObject']);
 
@@ -78,13 +78,13 @@ final class VATReturnServiceNormaliseRowTest extends TestCase {
 	 * @return VATReturnService
 	 */
 	private function serviceFinding(ObjectEntityInterface $entity): VATReturnService {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('setRegister')->willReturnSelf();
 		$objectService->method('setSchema')->willReturnSelf();
 		$objectService->method('find')->willReturn($entity);
 
 		return new VATReturnService(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			logger: new NullLogger(),
 			objectService: $objectService,
 		);

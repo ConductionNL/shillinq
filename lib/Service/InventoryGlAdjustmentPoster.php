@@ -256,7 +256,7 @@ class InventoryGlAdjustmentPoster {
 			'amount' => $posting->amount(),
 			'currency' => 'EUR',
 			'description' => $posting->description,
-		];
+		] + $posting->subLedgerFields();
 	}//end legLine()
 
 	/**

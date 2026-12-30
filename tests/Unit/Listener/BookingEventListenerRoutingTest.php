@@ -97,10 +97,10 @@ class BookingEventListenerRoutingTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: BookingNotificationService::class);
+		$this->service = $this->createMock(type: BookingNotificationService::class);
 		$this->listener = new BookingEventListener(
 			notificationService: $this->service,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end setUp()
 

@@ -42,11 +42,11 @@ class ProgrammabegrotingServiceTest extends TestCase {
 	 * @return ProgrammabegrotingService
 	 */
 	private function service(array $rowsBySchema, string $register = 'shillinq'): ProgrammabegrotingService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($register);
 
 		$schema = '';
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('setRegister')->willReturnSelf();
 		$objectService->method('setSchema')->willReturnCallback(
 			static function (string|int $s) use ($objectService, &$schema): ObjectServiceInterface {

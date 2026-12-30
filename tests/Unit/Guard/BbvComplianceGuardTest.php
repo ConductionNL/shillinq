@@ -78,8 +78,8 @@ class BbvComplianceGuardTest extends TestCase {
 		parent::setUp();
 
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 		$this->appConfig->method('getValueInt')->willReturn(5000000);
@@ -588,9 +588,9 @@ class BbvComplianceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testHistoricPostingIsExemptFromClassification(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$appConfig->method('getValueString')
 			->willReturnCallback(function (string $appId, string $key, string $default): string {
