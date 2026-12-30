@@ -194,6 +194,7 @@ Services are grouped via a flat `serviceCategory` field (string). No hierarchica
 category register exists in T1. Nested/hierarchical category management deferred to T2+.
 
 #### Scenario: Services grouped by category
+@e2e exclude covered in part by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheCategoryIsAFlatTextField (phpunit): serviceCategory is a flat, length-limited text field with no hierarchy; the grouped display in the booking UI is not asserted there
 
 - **GIVEN** services with `serviceCategory: "Hair Services"` and `serviceCategory: "Skincare"`
 - **WHEN** the booking UI queries by category
