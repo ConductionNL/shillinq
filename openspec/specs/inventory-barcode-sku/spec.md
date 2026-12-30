@@ -191,6 +191,8 @@ objects without these fields remain valid.
 - **WHEN** the product is read from the register
 - **THEN** the product MUST validate successfully (fields are optional).
 
+@e2e exclude covered by tests/Unit/Scenario/InventoryItemBarcodeFieldsScenarioTest.php::testAnItemWithoutTheBarcodeFieldsStillValidates (phpunit)
+
 #### Scenario: New product can be created with barcode template
 
 - **GIVEN** the `InventoryItem` schema is patched with the three fields
