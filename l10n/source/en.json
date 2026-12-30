@@ -7129,7 +7129,8 @@
         "Less than {days} days before the start: a fee of {amount}": "Less than {days} days before the start: a fee of {amount}",
         "Less than {days} days before the start: a fee of {percentage} percent": "Less than {days} days before the start: a fee of {percentage} percent",
         "The appointment could not be cancelled.": "The appointment could not be cancelled.",
-        "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.": "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back."
+        "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.": "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.",
+        "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider.": "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

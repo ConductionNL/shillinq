@@ -130,29 +130,59 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The id of the appointment being cancelled.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
+		 */
 		appointmentId() {
 			return String(this.appointment?.appointmentId || '')
 		},
 
+		/**
+		 * The late-fee brackets of the policy recorded on the appointment.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
+		 */
 		brackets() {
 			const list = this.appointment?.appliedPolicy?.lateFeeBrackets
 			return Array.isArray(list) ? list : []
 		},
 
+		/**
+		 * The appointment time as one line.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
+		 */
 		when() {
 			const start = this.appointment?.startTime || ''
 			const end = this.appointment?.endTime || ''
 			return end ? t('shillinq', '{start} to {end}', { start, end }) : (start || '—')
 		},
 
+		/**
+		 * The fee and refund the recorded policy gives for a cancellation now.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
+		 */
 		estimate() {
 			return estimateRefund(this.appointment)
 		},
 
+		/**
+		 * The fee kept once the refund is known.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
+		 */
 		fee() {
 			return Math.max(0, Number(this.appointment?.appointmentCost || 0) - Number(this.result?.refundAmount || 0))
 		},
 
+		/**
+		 * The reasons an administrator can pick, labelled.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
+		 */
 		reasonOptions() {
 			const labels = {
 				customer_request: t('shillinq', 'The customer asked for it'),
@@ -165,6 +195,11 @@ export default {
 			return CANCEL_REASONS.map((id) => ({ id, label: labels[id] }))
 		},
 
+		/**
+		 * The refund status as a label.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
+		 */
 		refundStatusLabel() {
 			const labels = {
 				pending: t('shillinq', 'Pending'),
@@ -183,6 +218,8 @@ export default {
 		 *
 		 * @param {number|string} cents The amount in cents.
 		 * @return {string} The amount, for example "EUR 80,00".
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
 		 */
 		money(cents) {
 			return 'EUR ' + (Number(cents || 0) / 100).toFixed(2).replace('.', ',')
@@ -193,6 +230,8 @@ export default {
 		 *
 		 * @param {object} bracket The bracket: daysBeforeStart, feeType, feeAmount.
 		 * @return {string} The sentence.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
 		 */
 		bracketText(bracket) {
 			const days = Number(bracket?.daysBeforeStart || 0)
@@ -202,6 +241,11 @@ export default {
 			return t('shillinq', 'Less than {days} days before the start: a fee of {percentage} percent', { days, percentage: Number(bracket?.feeAmount || 0) })
 		},
 
+		/**
+		 * Cancel the appointment through the route and keep the answer.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
+		 */
 		async submit() {
 			this.submitting = true
 			this.error = ''
@@ -216,6 +260,11 @@ export default {
 			}
 		},
 
+		/**
+		 * Close the dialog, handing the result to the opener.
+		 *
+		 * @spec openspec/specs/bookings-cancellation-rules/spec.md#scenario-admin-cancels-an-appointment
+		 */
 		close() {
 			this.$emit('close', this.result)
 		},
