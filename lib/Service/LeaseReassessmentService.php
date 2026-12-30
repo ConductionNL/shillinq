@@ -93,6 +93,7 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 	 * @param LoggerInterface $logger Logger (no stack traces to client).
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param LeaseDecideskWebhookService|null $decideskWebhook Optional decidesk webhook delivery service.
+	 * @param ExemptLeaseReclassificationBooking|null $exemptReclassification Reclassifies an extended short-term-exempt lease.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -100,6 +101,7 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ?LeaseDecideskWebhookService $decideskWebhook = null,
+		private readonly ?ExemptLeaseReclassificationBooking $exemptReclassification = null,
 	) {
 	}//end __construct()
 
@@ -308,15 +310,56 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 			return null;
 		}
 
-		$run = new LeaseRemeasurementRun(
+		if ($this->reclassifiesExemptLease(lease: $lease, change: $change) === true) {
+			return [
+				'eventType'       => 'exempt-lease-reclassification',
+				'leaseContractId' => $request->leaseContractId,
+				'classification'  => LeaseExemptionClassifier::CAPITALISED,
+			];
+		}
+
+		return $this->persistEvent(request: $request, run: $this->modificationRun(lease: $lease, change: $change));
+	}//end remeasureModification()
+
+	/**
+	 * The remeasurement run of a modification: the new terms merged over the lease.
+	 *
+	 * @param array<string,mixed> $lease  The lease before the change.
+	 * @param LeaseTermsChange    $change The new terms and the selected approach.
+	 *
+	 * @return LeaseRemeasurementRun
+	 */
+	private function modificationRun(array $lease, LeaseTermsChange $change): LeaseRemeasurementRun {
+		return new LeaseRemeasurementRun(
 			eventType: $this->resolveModificationEventType(newTerms: $change->newTerms),
 			approach: $change->validApproach(),
 			defaultTrigger: 'Lease terms modified',
 			lease: $lease,
 			newLease: array_merge($lease, $change->newTerms)
 		);
-		return $this->persistEvent(request: $request, run: $run);
-	}//end remeasureModification()
+	}//end modificationRun()
+
+	/**
+	 * Reclassify a short-term-exempt lease whose term the change extends past 12 months (REQ-LE-007).
+	 *
+	 * @param array<string,mixed> $lease  The lease before the change.
+	 * @param LeaseTermsChange    $change The modification.
+	 *
+	 * @return bool Whether the lease was reclassified, so no remeasurement follows.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-007-exempt-leases-do-not-have-fixed-asset-records-or-payment-schedules
+	 */
+	private function reclassifiesExemptLease(array $lease, LeaseTermsChange $change): bool {
+		$term = (int) ($change->newTerms['nonCancellableTermMonths'] ?? 0);
+		if ($this->exemptReclassification === null || $term <= 0) {
+			return false;
+		}
+
+		return $this->exemptReclassification->reclassify(
+			lease: $lease,
+			term: ['months' => $term, 'from' => (string) ($change->newTerms['effectiveDate'] ?? date('Y-m-d'))]
+		);
+	}//end reclassifiesExemptLease()
 
 	/**
 	 * Record an impairment write-down for the request's lease.

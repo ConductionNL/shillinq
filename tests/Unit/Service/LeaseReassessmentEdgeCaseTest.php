@@ -24,11 +24,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Service\ExemptLeaseReclassificationBooking;
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
 use OCA\Shillinq\Service\LeaseDecideskWebhookService;
 use OCA\Shillinq\Service\LeaseReassessmentService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use OCA\Shillinq\Service\LeaseTermsChange;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -48,6 +50,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 #[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
+#[UsesClass(LeaseTermsChange::class)]
 final class LeaseReassessmentEdgeCaseTest extends TestCase {
 
 	/**
@@ -64,10 +67,11 @@ final class LeaseReassessmentEdgeCaseTest extends TestCase {
 	 * @param bool                           $failCount    Throw when counting prior events.
 	 * @param bool                           $failSave     Throw on save.
 	 * @param LeaseDecideskWebhookService|null $webhook   Optional decidesk webhook.
+	 * @param ExemptLeaseReclassificationBooking|null $reclassification Optional exempt-lease reclassification.
 	 *
 	 * @return array{0:LeaseReassessmentService,1:object}
 	 */
-	private function buildService(array $leases, bool $failCount = false, bool $failSave = false, ?LeaseDecideskWebhookService $webhook = null): array {
+	private function buildService(array $leases, bool $failCount = false, bool $failSave = false, ?LeaseDecideskWebhookService $webhook = null, ?ExemptLeaseReclassificationBooking $reclassification = null): array {
 		$stub = new class($leases, $failCount, $failSave) {
 
 			/**
@@ -164,6 +168,7 @@ final class LeaseReassessmentEdgeCaseTest extends TestCase {
 			logger: $this->logger,
 			objectService: new DuckObjectServiceAdapter($stub),
 			decideskWebhook: $webhook,
+			exemptReclassification: $reclassification,
 		);
 
 		return [$service, $stub];
@@ -333,4 +338,40 @@ final class LeaseReassessmentEdgeCaseTest extends TestCase {
 		self::assertCount(1, $stub->saved);
 
 	}//end testThrowingDecideskWebhookIsSuppressed()
+
+	/**
+	 * Extending an exempt lease past 12 months reclassifies it instead of remeasuring it.
+	 *
+	 * @return void
+	 */
+	public function testExtendingAnExemptLeasePastTwelveMonthsReclassifiesIt(): void {
+		$lease = $this->lease(['classification' => 'short-term-exempt', 'nonCancellableTermMonths' => 12]);
+		$booking = $this->createMock(ExemptLeaseReclassificationBooking::class);
+		$booking->expects(self::once())->method('reclassify')
+			->with($lease, ['months' => 24, 'from' => '2024-03-01'])
+			->willReturn(true);
+		[$service, $stub] = $this->buildService(leases: [$lease], reclassification: $booking);
+
+		$event = $service->recordModification('lease-v', 'adm-1', ['nonCancellableTermMonths' => 24, 'effectiveDate' => '2024-03-01']);
+
+		self::assertSame('exempt-lease-reclassification', $event['eventType']);
+		self::assertSame('IFRS16-capitalised', $event['classification']);
+		self::assertSame([], $stub->saved);
+	}//end testExtendingAnExemptLeasePastTwelveMonthsReclassifiesIt()
+
+	/**
+	 * A modification that does not end an exemption is remeasured as before.
+	 *
+	 * @return void
+	 */
+	public function testAModificationThatKeepsTheLeaseIsStillRemeasured(): void {
+		$booking = $this->createMock(ExemptLeaseReclassificationBooking::class);
+		$booking->method('reclassify')->willReturn(false);
+		[$service, $stub] = $this->buildService(leases: [$this->lease()], reclassification: $booking);
+
+		$event = $service->recordModification('lease-v', 'adm-1', ['nonCancellableTermMonths' => 48]);
+
+		self::assertNotSame('exempt-lease-reclassification', $event['eventType'] ?? '');
+		self::assertCount(1, $stub->saved);
+	}//end testAModificationThatKeepsTheLeaseIsStillRemeasured()
 }//end class

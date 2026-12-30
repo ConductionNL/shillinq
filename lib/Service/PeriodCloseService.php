@@ -73,6 +73,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 	 * @param LoggerInterface $logger Logger for diagnostics.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param LeaseDisclosureService|null $leaseDisclosures Stores the period's IFRS 16 disclosure table on close (REQ-LD-008).
+	 * @param ExemptLeaseExpenseBooking|null $exemptLeaseExpense Books the exempt-lease expense of each month before the close (REQ-LE-006).
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -81,6 +82,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ?LeaseDisclosureService $leaseDisclosures = null,
+		private readonly ?ExemptLeaseExpenseBooking $exemptLeaseExpense = null,
 	) {
 	}//end __construct()
 
@@ -148,6 +150,7 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 
 		$this->assertClosable(record: $record);
 		$this->assertSuspenseCleared(record: $record, administrationId: $administrationId);
+		$this->bookExemptLeaseExpense(record: $record, administrationId: $administrationId);
 
 		$record = $this->markClosed(record: $record, userId: $userId, periodId: $periodId);
 
@@ -315,6 +318,59 @@ class PeriodCloseService implements PeriodCloseServiceInterface {
 			);
 		}
 	}//end storeLeaseDisclosures()
+
+	/**
+	 * Book each month's expense of the administration's exempt leases before the period closes (REQ-LE-006).
+	 *
+	 * A lease without its expense account refuses the close with the error the spec names,
+	 * so the operator creates the account and closes again.
+	 *
+	 * @param array<string,mixed> $record           The period being closed.
+	 * @param string              $administrationId The administration scope.
+	 *
+	 * @return void
+	 *
+	 * @throws PeriodCloseException When an exempt lease has no expense account.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-exemptions/spec.md#req-le-006-exempt-lease-gl-postings-shall-use-dedicated-account-subtypes
+	 */
+	private function bookExemptLeaseExpense(array $record, string $administrationId): void {
+		$months = $this->closingMonths(record: $record);
+		if ($this->exemptLeaseExpense === null || $months === []) {
+			return;
+		}
+
+		$administration = (string)($record['administrationId'] ?? $administrationId);
+		try {
+			foreach ($months as $month) {
+				$this->exemptLeaseExpense->bookMonth(administrationId: $administration, month: $month);
+			}
+		} catch (ExemptLeaseAccountMissingException $e) {
+			throw new PeriodCloseException(message: 'Cannot close the period: '.$e->getMessage(), status: self::ERR_VALIDATION);
+		}
+	}//end bookExemptLeaseExpense()
+
+	/**
+	 * The months, as Y-m, from the period's start to its end; none when either date is missing or they are reversed.
+	 *
+	 * @param array<string,mixed> $record The PeriodClose record.
+	 *
+	 * @return list<string>
+	 */
+	private function closingMonths(array $record): array {
+		$start = substr((string)($record['startDate'] ?? ''), 0, 7);
+		$end   = substr((string)($record['endDate'] ?? ''), 0, 7);
+		if ($start === '' || $end === '' || $start > $end) {
+			return [];
+		}
+
+		$months = [];
+		for ($month = $start; $month <= $end; $month = date('Y-m', strtotime($month.'-01 +1 month'))) {
+			$months[] = $month;
+		}
+
+		return $months;
+	}//end closingMonths()
 
 	/**
 	 * Reopen a closed period: closed → open (REQ-PC-006, REQ-PC-008).
