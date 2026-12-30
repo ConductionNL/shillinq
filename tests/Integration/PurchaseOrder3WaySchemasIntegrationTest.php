@@ -227,6 +227,40 @@ final class PurchaseOrder3WaySchemasIntegrationTest extends TestCase {
 	}//end testPurchaseOrderLifecycleDeclared()
 
 	/**
+	 * A draft order cannot be patched to approved around its approval chain:
+	 * the only way out of draft is the `approve` transition, and that
+	 * transition is gated by the `purchase-order-approval` chain, which asks a
+	 * teamleider for any amount above zero (OpenRegister answers a patched
+	 * approval with `approval-chain-pending`).
+	 *
+	 * @return void
+	 */
+	public function testPatchedApprovalIsGatedByTheApprovalChain(): void {
+		$components = $this->loadMergedComponents();
+		$po = $components['schemas']['PurchaseOrder'];
+		$transitions = $po['x-openregister-lifecycle']['transitions'];
+
+		$leavingDraft = [];
+		foreach ($transitions as $name => $transition) {
+			if (($transition['from'] ?? null) === 'draft' && ($transition['to'] ?? null) === 'approved') {
+				$leavingDraft[] = $name;
+			}
+		}
+
+		self::assertSame(['approve'], $leavingDraft, 'Only `approve` may take a draft order to approved.');
+
+		$chains = $po['x-openregister-approval-chains'];
+		self::assertArrayHasKey('purchase-order-approval', $chains);
+		$chain = $chains['purchase-order-approval'];
+		self::assertSame('approve', $chain['transition']);
+		self::assertSame('totalExclVat', $chain['amountField']);
+		self::assertTrue($chain['separationOfDuties']);
+		self::assertSame('teamleider', $chain['approvers'][0]['role']);
+		self::assertSame(1, $chain['approvers'][0]['minAmount'], 'Any non-zero order needs the first approver.');
+
+	}//end testPatchedApprovalIsGatedByTheApprovalChain()
+
+	/**
 	 * GoodsReceiptNote lifecycle: draft → received → quality_checked →
 	 * accepted → rejected.
 	 *
