@@ -115,6 +115,7 @@ The system SHALL satisfy this requirement: The `APTransaction` schema SHALL decl
 Schema.org annotation: `schema:Invoice`.
 
 #### Scenario: Schema validator accepts a 1-line invoice
+@e2e exclude covered in part by tests/Unit/Scenario/AccountsPayableInvoiceSchemaScenariosTest.php::testAOneLineReceivedInvoiceValidatesAndOneWithoutLinesDoesNot (phpunit): a one-line invoice validates, one without lines or without a line account does not; the auto-set due date is not asserted, the schema requires dueDate and no code here derives it from the payee's payment terms
 
 - **GIVEN** the schema
 - **WHEN** a received invoice with one line referencing an existing `Account` is

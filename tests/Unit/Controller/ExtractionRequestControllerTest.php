@@ -700,6 +700,37 @@ final class ExtractionRequestControllerTest extends TestCase {
 	}//end testSuggestGlAccountDegradesWhenProviderUnavailable()
 
 	/**
+	 * An honest empty `suggestedAccounts: []` from docudesk is "no suggestion available": the
+	 * answer carries no suggestion, nothing is invented and nothing is cached on the draft.
+	 *
+	 * @spec openspec/specs/gl-account-suggestion-consume/spec.md#docudesk-returns-an-empty-suggestion-result
+	 *
+	 * @return void
+	 */
+	public function testSuggestGlAccountTreatsAnEmptyResultAsNoSuggestion(): void {
+		$this->stubRows['SupplierInvoice'] = [
+			['id' => 'draft-1', 'administrationId' => 'adm-1', 'docudeskExtractionId' => 'ext-123'],
+		];
+
+		$this->candidateService->method('activeCandidates')->willReturn([['code' => '4300', 'label' => 'Kantoorkosten']]);
+		$this->suggestionClient->method('requestSuggestion')->willReturn(
+			[
+				'success' => true,
+				'statusCode' => 200,
+				'error' => null,
+				'suggestion' => ['extractionId' => 'ext-123', 'suggestedAccounts' => [], 'source' => 'none'],
+			]
+		);
+
+		$response = $this->buildController()->suggestGlAccount(id: 'draft-1', schema: 'SupplierInvoice');
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertNull($response->getData()['suggestion']);
+		self::assertSame('no-suggestion', $response->getData()['reason']);
+		self::assertSame([], $this->savedObjects);
+
+	}//end testSuggestGlAccountTreatsAnEmptyResultAsNoSuggestion()
+
+	/**
 	 * REQ-GAC-006 / ADR-005: suggestGlAccount() masks a draft in another
 	 * administration as 404, never 403 (IDOR guard).
 	 *

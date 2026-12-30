@@ -123,4 +123,54 @@ final class ServiceCatalogueScenariosTest extends TestCase
         $this->assertArrayNotHasKey('items', $category, 'no hierarchy in this tier');
         $this->assertArrayHasKey('maxLength', $category);
     }//end testTheCategoryIsAFlatTextField()
+
+    /**
+     * Scenario: Schema validator accepts a minimal service. The scenario's example omits `serviceId`, which the merged
+     * schema requires (operator-assigned), so the minimal service here carries it and a missing one is not accepted.
+     *
+     * @spec openspec/specs/bookings-service-catalog/spec.md#scenario-schema-validator-accepts-a-minimal-service
+     *
+     * @return void
+     */
+    public function testAMinimalServiceMeetsTheSchema(): void
+    {
+        $schema  = $this->schema();
+        $service = [
+            'serviceId' => 'haircut',
+            'name' => 'Haircut',
+            'code' => 'haircut',
+            'duration' => 30,
+            'basePrice' => 25.00,
+            'currency' => 'EUR',
+            'serviceCategory' => 'Hair',
+            'status' => 'active',
+            'administrationId' => 'adm-1',
+        ];
+
+        foreach ($schema['required'] as $field) {
+            $this->assertTrue(
+                array_key_exists($field, $service) === true || array_key_exists('default', $schema['properties'][$field]) === true,
+                'the minimal service carries or defaults the required field ' . $field
+            );
+        }
+
+        foreach ($service as $field => $value) {
+            $this->assertArrayHasKey($field, $schema['properties'], $field . ' is declared');
+            $type = $schema['properties'][$field]['type'];
+            $this->assertTrue(
+                match ($type) {
+                    'integer' => is_int($value),
+                    'number' => is_int($value) || is_float($value),
+                    'string' => is_string($value),
+                    default => false,
+                },
+                $field . ' has the declared type ' . $type
+            );
+        }
+
+        $this->assertContains('serviceId', $schema['required'], 'the spec example omits a required field');
+        $this->assertContains($service['status'], $schema['properties']['status']['enum']);
+        $this->assertGreaterThanOrEqual($schema['properties']['duration']['minimum'], $service['duration']);
+        $this->assertGreaterThanOrEqual($schema['properties']['basePrice']['minimum'], $service['basePrice']);
+    }//end testAMinimalServiceMeetsTheSchema()
 }//end class
