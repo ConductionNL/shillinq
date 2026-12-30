@@ -44,6 +44,7 @@ use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Tests\Unit\Service\Bank\LifecycleFaithfulTransitionEngine;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use OCP\Lock\ILockingProvider;
 use PHPUnit\Framework\TestCase;
@@ -135,7 +136,7 @@ final class CommercialInvoiceFactsScenariosTest extends TestCase {
 		$runner->runAll(now: new DateTimeImmutable(self::TODAY));
 
 		$states = [];
-		foreach ($store->setSchema('ARInvoice')->findAll([], _rbac: false, _multitenancy: false) as $row) {
+		foreach (ObjectRows::all(rows: $store->setSchema('ARInvoice')->findAll([], _rbac: false, _multitenancy: false)) as $row) {
 			$states[(string)$row['id']] = (string)$row['lifecycleState'];
 		}
 

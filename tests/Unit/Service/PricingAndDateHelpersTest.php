@@ -50,8 +50,8 @@ final class PricingAndDateHelpersTest extends TestCase {
 	public function testTheMarginIsRateLessCostAndItsPercentageIsOfTheCostPrice(): void {
 		$fields = (new UnitCostPricing(['soldUnits' => 4, 'unitLabel' => 'hour', 'appliedRate' => 60.0], 50.0))->fields();
 
-		$this->assertSame(10.0, $fields['marge']);
-		$this->assertSame(20.0, $fields['margePercentage']);
+		$this->assertSame(10.0, $fields['margin']);
+		$this->assertSame(20.0, $fields['marginPercentage']);
 		$this->assertSame(4.0, $fields['soldUnits']);
 		$this->assertSame('hour', $fields['unitLabel']);
 	}
@@ -60,8 +60,8 @@ final class PricingAndDateHelpersTest extends TestCase {
 		$none = (new UnitCostPricing(['soldUnits' => 0, 'appliedRate' => 10.0], 0.0))->fields();
 
 		$this->assertNull($none['soldUnits']);
-		$this->assertSame(10.0, $none['marge']);
-		$this->assertSame(1000.0, $none['margePercentage'], 'a zero cost price divides by one, not by zero');
+		$this->assertSame(10.0, $none['margin']);
+		$this->assertSame(1000.0, $none['marginPercentage'], 'a zero cost price divides by one, not by zero');
 	}
 
 	public function testADateIsInRangeOnItsFirstAndLastDayAndByItsDatePartOnly(): void {
