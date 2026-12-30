@@ -48,6 +48,8 @@ velocity.
 - **THEN** the rule MUST carry `inventoryStockId = <UUID of the InventoryStock>`,
   and the FK MUST resolve via OR's relation engine.
 
+@e2e exclude covered in part by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testReorderRuleCarriesTheIdOfItsStockRecord (phpunit: the merged register requires `inventoryStockId` as a string on the rule and refuses a rule without it). Not asserted: OpenRegister's relation engine resolving the id on a real save
+
 ### Requirement: REQ-IRA-002: The `InventoryReorderRule` schema SHALL declare a fixed minimum field set
 
 The system SHALL satisfy this requirement: The `InventoryReorderRule` schema SHALL declare a fixed minimum field set.
