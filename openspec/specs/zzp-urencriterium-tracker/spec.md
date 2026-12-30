@@ -90,7 +90,7 @@ december-dip), bekende vakantieperioden, en ingeplande opdrachten.
 - **WHEN** prognose wordt berekend
 - **THEN** moet die periode op 0 uren staan
 - **AND** moet kansBehaaldNorm dienovereenkomstig dalen
-@e2e exclude partly covered by tests/Unit/Service/UrenPrognoseServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). tests/Unit/Service/UrenPrognosePlannedHolidayTest.php::testPlannedHolidayLowersForecastAndChanceOfNorm (phpunit) runs this scenario's own range, 15 July to 9 August: July and August are halved, September is untouched, the year falls under 1225 hours and kansBehaaldNorm drops with it. That a partial month is cut down to the exact days that remain, rather than halved, is not built, so it is not asserted.
+@e2e exclude partly covered by tests/Unit/Service/HoursForecastServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). tests/Unit/Service/UrenPrognosePlannedHolidayTest.php::testPlannedHolidayLowersForecastAndChanceOfNorm (phpunit) runs this scenario's own range, 15 July to 9 August: July and August are halved, September is untouched, the year falls under 1225 hours and kansBehaaldNorm drops with it. That a partial month is cut down to the exact days that remain, rather than halved, is not built, so it is not asserted.
 
 #### Scenario: Prognose past seizoenscorrectie toe
 
@@ -126,7 +126,9 @@ handelingsperspectieven.
 - **AND** moet de alert verwijzen naar de ziekteperiode als oorzaak
 @e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testOmslagToKritiek (phpunit: a switch to a higher severity builds an alert of urgency `CRITICAL` whose cause names the old and the new status and which carries at least three actions). That the cause names the sick period, and the switch to RISICO that the scenario describes, are not asserted.
 
-@e2e exclude an alert rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testSwitchAlertNamesTheSickPeriod) (phpunit)
+A sick day is a day registration with category `SICK`: it adds no hours, and saving it recalculates the forecast of its year.
+
+@e2e exclude an alert rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testSwitchAlertNamesTheSickPeriod), tests/Unit/Service/HoursForecastRecalculationTest.php and tests/Unit/Listener/SickDayForecastListenerTest.php (phpunit)
 
 ### Requirement: REQ-URC-004 Categorisatie en wegingsregels
 

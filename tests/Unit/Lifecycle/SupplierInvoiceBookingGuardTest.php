@@ -155,6 +155,7 @@ class SupplierInvoiceBookingGuardTest extends TestCase {
 
 		$this->assertFalse($result->isAllowed());
 		$this->assertStringContainsString('PO-2026-031', (string)$result->getMessage());
+		$this->assertStringContainsString('three-way match', (string)$result->getMessage());
 
 	}//end testAnOrderLinkedLineIsRefused()
 
