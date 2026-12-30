@@ -38,6 +38,7 @@ use OCA\Shillinq\Service\VATCalculationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCA\Shillinq\Service\Billing\PassThroughBilling;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -384,9 +385,8 @@ final class InvoiceGenerationGoldenTest extends TestCase {
 	 * @param array<string, mixed> $fields The request fields.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scenarios
 	 */
+	#[DataProvider('scenarios')]
 	public function testDraftMatchesTheSnapshot(array $fields): void {
 		$request = new InvoiceGenerationRequest(...$fields);
 		$invoice = $this->service->draftInvoice($request);
@@ -419,10 +419,10 @@ final class InvoiceGenerationGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider customerTerms
 	 *
 	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 	 */
+	#[DataProvider('customerTerms')]
 	public function testTheDraftIsDueTheCustomersPaymentTermAfterThePeriodEnd(?array $customer, string $dueDate, string $terms): void {
 		if ($customer !== null) {
 			$this->objectService->store['CustomerMaster'] = [

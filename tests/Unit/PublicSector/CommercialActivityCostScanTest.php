@@ -18,6 +18,8 @@ use OCA\Shillinq\Service\PublicSector\PublicSectorRecords;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -25,14 +27,13 @@ use Psr\Container\ContainerInterface;
  * REQ-WMO-014: the daily cross-subsidy check over the active commercial
  * activities with the real detector, one AlertLog per signal that validates
  * against the merged register schema, and no repeat while an alert is open.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\CommercialActivityCostScan
- * @uses   \OCA\Shillinq\Service\CrossSubsidyDetector
- * @uses   \OCA\Shillinq\Service\PublicSector\PublicSectorRecords
- * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\SettingsService
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\CommercialActivityCostScan::class)]
+#[UsesClass(\OCA\Shillinq\Service\CrossSubsidyDetector::class)]
+#[UsesClass(\OCA\Shillinq\Service\PublicSector\PublicSectorRecords::class)]
+#[UsesClass(\OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
 final class CommercialActivityCostScanTest extends TestCase {
 
 	private const TODAY = '2026-11-14';

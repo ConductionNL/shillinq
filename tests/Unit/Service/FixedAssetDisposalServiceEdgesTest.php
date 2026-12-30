@@ -32,6 +32,8 @@ use OCA\Shillinq\Service\FixedAssetDisposalService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\NonArrayPayloadEntity;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,13 +41,12 @@ use RuntimeException;
 
 /**
  * Edges of the disposal posting.
- *
- * @covers \OCA\Shillinq\Service\FixedAssetDisposalService
- * @uses   \OCA\Shillinq\Service\AssetDisposalRun
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\FixedAssetDisposalService::class)]
+#[UsesClass(\OCA\Shillinq\Service\AssetDisposalRun::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class FixedAssetDisposalServiceEdgesTest extends TestCase {
 
 	/**

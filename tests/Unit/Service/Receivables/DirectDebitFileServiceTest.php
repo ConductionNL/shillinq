@@ -32,20 +32,21 @@ use OCA\Shillinq\Service\Receivables\DirectDebitFileService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-SDD-012: generate writes the validated file onto the batch, or keeps it draft.
- *
- * @covers \OCA\Shillinq\Service\Receivables\DirectDebitFileService
- * @covers \OCA\Shillinq\Lifecycle\Action\GenerateDirectDebitFileAction
- * @uses   \OCA\Shillinq\Receivables\SepaPain008Generator
- * @uses   \OCA\Shillinq\Receivables\SepaPain008Validator
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
- * @uses   \OCA\Shillinq\Validation\IbanValidator
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Receivables\DirectDebitFileService::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\GenerateDirectDebitFileAction::class)]
+#[UsesClass(\OCA\Shillinq\Receivables\SepaPain008Generator::class)]
+#[UsesClass(\OCA\Shillinq\Receivables\SepaPain008Validator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
+#[UsesClass(\OCA\Shillinq\Validation\IbanValidator::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class DirectDebitFileServiceTest extends TestCase {
 
 	private const ADMIN = 'adm-1';

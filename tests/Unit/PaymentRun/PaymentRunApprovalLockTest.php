@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\PaymentRun;
 
 use OCA\Shillinq\PaymentRun\PaymentRunApprovalLock;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The run's state is read from its lifecycle state, else its status mirror.
- *
- * @covers \OCA\Shillinq\PaymentRun\PaymentRunApprovalLock
  */
+#[CoversClass(\OCA\Shillinq\PaymentRun\PaymentRunApprovalLock::class)]
 final class PaymentRunApprovalLockTest extends TestCase {
 	/**
 	 * The lifecycle state wins, is trimmed and lower-cased; the status is the fallback.

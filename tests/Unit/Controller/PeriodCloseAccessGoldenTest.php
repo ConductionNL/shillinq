@@ -28,6 +28,7 @@ use OCA\Shillinq\Service\PeriodCloseService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -144,9 +145,8 @@ final class PeriodCloseAccessGoldenTest extends TestCase {
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testRefusals(string $action): void {
 		$this->context->method('canAccess')->willReturnCallback(static fn (string $id): bool => $id !== 'adm-x');
 		$this->service->expects(self::never())->method(self::anything());

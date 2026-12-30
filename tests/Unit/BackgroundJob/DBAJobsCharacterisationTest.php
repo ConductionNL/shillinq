@@ -31,6 +31,7 @@ use OCA\Shillinq\BackgroundJob\DBAPortfolioAggregationJob;
 use OCA\Shillinq\Tests\Unit\BackgroundJob\Support\RecordingObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -200,9 +201,8 @@ final class DBAJobsCharacterisationTest extends TestCase {
 	 * @param bool $expected Whether they are a fixed monthly invoice.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invoiceSeries
 	 */
+	#[DataProvider('invoiceSeries')]
 	public function testFixedMonthlyInvoice(array $rows, bool $expected): void {
 		self::assertSame($expected, $this->flagJob()->detectVasteMaandfactuur($rows));
 

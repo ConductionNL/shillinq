@@ -25,15 +25,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\Vat;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tariff codes from invoice lines, the return box each line belongs in, and
  * the VAT arithmetic.
- *
- * @covers \OCA\Shillinq\Service\Vat\VatLineStamper
  */
+#[CoversClass(\OCA\Shillinq\Service\Vat\VatLineStamper::class)]
 final class VatLineStamperTest extends TestCase {
 
 	/**
@@ -76,10 +77,10 @@ final class VatLineStamperTest extends TestCase {
 	 * @param array<string, mixed> $line     The line.
 	 * @param string               $expected The tariff.
 	 *
-	 * @dataProvider saleLines
 	 *
 	 * @return void
 	 */
+	#[DataProvider('saleLines')]
 	public function testSaleTariff(array $line, string $expected): void {
 		$this->assertSame($expected, $this->stamper()->saleTariff($line));
 	}//end testSaleTariff()

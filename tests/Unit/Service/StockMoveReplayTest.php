@@ -21,14 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\StockMoveReplay;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Replays stock moves into lots and ages them.
- *
- * @covers \OCA\Shillinq\Service\StockMoveReplay
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\StockMoveReplay::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class StockMoveReplayTest extends TestCase {
 
 	/**

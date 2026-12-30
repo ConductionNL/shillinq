@@ -29,6 +29,7 @@ use OCA\Shillinq\Service\ServiceReceiptService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -132,9 +133,8 @@ final class ReceiptControllersGoldenTest extends TestCase {
 	 * @param string $invalidId Invalid-id message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testRefusals(string $kind, string $method, bool $hasId, string $serviceMethod, string $notFound, string $invalidId): void {
 		$this->service($kind);
 		$this->service->expects(self::never())->method(self::anything());
@@ -178,9 +178,8 @@ final class ReceiptControllersGoldenTest extends TestCase {
 	 * @param int $svcStatus The expected status for a service receipt.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runtimeRefusals
 	 */
+	#[DataProvider('runtimeRefusals')]
 	public function testRuntimeRefusals(string $message, int $grnStatus, int $svcStatus): void {
 		foreach (self::actions() as $action) {
 			$status = ($action[0] === 'grn' ? $grnStatus : $svcStatus);
@@ -207,9 +206,8 @@ final class ReceiptControllersGoldenTest extends TestCase {
 	 * @param string $idKey The id's log key.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testFailures(string $kind, string $method, bool $hasId, string $serviceMethod, string $notFound, string $invalidId, string $log, string $error, string $idKey): void {
 		$this->service($kind);
 		$this->service->method($serviceMethod)->willThrowException(new \Error('db'));

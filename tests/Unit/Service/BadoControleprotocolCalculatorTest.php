@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\BadoControleprotocolCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,10 +39,9 @@ use PHPUnit\Framework\TestCase;
  * does not apply to them.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\BadoControleprotocolCalculator
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\BadoControleprotocolCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class BadoControleprotocolCalculatorTest extends TestCase {
 
 	/**

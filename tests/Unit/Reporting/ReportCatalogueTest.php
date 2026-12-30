@@ -24,11 +24,10 @@ namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 
 use OCA\Shillinq\Reporting\ReportCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Reporting\ReportCatalogue
- */
+#[CoversClass(\OCA\Shillinq\Reporting\ReportCatalogue::class)]
 final class ReportCatalogueTest extends TestCase {
 
 	public function testEveryReportIdIsUnique(): void {

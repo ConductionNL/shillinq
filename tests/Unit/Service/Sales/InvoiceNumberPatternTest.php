@@ -24,13 +24,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\Sales;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Service\Sales\InvoiceNumberPattern;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIIC-001: the pattern of a series formats and reads its numbers.
- *
- * @covers \OCA\Shillinq\Service\Sales\InvoiceNumberPattern
  */
+#[CoversClass(\OCA\Shillinq\Service\Sales\InvoiceNumberPattern::class)]
 class InvoiceNumberPatternTest extends TestCase {
 	/**
 	 * The default pattern pads the counter to four digits after the year.

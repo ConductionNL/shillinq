@@ -31,16 +31,17 @@ use OCA\Shillinq\Reporting\CashFlowCalculator;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Reporting\Statement\VanDijkLedger;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The indirect cash-flow statement of a middelgrote BV, from a posted ledger.
- *
- * @covers \OCA\Shillinq\Reporting\CashFlowCalculator
- * @uses   \OCA\Shillinq\Reporting\StatementCalculator
- * @uses   \OCA\Shillinq\Reporting\StatementPeriods
- * @uses   \OCA\Shillinq\Service\FiscalYearContextService
  */
+#[CoversClass(\OCA\Shillinq\Reporting\CashFlowCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
+#[UsesClass(\OCA\Shillinq\Service\FiscalYearContextService::class)]
 final class Titel9CashFlowScenariosTest extends TestCase {
 
 	private const ADM = 'adm-bv';

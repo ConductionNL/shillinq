@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\PassThroughMarkupResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-STEB-004 / REQ-STEB-005: the most specific rule wins (customer and
  * category, customer, category, global), a percentage rule gives cost times
  * the rate, a fixed rule its value, and no rule passes the expense on at cost.
- *
- * @covers \OCA\Shillinq\Service\PassThroughMarkupResolver
  */
+#[CoversClass(\OCA\Shillinq\Service\PassThroughMarkupResolver::class)]
 final class PassThroughMarkupResolverTest extends TestCase {
 
 	/**

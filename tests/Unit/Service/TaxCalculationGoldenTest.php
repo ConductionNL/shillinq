@@ -21,22 +21,24 @@ use OCA\Shillinq\Service\TaxCalculationHelper;
 use OCA\Shillinq\Service\TaxCalculationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
 /**
  * Pins the deferred-tax period-end run before its methods are split.
  *
- * @covers \OCA\Shillinq\Service\TaxCalculationService
- * @uses   \OCA\Shillinq\Service\CategoryAmount
- * @uses   \OCA\Shillinq\Service\DeferredTaxRun
- * @uses   \OCA\Shillinq\Service\TaxCalculationHelper
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\TaxCalculationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\CategoryAmount::class)]
+#[UsesClass(\OCA\Shillinq\Service\DeferredTaxRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\TaxCalculationHelper::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class TaxCalculationGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/tax-calculation.golden.json';

@@ -23,17 +23,18 @@ use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * Pins the `API-Version` header, the deprecation of unversioned paths and the
  * problem details shape of API errors.
- *
- * @covers \OCA\Shillinq\Middleware\ApiContractMiddleware
- * @uses   \OCA\Shillinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Shillinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Shillinq\Middleware\ApiContractMiddleware::class)]
+#[UsesClass(\OCA\Shillinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Shillinq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiContractMiddlewareTest extends TestCase {
 
 	/**

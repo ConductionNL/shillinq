@@ -30,6 +30,7 @@ namespace OCA\Shillinq\Tests\Unit\Repair;
 use OCA\Shillinq\Repair\RetireCostProjectStep;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -194,13 +195,13 @@ class RetireCostProjectStepTest extends TestCase {
 	 * draft, active, on-hold → active
 	 * closed, archived        → archived
 	 *
-	 * @dataProvider lifecycleStateProvider
 	 *
 	 * @param string $sourceState The CostProject.lifecycleState input.
 	 * @param string $expectedState The expected AnalyticalDimension.lifecycleState.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('lifecycleStateProvider')]
 	public function testLifecycleStateMapping(string $sourceState, string $expectedState): void {
 		$source = [
 			'id' => 'cp-lc-' . $sourceState,

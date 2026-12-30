@@ -23,15 +23,16 @@ namespace OCA\Shillinq\Tests\Unit\Listener;
 use OCA\Shillinq\Kernel\Contracts\InboundPayableServiceInterface;
 use OCA\Shillinq\Listener\PayableRaisedListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only a PayableRaisedEvent reaches the payable service.
  *
- * @covers \OCA\Shillinq\Listener\PayableRaisedListener
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Listener\PayableRaisedListener::class)]
 final class PayableRaisedListenerTest extends TestCase {
 
 	/**

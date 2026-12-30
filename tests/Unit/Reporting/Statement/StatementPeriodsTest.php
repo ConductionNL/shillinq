@@ -22,15 +22,16 @@ namespace OCA\Shillinq\Tests\Unit\Reporting\Statement;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Reporting\StatementPeriods;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Statement date ranges and comparison columns.
- *
- * @covers \OCA\Shillinq\Reporting\StatementPeriods
- * @uses   \OCA\Shillinq\Kernel\Exception\StatementRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\StatementRefusedException::class)]
 class StatementPeriodsTest extends TestCase {
 
 	/**

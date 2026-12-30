@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\PurchaseOrderService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * An approval step without a role, or with order 0, notifies nobody.
- *
- * @covers \OCA\Shillinq\Service\PurchaseOrderService
  */
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrderService::class)]
 final class PurchaseOrderServiceCoverageTailTest extends TestCase {
 
 	/**

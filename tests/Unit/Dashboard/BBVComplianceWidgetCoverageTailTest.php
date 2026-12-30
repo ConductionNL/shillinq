@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Dashboard;
 
 use OCA\Shillinq\Dashboard\BBVComplianceWidget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * An object exposing neither getObject() nor an array jsonSerialize() yields an empty payload.
- *
- * @covers \OCA\Shillinq\Dashboard\BBVComplianceWidget
  */
+#[CoversClass(\OCA\Shillinq\Dashboard\BBVComplianceWidget::class)]
 final class BBVComplianceWidgetCoverageTailTest extends TestCase {
 
 	/**

@@ -31,6 +31,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -38,12 +40,11 @@ use Psr\Log\NullLogger;
  * Covers the held-period decision: anonymous 401, a bad decision or key 400, a foreign or missing profile 404,
  * a period that is not held 400, an unexpected failure 500 without its message, and issue and skip 200.
  *
- * @covers \OCA\Shillinq\Controller\HeldPeriodController
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\HeldPeriodDecision
- *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\HeldPeriodController::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\HeldPeriodDecision::class)]
 final class HeldPeriodControllerTest extends TestCase {
 	/**
 	 * The controller over one profile that holds the period 2027-01.

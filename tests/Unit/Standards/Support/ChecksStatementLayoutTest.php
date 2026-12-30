@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Support;
 
 use OCA\Shillinq\Standards\Support\ChecksStatementLayout;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,10 +46,9 @@ final class StatementLayoutProbe {
 }//end class
 
 /**
- * @covers \OCA\Shillinq\Standards\Support\ChecksStatementLayout
- *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Support\ChecksStatementLayout::class)]
 final class ChecksStatementLayoutTest extends TestCase {
 
 	/**

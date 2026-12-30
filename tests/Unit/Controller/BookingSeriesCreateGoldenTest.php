@@ -36,6 +36,7 @@ use OCA\Shillinq\Service\RecurringSeriesService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -47,10 +48,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Recurring series create golden tests.
  *
- * @covers \OCA\Shillinq\Controller\BookingDepthController
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\BookingDepthController::class)]
 final class BookingSeriesCreateGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/booking-series-create-golden.json';

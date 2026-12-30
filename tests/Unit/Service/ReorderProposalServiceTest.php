@@ -30,6 +30,8 @@ use OCA\Shillinq\Service\ReorderProposalService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -38,19 +40,18 @@ use Psr\Log\LoggerInterface;
  * rule, inside the rule's own administration, and never twice.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\ReorderProposalService
- * @covers \OCA\Shillinq\Service\PurchaseOrderService
- * @uses \OCA\Shillinq\Lifecycle\FrameworkAgreementDrawdownGuard
- * @uses \OCA\Shillinq\Lifecycle\SupplierQualificationGuard
- * @uses \OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter
- * @uses \OCA\Shillinq\Service\PurchaseOrderApprovalTiers
- * @uses \OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\ReorderProposalService::class)]
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrderService::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\FrameworkAgreementDrawdownGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\SupplierQualificationGuard::class)]
+#[UsesClass(\OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\PurchaseOrderApprovalTiers::class)]
+#[UsesClass(\OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class ReorderProposalServiceTest extends TestCase {
 
 	/**

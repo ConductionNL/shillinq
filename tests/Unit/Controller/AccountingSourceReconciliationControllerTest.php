@@ -32,6 +32,8 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -112,11 +114,10 @@ class FakeReconciliationPullEvent extends Event {
 
 /**
  * The reconciliation endpoint: membership, period validation, a refused source and a comparison.
- *
- * @covers \OCA\Shillinq\Controller\AccountingSourceReconciliationController
- * @covers \OCA\Shillinq\Service\Import\AccountingSourceReader
- * @uses \OCA\Shillinq\Service\Import\ReconciliationService
  */
+#[CoversClass(\OCA\Shillinq\Controller\AccountingSourceReconciliationController::class)]
+#[CoversClass(\OCA\Shillinq\Service\Import\AccountingSourceReader::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\ReconciliationService::class)]
 final class AccountingSourceReconciliationControllerTest extends TestCase {
 
 	/**

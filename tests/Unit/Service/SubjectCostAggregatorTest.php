@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SubjectCostAggregator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -32,9 +33,8 @@ use Psr\Log\NullLogger;
  * always LOWER than the truth, and nothing about it looks wrong on a case
  * detail page. So a partial rate set must yield `complete: false` and a null
  * cost, not a smaller number.
- *
- * @covers \OCA\Shillinq\Service\SubjectCostAggregator
  */
+#[CoversClass(\OCA\Shillinq\Service\SubjectCostAggregator::class)]
 class SubjectCostAggregatorTest extends TestCase {
 
 	/**

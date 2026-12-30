@@ -33,15 +33,16 @@ use OCA\Shillinq\Service\Billing\ProjectBillableHours;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * October 2026 on Renovatie Kade 12: Alice, Bram, Chris and Dana.
- *
- * @covers \OCA\Shillinq\Service\Billing\ProjectBillableHours
- * @uses   \OCA\Shillinq\Service\BillableRateService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Billing\ProjectBillableHours::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableRateService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ProjectBillableHoursTest extends TestCase {
 	/**
 	 * The administration.
