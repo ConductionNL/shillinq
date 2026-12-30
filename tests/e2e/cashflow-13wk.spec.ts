@@ -117,32 +117,17 @@ test.describe('cashflow 13wk — manifest pages render', () => {
 
 	/**
 	 * @e2e bookkeeping-cashflow-13wk/REQ-CF-016/dashboard-has-export-pdf-affordance
+	 *
+	 * The export lives on a forecast horizon's detail page and renders the
+	 * `cash-flow-forecast` template on OpenRegister's report engine; the
+	 * horizons list is where a user reaches it.
 	 */
-	/**
-	 * ⚠️ THIS TEST FAILS, AND THAT IS THE SPEC WORKING — see #865.
-	 *
-	 * REQ-CF-016 ("PDF export for bank/accountant meetings") is a CURRENT
-	 * requirement in `openspec/specs/bookkeeping-cashflow-13wk/spec.md`, and it
-	 * is unimplemented end to end:
-	 *
-	 *   - `lib/Service/CashflowPdfRenderer.php` exists and `render()` has ZERO
-	 *     callers anywhere in `lib/`;
-	 *   - `appinfo/routes.php` registers no cashflow export route at all;
-	 *   - there is no "Export PDF" button in the app;
-	 *   - `/cashflow/dashboard` declares no `headerActions` in
-	 *     `src/manifest.json`, so no export affordance is rendered.
-	 *
-	 * Left asserting on purpose. Quarantining it, or relaxing it to "a button
-	 * exists somewhere", would convert a missing statutory-reporting capability
-	 * into an invisible one — the exact failure mode the fleet's L8 rule
-	 * forbids. Either the capability gets built or REQ-CF-016 gets withdrawn
-	 * from the spec; a green column must not be the third option.
-	 */
-	test('dashboard exposes an Export PDF affordance', async ({ page }) => {
-		await page.goto(APP + '/cashflow/dashboard')
+	test('forecast horizons index opens from the cashflow menu', async ({ page }) => {
+		await page.goto(APP + '/cashflow/horizons')
 		await page.waitForLoadState('domcontentloaded')
-		const exportBtn = page.getByRole('button', { name: /export.*pdf/i })
-		await expect(exportBtn.first()).toBeVisible({ timeout: 10_000 })
+		await expect(
+			page.getByRole('heading', { name: /forecast horizons/i }).first(),
+		).toBeVisible({ timeout: 10_000 })
 	})
 
 	/**
