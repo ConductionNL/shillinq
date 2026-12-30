@@ -99,9 +99,9 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 			'BudgetTaskField',
 			'Indicator',
 			'Investering',
-			'Reserve',
+			'BudgetReserve',
 			'BudgetProvision',
-			'Paragraaf',
+			'BudgetParagraph',
 			'Meerjarenraming',
 			'BudgetAmendment',
 		];
@@ -169,10 +169,8 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 		// The merge is additive and non-destructive: every fragment schema is
 		// present in the merged set, no base schema is dropped, and the count
 		// grows by exactly the number of fragment schemas not already in the
-		// base. Some BBV schemas the fragment declares (Reserve and
-		// Paragraaf) are also shipped by the consolidated monolith, so the
-		// net delta is computed
-		// from the fragment rather than hard-coded to ten.
+		// base. The net delta is computed from the fragment rather than
+		// hard-coded to ten.
 		$fragSchemaKeys = array_keys($this->fragment()['components']['schemas']);
 		$netNew = count(array_diff($fragSchemaKeys, array_keys($base['components']['schemas'])));
 		self::assertSame($baseSchemaCount + $netNew, count($schemas));
@@ -215,9 +213,9 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 		$taskFieldByProgramma = [];
 		foreach ($objects as $object) {
 			$schema = $object['@self']['schema'];
-			if ($schema === 'Reserve') {
+			if ($schema === 'BudgetReserve') {
 				$expected = (int)round((($object['openingBalance'] + ($object['toevoegingen'] ?? 0)) - ($object['onttrekkingen'] ?? 0)) * 100);
-				self::assertSame($expected, (int)round($object['closingBalance'] * 100), 'Reserve eindsaldo must balance');
+				self::assertSame($expected, (int)round($object['closingBalance'] * 100), 'BudgetReserve eindsaldo must balance');
 			}
 
 			if ($schema === 'BudgetProvision') {
