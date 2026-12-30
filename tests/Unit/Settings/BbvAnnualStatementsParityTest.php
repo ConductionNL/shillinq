@@ -114,6 +114,38 @@ class BbvAnnualStatementsParityTest extends TestCase {
 	}//end testTheGeneralItemsGiveTheOldFigures()
 
 	/**
+	 * The annual-accounts part lists the old four parts, in the old order and with the old titles.
+	 *
+	 * Old output (golden), for the full statement: Overzicht van baten en lasten Ja, Balans Nee,
+	 * Rechtmatigheidsverantwoording empty (not given), Accountantsverklaring Ja. The engine shows the
+	 * stored value, not Ja or Nee; the spec delta names that difference.
+	 *
+	 * @return void
+	 */
+	public function testTheAnnualAccountsListTheOldParts(): void {
+		$section = self::section(key: 'annual-accounts');
+
+		self::assertSame(
+			expected: ['Overzicht van baten en lasten', 'Balans', 'Rechtmatigheidsverantwoording', 'Accountantsverklaring'],
+			actual: array_column(array: $section['columns'], column_key: 'title')
+		);
+
+		$annual = ['overviewRevenueExpenses' => true, 'balance' => false, 'auditorsStatement' => 'yes'];
+		$values = [];
+		foreach ($section['columns'] as $column) {
+			$value    = self::dotted(data: ['annualAccounts' => $annual], path: (string) $column['field']);
+			$values[] = match (true) {
+				$value === null => '',
+				(bool) $value === true => 'Ja',
+				default => 'Nee',
+			};
+		}
+
+		self::assertSame(expected: ['Ja', 'Nee', '', 'Ja'], actual: $values);
+
+	}//end testTheAnnualAccountsListTheOldParts()
+
+	/**
 	 * The fixed-asset rows give the old amounts and the old total.
 	 *
 	 * Old output (golden): Raadhuis EUR 5.000.000,00, Software EUR 12.000,50, total EUR 5.012.000,50.

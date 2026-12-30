@@ -131,12 +131,12 @@
           "type": "rows",
           "columns": [
             {
-              "field": "annualAccounts.balance",
-              "title": "Balans"
+              "field": "annualAccounts.overviewRevenueExpenses",
+              "title": "Overzicht van baten en lasten"
             },
             {
-              "field": "annualAccounts.overviewRevenueExpenses",
-              "title": "Overzicht baten en lasten"
+              "field": "annualAccounts.balance",
+              "title": "Balans"
             },
             {
               "field": "annualAccounts.lawfulnessAccountability",

@@ -23,3 +23,8 @@ Shillinq SHALL ship the BBV annual statements as the report template `statement-
 - GIVEN BbvStatement objects for several fiscal years
 - WHEN the template renders with the parameter fiscalYear
 - THEN only the statements of that year are read; this is a deliberate difference: the old generator also filtered on `administrationId`, which BbvStatement does not declare, so that filter matched nothing and it fell back to every statement
+
+#### Scenario: The annual-accounts part shows the stored values
+- GIVEN a BbvStatement whose annualAccounts parts are stored as true, false or absent
+- WHEN the template renders
+- THEN the four parts appear in the old order and with the old titles, each with its stored value; this is a deliberate difference: the old generator wrote "Ja" or "Nee" and left an absent part empty
