@@ -384,6 +384,7 @@ MUST NOT abort because the declared action has no handler.
 - THEN the posted transaction is locked against edits and marked intact
 - AND it is kept until 2036-12-31
 - AND its audit trail names the bookkeeper and the moment of posting
+- @e2e exclude covered by PostingStampsTest::testAStampedBalancedEntryMeetsEveryMandatoryRule (phpunit): the stamped 2026-09-20 entry is locked and marked intact, kept until 2036-12-31, its audit trail names the user and the moment of posting, and it meets every mandatory rule
 
 #### Scenario: An unbalanced transaction is still refused
 
