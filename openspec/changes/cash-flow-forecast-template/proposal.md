@@ -8,12 +8,12 @@ This change moves the report onto OpenRegister's report engine. Shillinq ships o
 
 - Parameters `horizonId` and `administrationId` (both required strings). The screen passes the horizon it shows, so the template does not need to pick "the latest horizon" itself.
 - `weeks`: a `rows` section over `CashflowWeek` filtered on `horizonId`, columns week number, inflows, outflows, net movement, closing balance and buffer status, sorted by week number, at most 13 rows.
-- `topCustomers`: a `rows` section over `CashflowARProjection` filtered on `horizonId`, columns customer, outstanding amount, average payment deviation and reliability, sorted by outstanding amount descending, at most 5 rows.
-- `recurring`: a `rows` section over `CashflowRecurring` filtered on `administrationId`, columns label, frequency, standard amount and indexation rule.
+- `topCustomers`: a `grouped` section over `CashflowARProjection` filtered on `horizonId`: the outstanding amount summed per customer, largest first, the top 5 and no rest row.
+- `recurringCosts`: a `rows` section over `CashflowRecurring` filtered on `administrationId`, columns label, category, direction, frequency, standard amount and the validity dates.
 
 ## Deliberate differences from the old export
 
-- The old code summed the outstanding amount over all projections of one customer before taking the top five. A `rows` section lists projections, not customers: when a customer has more than one projection in a horizon, the template shows each. Every horizon the forecast job writes today holds one projection per customer, so the figures are equal on the parity fixture; the parity test asserts that precondition.
+- The customer's average payment deviation and reliability score are not columns of the grouped section: the engine's grouped section carries one figure per group. They stay on the receivables screen.
 - The PDF's closing-balance bar chart (REQ-CF-016 §2) is drawn by the engine's own PDF writer only if it draws charts for a section; otherwise the export shows the closing balance as a column, and the chart stays on the dashboard screen.
 - The fixed methodology paragraph at the end of the text report becomes the template's `description`.
 
