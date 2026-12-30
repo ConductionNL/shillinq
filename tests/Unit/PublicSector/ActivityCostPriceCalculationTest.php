@@ -212,7 +212,7 @@ final class ActivityCostPriceCalculationTest extends TestCase {
 				'capitalCost'         => 22500.0,
 				'profitMarkup'        => 3450.0,
 			],
-			$price['componenten']
+			$price['components']
 		);
 		$this->assertEquals(118450.0, $price['totalCost']);
 		$this->assertSame(379.6474, $price['costPricePerUnit']);
@@ -253,8 +253,8 @@ final class ActivityCostPriceCalculationTest extends TestCase {
 		$this->calculateFor(2026);
 
 		$price = $this->costPrices()[0];
-		$this->assertEquals(0.0, $price['componenten']['profitMarkup']);
-		$this->assertEquals(22500.0, $price['componenten']['capitalCost'], 'the default cost of capital rate is 4.5 percent');
+		$this->assertEquals(0.0, $price['components']['profitMarkup']);
+		$this->assertEquals(22500.0, $price['components']['capitalCost'], 'the default cost of capital rate is 4.5 percent');
 		$this->assertEquals(115000.0, $price['totalCost']);
 		$this->assertArrayNotHasKey('costPricePerUnit', $price);
 		$this->assertArrayNotHasKey('appliedRate', $price);
@@ -273,8 +273,8 @@ final class ActivityCostPriceCalculationTest extends TestCase {
 
 		$price = $this->costPrices()[0];
 		$this->assertSame('2030-YTD', $price['period']);
-		$this->assertEquals(0.0, $price['componenten']['directPayrollCost']);
-		$this->assertEquals(['huisvesting' => 0.0, 'ict' => 0.0], $price['componenten']['indirecteOverhead']);
+		$this->assertEquals(0.0, $price['components']['directPayrollCost']);
+		$this->assertEquals(['huisvesting' => 0.0, 'ict' => 0.0], $price['components']['indirecteOverhead']);
 		$this->assertEquals(23175.0, $price['totalCost']);
 
 	}//end testAYearWithoutPostingsCostsOnlyTheCapital()
@@ -359,7 +359,7 @@ final class ActivityCostPriceCalculationTest extends TestCase {
 
 		$this->calculateFor(2026);
 
-		$componenten = $this->costPrices()[0]['componenten'];
+		$componenten = $this->costPrices()[0]['components'];
 		$this->assertEquals(10700.0, $componenten['directMaterials']);
 		$this->assertEquals(40000.0, $componenten['directPayrollCost']);
 		$this->assertEquals(12500.0, $componenten['directDepreciations']);

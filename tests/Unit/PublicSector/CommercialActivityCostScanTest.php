@@ -66,8 +66,8 @@ final class CommercialActivityCostScanTest extends TestCase {
 	private static function price(string $code, string $period, float $marge, array $changes = []): array {
 		return array_merge(
 			[
-				'commercialActivityId' => $code, 'period' => $period, 'status' => 'voorlopig', 'administrationId' => 'adm-gov-1', 'marge' => $marge, 'totalCost' => 10000.0,
-				'componenten' => ['directPayrollCost' => 4000.0, 'directMaterials' => 2000.0, 'directDepreciations' => 1000.0, 'indirecteOverhead' => ['huisvesting' => 2500.0], 'capitalCost' => 300.0, 'profitMarkup' => 200.0],
+				'commercialActivityId' => $code, 'period' => $period, 'status' => 'voorlopig', 'administrationId' => 'adm-gov-1', 'margin' => $marge, 'totalCost' => 10000.0,
+				'components' => ['directPayrollCost' => 4000.0, 'directMaterials' => 2000.0, 'directDepreciations' => 1000.0, 'indirecteOverhead' => ['huisvesting' => 2500.0], 'capitalCost' => 300.0, 'profitMarkup' => 200.0],
 			],
 			$changes
 		);
@@ -174,8 +174,8 @@ final class CommercialActivityCostScanTest extends TestCase {
 	 * manual allocations, and a rate far below the market.
 	 */
 	public function testTheOtherChecksEachLogTheirAlert(): void {
-		$latest = self::price('MIX-1', '2026-YTD', 50.0, ['totalCost' => 100000.0, 'appliedRate' => 60.0, 'costPricePerUnit' => 55.0, 'componenten' => ['directPayrollCost' => 50000.0, 'directMaterials' => 20000.0, 'directDepreciations' => 10000.0, 'indirecteOverhead' => ['ict' => 500.0], 'capitalCost' => 0.0, 'profitMarkup' => 0.0]]);
-		$prior = self::price('MIX-1', '2025-YTD', 50.0, ['componenten' => ['directPayrollCost' => 30000.0, 'directMaterials' => 10000.0, 'directDepreciations' => 10000.0, 'indirecteOverhead' => ['ict' => 500.0]]]);
+		$latest = self::price('MIX-1', '2026-YTD', 50.0, ['totalCost' => 100000.0, 'appliedRate' => 60.0, 'costPricePerUnit' => 55.0, 'components' => ['directPayrollCost' => 50000.0, 'directMaterials' => 20000.0, 'directDepreciations' => 10000.0, 'indirecteOverhead' => ['ict' => 500.0], 'capitalCost' => 0.0, 'profitMarkup' => 0.0]]);
+		$prior = self::price('MIX-1', '2025-YTD', 50.0, ['components' => ['directPayrollCost' => 30000.0, 'directMaterials' => 10000.0, 'directDepreciations' => 10000.0, 'indirecteOverhead' => ['ict' => 500.0]]]);
 		$allocation = static fn (bool $automatic): array => ['commercialActivityId' => 'MIX-1', 'automaticApplied' => $automatic];
 		$scan = $this->scan(
 			[

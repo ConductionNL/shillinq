@@ -158,6 +158,7 @@ final class PostDirectDefaultAccountsTest extends TestCase {
 	 * refused naming the role (`ChartRoleAccounts`), before the posting. The BBV chart marks bank,
 	 * receivables, payables and input VAT (the BCF claim); its other roles have no clearly fitting account and
 	 * are listed here so marking one is visible, each with its reason in the seed.
+	 * The IFRS 16 lease roles are among them: the BBV does not apply IFRS 16.
 	 *
 	 * @return void
 	 *
@@ -185,7 +186,22 @@ final class PostDirectDefaultAccountsTest extends TestCase {
 			expected: [
 				'rgs-3.5-mkb.json' => [],
 				'rgs-3.5-zzp.json' => [],
-				'rgs-bbv.json'     => ['advances', 'bank-fees', 'output-vat', 'reinvestment-reserve', 'revenue'],
+				'rgs-bbv.json'     => [
+					'advances',
+					'bank-fees',
+					'lease-liability-current',
+					'lease-liability-noncurrent',
+					'lease-modification-gain-loss',
+					'lease-restoration-obligation',
+					'opening-retained-earnings',
+					'output-vat',
+					'reinvestment-reserve',
+					'revenue',
+					'rou-IT',
+					'rou-other',
+					'rou-real-estate',
+					'rou-vehicles',
+				],
 			],
 			actual: $unmarked
 		);

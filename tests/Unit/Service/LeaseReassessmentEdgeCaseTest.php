@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Shillinq\Service\LeaseReassessmentService::class)]
 #[UsesClass(\OCA\Shillinq\Service\LeaseAmortizationCalculator::class)]
 #[UsesClass(\OCA\Shillinq\Service\LeaseEventRequest::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseRouSubtype::class)]
 #[UsesClass(\OCA\Shillinq\Service\LeaseRemeasurementRun::class)]
 #[UsesClass(\OCA\Shillinq\Service\LeaseRecords::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]

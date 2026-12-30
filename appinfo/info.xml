@@ -26,7 +26,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl.
     ]]></description>
-    <version>0.6.0-beta.24</version>
+    <version>0.6.0-beta.25</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -101,6 +101,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <job>OCA\Shillinq\BackgroundJob\DepreciationRunJob</job>
         <!-- public-sector-task-field-allocation REQ-WMO-014: daily cross-subsidy check over the active commercial activities, one AlertLog per new signal. -->
         <job>OCA\Shillinq\BackgroundJob\CommercialActivityCostScanJob</job>
+        <!-- zzp-urencriterium-tracker REQ-URC-003: daily, saves the quarter-end and forecast-shortfall hours alerts on the four quarter-end dates. -->
+        <job>OCA\Shillinq\BackgroundJob\HoursQuarterAlertJob</job>
         <job>OCA\Shillinq\BackgroundJob\DBAPortfolioAggregationJob</job>
         <!-- Cashflow 13wk: daily bankfeed pull, daily crisis-mode refresh,
              monthly calibration. REQ-CF-010/012/013. Moved from lib/Cron/

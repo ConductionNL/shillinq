@@ -475,7 +475,7 @@ class BookingNotificationServiceTest extends TestCase {
 			templateId: 'tmpl-1'
 		);
 
-		static::assertFalse(condition: $result);
+		static::assertSame(expected: 'timeout', actual: $result);
 	}//end testSendViaOpenconnectorReturnsFalseOnException()
 
 	/**
@@ -713,7 +713,7 @@ class BookingNotificationServiceTest extends TestCase {
 			$container->method('get')->with('OCP\Http\Client\IClientService')->willReturn($clientService);
 			$service = new BookingNotificationService(container: $container, appConfig: $this->appConfig, logger: $this->logger, objectService: $this->createMock(ObjectServiceInterface::class));
 
-			self::assertSame($sent, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
+			self::assertSame($sent === true ? null : 'The sms adapter answered HTTP ' . $status, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
 			self::assertSame(
 				[
 					[
@@ -807,6 +807,8 @@ class BookingNotificationServiceTest extends TestCase {
 			self::assertCount(1, $store->saves);
 			[$register, $schema, $row] = $store->saves[0];
 			self::assertSame(['shillinq', 'NotificationDelivery'], [$register, $schema]);
+			self::assertNotSame('', (string)$row['sentAt'], 'the audit row carries its sentAt timestamp');
+			self::assertNotFalse(\DateTimeImmutable::createFromFormat(\DATE_ATOM, (string)$row['sentAt']));
 			unset($row['sentAt']);
 			$expected = [
 				'triggerName' => 'Bevestiging',
@@ -820,7 +822,7 @@ class BookingNotificationServiceTest extends TestCase {
 				'retryCount' => 1,
 			];
 			if ($outcome === 'failed') {
-				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'all channels exhausted', 'retryCount' => 2]);
+				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'The sms adapter answered HTTP 503', 'retryCount' => 2]);
 			}
 
 			self::assertSame($expected, $row);

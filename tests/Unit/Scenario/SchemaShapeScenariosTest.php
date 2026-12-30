@@ -510,6 +510,28 @@ class SchemaShapeScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: A relatedObject FK read is converted to @ref mode relatedObject.
+     *
+     * @return void
+     */
+    public function testDepreciationBookValueReadsItsAssetThroughARelatedObjectReference(): void
+    {
+        $schedule = $this->rawSchema(slug: 'DepreciationSchedule');
+        $asset = $schedule['x-openregister-references']['asset'];
+
+        $this->assertSame(expected: 'FixedAsset', actual: $asset['schema']);
+        $this->assertSame(expected: 'relatedObject', actual: $asset['mode']);
+        $this->assertSame(expected: 'assetRef', actual: $asset['field']);
+
+        $calc = $schedule['x-openregister-calculations']['bookValue'];
+        $this->assertTrue(condition: $calc['materialise']);
+        $this->assertSame(
+            expected: ['-' => [['prop' => '@ref.asset.acquisitionCost'], ['prop' => 'accumulatedDepreciation']]],
+            actual: $calc['expression']
+        );
+    }
+
+    /**
      * Scenario: The generic Payment schema carries a marker.
      *
      * @return void
