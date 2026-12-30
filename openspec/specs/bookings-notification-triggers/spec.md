@@ -61,9 +61,12 @@ Each trigger type MUST carry an event payload containing:
 
 #### Scenario: booking.reminder event fires on schedule
 
-- **GIVEN** a booking scheduled for 2026-06-01 10:00
-- **WHEN** the background job runs at 2026-05-31 09:00 (24 hours before)
+- **GIVEN** a confirmed booking scheduled for 2026-06-01 10:00
+- **WHEN** the background job runs at 2026-05-31 10:00 (24 hours before)
 - **THEN** the `booking.reminder` event MUST be emitted with `hoursUntilEvent: 24`
+- **AND** a run at 2026-05-31 09:00 (25 hours before) MUST NOT emit a reminder for it, because the 24-hour window reads bookings 23.5 to 24.5 hours ahead
+
+@e2e exclude covered by tests/Unit/BackgroundJob/BookingReminderJobGoldenTest.php::testWindowsQueriesAndEvents (phpunit)
 
 ### REQ-BNT-002: Notification templates SHALL support variable substitution for booking context
 
