@@ -199,6 +199,82 @@ final class LeaseTransitionPostingTest extends TestCase {
 	}//end testRunWithoutActiveLeaseIsRefused()
 
 	/**
+	 * A posting over a wizard whose recognition leaves the entry 150.00 short on the credit side.
+	 *
+	 * @param string $method The method the wizard reports.
+	 *
+	 * @return LeaseTransitionPosting
+	 */
+	private function postingWithUnbalancedWizard(string $method): LeaseTransitionPosting {
+		$wizard = $this->createStub(LeaseTransitionWizard::class);
+		$wizard->method('compute')->willReturn(
+			[
+				'method' => $method,
+				'transitionDate' => '2026-01-01',
+				'totalRouAsset' => 1150.0,
+				'totalLeaseLiability' => 1000.0,
+				'openingRetainedEarningsAdjustment' => -150.0,
+				'disclosureNoteSeed' => 'seed',
+				'recognitions' => [
+					[
+						'recognition' => [
+							'journalLines' => [
+								['side' => 'debit', 'amount' => 1150.0, 'narrative' => 'ROU asset', 'leaseAccountSubtype' => 'rou'],
+								['side' => 'credit', 'amount' => 1000.0, 'narrative' => 'Lease liability', 'leaseAccountSubtype' => 'liability'],
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$leaseAccounts = $this->createStub(LeaseLineAccounts::class);
+		$leaseAccounts->method('accountForLine')->willReturn('acc');
+		$roleAccounts = $this->createStub(ChartRoleAccounts::class);
+		$roleAccounts->method('accountFor')->willReturn('3210');
+
+		return new LeaseTransitionPosting(records: $this->records, wizard: $wizard, leaseAccounts: $leaseAccounts, roleAccounts: $roleAccounts);
+
+	}//end postingWithUnbalancedWizard()
+
+	/**
+	 * A full retrospective run posts the catch-up that balances the entry on opening retained earnings.
+	 *
+	 * @return void
+	 */
+	public function testFullRetrospectiveCatchUpGoesToOpeningRetainedEarnings(): void {
+		$this->records->method('records')->willReturn([$this->lease()]);
+
+		$this->postingWithUnbalancedWizard(method: 'full-retrospective')->post(
+			transition: ['id' => 't-4', 'administrationId' => 'adm-1', 'transitionDate' => '2026-01-01', 'method' => 'full-retrospective']
+		);
+
+		$catchUp = end($this->journal['lines']);
+		$this->assertSame('3210', $catchUp['accountNumber']);
+		$this->assertSame('credit', $catchUp['side']);
+		$this->assertSame(150.0, (float)$catchUp['amount']);
+		$totals = $this->journalTotals();
+		$this->assertSame($totals['debit'], $totals['credit']);
+
+	}//end testFullRetrospectiveCatchUpGoesToOpeningRetainedEarnings()
+
+	/**
+	 * A modified retrospective run whose entries do not balance is refused and posts nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnbalancedModifiedRetrospectiveRunIsRefused(): void {
+		$this->records->method('records')->willReturn([$this->lease()]);
+		$this->records->expects($this->never())->method('postJournal');
+
+		$this->expectException(DomainException::class);
+		$this->postingWithUnbalancedWizard(method: 'modified-retrospective')->post(
+			transition: ['administrationId' => 'adm-1', 'transitionDate' => '2026-01-01', 'method' => 'modified-retrospective']
+		);
+
+	}//end testUnbalancedModifiedRetrospectiveRunIsRefused()
+
+	/**
 	 * The action hands the record to the posting and returns what it returns.
 	 *
 	 * @return void
