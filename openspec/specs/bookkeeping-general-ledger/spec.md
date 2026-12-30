@@ -378,6 +378,7 @@ MUST NOT abort because the declared action has no handler.
 - AND no error about an unresolved lifecycle action appears
 
 #### Scenario: A posted entry is locked, kept and on the audit trail
+@e2e exclude covered by tests/Unit/Lifecycle/Action/StampPostingActionTest.php::testThePostIsStampedWithThePostingUser (phpunit)
 
 - GIVEN the balanced memorial entry of the scenario above, dated 2026-09-20
 - WHEN the bookkeeper presses Post transaction

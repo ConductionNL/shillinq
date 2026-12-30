@@ -303,6 +303,7 @@ The system MUST fork invoice processing on the `customerType` field to route B2B
 The system MUST archive every filed OSS return (XML/CSV payload) and preserve it for the 10-year record retention (bewaarplicht) period.
 
 #### Scenario: Payloads retained for ten years
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testPayloadsAreKeptOnTheReturnForTenYears (phpunit) — the `OssReturn` schema holds the XML and CSV payloads and declares the ten year `bewaarplicht` retention, which from 2026-06-30 runs to 2036-06-30. Not asserted: that OpenRegister refuses a delete before then, nor the filing step that stores the payloads -->
 
 - **GIVEN** an OssReturn submitted on 2026-06-30
 - **WHEN** the filing is completed

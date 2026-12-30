@@ -123,6 +123,46 @@ final class ViesOutageRetryJobTest extends TestCase {
 	}//end testRunEscalatesStaleOutage()
 
 	/**
+	 * Scenario: Revalidation fails after 14 days. The escalation names the VAT-ID and how long it was unconfirmed.
+	 *
+	 * @return void
+	 */
+	public function testEscalationNamesTheVatIdAndTheAgeOfTheOutage(): void {
+		$filing = $this->createMock(IcpFilingService::class);
+		$filing->method('pendingOutages')->willReturn(
+			[['vatId' => 'BE0123456789', 'viesValidationId' => 'v9', 'ageDays' => 14, 'escalate' => true]]
+		);
+
+		$vies = $this->createMock(ViesService::class);
+		$vies->expects($this->never())->method('validate');
+
+		$notification = $this->createMock(INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setUser')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->method('setObject')->with('icp_vies_outage', 'BE0123456789')->willReturnSelf();
+		$notification->expects($this->once())
+			->method('setSubject')
+			->with('icp.vies.outage_escalated', ['vatId' => 'BE0123456789', 'ageDays' => 14])
+			->willReturnSelf();
+
+		$notifications = $this->createMock(INotificationManager::class);
+		$notifications->method('createNotification')->willReturn($notification);
+		$notifications->expects($this->once())->method('notify')->with($notification);
+
+		$job = new ViesOutageRetryJob(
+			time: $this->createMock(ITimeFactory::class),
+			filingService: $filing,
+			viesService: $vies,
+			notifications: $notifications,
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$this->invokeRun($job, ['administrationId' => 'adm-1']);
+
+	}//end testEscalationNamesTheVatIdAndTheAgeOfTheOutage()
+
+	/**
 	 * A missing administrationId argument is a no-op (defensive).
 	 *
 	 * @return void
