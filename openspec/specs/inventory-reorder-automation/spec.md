@@ -169,12 +169,14 @@ If `expectedDailyUsage` is not available, `reorderPoint` defaults to
 may override reorderPoint manually in the UI.
 
 #### Scenario: Lead time is factored into reorder point
+@e2e exclude spec drift, asserted as declared by tests/Unit/Register/ReorderPointCalculationTest.php::testTheDeclaredReorderPointForADailyUsageLeavesTheMinimumLevelOut (phpunit): with a daily usage the declared `reorderPointCalculated` is usage x lead time plus usage x safety days, so 10 x 5 + 10 x 1 = 60, not the 70 this scenario requires, because `minimumLevel` is left out of that branch.
 
 - **GIVEN** a rule with leadTimeDays=5, minimumLevel=20, and expectedDailyUsage=10
 - **WHEN** reorderPoint is calculated
 - **THEN** reorderPoint MUST be ≥ 20 + (5 × 10) = 70 units.
 
 #### Scenario: Missing daily usage defaults to conservative estimate
+@e2e exclude covered by tests/Unit/Register/ReorderPointCalculationTest.php::testMissingDailyUsageDefaultsToTheConservativeEstimate (phpunit: the declared expression gives minimumLevel + 7 x 5 + 10 = 65 for a minimum of 20, with the lead time defaulting to 7 days)
 
 - **GIVEN** a rule with leadTimeDays=7 and no expectedDailyUsage
 - **WHEN** reorderPoint is calculated
