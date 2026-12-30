@@ -168,47 +168,5 @@
         }
       }
     }
-  },
-  "objects": [
-    {
-      "@self": {
-        "register": "shillinq",
-        "schema": "LeaseTransition",
-        "slug": "lease-transition-adm-smb-1-2026"
-      },
-      "administrationId": "adm-smb-1",
-      "transitionDate": "2026-01-01",
-      "method": "modified-retrospective",
-      "practicalExpedients": {
-        "short-term-exempt-at-transition": true
-      },
-      "lifecycleState": "draft"
-    },
-    {
-      "@self": {
-        "register": "shillinq",
-        "schema": "LeaseTransition",
-        "slug": "lease-transition-adm-smb-1-full-2025"
-      },
-      "administrationId": "adm-smb-1",
-      "transitionDate": "2025-01-01",
-      "method": "full-retrospective",
-      "practicalExpedients": {
-        "single-discount-rate-by-class": true
-      },
-      "lifecycleState": "draft"
-    },
-    {
-      "@self": {
-        "register": "shillinq",
-        "schema": "LeaseTransition",
-        "slug": "lease-transition-adm-consultancy-nl-2026"
-      },
-      "administrationId": "adm-consultancy-nl",
-      "transitionDate": "2026-01-01",
-      "method": "modified-retrospective",
-      "practicalExpedients": {},
-      "lifecycleState": "draft"
-    }
-  ]
+  }
 }
