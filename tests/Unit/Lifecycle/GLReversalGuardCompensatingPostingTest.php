@@ -96,10 +96,10 @@ final class GLReversalGuardCompensatingPostingTest extends TestCase {
 		};
 
 		$service = $this->forwardTo(stub: $service);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 
-		return new GLReversalGuard(objectService: $service, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new GLReversalGuard(objectService: $service, appConfig: $appConfig, logger: $this->createMock(type: LoggerInterface::class));
 	}//end guard()
 
 	/**
@@ -133,14 +133,14 @@ final class GLReversalGuardCompensatingPostingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupRefusesTheReversal(): void {
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 		$service->method('setRegister')->willReturnSelf();
 		$service->method('setSchema')->willReturnSelf();
 		$service->method('findAll')->willThrowException(new \RuntimeException('OpenRegister not installed'));
 		$guard = new GLReversalGuard(
 			objectService: $service,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			appConfig: $this->createMock(type: IAppConfig::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertFalse(condition: $guard->hasCompensatingPosting(transactionId: 'gl-1'));
@@ -168,7 +168,7 @@ final class GLReversalGuardCompensatingPostingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAdapterDeniesAReverseWithoutACompensatingPosting(): void {
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(type: LoggerInterface::class);
 		$message = LedgerPostingRegistration::GUARDS['OCA\Shillinq\Lifecycle\GLReversalGuard::hasCompensatingPosting'][2];
 
 		$denied  = new RegisterRequiresGuardAdapter(
