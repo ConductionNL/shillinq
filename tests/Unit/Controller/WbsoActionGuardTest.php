@@ -29,15 +29,16 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the WBSO access steps: authentication, role, administration, posting.
- *
- * @covers \OCA\Shillinq\Controller\WbsoActionGuard
- * @uses   \OCA\Shillinq\Controller\WbsoCallerCheck
- * @uses   \OCA\Shillinq\Controller\WbsoAdministrationScope
  */
+#[CoversClass(\OCA\Shillinq\Controller\WbsoActionGuard::class)]
+#[UsesClass(\OCA\Shillinq\Controller\WbsoCallerCheck::class)]
+#[UsesClass(\OCA\Shillinq\Controller\WbsoAdministrationScope::class)]
 final class WbsoActionGuardTest extends TestCase {
 
 	/**

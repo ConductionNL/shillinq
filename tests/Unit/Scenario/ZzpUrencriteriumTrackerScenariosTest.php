@@ -154,6 +154,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * and the recalculated forecast carries them.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#tally-na-dagregistratie
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-tally-na-dagregistratie
 	 *
 	 * @return void
 	 */
@@ -277,6 +279,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * applicable, and the standard category set ships with the register.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#initialisatie-reguliere-ib-ondernemer
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-initialisatie-reguliere-ib-ondernemer
 	 *
 	 * @return void
 	 */
@@ -303,6 +307,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * category carries the HR 1996 grondslag.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#acquisitietijd-zonder-cap
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-acquisitietijd-zonder-cap
 	 *
 	 * @return void
 	 */
@@ -323,6 +329,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * evidence is attached, and the category is marked evidence-required.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scholing-met-bewijsvereiste
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-scholing-met-bewijsvereiste
 	 *
 	 * @return void
 	 */
@@ -346,6 +354,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * "Backfill T+5 dagen".
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#backfill-5-dagen-geleden
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-backfill-5-dagen-geleden
 	 *
 	 * @return void
 	 */
@@ -371,6 +381,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * the entry carries its own backfill label.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#backfill-6-weken-geleden
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-backfill-6-weken-geleden
 	 *
 	 * @return void
 	 */

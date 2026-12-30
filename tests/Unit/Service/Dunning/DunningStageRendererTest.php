@@ -28,6 +28,8 @@ use OCA\Shillinq\Service\Dunning\DunningStageRenderer;
 use OCA\Shillinq\Service\Dunning\DunningTemplateRegistry;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,6 +37,9 @@ use PHPUnit\Framework\TestCase;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Dunning\DunningStageRenderer::class)]
+#[UsesClass(\OCA\Shillinq\Service\Dunning\DunningTemplateRegistry::class)]
+#[UsesClass(\OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts::class)]
 final class DunningStageRendererTest extends TestCase {
 
 	/**
@@ -233,9 +238,6 @@ final class DunningStageRendererTest extends TestCase {
 	 * A missing date or amount renders empty and an unreadable date renders
 	 * as given, so a letter never shows a wrong date.
 	 *
-	 * @covers \OCA\Shillinq\Service\Dunning\DunningStageRenderer
-	 * @uses   \OCA\Shillinq\Service\Dunning\DunningTemplateRegistry
-	 * @uses   \OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts
 	 *
 	 * @return void
 	 */

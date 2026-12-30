@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Listener\Registration;
 
 use OCA\Shillinq\Listener\Registration\VatDriftRegistration;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the registrations VatDriftRegistration makes.
- *
- * @covers \OCA\Shillinq\Listener\Registration\VatDriftRegistration
  */
+#[CoversClass(\OCA\Shillinq\Listener\Registration\VatDriftRegistration::class)]
 final class VatDriftRegistrationTest extends TestCase {
 
 	/**

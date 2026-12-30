@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\StandardsPolicyService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -17,9 +18,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Unit tests for the pure ranking logic of StandardsPolicyService (REQ-ASP-003).
- *
- * @covers \OCA\Shillinq\Service\StandardsPolicyService
  */
+#[CoversClass(\OCA\Shillinq\Service\StandardsPolicyService::class)]
 class StandardsPolicyServiceTest extends TestCase {
 
 	/**

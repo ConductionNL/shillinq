@@ -31,6 +31,8 @@ use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\Payout\CaptureBookingService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -40,12 +42,12 @@ use RuntimeException;
 /**
  * REQ-RPPO-003: a capture that settles an invoice books clearing to debtors, once.
  *
- * @covers \OCA\Shillinq\Service\Payout\CaptureBookingService
- * @uses   \OCA\Shillinq\Service\PaymentRevenueAccountResolver
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.3
  */
+#[CoversClass(\OCA\Shillinq\Service\Payout\CaptureBookingService::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentRevenueAccountResolver::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class CaptureBookingServiceTest extends TestCase {
 
 	/**

@@ -151,6 +151,7 @@ New nested object:
 **Requirement:** Order (booking) state MUST transition from `pending_payment` to `confirmed` only after successful payment authorization.
 
 #### Scenario: Order confirmed on authorization
+@e2e exclude covered in part by tests/Unit/Settings/BookingOrderDepositLifecycleTest.php::testAnOrderPendingPaymentCanBeConfirmed (phpunit): the order lifecycle moves pending_payment to confirmed; nothing yet fires that transition when the deposit is authorized, and the confirmation email is the existing booking flow
 
 - **GIVEN** an Order with state=pending_payment, depositPaymentId=dp-001
 - **WHEN** DepositPayment.state transitions to authorized
@@ -158,6 +159,7 @@ New nested object:
 - **AND** booking confirmation email is sent (existing booking flow)
 
 #### Scenario: Order cancelled on payment failure
+@e2e exclude not built: the BookingOrder lifecycle has no transition from pending_payment to cancelled and nothing reacts to a deposit that failed three times, so there is no behaviour to test yet
 
 - **GIVEN** an Order with state=pending_payment, depositPaymentId=dp-002
 - **WHEN** DepositPayment.state transitions to failed (after 3 failed attempts)
@@ -188,7 +190,7 @@ New nested object:
 - **Stripe `payment_intent.succeeded`**: `payment_intent` object contains `id`, amount, status
 
 #### Scenario: Idempotent webhook reconciliation
-@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
+@e2e exclude covered in part by tests/Unit/Service/DepositReconciliationServiceTest.php::testAuthorizeIsIdempotentOnAlreadyAuthorized (phpunit): a replay on an authorized deposit is a no-op and writes nothing; the HTTP status of the webhook receiver is not asserted there
 
 - **GIVEN** a DepositPayment with paymentIntentId=pi_XXXXX, state=pending
 - **WHEN** a Stripe webhook event {event_type: "payment_intent.succeeded", ...} arrives
@@ -200,7 +202,7 @@ New nested object:
 **Requirement:** A background job (T4 async worker) MUST poll OpenConnector for pending DepositPayments to ensure webhook loss doesn't cause indefinite `pending` state.
 
 #### Scenario: Polling fallback reconciles state
-@e2e exclude a background job, listener or scheduled run with no screen of its own
+@e2e exclude covered in part by tests/Unit/Service/DepositReconciliationServiceTest.php::testPollPendingReconcilesViaStatusProvider (phpunit): a pending deposit the status provider reports authorized is saved as authorized; the five-minute schedule and the ARInvoice trigger are not asserted there
 
 - **GIVEN** a DepositPayment with state=pending, paymentIntentId=mollie_tr_12345
 - **AND** no webhook event has arrived for 5+ minutes
@@ -235,6 +237,7 @@ New nested object:
 **Requirement:** DepositPayment.currencyCode MUST be a separate field, initialized to EUR for now, with no hardcoded currency assumptions in logic.
 
 #### Scenario: Currency code as a declared field
+@e2e exclude covered in part by tests/Unit/Service/DepositPaymentFragmentTest.php::testSchemaDeclaresRequiredFields and ::testDepositLogicAssumesNoCurrency (phpunit): currencyCode is a required three-letter field defaulting to EUR and no deposit service, controller or adapter names a currency; choosing USD and converting at a spot rate is the future T5 feature and is not built
 
 - **GIVEN** a future T5 multi-currency feature enables customer-home-currency invoicing
 - **WHEN** a customer selects USD payment (in future)

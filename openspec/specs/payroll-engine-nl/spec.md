@@ -1,0 +1,20 @@
+---
+status: done
+---
+
+# Spec: payroll-engine-nl
+
+**Status:** done
+**Scope:** shillinq
+
+## Requirements
+
+### Requirement: The annual payroll statement is produced by Humaniq, not by Shillinq
+
+The jaaropgave is produced by Humaniq; Shillinq SHALL carry no statement code.
+
+#### Scenario: The jaaropgave has one live home
+
+- **GIVEN** the change is merged
+- **WHEN** the code of shillinq is searched for a jaaropgave service
+- **THEN** none exists and the docs point at Humaniq

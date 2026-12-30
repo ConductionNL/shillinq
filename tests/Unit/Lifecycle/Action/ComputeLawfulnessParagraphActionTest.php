@@ -26,13 +26,13 @@ use DomainException;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Kernel\Contracts\LawfulnessParagraphInterface;
 use OCA\Shillinq\Lifecycle\Action\ComputeLawfulnessParagraphAction;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The compute transition keeps the totals on the paragraph.
- *
- * @covers \OCA\Shillinq\Lifecycle\Action\ComputeLawfulnessParagraphAction
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\ComputeLawfulnessParagraphAction::class)]
 final class ComputeLawfulnessParagraphActionTest extends TestCase {
 
 	/**

@@ -16,8 +16,12 @@
         "x-schema-org": "schema:TechArticle",
         "type": "object",
         "authorization": {
+          "read": ["authenticated"],
           "create": [
             "shillinq_admin"
+          ],
+          "read": [
+            "authenticated"
           ],
           "update": [
             "shillinq_admin"

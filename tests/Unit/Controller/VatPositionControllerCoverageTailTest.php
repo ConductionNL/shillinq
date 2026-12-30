@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\VatPositionController;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Non-array boxes are passed through without a row id.
- *
- * @covers \OCA\Shillinq\Controller\VatPositionController
  */
+#[CoversClass(\OCA\Shillinq\Controller\VatPositionController::class)]
 final class VatPositionControllerCoverageTailTest extends TestCase {
 
 	/**

@@ -378,28 +378,32 @@
             "versionsSha256": "b79b1223cc98785ffefe7656acddfbc05ea6d750ad2fa8e8f8b6003575c797e1"
         },
         {
-            "appVersion": "0.6.0-beta.23",
-            "versionsSha256": "b79b1223cc98785ffefe7656acddfbc05ea6d750ad2fa8e8f8b6003575c797e1"
+            "appVersion": "0.6.0-beta.24",
+            "versionsSha256": "f881af7164e9c15a29624cef8ebddeaafd3e178b23c0c5d7cc30008549bcb457"
         },
         {
-            "appVersion": "0.6.0-beta.24",
-            "versionsSha256": "17ffc2ec0b33bf5f0896ed23eeae046bf578189970102acfaf09c07a183c1109"
+            "appVersion": "0.6.0-beta.25",
+            "versionsSha256": "60db103cd6182042b00cb43aad4605e15ccdd5fe4d774ac4a177b61f569993b0"
+        },
+        {
+            "appVersion": "0.6.0-beta.28",
+            "versionsSha256": "4ba811cc0cb81fb7748ada90d983f93c79c1c962e1ba682a6ec6420c8a8549f0"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
-        "register:shillinq": "0.7.9",
+        "register:shillinq": "0.7.10",
         "schema:ACMReport": "0.1.0",
         "schema:APInvoice": "0.2.0",
         "schema:APTransaction": "0.4.0",
         "schema:ARInvoice": "0.21.0",
         "schema:Aansluiting": "0.1.0",
         "schema:AansluitingResult": "0.1.0",
-        "schema:Account": "0.5.0",
+        "schema:Account": "0.5.1",
         "schema:AccountingFramework": "0.1.0",
         "schema:ActivityCostAllocation": "0.1.0",
         "schema:ActuarialValuation": "0.1.0",
-        "schema:Administration": "0.4.0",
+        "schema:Administration": "0.4.1",
         "schema:AdministrationBackupRun": "0.1.0",
         "schema:AdministrationMembership": "0.2.0",
         "schema:AdministrationMigration": "0.2.0",
@@ -551,7 +555,7 @@
         "schema:DefinitieveAanslag": "0.1.0",
         "schema:Delivery": "0.1.0",
         "schema:DepositPayment": "0.1.0",
-        "schema:DepreciationSchedule": "0.1.1",
+        "schema:DepreciationSchedule": "0.1.2",
         "schema:Derivaat": "0.1.0",
         "schema:DeterminationLetter": "0.1.0",
         "schema:DirectDebitBatch": "0.1.0",
@@ -653,7 +657,7 @@
         "schema:InnovatieboxAuditEvent": "0.1.0",
         "schema:InnovatieboxElection": "0.1.0",
         "schema:InnovatieboxTariff": "0.1.0",
-        "schema:IntegralCostPrice": "0.1.0",
+        "schema:IntegralCostPrice": "0.2.0",
         "schema:IntercompanyJournalEntry": "0.1.0",
         "schema:IntercompanyLoan": "0.1.0",
         "schema:IntercompanyMatch": "0.1.0",
@@ -779,7 +783,7 @@
         "schema:ProvisionDisclosureTabel": "0.1.0",
         "schema:ProvisionMovement": "0.1.0",
         "schema:PublicSectorStatement": "0.1.0",
-        "schema:PurchaseOrder": "0.2.0",
+        "schema:PurchaseOrder": "0.3.0",
         "schema:PurchaseOrderLine": "0.1.0",
         "schema:QdmttReturn": "0.2.0",
         "schema:QualifyingAsset": "0.1.0",
@@ -907,7 +911,7 @@
         "schema:VatCode": "0.1.1",
         "schema:VatCorrection": "0.2.0",
         "schema:VatFiscalUnity": "0.1.0",
-        "schema:VatReturn": "0.2.0",
+        "schema:VatReturn": "0.2.1",
         "schema:VatReturnFiling": "0.3.0",
         "schema:VatTariff": "0.5.0",
         "schema:VendorPerformance": "0.1.0",
@@ -924,7 +928,7 @@
         "schema:WBSOExportLog": "0.1.0",
         "schema:WBSOTag": "0.1.0",
         "schema:WMOAuditLog": "0.1.0",
-        "schema:WaterschapHeffingPosting": "0.1.0",
+        "schema:WaterBoardLevyPosting": "0.2.0",
         "schema:WbsoBeschikking": "0.1.0",
         "schema:WbsoMededeling": "0.1.0",
         "schema:WebshopChannel": "0.1.0",

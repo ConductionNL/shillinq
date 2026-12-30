@@ -29,18 +29,19 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 
 /**
  * Malformed runs, unknown payees, foreign currency, inactive runs and an id-less save.
- *
- * @covers \OCA\Shillinq\PaymentRun\PaymentBlockChecker
- * @covers \OCA\Shillinq\PaymentRun\PaymentRunProposalService
- * @uses   \OCA\Shillinq\PaymentRun\PaymentProposalRequest
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\PaymentRun\PaymentBlockChecker::class)]
+#[CoversClass(\OCA\Shillinq\PaymentRun\PaymentRunProposalService::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\PaymentProposalRequest::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class PaymentRunGuardBranchesTest extends TestCase {
 
 	/**

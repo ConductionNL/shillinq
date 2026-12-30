@@ -30,13 +30,13 @@ use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Lifecycle\Action\CreateComplianceReportAction;
 use OCA\Shillinq\Lifecycle\ComplianceValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The draft report written for an activated treasury account.
- *
- * @covers \OCA\Shillinq\Lifecycle\Action\CreateComplianceReportAction
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\CreateComplianceReportAction::class)]
 class CreateComplianceReportActionTest extends TestCase {
 
 	/**

@@ -26,6 +26,8 @@ use OCA\Shillinq\Service\Dunning\LogCreditScoreFetchAdapter;
 use OCA\Shillinq\Service\Dunning\LogIncassoBureauAdapter;
 use OCA\Shillinq\Service\Dunning\LogPostNLAdapter;
 use OCA\Shillinq\Service\Dunning\PostNLAdapterInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,12 +36,11 @@ use Psr\Log\LoggerInterface;
  * Without an outbound connector, each channel logs what it would have sent,
  * leaves the letter bytes out of the log, and answers in the shape the
  * dunning run expects.
- *
- * @covers \OCA\Shillinq\Service\Dunning\LogPostNLAdapter
- * @covers \OCA\Shillinq\Service\Dunning\LogIncassoBureauAdapter
- * @covers \OCA\Shillinq\Service\Dunning\LogCreditScoreFetchAdapter
- * @uses   \OCA\Shillinq\Kernel\Model\DunningChannelSendResult
  */
+#[CoversClass(\OCA\Shillinq\Service\Dunning\LogPostNLAdapter::class)]
+#[CoversClass(\OCA\Shillinq\Service\Dunning\LogIncassoBureauAdapter::class)]
+#[CoversClass(\OCA\Shillinq\Service\Dunning\LogCreditScoreFetchAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\DunningChannelSendResult::class)]
 class LogChannelAdaptersTest extends TestCase {
 
 	/**

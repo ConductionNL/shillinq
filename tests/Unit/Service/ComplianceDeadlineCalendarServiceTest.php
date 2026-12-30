@@ -41,6 +41,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -1438,10 +1439,10 @@ class ComplianceDeadlineCalendarServiceTest extends TestCase {
 	 *
 	 * @param string $mode How the CalDAV backend resolves.
 	 *
-	 * @dataProvider missingCalDavBackends
 	 *
 	 * @return void
 	 */
+	#[DataProvider('missingCalDavBackends')]
 	public function testMissingCalDavBackendStillPublishes(string $mode): void {
 		$debug = [];
 		$this->logger->method('debug')->willReturnCallback(

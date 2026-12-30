@@ -84,6 +84,18 @@ class MinimalSchemaPayloadScenariosTest extends TestCase
                     'lifecycleState'   => 'active',
                 ],
             ],
+            'custom activity code with baseline parent'          => [
+                'WBSOActivityCode',
+                [
+                    'activityCode'       => 'A001-CUSTOM-2026',
+                    'description'        => 'Custom R&D coding per 2026 subsidy',
+                    'category'           => 'research-development',
+                    'isAllowed'          => true,
+                    'parentActivityCode' => 'A001',
+                    'administrationId'   => 'adm-1',
+                    'lifecycleState'     => 'active',
+                ],
+            ],
             'schema validator accepts a standard WBSO code'      => [
                 'WBSOTag',
                 [
@@ -150,6 +162,14 @@ class MinimalSchemaPayloadScenariosTest extends TestCase
      * @param array<string,mixed> $payload The payload from the scenario.
      *
      * @return void
+     *
+     * @spec openspec/specs/rate-card-management/spec.md#scenario-minimal-rate-card-template-is-valid
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-export-record-created-in-draft-state
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-baseline-activity-code-accepted
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-custom-activity-code-with-baseline-parent
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-custom-codes-supported-per-wbso-update
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-schema-validator-accepts-a-standard-wbso-code
+     * @spec openspec/specs/rate-card-management/spec.md#scenario-tier-specific-rate-is-correctly-stored
      */
     #[DataProvider('payloads')]
     public function testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded(string $slug, array $payload): void
@@ -173,6 +193,23 @@ class MinimalSchemaPayloadScenariosTest extends TestCase
                 message: $slug . ' without ' . $field . ' must fail'
             );
         }
+    }
+
+    /**
+     * A custom activity code names its baseline parent: the field exists on the
+     * schema, is optional so baseline codes need none, and a variant that names
+     * its parent validates.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-custom-activity-code-with-baseline-parent
+     */
+    public function testACustomActivityCodeNamesItsBaselineParent(): void
+    {
+        $schema = RegisterSchema::schema(slug: 'WBSOActivityCode');
+        $this->assertSame(expected: 'string', actual: $schema['properties']['parentActivityCode']['type']);
+        $this->assertNotContains(needle: 'parentActivityCode', haystack: $schema['required']);
+        $this->assertContains(needle: 'administrationId', haystack: $schema['required']);
     }
 
     /**

@@ -272,6 +272,38 @@ class ExpenseClaimGuardTest extends TestCase {
 	}//end testRequireCostCentresAndItemsPermitsWhenAllHaveCostCentre()
 
 	/**
+	 * A claim with exactly one expense item, of any kind, may be submitted.
+	 *
+	 * @return void
+	 */
+	public function testRequireCostCentresAndItemsPermitsAClaimWithOneItem(): void {
+		$objectService = $this->buildObjectServiceStub(
+			itemsBySchema: [
+				'PerDiem' => [['id' => 'pd-1', 'costCentreCode' => 'CC300']],
+			]
+		);
+		$this->guard = $this->buildGuard(store: $objectService);
+
+		$claim = ['id' => 'claim-1', 'receiptIds' => [], 'mileageIds' => [], 'perDiemIds' => ['pd-1']];
+
+		self::assertTrue(condition: $this->guard->requireCostCentresAndItems(claim: $claim), message: 'One per-diem item is enough to submit');
+
+	}//end testRequireCostCentresAndItemsPermitsAClaimWithOneItem()
+
+	/**
+	 * A claim that carries no item lists at all is refused like an empty one.
+	 *
+	 * @return void
+	 */
+	public function testRequireCostCentresAndItemsDeniesAClaimWithoutItemLists(): void {
+		self::assertFalse(
+			condition: $this->guard->requireCostCentresAndItems(claim: ['id' => 'claim-2']),
+			message: 'A claim with no item keys must be denied'
+		);
+
+	}//end testRequireCostCentresAndItemsDeniesAClaimWithoutItemLists()
+
+	/**
 	 * Exception from ObjectService is fail-closed — submit is denied.
 	 *
 	 * @return void

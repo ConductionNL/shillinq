@@ -25,6 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\IntercompanyTransactionGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Shillinq\Tests\Support\DelegatesObjectService;
@@ -35,11 +37,10 @@ use RuntimeException;
  * Covers the id-only IntercompanyTransaction lookup (found, not found, failing,
  * empty id) and the loan-activation branches that skip or raise the OECD
  * arm's-length warning in IntercompanyTransactionGuard.
- *
- * @covers \OCA\Shillinq\Lifecycle\IntercompanyTransactionGuard
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\IntercompanyTransactionGuard::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class IntercompanyTransactionGuardGapsTest extends TestCase {
 	use DelegatesObjectService;
 

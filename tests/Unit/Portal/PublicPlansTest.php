@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Portal;
 
 use OCA\Shillinq\Portal\PublicPlans;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Portal\PublicPlans
- */
+#[CoversClass(\OCA\Shillinq\Portal\PublicPlans::class)]
 final class PublicPlansTest extends TestCase {
 	private const TODAY = '2026-12-26';
 

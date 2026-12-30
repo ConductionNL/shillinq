@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 
 use OCA\Shillinq\BackgroundJob\CashflowHorizonRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A field is read off the row OpenRegister's ObjectService::findAll() actually answers.
- *
- * @covers \OCA\Shillinq\BackgroundJob\CashflowHorizonRun
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\CashflowHorizonRun::class)]
 final class CashflowHorizonRunTest extends TestCase {
 
 	/**

@@ -48,6 +48,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -433,6 +434,8 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * an ordinary signed-in user with no mapping (REQ-SOPR-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-caller-without-the-action-is-refused
 	 */
 	public function testCallerWithoutTheActionIsRefusedAndNothingIsWritten(): void {
 		$provider = $this->makeProvider(actionGroups: ['payment.request' => ['finance']], groups: ['staff']);
@@ -490,6 +493,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-009)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-the-leaf-payload-writes-only-declared-fields
 	 */
 	public function testEveryWrittenKeyIsADeclaredPaymentRequestProperty(): void {
 		$provider = $this->makeProvider(actionGroups: ['payment.request' => ['finance']], groups: ['finance']);
@@ -628,6 +632,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-learniq-finds-the-payment-state-of-its-fee-item
 	 */
 	public function testListReadsEveryPageOfRequests(): void {
 		$rows = [];
@@ -778,11 +783,11 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider refusedAppCallers
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-an-app-without-the-grant-is-refused
 	 */
-	#[\PHPUnit\Framework\Attributes\DataProvider('refusedAppCallers')]
+	#[DataProvider('refusedAppCallers')]
 	public function testAnAppThatIsNotGrantedIsRefusedAndNothingIsWritten(string $appId, array $appGrants, array $enabledApps): void {
 		$provider = $this->makeAppProvider(appGrants: $appGrants, enabledApps: $enabledApps);
 
@@ -805,6 +810,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-the-case-app-reads-a-captured-fee-with-nobody-signed-in
 	 */
 	public function testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem(): void {
 		$provider = $this->makeAppProvider(
@@ -832,6 +838,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-an-app-without-the-grant-reads-nothing
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedAppCallers')]
 	public function testAnAppThatIsNotGrantedIsRefusedAReadAndNothingIsRead(string $appId, array $appGrants, array $enabledApps): void {
@@ -873,6 +880,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-request-cannot-claim-an-app
 	 */
 	public function testAPayloadCannotClaimAnApp(): void {
 		$claim = ['requestType' => 'other', 'amount' => 45.0, 'callerApp' => 'larpinq', 'appId' => 'larpinq', 'requestedBy' => 'app:larpinq'];
@@ -1053,6 +1061,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-004)
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-joriss-credit-pays-the-next-event
 	 */
 	public function testCreditCoveringTheWholeAmountSettlesAtOnce(): void {
 		$runs = [];
@@ -1312,7 +1321,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	public function testALegesRequestNamingItsChannelIsChargedAtTheScheduledAmount(): void {
 		$case      = ['id' => 'case-7', 'caseTypeIdentifier' => 'omgevingsvergunning'];
 		$isTheCase = static fn (array $object): bool => ($object['caseTypeIdentifier'] ?? '') === 'omgevingsvergunning';
-		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$schedules = $this->createMock(type: FeeScheduleServiceInterface::class);
 		$schedules->expects(self::once())
 			->method('resolveForObject')
 			->with('dossiq', 'case', self::callback(callback: $isTheCase), ['intakeChannel' => 'portal'])
@@ -1347,12 +1356,12 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md#task-7.2
 	 */
 	public function testTheCallersAmountStandsWithoutASchedule(): void {
-		$none = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$none = $this->createMock(type: FeeScheduleServiceInterface::class);
 		$none->expects(self::once())->method('resolveForObject')->willReturn(null);
 		$portalLeges = ['requestType' => 'leges', 'amount' => 265.0, 'intakeChannel' => 'portal'];
 		$this->assertSame(expected: 265.0, actual: $this->raisedAmount(feeSchedules: $none, payload: $portalLeges));
 
-		$never = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$never = $this->createMock(type: FeeScheduleServiceInterface::class);
 		$never->expects(self::never())->method('resolveForObject');
 		$this->assertSame(expected: 265.0, actual: $this->raisedAmount(feeSchedules: $never, payload: ['requestType' => 'leges', 'amount' => 265.0]));
 		$otherType = ['requestType' => 'other', 'amount' => 45.0, 'intakeChannel' => 'portal'];

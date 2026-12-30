@@ -61,7 +61,7 @@ final class ProvisionalCostTotalsTest extends TestCase {
 		$totals = new ProvisionalCostTotals();
 		$totals->add(
 			record: [
-				'componenten' => [
+				'components' => [
 					'directPayrollCost' => 100.004,
 					'directMaterials' => 50,
 					'indirecteOverhead' => ['huisvesting' => 10.111, 'ict' => 5],
@@ -72,7 +72,7 @@ final class ProvisionalCostTotalsTest extends TestCase {
 		);
 		$totals->add(
 			record: [
-				'componenten' => [
+				'components' => [
 					'directPayrollCost' => 0.002,
 					'capitalCost' => 3,
 					'profitMarkup' => 1.5,

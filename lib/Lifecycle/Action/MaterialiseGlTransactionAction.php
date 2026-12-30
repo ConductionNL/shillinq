@@ -40,6 +40,8 @@
  *     (`downPayment.kind` down-payment) credits the advances account instead
  *     of revenue, and a deduction line of a final invoice
  *     (`invoiceLines[].downPaymentInvoiceId`) debits it (sales-down-payments).
+ *   - WaterBoardLevyPosting: LevyPosting debits the posting's debit account and
+ *     credits its credit account for `assessmentAmount` (REQ-WSB-004).
  *   - APInvoice: debit each line's account, debit input VAT for `taxAmount`,
  *     credit the payables control account for `totalAmount`.
  *
@@ -195,7 +197,15 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 *
 	 * @var list<string>
 	 */
-	public const SUPPORTED_SOURCES = ['JournalEntry', 'ARInvoice', 'APInvoice', 'APTransaction', 'ExpenseClaimEntry'];
+	public const SUPPORTED_SOURCES = ['JournalEntry', 'ARInvoice', 'APInvoice', 'APTransaction', 'ExpenseClaimEntry', 'WaterBoardLevyPosting'];
+
+	/**
+	 * The sources whose declaration may name a `backReferenceField`: the
+	 * transaction id is then also written to that field of the source.
+	 *
+	 * @var list<string>
+	 */
+	public const BACK_REFERENCE_SOURCES = ['ExpenseClaimEntry', 'WaterBoardLevyPosting'];
 
 	/**
 	 * The settlement mode whose claims this handler does not post.
@@ -416,8 +426,9 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	}//end postsClaim()
 
 	/**
-	 * The source with the declared `backReferenceField` set as well. Only an
-	 * expense claim honours it: the other sources keep their existing shape.
+	 * The source with the declared `backReferenceField` set as well. Only the
+	 * sources in BACK_REFERENCE_SOURCES honour it: the others keep their
+	 * existing shape.
 	 *
 	 * @param array<string,mixed> $source    The source.
 	 * @param array<string,mixed> $reference The source schema ('schema'), the declared actionParameters
@@ -426,9 +437,10 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/levy-posting-back-reference/tasks.md#task-1
 	 */
 	private function withBackReference(array $source, array $reference): array {
-		if ($reference['schema'] !== 'ExpenseClaimEntry') {
+		if (in_array($reference['schema'], self::BACK_REFERENCE_SOURCES, true) === false) {
 			return $source;
 		}
 
@@ -579,10 +591,8 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 		return match ($declared['schema']) {
 			'ARInvoice' => ($journal->sales(invoice: $source, sourceId: $sourceId) ?? $this->mapArInvoice(invoice: $source, sourceId: $sourceId)),
 			'JournalEntry' => $journal->journalEntry(mapped: $this->mapJournalEntry(entry: $source, sourceId: $sourceId), administrationId: $administration),
-			'ExpenseClaimEntry' => $journal->expenseClaim(
-				mapped: $this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId),
-				administrationId: $administration
-			),
+			'ExpenseClaimEntry' => $journal->expenseClaim($this->expenseClaimPosting()->map(claim: $source, sourceId: $sourceId), $administration),
+			'WaterBoardLevyPosting' => (new LevyPosting())->map(posting: $source, sourceId: $sourceId),
 			default => ($journal->purchase(invoice: $source, sourceId: $sourceId) ?? $this->mapApInvoice(invoice: $source, sourceId: $sourceId)),
 		};
 	}//end declaredPosting()

@@ -376,6 +376,8 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 	 * A signed outcome persists the mirror plus the gate, and logs.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-removing-flow-ownership-does-not-orphan-the-consequence
 	 */
 	public function testSignedPersistsMirrorAndGate(): void {
 		$this->signing(['AnnualReport' => ['sub-1' => ['id' => 'sub-1', 'title' => 'AR']]])->handle(
@@ -449,6 +451,8 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 	 * persisted, consumed log.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-removing-flow-ownership-does-not-orphan-the-consequence
 	 */
 	public function testSignoffApprovedPath(): void {
 		$this->signoff(['ActuarialValuation' => ['ext-5' => ['id' => 'ext-5']]])->handle(

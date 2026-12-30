@@ -80,6 +80,7 @@ class PlatformPropertiesTest extends TestCase {
 		'PortalPaymentInitiationController::initiate' => ['file' => 'PortalPaymentInitiationController.php', 'check' => '$this->verifier->verify('],
 		'PortalContributionDeclineController::decline' => ['file' => 'PortalContributionDeclineController.php', 'check' => '$this->verifier->verify('],
 		'PortalSubscriptionCancelController::cancel' => ['file' => 'PortalSubscriptionCancelController.php', 'check' => '$this->verifier->verify('],
+		'PortalPurchaseOrderAcknowledgeController::acknowledge' => ['file' => 'PortalPurchaseOrderAcknowledgeController.php', 'check' => '$this->verifier->verify('],
 		'PortalJourneyPaymentStepController::evaluate' => ['file' => 'PortalJourneyPaymentStepController.php', 'check' => '$this->verifier->verify('],
 		// The withdraw action: the portal's signed assertion, or a guest's signed link token
 		// (WithdrawalLinkService::verify, reached through withdrawByLink).
@@ -173,6 +174,7 @@ class PlatformPropertiesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-licence-is-declared-consistently
 	 */
 	public function testTheAppIsEuplAndNeedsOnlyOpenRegister(): void {
 		$info = simplexml_load_string(self::read(path: 'appinfo/info.xml'));
@@ -193,6 +195,7 @@ class PlatformPropertiesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-route-without-an-access-attribute
 	 */
 	public function testEveryRoutedMethodCarriesAnAccessAttribute(): void {
 		$routed = self::routedMethods();
@@ -269,6 +272,7 @@ class PlatformPropertiesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-platform-properties/tasks.md#2-a-test-that-keeps-the-properties-true
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-catalogue-is-missing
 	 */
 	public function testTheDutchAndEnglishCataloguesParse(): void {
 		foreach (['nl', 'en'] as $locale) {

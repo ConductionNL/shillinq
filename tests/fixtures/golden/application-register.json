@@ -2180,6 +2180,13 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\PurchaseOrderAcknowledgerInterface'",
+            "'OCA\\\\Shillinq\\\\Service\\\\PurchaseOrderAcknowledgementService'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\PurchaseOrderServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\PurchaseOrderService'"
         ]
@@ -3105,6 +3112,14 @@
         "registerService",
         [
             "'OCA\\\\Shillinq\\\\Guard\\\\RetentionGuard::requiresReview'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Guard\\\\RgsMappingGuard::requireEveryAccountMapped'",
             "Closure",
             "true"
         ]

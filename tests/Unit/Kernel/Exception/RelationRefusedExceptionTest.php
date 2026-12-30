@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use DomainException;
 use OCA\Shillinq\Kernel\Exception\RelationRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refusal carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\RelationRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\RelationRefusedException::class)]
 final class RelationRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and older DomainException catches still match.

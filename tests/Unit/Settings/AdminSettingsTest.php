@@ -14,14 +14,14 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Settings\IDelegatedSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Behaviour of the Shillinq admin settings form and its delegation scope.
- *
- * @covers \OCA\Shillinq\Settings\AdminSettings
  */
+#[CoversClass(\OCA\Shillinq\Settings\AdminSettings::class)]
 final class AdminSettingsTest extends TestCase {
 	/** @var IAppManager&MockObject */
 	private IAppManager $appManager;

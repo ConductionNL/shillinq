@@ -87,7 +87,7 @@ final class ObjectServiceDoublesDeclareRawPairTest extends TestCase {
 			$this->assertSame(1, $decorator->purgeExpiredObjectsRaw(register: 'shillinq', schema: 'traffic-event'), $kind);
 			$this->assertSame(
 				['stays'],
-				array_column($inner->setSchema(schema: 'traffic-event')->findAll(), 'uuid'),
+				array_column($inner->setSchema(schema: 'traffic-event')->findAllRows(), 'uuid'),
 				$kind
 			);
 		}

@@ -1678,6 +1678,7 @@ final class DunningRunServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-voluntary-contribution-is-never-handed-to-a-collection-agency
 	 */
 	public function testAVoluntaryContributionIsNeverHandedToACollectionAgency(): void {
 		$os = $this->voluntaryStore();
@@ -1727,6 +1728,7 @@ final class DunningRunServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-an-operator-cannot-send-the-generic-letter-by-hand
 	 */
 	public function testExecuteStageAlwaysUsesTheVoluntaryTemplate(): void {
 		$os = $this->voluntaryStore();

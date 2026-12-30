@@ -85,7 +85,7 @@ final class LedgerBudgetAuthorizationTest extends TestCase {
 			'TrialBalance' => ['TrialBalance'],
 			'TrialBalanceLine' => ['TrialBalanceLine'],
 			'Voorziening' => ['Voorziening'],
-			'WaterschapHeffingPosting' => ['WaterschapHeffingPosting'],
+			'WaterBoardLevyPosting' => ['WaterBoardLevyPosting'],
 			'WipBalance' => ['WipBalance'],
 		];
 	}

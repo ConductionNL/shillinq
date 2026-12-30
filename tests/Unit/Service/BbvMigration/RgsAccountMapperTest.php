@@ -65,9 +65,9 @@ class RgsAccountMapperTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')
 			->willReturnCallback(function (string $appId, string $key, string $default): string {
@@ -146,6 +146,7 @@ class RgsAccountMapperTest extends TestCase {
 
 		self::assertTrue(condition: $result['success']);
 		self::assertEmpty(actual: $result['suggestions']);
+		self::assertSame(expected: ['9999'], actual: $result['unmatched']);
 
 	}//end testLowConfidenceFuzzyMatchIsDropped()
 

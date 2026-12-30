@@ -255,6 +255,7 @@ final class ContributionDeclineServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-declines-the-ouderbijdrage
 	 */
 	public function testAGuardianDeclinesTheirOwnVoluntaryContribution(): void {
 		$now = new DateTimeImmutable('2026-11-12T09:30:00+00:00');
@@ -290,6 +291,7 @@ final class ContributionDeclineServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-compulsory-foreign-or-paid-invoice-cannot-be-declined
 	 */
 	public function testEverythingButAnOpenOwnVoluntaryContributionIsForbidden(): void {
 		$this->os->data['shillinq']['ARInvoice']['inv-compulsory'] = $this->invoice(['contribution' => ['voluntary' => false]]);

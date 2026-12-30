@@ -24,6 +24,7 @@ use OCA\Shillinq\Service\InboundPayableCallbackSender;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,10 +32,10 @@ use RuntimeException;
 /**
  * The callback is signed, and a failed delivery is recorded on the payable.
  *
- * @covers \OCA\Shillinq\Service\InboundPayableCallbackSender
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\InboundPayableCallbackSender::class)]
 final class InboundPayableCallbackSenderTest extends TestCase {
 	/**
 	 * App config holding a secret for dossiq.

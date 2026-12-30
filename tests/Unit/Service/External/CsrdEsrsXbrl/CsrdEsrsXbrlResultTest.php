@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\CsrdEsrsXbrl;
 
 use OCA\Shillinq\Service\External\CsrdEsrsXbrl\CsrdEsrsXbrlResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The result value object keeps every field it is given and defaults extras to [].
- *
- * @covers \OCA\Shillinq\Service\External\CsrdEsrsXbrl\CsrdEsrsXbrlResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\CsrdEsrsXbrl\CsrdEsrsXbrlResult::class)]
 final class CsrdEsrsXbrlResultTest extends TestCase {
 
 	/**

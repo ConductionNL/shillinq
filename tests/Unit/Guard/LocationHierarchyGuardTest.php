@@ -64,7 +64,7 @@ class LocationHierarchyGuardTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->guard = new LocationHierarchyGuard(logger: $this->logger);
 
 		$this->locations = [
@@ -108,6 +108,8 @@ class LocationHierarchyGuardTest extends TestCase {
 	 * REQ-LOC-003: depth 4 (5th level) throws InvalidArgumentException.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-multi-warehouse/spec.md#scenario-hierarchy-depth-validation
 	 */
 	public function testValidateDepthFailsAtDepthFour(): void {
 		$deep = $this->locations;
@@ -172,6 +174,8 @@ class LocationHierarchyGuardTest extends TestCase {
 	 * REQ-LOC-007: warehouse W-01 has 5 descendants (2 zones + 3 bins).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-multi-warehouse/spec.md#scenario-warehouse-descendant-query
 	 */
 	public function testCountDescendantsForWarehouse(): void {
 		$count = $this->guard->countDescendants(locationId: 'w01', allLocations: $this->locations);

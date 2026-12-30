@@ -30,6 +30,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,10 +39,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Roles are resolved from the live session: when it no longer has a user the
  * upload is handed to the scanner with no roles at all (fail-closed).
- *
- * @covers \OCA\Shillinq\Controller\InventoryMobileScannerController
- * @uses   \OCA\Shillinq\Controller\ScannerUpload
  */
+#[CoversClass(\OCA\Shillinq\Controller\InventoryMobileScannerController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\ScannerUpload::class)]
 final class InventoryMobileScannerControllerCoverageTailTest extends TestCase {
 
 	/**
