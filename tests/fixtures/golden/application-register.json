@@ -2991,6 +2991,14 @@
     [
         "registerService",
         [
+            "'OCA\\\\Shillinq\\\\Lifecycle\\\\GLReversalGuard::hasCompensatingPosting'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
             "'OCA\\\\Shillinq\\\\Lifecycle\\\\VatReturnChecksGuard::canSubmit'",
             "Closure",
             "true"
