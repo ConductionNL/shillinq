@@ -29,6 +29,7 @@ use OCA\Shillinq\Repair\MoveBudgetLines;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,7 +39,7 @@ use RuntimeException;
  * Budget lines saved before the English schemas move to them, once.
  */
 #[CoversClass(\OCA\Shillinq\Repair\MoveBudgetLines::class)]
-#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
+#[UsesTrait(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class MoveBudgetLinesTest extends TestCase {
 
@@ -69,7 +70,14 @@ class MoveBudgetLinesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = ['Programma' => [], 'Taakveld' => [], 'BudgetProgramme' => [], 'BudgetTaskField' => []];
+		$this->store = [
+			'Programma' => [],
+			'Taakveld' => [],
+			'Voorziening' => [],
+			'BudgetProgramme' => [],
+			'BudgetTaskField' => [],
+			'BudgetProvision' => [],
+		];
 		$this->output = $this->createMock(IOutput::class);
 	}//end setUp()
 
@@ -138,6 +146,47 @@ class MoveBudgetLinesTest extends TestCase {
 		self::assertSame([], $this->store['Taakveld']);
 		self::assertSame(['p1'], array_keys($this->store['BudgetProgramme']));
 	}//end testBudgetLinesMoveAndReferenceRecordsStay()
+
+	/**
+	 * A provision saved as a budget line moves to BudgetProvision; a standing provision stays.
+	 *
+	 * @return void
+	 */
+	public function testABudgetProvisionMovesAndAStandingProvisionStays(): void {
+		$this->store['Voorziening'] = [
+			'v1' => ['id' => 'v1', 'budgetId' => 'b1', 'name' => 'Onderhoud gebouwen', 'basis' => 'c', 'closingBalance' => 1250.5],
+			'v2' => ['id' => 'v2', 'name' => 'Wachtgelden', 'bbvArticle44Category' => 'a'],
+		];
+
+		$this->step()->run($this->output);
+
+		self::assertSame(
+			expected: ['id' => 'v1', 'budgetId' => 'b1', 'name' => 'Onderhoud gebouwen', 'basis' => 'c', 'closingBalance' => 1250.5],
+			actual: $this->store['BudgetProvision']['v1']
+		);
+		self::assertSame(expected: ['v1'], actual: array_keys(array: $this->store['BudgetProvision']));
+		self::assertSame(
+			expected: ['v2'],
+			actual: array_keys(array: $this->store['Voorziening']),
+			message: 'the standing provision is neither copied nor removed'
+		);
+	}//end testABudgetProvisionMovesAndAStandingProvisionStays()
+
+	/**
+	 * A provision saved with both field sets is copied to BudgetProvision and also kept.
+	 *
+	 * @return void
+	 */
+	public function testAProvisionWithBothFieldSetsIsCopiedAndKept(): void {
+		$both = ['id' => 'v3', 'budgetId' => 'b1', 'name' => 'Pensioenen', 'basis' => 'a', 'bbvArticle44Category' => 'a'];
+		$this->store['Voorziening'] = ['v3' => $both];
+
+		$this->step()->run($this->output);
+		$this->step()->run($this->output);
+
+		self::assertSame(expected: $both, actual: $this->store['BudgetProvision']['v3']);
+		self::assertSame(expected: $both, actual: $this->store['Voorziening']['v3'], message: 'the standing provision is kept');
+	}//end testAProvisionWithBothFieldSetsIsCopiedAndKept()
 
 	/**
 	 * A second run creates no duplicates.
