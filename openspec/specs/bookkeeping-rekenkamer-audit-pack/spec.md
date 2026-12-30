@@ -233,6 +233,8 @@ Each event MUST include:
 - **WHEN** Staff B views the Activity feed
 - **THEN** the approval event MUST NOT appear (permission filtered by Nextcloud).
 
+@e2e exclude covered in part by tests/Unit/Service/ApprovalActivityEmitterTest.php::testAnApprovalEventIsStoredForTheApproverOnlyAgainstItsObject (phpunit): the approval event is stored for the approving user only, against its object, so no row exists in another staff member's feed. Not covered: Nextcloud's own feed filtering when Staff B opens the Activity app
+
 ### REQ-RAP-007: Bookkeeping detail pages SHALL surface an audit trail side panel via the manifest
 
 The manifest entries for every bookkeeping `type: detail` page MUST declare a side
