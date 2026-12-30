@@ -146,6 +146,8 @@ The XML MUST be deliverable through the same Digipoort PreFill / Aanleveren chan
 
 #### Scenario: Valid XBRL generation for 2-line filing
 
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BookkeepingIcpOpgaafScenariosTest.php::testValidXbrlGenerationForTwoLineFiling (phpunit: a 2026-Q2 opgaaf with an L line of EUR 30,000.00 and an S line of EUR 5,000.00 yields well-formed XML with the period, two elements and each element's own supply code, buyer and amount). Not asserted: validation against bd-rpt-icp-2026.xsd (needs the NT18 schema and a live validator) and the archive of the payload in `IcpOpgaaf.xmlPayload` -->
+
 - **GIVEN** a finalized 2026-Q2 `IcpOpgaaf` with two lines:
   - BE0123456789, L, EUR 30,000.00
   - BE0123456789, S, EUR 5,000.00
@@ -158,6 +160,8 @@ The XML MUST be deliverable through the same Digipoort PreFill / Aanleveren chan
   - Archives the XML payload in `IcpOpgaaf.xmlPayload` (for 10-year bewaarplicht)
 
 #### Scenario: Schema validation error blocks finalization
+
+<!-- @e2e exclude not built: composeXbrl only composes the instance, nothing calls an SBR validator or returns the code `icp.xbrl.validation_error`, so there is no failing validation to assert against -->
 
 - **GIVEN** the SBR validator reports a missing mandatory element in the composed XBRL
 - **WHEN** finalization is attempted
