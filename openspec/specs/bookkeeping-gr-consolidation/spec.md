@@ -141,6 +141,7 @@ plus een derde page voor de geconsolideerde view. Per ADR-024 Tier-4,
 no bespoke Vue files.
 
 #### Scenario: GR menu entries toggle with the feature flag
+@e2e exclude partly covered by tests/Unit/Scenario/BookkeepingGrConsolidationScenariosTest.php::testTheGrMenuEntriesAreAvailableUnderBookkeeping (phpunit): the Participants, Allocation keys and Consolidated view entries sit under Bookkeeping with their index and detail pages. Spec drift: the manifest declares no `featureFlags.gov-gr`, so the entries always render and the OFF half cannot be tested; it does not render the menu
 
 - **GIVEN** the manifest declares `featureFlags.gov-gr`
 - **WHEN** the flag is OFF
@@ -154,6 +155,7 @@ no bespoke Vue files.
 The app SHALL propose, for a key and a period, one line per active participant with its share of the costs posted on the key's cost clusters, and the lines SHALL add up to the total to the cent.
 
 #### Scenario: A controller splits the shared service costs
+@e2e exclude covered by tests/Unit/PublicSector/JointArrangementAllocationTest.php::testAProposedRunSplitsTheClusterCostsToTheCent (phpunit) — three participants at 50, 30 and 20 percent and EUR 100,000.01 on the key's cost clusters split into EUR 50,000.01, 30,000.00 and 20,000.00 and add up to the cent; shares that do not sum to one and credit totals are covered by ::testSharesAreScaledAndACreditTotalSplitsToTheCent. Not asserted: the controller's screen for proposing a run
 
 - GIVEN three active participants with shares 50, 30 and 20 percent and EUR 100,000.01 posted on the key's cost clusters in the first quarter
 - WHEN the controller proposes an allocation run for that key and quarter
@@ -165,6 +167,7 @@ The app SHALL propose, for a key and a period, one line per active participant w
 The app SHALL lock a confirmed run and SHALL write one draft contribution invoice per participant line, and SHALL refuse a second run for the same key and period.
 
 #### Scenario: A controller invoices the participants
+@e2e exclude covered by tests/Unit/PublicSector/JointArrangementAllocationTest.php::testAConfirmedRunInvoicesEachParticipantOnce (phpunit) — a confirmed run with three lines writes one draft invoice per participant naming the run, and proposing the same key and quarter again is refused with the confirmed run named; ::testConfirmRefusesAnEmptyRunAndASecondRun and ::testAParticipantWithoutACustomerStopsTheInvoicing cover the refusals. Not asserted: the "invoice participants" button
 
 - GIVEN a confirmed allocation run with three lines
 - WHEN the controller chooses invoice participants

@@ -26,7 +26,7 @@ namespace OCA\Shillinq\Repair\Support;
  * The existence check, record shape and month names shared by the repair
  * steps that seed open FiscalPeriod records.
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
  */
 trait SeedsOpenFiscalPeriods {
 	/**
@@ -41,7 +41,7 @@ trait SeedsOpenFiscalPeriods {
 	 *
 	 * @return bool True when a match is found.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
 	 */
 	private function fiscalPeriodExists(
 		object $objectService,
@@ -70,7 +70,7 @@ trait SeedsOpenFiscalPeriods {
 	 *
 	 * @return array<string,mixed> The FiscalPeriod record (state: open).
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
 	 */
 	private function openFiscalPeriodRecord(array $period, string $administrationId): array {
 		return [
@@ -94,7 +94,7 @@ trait SeedsOpenFiscalPeriods {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
 	 */
 	private function monthName(int $month): string {
 		$names = [

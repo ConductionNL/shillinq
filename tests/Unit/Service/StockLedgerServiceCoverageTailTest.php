@@ -25,18 +25,19 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\StockLedgerService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A non-record entry in a findAll() page is skipped; the record moves on
  * either side of the location still net into the on-hand quantity.
- *
- * @covers \OCA\Shillinq\Service\StockLedgerService
- * @uses   \OCA\Shillinq\Service\StockLocationKey
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\StockLedgerService::class)]
+#[UsesClass(\OCA\Shillinq\Service\StockLocationKey::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class StockLedgerServiceCoverageTailTest extends TestCase {
 
 	/**

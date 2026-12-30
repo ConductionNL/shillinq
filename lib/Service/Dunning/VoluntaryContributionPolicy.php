@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use RuntimeException;
 /**
  * Caps the dunning of a voluntary school contribution at one plain reminder.
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
  */
 final class VoluntaryContributionPolicy implements VoluntaryContributionPolicyInterface {
 	/**
@@ -80,7 +80,7 @@ final class VoluntaryContributionPolicy implements VoluntaryContributionPolicyIn
 	 *
 	 * @return bool True for a declined invoice.
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 */
 	public function isDeclined(?array $invoice): bool {
 		return ($invoice['lifecycleState'] ?? null) === self::DECLINED_STATE;
@@ -96,7 +96,7 @@ final class VoluntaryContributionPolicy implements VoluntaryContributionPolicyIn
 	 *
 	 * @return bool True for a voluntary contribution.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
 	 */
 	public function isVoluntary(?array $invoice): bool {
 		if ($invoice === null) {
@@ -117,7 +117,7 @@ final class VoluntaryContributionPolicy implements VoluntaryContributionPolicyIn
 	 *
 	 * @return bool True when the stage may run.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
 	 */
 	public function allowsStage(?array $invoice, int $stageNr, int $runsSoFar): bool {
 		if ($this->isVoluntary(invoice: $invoice) === false) {
@@ -134,7 +134,7 @@ final class VoluntaryContributionPolicy implements VoluntaryContributionPolicyIn
 	 *
 	 * @return array<string, mixed> The parameters without costs.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
 	 */
 	public function stripCosts(array $params): array {
 		$params['collectionCostAmount'] = null;
@@ -160,8 +160,8 @@ final class VoluntaryContributionPolicy implements VoluntaryContributionPolicyIn
 	 *
 	 * @throws RuntimeException When no run is allowed.
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-012)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 */
 	public function prepareRun(?array $invoice, array $params, int $runsSoFar, VoluntaryReminderTemplate $reminder): array {
 		if ($this->isDeclined(invoice: $invoice) === true) {

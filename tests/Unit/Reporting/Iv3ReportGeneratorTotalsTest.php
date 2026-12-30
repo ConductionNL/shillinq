@@ -24,6 +24,8 @@ use DOMDocument;
 use DOMXPath;
 use OCA\Shillinq\Reporting\Generator\Iv3ReportGenerator;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,10 +33,9 @@ use RuntimeException;
 
 /**
  * The Iv3 report totals the period's ledger lines per task field.
- *
- * @covers \OCA\Shillinq\Reporting\Generator\Iv3ReportGenerator
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\Iv3ReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
 final class Iv3ReportGeneratorTotalsTest extends TestCase {
 
 	/**

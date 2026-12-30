@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Sales;
 
 use OCA\Shillinq\Service\Sales\SalesOrderInvoicingService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Order state after a partial invoice, and non-numeric amounts.
- *
- * @covers \OCA\Shillinq\Service\Sales\SalesOrderInvoicingService
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Sales\SalesOrderInvoicingService::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class SalesOrderInvoicingServiceCoverageTailTest extends TestCase {
 
 	/**

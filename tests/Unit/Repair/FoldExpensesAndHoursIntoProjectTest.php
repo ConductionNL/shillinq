@@ -36,6 +36,8 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,10 +46,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for FoldExpensesAndHoursIntoProject.
- *
- * @covers \OCA\Shillinq\Repair\FoldExpensesAndHoursIntoProject
- * @uses   \OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches
  */
+#[CoversClass(\OCA\Shillinq\Repair\FoldExpensesAndHoursIntoProject::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
 class FoldExpensesAndHoursIntoProjectTest extends TestCase {
 
 	/**

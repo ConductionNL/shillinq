@@ -6,7 +6,7 @@
  * loading, error and loaded states, plus its mount and route-change hooks and
  * its label translation.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
  */
 
 import axios from '@nextcloud/axios'

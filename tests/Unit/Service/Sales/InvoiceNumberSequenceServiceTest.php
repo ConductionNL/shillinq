@@ -28,16 +28,17 @@ use OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-SIIC-001: the next number of a series, under a lock, never twice.
- *
- * @covers \OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService
- * @uses   \OCA\Shillinq\Service\Sales\InvoiceNumberPattern
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Sales\InvoiceNumberPattern::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class InvoiceNumberSequenceServiceTest extends TestCase {
 	/**
 	 * The lock calls the service made, in order.
@@ -133,7 +134,7 @@ class InvoiceNumberSequenceServiceTest extends TestCase {
 		$uuid = '18401c1b-ef51-489a-af0f-dfcccd27ff13';
 		foreach (['sales', 'billable', 'credit'] as $kind) {
 			$key = InvoiceNumberSequenceService::lockKey(administrationId: $uuid, kind: $kind);
-			$this->assertLessThanOrEqual(expected: 64, actual: strlen(string: $key));
+			$this->assertLessThanOrEqual(maximum: 64, actual: strlen(string: $key));
 		}
 
 		$this->assertNotSame(

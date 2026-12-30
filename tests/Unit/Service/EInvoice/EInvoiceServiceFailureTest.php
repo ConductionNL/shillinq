@@ -38,25 +38,25 @@ use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCA\Shillinq\Service\Peppol\PeppolTransmissionPortInterface;
 use OCA\Shillinq\Service\ViesService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Shillinq\Service\EInvoice\EInvoiceService
- * @uses   \OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper
- * @uses   \OCA\Shillinq\Service\EInvoice\EInvoiceValidationService
- * @uses   \OCA\Shillinq\Service\EInvoice\EInvoiceSend
- * @uses   \OCA\Shillinq\Service\EInvoice\DebtorCheck
- * @uses   \OCA\Shillinq\Service\InvoicePdfGenerator
- * @uses   \OCA\Shillinq\Service\RecordStoreLog
- * @uses   \OCA\Shillinq\Service\RegisterBinding
- * @uses   \OCA\Shillinq\Service\SchemaRecordStore
- * @uses \OCA\Shillinq\Service\Tax\ReverseChargeNotice
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
- */
+#[CoversClass(\OCA\Shillinq\Service\EInvoice\EInvoiceService::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\EInvoiceValidationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\EInvoiceSend::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\DebtorCheck::class)]
+#[UsesClass(\OCA\Shillinq\Service\InvoicePdfGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecordStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
+#[UsesClass(\OCA\Shillinq\Service\SchemaRecordStore::class)]
+#[UsesClass(\OCA\Shillinq\Service\Tax\ReverseChargeNotice::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class EInvoiceServiceFailureTest extends TestCase {
 
 	private const STORED = '/jan/files/Shillinq/adm-1/e-invoices/2026/invoice-2026-0042.xml';

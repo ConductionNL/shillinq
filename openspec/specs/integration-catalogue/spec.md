@@ -15,6 +15,7 @@ payroll categories, each with its name, description, category, status and a
 link to the item in integriq.
 
 #### Scenario: An administrator looks for a payment provider
+@e2e integration-catalogue::an-administrator-looks-for-a-payment-provider
 
 - GIVEN integriq's catalogue holds a Mollie item in category Payments with status dormant
 - WHEN an administrator opens the Integrations page in shillinq's settings
@@ -26,6 +27,7 @@ The page SHALL list shillinq's connection families that have no catalogue
 item as not available yet, with their reason.
 
 #### Scenario: Digipoort is not in the catalogue
+@e2e integration-catalogue::digipoort-is-not-in-the-catalogue
 
 - GIVEN the family digipoort-sbr has no catalogue item
 - WHEN the administrator opens the Integrations page
@@ -37,6 +39,7 @@ When integriq is not installed, the Integrations page SHALL show that
 integriq is needed instead of an empty grid.
 
 #### Scenario: An instance without integriq
+@e2e integration-catalogue::an-instance-without-integriq
 
 - GIVEN an instance without integriq
 - WHEN the administrator opens the Integrations page

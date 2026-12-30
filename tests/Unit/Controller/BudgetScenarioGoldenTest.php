@@ -31,6 +31,7 @@ use OCA\Shillinq\Service\BudgetScenarioReader;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -200,7 +201,6 @@ final class BudgetScenarioGoldenTest extends TestCase {
 	/**
 	 * Each evaluate refusal answers its exact body and stops before the store.
 	 *
-	 * @dataProvider evaluateRefusals
 	 *
 	 * @param bool                 $loggedIn  Logged in.
 	 * @param bool                 $canAccess Access result.
@@ -212,6 +212,7 @@ final class BudgetScenarioGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('evaluateRefusals')]
 	public function testEvaluateRefusals(bool $loggedIn, bool $canAccess, string $scenario, array $params, int $status, string $error, array $calls): void {
 		$this->loggedIn = $loggedIn;
 		$this->canAccess = $canAccess;

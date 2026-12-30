@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\InvestmentDeduction;
 
 use OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Non-numeric amounts convert to zero cents.
- *
- * @covers \OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class InvestmentDeductionServiceCoverageTailTest extends TestCase {
 
 	/**

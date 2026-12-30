@@ -136,7 +136,7 @@ trait PaymentPlanFixture {
 		$line = [
 			'id' => $id, 'lineId' => 'L-' . $id, 'statementId' => 'stmt-1', 'lineNumber' => 1, 'valueDate' => '2026-11-01',
 			'amount' => $amount, 'currency' => 'EUR', 'remittanceInfo' => $remittance, 'counterpartyName' => 'Cafe De Zwaan',
-			'counterpartyIban' => $iban, 'status' => 'unmatched', 'matchState' => 'unmatched', 'administrationId' => 'adm-hoekstra',
+			'counterpartyIban' => $iban, 'status' => 'unmatched', 'administrationId' => 'adm-hoekstra',
 		];
 		$this->store->setSchema('BankStatementLine')->saveObject($line);
 		return $line;
@@ -325,7 +325,10 @@ trait PaymentPlanFixture {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function all(string $schema): array {
-		return $this->store->setSchema($schema)->findAll();
+		return array_map(
+			static fn ($row): array => $row->getObject(),
+			$this->store->setSchema($schema)->findAll()
+		);
 
 	}//end all()
 }//end trait

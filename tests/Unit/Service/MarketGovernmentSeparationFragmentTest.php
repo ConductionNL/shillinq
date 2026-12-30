@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -133,7 +133,7 @@ final class MarketGovernmentSeparationFragmentTest extends TestCase {
 	public function testIntegralCostPriceHasSixComponents(): void {
 		$data = json_decode((string)file_get_contents($this->fragmentPath), true);
 		$schema = $data['components']['schemas']['IntegralCostPrice'];
-		$components = $schema['properties']['componenten']['properties'];
+		$components = $schema['properties']['components']['properties'];
 
 		$expected = [
 			'directPayrollCost',

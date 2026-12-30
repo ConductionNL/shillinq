@@ -27,7 +27,7 @@
  * regression these tests exist to catch. The status is therefore asserted as
  * 200 and the envelope is asserted every time.
  *
- * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-11-testing/tasks.md#smoke-tests
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-11-testing/tasks.md#smoke-tests
  */
 
 import { expect, test } from '@playwright/test'

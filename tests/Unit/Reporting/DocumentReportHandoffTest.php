@@ -36,7 +36,9 @@ use OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator;
 use OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -215,24 +217,24 @@ final class HandoffEmptyObjectService {
 /**
  * The document generators' own half of the filinq hand-off.
  *
- * @covers \OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AbstractStatementReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AccountBucket
- * @uses   \OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection
- * @uses   \OCA\Shillinq\Reporting\Generator\StatementRun
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
- * @uses   \OCA\Shillinq\Reporting\ReportCatalogue
- * @uses   \OCA\Shillinq\Reporting\ReportSection
- * @uses   \OCA\Shillinq\Support\FleetAppId
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Reporting\StatementPeriods
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AbstractStatementReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AccountBucket::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\StatementRun::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportCatalogue::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportSection::class)]
+#[UsesClass(\OCA\Shillinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
 final class DocumentReportHandoffTest extends TestCase {
 
 	/**

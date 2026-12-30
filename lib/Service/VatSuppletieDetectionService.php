@@ -305,7 +305,7 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function correctionTotal(array $correction): float {
 		return $this->netCorrection(deltas: $this->snapshotDeltas(correction: $correction));

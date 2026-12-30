@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
-title: BADO Controleprotocol — Gebruikershandleiding
+title: BADO Controleprotocol. Gebruikershandleiding
 description: Nederlandstalige handleiding voor het Shillinq BADO-controleprotocol (Tier-3 audit-protocol, materialiteit, tolerantiematrix, audit-samples, bevindingen, verklaring, accountantsdossier).
 ---
 
-# BADO Controleprotocol — Gebruikershandleiding
+# BADO Controleprotocol: Gebruikershandleiding
 
 Deze handleiding beschrijft hoe je in Shillinq een volledig BADO-conform
 controleprotocol opzet, uitvoert en afsluit met een PDF/A-getekend
-accountantsdossier — van eerste concept tot AFM- en provinciaal-toezicht-klaar
+accountantsdossier. Van eerste concept tot AFM- en provinciaal-toezicht-klaar
 bundle. De rekenregels volgen het Besluit Accountantscontrole Decentrale
 Overheden (BADO, Stb. 2006, 21), de Notitie Materialiteit en Tolerantie
 (BBV/Commissie BBV), Kadernota Rechtmatigheid, de SiSa-bijlage van het
@@ -18,18 +18,18 @@ Ministerie van BZK en NV COS 700-serie.
 
 Je begint met **Audit Protocols → Nieuw concept**. Verplichte velden:
 
-- `version` — protocolversie (bv. `2026.1`)
-- `auditYear` — het auditjaar dat het protocol regelt
-- `organisationType` — `gemeente`, `provincie`, `waterschap`, of `GR`
-- `organisationId` — link naar de organisatie
-- `effectiveFrom` / `effectiveTo` — geldigheidsperiode (meestal kalenderjaar)
-- `materialityBase` — `lasten`, `baten`, of `balanstotaal`
-- `materialityAmount` — voorlopige materialiteit (kan nog wijzigen tot aan
+- `version`: protocolversie (bv. `2026.1`)
+- `auditYear`: het auditjaar dat het protocol regelt
+- `organisationType`: `gemeente`, `provincie`, `waterschap`, of `GR`
+- `organisationId`: link naar de organisatie
+- `effectiveFrom` / `effectiveTo`: geldigheidsperiode (meestal kalenderjaar)
+- `materialityBase`: `lasten`, `baten`, of `balanstotaal`
+- `materialityAmount`: voorlopige materialiteit (kan nog wijzigen tot aan
   vaststelling)
 
 Optioneel:
 
-- `referenceFramework` — actieve BBV-versie + Wet Fido + SiSa-regeling
+- `referenceFramework`: actieve BBV-versie + Wet Fido + SiSa-regeling
 
 > **Tip.** Materialiteit kies je conform de Notitie Materialiteit en Tolerantie:
 > doorgaans 1% van de totale lasten, te narrowen op programma-niveau.
@@ -49,7 +49,7 @@ taakveld / SiSa-regeling:
 | `uncertaintyCeiling` | 3% materialiteit | 3% |
 
 Een protocol mag een ceiling **strenger** maken (lager dan default), nooit
-**ruimer** — Shillinq weigert ceilings die de BADO-bovengrens overschrijden.
+**ruimer**. Shillinq weigert ceilings die de BADO-bovengrens overschrijden.
 
 > **Voorbeeld (gemeente Hoorn, 2026).** Materialiteit € 1 mln; tolerantiematrix
 > Sociaal Domein laat default staan → goedkeurend tot € 10k per axis,
@@ -59,11 +59,11 @@ Een protocol mag een ceiling **strenger** maken (lager dan default), nooit
 
 Open **Materialiteit → Bereken uit begroting**. Velden:
 
-- `scope` — `overall`, `programma`, `taakveld` of `sisa`
-- `base` — totaal lasten / baten / balanstotaal in EUR
-- `percentage` — toegepast percentage (≤ 1,0 per Notitie Materialiteit)
-- `calculatedAmount` — automatisch: `base × percentage`
-- `rationale` — toelichting op de keuze van basis + percentage
+- `scope`: `overall`, `programma`, `taakveld` of `sisa`
+- `base`: totaal lasten / baten / balanstotaal in EUR
+- `percentage`: toegepast percentage (≤ 1,0 per Notitie Materialiteit)
+- `calculatedAmount`: automatisch: `base × percentage`
+- `rationale`: toelichting op de keuze van basis + percentage
 
 Materialiteit is **bewerkbaar** zolang het protocol in `draft` of `in-review`
 staat; bij vaststelling vriest Shillinq de materialiteit (`status=frozen`) en
@@ -74,16 +74,16 @@ volgen begrotingswijzigingen niet meer.
 Klik **Indienen voor besluit**. Shillinq blokkeert deze overgang als
 verplichte velden ontbreken (`version`, `auditYear`, `organisationId`,
 `organisationType`, `materialityBase`, `effectiveFrom`, `effectiveTo`). Bij
-overgang zet Shillinq de tolerantiematrix en materialiteit op slot — CFO
+overgang zet Shillinq de tolerantiematrix en materialiteit op slot. CFO
 en accountant kunnen het concept doorgronden, niet wijzigen.
 
 ## 5. Raadsbesluit koppelen + vaststellen (`in-review` → `adopted`)
 
 Vul **adoptionDecision** in:
 
-- `besluitnummer` — bv. `2026/07`
-- `datum` — datum raadsbesluit
-- `decisionType` — `raadsbesluit`, `statenbesluit`, of `AB-besluit`
+- `besluitnummer`: bv. `2026/07`
+- `datum`: datum raadsbesluit
+- `decisionType`: `raadsbesluit`, `statenbesluit`, of `AB-besluit`
 
 Klik **Vaststellen**. Shillinq controleert beide velden niet leeg te zijn en
 markeert het protocol als `adopted` + `adoptionDate`. Vanaf dat moment kunnen
@@ -95,30 +95,30 @@ naar OpenConnector zodat `bookkeeping-bbv-compliance` en
 
 Open **Audit Samples & Findings → Extract sample**. Velden:
 
-- `population` — bv. *"invoices > €10k in Sociaal Domein, 2026-01-01 to
+- `population`: bv. *"invoices > €10k in Sociaal Domein, 2026-01-01 to
   2026-12-31"*
-- `selectionMethod` — `monetary-unit-sampling` (MUS), `random`, of
+- `selectionMethod`: `monetary-unit-sampling` (MUS), `random`, of
   `risk-based`
-- `sampleSize` — aantal transacties
-- `reproducibleSeed` — UUID/hash zodat de auditor dezelfde steekproef opnieuw
+- `sampleSize`: aantal transacties
+- `reproducibleSeed`: UUID/hash zodat de auditor dezelfde steekproef opnieuw
   kan trekken (Wet Fido + NV COS 530)
-- `extractedAt`, `extractedBy` — tijdstempel + auditor-identiteit
+- `extractedAt`, `extractedBy`. Tijdstempel + auditor-identiteit
 
-> **Belangrijk.** Sla de `reproducibleSeed` op — bij een latere SiSa-controle
+> **Belangrijk.** Sla de `reproducibleSeed` op. Bij een latere SiSa-controle
 > kan de toezichthouder dezelfde steekproef regenereren zonder nieuwe random.
 
 ## 7. Bevindingen vastleggen (AuditFinding)
 
 Per uitzondering uit de steekproef:
 
-- `sample` — link naar de AuditSample
-- `transaction` — link naar de grootboekpost
-- `findingType` — `rechtmatigheid`, `getrouwheid`, of `onzekerheid`
-- `amount` — uitzonderingsbedrag in EUR
-- `narrative` — beschrijving van de uitzondering
-- `topic` — programma / taakveld waaronder de bevinding aggregeert
-- `controllerResponse` — reactie van de controller / portefeuillehouder
-- `auditorConclusion` — beoordeling van de auditor
+- `sample`: link naar de AuditSample
+- `transaction`: link naar de grootboekpost
+- `findingType`: `rechtmatigheid`, `getrouwheid`, of `onzekerheid`
+- `amount`: uitzonderingsbedrag in EUR
+- `narrative`: beschrijving van de uitzondering
+- `topic`: programma / taakveld waaronder de bevinding aggregeert
+- `controllerResponse`: reactie van de controller / portefeuillehouder
+- `auditorConclusion`: beoordeling van de auditor
 
 **Severity wordt automatisch afgeleid** door Shillinq tegen de
 tolerantiematrix:
@@ -167,12 +167,12 @@ maakt een aanvullende escalation-task aan.
 
 Voor elke SiSa-regeling in scope leg je een **SiSaAssurance** aan:
 
-- `regelingCode` — bv. `G2`, `G3`
-- `verantwoordingsplichtige` — gemeente / UWV / etc.
-- `specifiekeUitkering` — naam van de uitkering
-- `assuranceLevel` — `financial-statement` (volle BADO-scope) of
+- `regelingCode`: bv. `G2`, `G3`
+- `verantwoordingsplichtige`: gemeente / UWV / etc.
+- `specifiekeUitkering`: naam van de uitkering
+- `assuranceLevel`: `financial-statement` (volle BADO-scope) of
   `sisa-specific` (alleen regeling-procedures)
-- `findings` — array van AuditFinding-id's per regeling
+- `findings`: array van AuditFinding-id's per regeling
 
 Shillinq laat **geen verklaring ondertekenen** zolang er nog SiSa-regelingen
 in scope zijn zonder ≥ 1 SiSaAssurance-child (REQ-008 validation rule 6).
@@ -181,9 +181,9 @@ in scope zijn zonder ≥ 1 SiSaAssurance-child (REQ-008 validation rule 6).
 
 Open de VerklaringDraft. Velden:
 
-- `proposedOpinion` — automatisch afgeleid; manueel override mogelijk
-- `opinionRationale` — verplichte tekstuele onderbouwing met BADO-citaten
-- `signOff` — auditor-identiteit, AFM-vergunningsnummer, datum, plaats
+- `proposedOpinion`: automatisch afgeleid; manueel override mogelijk
+- `opinionRationale`: verplichte tekstuele onderbouwing met BADO-citaten
+- `signOff`: auditor-identiteit, AFM-vergunningsnummer, datum, plaats
 
 Klik **Ondertekenen**. Shillinq controleert:
 
@@ -205,19 +205,19 @@ Het resultaat:
 - **ZIP-bundle** met `manifest.json`, `ledger.json` en `summary.pdf.html`
 - **SHA-256-anker** over `ledger.json` (detecteert latere wijziging)
 - **ISO 8601 UTC-tijdstempel** in de manifest
-- **PDF/A-1B-conform** HTML-summary (ISO 19005-1:2005) — downstream
+- **PDF/A-1B-conform** HTML-summary (ISO 19005-1:2005). Downstream
   renderer (mPDF, wkhtmltopdf met PDF/A-profile, Apache PDFBox) levert
   het PDF-binaire bestand
 - **PKIO-handtekening** gedelegeerd aan de geconfigureerde signer
   (docudesk + qualified-certificate); zonder signer markeert Shillinq
   `signaturePending=true` zodat de operator hem out-of-band laat zetten
-- **Retentie 7 jaar** — Archiefwet + Selectielijst Gemeenten 2020, 21.1
+- **Retentie 7 jaar**: Archiefwet + Selectielijst Gemeenten 2020, 21.1
 
 ## 12. Wat de toezichthouder ontvangt
 
 De AFM of provinciale toezichthouder downloadt de ZIP-bundle, valideert de
 PKIO-handtekening en kan vervolgens stap-voor-stap door de zeven secties
-heen — geen externe bestanden meer aanvragen. Bij twijfel kunnen ze de
+heen. Geen externe bestanden meer aanvragen. Bij twijfel kunnen ze de
 SHA-256 over `ledger.json` opnieuw berekenen; mismatch = bundle is gewijzigd
 na ondertekening en verliest forensische waarde.
 
@@ -243,7 +243,7 @@ na ondertekening en verliest forensische waarde.
 
 **Wat als Shillinq materialiteit te hoog/laag uitrekent?**
 Pas `percentage` of `base` aan in `draft`; na vaststelling is wijzigen niet
-meer mogelijk — superseden met een nieuw protocol voor hetzelfde auditjaar
+meer mogelijk. Superseden met een nieuw protocol voor hetzelfde auditjaar
 en organisatie.
 
 **Mag een tolerantiematrix-row hoger dan 3% kwalificatie-ceiling?**

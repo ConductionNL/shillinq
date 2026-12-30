@@ -1,0 +1,4 @@
+- [x] Check inbound links for each page first.
+- [x] `BudgetMappingDetail`: alias removed; the drill-through opens `BudgetBBVMappingDetail`.
+- [x] `ContractSpendDashboard`: placeholder page and its menu entry removed.
+- [x] Delete the registry entry, update specs and tests, regenerate the manifest shell.

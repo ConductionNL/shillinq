@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,7 +27,7 @@ namespace OCA\Shillinq\Controller;
 /**
  * One decoded payroll CloudEvent.
  *
- * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
  */
 final class PayrollEvent {
 	/**
@@ -73,7 +73,7 @@ final class PayrollEvent {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	public function isComplete(): bool {
 		return $this->eventId !== '' && $this->payrollId !== '';
@@ -84,7 +84,7 @@ final class PayrollEvent {
 	 *
 	 * @return array<int|string, mixed>
 	 *
-	 * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
 	 */
 	public function deductions(): array {
 		if (is_array($this->data['deductions'] ?? null) === true) {

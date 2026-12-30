@@ -25,6 +25,8 @@ receipt's amount, date and category, and create a receipt record.
 
 #### Scenario: A receipt at the till
 
+<!-- @e2e exclude partly covered by tests/vitest/MobileAppOffline.spec.js (vitest): a receipt needs its photo, amount, date and category, and becomes a EUR 24.20 receipt record with a dated number. Not asserted: the camera, and the receipt appearing in shillinq's receipts with the photo attached, which need a phone and a running instance. -->
+
 - GIVEN the entrepreneur on the receipt screen with a connection
 - WHEN they photograph a receipt and save it with amount EUR 24.20
 - THEN the receipt appears in shillinq's receipts with the photo attached
@@ -37,6 +39,8 @@ An item sent twice MUST result in one record.
 
 #### Scenario: On a train without signal
 
+<!-- @e2e exclude partly covered by tests/vitest/MobileAppOffline.spec.js (vitest): a receipt and an invoice draft saved offline both stay queued, then sync once each and are not sent again, and a failed item is retried. Not asserted: the home screen labels, and that the server keeps one record when an item is sent twice. -->
+
 - GIVEN no connection
 - WHEN the entrepreneur saves a receipt and an invoice draft
 - THEN both show queued on the home screen
@@ -48,6 +52,8 @@ The invoice screen SHALL offer Issue only with a connection, through the
 normal issue transition.
 
 #### Scenario: Issuing on the road
+
+<!-- @e2e exclude partly covered by tests/vitest/MobileAppOffline.spec.js (vitest): Issue is offered for a synced draft with a connection only, and pressing it runs the issue transition and returns the number and state. Not asserted: the screen showing the number, which needs a running instance. -->
 
 - GIVEN a synced draft and a connection
 - WHEN the entrepreneur presses Issue

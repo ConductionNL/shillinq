@@ -16,7 +16,7 @@ de gemeenteraad.
 In één werkdag een nieuwe BBV-administratie inrichten, het
 programmaplan en de meerjarenraming auteuren, de sluitend-check
 passeren, de zeven paragrafen vullen en uiteindelijk de
-jaarrekening exporteren — zonder de declaratieve guards te
+jaarrekening exporteren. Zonder de declaratieve guards te
 hoeven herschrijven.
 
 ## Steps
@@ -35,7 +35,7 @@ hoeven herschrijven.
    `bbv-taakvelden-gemeente-2025.json`. Check ook
    **EconomischeCategorie-register** (~150 codes) en
    **BeleidsIndicator-register** (39 codes). Als één van de
-   schermen leeg blijft, draai `occ maintenance:repair` —
+   schermen leeg blijft, draai `occ maintenance:repair`,
    de seeds worden door `BbvSeedService` idempotent geïmporteerd.
 
 3. **Map de bestaande rekeningen.** Open **BBV → Programmaplan**
@@ -43,11 +43,11 @@ hoeven herschrijven.
    `RgsAccountMapper` heeft per Account een kandidaat-RGS-decentraal
    code voorgesteld met een confidence-score. Behandel ze in
    afnemende volgorde:
-   - 100 (exact `referentienummer`) — bevestig in batch.
-   - 95 (exact `rgsDecentraalCode`) — bevestig na visuele
+   - 100 (exact `referentienummer`). Bevestig in batch.
+   - 95 (exact `rgsDecentraalCode`). Bevestig na visuele
      check.
-   - 80 (exact `rgsCode`) — bevestig per regel.
-   - 70-80 (fuzzy naam) — bevestig of corrigeer handmatig.
+   - 80 (exact `rgsCode`). Bevestig per regel.
+   - 70-80 (fuzzy naam). Bevestig of corrigeer handmatig.
 
 4. **Maak de Programma's.** Voor elke programmanummer (typisch 1
    t/m 9 voor een middelgrote gemeente):
@@ -74,14 +74,14 @@ hoeven herschrijven.
 
 7. **Vul de zeven paragrafen.** Open **BBV → Paragrafen** en
    loop de cards af:
-   - **Weerstandsvermogen** — auto-velden uit Reserves +
+   - **Weerstandsvermogen**: auto-velden uit Reserves +
      risicobeheersing; voeg een narratief toe.
-   - **Onderhoud kapitaalgoederen** — auto-velden uit MVA +
+   - **Onderhoud kapitaalgoederen**: auto-velden uit MVA +
      voorzieningen categorie d.
-   - **Financiering** — auto-velden uit treasury;
+   - **Financiering**: auto-velden uit treasury;
      rente-omslag en kasgeldlimiet zijn al ingevuld.
    - **Bedrijfsvoering**, **Verbonden partijen**,
-     **Grondbeleid**, **Lokale heffingen** — narratief +
+     **Grondbeleid**, **Lokale heffingen**. Narratief +
      specifieke velden per template.
 
 8. **Zet rechtmatigheid op groen.** Open **BBV → Rechtmatigheid**
@@ -114,7 +114,7 @@ hoeven herschrijven.
 
 ## Pitfalls
 
-- **Reservemutatie geweigerd?** Re-post op taakveld 0.10 — de
+- **Reservemutatie geweigerd?** Re-post op taakveld 0.10. De
   programma-uitgave en de resultaatbestemming zijn twee
   aparte journaalposten (REQ-BBV-004).
 - **MVA-investering boven activeringsgrens direct in de
@@ -122,5 +122,5 @@ hoeven herschrijven.
   rebook tegen het activa-account; de maandelijkse
   afschrijving doet de rest (REQ-BBV-005).
 - **Paragraaf-completeness blokkeert vaststelling?** Vergeet
-  niet de paragraaf zelf op `vastgesteld` te zetten — een
+  niet de paragraaf zelf op `vastgesteld` te zetten. Een
   paragraaf in `draft` telt niet mee voor de gate.

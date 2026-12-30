@@ -17,7 +17,7 @@
  *
  * @link https://shillinq.nl
  *
- * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -314,6 +314,25 @@ final class SetupControllerTest extends TestCase {
 		self::assertFalse($data['steps']['seed']['done']);
 
 	}//end testStatusReportsCompletedWhenAllRequiredStepsSet()
+
+	/**
+	 * A saved region closes the organisation step and nothing else.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAChosenRegionClosesTheOrganisationStepAlone(): void {
+		$this->stubConfig(['legal_region' => 'zzp']);
+
+		$data = $this->controller->status()->getData();
+
+		self::assertTrue($data['steps']['organisation']['done']);
+		self::assertFalse($data['steps']['country']['done']);
+		self::assertFalse($data['steps']['administration']['done']);
+		self::assertFalse($data['completed']);
+
+	}//end testAChosenRegionClosesTheOrganisationStepAlone()
 
 	/**
 	 * status() does not report completed while only some required steps are set.
@@ -712,7 +731,7 @@ final class SetupControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testStatusReportsEveryManifestStepId(): void {
 		$this->stubConfig([]);
@@ -734,7 +753,7 @@ final class SetupControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice(): void {
 		$this->stubConfig([]);
@@ -759,7 +778,7 @@ final class SetupControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnUnknownPostedDatasetIsRefusedAndNothingLoads(): void {
 		$this->stubConfig(['demo_dataset' => 'demo']);
@@ -782,7 +801,7 @@ final class SetupControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAFailedCardLoadStoresNothing(): void {
 		$this->stubConfig([]);

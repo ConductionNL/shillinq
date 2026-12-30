@@ -7,7 +7,7 @@
  * timeline, and its lifecycle: the pipelinq link lookup and booking load on
  * creation, the reload when the id changes, and the label fallback.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
  */
 
 import axios from '@nextcloud/axios'

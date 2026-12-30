@@ -31,7 +31,7 @@ use OCP\IAppConfig;
 /**
  * Resolves the OpenRegister register Shillinq reads and writes.
  *
- * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md
  */
 class RegisterLocation implements RegisterLocationInterface {
 
@@ -54,7 +54,7 @@ class RegisterLocation implements RegisterLocationInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 */
 	public function isOpenRegisterAvailable(): bool {
 		return $this->appManager->isInstalled('openregister');
@@ -68,7 +68,7 @@ class RegisterLocation implements RegisterLocationInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md
 	 */
 	public function getRegisterSlug(): string {
 		return RegisterSlug::fromConfig(config: $this->appConfig);

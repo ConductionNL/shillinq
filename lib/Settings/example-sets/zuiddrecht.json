@@ -1,6 +1,6 @@
 {
 	"set": "zuiddrecht",
-	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings.",
+	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings. The debtors and sales invoices of the finance dashboard (board shillinq/ShDashboard): three customers of the municipality and five invoices dated relative to the install day, so the open receivables, the overdue figure and the monthly revenue read as current. One invoice is overdue, three are open, one was paid. On the creditor side, De Linde invoiced the first delivery of the purchase order, approved and due in 24 days. The general ledger behind the revenue, result and cash figures: six full months of posted, balanced transactions on six accounts of the RGS MKB chart, which the set declares in ADM-001.",
 	"groups": [
 		{
 			"group": "shillinq_bookkeeper",
@@ -259,6 +259,1597 @@
 					"article": "1.4",
 					"effectiveDate": "2026-01-01"
 				}
+			}
+		},
+		{
+			"key": "debiteur-havenbedrijf",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2026-0101",
+				"legalName": "Havenbedrijf Zuiddrecht NV",
+				"tradeName": "Havenbedrijf Zuiddrecht NV",
+				"email": "facturen@havenbedrijf.zuiddrecht.example",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "Oosthavenweg",
+					"houseNumber": "12",
+					"postcode": "2999 AJ",
+					"city": "Zuiddrecht",
+					"country": "NL"
+				},
+				"paymentTermDays": 30,
+				"deliveryMethod": "email",
+				"language": "nl"
+			}
+		},
+		{
+			"key": "debiteur-sportfondsen",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2026-0102",
+				"legalName": "Sportfondsen Zuiddrecht BV",
+				"tradeName": "Sportfondsen Zuiddrecht BV",
+				"email": "administratie@sportfondsen.zuiddrecht.example",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "Sportlaan",
+					"houseNumber": "4",
+					"postcode": "2999 BK",
+					"city": "Zuiddrecht",
+					"country": "NL"
+				},
+				"paymentTermDays": 14,
+				"deliveryMethod": "email",
+				"language": "nl"
+			}
+		},
+		{
+			"key": "debiteur-woonstichting",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2026-0103",
+				"legalName": "Woonstichting Lindelaan",
+				"tradeName": "Woonstichting Lindelaan",
+				"email": "crediteuren@woonstichting-lindelaan.example",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "Lindelaan",
+					"houseNumber": "40",
+					"postcode": "2999 CL",
+					"city": "Zuiddrecht",
+					"country": "NL"
+				},
+				"paymentTermDays": 30,
+				"deliveryMethod": "email",
+				"language": "nl"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0412",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0412",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-havenbedrijf.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-45}}",
+				"dueDate": "{{date:-15}}",
+				"netAmount": 18450.0,
+				"vatAmount": 3874.5,
+				"grossAmount": 22324.5,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-11",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Huur kademuur en ligplaatsen, kwartaal 3",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 18450.0,
+						"netAmount": 18450.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0431",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0431",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-sportfondsen.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-20}}",
+				"dueDate": "{{date:8}}",
+				"netAmount": 6200.0,
+				"vatAmount": 1302.0,
+				"grossAmount": 7502.0,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-12",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Gebruik sporthal De Linde, seizoen 2026-2027 termijn 2",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 6200.0,
+						"netAmount": 6200.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0437",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0437",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-woonstichting.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-10}}",
+				"dueDate": "{{date:20}}",
+				"netAmount": 42300.0,
+				"vatAmount": 8883.0,
+				"grossAmount": 51183.0,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-12",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Bouwrijp maken kavels Lindelaan fase 2",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 42300.0,
+						"netAmount": 42300.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0440",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0440",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-havenbedrijf.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-3}}",
+				"dueDate": "{{date:27}}",
+				"netAmount": 9875.0,
+				"vatAmount": 2073.75,
+				"grossAmount": 11948.75,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-12",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Havengelden december",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 9875.0,
+						"netAmount": 9875.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "verkoopfactuur-2026-0398",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0398",
+				"invoiceType": "standard",
+				"customerId": "{{object:debiteur-woonstichting.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-60}}",
+				"dueDate": "{{date:-30}}",
+				"netAmount": 27500.0,
+				"vatAmount": 5775.0,
+				"grossAmount": 33275.0,
+				"currency": "EUR",
+				"paymentMeansTypeCode": "58",
+				"paymentAccountId": "NL00DEMO0000000100",
+				"paymentAccountName": "Gemeente Zuiddrecht",
+				"periodId": "2026-10",
+				"lifecycleState": "paid",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Bouwrijp maken kavels Lindelaan fase 1",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 27500.0,
+						"netAmount": 27500.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "Gemeente Zuiddrecht",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "inkoopfactuur-de-linde-2026-0412",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "DL-2026-0412",
+				"supplierId": "{{object:payee-de-linde.id}}",
+				"invoiceDate": "{{date:-6}}",
+				"dueDate": "{{date:24}}",
+				"totalExclVat": 2430000,
+				"totalVat": 510300,
+				"totalInclVat": 2940300,
+				"currency": "EUR",
+				"costCenter": "KP 310",
+				"statusCode": "approved",
+				"administrationId": "ADM-001",
+				"payeeIban": "NL00DEMO0000000412",
+				"matchedPoIds": [
+					"{{object:purchase-order-io-2026-0087.id}}"
+				],
+				"lines": [
+					{
+						"lineNumber": 1,
+						"productCode": "GV-ONDH",
+						"description": "Groenonderhoud wijk Oost, eerste deellevering",
+						"quantity": 1,
+						"unitPrice": 2430000,
+						"lineExtension": 2430000,
+						"vatRate": 21.0
+					}
+				]
+			}
+		},
+		{
+			"key": "account-1020",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "1020",
+				"name": "Bank",
+				"accountType": "assets",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			},
+			"$comment": "The six ledger accounts the postings below use, as the RGS MKB chart names them. A fresh install seeds no chart into ADM-001 until an administrator sets administration_id, so the set declares them; the chart seeder deduplicates on account number and administration and skips them later."
+		},
+		{
+			"key": "account-1110",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "1110",
+				"name": "Handelsdebiteuren",
+				"accountType": "assets",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "account-4010",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "4010",
+				"name": "Bruto lonen en salarissen",
+				"accountType": "expenses",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "account-4110",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "4110",
+				"name": "Huur bedrijfsruimte",
+				"accountType": "expenses",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "account-4800",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "4800",
+				"name": "Externe diensten",
+				"accountType": "expenses",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "account-8020",
+			"register": "shillinq",
+			"schema": "Account",
+			"data": {
+				"accountNumber": "8020",
+				"name": "Omzet dienstverlening",
+				"accountType": "revenue",
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "gl-m6-omzet",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-6}}-01",
+				"postingDate": "{{date:m-6+27}}",
+				"periodId": "{{month:m-6}}",
+				"currency": "EUR",
+				"description": "Gefactureerde dienstverlening",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			},
+			"$comment": "The general ledger behind the dashboard's revenue, result and cash figures: six full months before the install month, each with the month's invoiced services (1110 against 8020), the receipts from debtors (1020 against 1110), salaries (4010) and rent with external services (4110, 4800) paid from the bank, on the RGS MKB chart the install seeds into ADM-001. Posted, balanced, dated relative to the install day."
+		},
+		{
+			"key": "gl-m6-omzet-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m6-omzet.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1110",
+				"side": "debit",
+				"amount": 38200.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-6}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m6-omzet-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m6-omzet.id}}",
+				"lineNumber": 2,
+				"accountNumber": "8020",
+				"side": "credit",
+				"amount": 38200.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-6}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m6-ontvangsten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-6}}-02",
+				"postingDate": "{{date:m-6+20}}",
+				"periodId": "{{month:m-6}}",
+				"currency": "EUR",
+				"description": "Ontvangsten van debiteuren",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m6-ontvangsten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m6-ontvangsten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1020",
+				"side": "debit",
+				"amount": 35400.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-6}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m6-ontvangsten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m6-ontvangsten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1110",
+				"side": "credit",
+				"amount": 35400.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-6}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m6-salarissen",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-6}}-03",
+				"postingDate": "{{date:m-6+24}}",
+				"periodId": "{{month:m-6}}",
+				"currency": "EUR",
+				"description": "Salarissen",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m6-salarissen-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m6-salarissen.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4010",
+				"side": "debit",
+				"amount": 21800.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-6}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m6-salarissen-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m6-salarissen.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 21800.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-6}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m6-kosten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-6}}-04",
+				"postingDate": "{{date:m-6+5}}",
+				"periodId": "{{month:m-6}}",
+				"currency": "EUR",
+				"description": "Huur en externe diensten",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m6-kosten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m6-kosten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4110",
+				"side": "debit",
+				"amount": 4250.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-6}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m6-kosten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m6-kosten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "4800",
+				"side": "debit",
+				"amount": 6100.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-6}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m6-kosten-3",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m6-kosten.id}}",
+				"lineNumber": 3,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 10350.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-6}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m5-omzet",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-5}}-01",
+				"postingDate": "{{date:m-5+27}}",
+				"periodId": "{{month:m-5}}",
+				"currency": "EUR",
+				"description": "Gefactureerde dienstverlening",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m5-omzet-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m5-omzet.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1110",
+				"side": "debit",
+				"amount": 41500.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-5}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m5-omzet-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m5-omzet.id}}",
+				"lineNumber": 2,
+				"accountNumber": "8020",
+				"side": "credit",
+				"amount": 41500.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-5}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m5-ontvangsten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-5}}-02",
+				"postingDate": "{{date:m-5+20}}",
+				"periodId": "{{month:m-5}}",
+				"currency": "EUR",
+				"description": "Ontvangsten van debiteuren",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m5-ontvangsten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m5-ontvangsten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1020",
+				"side": "debit",
+				"amount": 37900.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-5}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m5-ontvangsten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m5-ontvangsten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1110",
+				"side": "credit",
+				"amount": 37900.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-5}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m5-salarissen",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-5}}-03",
+				"postingDate": "{{date:m-5+24}}",
+				"periodId": "{{month:m-5}}",
+				"currency": "EUR",
+				"description": "Salarissen",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m5-salarissen-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m5-salarissen.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4010",
+				"side": "debit",
+				"amount": 21800.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-5}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m5-salarissen-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m5-salarissen.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 21800.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-5}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m5-kosten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-5}}-04",
+				"postingDate": "{{date:m-5+5}}",
+				"periodId": "{{month:m-5}}",
+				"currency": "EUR",
+				"description": "Huur en externe diensten",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m5-kosten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m5-kosten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4110",
+				"side": "debit",
+				"amount": 4250.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-5}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m5-kosten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m5-kosten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "4800",
+				"side": "debit",
+				"amount": 7350.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-5}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m5-kosten-3",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m5-kosten.id}}",
+				"lineNumber": 3,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 11600.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-5}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m4-omzet",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-4}}-01",
+				"postingDate": "{{date:m-4+27}}",
+				"periodId": "{{month:m-4}}",
+				"currency": "EUR",
+				"description": "Gefactureerde dienstverlening",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m4-omzet-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m4-omzet.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1110",
+				"side": "debit",
+				"amount": 39800.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-4}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m4-omzet-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m4-omzet.id}}",
+				"lineNumber": 2,
+				"accountNumber": "8020",
+				"side": "credit",
+				"amount": 39800.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-4}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m4-ontvangsten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-4}}-02",
+				"postingDate": "{{date:m-4+20}}",
+				"periodId": "{{month:m-4}}",
+				"currency": "EUR",
+				"description": "Ontvangsten van debiteuren",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m4-ontvangsten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m4-ontvangsten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1020",
+				"side": "debit",
+				"amount": 42100.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-4}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m4-ontvangsten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m4-ontvangsten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1110",
+				"side": "credit",
+				"amount": 42100.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-4}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m4-salarissen",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-4}}-03",
+				"postingDate": "{{date:m-4+24}}",
+				"periodId": "{{month:m-4}}",
+				"currency": "EUR",
+				"description": "Salarissen",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m4-salarissen-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m4-salarissen.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4010",
+				"side": "debit",
+				"amount": 22400.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-4}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m4-salarissen-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m4-salarissen.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 22400.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-4}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m4-kosten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-4}}-04",
+				"postingDate": "{{date:m-4+5}}",
+				"periodId": "{{month:m-4}}",
+				"currency": "EUR",
+				"description": "Huur en externe diensten",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m4-kosten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m4-kosten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4110",
+				"side": "debit",
+				"amount": 4250.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-4}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m4-kosten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m4-kosten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "4800",
+				"side": "debit",
+				"amount": 5800.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-4}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m4-kosten-3",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m4-kosten.id}}",
+				"lineNumber": 3,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 10050.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-4}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m3-omzet",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-3}}-01",
+				"postingDate": "{{date:m-3+27}}",
+				"periodId": "{{month:m-3}}",
+				"currency": "EUR",
+				"description": "Gefactureerde dienstverlening",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m3-omzet-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m3-omzet.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1110",
+				"side": "debit",
+				"amount": 45100.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-3}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m3-omzet-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m3-omzet.id}}",
+				"lineNumber": 2,
+				"accountNumber": "8020",
+				"side": "credit",
+				"amount": 45100.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-3}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m3-ontvangsten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-3}}-02",
+				"postingDate": "{{date:m-3+20}}",
+				"periodId": "{{month:m-3}}",
+				"currency": "EUR",
+				"description": "Ontvangsten van debiteuren",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m3-ontvangsten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m3-ontvangsten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1020",
+				"side": "debit",
+				"amount": 40600.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-3}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m3-ontvangsten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m3-ontvangsten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1110",
+				"side": "credit",
+				"amount": 40600.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-3}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m3-salarissen",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-3}}-03",
+				"postingDate": "{{date:m-3+24}}",
+				"periodId": "{{month:m-3}}",
+				"currency": "EUR",
+				"description": "Salarissen",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m3-salarissen-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m3-salarissen.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4010",
+				"side": "debit",
+				"amount": 22400.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-3}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m3-salarissen-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m3-salarissen.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 22400.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-3}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m3-kosten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-3}}-04",
+				"postingDate": "{{date:m-3+5}}",
+				"periodId": "{{month:m-3}}",
+				"currency": "EUR",
+				"description": "Huur en externe diensten",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m3-kosten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m3-kosten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4110",
+				"side": "debit",
+				"amount": 4250.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-3}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m3-kosten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m3-kosten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "4800",
+				"side": "debit",
+				"amount": 8900.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-3}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m3-kosten-3",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m3-kosten.id}}",
+				"lineNumber": 3,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 13150.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-3}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m2-omzet",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-2}}-01",
+				"postingDate": "{{date:m-2+27}}",
+				"periodId": "{{month:m-2}}",
+				"currency": "EUR",
+				"description": "Gefactureerde dienstverlening",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m2-omzet-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m2-omzet.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1110",
+				"side": "debit",
+				"amount": 47300.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-2}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m2-omzet-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m2-omzet.id}}",
+				"lineNumber": 2,
+				"accountNumber": "8020",
+				"side": "credit",
+				"amount": 47300.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-2}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m2-ontvangsten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-2}}-02",
+				"postingDate": "{{date:m-2+20}}",
+				"periodId": "{{month:m-2}}",
+				"currency": "EUR",
+				"description": "Ontvangsten van debiteuren",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m2-ontvangsten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m2-ontvangsten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1020",
+				"side": "debit",
+				"amount": 44800.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-2}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m2-ontvangsten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m2-ontvangsten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1110",
+				"side": "credit",
+				"amount": 44800.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-2}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m2-salarissen",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-2}}-03",
+				"postingDate": "{{date:m-2+24}}",
+				"periodId": "{{month:m-2}}",
+				"currency": "EUR",
+				"description": "Salarissen",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m2-salarissen-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m2-salarissen.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4010",
+				"side": "debit",
+				"amount": 22400.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-2}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m2-salarissen-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m2-salarissen.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 22400.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-2}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m2-kosten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-2}}-04",
+				"postingDate": "{{date:m-2+5}}",
+				"periodId": "{{month:m-2}}",
+				"currency": "EUR",
+				"description": "Huur en externe diensten",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m2-kosten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m2-kosten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4110",
+				"side": "debit",
+				"amount": 4250.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-2}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m2-kosten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m2-kosten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "4800",
+				"side": "debit",
+				"amount": 6450.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-2}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m2-kosten-3",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m2-kosten.id}}",
+				"lineNumber": 3,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 10700.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-2}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m1-omzet",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-1}}-01",
+				"postingDate": "{{date:m-1+27}}",
+				"periodId": "{{month:m-1}}",
+				"currency": "EUR",
+				"description": "Gefactureerde dienstverlening",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m1-omzet-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m1-omzet.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1110",
+				"side": "debit",
+				"amount": 43900.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-1}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m1-omzet-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m1-omzet.id}}",
+				"lineNumber": 2,
+				"accountNumber": "8020",
+				"side": "credit",
+				"amount": 43900.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-1}}",
+				"administrationId": "ADM-001",
+				"description": "Gefactureerde dienstverlening"
+			}
+		},
+		{
+			"key": "gl-m1-ontvangsten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-1}}-02",
+				"postingDate": "{{date:m-1+20}}",
+				"periodId": "{{month:m-1}}",
+				"currency": "EUR",
+				"description": "Ontvangsten van debiteuren",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m1-ontvangsten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m1-ontvangsten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "1020",
+				"side": "debit",
+				"amount": 46200.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-1}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m1-ontvangsten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m1-ontvangsten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1110",
+				"side": "credit",
+				"amount": 46200.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-1}}",
+				"administrationId": "ADM-001",
+				"description": "Ontvangsten van debiteuren"
+			}
+		},
+		{
+			"key": "gl-m1-salarissen",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-1}}-03",
+				"postingDate": "{{date:m-1+24}}",
+				"periodId": "{{month:m-1}}",
+				"currency": "EUR",
+				"description": "Salarissen",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m1-salarissen-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m1-salarissen.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4010",
+				"side": "debit",
+				"amount": 23100.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-1}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m1-salarissen-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m1-salarissen.id}}",
+				"lineNumber": 2,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 23100.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-1}}",
+				"administrationId": "ADM-001",
+				"description": "Salarissen"
+			}
+		},
+		{
+			"key": "gl-m1-kosten",
+			"register": "shillinq",
+			"schema": "GLTransaction",
+			"data": {
+				"transactionNumber": "GL-ZD-{{month:m-1}}-04",
+				"postingDate": "{{date:m-1+5}}",
+				"periodId": "{{month:m-1}}",
+				"currency": "EUR",
+				"description": "Huur en externe diensten",
+				"state": "posted",
+				"journalType": "manual",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "gl-m1-kosten-1",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m1-kosten.id}}",
+				"lineNumber": 1,
+				"accountNumber": "4110",
+				"side": "debit",
+				"amount": 4250.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-1}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m1-kosten-2",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m1-kosten.id}}",
+				"lineNumber": 2,
+				"accountNumber": "4800",
+				"side": "debit",
+				"amount": 7200.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-1}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
+			}
+		},
+		{
+			"key": "gl-m1-kosten-3",
+			"register": "shillinq",
+			"schema": "GLLine",
+			"data": {
+				"transactionId": "{{object:gl-m1-kosten.id}}",
+				"lineNumber": 3,
+				"accountNumber": "1020",
+				"side": "credit",
+				"amount": 11450.0,
+				"currency": "EUR",
+				"periodId": "{{month:m-1}}",
+				"administrationId": "ADM-001",
+				"description": "Huur en externe diensten"
 			}
 		}
 	]

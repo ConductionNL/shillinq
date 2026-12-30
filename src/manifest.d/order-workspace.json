@@ -44,6 +44,7 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "OrderPrimitive",
+				"lifecycleActions": true,
 				"headerActions": [
 					{
 						"id": "invoice-sales-order",

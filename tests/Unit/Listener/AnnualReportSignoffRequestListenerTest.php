@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-delegation-via-events/specs/shillinq-delegate-signing/spec.md
+ * @spec openspec/specs/shillinq-delegate-signing/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -163,6 +163,8 @@ final class AnnualReportSignoffRequestListenerTest extends TestCase {
 	 * persists the returned decisionRef + decisionOutcome.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-the-decision-request-is-wired-to-a-real-annualreport-lifecycle-trigger-not-left-orphaned
 	 */
 	public function testOpgemaaktTransitionCallsRequestSignoffAndPersists(): void {
 		$listener = $this->makeListener(

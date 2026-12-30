@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  *
  * Fail-closed: any lookup exception denies reactivation.
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 class RateScheduleOverlapGuard {
 	/**
@@ -79,7 +79,7 @@ class RateScheduleOverlapGuard {
 	 *
 	 * @return bool True when no overlapping active schedule exists.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function requireNonOverlappingWindow(array $schedule): bool {
 		// No window to compare — nothing to gate against.

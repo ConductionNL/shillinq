@@ -28,17 +28,19 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Listener\JurisdictionLockListener;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * An administration's jurisdiction is fixed once it has postings.
  *
- * @covers \OCA\Shillinq\Listener\JurisdictionLockListener
- * @uses   \OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction
  *
  * @spec openspec/changes/archive/2026-11-24-ledger-foreign-legislation/specs/bookkeeping-multi-administratie/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Listener\JurisdictionLockListener::class)]
+#[UsesClass(\OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction::class)]
 final class JurisdictionLockListenerTest extends TestCase {
 
 	/**

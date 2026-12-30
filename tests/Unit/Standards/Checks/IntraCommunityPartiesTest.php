@@ -10,16 +10,17 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\InvoicingTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * EN 16931 BR-IC-02: an intra-community supply carries the seller and the buyer VAT id.
  *
- * @covers \OCA\Shillinq\Standards\Checks\InvoicingTailChecks
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\InvoicingTailChecks::class)]
 final class IntraCommunityPartiesTest extends TestCase {
 
 	/**

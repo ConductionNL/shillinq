@@ -38,6 +38,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -181,9 +182,8 @@ final class WbsoApiOutcomesTest extends TestCase {
 	 *                                   reverse not-found path logs first.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider failures
 	 */
+	#[DataProvider('failures')]
 	public function testServiceFailureMapping(string $kind, string $method, ?string $argument, string $serviceMethod, \Throwable $failure, int $status, array $body, ?array $log): void {
 		$controller = $this->controller($kind);
 		$this->service->method($serviceMethod)->willThrowException($failure);

@@ -22,6 +22,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\StockMoveOffsetCreator;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -35,10 +37,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * once: it swaps source and destination, refuses without an id or an
  * administration, is idempotent per original, and fails closed when the
  * write cannot be made.
- *
- * @covers \OCA\Shillinq\Lifecycle\StockMoveOffsetCreator
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\StockMoveOffsetCreator::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class StockMoveOffsetCreatorTest extends TestCase {
 	use DelegatesObjectService;
 

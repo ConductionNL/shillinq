@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Service\FeeCalculation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins validation and application of every fee calculation kind.
- *
- * @covers \OCA\Shillinq\Service\FeeCalculation
  */
+#[CoversClass(\OCA\Shillinq\Service\FeeCalculation::class)]
 final class FeeCalculationTest extends TestCase {
 
 	/**

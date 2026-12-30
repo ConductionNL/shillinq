@@ -45,7 +45,7 @@ final class PaymentRunStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankIdFindsNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('setRegister');
 
 		$this->assertNull(actual: (new PaymentRunStore(objectService: $objects, logger: new NullLogger()))->find(id: ' '));
@@ -57,9 +57,9 @@ final class PaymentRunStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveAnswersTheStoredRun(): void {
-		$stored = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$stored = $this->createMock(type: ObjectEntityInterface::class);
 		$stored->method('jsonSerialize')->willReturn(['id' => 'r1', 'lifecycleState' => 'exported']);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('setRegister')->with('shillinq')->willReturnSelf();
 		$objects->expects($this->once())->method('setSchema')->with('PaymentRun')->willReturnSelf();
 		$objects->expects($this->once())->method('saveObject')->willReturn($stored);
@@ -76,7 +76,7 @@ final class PaymentRunStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedSaveAnswersWhy(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('saveObject')->willThrowException(new RuntimeException('guard said no'));
@@ -92,9 +92,9 @@ final class PaymentRunStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFoundRunAnswersItsPayload(): void {
-		$stored = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$stored = $this->createMock(type: ObjectEntityInterface::class);
 		$stored->method('jsonSerialize')->willReturn(['id' => 'r1', 'lifecycleState' => 'draft']);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('setRegister')->with('shillinq')->willReturnSelf();
 		$objects->expects($this->once())->method('setSchema')->with('PaymentRun')->willReturnSelf();
 		$objects->expects($this->once())->method('find')->with('r1')->willReturn($stored);
@@ -111,7 +111,7 @@ final class PaymentRunStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownIdFindsNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('find')->willThrowException(new DoesNotExistException('gone'));

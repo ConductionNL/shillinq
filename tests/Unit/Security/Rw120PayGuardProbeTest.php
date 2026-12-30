@@ -13,6 +13,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Lifecycle\SupplierInvoicePayGuard;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * find() answers with an ObjectEntity, as OpenRegister's does; the schema
  * resolver reads the register and schema it carries.
- *
- * @covers \OCA\Shillinq\Lifecycle\SupplierInvoicePayGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\SupplierInvoicePayGuard::class)]
 final class Rw120PayGuardProbeTest extends TestCase {
 
 	public const OWN = '11111111-1111-4111-8111-111111111111';

@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-15
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 /**
  * Orchestrating service for the intercompany elimination engine.
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-15
  */
 class IntercompanyMatchingService {
 	/**
@@ -100,7 +100,7 @@ class IntercompanyMatchingService {
 	 *
 	 * @return array{detectionMethod:string,detectionConfidence:string,counterpartyEntityId:?string}
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-15
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The explicit-mark flag is an
 	 * intrinsic detection input (REQ-ICE-002 explicitly-marked path); splitting it
@@ -186,7 +186,7 @@ class IntercompanyMatchingService {
 	 *
 	 * @return array<string,mixed> The persisted match payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function matchRelationPeriod(string $relationId, string $periodId, array $rates = []): array {
 		$run = new IntercompanyMatchRun(relationId: $relationId, periodId: $periodId);
@@ -392,7 +392,7 @@ class IntercompanyMatchingService {
 	 *
 	 * @return array{sideA:array<int,array<string,mixed>>,sideB:array<int,array<string,mixed>>,idsA:array<int,string>,idsB:array<int,string>,hasFx:bool}
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-15
 	 */
 	private function splitSides(array $transactions, string $entityAId, string $entityBId): array {
 		$sideA = [];
@@ -437,7 +437,7 @@ class IntercompanyMatchingService {
 	 *
 	 * @return array<string,mixed> The persisted elimination payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-16
 	 */
 	private function generateElimination(array $match, IntercompanyMatchRun $run): array {
 		$relation    = $run->relation;
@@ -488,7 +488,7 @@ class IntercompanyMatchingService {
 	 *
 	 * @return array<string,mixed> The persisted mismatch payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-17
 	 */
 	private function raiseMismatch(array $match, bool $hasFx): array {
 		$mismatch = [
@@ -532,7 +532,7 @@ class IntercompanyMatchingService {
 	 *
 	 * @return bool True when the roll-forward is consistent.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-19
 	 */
 	public function isRollForwardConsistent(string $relationId, string $priorPeriodId, string $currentPeriodId): bool {
 		try {

@@ -29,6 +29,8 @@ use OCA\Shillinq\Service\Sales\SalesOrderRefusedException;
 use OCP\IL10N;
 use OCP\IRequest;
 use OutOfBoundsException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -37,11 +39,11 @@ use RuntimeException;
 /**
  * REQ-QTI-001 and REQ-QTI-003 at the HTTP edge: the object's administration is checked before anything is written.
  *
- * @covers \OCA\Shillinq\Controller\SalesOrderController
- * @uses   \OCA\Shillinq\Service\Sales\SalesOrderRefusedException
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\SalesOrderController::class)]
+#[UsesClass(\OCA\Shillinq\Service\Sales\SalesOrderRefusedException::class)]
 final class SalesOrderControllerTest extends TestCase {
 	/**
 	 * The administrations the caller asked about, in order.

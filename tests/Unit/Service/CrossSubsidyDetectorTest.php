@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p2-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -52,16 +52,16 @@ final class CrossSubsidyDetectorTest extends TestCase {
 	 */
 	public function testDetectLossFinancingFiresAfterTwoConsecutiveNegativeMonths(): void {
 		$history = [
-			['marge' => -5.0],
-			['marge' => -2.0],
-			['marge' => 10.0],
+			['margin' => -5.0],
+			['margin' => -2.0],
+			['margin' => 10.0],
 		];
 		self::assertTrue($this->svc->detectLossFinancing($history));
 
 		$okHistory = [
-			['marge' => -5.0],
-			['marge' => 2.0],
-			['marge' => -3.0],
+			['margin' => -5.0],
+			['margin' => 2.0],
+			['margin' => -3.0],
 		];
 		self::assertFalse($this->svc->detectLossFinancing($okHistory));
 
@@ -85,13 +85,13 @@ final class CrossSubsidyDetectorTest extends TestCase {
 	public function testDetectOverheadUnderAllocation(): void {
 		$tooLow = [
 			'totalCost' => 100_000.0,
-			'componenten' => ['indirecteOverhead' => ['huisvesting' => 500.0]],
+			'components' => ['indirecteOverhead' => ['huisvesting' => 500.0]],
 		];
 		self::assertTrue($this->svc->detectOverheadUnderAllocation($tooLow));
 
 		$ok = [
 			'totalCost' => 100_000.0,
-			'componenten' => ['indirecteOverhead' => ['huisvesting' => 5_000.0, 'ict' => 2_500.0]],
+			'components' => ['indirecteOverhead' => ['huisvesting' => 5_000.0, 'ict' => 2_500.0]],
 		];
 		self::assertFalse($this->svc->detectOverheadUnderAllocation($ok));
 
@@ -225,9 +225,9 @@ final class CrossSubsidyDetectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testLossFinancingHistoryEdgeCases(): void {
-		self::assertFalse($this->svc->detectLossFinancing([['marge' => -1]]));
-		self::assertTrue($this->svc->detectLossFinancing([['marge' => -1], 'noise', ['marge' => -2]]));
-		self::assertFalse($this->svc->detectLossFinancing([['marge' => -1], ['periode' => '2026-02'], ['marge' => -2]]));
+		self::assertFalse($this->svc->detectLossFinancing([['margin' => -1]]));
+		self::assertTrue($this->svc->detectLossFinancing([['margin' => -1], 'noise', ['margin' => -2]]));
+		self::assertFalse($this->svc->detectLossFinancing([['margin' => -1], ['periode' => '2026-02'], ['margin' => -2]]));
 
 	}//end testLossFinancingHistoryEdgeCases()
 

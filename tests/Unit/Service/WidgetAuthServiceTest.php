@@ -39,7 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for WidgetAuthService.
  *
- * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-13
  */
 class WidgetAuthServiceTest extends TestCase {
 

@@ -27,7 +27,7 @@
  * tests/integration/*.postman_collection.json once a seeded key is loaded
  * — Playwright stays UI-only for happy paths per the fleet rule.
  *
- * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-21
  */
 
 import { expect, test } from '@playwright/test'

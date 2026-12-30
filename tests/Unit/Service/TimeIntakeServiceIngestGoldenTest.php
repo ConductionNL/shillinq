@@ -13,7 +13,9 @@ use OCA\Shillinq\Service\InvoiceGenerationService;
 use OCA\Shillinq\Service\TimeIntakeService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -143,19 +145,18 @@ final class RecordingIntakeObjectService {
  * tests/Unit/Service/fixtures/time-intake-ingest.golden.json.
  * SHILLINQ_GOLDEN_RECORD=1 rewrites the record.
  *
- * @covers \OCA\Shillinq\Service\TimeIntakeService
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
  *
- * @uses \OCA\Shillinq\Request\InvoiceGenerationRequest
  *
  * @spec openspec/specs/time-expense-invoice-intake/spec.md
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses \OCA\Shillinq\Service\TimeIntakePayloadParser
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\TimeIntakePayloadParser::class)]
+#[CoversClass(\OCA\Shillinq\Service\TimeIntakeService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Request\InvoiceGenerationRequest::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\TimeIntakePayloadParser::class)]
 final class TimeIntakeServiceIngestGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/time-intake-ingest.golden.json';
