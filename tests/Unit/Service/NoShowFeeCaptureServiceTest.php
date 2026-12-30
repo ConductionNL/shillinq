@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-depth/specs/bookings-cancellation-rules/spec.md
+ * @spec openspec/specs/bookings-cancellation-rules/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for the no-show fee computation + capture-through-provider flow.
  *
- * @spec openspec/changes/bookings-depth/specs/bookings-cancellation-rules/spec.md
+ * @spec openspec/specs/bookings-cancellation-rules/spec.md
  */
 final class NoShowFeeCaptureServiceTest extends TestCase {
 

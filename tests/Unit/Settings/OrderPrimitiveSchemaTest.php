@@ -206,6 +206,8 @@ final class OrderPrimitiveSchemaTest extends TestCase {
 	 * schema's (REQ-ORD-002: "identical to the retired Subsidie schema").
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-subsidie-keeps-its-statutory-lifecycle
 	 */
 	public function testSubsidieLifecycleVocabularyIdenticalToRetiredSchema(): void {
 		$order = $this->orderSchema();
@@ -285,6 +287,8 @@ final class OrderPrimitiveSchemaTest extends TestCase {
 	 * (REQ-ORD-002 lifecycle gating).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-transition-never-crosses-ordertype-boundaries
 	 */
 	public function testEveryTransitionIsGatedToItsOwnOrderTypeStates(): void {
 		$order = $this->orderSchema();
@@ -338,6 +342,64 @@ final class OrderPrimitiveSchemaTest extends TestCase {
 		self::assertContains('shillinq_auditor', $readers);
 
 	}//end testOrderSchemaDeclaresRbacRoles()
+
+	/**
+	 * A grant is an Order of type subsidy with its scheme, decision and five state-amounts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-subsidie-is-an-order-of-type-subsidie
+	 */
+	public function testASubsidyOrderCarriesTheSchemeTheDecisionAndTheFiveStateAmounts(): void {
+		$order = $this->orderSchema();
+
+		self::assertContains('subsidy', $order['properties']['orderType']['enum']);
+		$group = array_keys($order['properties']['subsidy']['properties']);
+		foreach (['schemeName', 'schemeArticle', 'decisionUri'] as $field) {
+			self::assertContains($field, $group, $field . ' is missing from the subsidy group');
+		}
+
+		foreach (['requestedAmount', 'grantedAmount', 'determinedAmount', 'paidOutAmount', 'reclaimedAmount'] as $amount) {
+			self::assertContains($amount, $group, $amount . ' is missing from the subsidy group');
+		}
+
+	}//end testASubsidyOrderCarriesTheSchemeTheDecisionAndTheFiveStateAmounts()
+
+	/**
+	 * A purchase order is an Order of type purchase with its supplier and 3-way fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-purchase-order-is-an-order-of-type-purchase
+	 */
+	public function testAPurchaseOrderCarriesTheSupplierAndTheAmountFields(): void {
+		$order = $this->orderSchema();
+
+		self::assertContains('purchase', $order['properties']['orderType']['enum']);
+		$group = array_keys($order['properties']['purchase']['properties']);
+		foreach (['poNumber', 'supplierId', 'supplierReference', 'requisitionId', 'totalExclVat', 'totalVat', 'totalInclVat'] as $field) {
+			self::assertContains($field, $group, $field . ' is missing from the purchase group');
+		}
+
+	}//end testAPurchaseOrderCarriesTheSupplierAndTheAmountFields()
+
+	/**
+	 * A DBA engagement is an Order of type engagement with its model agreement and risk level.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-dba-engagement-is-an-order-of-type-engagement
+	 */
+	public function testAnEngagementOrderCarriesTheModelAgreementAndTheRiskLevel(): void {
+		$order = $this->orderSchema();
+
+		self::assertContains('engagement', $order['properties']['orderType']['enum']);
+		$group = array_keys($order['properties']['engagement']['properties']);
+		foreach (['modelAgreementId', 'riskLevel', 'enterpriseId', 'customerId', 'evidenceDossierId'] as $field) {
+			self::assertContains($field, $group, $field . ' is missing from the engagement group');
+		}
+
+	}//end testAnEngagementOrderCarriesTheModelAgreementAndTheRiskLevel()
 
 	/**
 	 * Locate the canonical OrderPrimitive schema definition.

@@ -157,6 +157,57 @@ final class ExpenseCaptureCalculationsTest extends TestCase {
 		$this->assertEqualsWithDelta(45.0, $this->calculate('Receipt', 'multiCurrencyConversion', ['currency' => 'EUR', 'amount' => 45.0]), 0.001);
 	}//end testAForeignCurrencyReceiptValidatesAndConvertsAtTheRate()
 
+	/**
+	 * A receipt with a negative amount is refused on the amount; the same receipt with a positive one is accepted.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-schema-rejects-negative-amount
+	 *
+	 * @return void
+	 */
+	public function testAReceiptWithANegativeAmountIsRefused(): void {
+		$receipt = [
+			'receiptNumber'        => 'REC-2026-0002',
+			'photoUri'             => 's3://shillinq-receipts/adm/2026/06/rec-0002.jpg',
+			'amount'               => 25.0,
+			'currency'             => 'EUR',
+			'amountInBaseCurrency' => 25.0,
+			'receiptDate'          => '2026-06-01',
+			'category'             => 'travel',
+			'administrationId'     => 'adm-consultancy-nl',
+		];
+
+		$this->assertSame([], RegisterSchema::errors('Receipt', $receipt));
+
+		$errors = RegisterSchema::errors('Receipt', ['amount' => -25.0, 'amountInBaseCurrency' => -25.0] + $receipt);
+		$this->assertSame(['/amount'], array_keys($errors));
+	}//end testAReceiptWithANegativeAmountIsRefused()
+
+	/**
+	 * A journey of zero or negative distance is refused on the distance, and the total is distance times the applied rate.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-zero-or-negative-distance-is-rejected
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-mileage-auto-calculates-total
+	 *
+	 * @return void
+	 */
+	public function testAMileageEntryNeedsADistanceAndTotalsDistanceTimesRate(): void {
+		$entry = [
+			'mileageNumber'    => 'MIL-2026-0001',
+			'journeyDate'      => '2026-06-01',
+			'fromLocation'     => 'Utrecht',
+			'toLocation'       => 'Amsterdam',
+			'distance'         => 150,
+			'vehicleType'      => 'car',
+			'ratePerKm'        => 0.21,
+			'administrationId' => 'adm-consultancy-nl',
+		];
+
+		$this->assertSame([], RegisterSchema::errors('MileageEntry', $entry));
+		$this->assertSame(['/distance'], array_keys(RegisterSchema::errors('MileageEntry', ['distance' => 0] + $entry)));
+		$this->assertSame(['/distance'], array_keys(RegisterSchema::errors('MileageEntry', ['distance' => -5] + $entry)));
+
+		$this->assertEqualsWithDelta(31.5, $this->calculate('MileageEntry', 'totalAmount', $entry + ['@ref.rate.ratePerKm' => 0.21]), 0.001);
+	}//end testAMileageEntryNeedsADistanceAndTotalsDistanceTimesRate()
 	public function testAnUnknownCountryCodeIsRejectedAndAValidOneStillPasses(): void {
 		$unknown = RegisterSchema::errors('PerDiem', self::perDiem(['country' => 'XX']));
 		$this->assertNotSame([], $unknown, 'A per-diem for country XX fails validation.');

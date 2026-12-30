@@ -154,6 +154,7 @@ System MUST:
 - **GIVEN** IntercompanyTransaction (amount EUR 50000, from adm-001 to adm-002, posting date 2026-04-30)
 - **WHEN** adm-002 has closed period April 2026 per REQ-PC-004
 - **THEN** posting MUST be rejected with message "Cannot post to closed period in receiving administratie adm-002. Reopen period or post to May 2026."
+@e2e exclude covered in part by tests/Unit/Lifecycle/IntercompanyTransactionGuardTest.php::testCanPostDeniedWhenReceivingPeriodClosed (phpunit: a posting dated 2026-04-30 from adm-001 to adm-002 is denied when the receiving administration's period is closed, and permitted when both are open in ::testCanPostPermittedWhenBothPeriodsOpen). Spec drift: the guard returns false and carries no message, so the text Cannot post to closed period in receiving administratie adm-002 is not produced there. Not asserted: how the refusal reaches the operator
 
 ### Requirement: REQ-IHB-006: FX contracts MUST be recorded with full lifecycle (trade, confirmation, settlement), revalued at each period close using closing-rate FX, with unrealised gains/losses posted to OCI or P&L depending on hedge designation per IFRS 9
 
@@ -359,6 +360,7 @@ Seed objects MUST include:
 - **GIVEN** fresh Nextcloud instance with shillinq + bookkeeping-treasury-ihb installed
 - **WHEN** repair step runs `ConfigurationService::importFromApp('shillinq', ...)`
 - **THEN** 2 pools, 2 loans, 3 FX contracts MUST be created with realistic Dutch values; re-running MUST NOT create duplicates
+@e2e exclude covered in part by tests/Unit/Service/TreasuryIhbFragmentTest.php::testFragmentShipsSeedObjects and ::testSeedLoansCoverFixedAndFloating (phpunit: the fragment ships 2 cash pools, 5 memberships, 2 intercompany loans and 3 FX contracts, each with a register and slug). Not asserted: the repair step importing them on install and a second run creating no duplicates
 
 ### Requirement: The cash position is shown per bank account and combined (REQ-BCON-004)
 

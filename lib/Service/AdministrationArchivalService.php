@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-17
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Throwable;
  * `assertWritable` overload that accepts the loaded record; the id-based
  * helper rejects unknown ids so missing data cannot bypass the block.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-17
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -124,7 +124,7 @@ class AdministrationArchivalService implements AdministrationArchivalServiceInte
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-17
 	 */
 	public function writesAllowed(array $administration): bool {
 		$status = (string)($administration['status'] ?? '');
@@ -144,7 +144,7 @@ class AdministrationArchivalService implements AdministrationArchivalServiceInte
 	 *
 	 * @throws RuntimeException When the administration is in a read-only state.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-17
 	 */
 	public function assertWritable(array $administration): void {
 		if ($this->writesAllowed(administration: $administration) === true) {
@@ -178,7 +178,7 @@ class AdministrationArchivalService implements AdministrationArchivalServiceInte
 	 *
 	 * @throws RuntimeException When the administration is missing or read-only.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-17
 	 */
 	public function assertWritableById(string $administrationId): void {
 		if ($administrationId === '') {
@@ -208,7 +208,7 @@ class AdministrationArchivalService implements AdministrationArchivalServiceInte
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-17
 	 */
 	public function isTransitionAllowed(string $from, string $to): bool {
 		if ($from === $to) {
@@ -232,7 +232,7 @@ class AdministrationArchivalService implements AdministrationArchivalServiceInte
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-17
 	 */
 	public function shouldStartRetentionClock(string $from, string $to): bool {
 		if ($this->isTransitionAllowed(from: $from, to: $to) === false) {

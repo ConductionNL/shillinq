@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -370,7 +370,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testATokenWithoutIssuerIsConfirmedByAQueuedJob(): void {
 		$this->request->method('getParam')->willReturn('rawtoken');
@@ -412,7 +412,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testAnIssuerThatIsGoneQueuesTheConfirmation(): void {
 		$this->request->method('getParam')->willReturn('rawtoken');
@@ -447,6 +447,43 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$response = $this->controller->confirm('apt-1');
 		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}//end testConfirmRedeemedMapsTo403()
+
+	/**
+	 * Every way a token can fail on confirm answers the status and message the
+	 * spec scenarios name, and leaves the appointment alone (REQ-BCF-004, REQ-BCF-006).
+	 *
+	 * @param string $reason   The validation failure reason.
+	 * @param int    $status   The expected HTTP status.
+	 * @param string $message  The expected error message.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider failedTokenProvider
+	 */
+	public function testConfirmAnswersEachFailedTokenWithItsStatusAndMessage(string $reason, int $status, string $message): void {
+		$this->request->method('getParam')->willReturn('rawtoken');
+		$this->tokens->method('validate')->willReturn(['ok' => false, 'reason' => $reason]);
+		$this->jobs->expects($this->never())->method('add');
+
+		$response = $this->controller->confirm('apt-1');
+
+		self::assertSame($status, $response->getStatus());
+		self::assertSame(['error' => $message], $response->getData());
+	}//end testConfirmAnswersEachFailedTokenWithItsStatusAndMessage()
+
+	/**
+	 * The failed-token reasons with the answer each one maps to.
+	 *
+	 * @return array<string, array{0: string, 1: int, 2: string}>
+	 */
+	public static function failedTokenProvider(): array {
+		return [
+			'expired' => ['expired', Http::STATUS_FORBIDDEN, 'Token has expired'],
+			'wrong token string' => ['invalid', Http::STATUS_UNAUTHORIZED, 'Invalid token'],
+			'already redeemed' => ['already_redeemed', Http::STATUS_FORBIDDEN, 'Token has already been used'],
+			'revoked' => ['revoked', Http::STATUS_FORBIDDEN, 'Token is no longer valid; request a new confirmation email'],
+		];
+	}//end failedTokenProvider()
 
 	/**
 	 * Resend success returns a 200 with `{ok:true,tokenId,sent}`. Authenticated

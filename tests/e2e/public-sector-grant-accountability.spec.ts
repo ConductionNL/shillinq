@@ -50,10 +50,10 @@
  *
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
  *
- * @spec openspec/changes/public-sector-grant-accountability/specs/bookkeeping-subsidie-verantwoording/spec.md
- * @spec openspec/changes/public-sector-grant-accountability/specs/bookkeeping-sisa-reporting/spec.md
- * @spec openspec/changes/public-sector-grant-accountability/specs/bookkeeping-single-audit-eu-fondsen/spec.md
- * @spec openspec/changes/public-sector-grant-accountability/tasks.md
+ * @spec openspec/specs/bookkeeping-subsidie-verantwoording/spec.md
+ * @spec openspec/specs/bookkeeping-sisa-reporting/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/changes/archive/2026-11-24-public-sector-grant-accountability/tasks.md
  *
  * @e2e bookkeeping-subsidie-verantwoording::a-grants-officer-determines-a-grant-below-what-was-paid
  * @e2e bookkeeping-subsidie-verantwoording::a-grants-officer-generates-the-report

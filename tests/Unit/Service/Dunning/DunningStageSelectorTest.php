@@ -23,14 +23,15 @@ namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Service\Dunning\DunningStageSelector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Shillinq\Service\Dunning\DunningStageSelector
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Dunning\DunningStageSelector::class)]
 class DunningStageSelectorTest extends TestCase {
 
 	/**

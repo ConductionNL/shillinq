@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
  * Per-administration backup scheduler — evaluates Administration.backupSchedule and
  * queues independent backup runs per administration.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -123,7 +123,7 @@ class AdministrationBackupSchedulerJob extends TimedJob {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 */
 	public function isDue(array $administration, DateTimeImmutable $now): bool {
 		$schedule = (string)($administration['backupSchedule'] ?? '');
@@ -147,7 +147,7 @@ class AdministrationBackupSchedulerJob extends TimedJob {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 */
 	private function isRequestedBackupDue(array $administration, DateTimeImmutable $now): bool {
 		$nextBackupAt = (string)($administration['nextBackupAt'] ?? '');
@@ -173,7 +173,7 @@ class AdministrationBackupSchedulerJob extends TimedJob {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 */
 	private function isIntervalBackupDue(array $administration, DateTimeImmutable $now): bool {
 		$interval = self::SCHEDULE_INTERVALS[(string)($administration['backupSchedule'] ?? '')];
@@ -206,7 +206,7 @@ class AdministrationBackupSchedulerJob extends TimedJob {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 */
 	public function evaluateDueAdministrations(array $administrations, DateTimeImmutable $now): array {
 		$due = [];
@@ -251,7 +251,7 @@ class AdministrationBackupSchedulerJob extends TimedJob {
 	 *
 	 * @return string|null ISO-8601 timestamp, or null for on-request schedules.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 */
 	public function nextBackupTimestamp(array $administration, DateTimeImmutable $completedAt): ?string {
 		$schedule = (string)($administration['backupSchedule'] ?? '');
@@ -276,7 +276,7 @@ class AdministrationBackupSchedulerJob extends TimedJob {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 */
 	public function buildBackupRunRecord(array $administration, BackupRunOutcome $outcome): array {
 		return $this->administrationFields(administration: $administration) + [
@@ -315,7 +315,7 @@ class AdministrationBackupSchedulerJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
@@ -357,7 +357,7 @@ class AdministrationBackupSchedulerJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 */
 	private function backUpDue(BackupSchedulerRun $run): void {
 		$administrations = $run->store->fetchAdministrations();

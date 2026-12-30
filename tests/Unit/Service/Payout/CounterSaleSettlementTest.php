@@ -27,6 +27,8 @@ namespace OCA\Shillinq\Tests\Unit\Service\Payout;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\Payout\CounterSaleSettlement;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,11 @@ use Psr\Log\LoggerInterface;
 /**
  * REQ-RPPO-006: a captured counter sale is issued, a failed one cancelled.
  *
- * @covers \OCA\Shillinq\Service\Payout\CounterSaleSettlement
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-3.2
  */
+#[CoversClass(\OCA\Shillinq\Service\Payout\CounterSaleSettlement::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class CounterSaleSettlementTest extends TestCase {
 
 	/**

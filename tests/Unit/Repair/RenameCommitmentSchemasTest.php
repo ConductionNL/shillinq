@@ -183,6 +183,7 @@ final class RenameCommitmentSchemasTest extends TestCase {
 				'OpdrachtUitvoering' => 'OrderFulfilment',
 				'BudgetProgramma' => 'BudgetProgramme',
 				'BudgetTaakveld' => 'BudgetTaskField',
+				'WaterschapHeffingPosting' => 'WaterBoardLevyPosting',
 			],
 			$map
 		);

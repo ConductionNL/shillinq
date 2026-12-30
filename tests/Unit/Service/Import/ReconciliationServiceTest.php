@@ -26,13 +26,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\Import;
 
 use OCA\Shillinq\Kernel\Contracts\TrialBalanceServiceInterface;
 use OCA\Shillinq\Service\Import\ReconciliationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-AIM-013.
- *
- * @covers \OCA\Shillinq\Service\Import\ReconciliationService
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\ReconciliationService::class)]
 final class ReconciliationServiceTest extends TestCase {
 
 	/**

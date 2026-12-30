@@ -29,16 +29,17 @@ use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Without a session user the caller is never treated as a Nextcloud admin:
  * the group manager is not asked and the scope stays the caller's memberships.
- *
- * @covers \OCA\Shillinq\Controller\SubjectCostController
- * @uses   \OCA\Shillinq\Controller\SubjectCostQuery
  */
+#[CoversClass(\OCA\Shillinq\Controller\SubjectCostController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\SubjectCostQuery::class)]
 final class SubjectCostControllerCoverageTailTest extends TestCase {
 
 	/**

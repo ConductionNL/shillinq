@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Generates UrenAlert records from UrencriteriumYear state transitions and quarter-end dates.
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -86,7 +86,7 @@ final class HoursAlertService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
 	 */
 	public function isKwartaalEinde(string $date): bool {
 		return in_array(substr($date, 5), self::QUARTER_END_MD, true);
@@ -102,7 +102,7 @@ final class HoursAlertService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
 	 */
 	public function isOmslag(string $oldStatus, string $newStatus): bool {
 		$oldRank = (self::SEVERITY_RANK[$oldStatus] ?? -1);
@@ -122,7 +122,7 @@ final class HoursAlertService {
 	 *
 	 * @return array<string, mixed> UrenAlert shape.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
 	 */
 	public function buildQuarterAlert(array $year, string $date): array {
 		$this->logNonQuarterEnd(date: $date);
@@ -240,13 +240,16 @@ final class HoursAlertService {
 	/**
 	 * Build an omslag alert (status drop).
 	 *
-	 * @param array<string, mixed> $year UrencriteriumYear record.
-	 * @param string $oldStatus Previous status.
-	 * @param string $newStatus New status.
+	 * When a registered sick period triggered the recalculation, pass the alert
+	 * through {@see withSickPeriod()} so its cause names that period.
+	 *
+	 * @param array<string, mixed> $year      UrencriteriumYear record.
+	 * @param string               $oldStatus Previous status.
+	 * @param string               $newStatus New status.
 	 *
 	 * @return array<string, mixed> UrenAlert shape.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
 	 */
 	public function bouwOmslagAlert(array $year, string $oldStatus, string $newStatus): array {
 		$this->meldNietEscalerend(oldStatus: $oldStatus, newStatus: $newStatus);
@@ -261,6 +264,29 @@ final class HoursAlertService {
 
 		return $alert;
 	}//end bouwOmslagAlert()
+
+	/**
+	 * The switch alert with the sick period that caused it named in its cause.
+	 *
+	 * Without a complete period (a start and an end date) the alert is returned unchanged.
+	 *
+	 * @param array<string, mixed>                $alert      A switch alert from {@see bouwOmslagAlert()}.
+	 * @param array{start?: string, end?: string} $sickPeriod The sick period that triggered the recalculation, dates Y-m-d.
+	 *
+	 * @return array<string, mixed> The alert.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
+	 */
+	public function withSickPeriod(array $alert, array $sickPeriod): array {
+		$start = trim((string)($sickPeriod['start'] ?? ''));
+		$end   = trim((string)($sickPeriod['end'] ?? ''));
+		if ($start === '' || $end === '') {
+			return $alert;
+		}
+
+		$alert['cause'] = ($alert['cause'] ?? '').sprintf(' door de ziekteperiode van %s tot en met %s', $start, $end);
+		return $alert;
+	}//end withSickPeriod()
 
 	/**
 	 * Generate handelingsperspectief acties from the year-state. Returns ≥3 acties.

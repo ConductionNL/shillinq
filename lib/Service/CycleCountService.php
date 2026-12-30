@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
  */
 
 declare(strict_types=1);
@@ -72,7 +72,7 @@ use Psr\Log\LoggerInterface;
  * domain logic; early-return refactor deferred pending full behavioral
  * verification of each branch.
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
  */
 class CycleCountService {
 
@@ -119,7 +119,7 @@ class CycleCountService {
 	 *
 	 * @return bool True when the snapshot completes (or was already present); false on error.
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function snapshotScope(array $count): bool {
 		try {
@@ -237,7 +237,7 @@ class CycleCountService {
 	 *
 	 * @return bool True when every non-zero-variance line has been posted (or was already posted); false on error.
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function emitAdjustments(array $count): bool {
 		try {
@@ -526,7 +526,7 @@ class CycleCountService {
 	 *
 	 * @return array<string,mixed> The refreshed line (already persisted on success).
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
 	 */
 	public function recalculateLine(array $line): array {
 		$refreshed = $this->varianceGate->recalculateLine(line: $line);

@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\EInvoice;
 
 use OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A refusal carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Service\EInvoice\SelfBilledRejectRefusedException::class)]
 final class SelfBilledRejectRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and a catch of the parent type still matches.

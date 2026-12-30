@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
  * gate's installation date. Non-municipal administrations and historic
  * postings short-circuit to `true`.
  *
- * @spec openspec/changes/add-shillinq-bbv-compliance/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-bbv-compliance/tasks.md#task-7
  */
 class BbvComplianceGuard {
 

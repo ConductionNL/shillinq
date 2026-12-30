@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\UrencriteriumYearGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Guard\UrencriteriumYearGuard
- */
+#[CoversClass(\OCA\Shillinq\Guard\UrencriteriumYearGuard::class)]
 class UrencriteriumYearGuardTest extends TestCase {
 
 	public function testGrotendeelsCriteriumOverEveryShape(): void {

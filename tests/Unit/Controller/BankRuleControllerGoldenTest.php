@@ -267,7 +267,7 @@ class BankRuleControllerGoldenTest extends TestCase {
 				['getParam', 'anchorDate'],
 				['buildContext'],
 				['setRegister', 'shillinq'],
-				['findAll', 'BankStatementLine', ['filters' => ['administrationId' => 'adm-1', 'matchState' => 'unmatched'], 'limit' => 500]],
+				['findAll', 'BankStatementLine', ['filters' => ['administrationId' => 'adm-1', 'status' => 'unmatched'], 'limit' => 500]],
 				['previewRule', $rule, [['id' => 'l1'], ['id' => 'l2']], null],
 			],
 			actual: $this->only(kinds: ['getParam', 'buildContext', 'setRegister', 'findAll', 'previewRule'])

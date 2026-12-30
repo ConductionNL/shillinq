@@ -18,8 +18,6 @@
  *
  * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
  *
- * @covers \OCA\Shillinq\Service\InvoicePdfGenerator
- * @covers \OCA\Shillinq\Service\Payment\PayLinkService
  */
 
 declare(strict_types=1);
@@ -31,11 +29,16 @@ use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCA\Shillinq\Service\Payment\PayLinkService;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The pay link printed under the totals of an open invoice, and nowhere else.
  */
+#[CoversClass(\OCA\Shillinq\Service\InvoicePdfGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Service\Payment\PayLinkService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Tax\ReverseChargeNotice::class)]
 final class InvoicePdfPayLinkTest extends TestCase {
 
 	private const PAGE = 'https://portal.example/betalen?lang=nl';

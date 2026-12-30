@@ -25,14 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\Lifecycle;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 
-/**
- * @covers \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
- */
+#[CoversClass(\OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner::class)]
 class ObjectTransitionRunnerTest extends TestCase {
 
 	/**
@@ -124,7 +123,7 @@ class ObjectTransitionRunnerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testRunOnBehalfOfHandsTheEngineTheActor(): void {
 		$engine = self::engine();

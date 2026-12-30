@@ -22,7 +22,7 @@ This feature serves both audiences Shillinq supports: the **ZZP-perspectief**
 
 | Register | What it holds |
 |----------|---------------|
-| **DBA Opdracht** | The per-engagement record — intake status, chosen modelovereenkomst, current risk score and band, open-flag count, evidence-dossier link. |
+| **DBA Opdracht** | The per-engagement record. Intake status, chosen modelovereenkomst, current risk score and band, open-flag count, evidence-dossier link. |
 | **DBA Intake** | The questionnaire answers, scored on the three Wet-DBA pijlers plus the Deliveroo criteria. |
 | **Modelovereenkomst Register** | Belastingdienst-approved templates and your own variants, with version history and a validity date. |
 | **DBA Risicoflag** | Immutable monitoring flags (factuurpatroon, concentratie, langjarigheid, VBAR threshold, …), each with its legal basis and a suggested action. |
@@ -33,11 +33,11 @@ This feature serves both audiences Shillinq supports: the **ZZP-perspectief**
 
 At first configuration each onderneming picks a compliance mode (REQ-DBA-000):
 
-- **Soft mode** — high-risk engagements raise warnings but never block. The risk
+- **Soft mode**: high-risk engagements raise warnings but never block. The risk
   level is recorded in the audit log; monitoring flags appear on the dashboard.
-- **Hard mode** — a HOOG-risk engagement blocks the first factuur until a manager
+- **Hard mode**: a HOOG-risk engagement blocks the first factuur until a manager
   records an override reason (kept in the audit trail).
-- **Intermediair mode** — adds the stricter tussenkomst-driehoek assessment for
+- **Intermediair mode**: adds the stricter tussenkomst-driehoek assessment for
   brokered engagements.
 
 The mode applies to every future engagement under that administration.
@@ -45,7 +45,7 @@ The mode applies to every future engagement under that administration.
 ## The DBA intake
 
 The DBA intake is **deferred until you send the first factuur** for an
-engagement, and **enforced there** — no factuur leaves the system without a
+engagement, and **enforced there**. No factuur leaves the system without a
 completed intake (REQ-DBA-001). This keeps dead leads overhead-free while making
 the assessment unavoidable once money changes hands.
 
@@ -60,7 +60,7 @@ The score runs 0–100 and is the sum of four subtotals (REQ-DBA-003):
 | Pijler | Range | What it measures |
 |--------|-------|------------------|
 | Gezagsverhouding | 0–20 | Instructions, fixed presence, mandatory team meetings (authority/control). |
-| Persoonlijke arbeid | 0–20 | Whether you can — and actually do — let yourself be replaced. |
+| Persoonlijke arbeid | 0–20 | Whether you can, and actually do, let yourself be replaced. |
 | Financieel risico | 0–20 | Invoice patterns, payment guarantee, own investment. |
 | Deliveroo-criteria | 0–40 | Case-law factors: nature of work, duration, exclusivity, own clients, own marketing. |
 
@@ -69,9 +69,9 @@ The total maps onto **four risk bands**:
 | Band | Score | Meaning |
 |------|-------|---------|
 | **LAAG** | 0–24 | Low risk. |
-| **LAAG_MIDDEN** | 25–49 | Elevated — monitor. |
-| **MIDDEN_HOOG** | 50–74 | High — advisory caution. |
-| **HOOG** | 75–100 | Very high — blockable in hard mode. |
+| **LAAG_MIDDEN** | 25–49 | Elevated. Monitor. |
+| **MIDDEN_HOOG** | 50–74 | High. Advisory caution. |
+| **HOOG** | 75–100 | Very high. Blockable in hard mode. |
 
 The score is computed from your intake answers. The band derivation, the
 first-factuur gate and the VBAR check are the only logic that runs outside the
@@ -83,7 +83,7 @@ When the intake is complete, link a modelovereenkomst to the engagement
 (REQ-DBA-002). Shillinq ships the known Belastingdienst templates
 (*tussenkomst-vrij v3 – 2024*, *leverancier-zelfstandig v2*), and you may upload
 your own. On linking, the model's **essential bepalingen** are shown as a
-checklist — confirm that your actual contract contains each clause. If a model is
+checklist. Confirm that your actual contract contains each clause. If a model is
 past its validity date, monitoring raises a `MODELOVEREENKOMST_VERLOPEN` flag and
 advises you to pick the current version.
 
@@ -110,11 +110,11 @@ For every outgoing factuur Shillinq computes the **effective hourly rate**
 (amount ÷ hours). If it falls below the VBAR threshold (default **EUR 33**, peil
 2024) a warning appears; in hard mode the factuur is blocked until override
 (REQ-DBA-016). The threshold is a configurable administration setting, so when the
-legislation indexes it you update one value — no migration needed.
+legislation indexes it you update one value. No migration needed.
 
 ## The evidence dossier
 
-Each engagement builds a `DBAEvidenceDossier` — the *stukkenlijst* you would hand
+Each engagement builds a `DBAEvidenceDossier`. The *stukkenlijst* you would hand
 the Belastingdienst in a control (REQ-DBA-007). A stuk has a type
 (`GETEKENDE_OVEREENKOMST`, `FACTUUR_EERSTE`, `URENSTAAT_KWARTAAL`,
 `EMAIL_ARCHIVE`, …), a file reference, the date it was added, and a **SHA-256
@@ -143,7 +143,7 @@ the intake anniversary (REQ-DBA-009); if it goes unanswered for 30 days a
 `HERBEOORDELING_OVERDUE` flag is raised.
 
 When you mark an engagement **beëindigd**, Shillinq closes the evidence trail,
-generates an end-report, and starts the 7-year retention clock — the dossier
+generates an end-report, and starts the 7-year retention clock. The dossier
 becomes read-only and a delete-eligible date is computed (REQ-DBA-018).
 
 ## Legal basis

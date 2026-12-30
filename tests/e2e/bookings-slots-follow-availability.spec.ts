@@ -34,8 +34,8 @@
  *
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
  *
- * @spec openspec/changes/bookings-slots-follow-availability/specs/bookings-availability-rules/spec.md
- * @spec openspec/changes/bookings-slots-follow-availability/tasks.md
+ * @spec openspec/specs/bookings-availability-rules/spec.md
+ * @spec openspec/changes/archive/2026-11-24-bookings-slots-follow-availability/tasks.md
  *
  * @e2e bookings-availability-rules::a-staff-member-works-mornings-only-on-wednesday
  * @e2e bookings-availability-rules::a-lunch-break-is-not-offered

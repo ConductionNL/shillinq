@@ -29,6 +29,8 @@ use OCA\Shillinq\Listener\PaymentBlockReleaseListener;
 use OCA\Shillinq\PaymentRun\PaymentBlockService;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +39,10 @@ use RuntimeException;
 /**
  * Tests how the block endpoint answers the service's outcomes.
  *
- * @covers \OCA\Shillinq\Controller\PaymentBlockController
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\PaymentBlockController::class)]
 final class PaymentBlockControllerTest extends TestCase {
 
 	/**
@@ -198,9 +200,8 @@ final class PaymentBlockControllerTest extends TestCase {
 	 * @param string $sentence The expected sentence.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusalCodes
 	 */
+	#[DataProvider('refusalCodes')]
 	public function testEachRefusalCodeHasItsSentence(string $code, string $sentence): void {
 		$this->blocks->method('setBlock')->willReturn(['status' => 422, 'error' => $code]);
 

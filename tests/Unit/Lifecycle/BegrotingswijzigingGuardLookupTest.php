@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -31,10 +32,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * When the object does not carry its council resolution the guard reads the
  * amendment from the register; a failing read denies the transition.
- *
- * @covers \OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 #[UsesClass(RegisterSlug::class)]
 final class BegrotingswijzigingGuardLookupTest extends TestCase {
 
@@ -50,7 +50,7 @@ final class BegrotingswijzigingGuardLookupTest extends TestCase {
 	private function guard(array|\Throwable $rows, string $register='shillinq', ?LoggerInterface $logger=null): BegrotingswijzigingGuard {
 		$service = $this->createMock(ObjectServiceInterface::class);
 		$service->expects($this->once())->method('setRegister')->with($register === '' ? 'shillinq' : $register)->willReturnSelf();
-		$service->expects($this->once())->method('setSchema')->with('Begrotingswijziging')->willReturnSelf();
+		$service->expects($this->once())->method('setSchema')->with('BudgetAmendment')->willReturnSelf();
 		$find = $service->expects($this->once())->method('findAll')->with(['filters' => ['id' => 'bw-1']]);
 		if ($rows instanceof \Throwable) {
 			$find->willThrowException($rows);

@@ -34,6 +34,7 @@ use OCA\Shillinq\Service\PaymentReconciliationService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -333,9 +334,8 @@ final class PaymentWebhookIntakeCharacterisationTest extends TestCase {
 	 * @param int $code The expected HTTP code.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedCalls
 	 */
+	#[DataProvider('refusedCalls')]
 	public function testRefusedCallsAreRefusedByBothWebhooks(string $gateway, array $call, string $status, int $code): void {
 		$call = self::signedNow(call: $call);
 		$deposit = $this->depositWithoutDispatch($gateway, $call);
@@ -404,9 +404,8 @@ final class PaymentWebhookIntakeCharacterisationTest extends TestCase {
 	 * @param callable $spell Builds the header from the hex signature.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider acceptedSignatures
 	 */
+	#[DataProvider('acceptedSignatures')]
 	public function testAcceptedSignatureSpellings(string $gateway, callable $spell): void {
 		$payload = ['id' => 'tr_1', 'status' => 'paid'];
 		if ($gateway === 'stripe') {
@@ -484,9 +483,8 @@ final class PaymentWebhookIntakeCharacterisationTest extends TestCase {
 	 * @param array<int,mixed> $arguments The expected reconcile arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider depositEvents
 	 */
+	#[DataProvider('depositEvents')]
 	public function testDepositEventNormalisation(string $gateway, array $payload, array $arguments): void {
 		$recon = $this->createMock(DepositReconciliationService::class);
 		$recon->expects(self::once())->method('reconcile')->with(...$arguments)
@@ -535,9 +533,8 @@ final class PaymentWebhookIntakeCharacterisationTest extends TestCase {
 	 * @param array<string,mixed> $event The expected event.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider paymentRequestEvents
 	 */
+	#[DataProvider('paymentRequestEvents')]
 	public function testPaymentRequestEventNormalisation(string $gateway, array $payload, array $event): void {
 		$recon = $this->createMock(PaymentReconciliationService::class);
 		$recon->expects(self::once())->method('reconcile')->with($gateway, self::identicalTo($event))
@@ -571,9 +568,8 @@ final class PaymentWebhookIntakeCharacterisationTest extends TestCase {
 	 * @param int $code The expected HTTP code.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider results
 	 */
+	#[DataProvider('results')]
 	public function testResultMapping(string $result, int $code): void {
 		$call = self::signed(['id' => 'tr_1', 'status' => 'paid']);
 

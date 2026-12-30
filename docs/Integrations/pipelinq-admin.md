@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
-title: Pipelinq — Configuring the Customer Bridge
-description: Admin guide for the pipelinq customer-profile integration — endpoint, token, testing, troubleshooting.
+title: Pipelinq. Configuring the Customer Bridge
+description: Admin guide for the pipelinq customer-profile integration. Endpoint, token, testing, troubleshooting.
 ---
 
 # Configuring the pipelinq Integration
@@ -21,8 +21,8 @@ metrics contract are documented separately in
 
 * A pipelinq deployment reachable from the Nextcloud host.
 * A pipelinq API token with at least these scopes:
-  * `contacts:read` — required for the booking-detail profile + klantbeeld panel.
-  * `timeline:write` — required for the booking-lifecycle publish.
+  * `contacts:read`: required for the booking-detail profile + klantbeeld panel.
+  * `timeline:write`: required for the booking-lifecycle publish.
 * Network policy allowing the Nextcloud host to reach the pipelinq
   endpoint on HTTPS port 443 (or whichever port the endpoint specifies).
 
@@ -32,10 +32,10 @@ In pipelinq:
 
 1. Sign in as an admin.
 2. Open **Settings → API & Tokens**.
-3. Copy the **API base URL** — this is the value Shillinq stores as
+3. Copy the **API base URL**: this is the value Shillinq stores as
    `pipelinq_endpoint` (for example `https://pipelinq.example.com`).
 4. Create a token with the `contacts:read` and `timeline:write` scopes.
-   Copy the token value once — pipelinq does not show it again.
+   Copy the token value once. Pipelinq does not show it again.
 
 Treat the token like a password. It is stored in Nextcloud's `IAppConfig`
 and never logged.
@@ -76,7 +76,7 @@ bearer token is never logged.
 When the integration is wired the following series are populated by the
 `CustomerBridgeMetricsService` and exposed at:
 
-* `GET /apps/shillinq/api/metrics` — **Prometheus text exposition**
+* `GET /apps/shillinq/api/metrics`: **Prometheus text exposition**
   (`text/plain; version=0.0.4`), admin-gated. Since the OpenRegister
   AppHost adoption this is the single canonical metrics endpoint: the
   customer-bridge series below are merged into the engine-owned exposition
@@ -84,7 +84,7 @@ When the integration is wired the following series are populated by the
   implicit `shillinq_info` and `shillinq_up` gauges.
 
 > **Breaking change (AppHost adoption).** `GET /api/metrics` previously
-> returned a JSON snapshot (`{app, metrics, pipelinq}`) — an ADR-006
+> returned a JSON snapshot (`{app, metrics, pipelinq}`). An ADR-006
 > contract violation. It now returns Prometheus 0.0.4 text. Any external
 > dashboard that polled the JSON shape must switch to scraping the
 > Prometheus output. The former separate `GET /api/metrics/pipelinq`
@@ -94,28 +94,28 @@ When the integration is wired the following series are populated by the
 The Prometheus series are (names unchanged from the previous
 `/api/metrics/pipelinq` exposition):
 
-* `shillinq_pipelinq_contact_success_total` — Contact reads that
+* `shillinq_pipelinq_contact_success_total`: Contact reads that
   succeeded (cache hit or live fetch).
-* `shillinq_pipelinq_contact_fallback_total` — fallback DTO served (404
+* `shillinq_pipelinq_contact_fallback_total`: fallback DTO served (404
   or malformed JSON).
-* `shillinq_pipelinq_contact_cache_hit_total` — served from the local
+* `shillinq_pipelinq_contact_cache_hit_total`: served from the local
   5-minute TTL cache.
-* `shillinq_pipelinq_contact_cache_stale_total` — stale cache served
+* `shillinq_pipelinq_contact_cache_stale_total`: stale cache served
   because pipelinq was unavailable.
-* `shillinq_pipelinq_timeline_publish_success_total` — synchronous
+* `shillinq_pipelinq_timeline_publish_success_total`: synchronous
   publishes that pipelinq acknowledged.
-* `shillinq_pipelinq_timeline_publish_deferred_total` — publishes handed
+* `shillinq_pipelinq_timeline_publish_deferred_total`: publishes handed
   to the retry queue.
-* `shillinq_pipelinq_permanent_failure_total` — 401 auth rejections +
+* `shillinq_pipelinq_permanent_failure_total`: 401 auth rejections +
   retry-budget exhaustion.
-* `shillinq_pipelinq_retry_attempts_total` — sum of every retry attempt
+* `shillinq_pipelinq_retry_attempts_total`: sum of every retry attempt
   the adapter issued.
-* `shillinq_pipelinq_retry_depth_max` — deepest retry depth observed
+* `shillinq_pipelinq_retry_depth_max`: deepest retry depth observed
   since the last reset.
-* `shillinq_pipelinq_dead_letter_count` — current dead-letter queue size
+* `shillinq_pipelinq_dead_letter_count`: current dead-letter queue size
   (populated by slice 09's persistent queue; until that lands the
   in-process logging queue updates it best-effort).
-* `shillinq_pipelinq_circuit_state{state="closed|open|half_open"} 1` —
+* `shillinq_pipelinq_circuit_state{state="closed|open|half_open"} 1`,
   current circuit-breaker state.
 
 ## 6. Recommended alerts
@@ -124,9 +124,9 @@ Where an ops dashboard exists, the following alerts are recommended.
 
 | Alert                       | Condition                                                              | Severity | Why                                                              |
 | --------------------------- | ---------------------------------------------------------------------- | -------- | ---------------------------------------------------------------- |
-| Circuit breaker open        | `shillinq_pipelinq_circuit_state{state="open"} == 1` for > 1 minute    | High     | Five consecutive failures — pipelinq is unreachable.             |
+| Circuit breaker open        | `shillinq_pipelinq_circuit_state{state="open"} == 1` for > 1 minute    | High     | Five consecutive failures. Pipelinq is unreachable.             |
 | Dead-letter growth          | `increase(shillinq_pipelinq_dead_letter_count[15m]) > 10`              | Medium   | Events are piling up faster than the retry worker can drain.     |
-| Auth rejected               | `increase(shillinq_pipelinq_permanent_failure_total[5m]) > 0` AND tag=`auth` | High | Token is invalid — admin must rotate.                            |
+| Auth rejected               | `increase(shillinq_pipelinq_permanent_failure_total[5m]) > 0` AND tag=`auth` | High | Token is invalid. Admin must rotate.                            |
 | Contact error rate          | `rate(shillinq_pipelinq_contact_fallback_total[5m]) > 0.1`             | Low      | More than 10% of profile loads are falling back.                 |
 
 ## 7. Troubleshooting
@@ -145,19 +145,19 @@ Where an ops dashboard exists, the following alerts are recommended.
 
 ### "Customer data unavailable" on a booking detail
 
-* The booking detail still renders — only the pipelinq profile + history
+* The booking detail still renders: only the pipelinq profile + history
   panel is hidden. Confirm the booking has a non-empty
   `pipelinqContactId` field; without it there is nothing to fetch and
   this is expected.
 * When `pipelinqContactId` IS set, check `nextcloud.log` for one of:
-  * `pipelinq contact not found` (DEBUG) — the id does not exist in
+  * `pipelinq contact not found` (DEBUG). The id does not exist in
     pipelinq. Fix the booking row.
-  * `pipelinq unavailable; serving cached contact` (WARNING) — pipelinq
+  * `pipelinq unavailable; serving cached contact` (WARNING). Pipelinq
     is reachable but slow / 5xx; the cached profile is shown.
-  * `pipelinq request short-circuited (breaker open)` (WARNING) — the
+  * `pipelinq request short-circuited (breaker open)` (WARNING). The
     breaker tripped. Wait 5 minutes for the cooldown or restart the PHP
     workers to reset state, then re-check pipelinq health.
-* If the breaker is repeatedly opening, the upstream is the root cause —
+* If the breaker is repeatedly opening, the upstream is the root cause,
   triage pipelinq, not Shillinq.
 
 ### "Token rejected" / `pipelinq authentication rejected` (ERROR)
@@ -176,7 +176,7 @@ Where an ops dashboard exists, the following alerts are recommended.
 ### Events not appearing in pipelinq
 
 * Check `nextcloud.log` for `pipelinq timeline publish deferred (no
-  persistent queue yet)` — this means the synchronous publish failed and
+  persistent queue yet)`. This means the synchronous publish failed and
   the event waits for slice 09's persistent retry queue. Until that
   ships, the deferral is best-effort; investigate the upstream failure
   signalled by the immediately preceding `pipelinq timeline publish

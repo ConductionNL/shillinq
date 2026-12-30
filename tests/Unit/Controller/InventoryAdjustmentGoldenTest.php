@@ -25,6 +25,7 @@ use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\LandedCostAllocationService;
 use OCA\Shillinq\Service\NrvWriteDownService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -139,9 +140,8 @@ final class InventoryAdjustmentGoldenTest extends TestCase {
 	 * @param string $error The expected error.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badInputs
 	 */
+	#[DataProvider('badInputs')]
 	public function testBadInputIsRefused(string $action, array $params, string $error): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->expects(self::never())->method('canAccess');
@@ -172,9 +172,8 @@ final class InventoryAdjustmentGoldenTest extends TestCase {
 	 * @param array<string,mixed> $params Valid parameters.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider validCalls
 	 */
+	#[DataProvider('validCalls')]
 	public function testCallerAndAdministrationAreChecked(string $action, array $params): void {
 		$this->context->method('currentUserId')->willReturnOnConsecutiveCalls(null, 'alice');
 		$this->context->expects(self::once())->method('canAccess')->with('adm-1')->willReturn(false);
@@ -210,9 +209,8 @@ final class InventoryAdjustmentGoldenTest extends TestCase {
 	 * @param string $logged The logged message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider validCalls
 	 */
+	#[DataProvider('validCalls')]
 	public function testFailingAccessCheckIsA500(string $action, array $params, string $logged): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->method('canAccess')->willThrowException(new \RuntimeException('ctx'));

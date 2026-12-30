@@ -7,7 +7,7 @@
  * appinfo/routes.php and the controller are held to each other, and every
  * check the server runs has a name in the tab.
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.3
  */
 
 import fs from 'fs'

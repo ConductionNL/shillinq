@@ -24,7 +24,7 @@ export const PERIOD_KINDS = ['quarter', 'month', 'year']
  * @param {string} kind quarter, month or year.
  * @param {Date} now Today.
  * @return {{periodYear: number, periodNumber: number}} The period.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
  */
 export function lastFinishedPeriod(kind, now = new Date()) {
 	const year = now.getFullYear()
@@ -44,7 +44,7 @@ export function lastFinishedPeriod(kind, now = new Date()) {
  *
  * @param {object} form The dialog's values.
  * @return {object} The request body.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
  */
 export function buildPrepareRequest(form) {
 	const period = PERIOD_KINDS.includes(form.period) ? form.period : 'quarter'
@@ -62,8 +62,8 @@ export function buildPrepareRequest(form) {
  *
  * @param {object} error The axios error.
  * @return {string} The sentence.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
  */
 export function prepareErrorText(error) {
 	const status = error?.response?.status
@@ -113,7 +113,7 @@ function badPeriodText(code) {
  *
  * @param {object} form The dialog's values.
  * @return {Promise<object>} The prepared BtwAangifte.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
  */
 export async function prepareVatReturn(form) {
 	const response = await axios.post(
@@ -128,7 +128,7 @@ export async function prepareVatReturn(form) {
  *
  * @param {string} id The BtwAangifte id.
  * @return {string} The URL.
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
  */
 export function vatReturnUrl(id) {
 	return generateUrl(

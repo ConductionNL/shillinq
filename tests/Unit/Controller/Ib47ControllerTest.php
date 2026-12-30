@@ -37,17 +37,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The IB47 controller's guards.
  *
- * @covers \OCA\Shillinq\Controller\Ib47Controller
- * @uses   \OCA\Shillinq\Kernel\Exception\Ib47RefusedException
  *
  * @spec openspec/changes/archive/2026-11-24-people-ib47-statement/specs/bookkeeping-detachering-payroll-administratie/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Controller\Ib47Controller::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\Ib47RefusedException::class)]
 final class Ib47ControllerTest extends TestCase {
 
 	/**

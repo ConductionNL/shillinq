@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -205,7 +205,7 @@ final class VatReturnReportGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	public function testTheFileShowsThePreparedReturnPerBox(): void {
 		$prepared = $this->prepare($this->korenbloemBooks());
@@ -232,7 +232,7 @@ final class VatReturnReportGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	public function testAPeriodWithoutAPreparedReturnIsRefused(): void {
 		$this->prepare($this->korenbloemBooks());
@@ -249,7 +249,7 @@ final class VatReturnReportGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.2
 	 */
 	public function testTheFiledReturnWinsAndABoxlessDeclarationIsLeftOut(): void {
 		$rows = $this->korenbloemBooks();
@@ -340,7 +340,7 @@ final class VatReturnReportGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
 	 */
 	public function testAFiscalUnitysFileCarriesTheUnitysVatNumber(): void {
 		$rows = $this->korenbloemBooks();

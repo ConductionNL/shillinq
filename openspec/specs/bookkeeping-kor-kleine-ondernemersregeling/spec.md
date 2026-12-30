@@ -100,6 +100,7 @@ implementing cycle's `opsx-ff` discovery and documented in
 design.md's Declarative-vs-imperative table.
 
 #### Scenario: An invoice issued raises YTD revenue
+<!-- @e2e exclude partly covered by tests/Unit/Service/KorThresholdCalculatorTest.php::testAnIssuedInvoiceRaisesTheYearToDateRevenue (phpunit) — the running KOR revenue goes from EUR 15.000 to EUR 16.500 when a EUR 1.500 invoice is issued. Not asserted: the `KorRegime` read-through of `ytdRevenue` from OpenRegister -->
 
 - **GIVEN** `KorRegime` for `mkb-a` shows `ytdRevenue: 15000` for
   2026
@@ -133,6 +134,7 @@ ADR-031, this is a declarative
 calculation-triggered-lifecycle-transition, not a cron job.
 
 #### Scenario: Crossing 80% transitions to warning
+<!-- @e2e exclude partly covered by tests/Unit/Service/KorThresholdCalculatorTest.php::testPostingAnInvoiceAtFifteenThousandEightHundredCrossesEightyPercent (phpunit) — EUR 15.800 plus EUR 500 crosses 80% of EUR 20.000 and yields the early alert. Not asserted: the `opted-in` to `threshold-warning` lifecycle transition and the notification, which live in OpenRegister -->
 
 - **GIVEN** `mkb-a` is in `opted-in` with `ytdRevenue: 15800`
 - **WHEN** a new invoice for €500 is posted (bringing `ytdRevenue`
@@ -141,6 +143,7 @@ calculation-triggered-lifecycle-transition, not a cron job.
   AND a notification (REQ-KOR-007) MUST fire.
 
 #### Scenario: Crossing 100% transitions to exceeded
+<!-- @e2e exclude partly covered by tests/Unit/Service/KorThresholdCalculatorTest.php::testPostingAnInvoiceAtNineteenThousandEightHundredCrossesTheThreshold (phpunit) — EUR 19.800 plus EUR 500 crosses the EUR 20.000 threshold and yields the overrun alert. Not asserted: the `threshold-warning` to `threshold-exceeded` lifecycle transition, which lives in OpenRegister -->
 
 - **GIVEN** `mkb-a` is in `threshold-warning` with `ytdRevenue:
   19800`

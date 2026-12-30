@@ -6,7 +6,7 @@
 // @nextcloud/axios + generateUrl so requests pick up the framework's
 // CSRF token and per-instance base URL.
 //
-// @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-21
+// @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-21
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'

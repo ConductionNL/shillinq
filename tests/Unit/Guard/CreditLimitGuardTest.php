@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -168,6 +168,8 @@ class CreditLimitGuardTest extends TestCase {
 
 	/**
 	 * Outstanding + this invoice exceeds the limit → denied.
+	 *
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#scenario-invoice-issuance-blocked-when-credit-limit-would-be-exceeded
 	 *
 	 * @return void
 	 */

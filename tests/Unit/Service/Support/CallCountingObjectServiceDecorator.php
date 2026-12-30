@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
  */
 
 declare(strict_types=1);
@@ -69,6 +69,13 @@ final class CallCountingObjectServiceDecorator implements ObjectServiceInterface
 	public int $findAllCalls = 0;
 
 	/**
+	 * The schemas that were selected, as keys, so a test can assert which objects a service touched.
+	 *
+	 * @var array<string,bool>
+	 */
+	public array $schemasRead = [];
+
+	/**
 	 * Construct the decorator.
 	 *
 	 * @param ObjectServiceInterface $inner The wrapped store.
@@ -93,6 +100,7 @@ final class CallCountingObjectServiceDecorator implements ObjectServiceInterface
 	 * @return static
 	 */
 	public function setSchema(string|int $schema): static {
+		$this->schemasRead[(string)$schema] = true;
 		$this->inner->setSchema($schema);
 		return $this;
 

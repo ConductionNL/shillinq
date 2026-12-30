@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-nl-btw-invoice/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookings-nl-btw-invoice/tasks.md#task-8
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * - service: {0, 9, 21}
  * - exempt: {0}
  *
- * @spec openspec/changes/bookings-nl-btw-invoice/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookings-nl-btw-invoice/tasks.md#task-8
  */
 class VatPreconditionGuard {
 
@@ -94,7 +94,7 @@ class VatPreconditionGuard {
 	 *
 	 * @return bool True when all preconditions pass and issuance may proceed.
 	 *
-	 * @spec openspec/changes/bookings-nl-btw-invoice/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookings-nl-btw-invoice/tasks.md#task-8
 	 */
 	public function validate(string $invoiceId, string $administrationId): bool {
 		try {
@@ -138,10 +138,10 @@ class VatPreconditionGuard {
 			);
 		}
 
-		$lines = $this->objectService
+		$lines = ObjectRows::all(rows: $this->objectService
 			->setRegister($run->register)
 			->setSchema('InvoiceLine')
-			->findAll(['filters' => ['invoiceId' => $run->invoiceId]]);
+			->findAll(['filters' => ['invoiceId' => $run->invoiceId]]));
 
 		return $this->linesPermitted(run: $run, lines: $lines);
 
@@ -210,10 +210,10 @@ class VatPreconditionGuard {
 		string $register,
 		string $administrationId,
 	): bool {
-		$records = $objectService
+		$records = ObjectRows::all(rows: $objectService
 			->setRegister($register)
 			->setSchema('VATGLAccounts')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		if (count($records) === 0) {
 			return true;

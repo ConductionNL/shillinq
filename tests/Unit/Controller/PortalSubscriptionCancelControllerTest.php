@@ -26,15 +26,15 @@ use OCA\Shillinq\Controller\PortalSubscriptionCancelController;
 use OCA\Shillinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Shillinq\Kernel\Contracts\SubscriptionCancellationServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The forward is answered only for a verified customer, and the service decides ownership.
- *
- * @covers \OCA\Shillinq\Controller\PortalSubscriptionCancelController
  */
+#[CoversClass(\OCA\Shillinq\Controller\PortalSubscriptionCancelController::class)]
 final class PortalSubscriptionCancelControllerTest extends TestCase {
 
 	/**

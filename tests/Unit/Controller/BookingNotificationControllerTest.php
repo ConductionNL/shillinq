@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for BookingNotificationController.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  */
 class BookingNotificationControllerTest extends TestCase {
 
@@ -210,7 +210,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testGetBookingTriggersForbiddenWhenNotAuthenticated(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -227,7 +227,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testGetBookingTriggersReturnsTriggersForAdmin(): void {
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -272,7 +272,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testGetBookingTriggersAllowsNonAdminMemberOfTheAdministration(): void {
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -322,7 +322,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testGetBookingTriggersDeniesNonAdminOutsideTheAdministration(): void {
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -364,7 +364,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testGetBookingTriggersDeniesWhenAdministrationIdIsEmpty(): void {
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -440,7 +440,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testUpdateBookingTriggersMissingTriggersKey(): void {
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -506,7 +506,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testUpdateBookingTriggersRefusesATriggerOfAnotherBooking(): void {
 		$store = $this->buildTriggerStore();
@@ -524,7 +524,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testUpdateBookingTriggersRefusesAForeignIdInSelf(): void {
 		$store = $this->buildTriggerStore();
@@ -543,7 +543,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testUpdateBookingTriggersSavesTheBookingsOwnTriggers(): void {
 		$store = $this->buildTriggerStore();
@@ -564,7 +564,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testGetNotificationMonitorReturnsCountsForAdmin(): void {
 		// phpcs:disable
@@ -597,7 +597,7 @@ class BookingNotificationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	public function testDisableAllTriggersReturnsDisabledCount(): void {
 		// phpcs:disable

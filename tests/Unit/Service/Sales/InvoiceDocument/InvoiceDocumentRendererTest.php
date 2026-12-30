@@ -32,6 +32,8 @@ use OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentLanguage;
 use OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentRenderer;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -39,16 +41,15 @@ use RuntimeException;
 /**
  * The invoice PDF is rendered through docudesk, and refused without it
  * (REQ-SID-002).
- *
- * @covers \OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentRenderer
- * @covers \OCA\Shillinq\Service\InvoicePdfGenerator
- * @uses   \OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentData
- * @uses   \OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentLanguage
- * @uses   \OCA\Shillinq\Service\Sales\InvoiceDocument\EpcQrPayload
- * @uses   \OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection
- * @uses   \OCA\Shillinq\Support\FleetAppId
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentRenderer::class)]
+#[CoversClass(\OCA\Shillinq\Service\InvoicePdfGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentData::class)]
+#[UsesClass(\OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentLanguage::class)]
+#[UsesClass(\OCA\Shillinq\Service\Sales\InvoiceDocument\EpcQrPayload::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection::class)]
+#[UsesClass(\OCA\Shillinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class InvoiceDocumentRendererTest extends TestCase {
 
 	/**

@@ -59,12 +59,12 @@ conform Wet Vpb art. 29b en Wet Minimumbelasting 2024.
 - **GIVEN** een groep met geconsolideerde groepsopbrengsten EUR 720M in FY2024
   en EUR 805M in FY2025
 - **WHEN** de drempel-detectie per 1-1-2026 draait
-- **THEN** detecteert het systeem dat voor FY2026 zowel CbCR (eerste rapportagejaar)
-  als Pillar 2 (drempel overschreden) van toepassing zijn
-- **AND** waarschuwt de controller dat eerste CbCR ingediend moet worden vóór
-  31-12-2027 (12 maanden na FYE 2026)
-- **AND** waarschuwt dat eerste GIR ingediend moet worden binnen 18 maanden na
-  FYE (eerste jaar transition window)
+- **THEN** detecteert het systeem dat voor FY2026 CbCR van toepassing is
+  (eerste rapportagejaar) en Pillar 2 nog niet (daarvoor moet de drempel in twee
+  van de vier voorgaande jaren zijn overschreden)
+- **AND** is de eerste CbCR uiterlijk 31-12-2027 verschuldigd (12 maanden na FYE 2026)
+- **AND** is er nog geen GIR-termijn en geen bijheffingstermijn; die ontstaan pas
+  zodra Pillar 2 van toepassing is (eerste jaar: 18 en 20 maanden na FYE)
 
 ### Requirement: REQ-CBC-002 CbCR-aggregatie per jurisdictie
 
@@ -220,6 +220,7 @@ safe-harbour-toepassingen, top-up-tax-toewijzingen (IIR/UTPR/QDMTT-credit),
 en deze indienen volgens het OESO GIR XML/XBRL-schema.
 
 #### Scenario: GIR FY2026 voor groep van 23 jurisdicties
+@e2e exclude partly covered by tests/Unit/Service/Cbcr/GirXmlDocumentTest.php::testASafeHarbourFileRendersAndValidates and ::testAComputedDutchJurisdictionCarriesTheQdmtt (phpunit): the GIR file carries the filing info, the corporate structure, the per-jurisdiction summary and, for a computed jurisdiction, its ETR computation and QDMTT amount, and passes the GloBE schema before it is returned. Not asserted: a group of 23 jurisdictions with 5 under safe harbour in one file, the IIR/UTPR allocation per entity, and filing in another jurisdiction
 
 - **GIVEN** een complete set `pillar2-jurisdiction-computation` records voor
   23 jurisdicties, waarvan 5 onder safe harbour

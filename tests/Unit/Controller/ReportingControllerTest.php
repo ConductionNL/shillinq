@@ -173,6 +173,8 @@ final class ReportingControllerTest extends TestCase {
 	 * The catalogue endpoint refuses an anonymous caller with HTTP 401.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-an-anonymous-request-gets-no-catalogue
 	 */
 	public function testTypesRejectsAnonymousCaller(): void {
 		$this->currentUser = null;
@@ -220,6 +222,8 @@ final class ReportingControllerTest extends TestCase {
 	 * called (security-endpoint-guards, REQ-001).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-another-tenants-administration-is-refused
 	 */
 	public function testGenerateForForeignAdministrationIsForbidden(): void {
 		$this->withParams(
@@ -403,6 +407,8 @@ final class ReportingControllerTest extends TestCase {
 	 * and its file is never resolved (ADR-005 / REQ-MA-001).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-another-administrations-report-stays-hidden
 	 */
 	public function testDownloadForeignRecordReturns404WithoutResolvingFile(): void {
 		$this->service->method('findRecord')->willReturn(['id' => 'rep-1', 'administrationId' => 'adm-other']);
@@ -523,6 +529,8 @@ final class ReportingControllerTest extends TestCase {
 	 * A service error envelope is 503 when docudesk is unavailable and 422 otherwise.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-a-document-report-without-docudesk-leaves-a-record
 	 */
 	public function testGenerateSurfacesServiceErrors(): void {
 		$this->withParams(['reportType' => 'vat-return', 'period' => '2026-Q2', 'administrationId' => 'adm-1', 'format' => 'pdf']);

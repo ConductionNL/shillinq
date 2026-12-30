@@ -30,6 +30,7 @@ use OCA\Shillinq\Listener\SupplierInvoiceWarningListener;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\Purchasing\SupplierInvoiceChecks;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  * A deleted invoice and another schema are ignored, changed warnings are
  * patched onto the invoice by its uuid, and a failing check is logged as a
  * warning and swallowed.
- *
- * @covers \OCA\Shillinq\Listener\SupplierInvoiceWarningListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\SupplierInvoiceWarningListener::class)]
 final class SupplierInvoiceWarningListenerFailSoftTest extends TestCase {
 	/**
 	 * The invoice checks.

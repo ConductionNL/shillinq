@@ -15,13 +15,13 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\OssRegistrationGuard;
 use OCA\Shillinq\Guard\OssThresholdGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Guard\OssRegistrationGuard
- * @uses   \OCA\Shillinq\Guard\OssThresholdGuard
- */
+#[CoversClass(\OCA\Shillinq\Guard\OssRegistrationGuard::class)]
+#[UsesClass(\OCA\Shillinq\Guard\OssThresholdGuard::class)]
 class OssRegistrationGuardTest extends TestCase {
 
 	/**

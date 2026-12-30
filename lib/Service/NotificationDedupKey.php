@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\Shillinq\Service;
 /**
  * A booking, recipient and trigger type within a deduplication window.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
  */
 final class NotificationDedupKey {
 	/**
@@ -55,7 +55,7 @@ final class NotificationDedupKey {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function query(string $since): array {
 		return [

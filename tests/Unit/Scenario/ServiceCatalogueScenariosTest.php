@@ -80,4 +80,47 @@ final class ServiceCatalogueScenariosTest extends TestCase
         $this->assertSame('archived>active', $edges['restore']);
         $this->assertSame('draft>active', $edges['activate']);
     }//end testAServiceMovesFromActiveToArchivedAndBack()
+
+    /**
+     * Scenarios: Fixed-price service; Dynamic-price service signals complexity ahead.
+     *
+     * @return void
+     */
+    public function testTheServiceSaysWhetherItsBasePriceIsFinal(): void
+    {
+        $flag = $this->schema()['properties']['dynamicPricing'];
+
+        $this->assertSame('boolean', $flag['type']);
+        $this->assertArrayHasKey('default', $flag);
+        $this->assertFalse($flag['default'], 'a service is fixed-price unless it says otherwise');
+        $this->assertStringContainsString('basePrice MUST NOT be used as the final price', $flag['description']);
+    }//end testTheServiceSaysWhetherItsBasePriceIsFinal()
+
+    /**
+     * Scenarios: Service linked to a resource type; Service with no resource requirement.
+     *
+     * @return void
+     */
+    public function testTheResourceTypeReferenceIsOptionalAndNullable(): void
+    {
+        $schema = $this->schema();
+
+        $this->assertNotContains('resourceTypeRef', $schema['required']);
+        $this->assertSame('string', $schema['properties']['resourceTypeRef']['type']);
+        $this->assertTrue($schema['properties']['resourceTypeRef']['nullable']);
+    }//end testTheResourceTypeReferenceIsOptionalAndNullable()
+
+    /**
+     * Scenario: Services grouped by category.
+     *
+     * @return void
+     */
+    public function testTheCategoryIsAFlatTextField(): void
+    {
+        $category = $this->schema()['properties']['serviceCategory'];
+
+        $this->assertSame('string', $category['type']);
+        $this->assertArrayNotHasKey('items', $category, 'no hierarchy in this tier');
+        $this->assertArrayHasKey('maxLength', $category);
+    }//end testTheCategoryIsAFlatTextField()
 }//end class

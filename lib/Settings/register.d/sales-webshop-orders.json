@@ -16,6 +16,15 @@
                 "description": "One order as a web shop sent it, written by integriq's shop connector into register shillinq. The schema is the intake contract (docs/integrations/webshop-order-intake.md). Shillinq turns a received order into one issued ARInvoice, once per channel and shop order number.",
                 "x-schema-org": "schema:Order",
                 "type": "object",
+                "authorization": {
+                    "read": [
+                        "shillinq_bookkeeper",
+                        "shillinq_controller",
+                        "shillinq_ar_controller",
+                        "shillinq_auditor",
+                        "shillinq_admin"
+                    ]
+                },
                 "required": [
                     "channelId",
                     "shopOrderId",
@@ -104,6 +113,11 @@
                             "en": "Web shop order {{shopOrderId}} refused: {{refusalReason}}"
                         }
                     }
+                },
+                "authorization": {
+                    "create": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"],
+                    "read": ["shillinq_admin", "shillinq_ar_controller", "shillinq_auditor", "shillinq_bookkeeper", "shillinq_controller"],
+                    "update": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"]
                 },
                 "properties": {
                     "channelId": {
@@ -361,6 +375,15 @@
                 "description": "One connected web shop: what the shop does not know but the invoice needs. An order whose channel is unknown is refused.",
                 "x-schema-org": "schema:OnlineStore",
                 "type": "object",
+                "authorization": {
+                    "read": [
+                        "shillinq_bookkeeper",
+                        "shillinq_controller",
+                        "shillinq_ar_controller",
+                        "shillinq_auditor",
+                        "shillinq_admin"
+                    ]
+                },
                 "required": [
                     "name",
                     "platform",
@@ -373,6 +396,11 @@
                 "x-openregister-audit-trail": {
                     "enabled": true,
                     "description": "Every create, update and delete of a web shop channel is written to OpenRegister's immutable audit trail."
+                },
+                "authorization": {
+                    "create": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"],
+                    "read": ["shillinq_admin", "shillinq_ar_controller", "shillinq_auditor", "shillinq_bookkeeper", "shillinq_controller"],
+                    "update": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"]
                 },
                 "properties": {
                     "name": {
