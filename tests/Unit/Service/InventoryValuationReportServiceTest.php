@@ -151,7 +151,7 @@ final class InventoryValuationReportServiceTest extends TestCase {
 	/**
 	 * A stock of 100 units at a unit cost of 45.00 is valued at 100 x 45.00 = 4500.00.
 	 *
-	 * @spec openspec/specs/inventory-stock-tracking/spec.md#cost-is-used-for-valuation
+	 * @spec openspec/specs/inventory-stock-tracking/spec.md#scenario-cost-is-used-for-valuation
 	 *
 	 * @return void
 	 */
