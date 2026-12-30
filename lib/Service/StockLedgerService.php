@@ -369,21 +369,15 @@ class StockLedgerService implements StockLedgerServiceInterface {
 		}
 
 		// ADR-084: findAll() is declared `: array` — never null, always an array.
-		return ObjectRows::all(
-			rows: $this->objectService
-				->setRegister($this->register())
-				->setSchema('StockMove')
-				->findAll(
-					[
-						'filters' => [
-							'administrationId' => $key->administrationId,
-							'sourceLocationId' => $key->locationId,
-							'itemId' => $key->sku,
-							'lifecycleState' => 'draft',
-						],
-					]
-				)
-		);
+		$filters = [
+			'administrationId' => $key->administrationId,
+			'sourceLocationId' => $key->locationId,
+			'itemId' => $key->sku,
+			'lifecycleState' => 'draft',
+		];
+		$rows = $this->objectService->setRegister($this->register())->setSchema('StockMove')->findAll(['filters' => $filters]);
+
+		return ObjectRows::all(rows: $rows);
 	}//end draftMovesForSource()
 
 	/**
