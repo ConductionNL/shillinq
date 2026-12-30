@@ -372,6 +372,25 @@ class CalendarControllerTest extends TestCase {
 	}//end testIndexFiltersByResource()
 
 	/**
+	 * A calendar queried by its resource comes back with every property, working hours included.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings/spec.md#scenario-query-a-calendar-by-resource
+	 */
+	public function testQueryByResourceReturnsTheCalendarWithAllProperties(): void {
+		$this->params['resource'] = 'res-001';
+		$calendars = $this->buildController()->index()->getData()['calendars'];
+
+		$this->assertCount(expectedCount: 1, haystack: $calendars);
+		$this->assertSame(expected: 'res-001', actual: $calendars[0]['resource']);
+		$this->assertSame(expected: 'adm-1', actual: $calendars[0]['administrationId']);
+		$this->assertSame(expected: 'Europe/Amsterdam', actual: $calendars[0]['timeZone']);
+		$this->assertSame(expected: ['monday' => '09:00-17:00'], actual: $calendars[0]['workingHours']);
+		$this->assertSame(expected: 'active', actual: $calendars[0]['status']);
+	}//end testQueryByResourceReturnsTheCalendarWithAllProperties()
+
+	/**
 	 * GET /api/v2/calendars/{id} returns the matching calendar.
 	 *
 	 * @return void
