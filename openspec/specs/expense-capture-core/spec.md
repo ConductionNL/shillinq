@@ -458,6 +458,8 @@ transition, not by imperative code.
   - Debit 4300 (Mileage) CC200: €30
   - Credit 2100 (Expense payable): €80
 
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseExpenseClaimTest.php::testATwoLineClaimPostsTwoDebitLinesAndOneCredit (phpunit)
+
 ### REQ-EC-013: Manifest navigation SHALL include Receipts, Expense Claims, and Mileage Log
 
 Four manifest entries MUST be declared in `src/manifest.json`:
