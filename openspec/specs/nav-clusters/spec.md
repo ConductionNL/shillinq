@@ -96,6 +96,8 @@ deleted — only its cluster placement or menu reachability may change.
 
 @e2e nav-six-clusters::preset-deep-links-resolve
 
+@e2e exclude covered by tests/Unit/Scenario/NavClustersKeepVerdictScenarioTest.php::testBothPagesStayRegisteredWithDistinctTitles (phpunit)
+
 ### Requirement: REQ-NAVC-004 — Every page deletion MUST leave its capability reachable, verified by the reachability gate
 
 Per ADR-044 no-functionality-loss: for every page deleted by this change
