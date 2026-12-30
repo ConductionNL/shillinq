@@ -71,6 +71,8 @@ OpenRegister built-in fields (`id`, `uuid`, `version`, `createdAt`,
 per `adr-000-data-model.md` preamble.
 
 #### Scenario: Schema validator accepts a minimal valuation record
+@e2e exclude spec drift, measured with the register validator: the example record is refused with "The required properties (administrationId) are missing"; the same record with an `administrationId` validates. The scenario's example needs that field
+
 
 - **GIVEN** the `InventoryValuation` schema is loaded
 - **WHEN** an object `{quantity: 50, unitCost: 12.5, totalValue: 625, valuationMethod: "FIFO", date: "2026-05-01T00:00:00Z", status: "active"}` is validated
@@ -227,6 +229,8 @@ If the GL account numbers are not configured, the service MUST set
 silently skip the posting without marking the record.
 
 #### Scenario: COGS entry is posted on outbound movement
+@e2e exclude covered in part by tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured (phpunit: an outbound move of 5 at EUR 89.00 posts one balanced transaction of EUR 445.00, one debit line and one credit line, referencing the move). Spec drift: the posting is a `GLTransaction`, not a `JournalEntry` with `journalCode: "COGS"`, and its accounts come from the configuration (the test uses 5100), not the 7000 and 3000 of the example
+
 
 - **GIVEN** item `HP-200-B` (FIFO) in `Magazijn Zuid` with current
   FIFO lot cost EUR 89,00
