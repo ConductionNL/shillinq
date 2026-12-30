@@ -24,7 +24,7 @@ Every row carries:
 | `depreciationCharge` | Straight-line over the term of the RoU asset. |
 | `postedToGl` | FK to the GL transaction (filled by period-close, immutable thereafter). |
 
-The closing liability of the **final** period is forced to exactly zero — the calculator absorbs any rounding into that row's principal so the schedule lands cleanly.
+The closing liability of the **final** period is forced to exactly zero. The calculator absorbs any rounding into that row's principal so the schedule lands cleanly.
 
 ## What hits the GL
 
@@ -50,7 +50,7 @@ The Lease Detail page shows the **next 12 months** of the schedule inline; the f
 
 ## Regeneration
 
-If the lease's economics change (extension reassessment, indexation, modification), `LeasePaymentScheduleService::generateSchedule(leaseId, administrationId, fromSequence)` regenerates rows from `fromSequence` forward. Existing posted rows are protected by the immutability rule on `LeasePaymentSchedule` — only future periods are overwritten.
+If the lease's economics change (extension reassessment, indexation, modification), `LeasePaymentScheduleService::generateSchedule(leaseId, administrationId, fromSequence)` regenerates rows from `fromSequence` forward. Existing posted rows are protected by the immutability rule on `LeasePaymentSchedule`. Only future periods are overwritten.
 
 ## Notes
 

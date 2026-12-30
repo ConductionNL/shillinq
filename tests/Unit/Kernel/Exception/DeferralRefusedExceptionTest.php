@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use OCA\Shillinq\Kernel\Exception\DeferralRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A deferral refusal carries its HTTP status, defaulting to invalid.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\DeferralRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\DeferralRefusedException::class)]
 final class DeferralRefusedExceptionTest extends TestCase {
 	/**
 	 * The status defaults to 422 and keeps an explicit conflict.

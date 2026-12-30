@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ namespace OCA\Shillinq\Service\External\CsrdEsrsXbrl;
  * `VALIDATION_BLOCKED` carries the mandatory-data-point error list
  * from EFRAG IG-3. `DEFERRED` is the dormant default.
  *
- * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
  */
 final class CsrdEsrsXbrlResult {
 	/**

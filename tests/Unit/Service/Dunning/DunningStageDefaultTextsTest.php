@@ -22,14 +22,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 
 use OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts::class)]
 class DunningStageDefaultTextsTest extends TestCase {
 
 	public function testEachStageHasItsOwnSubjectInDutchAndEnglish(): void {

@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+ * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Throwable;
 /**
  * Back-fills the provenance ARInvoice dropped before 0.16.0.
  *
- * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+ * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
  */
 class BackfillArInvoiceProvenance implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -91,7 +91,7 @@ class BackfillArInvoiceProvenance implements IRepairStep {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
 	 */
 	public function getName(): string {
 		return 'Shillinq: give invoices saved before ARInvoice 0.16.0 the profile, period, reference and line accounts that can be derived';
@@ -104,8 +104,8 @@ class BackfillArInvoiceProvenance implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/shillinq-invoice-quick-draft/spec.md (REQ-IQD-008)
+	 * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md (REQ-IQD-008)
 	 */
 	public function run(IOutput $output): void {
 		$this->counts = ['filled' => 0, 'ambiguous' => 0];

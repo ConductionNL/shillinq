@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Financial overview
-description: The Shillinq Financial overview dashboard — KPI cards, turnover and margin charts, cashflow, and open invoice tables, all filtered by a single date range.
+description: The Shillinq Financial overview dashboard. KPI cards, turnover and margin charts, cashflow, and open invoice tables, all filtered by a single date range.
 ---
 
 # Financial overview
@@ -44,8 +44,8 @@ the period without leaving the dashboard.
 
 Below the charts, two tables list outstanding items that need attention:
 
-- **Open debtors** — customer invoices not yet paid, oldest first
-- **Open creditors** — supplier bills not yet paid, oldest first
+- **Open debtors**: customer invoices not yet paid, oldest first
+- **Open creditors**: supplier bills not yet paid, oldest first
 
 ## Date range
 
@@ -69,9 +69,9 @@ the most common daily tasks:
 
 | Button | Takes you to |
 |--------|-------------|
-| **Import bill** | [Supplier invoices](../guides/import-bills.md) — record a new purchase invoice |
-| **Create invoice** | [Accounts receivable](../guides/create-invoices.md) — draft a new customer invoice |
-| **Import bank** | [Bank reconciliation](../guides/import-bank-statements.md) — upload a bank statement |
+| **Import bill** | [Supplier invoices](../guides/import-bills.md). Record a new purchase invoice |
+| **Create invoice** | [Accounts receivable](../guides/create-invoices.md). Draft a new customer invoice |
+| **Import bank** | [Bank reconciliation](../guides/import-bank-statements.md). Upload a bank statement |
 
 ## Understanding the numbers
 
@@ -87,5 +87,5 @@ in **Bookkeeping → Bank reconciliation**.
 
 ## What's next
 
-- [Set up your chart of accounts](../guides/setup-chart-of-accounts.md) — configure the accounts that drive these figures
-- [Bookkeeping foundations](bookkeeping/bookkeeping-foundations.md) — understand what accounts, ledgers, bills, and invoices mean
+- [Set up your chart of accounts](../guides/setup-chart-of-accounts.md): configure the accounts that drive these figures
+- [Bookkeeping foundations](bookkeeping/bookkeeping-foundations.md): understand what accounts, ledgers, bills, and invoices mean

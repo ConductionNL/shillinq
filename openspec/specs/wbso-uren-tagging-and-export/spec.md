@@ -52,6 +52,8 @@ schema.
   both project fields present), **AND** the FKs MUST resolve via
   OR's relation engine.
 
+@e2e exclude partly covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testATimeEntryCarriesBothWbsoReferencesAndTheyAreOptional (phpunit), which pins both references on the schema; that they resolve through the relation engine is not asserted
+
 ### REQ-WBSO-002: The `WBSOTag` schema SHALL declare the official WBSO project codes
 
 The system SHALL satisfy this requirement: The `WBSOTag` schema SHALL declare the official WBSO project codes.
@@ -116,6 +118,8 @@ Schema.org annotation: `schema:DefinedTerm`.
   `eligible: false` flag, and MUST be excluded from subsidy-hours
   totals.
 
+@e2e exclude the exclusion from subsidy totals is covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testEligibleAndIneligibleHoursAreSummedOnTheActivityCodeFlag (phpunit); the `eligible: false` flag on export detail rows is not built yet (T4)
+
 ### REQ-WBSO-004: `TimeEntry` SHALL extend with WBSO tag lifecycle and auto-tagging precondition
 
 `TimeEntry` MUST add the following fields:
@@ -148,6 +152,8 @@ ELSE
 - **THEN** the entry MUST auto-inherit both tags; `tagSource` MUST be
   `auto`; entry state MUST become `tagged`.
 
+@e2e exclude covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testAutoTaggingCopiesBothCodesFromTheProjectAndMarksTheEntryAuto (phpunit); the entry records `tagSource: auto` and `wbsoTaggedAt`, there is no `tagged` state value (open drift)
+
 #### Scenario: Incomplete project metadata blocks auto-tagging
 
 - **GIVEN** a `Project` with `wbsoTagId: <SO>` but `activityCodeId: null`
@@ -155,6 +161,8 @@ ELSE
 - **THEN** the entry MUST enter `untagged` state; a warning MUST be
   surfaced in the UI ("Missing activity code; manual assignment
   required"); the operator MUST select an activity code to proceed.
+
+@e2e exclude covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testAnIncompleteProjectLeavesTheEntryUntaggedWithAWarning (phpunit); the warning text is declared in the register and `tagSource` becomes `untagged`; blocking the operator until a code is chosen is not enforced (open drift)
 
 ### REQ-WBSO-005: The `WBSOExportLog` schema SHALL track all export operations and their RVO validation status
 
@@ -196,6 +204,8 @@ Schema.org annotation: `schema:DigitalDocument`.
   durations; `totalHoursIneligible` MUST equal the sum of B-code
   entries' durations.
 
+@e2e exclude the two sums are declared and covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testEligibleAndIneligibleHoursAreSummedOnTheActivityCodeFlag and ::testTheExportLogStoresBothTotalsAndTakesCsvPdfAndXml (phpunit); writing them onto the export record is T4 (file materialisation is deferred)
+
 ### REQ-WBSO-006: Export workflow SHALL enforce RVO validation on `generated → validated` transition
 
 `WBSOExportLog` MUST declare an `x-openregister-lifecycle` block
@@ -216,6 +226,8 @@ with:
 - **THEN** the transition MUST fail; `validationErrors` MUST list the
   5 untagged entry IDs; status MUST remain `generated`.
 
+@e2e exclude the denial is covered by tests/Unit/Lifecycle/WBSOExportValidationGuardTest.php::testValidateDeniedWhenEntryMissingWbsoTag, ::testValidateDeniedWhenEntryMissingActivityCode (phpunit); the guard returns false and logs the entry, it does not write the untagged IDs to `validationErrors` (open drift, see shillinq#4223)
+
 #### Scenario: Validation passes with complete tags and eligible totals
 
 - **GIVEN** an export with 100 entries, all with non-null `wbsoTagId` +
@@ -224,6 +236,8 @@ with:
 - **THEN** the transition MUST succeed; status MUST become `validated`;
   `validatedAt` MUST be set to current timestamp;
   `validationErrors` MUST be empty.
+
+@e2e exclude the allow decision is covered by tests/Unit/Lifecycle/WBSOExportValidationGuardTest.php::testValidateAllowedWhenAllEntriesTagged, ::testValidateAllowedWithNoEntries (phpunit); `validatedAt` and `validationErrors` are set by the lifecycle engine, not by this guard
 
 ### REQ-WBSO-007: RVO export format SHALL be declared as schema (CSV, PDF, XML shapes); T4 computes outbound
 
@@ -287,6 +301,8 @@ additively. T2 does NOT compute or emit the files.
   requirements dated 2026-05-21; documentation MUST cite the
   official RVO directive reference.
 
+@e2e exclude the scenario is a human review by an RVO compliance officer, so no test can assert it; the accepted format values are covered by tests/Unit/Scenario/WbsoTaggingAndTotalsScenariosTest.php::testTheExportLogStoresBothTotalsAndTakesCsvPdfAndXml (phpunit), and the field layouts are only declared in this spec until the export files are built (T4)
+
 ### REQ-WBSO-008: WBSO-tagged `TimeEntry` records SHALL be queryable by export filter
 
 `WBSOExportLog` export workflow MUST support the following filter
@@ -307,6 +323,8 @@ options on generation:
 - **THEN** the export MUST contain exactly 60 entries; totals MUST
   reflect only those 60.
 
+@e2e exclude no export filter exists in the code yet: generating an export and its filters by tag, activity code, eligibility, employee and period are T4 work (file materialisation is deferred), so the 60-entry result cannot be asserted until then
+
 ### REQ-WBSO-009: Administration-configurable activity codes SHALL support variants per subsidy agreement
 
 `WBSOActivityCode` MUST allow custom variants per administration.
@@ -322,6 +340,8 @@ can override the description per local subsidy rules.
 
 #### Scenario: Custom activity code with baseline parent
 
+@e2e exclude partly covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded and ::testACustomActivityCodeNamesItsBaselineParent (phpunit), which save the variant with its parent reference; that both codes appear in the tag dropdowns is not asserted
+
 - **GIVEN** baseline A001 "Software development for R&D"
 - **WHEN** admin creates A001-CUSTOM-2026 with
   `parentActivityCode: A001`, `description: "Custom R&D coding per 2026 subsidy", administrationId: "adm-1"`
@@ -336,12 +356,14 @@ can override the description per local subsidy rules.
 2. **WBSO Export Dashboard** — export generator (date range selector, format picker, filter panel); list of past exports with status + validation errors; download + submission UI.
 
 #### Scenario: Manifest validates without errors
+@e2e exclude covered by tests/Unit/Scenario/WbsoManifestScenariosTest.php::testBothWbsoDashboardsAndTheActivityCodesAreDeclaredWithAMenuEntry (phpunit); the validator run itself is the `check:manifest` CI step
 
 - **GIVEN** the manifest
 - **WHEN** `node tests/validate-manifest.js` runs
 - **THEN** exit code MUST be 0; no WBSO entries missing.
 
 #### Scenario: WBSO Tags dashboard accessible to admin role
+@e2e exclude the page declaration and menu entry are covered by tests/Unit/Scenario/WbsoManifestScenariosTest.php::testTheTagsDashboardIsAnIndexPageOfWbsoTagsInTheMenu (phpunit); the route is `/wbso/tags` in the manifest, not `/shillinq/wbso-tags` as written here (open drift, see shillinq#4223); loading the page needs a running Nextcloud
 
 - **GIVEN** the manifest entry
 - **WHEN** an admin user navigates to `/shillinq/wbso-tags`

@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Sbr;
 
 use OCA\Shillinq\Service\Sbr\AnnualAccountsXbrlBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A non-array concept-map override for the entry point is ignored.
- *
- * @covers \OCA\Shillinq\Service\Sbr\AnnualAccountsXbrlBuilder
  */
+#[CoversClass(\OCA\Shillinq\Service\Sbr\AnnualAccountsXbrlBuilder::class)]
 final class AnnualAccountsXbrlBuilderCoverageTailTest extends TestCase {
 
 	/**

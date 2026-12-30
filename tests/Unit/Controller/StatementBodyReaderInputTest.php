@@ -25,16 +25,18 @@ require_once __DIR__ . '/../Shadow/AppFunctionShadows.php';
 use OCA\Shillinq\Controller\StatementBodyReader;
 use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A real upload is read ('' when that fails), and php://input is decoded
  * into an array only when it holds a JSON object or array.
  *
- * @covers \OCA\Shillinq\Controller\StatementBodyReader
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\StatementBodyReader::class)]
 final class StatementBodyReaderInputTest extends TestCase {
 
 	/**
@@ -108,10 +110,10 @@ final class StatementBodyReaderInputTest extends TestCase {
 	 * @param string|false              $raw      What php://input holds.
 	 * @param array<string,mixed>|null  $expected The JSON body.
 	 *
-	 * @dataProvider bodies
 	 *
 	 * @return void
 	 */
+	#[DataProvider('bodies')]
 	public function testTheJsonBodyIsReadFromTheInputStream(string|false $raw, ?array $expected): void {
 		$reads = [];
 		FunctionShadow::set(

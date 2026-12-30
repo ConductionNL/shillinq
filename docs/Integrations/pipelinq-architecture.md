@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
-title: Pipelinq — Integration Architecture
-description: Developer guide for the pipelinq customer-bridge — adapter, cache, circuit breaker, async retry, observability.
+title: Pipelinq. Integration Architecture
+description: Developer guide for the pipelinq customer-bridge. Adapter, cache, circuit breaker, async retry, observability.
 ---
 
 # Pipelinq Integration Architecture
@@ -13,7 +13,7 @@ into the observability surface.
 
 The integration was shipped as the 11-slice
 `bookings-pipelinq-customer-bridge` chain (ADR-032). Every component
-documented here is owned by exactly one chain slice — the spec deltas
+documented here is owned by exactly one chain slice. The spec deltas
 under `openspec/specs/bookings-pipelinq-integration/` are the
 authoritative requirement source.
 
@@ -72,11 +72,11 @@ All sources live in `lib/Service/Pipelinq/`, `lib/Listener/`,
 | `TimelineRetryQueue` (interface)       | 07    | Port for "publish failed; please try again later".                                                  |
 | `LoggingTimelineRetryQueue`            | 07    | Default binding. Logs the deferral + updates the dead-letter-count gauge.                            |
 | Persistent retry queue + background job | 09   | Replaces the logging binding with a durable queue + `BackgroundJob` worker. Drains the dead-letter. |
-| Integration e2e tests                  | 10    | Playwright + Newman coverage of the round-trip — contact load, lifecycle publish, retry, recovery.  |
+| Integration e2e tests                  | 10    | Playwright + Newman coverage of the round-trip. Contact load, lifecycle publish, retry, recovery.  |
 | `CustomerBridgeMetricsService`         | 11    | Counters + gauges in `ICache`. `snapshot()` + the AppHost `IMetricsProvider` (`metrics(): MetricSample[]`).                          |
-| AppHost `GET /api/metrics`             | —     | Engine-owned Prometheus exposition (GenericMetricsController). Merges the provider series + implicit `shillinq_info`/`shillinq_up`.   |
+| AppHost `GET /api/metrics`             | n/a | Engine-owned Prometheus exposition (GenericMetricsController). Merges the provider series + implicit `shillinq_info`/`shillinq_up`.   |
 
-## 3. Sequence — Contact read
+## 3. Sequence: Contact read
 
 ```
 User opens booking detail
@@ -99,7 +99,7 @@ request("GET", /api/v1/contacts/{id})
         └──── transport / breaker open ──► WARNING; try stale cache; metrics.contact.cache.stale OR re-throw
 ```
 
-## 4. Sequence — Timeline publish (booking.created)
+## 4. Sequence: Timeline publish (booking.created)
 
 ```
 OpenRegister persists Appointment
@@ -145,8 +145,8 @@ The adapter is the single place that:
 
 `PipelinqTransportException` carries the status code. Convenience:
 
-* `isCircuitOpen()` — TRUE when the breaker short-circuited the call.
-* `statusCode()` — the HTTP status that ended the call, or `0` for
+* `isCircuitOpen()`: TRUE when the breaker short-circuited the call.
+* `statusCode()`: the HTTP status that ended the call, or `0` for
   transport-layer failures (DNS, connect, timeout).
 
 Callers classify on `statusCode()` rather than parsing message strings.
@@ -198,7 +198,7 @@ re-issuing each event through `publishTimelineEvent()` with the same
 retry policy and circuit breaker. The queue is intentionally a port so
 slice 9 can land WITHOUT touching the listener.
 
-The `enqueue()` method MUST be cheap and non-throwing — the caller is
+The `enqueue()` method MUST be cheap and non-throwing. The caller is
 already past the "booking commit succeeded" point, so raising here would
 mask the original publish failure with a queueing failure.
 
@@ -214,7 +214,7 @@ Required log levels and the trigger that emits them:
 | WARNING | Circuit-breaker state transition                         | `app`, `from`, `to`, `reason`                                             |
 | WARNING | Stale-cache served because pipelinq is unavailable      | `app`, `externalId`, `status`                                             |
 | WARNING | Timeline publish deferred to retry queue                 | `app`, `type`, `externalId`, `contactId`                                  |
-| ERROR   | HTTP 401 — token rejected, needs admin rotation          | `app`, `method`, `path`, `status` (=401)                                  |
+| ERROR   | HTTP 401. Token rejected, needs admin rotation          | `app`, `method`, `path`, `status` (=401)                                  |
 | ERROR   | Retry budget exhausted (request abandoned)               | `app`, `method`, `path`, `status` (last seen)                             |
 
 All entries appear in `nextcloud.log`. No log entry EVER carries the
@@ -252,10 +252,10 @@ for the full list):
 * `shillinq_pipelinq_dead_letter_count`
 * `shillinq_pipelinq_circuit_state{state="…"}`
 
-Counters NEVER reset between requests — only the admin "Reset metrics"
+Counters NEVER reset between requests. Only the admin "Reset metrics"
 action (or `CustomerBridgeMetricsService::reset()`) clears them.
 Response-time and error-rate percentiles are NOT recorded in the service
-itself — those are calculated by the upstream Prometheus / Grafana
+itself. Those are calculated by the upstream Prometheus / Grafana
 pipeline from the success/fallback/retry counters. The recommended
 PromQL is documented in the [admin alerts table](./pipelinq-admin.md#6-recommended-alerts).
 
@@ -276,7 +276,7 @@ PromQL is documented in the [admin alerts table](./pipelinq-admin.md#6-recommend
 1. Add a `protected` method on the adapter that calls `$this->request(…)`.
 2. Add a DTO under `lib/Service/Pipelinq/` for the response shape.
 3. Add a unit test that exercises the success, the 404 fallback, and the
-   open-breaker / transport-failure cases — the existing
+   open-breaker / transport-failure cases. The existing
    `PipelinqContactReadTest` is the template.
 4. Update the metrics service with the new counters and document them in
    both the admin guide and this file.
@@ -292,13 +292,13 @@ inspects the cache should use that constant, not a literal.
 
 Unit tests live under `tests/Unit/Service/Pipelinq/`:
 
-* `CircuitBreakerTest` — state machine + clock injection.
+* `CircuitBreakerTest`: state machine + clock injection.
 * `RetryPolicy` is exercised via the adapter tests.
-* `PipelinqContactAdapterTest` — base request loop + retry + breaker.
-* `PipelinqContactReadTest` — read-through cache + fallback paths.
-* `PipelinqKlantbeeldTest` — pageable history + 5xx fallback.
-* `PipelinqTimelinePublishTest` — success + failure publish paths.
+* `PipelinqContactAdapterTest`: base request loop + retry + breaker.
+* `PipelinqContactReadTest`: read-through cache + fallback paths.
+* `PipelinqKlantbeeldTest`: pageable history + 5xx fallback.
+* `PipelinqTimelinePublishTest`: success + failure publish paths.
 * `TimelineEventDtoTest`, `KlantbeeldResultTest`, `PipelinqConfigTest`.
 
-Integration e2e coverage is owned by slice 10 — see the openspec change
+Integration e2e coverage is owned by slice 10. See the openspec change
 `bookings-pipelinq-customer-bridge-10-integration-e2e-tests`.

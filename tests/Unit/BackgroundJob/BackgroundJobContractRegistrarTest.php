@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 
 use OCA\Shillinq\BackgroundJob\BackgroundJobContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the registrations BackgroundJobContractRegistrar makes.
- *
- * @covers \OCA\Shillinq\BackgroundJob\BackgroundJobContractRegistrar
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\BackgroundJobContractRegistrar::class)]
 final class BackgroundJobContractRegistrarTest extends TestCase {
 
 	/**

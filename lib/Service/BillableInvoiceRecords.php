@@ -136,7 +136,7 @@ final class BillableInvoiceRecords {
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/specs/invoice-from-time-and-expense/spec.md#requirement-invoice-generation-service
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 	 */
 	public function invoicePayload(InvoiceDraft $draft): array {
 		$request = $draft->request;

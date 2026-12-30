@@ -62,6 +62,7 @@ namespace OCA\Shillinq\Guard;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -271,10 +272,12 @@ class BudgetScenarioModifierGuard {
 	 * @return array<int, mixed>
 	 */
 	private function siblingsMatching(array $filter): array {
-		return $this->objectService
-			->setRegister($this->register())
-			->setSchema(self::SCHEMA_MODIFIER)
-			->findAll(['filters' => $filter]);
+		return ObjectRows::all(
+			rows: $this->objectService
+				->setRegister($this->register())
+				->setSchema(self::SCHEMA_MODIFIER)
+				->findAll(['filters' => $filter])
+		);
 	}//end siblingsMatching()
 
 	/**

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\RechtmatigheidGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -29,9 +30,8 @@ use stdClass;
 /**
  * Every refusal is logged with the record it concerns, and a record whose
  * fields cannot be read as text is refused and logged as an error.
- *
- * @covers \OCA\Shillinq\Lifecycle\RechtmatigheidGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\RechtmatigheidGuard::class)]
 final class RechtmatigheidGuardFailClosedTest extends TestCase {
 
 	/**

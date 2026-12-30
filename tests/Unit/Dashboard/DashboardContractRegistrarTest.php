@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Dashboard;
 
 use OCA\Shillinq\Dashboard\DashboardContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the registrations DashboardContractRegistrar makes.
- *
- * @covers \OCA\Shillinq\Dashboard\DashboardContractRegistrar
  */
+#[CoversClass(\OCA\Shillinq\Dashboard\DashboardContractRegistrar::class)]
 final class DashboardContractRegistrarTest extends TestCase {
 
 	/**

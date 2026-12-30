@@ -32,6 +32,8 @@ use OCA\Shillinq\Service\SchemaRecordStore;
 use OCA\Shillinq\Service\StockMovePosting;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,15 +42,15 @@ use RuntimeException;
 require_once __DIR__ . '/InMemoryObjectService.php';
 
 /**
- * @covers \OCA\Shillinq\Service\StockMovePosting
- * @uses   \OCA\Shillinq\Service\RecordStoreLog
- * @uses   \OCA\Shillinq\Service\RegisterBinding
- * @uses   \OCA\Shillinq\Service\SchemaRecordStore
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Service\StockMovePosting::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecordStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
+#[UsesClass(\OCA\Shillinq\Service\SchemaRecordStore::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class StockMovePostingTest extends TestCase {
 
 	/**

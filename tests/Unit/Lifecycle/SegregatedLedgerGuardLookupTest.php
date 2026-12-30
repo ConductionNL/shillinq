@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\SegregatedLedgerGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,12 +33,11 @@ use RuntimeException;
 /**
  * When the close transition hands over only an id, the guard reads the
  * segregated ledger itself; variances are compared in whole cents.
- *
- * @covers \OCA\Shillinq\Lifecycle\SegregatedLedgerGuard
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\SegregatedLedgerGuard::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class SegregatedLedgerGuardLookupTest extends TestCase {
 
 	/**

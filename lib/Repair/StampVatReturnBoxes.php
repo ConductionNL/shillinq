@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Stamps the VAT return box on already posted ledger lines once.
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
  */
 class StampVatReturnBoxes implements IRepairStep {
 
@@ -60,7 +60,7 @@ class StampVatReturnBoxes implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
 	 */
 	public function getName(): string {
 		return 'Shillinq: stamp the VAT tariff and return box on posted ledger lines';
@@ -73,7 +73,7 @@ class StampVatReturnBoxes implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
 	 */
 	public function run(IOutput $output): void {
 		try {

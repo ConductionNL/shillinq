@@ -101,7 +101,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegistersPsr4PrefixWhenEnabled(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
 		$appManager->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/');
 
@@ -117,7 +117,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testReturnsFalseWhenDisabled(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willReturn(false);
 		$appManager->expects($this->never())->method('getAppPath');
 
@@ -132,7 +132,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 */
 	public function testReturnsFalseWhenAppPathHasNoLib(): void {
 		OpenRegisterAutoloader::unregister();
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
 		$appManager->expects($this->once())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/lib/Fake/');
 
@@ -147,7 +147,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNeverThrows(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willThrowException(new \RuntimeException('boom'));
 
 		$this->assertFalse(condition: OpenRegisterAutoloader::register(appManager: $appManager));

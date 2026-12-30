@@ -30,6 +30,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,9 +38,8 @@ use RuntimeException;
 /**
  * Only an admin or the administration's controller checks the chain; the
  * answer carries the result and the sentence the page shows.
- *
- * @covers \OCA\Shillinq\Controller\LedgerSealController
  */
+#[CoversClass(\OCA\Shillinq\Controller\LedgerSealController::class)]
 class LedgerSealControllerTest extends TestCase {
 
 	private const ADMINISTRATION = 'adm-voorbeeld';

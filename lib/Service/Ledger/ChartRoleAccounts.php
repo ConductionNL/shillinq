@@ -68,6 +68,15 @@ class ChartRoleAccounts {
 		'bank' => '1020',
 		'bank-fees' => '4720',
 		'reinvestment-reserve' => '0640',
+		'rou-vehicles' => '1570',
+		'rou-real-estate' => '1571',
+		'rou-IT' => '1572',
+		'rou-other' => '1573',
+		'lease-liability-current' => '2340',
+		'lease-liability-noncurrent' => '2440',
+		'lease-restoration-obligation' => '2540',
+		'lease-modification-gain-loss' => '4950',
+		'opening-retained-earnings' => '3210',
 	];
 
 	/**
@@ -83,6 +92,15 @@ class ChartRoleAccounts {
 		'payables' => MaterialiseGlTransactionAction::CFG_AP_CONTROL_ACCOUNT,
 		'advances' => MaterialiseGlTransactionAction::CFG_ADVANCES_ACCOUNT,
 		'reinvestment-reserve' => ReinvestmentReserves::CFG_RESERVE_ACCOUNT,
+		'rou-vehicles' => 'ledger_rou_vehicles_account',
+		'rou-real-estate' => 'ledger_rou_real_estate_account',
+		'rou-IT' => 'ledger_rou_it_account',
+		'rou-other' => 'ledger_rou_other_account',
+		'lease-liability-current' => 'ledger_lease_liability_current_account',
+		'lease-liability-noncurrent' => 'ledger_lease_liability_noncurrent_account',
+		'lease-restoration-obligation' => 'ledger_lease_restoration_obligation_account',
+		'lease-modification-gain-loss' => 'ledger_lease_modification_gain_loss_account',
+		'opening-retained-earnings' => 'ledger_opening_retained_earnings_account',
 	];
 
 	/**

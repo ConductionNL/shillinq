@@ -87,6 +87,8 @@ class SchemaAcceptanceScenariosTest extends TestCase
      * Scenario: schema validator accepts an order with an indefinite term and no contract.
      *
      * @return void
+     *
+     * @spec openspec/specs/recurring-revenue-recognition/spec.md#scenario-schema-validator-accepts-an-order-with-an-indefinite-term-and-no-contract
      */
     public function testAnActiveOrderWithoutTermEndOrContractPasses(): void
     {

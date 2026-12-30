@@ -30,13 +30,13 @@ use OCA\Shillinq\Kernel\Exception\PeriodCloseException;
 use OCA\Shillinq\Service\PeriodChecklistService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Service\PeriodChecklistService
- * @uses   \OCA\Shillinq\Kernel\Exception\PeriodCloseException
- */
+#[CoversClass(\OCA\Shillinq\Service\PeriodChecklistService::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\PeriodCloseException::class)]
 final class PeriodChecklistServiceTest extends TestCase {
 
 	/**

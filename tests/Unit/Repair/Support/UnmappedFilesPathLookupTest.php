@@ -35,7 +35,7 @@ class UnmappedFilesPathLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPathMapsToNoAttachmentAndIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('info')
 			->with($this->anything(), $this->callback(callback: static fn (array $context): bool => $context['filesPath'] === 'inbox/factuur-17.pdf'));
@@ -49,7 +49,7 @@ class UnmappedFilesPathLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithThisLookupAnOldLinkIsKeptAsideAndCleared(): void {
-		$lookup = new UnmappedFilesPathLookup(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$lookup = new UnmappedFilesPathLookup(logger: $this->createMock(type: LoggerInterface::class));
 
 		[$record, $outcome] = (new LegacySourceDocumentUri())->repaired(
 			record: ['id' => 'i1', 'sourceDocumentUri' => 'docudesk://files/inbox/factuur-17.pdf'],

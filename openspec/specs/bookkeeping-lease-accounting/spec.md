@@ -34,6 +34,7 @@ At the moment a `lease-contract` transitions from `draft` to `active`:
 The journal entry is batched and posted at month-end along with other period postings (via bookkeeping-period-close).
 
 #### Scenario: RoU asset and liability are posted on lease activation
+@e2e exclude covered by tests/Unit/Service/LeaseRecognitionServiceTest.php::testRecogniseBalances (phpunit) — a 36-month, EUR 1,000 monthly, 4% IBR lease with EUR 500 initial direct costs gets a liability of about EUR 33.9k (the "~33,800"), an RoU asset equal to that plus EUR 500, and a balanced debit RoU / credit liability entry. The exact figures are EUR 33,870.77 and EUR 34,370.77, not the scenario's rounded EUR 34,300. Not asserted: the creation of the fixed-asset record
 
 - **GIVEN** a lease-contract with:
   - commencement-date = 2024-01-15
@@ -75,6 +76,7 @@ One row per payment period (monthly, quarterly, annual, as specified by payment-
 The schedule is generated and stored when a lease transitions to `active`. It is immutable until a reassessment event (modification, indexation, extension-option change) triggers regeneration from the event date forward.
 
 #### Scenario: Payment schedule is generated for a 36-month lease
+@e2e exclude covered by tests/Unit/Service/LeaseAmortizationCalculatorTest.php::testThirtySixMonthScheduleOfTheScenarioLease (phpunit) — the schedule has 36 rows, runs from an opening liability of EUR 33,870.77 with EUR 112.90 interest and EUR 887.10 principal in period 1 to about EUR 3.32 interest and a zero closing liability in period 36. The scenario's EUR 34,300 opening liability and EUR 114.33 interest include the EUR 500 initial direct costs, which belong to the RoU asset and not to the liability, so the schedule starts from the present value. Not asserted: the storage of the rows when the lease becomes `active`
 
 - **GIVEN** the lease-contract from REQ-LA-001 (36 months, 1,000/month, 4% IBR, 34,300 opening liability)
 - **WHEN** the lease transitions to `active`

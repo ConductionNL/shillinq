@@ -19,8 +19,6 @@
  *
  * @spec openspec/specs/financial-dashboard-graphs/spec.md
  *
- * @covers \OCA\Shillinq\Controller\DashboardRange
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -31,8 +29,10 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\DashboardRange;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Controller\DashboardRange::class)]
 final class DashboardRangeTest extends TestCase {
 	/**
 	 * A DashboardRange reading the given from/to parameters.

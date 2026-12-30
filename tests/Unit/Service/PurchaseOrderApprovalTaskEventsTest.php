@@ -17,6 +17,8 @@ use OCA\Shillinq\Service\AuditExportService;
 use OCA\Shillinq\Service\PurchaseOrderApprovalTaskEvents;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -26,15 +28,14 @@ use RuntimeException;
 /**
  * The purchase order audit export names who decided, on whose behalf and under which mandate.
  *
- * @covers \OCA\Shillinq\Service\PurchaseOrderApprovalTaskEvents
- * @covers \OCA\Shillinq\Service\AuditExportService
- * @uses \OCA\Shillinq\Service\AuditLedger
  *
  * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\AuditLedger::class)]
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrderApprovalTaskEvents::class)]
+#[CoversClass(\OCA\Shillinq\Service\AuditExportService::class)]
+#[UsesClass(\OCA\Shillinq\Service\AuditLedger::class)]
 final class PurchaseOrderApprovalTaskEventsTest extends TestCase {
 
 	/**

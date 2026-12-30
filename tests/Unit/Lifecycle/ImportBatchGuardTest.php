@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\ImportBatchGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins every fail-closed precondition of the ImportBatch guards.
- *
- * @covers \OCA\Shillinq\Lifecycle\ImportBatchGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\ImportBatchGuard::class)]
 final class ImportBatchGuardTest extends TestCase {
 
 	/**

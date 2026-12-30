@@ -21,16 +21,17 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\TaxCalculationService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A loss with nothing remaining utilises nothing.
- *
- * @covers \OCA\Shillinq\Service\TaxCalculationService
- * @uses   \OCA\Shillinq\Service\TaxCalculationHelper
  */
+#[CoversClass(\OCA\Shillinq\Service\TaxCalculationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\TaxCalculationHelper::class)]
 final class TaxCalculationServiceCoverageTailTest extends TestCase {
 
 	/**

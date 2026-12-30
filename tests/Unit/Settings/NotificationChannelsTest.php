@@ -27,15 +27,16 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Checks the channels of every notification rule in lib/Settings.
  *
- * @coversNothing Guards declarative register files, not a PHP class.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversNothing]
 final class NotificationChannelsTest extends TestCase {
 
 	/**

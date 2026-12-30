@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
@@ -94,7 +94,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return string invoiced, duplicate, refused, or skipped for an order that is not waiting for its invoice.
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
 	 */
 	public function handle(array $order, string $orderId, string $today): string {
 		if ($this->isHandleable(order: $order, orderId: $orderId) === false) {
@@ -198,7 +198,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return string settled, pending, or skipped (no invoice, already settled, invoice not issued, no clearing account).
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.4
 	 */
 	public function settle(array $order, string $orderId): string {
 		$invoiceId = (string)($order['arInvoiceId'] ?? '');
@@ -287,7 +287,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return string credited, or skipped (not invoiced, not refunded or cancelled, already credited, invoice gone, nothing to credit).
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.5
 	 */
 	public function credit(array $order, string $orderId, string $today): string {
 		$invoiceId = (string)($order['arInvoiceId'] ?? '');
@@ -341,7 +341,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return array<string,mixed>|null The ARInvoice payload of the credit note.
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.5
 	 */
 	public static function creditNote(array $order, array $invoice, string $today): ?array {
 		$credited = self::creditedLines(order: $order, invoice: $invoice);
@@ -541,7 +541,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return array<string,mixed> The draft JournalEntry.
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.4
 	 */
 	public static function receiptJournal(array $order, array $invoice, array $accounts, string $reference): array {
 		$amount = round((float)($invoice['grossAmount'] ?? 0), 2);
@@ -626,7 +626,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
 	 */
 	public static function isWaiting(array $order): bool {
 		return (($order['intakeState'] ?? 'received') === 'received')
@@ -642,7 +642,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
 	 */
 	public static function refusalOf(array $order, array $channel): ?string {
 		$lines = $order['lines'] ?? [];
@@ -677,7 +677,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return array{lines: array<int,array<string,mixed>>, netCents: int, vatCents: int, grossCents: int}
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.3
 	 */
 	public static function invoiceLines(array $order, array $channel, ?array $route = null): array {
 		$includesVat = (($order['pricesIncludeVat'] ?? false) === true);
@@ -759,7 +759,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return array{rate: float, netRate: float, category: string}
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.3
 	 */
 	private static function routedRate(float $shopRate, ?array $route): array {
 		$rate = $shopRate;
@@ -850,7 +850,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
 	 */
 	public static function invoice(array $order, array $context): array {
 		$orderId = (string)$context['orderId'];
@@ -965,7 +965,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @return string The CustomerMaster id; '' when a consumer order has no collective debtor.
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.2
 	 */
 	private function debtorId(array $order, array $channel): string {
 		$buyer = (array)($order['buyer'] ?? []);
@@ -1016,7 +1016,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 *
 	 * @throws RuntimeException When the save answers without an id.
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.2
 	 */
 	private function createCustomer(array $buyer, string $administrationId, string $channelId): string {
 		$legalName = trim((string)($buyer['companyName'] ?? ''));

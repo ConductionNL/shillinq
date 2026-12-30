@@ -6,7 +6,7 @@
  * REQ-ECM-002): only the active categories of the receipt's own
  * administration, named in the reader's language.
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.1
  */
 
 /**
@@ -16,7 +16,7 @@
  * @param {Array<object>} categories ExpenseCategory records.
  * @param {string} administrationId The receipt's administration, or ''.
  * @return {Array<object>} The pickable categories.
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.1
  */
 export function pickableCategories(categories, administrationId) {
 	return (Array.isArray(categories) ? categories : [])
@@ -42,7 +42,7 @@ export function pickableCategories(categories, administrationId) {
  * @param {object} category An ExpenseCategory record.
  * @param {string} language A language code (`nl`, `en`, `nl_NL`).
  * @return {string} The name.
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.1
  */
 export function categoryName(category, language) {
 	const names =
@@ -69,7 +69,7 @@ export function categoryName(category, language) {
  * @param {object} receipt The receipt.
  * @param {Array<object>} categories The administration's expense categories.
  * @return {{code: string|null, source: 'confirmed'|'category'|null, category: string}} The account and where it came from.
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
  */
 export function resolvedReceiptAccount(receipt, categories) {
 	const category = String(receipt?.category || '').trim()
@@ -101,7 +101,7 @@ export function resolvedReceiptAccount(receipt, categories) {
  * @param {{code: string|null}} resolved The resolved account.
  * @param {object|null} suggestion The receipt's suggestedGlAccount.
  * @return {'differs'|'same'|null} The relation.
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
  */
 export function suggestionRelation(resolved, suggestion) {
 	const code = String(suggestion?.code || '').trim()

@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use Psr\Log\LoggerInterface;
 /**
  * When the acting user is gone by the time the appointment is authorised,
  * the resend is forbidden (fail-closed) and no token is issued.
- *
- * @covers \OCA\Shillinq\Controller\ConfirmationApiController
  */
+#[CoversClass(\OCA\Shillinq\Controller\ConfirmationApiController::class)]
 final class ConfirmationApiControllerCoverageTailTest extends TestCase {
 
 	/**

@@ -1,5 +1,5 @@
 ---
-title: Booking Self-service Widget — API reference
+title: Booking Self-service Widget. API reference
 ---
 
 The Widget API is mounted under `/index.php/apps/shillinq/api/widget/` and
@@ -9,7 +9,7 @@ request (REQ-WSW-001). Rate-limit: 100 req/min per business by default
 
 ## GET /api/widget/services
 
-Returns the active services available for booking. Public-safe subset only —
+Returns the active services available for booking. Public-safe subset only,
 no internal fields or PII.
 
 ### Query parameters
@@ -18,7 +18,7 @@ no internal fields or PII.
 | ----------- | -------- | -------------------------------------------- |
 | `businessId`| yes      | Partner business id, matches the access key. |
 
-### Response — 200 OK
+### Response: 200 OK
 
 ```json
 {
@@ -62,7 +62,7 @@ The slot list is cached for 5 minutes per (service, resource, date). The
 response includes an `ETag` header; partners that send `If-None-Match` with
 the previous ETag receive `304 Not Modified` when the cached list is unchanged.
 
-### Response — 200 OK
+### Response: 200 OK
 
 ```json
 {
@@ -97,7 +97,7 @@ email so admins can deduplicate self-service bookings (design D6).
 }
 ```
 
-### Response — 201 Created
+### Response: 201 Created
 
 ```json
 {

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-bill-import-modal/specs/shillinq-bill-import-modal/spec.md
+ * @spec openspec/specs/shillinq-bill-import-modal/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -372,6 +372,7 @@ final class SupplierInvoiceImportControllerTest extends TestCase {
 		$data = $response->getData();
 		self::assertSame('pdf-ocr', $data['deferred']);
 		self::assertStringContainsString('PDF OCR extraction is not yet available', $data['error']);
+		self::assertSame(['error', 'deferred'], array_keys($data), 'a deferred PDF carries no extracted fields');
 
 	}//end testPdfImportIsDeferred422()
 

@@ -36,21 +36,22 @@ use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Posts invoices through the real service over a store that records every save.
- *
- * @covers \OCA\Shillinq\Service\InvoiceGenerationService
- * @uses   \OCA\Shillinq\Service\BillableInvoiceRecords
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Service\BillableRateService
- * @uses   \OCA\Shillinq\Service\RateCardResolver
- * @uses   \OCA\Shillinq\Service\RetainerResolver
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\InvoiceGenerationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableInvoiceRecords::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableRateService::class)]
+#[UsesClass(\OCA\Shillinq\Service\RateCardResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\RetainerResolver::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class InvoicePostingScenariosTest extends TestCase {
 	use BacksObjectService;

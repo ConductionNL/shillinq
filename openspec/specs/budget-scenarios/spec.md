@@ -268,6 +268,7 @@ written. `GET /api/budget-grid` MUST accept an optional `scenarioId`; a
 scenario that is not in the requested administration MUST answer 404.
 
 #### Scenario: Choosing a scenario swaps the budget column
+@e2e exclude covered by tests/Unit/Controller/BudgetGridControllerTest.php::testIndexSwapsBudgetColumnToChosenScenario (phpunit)
 
 - **GIVEN** a 2027 default budget with Omzet budgeted at 50,000 in January
 - **AND** scenario "Krimp" with a `LEDGER_AMOUNT_DELTA` of -10,000 on Omzet effective 2027-01-01
@@ -276,6 +277,7 @@ scenario that is not in the requested administration MUST answer 404.
 - **AND** the response names the scenario so the page shows "Scenario: Krimp"
 
 #### Scenario: A scenario of another administration is not found
+@e2e exclude covered by tests/Unit/Controller/BudgetGridControllerTest.php::testIndexAnswers404ForScenarioOutsideAdministration (phpunit)
 
 - **GIVEN** a scenario id that belongs to another administration
 - **WHEN** the grid is requested with that `scenarioId`
@@ -302,6 +304,7 @@ beyond the one leaf named in REQ-BSC-009. It MUST NOT write
 `BudgetLine.source: "scenario"` rows.
 
 #### Scenario: No grid, projection, chart, HR, CashflowScenario-fix, or balance-sheet-restoration code appears in this change's diff
+@e2e exclude diff inspection, no browser-visible behaviour
 
 - **GIVEN** this change's implementation diff
 - **WHEN** it is inspected

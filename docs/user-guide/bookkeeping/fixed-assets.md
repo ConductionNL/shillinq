@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: Fixed assets
-description: Register and depreciate fixed assets (vaste activa) in Shillinq — from purchase to disposal.
+description: Register and depreciate fixed assets (vaste activa) in Shillinq. From purchase to disposal.
 ---
 
 # Fixed assets
@@ -27,22 +27,22 @@ A fixed asset is an item you buy for long-term use (not for resale) that has a v
 1. Go to **Bookkeeping → Fixed assets**.
 2. Click **+ Add fixed asset**.
 3. Fill in:
-   - `assetName` — a clear description (e.g. "Dell laptop XPS-15 #2025-042")
-   - `assetCategory` — choose from your configured categories (e.g. IT equipment, vehicles)
-   - `acquisitionDate` — the date you received and put the asset into service
-   - `acquisitionCost` — the full purchase price (excl. VAT if reclaimable)
-   - `usefulLifeYears` — expected useful life in years
-   - `residualValue` — estimated value at end of life (can be 0)
-   - `depreciationMethod` — typically **Straight-line** (*lineair*); Dutch tax rules also allow **Reducing balance** for certain assets
-   - `glAccountAsset` — the balance sheet account for this asset class (e.g. `06000` for IT equipment)
-   - `glAccountDepreciation` — the P&L expense account for depreciation charges (e.g. `06100`)
+   - `assetName`: a clear description (e.g. "Dell laptop XPS-15 #2025-042")
+   - `assetCategory`: choose from your configured categories (e.g. IT equipment, vehicles)
+   - `acquisitionDate`: the date you received and put the asset into service
+   - `acquisitionCost`: the full purchase price (excl. VAT if reclaimable)
+   - `usefulLifeYears`: expected useful life in years
+   - `residualValue`: estimated value at end of life (can be 0)
+   - `depreciationMethod`: typically **Straight-line** (*lineair*); Dutch tax rules also allow **Reducing balance** for certain assets
+   - `glAccountAsset`: the balance sheet account for this asset class (e.g. `06000` for IT equipment)
+   - `glAccountDepreciation`: the P&L expense account for depreciation charges (e.g. `06100`)
 4. Click **Save**. Shillinq creates the asset record and schedules future depreciation entries.
 
 ## Depreciation schedule
 
 Each asset has a **Depreciation schedule** tab showing the planned depreciation for every period until the asset is fully depreciated. Click **Post depreciation** at the end of each month (or use the period-close checklist) to post the entries to the general ledger.
 
-You can also enable **automatic depreciation posting** in **Settings → Fixed assets** — Shillinq then posts depreciation entries on the first day of each month without manual intervention.
+You can also enable **automatic depreciation posting** in **Settings → Fixed assets**. Shillinq then posts depreciation entries on the first day of each month without manual intervention.
 
 ## Disposal
 
@@ -67,6 +67,6 @@ Configure asset categories in **Settings → Fixed asset categories**. Each cate
 
 ## Related
 
-- [General ledger](general-ledger.md) — view posted depreciation entries
-- [Balance sheet](balance-sheet.md) — fixed assets appear under non-current assets
-- [Chart of accounts](chart-of-accounts.md) — asset and depreciation GL accounts
+- [General ledger](general-ledger.md): view posted depreciation entries
+- [Balance sheet](balance-sheet.md): fixed assets appear under non-current assets
+- [Chart of accounts](chart-of-accounts.md): asset and depreciation GL accounts

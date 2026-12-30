@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -147,6 +147,49 @@ final class CogsPosterServiceTest extends TestCase {
 		self::assertSame('adm-1', $credit['administrationId']);
 
 	}//end testBalancedTransactionWhenAccountsConfigured()
+
+	/**
+	 * REQ-SPVP-008: a COGS posting reads nothing from the integration
+	 * registry or pipelinq, so an unreachable master cannot halt it. The
+	 * constructor takes only config, logger and the object service, and the
+	 * posting succeeds from the move and the local valuation alone.
+	 *
+	 * @return void
+	 */
+	public function testPostingNeedsNoRegistryAndSucceedsFromLocalData(): void {
+		$parameters = array_map(
+			static fn (\ReflectionParameter $p): string => $p->getName(),
+			(new \ReflectionClass(CogsPosterService::class))->getConstructor()->getParameters()
+		);
+		self::assertSame(['appConfig', 'logger', 'objectService'], $parameters);
+
+		$os = new InMemoryObjectService();
+		$service = $this->makeService(
+			os: $os,
+			config: ['register' => 'shillinq', 'cogs_account' => '5100', 'inventory_account' => '1300']
+		);
+
+		$result = $service->postCogs(
+			move: [
+				'id' => 'mv-9',
+				'movementNumber' => 'SM-2026-0099',
+				'itemId' => 'HP-200-B',
+				'quantity' => 3.0,
+				'movementType' => 'issue',
+				'postedAt' => '2026-06-01T09:00:00Z',
+				'administrationId' => 'adm-1',
+			],
+			valuation: ['id' => 'iv-9', 'productId' => 'HP-200-B', 'status' => 'active', 'pendingCogs' => false],
+			cogsCents: 569700
+		);
+
+		self::assertTrue($result['posted']);
+		self::assertSame(569700, $result['cogsCents']);
+		$lines = $os->setSchema('GLLine')->findAll();
+		self::assertCount(2, $lines);
+		self::assertSame(5697.0, (float)$lines[0]['amount']);
+
+	}//end testPostingNeedsNoRegistryAndSucceedsFromLocalData()
 
 	/**
 	 * REQ-INV-007 fail-soft: when accounts are not configured, no

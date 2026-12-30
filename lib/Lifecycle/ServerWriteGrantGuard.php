@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use OCA\Shillinq\Service\ServerWriteAuthority;
  * A subclass names its grant in PURPOSE and its refusal in MESSAGE; one that
  * needs more than the grant overrides check() and calls savedUnderGrant().
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.3
  */
 abstract class ServerWriteGrantGuard implements LifecycleGuardInterface {
 
@@ -76,7 +76,7 @@ abstract class ServerWriteGrantGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.3
 	 */
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->savedUnderGrant(object: $object, purpose: static::PURPOSE) === true) {

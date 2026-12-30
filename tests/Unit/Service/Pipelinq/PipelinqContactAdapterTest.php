@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Psr\Log\AbstractLogger;
  * Verifies retry policy + circuit breaker behaviour end-to-end through
  * the adapter request loop.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
  */
 final class PipelinqContactAdapterTest extends TestCase {
 	/**
@@ -243,6 +243,8 @@ final class PipelinqContactAdapterTest extends TestCase {
 	 * stayed CLOSED.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-pipelinq-integration/spec.md#scenario-a-transient-503-is-retried
 	 */
 	public function testRetryLogicSucceedsOnSecondAttempt(): void {
 		$dispatchCalls = [];

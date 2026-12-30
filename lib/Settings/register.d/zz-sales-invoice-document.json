@@ -14,12 +14,26 @@
     "title": "Invoice layout",
     "description": "How an administration's invoices look: logo, colours, template variant, footer and whether QR codes are printed (sales-invoice-document REQ-SID-001). One per administration.",
     "type": "object",
+    "authorization": {
+     "read": [
+      "shillinq_bookkeeper",
+      "shillinq_controller",
+      "shillinq_ar_controller",
+      "shillinq_viewer",
+      "shillinq_admin"
+     ]
+    },
     "required": [
      "administrationId",
      "variant"
     ],
     "x-openregister-audit-trail": {
      "enabled": true
+    },
+    "authorization": {
+     "create": ["shillinq_admin", "shillinq_bookkeeper", "shillinq_controller"],
+     "read": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller", "shillinq_viewer"],
+     "update": ["shillinq_admin", "shillinq_bookkeeper", "shillinq_controller"]
     },
     "properties": {
      "administrationId": {
