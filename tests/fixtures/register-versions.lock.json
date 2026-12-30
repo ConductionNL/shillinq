@@ -386,11 +386,15 @@
             "versionsSha256": "60db103cd6182042b00cb43aad4605e15ccdd5fe4d774ac4a177b61f569993b0"
         },
         {
-            "appVersion": "0.6.0-beta.27",
-            "versionsSha256": "2bb6c12a067aca4fc37d64b4d87c64e5bcc9997d3ea5e2d23d4bf4c483489d8a"
+            "appVersion": "0.6.0-beta.28",
+            "versionsSha256": "4ba811cc0cb81fb7748ada90d983f93c79c1c962e1ba682a6ec6420c8a8549f0"
         },
         {
             "appVersion": "0.6.0-beta.29",
+            "versionsSha256": "4ba811cc0cb81fb7748ada90d983f93c79c1c962e1ba682a6ec6420c8a8549f0"
+        },
+        {
+            "appVersion": "0.6.0-beta.30",
             "versionsSha256": "5713c4da130c99557280996855c0565ec670cb40dda029f968e915b1536b515b"
         }
     ],
