@@ -141,6 +141,7 @@ The `Service` schema MUST declare:
   `VolumeDiscount`); the `Service` register is NOT modified.
 
 #### Scenario: Fixed-price service
+@e2e exclude covered in part by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceSaysWhetherItsBasePriceIsFinal (phpunit): dynamicPricing is a boolean that defaults to false, so a service is fixed-price unless it says otherwise; the booking system reading basePrice as final is not asserted there
 
 - **GIVEN** a service with `basePrice: 25.00, dynamicPricing: false`
 - **WHEN** a booking system queries the service
@@ -148,6 +149,7 @@ The `Service` schema MUST declare:
   lookup is required.
 
 #### Scenario: Dynamic-price service signals complexity ahead
+@e2e exclude covered in part by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceSaysWhetherItsBasePriceIsFinal (phpunit): the dynamicPricing flag is declared and its description says basePrice must not be used as the final price; the pricing-rule lookup belongs to a dependent spec and is not built
 
 - **GIVEN** a service with `basePrice: 100.00, dynamicPricing: true`
 - **WHEN** a booking system queries the service
@@ -191,6 +193,7 @@ Services are grouped via a flat `serviceCategory` field (string). No hierarchica
 category register exists in T1. Nested/hierarchical category management deferred to T2+.
 
 #### Scenario: Services grouped by category
+@e2e exclude covered in part by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheCategoryIsAFlatTextField (phpunit): serviceCategory is a flat, length-limited text field with no hierarchy; the grouped display in the booking UI is not asserted there
 
 - **GIVEN** services with `serviceCategory: "Hair Services"` and `serviceCategory: "Skincare"`
 - **WHEN** the booking UI queries by category
@@ -213,6 +216,7 @@ Dependent specs (e.g., `bookings-resource-allocation`, `bookings-availability`) 
 and validate `resourceTypeRef` according to their own requirements.
 
 #### Scenario: Service linked to a resource type
+@e2e exclude covered in part by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheResourceTypeReferenceIsOptionalAndNullable (phpunit): resourceTypeRef is a declared string field a dependent spec can read; the resource matching itself belongs to the dependent spec
 
 - **GIVEN** a service with `resourceTypeRef: "hairdresser"`
 - **WHEN** a dependent booking spec queries the service
@@ -220,6 +224,7 @@ and validate `resourceTypeRef` according to their own requirements.
   resource-matching logic.
 
 #### Scenario: Service with no resource requirement
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheResourceTypeReferenceIsOptionalAndNullable (phpunit): resourceTypeRef is not required and is nullable, so a service with no resource requirement is valid
 
 - **GIVEN** a service with `resourceTypeRef: null` (e.g., a subscription or product)
 - **WHEN** a dependent booking spec processes the service
