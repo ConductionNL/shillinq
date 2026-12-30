@@ -372,58 +372,6 @@
       ]
     },
     {
-      "name": "cashflow export: no horizon is a 404 with a stable code",
-      "protocolProfileBehavior": {
-        "disableCookies": true
-      },
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "OCS-APIRequest",
-            "value": "true"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{base_url}}/index.php/apps/shillinq/api/cashflow/export-pdf",
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{admin_user}}"
-            },
-            {
-              "key": "password",
-              "value": "{{admin_password}}"
-            }
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('404 code', function () { pm.response.to.have.status(404); var j = pm.response.json(); pm.expect(j.error).to.eql('no_cashflow_horizon'); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
       "name": "icp correction: a missing administration is a 400 that names it",
       "protocolProfileBehavior": {
         "disableCookies": true

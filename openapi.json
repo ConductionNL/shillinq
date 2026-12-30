@@ -3953,40 +3953,6 @@
                 }
             }
         },
-        "/cashflow/export-pdf": {
-            "post": {
-                "operationId": "cashflow-export-export-pdf",
-                "summary": "Download the current 13-week cashflow forecast as a PDF (REQ-CF-016)",
-                "description": "Download the current 13-week cashflow forecast as a PDF (REQ-CF-016). Answers 404 rather than an empty 200 when the caller's administration has no horizon: a blank forecast handed to a bank is a worse artefact than a refusal, and the dashboard surfaces the refusal as a toast. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "cashflow-export"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            },
-                            "application/octet-stream": {
-                                "schema": {
-                                    "type": "string",
-                                    "format": "binary"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
         "/cbcr/computations/{computationId}/qdmtt": {
             "post": {
                 "operationId": "cbcr-qdmtt",
