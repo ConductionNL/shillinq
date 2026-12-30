@@ -8,4 +8,4 @@
 - **WHEN** it moves to `posted`
 - **THEN** its `journalEntryId` holds the id of the GLTransaction that `MaterialiseGlTransactionAction` wrote
 
-<!-- @e2e exclude the back-reference is written inside the lifecycle action, covered by LevyPostingTest::testAPostedLevyPointsToTheTransactionBookedForIt and testALevyWithATransactionIdCopiesItToJournalEntryId; no UI or route of its own -->
+<!-- @e2e exclude the back-reference is written inside the lifecycle action, covered by LevyPostingTest::testAFirstPostingBooksATransactionAndPointsToIt, testAPostedLevyPointsToTheTransactionBookedForIt and testALevyWithATransactionIdCopiesItToJournalEntryId; no UI or route of its own -->

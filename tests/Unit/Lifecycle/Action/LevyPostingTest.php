@@ -148,6 +148,23 @@ class LevyPostingTest extends TestCase {
 	}//end testAPostedLevyPointsToTheTransactionBookedForIt()
 
 	/**
+	 * A levy posted for the first time books one transaction and points its journalEntryId at it.
+	 *
+	 * @return void
+	 */
+	public function testAFirstPostingBooksATransactionAndPointsToIt(): void {
+		$saved = [];
+		$store = new InMemoryObjectServiceStub(saveSink: $saved);
+
+		$posted = $this->action(store: $store)->execute(new LifecycleActionContext($this->levy(), [], self::POST, MaterialiseGlTransactionAction::class));
+
+		$transactions = array_values(array_filter($saved, static fn (array $row): bool => $row['schema'] === 'GLTransaction'));
+		self::assertCount(1, $transactions);
+		self::assertSame('WaterBoardLevyPosting:lp-1', $transactions[0]['object']['sourceReference']);
+		self::assertSame($transactions[0]['object']['id'], $posted['journalEntryId']);
+	}//end testAFirstPostingBooksATransactionAndPointsToIt()
+
+	/**
 	 * A levy that already carries its transaction id gets the same id in journalEntryId.
 	 *
 	 * @return void
