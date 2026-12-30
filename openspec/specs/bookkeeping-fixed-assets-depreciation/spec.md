@@ -101,7 +101,7 @@ The system SHALL satisfy this requirement: The `FixedAsset` schema SHALL declare
 Schema.org annotation: `schema:Thing` (tangible asset).
 
 #### Scenario: Schema validator accepts a minimal asset
-@e2e exclude covered by tests/Unit/Scenario/FixedAssetsSchemaScenariosTest.php::testTheSchemaAcceptsAMinimalAsset (phpunit)
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetSchemaScenariosTest.php::testAMinimalFixedAssetIsAccepted (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** `{assetNumber:"ASSET-2026-0001", name:"Company Car", assetType:"vehicle", purchaseDate:"2026-01-15", purchaseCost:25000, usefulLifeYears:5, depreciationMethod:"linear", administrationId:"adm-1", status:"active"}` is saved
