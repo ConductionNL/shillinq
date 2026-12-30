@@ -1984,7 +1984,8 @@
         "Barcode format": "Barcodeformaat",
         "Size": "Maat",
         "Colour": "Kleur",
-        "Manufacturer": "Fabrikant"
+        "Manufacturer": "Fabrikant",
+        "Transition date": "Overgangsdatum"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

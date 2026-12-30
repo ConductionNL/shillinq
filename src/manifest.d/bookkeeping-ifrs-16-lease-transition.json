@@ -1,0 +1,76 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "lease-transition-wired",
+		"adr": "ADR-037 modular manifest fragment",
+		"description": "The IFRS 16 transition: choose the date, method and expedients, then run it from the record's lifecycle action."
+	},
+	"menu": [
+		{
+			"id": "LeaseTransitions",
+			"label": "IFRS 16 transition",
+			"icon": "SwapHorizontal",
+			"route": "LeaseTransitions",
+			"order": 32
+		}
+	],
+	"pages": [
+		{
+			"id": "LeaseTransitions",
+			"route": "/ifrs-16/transition",
+			"type": "index",
+			"title": "IFRS 16 transition",
+			"config": {
+				"register": "shillinq",
+				"schema": "LeaseTransition",
+				"description": "Move your active leases onto IFRS 16 with the modified or full retrospective method. Run the transition from its record and the opening entries are posted.",
+				"columns": [
+					{
+						"key": "transitionDate",
+						"label": "Transition date",
+						"sortable": true
+					},
+					{
+						"key": "method",
+						"label": "Method",
+						"sortable": true
+					},
+					{
+						"key": "leaseCount",
+						"label": "Leases"
+					},
+					{
+						"key": "totalRouAsset",
+						"label": "Right-of-use asset",
+						"formatter": "currency",
+						"formatterOptions": {
+							"currency": "EUR",
+							"decimals": 2
+						}
+					},
+					{
+						"key": "totalLeaseLiability",
+						"label": "Lease liability",
+						"formatter": "currency",
+						"formatterOptions": {
+							"currency": "EUR",
+							"decimals": 2
+						}
+					},
+					{
+						"key": "lifecycleState",
+						"label": "State",
+						"sortable": true
+					}
+				],
+				"defaultSort": [
+					{
+						"field": "transitionDate",
+						"order": "desc"
+					}
+				]
+			}
+		}
+	]
+}
