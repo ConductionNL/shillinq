@@ -246,12 +246,16 @@ The system MUST distinguish between a definitive VIES rejection (`valid: false`)
 
 #### Scenario: Outage detected and fallback applied
 
+@e2e exclude partly covered by tests/Unit/Service/ViesServiceTest.php::testValidateReusesPriorValidOnOutage (phpunit: on an outage the valid record from ten days earlier is attached and the evidence is saved). Not asserted: setting `vatIdValidationStatus: vies_outage` on the invoice and queueing the revalidation task, which nothing on the invoice-save path does yet.
+
 - **GIVEN** VIES is unreachable at invoice-save time
 - **AND** a recent `ViesValidation` (< 30 days old) with `valid: true` exists for the VAT-ID
 - **WHEN** the invoice is saved
 - **THEN** the prior validation is attached, `vatIdValidationStatus: vies_outage` is set, and a revalidation task is queued.
 
 #### Scenario: Revalidation succeeds on next job run
+
+@e2e exclude partly covered by tests/Unit/BackgroundJob/ViesOutageRetryJobTest.php::testRunRevalidatesPendingOutage (phpunit: the job asks VIES again for the pending VAT-ID once). Not asserted: the invoice status becoming `valid` and the bookkeeper's inbox notification, because the job only logs a definitive answer.
 
 - **GIVEN** an invoice was saved on 2026-06-15 with `vatIdValidationStatus: vies_outage`
 - **WHEN** the daily revalidation job runs on 2026-06-16 and VIES returns `valid: true`
@@ -263,7 +267,7 @@ The system MUST distinguish between a definitive VIES rejection (`valid: false`)
 - **WHEN** the next revalidation attempt also yields outage
 - **THEN** the system MUST escalate with a warning to the bookkeeper: "VAT-ID BE0123456789 has been unconfirmed for 14 days. Manually verify the buyer or reclassify this invoice as non-ICP liable." The invoice remains in `vies_outage` state pending bookkeeper action.
 
-@e2e exclude partly covered by tests/Unit/Service/IcpFilingServiceTest.php::testPendingOutagesEscalatesAfterFourteenDays (phpunit: an outage record 19 days old is flagged to escalate and one 1 day old is not). Not covered: the warning text and the invoice staying in `vies_outage`.
+@e2e exclude partly covered by tests/Unit/Service/IcpFilingServiceTest.php::testPendingOutagesEscalatesAfterFourteenDays (phpunit: an outage record 19 days old is flagged to escalate and one 1 day old is not) and tests/Unit/BackgroundJob/ViesOutageRetryJobTest.php::testEscalationNamesTheVatIdAndTheAgeOfTheOutage (phpunit: the job sends one notification carrying the VAT-ID and the age in days, and does not call VIES again). Not covered: the Dutch warning text, which is rendered from the notification subject by the notifier, and the invoice staying in `vies_outage`.
 
 ### REQ-ICP-010: Audit-trail export for Belastingdienst inspection SHALL produce a self-contained bundle in under 10 seconds
 

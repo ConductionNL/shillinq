@@ -78,6 +78,8 @@ payload and `xmlAttachmentUri` as the serialised distribution).
   "2026.1"`, `buckets: {...}`, `state: "generated"` is created
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/Iv3ExportLifecycleScenariosTest.php::testAMinimalGeneratedExportSatisfiesTheSchema (phpunit: OpenRegister's own validator accepts the export, and refuses it once `iv3Version` is missing)
+
 ### Requirement: REQ-IV3-003: The `buckets` field SHALL be derived from aggregations over GL postings filtered by BBV `iv3Bucket`
 
 The `buckets` object MUST be populated via `x-openregister-aggregations`
