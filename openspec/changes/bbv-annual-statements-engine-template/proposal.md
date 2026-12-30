@@ -17,7 +17,7 @@ For one fiscal year it reads one `BbvStatement` object (chosen by id, else by ad
 
 ## What changes
 
-- A template `statement-bbv-annual-statements` ships in shillinq's register configuration (`lib/Settings/register.d/`), owned by shillinq, with the parameters administration and period and one section per part above.
+- A template `statement-bbv-annual-statements` ships in shillinq's register configuration (`lib/Settings/register.d/`), owned by shillinq, with the parameters administration and period and one section per part above; the programme plan's general items have a section of their own (`general-items`).
 - A parity test renders the template on a fixture and compares every figure with the old generator's output; deliberate differences are named in the spec delta.
 - The reporting screen, the route, exports and schedules read the engine's render.
 - The generator, its catalogue entry, its route and its tests are removed.
