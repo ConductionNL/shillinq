@@ -29,6 +29,7 @@ use OCA\Shillinq\Repair\MoveBudgetLines;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,7 +39,7 @@ use RuntimeException;
  * Budget lines saved before the English schemas move to them, once.
  */
 #[CoversClass(\OCA\Shillinq\Repair\MoveBudgetLines::class)]
-#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
+#[UsesTrait(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class MoveBudgetLinesTest extends TestCase {
 
