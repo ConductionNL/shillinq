@@ -74,9 +74,11 @@ class MoveBudgetLinesTest extends TestCase {
 			'Programma' => [],
 			'Taakveld' => [],
 			'Voorziening' => [],
+			'Reserve' => [],
 			'BudgetProgramme' => [],
 			'BudgetTaskField' => [],
 			'BudgetProvision' => [],
+			'BudgetReserve' => [],
 		];
 		$this->output = $this->createMock(IOutput::class);
 	}//end setUp()
@@ -173,6 +175,31 @@ class MoveBudgetLinesTest extends TestCase {
 	}//end testABudgetProvisionMovesAndAStandingProvisionStays()
 
 	/**
+	 * A reserve saved as a budget line moves to BudgetReserve; a standing reserve stays.
+	 *
+	 * @return void
+	 */
+	public function testABudgetReserveMovesAndAStandingReserveStays(): void {
+		$this->store['Reserve'] = [
+			'r1' => ['id' => 'r1', 'budgetId' => 'b1', 'type' => 'bestemmingsreserve', 'name' => 'Sportpark', 'closingBalance' => 800.0],
+			'r2' => ['id' => 'r2', 'name' => 'Algemene reserve', 'kind' => 'algemeen', 'plafondCents' => 500000],
+		];
+
+		$this->step()->run($this->output);
+
+		self::assertSame(
+			expected: ['id' => 'r1', 'budgetId' => 'b1', 'type' => 'bestemmingsreserve', 'name' => 'Sportpark', 'closingBalance' => 800.0],
+			actual: $this->store['BudgetReserve']['r1']
+		);
+		self::assertSame(expected: ['r1'], actual: array_keys(array: $this->store['BudgetReserve']));
+		self::assertSame(
+			expected: ['r2'],
+			actual: array_keys(array: $this->store['Reserve']),
+			message: 'the standing reserve is neither copied nor removed'
+		);
+	}//end testABudgetReserveMovesAndAStandingReserveStays()
+
+	/**
 	 * A provision saved with both field sets is copied to BudgetProvision and also kept.
 	 *
 	 * @return void
@@ -181,12 +208,64 @@ class MoveBudgetLinesTest extends TestCase {
 		$both = ['id' => 'v3', 'budgetId' => 'b1', 'name' => 'Pensioenen', 'basis' => 'a', 'bbvArticle44Category' => 'a'];
 		$this->store['Voorziening'] = ['v3' => $both];
 
+		$messages = [];
+		$this->output->method('info')->willReturnCallback(callback: static function (string $message) use (&$messages): void {
+			$messages[] = $message;
+		});
+
 		$this->step()->run($this->output);
 		$this->step()->run($this->output);
 
-		self::assertSame(expected: $both, actual: $this->store['BudgetProvision']['v3']);
+		$copies = $this->store['BudgetProvision'];
+		self::assertCount(expectedCount: 1, haystack: $copies, message: 'the second run adds no copy');
+		$copyId = (string)array_key_first(array: $copies);
+		self::assertNotSame(expected: 'v3', actual: $copyId, message: 'the copy has an id of its own');
+		self::assertMatchesRegularExpression(pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', string: $copyId);
+		self::assertSame(expected: ['id' => $copyId] + array_diff_key($both, ['id' => true]), actual: $copies[$copyId]);
 		self::assertSame(expected: $both, actual: $this->store['Voorziening']['v3'], message: 'the standing provision is kept');
+		self::assertSame(
+			expected: [
+				'Shillinq: 1 budget line(s) moved to the English budget schemas.',
+				'Shillinq: 0 budget line(s) moved to the English budget schemas.',
+			],
+			actual: $messages
+		);
 	}//end testAProvisionWithBothFieldSetsIsCopiedAndKept()
+
+	/**
+	 * A reserve saved with both field sets is copied to BudgetReserve and also kept.
+	 *
+	 * @return void
+	 */
+	public function testAReserveWithBothFieldSetsIsCopiedAndKept(): void {
+		$both = ['id' => 'r3', 'budgetId' => 'b1', 'type' => 'algemene-reserve', 'name' => 'Algemeen', 'kind' => 'algemeen'];
+		$this->store['Reserve'] = ['r3' => $both];
+
+		$this->step()->run($this->output);
+		$this->step()->run($this->output);
+
+		$copies = $this->store['BudgetReserve'];
+		self::assertCount(expectedCount: 1, haystack: $copies, message: 'the second run adds no copy');
+		self::assertNotSame(expected: 'r3', actual: (string)array_key_first(array: $copies), message: 'the copy has an id of its own');
+		self::assertSame(expected: array_diff_key($both, ['id' => true]), actual: array_diff_key(reset($copies), ['id' => true]));
+		self::assertSame(expected: $both, actual: $this->store['Reserve']['r3'], message: 'the standing reserve is kept');
+	}//end testAReserveWithBothFieldSetsIsCopiedAndKept()
+
+	/**
+	 * A copy an earlier version of the step saved under the original id is not copied again.
+	 *
+	 * @return void
+	 */
+	public function testACopyUnderTheOriginalIdIsNotCopiedAgain(): void {
+		$both = ['id' => 'v4', 'budgetId' => 'b1', 'name' => 'Groot onderhoud', 'basis' => 'b', 'bbvArticle44Category' => 'b'];
+		$this->store['Voorziening'] = ['v4' => $both];
+		$this->store['BudgetProvision'] = ['v4' => $both];
+
+		$this->step()->run($this->output);
+
+		self::assertSame(expected: ['v4'], actual: array_keys(array: $this->store['BudgetProvision']));
+		self::assertSame(expected: $both, actual: $this->store['Voorziening']['v4'], message: 'the standing provision is kept');
+	}//end testACopyUnderTheOriginalIdIsNotCopiedAgain()
 
 	/**
 	 * A second run creates no duplicates.
