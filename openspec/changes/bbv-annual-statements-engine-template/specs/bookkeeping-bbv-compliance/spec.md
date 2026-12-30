@@ -28,3 +28,13 @@ Shillinq SHALL ship the BBV annual statements as the report template `statement-
 - GIVEN a BbvStatement whose annualAccounts parts are stored as true, false or absent
 - WHEN the template renders
 - THEN the four parts appear in the old order and with the old titles, each with its stored value; this is a deliberate difference: the old generator wrote "Ja" or "Nee" and left an absent part empty
+
+#### Scenario: The key facts keep the old titles and add the parts
+- GIVEN a BbvStatement with documentType, entityType, jurisdiction, fiscalYear, currency and parts
+- WHEN the template renders
+- THEN the key facts appear with the old titles ("Soort lichaam" for the entity type) and an "Onderdelen" row lists the parts, comma-separated as the old line did; this is a deliberate difference: the engine shows the stored documentType and entityType, where the old generator wrote their labels ("Jaarstukken", "Gemeente")
+
+#### Scenario: The mandatory paragraphs list what the statement holds
+- GIVEN a BbvStatement whose paragraphs are stored as plain strings
+- WHEN the template renders
+- THEN the paragraphs section lists the stored paragraphs; this is a deliberate difference: the old generator showed a checklist of the seven required paragraphs, each "Aanwezig" or "Ontbreekt", and the engine's rows section cannot label a list of plain strings against a fixed set, so a missing paragraph is no longer shown as missing

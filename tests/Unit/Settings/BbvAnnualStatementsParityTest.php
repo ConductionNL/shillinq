@@ -146,6 +146,28 @@ class BbvAnnualStatementsParityTest extends TestCase {
 	}//end testTheAnnualAccountsListTheOldParts()
 
 	/**
+	 * The key facts keep the old titles and add the old "Onderdelen" line.
+	 *
+	 * The engine shows the stored documentType and entityType, not their labels; the spec delta names
+	 * that difference.
+	 *
+	 * @return void
+	 */
+	public function testTheKeyFactsKeepTheOldTitles(): void {
+		$section = self::section(key: 'key-facts');
+
+		self::assertSame(
+			expected: ['Documenttype', 'Soort lichaam', 'Jurisdictie', 'Boekjaar', 'Valuta', 'Onderdelen'],
+			actual: array_column(array: $section['columns'], column_key: 'title')
+		);
+		self::assertSame(
+			expected: ['documentType', 'entityType', 'jurisdiction', 'fiscalYear', 'currency', 'parts'],
+			actual: array_column(array: $section['columns'], column_key: 'field')
+		);
+
+	}//end testTheKeyFactsKeepTheOldTitles()
+
+	/**
 	 * The fixed-asset rows give the old amounts and the old total.
 	 *
 	 * Old output (golden): Raadhuis EUR 5.000.000,00, Software EUR 12.000,50, total EUR 5.012.000,50.

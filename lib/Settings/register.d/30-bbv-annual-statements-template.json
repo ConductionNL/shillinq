@@ -45,7 +45,7 @@
             },
             {
               "field": "entityType",
-              "title": "Entiteit"
+              "title": "Soort lichaam"
             },
             {
               "field": "jurisdiction",
@@ -58,6 +58,10 @@
             {
               "field": "currency",
               "title": "Valuta"
+            },
+            {
+              "field": "parts",
+              "title": "Onderdelen"
             }
           ]
         },
