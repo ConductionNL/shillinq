@@ -609,6 +609,30 @@ class WidgetServiceTest extends TestCase {
 	}//end testListPublicServicesReturnsSafeSubset()
 
 	/**
+	 * A draft or archived public service is left out of the catalogue; an active one stays.
+	 *
+	 * @return void
+	 */
+	public function testListPublicServicesLeavesOutDraftAndArchivedServices(): void {
+		$active = $this->bookableService();
+		$draft = $this->bookableService();
+		$draft['@self'] = ['slug' => 'draft-cut'];
+		$draft['status'] = 'draft';
+		$archived = $this->bookableService();
+		$archived['@self'] = ['slug' => 'old-cut'];
+		$archived['status'] = 'archived';
+
+		$objectService = $this->buildObjectService(services: [$draft, $active, $archived], appointments: [], saved: null);
+		$this->container->method('get')->willReturn($objectService);
+
+		$list = $this->service->listPublicServices('salon-demo');
+
+		self::assertCount(1, $list);
+		self::assertSame('haircut', $list[0]['serviceSlug']);
+
+	}//end testListPublicServicesLeavesOutDraftAndArchivedServices()
+
+	/**
 	 * A service stored under the real schema publishes its basePrice, not 0.00.
 	 *
 	 * ⚠️ This is the test the suite did not have, and its absence is why the

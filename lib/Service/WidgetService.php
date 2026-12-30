@@ -125,6 +125,12 @@ class WidgetService implements WidgetServiceInterface {
 				continue;
 			}
 
+			// A draft or archived service is not bookable, so it is not offered either.
+			$status = (string)($service['status'] ?? '');
+			if ($status !== '' && $status !== 'active') {
+				continue;
+			}
+
 			$result[] = $this->publicServiceView(service: $service);
 		}
 
