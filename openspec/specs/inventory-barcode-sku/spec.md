@@ -202,6 +202,8 @@ objects without these fields remain valid.
 - **WHEN** a new product is created with `skuTemplate: "RETAIL_APPAREL_TEMPLATE"`
 - **THEN** the product MUST be saved successfully.
 
+@e2e exclude covered by tests/Unit/Scenario/InventoryItemCreatedWithTemplateScenarioTest.php::testANewItemWithASkuTemplateIsSaved (phpunit)
+
 ### REQ-SKU-007: The system SHALL expose a barcode lookup endpoint for POS scanning
 
 The system SHALL satisfy this requirement: The system SHALL expose a barcode lookup endpoint for POS scanning.
