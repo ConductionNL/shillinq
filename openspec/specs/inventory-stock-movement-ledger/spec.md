@@ -112,6 +112,8 @@ The system SHALL satisfy this requirement: Stock move lifecycle SHALL be `draft 
 - **WHEN** operator attempts to edit `quantity` or `unitCost`
 - **THEN** the request MUST be rejected with HTTP 409 and message "Move is locked; cancellation creates offset".
 
+@e2e exclude covered in part by tests/Unit/Lifecycle/StockMoveImmutabilityGuardTest.php::testFirstChangedLoadBearingFieldIsLogged and ::testANullProposalCountsAsAChange (phpunit: the guard the register names refuses an edit of quantity or unit cost on a locked move, and permits an unchanged or unlocked one in ::testUnlockedOrUnchangedEditsArePermitted). Not asserted: the HTTP 409 and the message text, which the engine produces
+
 #### Scenario: Cancellation creates offsetting move, not patch
 
 - **GIVEN** `StockMove SM-001` (posted) with sourceLocationId=W-01, destinationLocationId=W-02, quantity=50
@@ -229,6 +231,8 @@ The system SHALL satisfy this requirement: Audit trail with mandatory reason cod
 - **GIVEN** draft StockMove with `movementReason = null`
 - **WHEN** operator attempts to transition to `posted`
 - **THEN** the request MUST be rejected with message "movementReason is required to post".
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/StockMoveReasonGuardGoldenTest.php::testDecisionsMatchGolden (phpunit: the guard the register names on the post transition denies a move with no reason, a null reason and a blank one, and permits a standard code). Not asserted: the engine's rejection message
 
 ### REQ-SM-008: Manifest navigation entries for Stock Movements, Stock Ledger, Reserved Stock
 
