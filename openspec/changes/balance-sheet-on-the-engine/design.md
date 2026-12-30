@@ -30,3 +30,12 @@ The engine filters and groups on the objects of one schema. A ledger line has no
 
 - An account whose type is none of the balance types is placed by the sign of its sum in the old code. A template section cannot place a row by its own sum, so such an account is shown under a section of its own, "Niet ingedeeld". The parity test names every fixture account this affects; a correctly typed chart has none.
 - Rows come in chart-of-accounts tree order with subtotals per account group, where the old code listed accounts in number order without groups.
+
+## The screen, the route, exports and schedules (task 6)
+
+Everything reads OpenRegister's generic render, `POST /apps/openregister/api/reports/generate`, with `templateId: statement-balance-sheet` (the slug resolves) and `parameters: { administrationId, asOf, yearStart }`. The engine counts with the reader's rights, so shillinq adds no access check of its own.
+
+- **Screen.** The manifest page `BalanceSheet` is today an index of stored `BalanceSheet` objects. It becomes a `dashboard` page with one widget per section (`assets`, `liabilities`, `equity`, `unclassified`, `result-earlier`, `result-running`). Each widget's `endpointSource` posts `format: json` and `section: <key>` with the three parameters, and reads `responsePath: groups` (rows with their roll-up subtotals). The administration and the balance date come from the page's filters; `yearStart` is the first day of the fiscal year the date falls in. The totals and the balance check are the sections' own totals.
+- **Exports.** The page's export action posts the same request with `format` `csv`, `xlsx`, `ods`, `html` or `pdf`, without `section`, and the engine's writer answers the download. shillinq keeps no writer for this report.
+- **Schedules.** A scheduled balance sheet is an engine schedule of this template with its parameter values in the schedule's options, as any other report template.
+- **Route.** `GET /api/statements/balance-sheet` (`financialStatement#balanceSheet`) is removed in task 7, with the method and its tests, not kept as a proxy: a caller asks the engine directly. The `BalanceSheet` schema and its detail page go with it once nothing stores balance sheet objects any more; whether stored ones are kept as history is checked in task 7 against the register's existing data.
