@@ -124,9 +124,13 @@ class AppointmentRefundPayer {
 	 */
 	private function refunded(array $deposit, array $cancelled): bool {
 		try {
-			$result = $this->deposits->initiateRefund((string)($deposit['paymentIntentId'] ?? ''), $this->refundRequest(deposit: $deposit, cancelled: $cancelled));
+			$request = $this->refundRequest(deposit: $deposit, cancelled: $cancelled);
+			$result  = $this->deposits->initiateRefund((string)($deposit['paymentIntentId'] ?? ''), $request);
 		} catch (Throwable $e) {
-			$this->logger->error('Shillinq: refunding a cancelled appointment failed', ['appointmentId' => ($cancelled['appointmentId'] ?? ''), 'exception' => $e->getMessage()]);
+			$this->logger->error(
+				'Shillinq: refunding a cancelled appointment failed',
+				['appointmentId' => ($cancelled['appointmentId'] ?? ''), 'exception' => $e->getMessage()]
+			);
 			return false;
 		}
 
@@ -191,7 +195,10 @@ class AppointmentRefundPayer {
 				named: ['_rbac' => false, '_multitenancy' => false]
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning('Shillinq: the deposit of a cancelled appointment could not be read', ['depositPaymentId' => $id, 'exception' => $e->getMessage()]);
+			$this->logger->warning(
+				'Shillinq: the deposit of a cancelled appointment could not be read',
+				['depositPaymentId' => $id, 'exception' => $e->getMessage()]
+			);
 			return null;
 		}
 	}//end findDeposit()

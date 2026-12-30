@@ -408,11 +408,16 @@ class BookingDepthController extends Controller {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'AppointmentSeries'))
 		);
 
-		$policy  = (new CancellationPolicySnapshot(registerSlug: $registerSlug))->forAdministration(objectService: $objectService, administrationId: (string)$input['administrationId']);
+		$snapshot = new CancellationPolicySnapshot(registerSlug: $registerSlug);
+		$policy   = $snapshot->forAdministration(objectService: $objectService, administrationId: (string)$input['administrationId']);
 		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'Appointment'));
 		foreach ($plan['generated'] as $appointment) {
 			$appointment['appointmentId'] = $input['seriesId'] . '-' . ((int)$appointment['recurrenceIndex']);
-			$objectService->saveObject(object: $appointment + ($policy === null ? [] : ['appliedPolicy' => $policy]), options: $options);
+			if ($policy !== null) {
+				$appointment['appliedPolicy'] = $policy;
+			}
+
+			$objectService->saveObject(object: $appointment, options: $options);
 		}
 	}//end storeSeries()
 

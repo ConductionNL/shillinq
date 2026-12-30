@@ -408,11 +408,17 @@ class WidgetService implements WidgetServiceInterface {
 	 */
 	private function storeAppointment(object $objectService, array $request): array {
 		$policy      = $this->policySnapshot(objectService: $objectService, administrationId: $request['administrationId']);
-		$appointment = $this->appointmentRecord(request: $request) + ($policy === null ? [] : ['appliedPolicy' => $policy]);
+		$appointment = $this->appointmentRecord(request: $request);
+		if ($policy !== null) {
+			$appointment['appliedPolicy'] = $policy;
+		}
 		try {
 			$saved = ObjectRows::serialised(record: $this->saveAppointment(objectService: $objectService, appointment: $appointment));
 		} catch (\Throwable $e) {
-			$this->logger->error('WidgetService: appointment save failed', ['exception' => $e->getMessage(), 'administrationId' => $request['administrationId']]);
+			$this->logger->error(
+				'WidgetService: appointment save failed',
+				['exception' => $e->getMessage(), 'administrationId' => $request['administrationId']]
+			);
 			return ['code' => 500, 'error' => 'create_failed'];
 		}
 

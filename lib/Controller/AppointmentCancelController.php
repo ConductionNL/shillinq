@@ -158,7 +158,8 @@ class AppointmentCancelController extends Controller {
 			return new JSONResponse(['error' => 'invalid_cancellation', 'message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->settle(objectService: $objectService, cancelled: array_merge($cancelled, ['status' => 'cancelled', 'cancelledBy' => $userId, 'appointmentId' => $appointmentId]));
+		$settled = array_merge($cancelled, ['status' => 'cancelled', 'cancelledBy' => $userId, 'appointmentId' => $appointmentId]);
+		return $this->settle(objectService: $objectService, cancelled: $settled);
 	}//end cancelFor()
 
 	/**
@@ -195,7 +196,8 @@ class AppointmentCancelController extends Controller {
 			return null;
 		}
 
-		return new JSONResponse(['error' => $validation['code'], 'message' => $validation['message']], $this->refusalStatus(code: (string)$validation['code']));
+		$status = $this->refusalStatus(code: (string)$validation['code']);
+		return new JSONResponse(['error' => $validation['code'], 'message' => $validation['message']], $status);
 	}//end validationRefusal()
 
 	/**
@@ -217,7 +219,11 @@ class AppointmentCancelController extends Controller {
 	 * @return int
 	 */
 	private function refusalStatus(string $code): int {
-		return ($code === 'already_cancelled') ? Http::STATUS_CONFLICT : Http::STATUS_BAD_REQUEST;
+		if ($code === 'already_cancelled') {
+			return Http::STATUS_CONFLICT;
+		}
+
+		return Http::STATUS_BAD_REQUEST;
 	}//end refusalStatus()
 
 	/**
@@ -273,6 +279,10 @@ class AppointmentCancelController extends Controller {
 			$record = $record->jsonSerialize();
 		}
 
-		return is_array($record) === true ? $record : null;
+		if (is_array($record) === true) {
+			return $record;
+		}
+
+		return null;
 	}//end asRecord()
 }//end class
