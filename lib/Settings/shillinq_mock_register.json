@@ -18003,7 +18003,7 @@
         "period": "0123-01",
         "calculatedOn": "2026-03-01T09:00:00+00:00",
         "status": "voorlopig",
-        "componenten": {
+        "components": {
           "directPayrollCost": 0.0,
           "directMaterials": 0.0,
           "directDepreciations": 0.0,
@@ -18018,8 +18018,8 @@
         "unitLabel": "Voorbeeld Unitlabel 1",
         "costPricePerUnit": 0.0,
         "appliedRate": 0.0,
-        "marge": 1.0,
-        "margePercentage": 1.0,
+        "margin": 1.0,
+        "marginPercentage": 1.0,
         "finalSignedBy": "Voorbeeld Finalsignedby 1",
         "finalSignedAt": "2026-03-01T09:00:00+00:00",
         "notes": "Voorbeeld Notes 1"
@@ -18034,7 +18034,7 @@
         "period": "1234-02",
         "calculatedOn": "2026-03-02T09:00:00+00:00",
         "status": "final",
-        "componenten": {
+        "components": {
           "directPayrollCost": 1.0,
           "directMaterials": 1.0,
           "directDepreciations": 1.0,
@@ -18049,8 +18049,8 @@
         "unitLabel": "Voorbeeld Unitlabel 2",
         "costPricePerUnit": 1.0,
         "appliedRate": 1.0,
-        "marge": 2.0,
-        "margePercentage": 2.0,
+        "margin": 2.0,
+        "marginPercentage": 2.0,
         "finalSignedBy": "Voorbeeld Finalsignedby 2",
         "finalSignedAt": "2026-03-02T09:00:00+00:00",
         "notes": "Voorbeeld Notes 2"
@@ -18065,7 +18065,7 @@
         "period": "2345-03",
         "calculatedOn": "2026-03-03T09:00:00+00:00",
         "status": "voorlopig",
-        "componenten": {
+        "components": {
           "directPayrollCost": 2.0,
           "directMaterials": 2.0,
           "directDepreciations": 2.0,
@@ -18080,8 +18080,8 @@
         "unitLabel": "Voorbeeld Unitlabel 3",
         "costPricePerUnit": 2.0,
         "appliedRate": 2.0,
-        "marge": 3.0,
-        "margePercentage": 3.0,
+        "margin": 3.0,
+        "marginPercentage": 3.0,
         "finalSignedBy": "Voorbeeld Finalsignedby 3",
         "finalSignedAt": "2026-03-03T09:00:00+00:00",
         "notes": "Voorbeeld Notes 3"
@@ -35691,7 +35691,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "WaterschapHeffingPosting",
+          "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-1-1"
         },
         "levyType": "watersysteemheffing",
@@ -35710,7 +35710,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "WaterschapHeffingPosting",
+          "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-2-2"
         },
         "levyType": "zuiveringsheffing",
@@ -35729,7 +35729,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "WaterschapHeffingPosting",
+          "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-3-3"
         },
         "levyType": "verontreinigingsheffing",

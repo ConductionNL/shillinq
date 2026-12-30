@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Shillinq Register",
-    "description": "Shillinq register v0.7.13: RepaymentInstallment is defined once, in its register.d fragment: the fragment model (the `status` field) wins and the legacy lifecycle, isOverdue calculation, overdue notification, journalEntryId and authorization moved into it. PREVIOUSLY: v0.7.12: every aggregation that asks for a multi-field groupBy or a projection says it is inert engine-side and blocked on openregister#432. PREVIOUSLY: v0.7.11: BankStatementLine is defined in its register.d fragment only (matchState is gone; status carries the match state). PREVIOUSLY: v0.7.10: Begrotingswijziging is defined once, as BudgetAmendment in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
-    "version": "0.7.13"
+    "description": "Shillinq register v0.7.14: RepaymentInstallment is defined once, in its register.d fragment: the fragment model (the `status` field) wins and the legacy lifecycle, isOverdue calculation, overdue notification, journalEntryId and authorization moved into it. PREVIOUSLY: v0.7.13: PurchaseOrder carries acknowledgedAt and acknowledgedBySupplierId and an acknowledge transition from sent to sent, for the supplier portal. PREVIOUSLY: v0.7.12: every aggregation that asks for a multi-field groupBy or a projection says it is inert engine-side and blocked on openregister#432. PREVIOUSLY: v0.7.11: BankStatementLine is defined in its register.d fragment only (matchState is gone; status carries the match state). PREVIOUSLY: v0.7.10: Begrotingswijziging is defined once, as BudgetAmendment in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
+    "version": "0.7.14"
   },
   "x-openregister": {
     "type": "application",
@@ -2975,10 +2975,10 @@
           ]
         }
       },
-      "WaterschapHeffingPosting": {
-        "slug": "WaterschapHeffingPosting",
+      "WaterBoardLevyPosting": {
+        "slug": "WaterBoardLevyPosting",
         "icon": "WaterOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "Water Authority Levy Posting",
         "description": "Sector-specific belasting posting for the three waterschapsbelastingen: watersysteemheffing, zuiveringsheffing, and verontreinigingsheffing. On transition to 'posted', materialises a balanced 2-line GLTransaction per T1 with sourceReference back to this posting. Does NOT carry its own ledger lines per design D3.",
         "x-schema-org": "schema:Invoice",
@@ -3111,7 +3111,21 @@
               "from": "draft",
               "to": "posted",
               "label": "Boek aanslag",
-              "description": "Materialise a balanced 2-line GLTransaction (debit receivable, credit revenue) for the aanslagBedrag and set journalEntryId."
+              "description": "Materialise a balanced 2-line GLTransaction (debit receivable, credit revenue) for the assessmentAmount and set journalEntryId.",
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
+                  "description": "Book the levy as one balanced manual journal entry: debit debitAccountNumber and credit creditAccountNumber for assessmentAmount, with sourceReference WaterBoardLevyPosting:<id>, and set glTransactionId. A posting without an amount or an account is refused. Posting again books nothing twice.",
+                  "actionParameters": {
+                    "sourceSchema": "WaterBoardLevyPosting",
+                    "register": "shillinq",
+                    "schema": "GLTransaction",
+                    "linesSchema": "GLLine",
+                    "keepBalanced": true
+                  }
+                }
+              ]
             },
             "reverse": {
               "from": "posted",
@@ -3119,27 +3133,11 @@
               "label": "Storneer aanslag",
               "description": "Materialise a contra-GLTransaction to reverse the original posting."
             }
-          },
-          "hooks": {
-            "onPost": {
-              "trigger": "state:posted",
-              "description": "Materialise a balanced 2-line GLTransaction per T1. Debit debitAccountNumber for aanslagBedrag, credit creditAccountNumber for aanslagBedrag. Set sourceReference to WaterschapHeffingPosting.id. Write journalEntryId FK back to this record. Idempotency key: (administrationId, id) prevents re-posting on repair-step re-run.",
-              "action": "x-openregister-materialise-gl-transaction",
-              "actionParameters": {
-                "debitField": "debitAccountNumber",
-                "creditField": "creditAccountNumber",
-                "amountField": "assessmentAmount",
-                "currency": "EUR",
-                "sourceReference": "@self.id",
-                "journalEntryIdField": "journalEntryId",
-                "idempotencyKey": "(administrationId, id)"
-              }
-            }
           }
         },
         "x-openregister-aggregations": {
           "totalByHeffingType": {
-            "description": "Total aanslag bedrag per heffingType for the administration, excluding reversed postings. Used by the waterschapsbelastingen index page.",
+            "description": "Total aanslag bedrag per levyType for the administration, excluding reversed postings. Used by the waterschapsbelastingen index page.",
             "filter": {
               "state": {
                 "ne": "reversed"

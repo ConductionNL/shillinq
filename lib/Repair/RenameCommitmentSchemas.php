@@ -121,6 +121,8 @@ class RenameCommitmentSchemas implements IRepairStep {
 		// stored budget lines are moved by MoveBudgetLines, after the import.
 		'BudgetProgramma' => 'BudgetProgramme',
 		'BudgetTaakveld' => 'BudgetTaskField',
+		// The water board levy posting (shillinq#4705); its properties already read in English.
+		'WaterschapHeffingPosting' => 'WaterBoardLevyPosting',
 	];
 
 	/**

@@ -302,7 +302,7 @@ final class BookingNotificationMailTest extends TestCase {
 		$deliveries = $this->deliveries();
 		self::assertCount(1, $deliveries);
 		self::assertSame('failed', $deliveries[0]['status']);
-		self::assertSame('all channels exhausted', $deliveries[0]['failureReason']);
+		self::assertSame('The mail server refused the message', $deliveries[0]['failureReason']);
 		self::assertSame(1, $deliveries[0]['retryCount']);
 	}//end testARefusedMailIsAuditedAsFailedAndNotRecorded()
 

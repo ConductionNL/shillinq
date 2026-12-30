@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Shillinq\Service\LeaseReassessmentService
  * @uses   \OCA\Shillinq\Service\LeaseAmortizationCalculator
  * @uses   \OCA\Shillinq\Service\LeaseEventRequest
+ * @uses   \OCA\Shillinq\Service\LeaseRouSubtype
  * @uses   \OCA\Shillinq\Service\LeaseRemeasurementRun
  * @uses   \OCA\Shillinq\Service\LeaseRecords
  * @uses   \OCA\Shillinq\Support\RegisterSlug

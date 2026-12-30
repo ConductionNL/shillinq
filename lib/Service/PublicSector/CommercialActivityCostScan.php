@@ -386,7 +386,7 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 	 * @return float
 	 */
 	private static function directCosts(array $price): float {
-		$components = (array)($price['componenten'] ?? []);
+		$components = (array)($price['components'] ?? []);
 		$direct = 0.0;
 		foreach (['directPayrollCost', 'directMaterials', 'directDepreciations'] as $component) {
 			$direct += (float)($components[$component] ?? 0);
@@ -404,7 +404,7 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 	 * @return float
 	 */
 	private static function overhead(array $price): float {
-		$components = (array)($price['componenten'] ?? []);
+		$components = (array)($price['components'] ?? []);
 		return (float)array_sum(array_map('floatval', (array)($components['indirecteOverhead'] ?? [])));
 
 	}//end overhead()
