@@ -158,6 +158,8 @@ Each classification MUST include an audit-trailed reason text (operator-supplied
   `matchAlgorithm: "manual"`, `confidenceScore: 1.0`, and
   `manualOverride: true`.
 
+@e2e exclude covered in part by tests/Unit/Service/Bank/ManualMatchServiceTest.php::testAManualMatchRecordsBothSidesAsAManualOverride (phpunit: the match holds the bank line and the GL transaction, `matchAlgorithm: "manual"` and `manualOverride: true`). Not asserted: `confidenceScore: 1.0`, which the match does not carry (it has a `confidence` of `manual`)
+
 ### REQ-REC-005: `ReconciliationMatch` SHALL record automatic and manual matches
 
 `ReconciliationMatch` MUST capture:
