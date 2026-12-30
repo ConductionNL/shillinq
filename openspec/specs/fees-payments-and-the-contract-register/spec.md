@@ -49,6 +49,7 @@ refused at save.
 Candidate C-intake-44, the channel half.
 
 #### Scenario: The counter charges more than the website
+@e2e exclude covered by tests/Unit/Service/FeeScheduleServiceTest.php::testTheCounterPaysTheDefaultWhenOnlyTheWebsiteHasItsOwnPrice (phpunit)
 
 - **GIVEN** a schedule with 245.00 for channel `web` and a default of 265.00
 - **WHEN** a case arrives through the counter
@@ -80,6 +81,7 @@ than recorded for zero.
 Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 
 #### Scenario: A pin payment at the counter is recorded against the case
+@e2e exclude covered by tests/Unit/Service/PaymentSettlementServiceTest.php::testAPinPaymentCarriesItsActorMethodAndReference and ::testAFullCounterPaymentReportsPaid (phpunit)
 
 - **GIVEN** an open request of 245.00 on a case
 - **WHEN** a clerk records a settlement of 245.00 by `pin` with a terminal reference
@@ -92,6 +94,7 @@ Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 - **THEN** both are readable and the request reports an overpayment of that amount
 
 #### Scenario: A user without the right cannot settle
+@e2e exclude covered by tests/Unit/Controller/PaymentRequestActionControllerTest.php::testHandlerWithoutTheActionCannotSettle (phpunit)
 
 - **GIVEN** a user without the payment administration right
 - **WHEN** they record a settlement
