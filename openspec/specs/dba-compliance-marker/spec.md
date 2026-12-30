@@ -333,6 +333,7 @@ When an opdracht is marked beëindigd, Shillinq SHALL close the evidence-trail,
 generate an end-report, and start the 7-year retention-period clock per AWR art. 52.
 
 #### Scenario: Opdracht beëindigd
+@e2e exclude partly covered by tests/Unit/Guard/DBAOpdrachtGuardTest.php::testOpdrachtEndedOnThirtySeptemberIsDeleteEligibleSevenYearsLater (phpunit: an end date of 30 September 2026 gives a retention deadline of 2033-09-30 and the guard refuses 2033-09-29). Not built, so not asserted: the end-report with the intake, score progression, flags and actions, and the read-only archive of the evidence dossier.
 - **GIVEN** opdracht 0042 is marked ended on 30 September 2026
 - **WHEN** beëindigingsprocedure runs
 - **THEN** end-report MUST be generated with summary (intake, score-progression, flags, actions taken)

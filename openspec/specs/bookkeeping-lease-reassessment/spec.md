@@ -106,6 +106,8 @@ If a lease is modified (e.g., a new floor is added to a building lease, or payme
 
 #### Scenario: Building lease is extended with additional floor
 
+@e2e exclude covered by tests/Unit/Service/LeaseReassessmentServiceTest.php::testAddedFloorIsACatchUpScopeModificationRaisingLiabilityAndRou (phpunit): an added floor is a catch-up scope modification that raises liability and RoU by the same amount
+
 - **GIVEN** a lease-contract for a 5-floor building, non-cancellable term 60 months, opening liability 1,000,000
 - **WHEN** on month 24, the customer negotiates an addition: one extra floor for the final 36 months, additional payment = 50,000 per month
 - **THEN** the operator initiates a scope-modification reassessment:

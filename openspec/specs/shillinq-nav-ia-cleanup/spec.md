@@ -71,7 +71,7 @@ analytical management-accounting register, already removed by
   card inside the Bookkeeping cluster landing page, and its schema/route are
   unchanged from before this change
 
-@e2e nav-six-clusters::preset-deep-links-resolve
+@e2e exclude covered in part by tests/vitest/navIaCleanupManifest.spec.js::keeps Utilisatie as its own dashboard page (vitest): the page exists once, as a dashboard, with its own id. Nothing asserts its placement as a companion card in the Bookkeeping landing page.
 
 #### Scenario: CostProjects is untouched
 @e2e exclude the absence of a page is read from the manifest; proven by tests/vitest/navIaCleanup.spec.js (keeps Utilisatie as its own page and leaves CostProjects retired) (vitest)

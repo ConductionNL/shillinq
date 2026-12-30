@@ -22,7 +22,7 @@ This specification defines the requirements for bookings confirm flow in the Shi
 The confirmation token data MUST be declared as a register in `lib/Settings/bookings_register.json` per ADR-024, with the `ConfirmationToken` schema as the canonical entity. No custom PHP model, no custom database table. The register is exposed through OpenRegister's generic CRUD HTTP surface at `GET/POST /ocs/v2.php/apps/openregister/api/objects/bookings/ConfirmationToken`.
 
 #### Scenario: Confirmation token is created when appointment is made
-@e2e exclude covered in part by tests/Unit/Service/Booking/ConfirmationTokenServiceTest.php::testIssuingStoresOnlyAHash (phpunit): the issued token has a 32-character plaintext, its hash stored in `tokenString`, `expiresAt` seven days on, status `active`, `createdAt` and the appointment id; that it is issued when the appointment is persisted is not asserted here
+<!-- @e2e exclude partly covered by tests/Unit/Service/AppointmentConfirmationServiceTest.php::testIssueConfirmationGeneratesActiveToken and ::testAConfirmationTokenExpiresSevenDaysAfterItIsCreated (phpunit) — an active token for the appointment, a 32 character raw token, createdAt now and expiresAt seven days later. Spec drift: the stored `tokenString` is a hash, only the raw string goes into the email. Not asserted: that the appointment save triggers it (AppointmentCreatedListenerTest owns that), the 48 hour deadline -->
 
 - **GIVEN** an appointment with status `pending_confirmation` and confirmationDeadline set to 48 hours after appointment creation
 - **WHEN** the appointment is persisted to the register
@@ -194,7 +194,7 @@ When a customer requests a new confirmation email (e.g., "resend confirmation li
 4. Log the resend action in the appointment's auditTrail
 
 #### Scenario: Customer requests confirmation email resend
-@e2e exclude covered by tests/Unit/Service/Booking/ConfirmationTokenServiceTest.php::testResendRevokesThenIssues (phpunit) for revoking the old token and issuing a fresh active one, and tests/Unit/Controller/ConfirmationApiControllerTest.php::testResendSuccess (phpunit) for HTTP 200 and the message "Confirmation email resent"
+<!-- @e2e exclude partly covered by tests/Unit/Service/AppointmentConfirmationServiceTest.php::testResendRevokesOldTokenAndIssuesNew and ::testResendIssuesATokenWithAFreshSevenDayExpiry (phpunit) — the old token is revoked and a new one with a fresh seven day expiry is issued, and by tests/Unit/Controller/ConfirmationApiGoldenTest.php::testResend (phpunit) for the 200 answer `Confirmation email resent`. Not asserted: that the mail carries the new token string (ConfirmationMailerTest) or the customer authentication -->
 
 - **GIVEN** an appointment with status `pending_confirmation` and a valid (but unacted) confirmation token
 - **AND** customer endpoint `POST /ocs/v2.php/apps/bookings/api/v1/appointments/{appointmentId}/resend-confirmation` is called

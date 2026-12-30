@@ -250,6 +250,8 @@ class RuleEngineTest extends TestCase {
 	/**
 	 * Currency-format and decimal-limit checks flag bad data and pass good data.
 	 *
+	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md#scenario-bad-currency-or-sub-cent-total-is-flagged
+	 *
 	 * @return void
 	 */
 	public function testCurrencyAndDecimalChecks(): void {

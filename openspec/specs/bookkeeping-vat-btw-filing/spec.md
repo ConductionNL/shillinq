@@ -346,6 +346,8 @@ art. 24c.
   MUST be reachable for `submit` like a regular `VatReturn`.
 
 #### Scenario: Sub-threshold correction warning
+@e2e exclude covered in part by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioBelowGrensCorrectionOfThreeHundredTwenty (phpunit: a correction under the threshold is not flagged as exceeding it and has no filing deadline, shown with EUR 320). Not covered: the warning text that suggests amending in the next return
+
 
 - **GIVEN** an operator creates a `VatCorrection` with
   `correctionAmount: 500` (below the €1.000 suppletie threshold)
@@ -612,6 +614,8 @@ SHALL let a user prepare a supplementary return from a detected correction
 with the per-box differences, and SHALL file it or offer it for download.
 
 #### Scenario: A late purchase invoice for a filed quarter
+@e2e exclude covered in part by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testLateInputVatLowersTheCorrection (phpunit: input VAT posted after filing gives a negative correction in box 5b). Not covered: the "Check for corrections" button on the return and the figure of EUR 1,800
+
 
 - GIVEN the Q2 2026 return was filed and a purchase invoice dated June with EUR 1,800 input VAT was posted afterwards
 - WHEN the bookkeeper chooses "Check for corrections" on the Q2 return
@@ -666,6 +670,8 @@ short-circuits it); the reduced rates are tariffs within the `standard`
 regime.
 
 #### Scenario: A KOR return has zero totals
+@e2e exclude covered by tests/Unit/Service/VATReturnServiceTest.php::testAKorDerivationWritesZeroTotalsOntoTheReturn and ::testDeriveVATLinesKorRegimeZeroes (phpunit: a `kor` derivation writes zero totals onto the return and no line)
+
 
 - GIVEN a return with regime `kor`
 - WHEN its lines are derived
@@ -689,6 +695,8 @@ non-negative totals is submitted, and a direct write of
 - THEN the return moves to `verified` and then to `filed`
 
 #### Scenario: Only a draft can be submitted
+@e2e exclude covered in part by tests/Unit/Service/VATReturnServiceTest.php::testSubmitReturnRejectsNonDraft (phpunit: the service refuses to submit a return that is not a draft). Not covered: the HTTP route and its response code
+
 
 - GIVEN a return in `verified`
 - WHEN `POST /api/vat-returns/{returnId}/submit` is called
@@ -748,6 +756,8 @@ Reverse-charge lines MUST be stored as `VATLine` rows of type
 operator-liable sign convention, so they never mix into collected VAT.
 
 #### Scenario: An intra-EU purchase is reverse-charged
+@e2e exclude covered in part by tests/Unit/Service/VATReturnServiceTest.php::testAReverseChargedPurchaseDeclaresItsBaseInTheBoxOfItsTariff (phpunit: an intra-EU acquisition declares its base in box 4b and the same VAT in 5b, and its VAT lines say reverse charge). Not covered: the purchase of services from a German supplier as the spec words it, nor a declaration of type `reverse-charge`
+
 
 - GIVEN a purchase of services from a German supplier booked in the quarter
 - WHEN the return's lines are derived

@@ -14,6 +14,7 @@
 // So every handler is registered in both, from this one list.
 
 import { openSaveAdministrationTemplate } from './utils/administrationTemplateActions.js'
+import { openCancelAppointment } from './utils/appointmentCancelActions.js'
 import { openRepeatAppointment } from './utils/appointmentSeriesActions.js'
 import { openMissedDepreciation } from './utils/assetActions.js'
 import { openAuditSampleDraw } from './utils/auditSampleApi.js'
@@ -183,6 +184,8 @@ export const manifestActions = Object.freeze({
 	// bookings-messages-and-embedding 1.4: New repeating appointment on
 	// Appointments.
 	openRepeatAppointment,
+	// bookings-cancellation-rules: Cancel appointment on Appointments.
+	openCancelAppointment,
 	// tax-investment-deduction-claims 2.1: Recalculate on Investment deductions.
 	openRecalculateInvestmentDeductions,
 	// budget-known-costs design.md §12: "Regenerate known costs" on

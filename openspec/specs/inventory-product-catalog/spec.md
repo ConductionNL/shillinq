@@ -53,6 +53,8 @@ The product master data MUST be declared as a register (per ADR-024) with the `P
 
 #### Scenario: Operator inspects products via the OpenRegister API
 
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
+
 - **GIVEN** the product catalog is installed and the repair step has seeded sample products
 - **WHEN** an authenticated operator calls `GET /index.php/apps/openregister/api/objects/[app]/Product`
 - **THEN** the response MUST list the `Product` records, paginated per OR's standard list contract, with no app-side controller in the call path.
@@ -88,17 +90,23 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `createdAt`, `updatedAt
 
 #### Scenario: Schema validator accepts a minimal product record
 
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
+
 - **GIVEN** the `Product` schema is loaded
 - **WHEN** an object `{sku: "LAPTOP-001", name: "Dell XPS 13", category: "it_hardware", unitPrice: 1899.00, currency: "EUR", status: "active", organizationId: "org-1"}` is validated
 - **THEN** validation MUST pass.
 
 #### Scenario: Schema validator rejects an unknown status
 
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
+
 - **GIVEN** the schema
 - **WHEN** an object with `status: "obsolete"` is validated (where only `active` and `discontinued` are allowed)
 - **THEN** validation MUST fail with an enum-violation error.
 
 #### Scenario: SKU must be unique per organization
+
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
 
 - **GIVEN** organization `org-1` has a product with `sku: "LAPTOP-001"`
 - **WHEN** attempting to create another product in `org-1` with the same `sku: "LAPTOP-001"`
@@ -115,6 +123,8 @@ Attribute type definitions MUST be declared as a separate register with the `Pro
 - Flexible attribute values per product (implementation deferred to Phase 2).
 
 #### Scenario: An inventory manager inspects available attributes
+
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
 
 - **GIVEN** the product catalog is installed and seed templates have imported attributes
 - **WHEN** an operator calls `GET /index.php/apps/openregister/api/objects/[app]/ProductAttribute`
@@ -138,6 +148,8 @@ The `ProductAttribute` schema MUST declare the following fields:
 
 #### Scenario: Schema validator accepts a minimal attribute definition
 
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
+
 - **GIVEN** the `ProductAttribute` schema is loaded
 - **WHEN** an object `{name: "RAM (GB)", dataType: "number", applicableToCategories: "it_hardware", status: "active"}` is validated
 - **THEN** validation MUST pass.
@@ -154,6 +166,8 @@ The `barcodes` JSON array field on `Product` MUST support multiple barcode entri
 
 #### Scenario: A product carries both item and case barcodes
 
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
+
 - **GIVEN** a product "Custom Packaging Box" with:
   - Item barcode: GTIN-13 `3663602910000`
   - Case barcode (12 items): GTIN-14 `3663602910017`
@@ -161,6 +175,8 @@ The `barcodes` JSON array field on `Product` MUST support multiple barcode entri
 - **THEN** save MUST succeed, and querying the product MUST return both barcodes.
 
 #### Scenario: Scanning a case barcode resolves to the product
+
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
 
 - **GIVEN** a POS operator scans barcode `3663602910017` (case code)
 - **WHEN** the POS system queries `Product` records where `barcodes[].code = "3663602910017"`
@@ -182,6 +198,8 @@ Each is a JSON array of `ProductAttribute` records, carries an `_meta` block ide
 
 #### Scenario: Seed files parse and validate
 
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
+
 - **GIVEN** any of the five seed files
 - **WHEN** parsed as JSON
 - **THEN** parsing MUST succeed; **AND** every record in the array MUST validate against the `ProductAttribute` schema.
@@ -199,11 +217,15 @@ The app's repair step (or migration class) MUST extend `ConfigurationService::im
 
 #### Scenario: First-install seed populates attributes
 
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
+
 - **GIVEN** a fresh install with the office + IT hardware templates selected
 - **WHEN** the repair step runs
 - **THEN** the `ProductAttribute` register MUST contain ~12 office attributes + ~15 IT hardware attributes (~27 total).
 
 #### Scenario: Repair re-run does not duplicate
+
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
 
 - **GIVEN** attributes are seeded and the operator has added a custom attribute "Brand"
 - **WHEN** the repair step is re-run
@@ -236,6 +258,8 @@ The `discontinued` state is declared here; the **enforcement** (e.g. "prevent ne
 
 #### Scenario: A product is marked discontinued
 
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
+
 - **GIVEN** a product "Old Printer Model X"
 - **WHEN** the operator sets `status: "discontinued"`
 - **THEN** the save MUST succeed, and the product record MUST remain queryable for history/reporting.
@@ -247,6 +271,8 @@ Every `Product` record MUST carry an `organizationId` FK linking to the owning o
 SKU uniqueness (REQ-IPC-002) is scoped to `(organizationId, sku)` — different organizations MAY have identically-named SKUs.
 
 #### Scenario: Multi-tenant isolation enforced
+
+@e2e exclude spec drift, found by reading the register: neither `Product` nor `ProductAttribute` is a schema of shillinq any more. The product master moved to pipelinq (change shillinq-product-vendor-to-pipelinq; lib/Repair/MigrateProductVendorMasterToPipelinq.php only exports the old records to pipelinq, and lib/Settings/register.d/shillinq-pipelinq-product-vendor-integration.json declares the cross-app contract). This scenario belongs to pipelinq's spec. Needs a decision to retire or move it
 
 - **GIVEN** organization `org-A` with product `LAPTOP-001`, and organization `org-B` with product `LAPTOP-001`
 - **WHEN** an operator in `org-A` queries products

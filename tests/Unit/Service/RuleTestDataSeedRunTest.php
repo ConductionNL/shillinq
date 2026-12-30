@@ -332,7 +332,10 @@ final class RuleTestDataSeedRunTest extends TestCase {
 	}//end testTransactionWithoutNumberFallsBackToTheId()
 
 	/**
-	 * A referenced transaction with two lines under its number is already compliant.
+	 * A referenced transaction with two lines under its number is already compliant,
+	 * so a seeder run on compliant data adds nothing and reports it as such.
+	 *
+	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md#scenario-seeder-is-idempotent
 	 *
 	 * @return void
 	 */
