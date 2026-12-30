@@ -39,7 +39,7 @@ final class PayrollScopeTest extends TestCase {
 	 */
 	public function testForPeriodReadsValidValues(): void {
 		$params = ['administration_id' => ' adm-1 ', 'periode_id' => '2026.01', 'werknemer_id' => 'w-1'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -59,7 +59,7 @@ final class PayrollScopeTest extends TestCase {
 	 */
 	public function testForEmployeePeriodReadsEmployee(): void {
 		$params = ['administration_id' => 'adm-1', 'periode_id' => 'p-1', 'werknemer_id' => 'w_1'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -77,7 +77,7 @@ final class PayrollScopeTest extends TestCase {
 	 */
 	public function testFirstBlankNamesTheFirstInvalidValue(): void {
 		$params = ['administration_id' => 'adm-1', 'werknemer_id' => 'bad id!', 'periode_id' => ''];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -96,7 +96,7 @@ final class PayrollScopeTest extends TestCase {
 	 */
 	public function testOverlongIdIsRefused(): void {
 		$params = ['administration_id' => str_repeat('a', 65), 'periode_id' => 'p'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -114,7 +114,7 @@ final class PayrollScopeTest extends TestCase {
 	 */
 	public function testLogContext(): void {
 		$params = ['administration_id' => 'adm-1', 'periode_id' => 'p-1'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

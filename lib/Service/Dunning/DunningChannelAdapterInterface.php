@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCA\Shillinq\Kernel\Model\DunningChannelSendResult;
 /**
  * Channel-adapter port — one method per dispatch.
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-16
  */
 interface DunningChannelAdapterInterface {
 	/**
@@ -52,7 +52,7 @@ interface DunningChannelAdapterInterface {
 	 *
 	 * @return DunningChannelSendResult The dispatch attempt outcome.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-16
 	 */
 	public function send(string $channel, array $payload): DunningChannelSendResult;
 }//end interface

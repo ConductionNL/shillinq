@@ -96,6 +96,12 @@ final class LedgerPostingRegistration {
 			'isInvoiceBalanced',
 			'The invoice cannot be issued: its lines plus VAT do not add up to the invoice total.',
 		],
+		// GLTransaction.reverse (shillinq_register.json): a compensating posting must exist.
+		'OCA\Shillinq\Lifecycle\GLReversalGuard::hasCompensatingPosting' => [
+			GLReversalGuard::class,
+			'hasCompensatingPosting',
+			'The transaction cannot be reversed: no compensating transaction refers to it yet. Post the compensating entry first.',
+		],
 		// BtwAangifte.submit (bookkeeping-vat-btw-filing.json, REQ-TVRB-001):
 		// the return is filed, not posted, but its refusal names a check the
 		// same way, so it shares this table.

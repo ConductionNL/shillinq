@@ -39,7 +39,7 @@
  * @link https://support.nmbrs.com/hc/nl/articles/360013506839
  *
  * @spec openspec/specs/bookkeeping-detachering-payroll-administratie/spec.md
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ namespace OCA\Shillinq\Service\External\Salarisbureau;
  *     implementation (e.g. `OpenConnectorAdpSalarisbureauAdapter`).
  *
  * @spec openspec/specs/bookkeeping-detachering-payroll-administratie/spec.md
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  */
 interface SalarisbureauAdapterInterface {
 	/**

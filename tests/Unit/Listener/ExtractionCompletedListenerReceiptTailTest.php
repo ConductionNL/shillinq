@@ -75,6 +75,8 @@ use OCA\Shillinq\Service\Extraction\ExtractionPrefillService;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -84,13 +86,12 @@ use Psr\Log\NullLogger;
  * refreshes it in place whatever its status (only supplier invoices are
  * status-gated), and a lookup answer that is not a list is treated as "no
  * existing record": a new draft is saved and its requester notified.
- *
- * @covers \OCA\Shillinq\Listener\ExtractionCompletedListener
- * @uses \OCA\Shillinq\Service\Extraction\ExtractionPrefillService
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Support\FleetAppId
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Listener\ExtractionCompletedListener::class)]
+#[UsesClass(\OCA\Shillinq\Service\Extraction\ExtractionPrefillService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class ExtractionCompletedListenerReceiptTailTest extends TestCase {
 
 	/**

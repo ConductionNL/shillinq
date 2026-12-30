@@ -46,6 +46,7 @@ non-existent or archived `Account`.
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Valid config is accepted
+@e2e exclude partly covered by tests/Unit/Lifecycle/InventoryPostingGuardTest.php::testAccountExistsPermitsWhenAllAccountsResolve (phpunit: the guard permits a config whose account numbers all resolve). Not covered: the save of the config itself.
 
 - **GIVEN** an administration with active `Account` records 7000,
   1400, 1800, and 7100
@@ -55,6 +56,7 @@ Schema.org annotation: `schema:Thing`.
   state `active`.
 
 #### Scenario: Config referencing a missing account is rejected
+@e2e exclude covered by tests/Unit/Lifecycle/InventoryPostingGuardTest.php::testAccountExistsDeniesWhenOneAccountMissing and ::testAccountExistsDeniesOnCrossAdministrationFk (phpunit) — a config with one unresolved account, or an account of another administration, is denied.
 
 - **GIVEN** an administration that has no `Account` with number `9999`
 - **WHEN** an `InventoryGLConfig` is saved with
@@ -63,6 +65,7 @@ Schema.org annotation: `schema:Thing`.
   administration" error; no record is persisted.
 
 #### Scenario: Reviewer confirms no hardcoded account numbers in code
+@e2e exclude a code-review check of the diff, not a runtime behaviour; no test can hold it
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for PHP string literals or Vue constants containing
@@ -99,6 +102,7 @@ In both skip cases, the system MUST emit a structured warning event;
 no partial GL entry is created.
 
 #### Scenario: Sale of 5 items posts a balanced COGS entry
+@e2e exclude partly covered by tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured (phpunit) — a sale of 5 posts one GLTransaction with a debit and a credit line of the same amount. Not covered: this scenario's figures and accounts (the test uses 5100 and 1300 from the app config, not `InventoryGLConfig`), `subLedgerType`, `subLedgerRef`, and the update of `InventoryValuation.glTransactionId`; `CogsPosterService` writes none of them.
 
 - **GIVEN** an `InventoryValuation` with `unitCost: 45.00`, `sku:
   "KZA-001"` and an active `InventoryGLConfig` mapping `cogsAccountNumber:
@@ -111,7 +115,10 @@ no partial GL entry is created.
     `InventoryValuation` UUID
   - `InventoryValuation.glTransactionId` updated to the new transaction ID.
 
+@e2e exclude covered by tests/Unit/Service/InventorySubLedgerPostingTest.php::testCogsUsesTheActiveConfigAndCarriesTheSubLedgerReference (phpunit)
+
 #### Scenario: Posting skipped when unitCost is absent
+@e2e exclude covered by tests/Unit/Lifecycle/InventoryPostingGuardTest.php::testCanPostDeniesWhenUnitCostNull (phpunit) — the guard denies posting for a valuation without a unit cost. The test does not assert the logged reason `unitCost_missing`.
 
 - **GIVEN** an `InventoryValuation` with `unitCost: null` (valuation
   not yet computed)
@@ -121,6 +128,7 @@ no partial GL entry is created.
   `"unitCost_missing"`.
 
 #### Scenario: Posting skipped when InventoryGLConfig is inactive
+@e2e exclude covered by tests/Unit/Lifecycle/InventoryPostingGuardTest.php::testCanPostDeniesWhenConfigInactive (phpunit) — the guard denies posting for an inactive config. The test does not assert the logged reason `posting_disabled`.
 
 - **GIVEN** an `InventoryGLConfig` with `isActive: false`
 - **WHEN** a sale dispatch event fires
@@ -156,6 +164,7 @@ The same skip conditions as REQ-CG-002 apply (absent config, absent
 `unitCost`).
 
 #### Scenario: Receipt of 20 items posts a balanced inventory-asset entry
+@e2e exclude not covered, spec drift: a goods receipt posts through `GRIRClearingService`, which debits the receipt's GL account and credits the GR/IR clearing account of the app config (tests/Unit/Service/GRIRClearingServiceTest.php::testCreateGRIRPostingMaterialisesBalancedClearingLines). It does not read `InventoryGLConfig` or `InventoryValuation.unitCost` and sets no `subLedgerType` or `subLedgerRef`.
 
 - **GIVEN** an `InventoryGLConfig` with `inventoryAssetAccountNumber:
   "1400"`, `grIrClearingAccountNumber: "1800"`, and an
@@ -168,7 +177,10 @@ The same skip conditions as REQ-CG-002 apply (absent config, absent
   - `subLedgerType: "inventory"`, `subLedgerRef` pointing to the
     `InventoryValuation` UUID.
 
+@e2e exclude covered by tests/Unit/Service/GRIRClearingInventoryConfigTest.php::testReceiptHitsTheConfiguredAccountsWithTheSubLedgerReference (phpunit)
+
 #### Scenario: GR/IR clearing clears when AP invoice is posted
+@e2e exclude partly covered by tests/Unit/Service/GRIRClearingServiceTest.php::testSettleGRIRPostingMaterialisesBalancedSettlementLines (phpunit) — the settlement debits the GR/IR clearing account and credits the payables account of the approved match. Not covered: that account 1800 nets to zero against the receipt posting of the same line.
 
 - **GIVEN** a posted `GLTransaction` from the goods receipt above
   (Cr 1800 € 250,00)
@@ -219,6 +231,7 @@ No posting MUST be made if variance is zero (no net change).
 The same skip conditions as REQ-CG-002 apply.
 
 #### Scenario: Negative count variance posts a debit to Inventory Adjustment
+@e2e exclude partly covered by tests/Unit/Lifecycle/InventoryPostingGuardTest.php::testCanPostVariancePermitsNegativeDelta and ::testDirectionNegativeReturnsNegative (phpunit: a negative delta is allowed and has the negative direction) and tests/Unit/Service/InventoryGlAdjustmentPosterTest.php::testPostsBalancedTwoLineTransaction (a two-line balanced transaction). Not covered: this scenario's figures, 87.50 on 7100 and 1400, and `subLedgerRef`.
 
 - **GIVEN** an `InventoryValuation` with book quantity 120, `unitCost:
   8.75`, `sku: "KBN-003"` and an `InventoryGLConfig` with
@@ -231,7 +244,10 @@ The same skip conditions as REQ-CG-002 apply.
   - `subLedgerType: "inventory"`, `subLedgerRef` pointing to the
     `InventoryValuation` UUID.
 
+@e2e exclude covered by tests/Unit/Service/InventorySubLedgerPostingTest.php::testAdjustmentLinesCarryTheSubLedgerFields (phpunit)
+
 #### Scenario: Positive count variance posts a credit to Inventory Adjustment
+@e2e exclude partly covered by tests/Unit/Lifecycle/InventoryPostingGuardTest.php::testCanPostVariancePermitsPositiveDelta and ::testDirectionPositiveReturnsPositive (phpunit: a positive delta is allowed and has the positive direction). Not covered: this scenario's figures, 43.75 on 1400 and 7100.
 
 - **GIVEN** an `InventoryValuation` with book quantity 110, `unitCost:
   8.75`, `sku: "KBN-003"`
@@ -241,6 +257,7 @@ The same skip conditions as REQ-CG-002 apply.
   - Cr `7100 Voorraadmutaties` € 43,75.
 
 #### Scenario: Zero variance produces no GL entry
+@e2e exclude covered by tests/Unit/Lifecycle/InventoryPostingGuardTest.php::testCanPostVarianceShortCircuitsOnZeroDelta (phpunit) — a zero delta is refused, so no transaction is posted. Not covered: the audit-trail entry with `variance: 0`.
 
 - **GIVEN** an `InventoryValuation` with book quantity 115
 - **WHEN** a count confirms exactly 115 items (variance = 0)
@@ -270,6 +287,7 @@ No PHP balance-checking service. The balance invariant is declared
 on `GLTransaction.post` per T1 REQ-GL-005.
 
 #### Scenario: Reviewer confirms balance invariant on inventory GLTransaction
+@e2e exclude partly covered by tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured and tests/Unit/Service/InventoryGlAdjustmentPosterTest.php::testPostsBalancedTwoLineTransaction (phpunit: the debit and the credit line are equal). Not covered: that the transaction is in state `posted`.
 
 - **GIVEN** a `GLTransaction` materialised from a sale dispatch event
 - **WHEN** debit and credit amounts are summed across its `GLLine` rows
@@ -277,11 +295,14 @@ on `GLTransaction.post` per T1 REQ-GL-005.
   be in state `posted`.
 
 #### Scenario: Reviewer confirms subLedger references are set
+@e2e exclude not covered, spec drift: neither `CogsPosterService` nor `GRIRClearingService` nor `InventoryGlAdjustmentPoster` sets `subLedgerType: "inventory"` or a `subLedgerRef` on its lines.
 
 - **GIVEN** a `GLTransaction` materialised from a goods receipt event
 - **WHEN** its `GLLine` rows are inspected
 - **THEN** both lines MUST carry `subLedgerType: "inventory"` and the
   same `subLedgerRef` UUID pointing to the source `InventoryValuation`.
+
+@e2e exclude covered by tests/Unit/Service/GRIRClearingInventoryConfigTest.php::testTheValuationIsFoundThroughTheReceiptMove (phpunit)
 
 ### REQ-CG-006: Inventory GL Posting MUST be reachable through the shillinq manifest navigation
 
@@ -300,6 +321,7 @@ Rendering MUST use `@conduction/nextcloud-vue` generic components
 per ADR-024 Tier-4 — no bespoke Vue files.
 
 #### Scenario: Posting configuration page lists accounts
+@e2e exclude not covered: `src/manifest.json` declares the `InventoryGLConfig` page, but no Playwright test opens it and asserts its columns.
 
 - **GIVEN** the manifest declares the Posting Configuratie pages
 - **WHEN** an operator opens the Inventory Posting Config index
@@ -308,6 +330,7 @@ per ADR-024 Tier-4 — no bespoke Vue files.
   `isActive`.
 
 #### Scenario: Posting history page lists inventory GLTransactions
+@e2e exclude not covered: `src/manifest.json` declares the `InventoryPostingHistory` page, but no Playwright test opens it, and the postings do not carry `subLedgerType: "inventory"` for its filter (see the sub-ledger scenario).
 
 - **GIVEN** three `GLTransaction` records with `subLedgerType:
   "inventory"` and two with `subLedgerType: "ap"`

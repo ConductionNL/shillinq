@@ -39,6 +39,7 @@ The `CancellationPolicy` register MUST be declared in `lib/Settings/bookings_reg
 **Schema Type**: OpenRegister-managed; relations: CancellationPolicy → Service (optional, T2)
 
 #### Scenario: Create a Cancellation Policy
+@e2e exclude covered in part by tests/Unit/Service/BookingsCancellationRulesFragmentTest.php::testDeclaresCancellationPolicySchema and ::testSeedsExamplePolicies (phpunit): the schema and its seeded policies exist. The create call and its audit entry are OpenRegister's generic objects API, which this app does not wrap, so there is no shillinq code to test.
 
 - **GIVEN** an operator with admin permissions
 - **WHEN** they POST to `/ocs/v2.php/apps/openregister/api/objects/bookings/CancellationPolicy` with valid policy data (all required fields)
@@ -47,6 +48,7 @@ The `CancellationPolicy` register MUST be declared in `lib/Settings/bookings_reg
 - **AND** audit trail records the creation with actor name and timestamp
 
 #### Scenario: Update a Cancellation Policy
+@e2e exclude not covered, spec drift: the update and its audit entry are OpenRegister's generic objects API, and no lib/ class snapshots a policy onto an appointment at creation (`CancellationService` and `NoShowFeeCaptureService` only read `appliedPolicy`), so "historical appointments preserve their original policy snapshot" has no code behind it.
 
 - **GIVEN** an active `CancellationPolicy` with ID "policy-yoga"
 - **WHEN** an operator updates `lateFeeBrackets` from 20% to 25%
@@ -79,6 +81,7 @@ The `Appointment` register (from `bookings-create-appointment`) MUST be extended
 **Schema Type**: Extension of existing `Appointment` register; no breaking changes
 
 #### Scenario: Appoint Receives a Cancellation Policy at Creation
+@e2e exclude not covered, spec drift: no lib/ class looks up the applicable policy and writes it to `Appointment.appliedPolicy` at creation; `CancellationService` and `NoShowFeeCaptureService` read `appliedPolicy` but nothing sets it, and the confirmation email does not carry the policy terms.
 
 - **GIVEN** a customer creates an appointment for "Yoga Class" service
 - **WHEN** the appointment is persisted via POST /appointments
@@ -134,6 +137,7 @@ A new `CancellationService.php` MUST be created with the following public method
 - **THEN** the method returns €0 (no refund; full amount forfeited)
 
 #### Scenario: Validate Cancellation Prevents Double-Cancellation
+@e2e exclude covered in part by tests/Unit/Service/CancellationServiceTest.php::testValidateRejectsAlreadyCancelled (phpunit): validation fails with the message, but no controller maps the refusal to HTTP 409 yet
 
 - **GIVEN** an `Appointment` with `cancelledAt` already set (previously cancelled)
 - **WHEN** `validateCancellation()` is called
@@ -154,6 +158,7 @@ An admin Vue component `src/components/AppointmentCancel.vue` MUST be created wi
 6. **Audit Trail** — after cancellation, shows "Cancelled by [admin name] at [time]" and logs to audit trail
 
 #### Scenario: Admin Cancels an Appointment
+@e2e exclude covered in part by tests/Unit/Service/CancellationServiceTest.php::testInitiateCancellationSnapshotsFields (phpunit): the service sets `cancelledAt`, `cancelledReason`, `refundAmount` and `refundStatus = pending`. Spec drift: no admin cancel modal, list action or controller calls the service (src/ has no cancellation view), so the modal and the audit entry do not exist.
 
 - **GIVEN** an admin on the Appointments list viewing a confirmed appointment
 - **WHEN** they click "Cancel Appointment" on an appointment scheduled 12 hours away
@@ -179,6 +184,7 @@ A customer view `src/views/PortalCancellation.vue` MUST be created with:
 6. **Protection Against Late Cancellation** — if cancellation is too late (within minNoticeDays), modal shows a warning: "This cancellation is within our X-hour cancellation deadline. A €50 cancellation fee will apply."
 
 #### Scenario: Customer Cancels with Full Refund
+@e2e exclude covered in part by tests/Unit/Service/CancellationServiceTest.php::testFullRefundWhenCancelledWithinNotice (phpunit): a cancellation outside the notice period refunds the full cost. Spec drift: src/ has no customer portal cancellation view, so the modal, the success message and the confirmation email do not exist.
 
 - **GIVEN** a customer on the self-service portal viewing their appointment (Yoga Class, 5 days away, €100)
 - **WHEN** they click "Cancel" on the appointment
@@ -188,6 +194,7 @@ A customer view `src/views/PortalCancellation.vue` MUST be created with:
 - **AND** a success message appears: "Appointment cancelled. Refund: €100 (pending). Confirmation email sent to [customer email]."
 
 #### Scenario: Customer Cancels Too Late (Late Fee Applied)
+@e2e exclude covered in part by tests/Unit/Service/CancellationServiceTest.php::testPartialRefundWhenCancelledAfterNotice (phpunit): a late cancellation applies the bracket fee to the refund. Spec drift: src/ has no customer portal cancellation view, so the warning text before confirmation does not exist.
 
 - **GIVEN** a customer with an appointment 12 hours away (Policy: 48h notice, 20% late fee, €100 cost)
 - **WHEN** they cancel
@@ -231,6 +238,7 @@ The `AppointmentApiController.php` MUST be extended with a DELETE handler:
 ```
 
 #### Scenario: Cancel via REST API
+@e2e exclude not covered, spec drift: appinfo/routes.php has no `DELETE /api/v1/appointments/{appointmentId}`; the only appointment routes are confirm, resend-confirmation and no-show, so no request cancels an appointment and no API client is recorded.
 
 - **GIVEN** an authenticated client with permission to cancel appointments
 - **WHEN** they send `DELETE /ocs/v2.php/apps/bookings/api/v1/appointments/apt-12345` with reason "customer_request"
@@ -251,6 +259,7 @@ The `Appointment` MUST track refund lifecycle via `refundStatus`:
 - `cancelled` — refund was cancelled (reserved for edge cases where customer re-requests cancellation)
 
 #### Scenario: Refund Status Transitions
+@e2e exclude not covered, spec drift: `CancellationService` declares the `processed` and `failed` refund statuses as constants, but no code moves a refund to them or sets `refundedAt`, and no "Refund Processed" or "Refund Failed" email exists. The withdrawal flow's own refund handling is covered by tests/Unit/Service/WithdrawalWithdrawTest.php.
 
 - **GIVEN** an appointment cancelled with `refundStatus = pending`
 - **WHEN** phase 3 payment integration processes the refund
@@ -275,6 +284,7 @@ Every cancellation MUST log an audit trail entry via OpenRegister's audit mechan
 - **Reason**: (if supplied)
 
 #### Scenario: Audit Trail for Admin Cancellation
+@e2e exclude not covered, spec drift: `CancellationService` writes no audit entry, and there is no admin cancellation to attribute to an actor; only the withdrawal flow calls the service.
 
 - **GIVEN** admin "John Doe" cancels appointment "apt-12345" with reason "double_booked"
 - **WHEN** the cancellation is persisted
@@ -297,6 +307,7 @@ Once `Appointment.cancelledAt` is set, the appointment MUST be considered immuta
 - **MAY** (phase 2+) allow rescheduling of a cancelled appointment into a new time slot (separate spec)
 
 #### Scenario: Prevent Double-Cancellation
+@e2e exclude covered in part by tests/Unit/Service/CancellationServiceTest.php::testInitiateCancellationThrowsOnAlreadyCancelled (phpunit): the service refuses a second cancellation, but no controller maps the refusal to HTTP 409 yet
 
 - **GIVEN** an appointment already cancelled (cancelledAt = "2026-05-26T14:00:00Z")
 - **WHEN** someone attempts to cancel it again
@@ -375,6 +386,7 @@ English (`src/locales/en_US.json`) and Dutch (`src/locales/nl_NL.json`) translat
 ```
 
 #### Scenario: Dutch cancellation strings resolve
+@e2e exclude not covered, spec drift: l10n/source/nl.json has none of the listed keys ("Refund Status", "Cancellation Fee", "Minimum Notice", "Customer Request", "Late Cancellation"), and no cancellation screen renders them.
 
 - **GIVEN** the app loads with the Dutch locale (`nl_NL`)
 - **WHEN** a cancellation screen renders
@@ -423,6 +435,7 @@ reason. When it is not withdrawable, the answer MUST carry the reason, and the
 portal SHALL show that reason and the ordinary cancellation instead.
 
 #### Scenario: A workshop on a fixed date is exempt
+@e2e exclude covered in part by tests/Unit/Service/WithdrawalServiceTest.php::testAnExemptServiceIsRefusedWithItsReason (phpunit): the answer refuses an exempt service and carries its reason. The portal page wording and the offer of the ordinary cancellation are not asserted by any test.
 
 - GIVEN a consumer booked Workshop bloemschikken 12 oktober, marked exempt as a leisure service on a specific date
 - WHEN the consumer opens the withdrawal link
@@ -446,6 +459,7 @@ recorded as due with its deadline, 14 days after the withdrawal, and listed for
 staff.
 
 #### Scenario: A consumer withdraws a booking with a deposit
+@e2e exclude covered by tests/Unit/Service/WithdrawalWithdrawTest.php::testADepositIsRefundedAndTheBookingCancelledWithoutAFee, ::testADormantAdapterRecordsTheRefundAsDue and ::testTheAcknowledgementIsMailedAndRecorded (phpunit)
 
 - GIVEN M. Visser's appointment on 2026-10-15 with a deposit of EUR 25 paid and a cancellation policy that charges 50 percent within 30 days
 - WHEN she confirms the withdrawal on 2026-09-24

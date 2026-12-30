@@ -22,15 +22,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\AmlBankingChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A transaction dated in year -2 makes the "31 January next year" deadline
  * the unparseable "-1-01-31"; the check then fails closed.
- *
- * @covers \OCA\Shillinq\Standards\Checks\AmlBankingChecks
- * @uses   \OCA\Shillinq\Standards\Checks\CheckFields
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\AmlBankingChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
 final class AmlBankingChecksCoverageTailTest extends TestCase {
 
 	/**

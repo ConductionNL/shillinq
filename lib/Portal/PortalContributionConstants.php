@@ -613,6 +613,53 @@ trait PortalContributionConstants {
 	];
 
 	/**
+	 * A client-portal account's support bundles (periodic hour pools, such as
+	 * 8 support hours a month whose unused hours lapse): the same scope as the
+	 * strip cards, but only pools of kind periodic that count in hours. Not
+	 * listable: a row the site's overview reads for "3 van 8 uur gebruikt"
+	 * and the day unused hours lapse, the day after periodEnd (board
+	 * conduction/PtHomeMkb). rolloverPolicy says whether unused hours lapse.
+	 *
+	 * @spec openspec/changes/client-support-hours/specs/portal-contribution/spec.md
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CLIENT_SUPPORT_HOURS_COLLECTION = [
+		'id' => 'mySupportHours',
+		'register' => 'shillinq',
+		'schema' => 'RetainerPool',
+		'scopeField' => 'clientId',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'via' => [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'externalReference',
+			'targetField' => 'customerId',
+			'match' => 'scopeField',
+		],
+		'filter' => ['poolKind' => ['periodic'], 'retainerRateUnit' => ['hour']],
+		'label' => 'Support hours',
+		'listable' => false,
+		'fields' => [
+			'poolId',
+			'description',
+			'includedHours',
+			'usedHours',
+			'hoursLeft',
+			'periodStart',
+			'periodEnd',
+			'rolloverPolicy',
+			'status',
+		],
+		'fieldConfigs' => [
+			'includedHours' => ['label' => 'Hours in the bundle'],
+			'usedHours' => ['label' => 'Hours used'],
+			'hoursLeft' => ['label' => 'Hours left'],
+			'periodEnd' => ['label' => 'Last day'],
+		],
+	];
+
+	/**
 	 * A client-portal account's own subscriptions: a RecurringInvoiceProfile
 	 * whose customerMasterId is the customer whose externalReference is the
 	 * account's pipelinq.clientId claim (one-hop join). Not listable: rows the
@@ -1115,7 +1162,7 @@ trait PortalContributionConstants {
 	];
 
 	/**
-	 * The read-only supplier (AP-side) manifest; supplierManifest() documents the scoping.
+	 * The supplier (AP-side) manifest: read-only collections plus the acknowledge action on issued orders; supplierManifest() documents the scoping.
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -1130,6 +1177,7 @@ trait PortalContributionConstants {
 				'scopeClaim' => 'supplierId',
 				'label' => 'Purchase orders',
 				'listable' => true,
+				'rowAction' => 'acknowledge-order',
 			],
 			[
 				'id' => 'supplierInvoices',
@@ -1141,7 +1189,23 @@ trait PortalContributionConstants {
 				'listable' => true,
 			],
 		],
-		'actions' => [],
+		'actions' => [
+			// The acknowledge action (portal-supplier-po-acknowledgement): portaliq forwards the
+			// proven row id as orderId, only for an issued order that carries no acknowledgement yet.
+			[
+				'id' => 'acknowledge-order',
+				'label' => 'Acknowledge order',
+				'type' => 'endpoint-forward',
+				'endpoint' => '/apps/shillinq/api/portal/purchase-orders/acknowledge',
+				'method' => 'POST',
+				'minTrust' => 'low',
+				'rowField' => 'orderId',
+				'rowWhen' => [
+					'field' => 'statusCode',
+					'in' => ['sent'],
+				],
+			],
+		],
 		'notifications' => [],
 	];
 

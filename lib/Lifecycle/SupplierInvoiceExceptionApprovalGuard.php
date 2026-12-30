@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ namespace OCA\Shillinq\Lifecycle;
 /**
  * Lets an invoice leave `exception` only through an accepted three-way-match exception.
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.5
  */
 final class SupplierInvoiceExceptionApprovalGuard extends ServerWriteGrantGuard {
 

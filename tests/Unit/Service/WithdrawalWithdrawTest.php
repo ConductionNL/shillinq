@@ -32,6 +32,8 @@ use OCA\Shillinq\Service\Booking\WithdrawalMailer;
 use OCA\Shillinq\Service\WithdrawalService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -163,12 +165,11 @@ final class WithdrawalObjectServiceFake {
 
 /**
  * Withdrawing cancels without a fee, refunds in full, or records the refund as due.
- *
- * @covers \OCA\Shillinq\Service\WithdrawalService
- * @uses   \OCA\Shillinq\Service\CancellationService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Kernel\Model\DepositPaymentResult
  */
+#[CoversClass(\OCA\Shillinq\Service\WithdrawalService::class)]
+#[UsesClass(\OCA\Shillinq\Service\CancellationService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\DepositPaymentResult::class)]
 final class WithdrawalWithdrawTest extends TestCase {
 
 	/**

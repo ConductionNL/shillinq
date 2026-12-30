@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-words-in-the-readers-language/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IL10N;
  * English one English. Everything else (ids, field names, collection
  * references, tones) is left as it is.
  *
- * @spec openspec/changes/portal-words-in-the-readers-language/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 final class PortalManifestWords {
 	/**
@@ -66,7 +66,7 @@ final class PortalManifestWords {
 	 *
 	 * @return array<int|string, mixed> The same manifest in the reader's language.
 	 *
-	 * @spec openspec/changes/portal-words-in-the-readers-language/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function translate(array $manifest): array {
 		foreach ($manifest as $key => $value) {

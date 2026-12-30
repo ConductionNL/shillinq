@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Evaluates booking notification triggers and dispatches via openconnector.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
  */
@@ -100,7 +100,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
 	 */
 	public function evaluateEventTrigger(string $eventType, array $booking): void {
 		$triggers = $this->loadActiveTriggers(eventType: $eventType, bookingId: ($booking['id'] ?? null));
@@ -125,7 +125,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
 	 */
 	private function notifyRecipient(array $event, array $recipient): void {
 		$address = $this->resolveRecipientAddress(role: $recipient['role'], booking: $event['booking']);
@@ -166,6 +166,49 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	}//end notifyRecipient()
 
 	/**
+	 * Hold a rate-limited notification back as a queued delivery for admin review.
+	 *
+	 * @param array{eventType: string, booking: array<mixed>, trigger: array<mixed>} $event   Booking event type, booking payload and the trigger.
+	 * @param string $address The resolved recipient address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
+	 */
+	private function queueForReview(array $event, string $address): void {
+		$this->logger->warning(
+			'Shillinq: notification rate-limited',
+			['bookingId' => (string)($event['booking']['id'] ?? ''), 'triggerType' => $event['eventType']]
+		);
+		$this->recordAuditTrail(
+			notification: $this->heldRecord(event: $event, address: $address),
+			status: 'queued',
+			reason: 'rate limit reached, queued for admin review'
+		);
+	}//end queueForReview()
+
+	/**
+	 * The audit-trail notification of a rate-limited send: no channel or template was chosen.
+	 *
+	 * @param array{eventType: string, booking: array<mixed>, trigger: array<mixed>} $event   Booking event type, booking payload and the trigger.
+	 * @param string $address The resolved recipient address.
+	 *
+	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
+	 */
+	private function heldRecord(array $event, string $address): array {
+		return [
+			'triggerName' => (string)($event['trigger']['name'] ?? $event['eventType']),
+			'triggerType' => $event['eventType'],
+			'bookingId' => (string)($event['booking']['id'] ?? ''),
+			'recipient' => $address,
+			'channel' => '',
+			'templateName' => '',
+		];
+	}//end heldRecord()
+
+	/**
 	 * Whether a notification is rate-limited or a duplicate within the trigger's window; each is logged.
 	 *
 	 * @param array{eventType: string, booking: array<mixed>, trigger: array<mixed>} $event   Booking event type, booking payload and the trigger.
@@ -173,7 +216,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return bool True when the notification must not be sent.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
 	 */
 	private function isThrottled(array $event, string $address): bool {
 		$bookingId = (string)($event['booking']['id'] ?? '');
@@ -190,10 +233,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			rateLimitPerOrganizer: $rateLimitPerOrganizer
 		) === true
 		) {
-			$this->logger->warning(
-				'Shillinq: notification rate-limited',
-				['bookingId' => $bookingId, 'triggerType' => $event['eventType']]
-			);
+			$this->queueForReview(event: $event, address: $address);
 			return true;
 		}
 
@@ -228,7 +268,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
 	 */
 	public function dispatchNotification(array $trigger, array $recipient, array $template, array $booking): void {
 		$this->dispatch(dispatch: new NotificationDispatch(trigger: $trigger, recipient: $recipient, template: $template, booking: $booking));
@@ -246,8 +286,10 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 		$rendered = $this->renderTemplate(template: $dispatch->template, booking: $dispatch->booking, recipient: $dispatch->recipient);
 
 		$retryCount = 0;
+		$failure    = 'all channels exhausted';
 		foreach ($dispatch->channels() as $channel) {
-			if ($this->deliver(message: ['channel' => (string)$channel] + $rendered, dispatch: $dispatch) === true) {
+			$failure = $this->deliver(message: ['channel' => (string)$channel] + $rendered, dispatch: $dispatch);
+			if ($failure === null) {
 				$this->recordAuditTrail(notification: $dispatch->auditRecord(channel: $channel, retryCount: $retryCount), status: 'sent', reason: '');
 				$this->recordReminderSent(dispatch: $dispatch, channel: (string)$channel);
 				return;
@@ -256,7 +298,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			$retryCount++;
 		}
 
-		$this->recordAllChannelsFailed(dispatch: $dispatch, retryCount: $retryCount);
+		$this->recordAllChannelsFailed(dispatch: $dispatch, outcome: ['retryCount' => $retryCount, 'reason' => (string)$failure]);
 
 	}//end dispatch()
 
@@ -267,17 +309,13 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @param array<string,string> $message  The channel, and the rendered subject and body.
 	 * @param NotificationDispatch $dispatch The notification to one recipient.
 	 *
-	 * @return bool True when the channel accepted the notification.
+	 * @return string|null Null when the channel accepted the notification, else why it did not.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.2
 	 */
-	private function deliver(array $message, NotificationDispatch $dispatch): bool {
+	private function deliver(array $message, NotificationDispatch $dispatch): ?string {
 		if ($message['channel'] === 'email' && $this->mailer !== null) {
-			return $this->mailer->send(
-				address: $dispatch->address(),
-				subject: (string)($message['subject'] ?? ''),
-				body: (string)($message['body'] ?? '')
-			);
+			return $this->mailFailure(message: $message, dispatch: $dispatch);
 		}
 
 		return $this->sendViaOpenconnector(
@@ -288,6 +326,29 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			templateId: (string)($dispatch->template['id'] ?? '')
 		);
 	}//end deliver()
+
+	/**
+	 * Mail one notification through Nextcloud's mailer.
+	 *
+	 * @param array<string,string> $message  The rendered subject and body.
+	 * @param NotificationDispatch $dispatch The notification to one recipient.
+	 *
+	 * @return string|null Null when the mail was accepted, else why it was not.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.2
+	 */
+	private function mailFailure(array $message, NotificationDispatch $dispatch): ?string {
+		$sent = $this->mailer->send(
+			address: $dispatch->address(),
+			subject: (string)($message['subject'] ?? ''),
+			body: (string)($message['body'] ?? '')
+		);
+		if ($sent === true) {
+			return null;
+		}
+
+		return $this->mailer->failure();
+	}//end mailFailure()
 
 	/**
 	 * Record a sent reminder on the booking it was for (REQ-BET-011): when and on which channel.
@@ -333,15 +394,15 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * All channels failed — record final failure.
 	 *
 	 * @param NotificationDispatch $dispatch The notification to one recipient.
-	 * @param int $retryCount The failed attempts.
+	 * @param array{retryCount: int, reason: string} $outcome The failed attempts and why the last channel failed.
 	 *
 	 * @return void
 	 */
-	private function recordAllChannelsFailed(NotificationDispatch $dispatch, int $retryCount): void {
+	private function recordAllChannelsFailed(NotificationDispatch $dispatch, array $outcome): void {
 		$this->recordAuditTrail(
-			notification: $dispatch->auditRecord(channel: implode(separator: '/', array: $dispatch->channels()), retryCount: $retryCount),
+			notification: $dispatch->auditRecord(channel: implode(separator: '/', array: $dispatch->channels()), retryCount: $outcome['retryCount']),
 			status: 'failed',
-			reason: 'all channels exhausted'
+			reason: $outcome['reason']
 		);
 
 		$this->logger->error(
@@ -363,7 +424,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-8
 	 */
 	public function recordAuditTrail(array $notification, string $status, string $reason): void {
 		try {
@@ -416,7 +477,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return array{subject: string, body: string}
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	public function renderTemplate(array $template, array $booking, array $recipient): array {
 		$context = $this->buildTemplateContext(booking: $booking, recipient: $recipient);
@@ -439,7 +500,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return array<mixed> Matched recipient rules in evaluation order.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function evaluateRecipientRules(array $rules, array $booking): array {
 		$matched = [];
@@ -471,7 +532,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function evaluateCondition(string $condition, array $booking): bool {
 		$condition = trim($condition);
@@ -505,7 +566,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return bool|null The outcome, or null when unrecognised.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	private function evaluatePatternCondition(string $condition, array $booking): bool|null {
 		$matched = $this->evaluateEqualityCondition(condition: $condition, booking: $booking);
@@ -524,7 +585,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return bool|null The outcome, or null when not an equality expression.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	private function evaluateEqualityCondition(string $condition, array $booking): bool|null {
 		// Pattern: booking.field == 'value'.
@@ -548,7 +609,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return bool|null The outcome, or null when not a numeric comparison.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	private function evaluateNumericCondition(string $condition, array $booking): bool|null {
 		// Pattern: booking.field > numeric.
@@ -575,7 +636,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return bool True if the recipient should NOT receive a notification.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-13
 	 */
 	public function isOptedOut(string $recipient, string $triggerType): bool {
 		try {
@@ -627,7 +688,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return bool True if rate-limited (should NOT send).
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function isRateLimited(
 		string $bookingId,
@@ -763,7 +824,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return bool True if a duplicate send was detected.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function isDuplicate(
 		string $bookingId,
@@ -823,9 +884,9 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	/**
 	 * Send a notification via openconnector's channel adapter API.
 	 *
-	 * Makes an HTTP POST to /openconnector/api/notifications/send. Returns true
-	 * on success (HTTP 2xx), false on any error (adapter unavailable, network
-	 * timeout, non-2xx response) per REQ-BNT-004.
+	 * Makes an HTTP POST to /openconnector/api/notifications/send. Returns null
+	 * on success (HTTP 2xx), else the reason it failed (adapter unavailable,
+	 * network timeout, non-2xx response) per REQ-BNT-004.
 	 *
 	 * @param string $channel Delivery channel: email|sms|chat.
 	 * @param string $recipient Recipient address.
@@ -833,9 +894,9 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @param string $body Rendered notification body.
 	 * @param string $templateId UUID of the template used.
 	 *
-	 * @return bool True on successful dispatch.
+	 * @return string|null Null on successful dispatch, else why it failed.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-5
 	 */
 	public function sendViaOpenconnector(
 		string $channel,
@@ -843,7 +904,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 		string $subject,
 		string $body,
 		string $templateId,
-	): bool {
+	): ?string {
 		$notification = new OpenconnectorNotification(
 			channel: $channel,
 			recipient: $recipient,
@@ -851,30 +912,34 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			body: $body,
 			templateId: $templateId
 		);
-		return $this->postToOpenconnector(notification: $notification);
+		return $this->openconnectorFailure(notification: $notification);
 
 	}//end sendViaOpenconnector()
 
 	/**
-	 * Post a notification to openconnector: true on HTTP 2xx, false on any error.
+	 * Post a notification to openconnector and say why it failed.
 	 *
 	 * @param OpenconnectorNotification $notification The rendered notification on one channel.
 	 *
-	 * @return bool True on successful dispatch.
+	 * @return string|null Null on HTTP 2xx, else the error or the status openconnector answered.
 	 */
-	private function postToOpenconnector(OpenconnectorNotification $notification): bool {
+	private function openconnectorFailure(OpenconnectorNotification $notification): ?string {
 		try {
 			$statusCode = $this->openconnectorStatus(notification: $notification);
-			return ($statusCode >= 200 && $statusCode < 300);
+			if ($statusCode >= 200 && $statusCode < 300) {
+				return null;
+			}
+
+			return 'The ' . $notification->channel . ' adapter answered HTTP ' . $statusCode;
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Shillinq: openconnector send failed',
 				['channel' => $notification->channel, 'exception' => $e->getMessage()]
 			);
-			return false;
+			return $e->getMessage();
 		}//end try
 
-	}//end postToOpenconnector()
+	}//end openconnectorFailure()
 
 	/**
 	 * Make the HTTP POST to openconnector's send endpoint and return its status code.
@@ -909,7 +974,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return array<mixed> Active trigger objects.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-6
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $bookingId is accepted
 	 *     and documented above as filtering "booking-specific triggers that
@@ -955,7 +1020,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return array<mixed> Template object, or empty array if none found.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	private function loadTemplate(string $triggerId, string $eventType): array {
 		try {
@@ -988,7 +1053,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return array<mixed>|null The template, or null.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	private function findTemplateById(string $registerSlug, string $triggerId): array|null {
 		if ($triggerId !== '') {
@@ -1014,7 +1079,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return array<mixed> Template object, or empty array if none found.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	private function findDefaultTemplate(string $registerSlug, string $eventType): array {
 		$results = $this->objectService
@@ -1046,7 +1111,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return string Email, phone, or chat address; empty string if unresolvable.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	private function resolveRecipientAddress(string $role, array $booking): string {
 		return match ($role) {
@@ -1069,7 +1134,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	private function buildTemplateContext(array $booking, array $recipient): array {
 		$context = [];
@@ -1099,7 +1164,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 *
 	 * @return string Rendered text.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	private function substituteVariables(string $text, array $context): string {
 		// Handle {{ variable | date('format') }} filter.

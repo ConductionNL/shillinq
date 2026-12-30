@@ -32,17 +32,17 @@ use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagNotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Shillinq\Reporting\TaggedFileStore
- * @uses   \OCA\Shillinq\Reporting\SystemTagAssigner
- * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreLog
- * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreMessages
- */
+#[CoversClass(\OCA\Shillinq\Reporting\TaggedFileStore::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\SystemTagAssigner::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreMessages::class)]
 final class TaggedFileStoreTest extends TestCase {
 
 	/** @var ISystemTagManager&MockObject Tag lookup and creation. */

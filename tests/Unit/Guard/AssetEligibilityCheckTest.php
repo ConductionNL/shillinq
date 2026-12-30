@@ -20,9 +20,6 @@
  *
  * @spec openspec/specs/bookkeeping-investeringsaftrek/spec.md
  *
- * @covers \OCA\Shillinq\Guard\AssetEligibilityCheck
- * @uses   \OCA\Shillinq\Guard\InvesteringsaftrekEligibilityGuard
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -33,8 +30,12 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\AssetEligibilityCheck;
 use OCA\Shillinq\Guard\InvesteringsaftrekEligibilityGuard as Guard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Guard\AssetEligibilityCheck::class)]
+#[UsesClass(\OCA\Shillinq\Guard\InvesteringsaftrekEligibilityGuard::class)]
 final class AssetEligibilityCheckTest extends TestCase {
 	/**
 	 * Build a check with only the fields a case cares about.

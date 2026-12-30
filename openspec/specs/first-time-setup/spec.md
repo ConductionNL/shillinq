@@ -10,6 +10,7 @@ The setup wizard a new shillinq install walks through before first use. Region a
 shillinq SHALL declare a `setup` block whose `administration` (writes `administration_id`), `region` (writes `legal_region` / `administration_type`) and `rgs-template` (writes `rgs_template`) steps are `required: true`, so the abstract `CnSetupWizard` gates the app until all three are set.
 
 #### Scenario: App is gated until region and administration are chosen
+@e2e exclude covered in part by tests/Unit/Controller/SetupControllerTest.php::testStatusReportsUndoneOnFreshInstall and ::testRunActionSeedRejectedWhenAdministrationMissing (phpunit): a fresh install reports every required step undone and the seed action refuses without an administration. Not asserted: that CnSetupWizard hides the normal navigation, which needs a browser on a fresh install
 
 - **GIVEN** shillinq is enabled with no `administration_id` / `legal_region` / `rgs_template`
 - **WHEN** an admin opens the app
@@ -17,6 +18,7 @@ shillinq SHALL declare a `setup` block whose `administration` (writes `administr
 - **AND** the app's normal navigation SHALL NOT be reachable
 
 #### Scenario: Region choice is explicit and checkable
+@e2e exclude covered by tests/Unit/Controller/SetupControllerTest.php::testSaveConfigPersistsParamsAndSkipsRoute and ::testAChosenRegionClosesTheOrganisationStepAlone (phpunit): the choice is stored under legal_region and the status then reports the organisation step done. The status names that step `organisation`, not `region`
 
 - **GIVEN** the `region` step
 - **WHEN** the admin selects gemeente / provincie / waterschap / zzp / mkb

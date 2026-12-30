@@ -140,9 +140,9 @@ class BankReconciliationGuardGoldenTest extends TestCase {
 				return $data;
 			}//end updateObject()
 		};
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('reg-b');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message, array $context=[]): void {
 				$this->calls[] = ['info', $message, $context];

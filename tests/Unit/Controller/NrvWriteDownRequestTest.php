@@ -39,7 +39,7 @@ final class NrvWriteDownRequestTest extends TestCase {
 	 * @return NrvWriteDownRequest
 	 */
 	private function request(array $params): NrvWriteDownRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default=null) use ($params): mixed {
 				if (array_key_exists($key, $params) === true) {

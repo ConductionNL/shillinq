@@ -34,6 +34,7 @@ All endpoints MUST require authentication via `Authorization: Bearer {api_key}` 
 - **THEN** the response MUST be HTTP 200 with JSON array: `[{serviceId, name, duration, price, description}, ...]`
 
 #### Scenario: Unauthenticated request is rejected
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerTest.php::testServicesReturnsUnauthorisedWithoutHeader and ::testServicesReturnsUnauthorisedWithInvalidBearer (phpunit): both answer 401; the body is {error: "unauthorised", message: "Invalid or missing API key"}, not the {error: "Invalid or missing API key"} the scenario names
 
 - **GIVEN** no API key provided
 - **WHEN** calling the widget API endpoint
@@ -69,6 +70,7 @@ The `GET /slots` endpoint MUST return all available time slots for a given servi
 - **THEN** the response MUST include ETag header and be served from cache (no re-computation)
 
 #### Scenario: Cache is invalidated after appointment creation
+@e2e exclude covered in part by tests/Unit/Service/WidgetServiceTest.php::testABookingInvalidatesTheSlotsOfItsDayOnly (phpunit): a created booking drops the cached slots of its day and a refused one does not; the next GET /slots recomputing is the slot service's own read path, not asserted here
 
 - **GIVEN** cached slots for 2026-05-22
 - **WHEN** a new appointment is created for a slot on 2026-05-22

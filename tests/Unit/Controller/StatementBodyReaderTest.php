@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\StatementBodyReader;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,10 +30,10 @@ use PHPUnit\Framework\TestCase;
  * real upload is read, a CLI request has no JSON body, and a JSON body's
  * contents are base64-decoded only when it says so and decodes cleanly.
  *
- * @covers \OCA\Shillinq\Controller\StatementBodyReader
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\StatementBodyReader::class)]
 final class StatementBodyReaderTest extends TestCase {
 
 	/**

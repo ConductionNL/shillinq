@@ -29,16 +29,17 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Scenario;
 
 use OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The general ledger gives one card per account, narrowed by period and administration.
- *
- * @covers \OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
 final class GeneralLedgerScenariosTest extends TestCase {
 
 	/**
@@ -169,6 +170,8 @@ final class GeneralLedgerScenariosTest extends TestCase {
 	 * running balances 100.00 and 70.00.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-running-balance-per-account
 	 */
 	public function testRunningBalancePerAccount(): void {
 		$generator = $this->generator(
@@ -194,6 +197,8 @@ final class GeneralLedgerScenariosTest extends TestCase {
 	 * Generating for period P2026-03 holds only the lines with that periodId.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-period-filter-narrows-the-lines
 	 */
 	public function testPeriodFilterNarrowsTheLines(): void {
 		$generator = $this->generator(

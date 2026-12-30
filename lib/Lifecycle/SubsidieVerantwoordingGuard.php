@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * x-openregister-lifecycle transitions.approve.requires as
  * OCA\Shillinq\Lifecycle\SubsidieVerantwoordingGuard::canApprove.
  *
- * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
  */
 class SubsidieVerantwoordingGuard {
 	/**
@@ -97,7 +97,7 @@ class SubsidieVerantwoordingGuard {
 	 *
 	 * @return bool True when the accountability report may be approved.
 	 *
-	 * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
 	 */
 	public function canApprove(string $accountabilityId, ?array $object = null): bool {
 		try {
@@ -126,7 +126,7 @@ class SubsidieVerantwoordingGuard {
 	 *
 	 * @return bool True when the accountability report may be approved.
 	 *
-	 * @spec openspec/changes/bookkeeping-subsidie-verantwoording/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-subsidie-verantwoording/specs.md
 	 */
 	private function isApprovable(array $object): bool {
 		$awardedAmount = (float)($object['awardedAmount'] ?? 0.0);

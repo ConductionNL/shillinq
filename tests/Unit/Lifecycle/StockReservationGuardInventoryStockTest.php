@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -144,6 +144,8 @@ class StockReservationGuardInventoryStockTest extends TestCase {
 	 * rewire, is still refused when its reservation exceeds on-hand.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md#scenario-reservation-guard-still-enforced-after-rewire
 	 */
 	public function testRewiredRowReferencingAPipelinqProductIsStillRefused(): void {
 		$stock = [

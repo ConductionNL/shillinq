@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ namespace OCA\Shillinq\Service\Import;
 /**
  * Contract every package import profile implements (REQ-AIM-003).
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
  */
 interface ImportProfileInterface {
 	/**
@@ -41,7 +41,7 @@ interface ImportProfileInterface {
 	 *
 	 * @return string One of xaf-generic / e-boekhouden / exact-online / moneybird / snelstart.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
 	 */
 	public function sourceSystem(): string;
 
@@ -57,7 +57,7 @@ interface ImportProfileInterface {
 	 *
 	 * @return array<int,array<string,mixed>> Normalised ledger-account field maps.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
 	 */
 	public function normalizeLedgerAccounts(array $parsed): array;
 
@@ -74,7 +74,7 @@ interface ImportProfileInterface {
 	 *
 	 * @return array<string,string> normalisedField => csvColumnHeader.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
 	 */
 	public function mapCsvColumns(string $artifact): array;
 
@@ -89,7 +89,7 @@ interface ImportProfileInterface {
 	 *
 	 * @return array<string,mixed> The dialect-corrected structure.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
 	 */
 	public function applyDialectQuirks(array $parsed): array;
 }//end interface

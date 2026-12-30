@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,12 +20,12 @@ use PHPUnit\Framework\TestCase;
  * limits, the pro-rata and adjustment arithmetic, the FEC, NF525 and PT chain
  * records, and the BBV budget, paragraph, asset and task-field contents.
  *
- * @covers \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Support\VatIdShape::class)]
 final class VatBbvLedgerTailChecksBehaviourTest extends TestCase {
 
 	/**

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * and free of IEEE-754 rounding error. The check is fail-closed: any error
  * resolving the customer or summing outstanding invoices denies the issue.
  *
- * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
  */
 class CreditLimitGuard {
 
@@ -84,7 +84,7 @@ class CreditLimitGuard {
 	 *
 	 * @return bool True when issuing keeps the customer within their credit limit
 	 *
-	 * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
 	 */
 	public function requireWithinCreditLimit(array $invoice): bool {
 		if ($this->hasCustomerScope(invoice: $invoice) === false) {
@@ -111,7 +111,7 @@ class CreditLimitGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
 	 */
 	private function hasCustomerScope(array $invoice): bool {
 		$customerNumber = (string)($invoice['customerNumber'] ?? '');
@@ -136,7 +136,7 @@ class CreditLimitGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
 	 */
 	private function withinLimit(CreditLimitRun $run): bool {
 		$customer = $this->findCustomer(run: $run);
@@ -183,7 +183,7 @@ class CreditLimitGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-accounts-receivable-core/specs.md (REQ-007-002)
 	 */
 	private function limitHolds(CreditLimitRun $run, mixed $customer): bool {
 		$creditLimitCents = $customer['creditLimitCents'] ?? null;

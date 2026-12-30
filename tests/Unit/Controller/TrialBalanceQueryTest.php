@@ -16,8 +16,6 @@
  *
  * @spec openspec/specs/bookkeeping-trial-balance/spec.md
  *
- * @covers \OCA\Shillinq\Controller\TrialBalanceQuery
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -28,8 +26,10 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\TrialBalanceQuery;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Controller\TrialBalanceQuery::class)]
 final class TrialBalanceQueryTest extends TestCase {
 	private function query(array $params): TrialBalanceQuery {
 		$request = $this->createMock(IRequest::class);

@@ -31,6 +31,8 @@ use OCA\Shillinq\Service\IntercompanyMatchingService;
 use OCA\Shillinq\Service\SoftCloseExecutor;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -38,17 +40,17 @@ use Psr\Log\NullLogger;
 /**
  * The soft close over the real IntercompanyMatchingService and an in-memory register.
  *
- * @covers \OCA\Shillinq\Service\SoftCloseExecutor
- * @uses   \OCA\Shillinq\Service\IntercompanyMatchingService
- * @uses   \OCA\Shillinq\Service\IntercompanyMatchingCalculator
- * @uses   \OCA\Shillinq\Service\IntercompanyMatchRun
- * @uses   \OCA\Shillinq\Service\SoftCloseRun
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\SoftCloseExecutor::class)]
+#[UsesClass(\OCA\Shillinq\Service\IntercompanyMatchingService::class)]
+#[UsesClass(\OCA\Shillinq\Service\IntercompanyMatchingCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\IntercompanyMatchRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\SoftCloseRun::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class SoftCloseIntercompanyEliminationTest extends TestCase {
 
 	/**

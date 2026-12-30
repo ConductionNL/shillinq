@@ -30,6 +30,7 @@ use OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks;
 use OCA\Shillinq\Standards\Checks\VatChecks;
 use OCA\Shillinq\Standards\RuleCatalogue;
 use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -40,17 +41,17 @@ use ReflectionProperty;
  * catalogue skips a rule file that is not a rules object and rules that are
  * not complete objects.
  *
- * @covers \OCA\Shillinq\Standards\Checks\FinancialStatementsChecks
- * @covers \OCA\Shillinq\Standards\Checks\FinancialStatementsConditions
- * @covers \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
- * @covers \OCA\Shillinq\Standards\Checks\StatementFields
- * @covers \OCA\Shillinq\Standards\Checks\RemainingVatChecks
- * @covers \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
- * @covers \OCA\Shillinq\Standards\Checks\VatChecks
- * @covers \OCA\Shillinq\Standards\RuleCatalogue
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\FinancialStatementsChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\FinancialStatementsConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\NationalReportingTailChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\StatementFields::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\RemainingVatChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\VatChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\RuleCatalogue::class)]
 final class StandardsGuardTailTest extends TestCase {
 
 	/**

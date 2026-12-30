@@ -855,7 +855,7 @@
         },
         "x-openregister-aggregations": {
           "pensionRollForward": {
-            "description": "Declarative shape of the per-period DBO + plan-asset roll-forward. dboClosing carries the opening balance plus all movement buckets; planAssetsClosing rolls the asset side; netPensionMovementPL and netPensionMovementOCI partition the period charge into the disjoint P&L and OCI buckets per IAS 19R. When the OpenRegister aggregation engine cannot express the prior-period carry, the same arithmetic is recomputed from the prior PensionMovement closing balance + current ActuarialValuation via the real ObjectService API.",
+            "description": "Declarative shape of the per-period DBO + plan-asset roll-forward. dboClosing carries the opening balance plus all movement buckets; planAssetsClosing rolls the asset side; netPensionMovementPL and netPensionMovementOCI partition the period charge into the disjoint P&L and OCI buckets per IAS 19R. When the OpenRegister aggregation engine cannot express the prior-period carry, the same arithmetic is recomputed from the prior PensionMovement closing balance + current ActuarialValuation via the real ObjectService API. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "PensionMovement",
             "groupBy": [
               "PensionMovement.plan",
@@ -1039,7 +1039,7 @@
         },
         "x-openregister-aggregations": {
           "pensionSensitivityDeltas": {
-            "description": "Declarative shape of the per-assumption sensitivity recomputation. For each of the eight standard deltas the base DBO + service cost are recomputed and the difference stored as effectOnDBO / effectOnServiceCost. When the engine cannot recompute the actuarial base, the actuaris-supplied effect is entered directly and validated for completeness (eight lines per DB valuation).",
+            "description": "Declarative shape of the per-assumption sensitivity recomputation. For each of the eight standard deltas the base DBO + service cost are recomputed and the difference stored as effectOnDBO / effectOnServiceCost. When the engine cannot recompute the actuarial base, the actuaris-supplied effect is entered directly and validated for completeness (eight lines per DB valuation). BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "PensionAssumptionSensitivity",
             "groupBy": [
               "PensionAssumptionSensitivity.valuation",
@@ -1234,7 +1234,7 @@
         },
         "x-openregister-aggregations": {
           "pensionDisclosureGeneration": {
-            "description": "Declarative shape of the disclosure-table generation. Consumes the completed PensionMovement (DBO + asset movement, P&L/OCI split), PensionAssetDetail (category + fair-value level) and PensionAssumptionSensitivity (eight sensitivity lines) records for the plan on the valuation date and emits a single PensionDisclosureTabel with all IAS 19 §135–149 line items. When the engine cannot template the merge, the same structure is built from the source records via the real ObjectService API.",
+            "description": "Declarative shape of the disclosure-table generation. Consumes the completed PensionMovement (DBO + asset movement, P&L/OCI split), PensionAssetDetail (category + fair-value level) and PensionAssumptionSensitivity (eight sensitivity lines) records for the plan on the valuation date and emits a single PensionDisclosureTabel with all IAS 19 §135–149 line items. When the engine cannot template the merge, the same structure is built from the source records via the real ObjectService API. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "PensionMovement",
             "join": {
               "from": "PensionMovement.plan",

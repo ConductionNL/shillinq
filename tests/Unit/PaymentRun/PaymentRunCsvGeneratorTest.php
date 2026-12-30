@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/payment-run-sepa-export/specs/payment-run-sepa-export/spec.md
+ * @spec openspec/specs/payment-run-sepa-export/spec.md
  */
 
 declare(strict_types=1);
@@ -82,6 +82,8 @@ class PaymentRunCsvGeneratorTest extends TestCase {
 	 * HAPPY: header + one data row per line, with matching amount + IBAN.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-csv-mirrors-the-payment-lines
 	 */
 	public function testHeaderAndOneRowPerLine(): void {
 		$generator = new PaymentRunCsvGenerator();

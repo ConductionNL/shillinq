@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use Throwable;
 /**
  * The OpenRegister reads and writes of the administration backup scheduler.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
  */
 final class AdministrationBackupStore {
 	/**
@@ -82,7 +82,7 @@ final class AdministrationBackupStore {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 */
 	public function fetchAdministrations(): array {
 		$result = [];
@@ -124,7 +124,7 @@ final class AdministrationBackupStore {
 	 *
 	 * @return bool Whether it was persisted.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-15
 	 */
 	public function saveRun(array $record): bool {
 		try {
