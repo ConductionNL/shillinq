@@ -24,6 +24,8 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SubscriptionCancellationService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -175,12 +177,11 @@ final class SubscriptionTransitionEngineFake {
 
 /**
  * A customer ends their own running subscription; nobody else's.
- *
- * @covers \OCA\Shillinq\Service\SubscriptionCancellationService
- * @uses   \OCA\Shillinq\Portal\PortalSubjectResolver
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Lifecycle\CancellationReasonGuard
  */
+#[CoversClass(\OCA\Shillinq\Service\SubscriptionCancellationService::class)]
+#[UsesClass(\OCA\Shillinq\Portal\PortalSubjectResolver::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\CancellationReasonGuard::class)]
 final class SubscriptionCancellationServiceTest extends TestCase {
 	private const SUBJECT = '10000000-0000-4000-8000-000000000001';
 	private const CUSTOMER = '20000000-0000-4000-8000-000000000002';

@@ -28,6 +28,7 @@ use OCA\Shillinq\Kernel\Model\TimelineEventDto;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,10 +44,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * id is read from whichever accessor the saved entity has, a save with no id
  * schedules nothing, a scheduler that refuses is logged, and anything else
  * that throws falls back to a warning. A mutable timestamp is stored in UTC.
- *
- * @covers \OCA\Shillinq\Service\Pipelinq\PersistentTimelineRetryQueue
- * @uses \OCA\Shillinq\Kernel\Model\TimelineEventDto
  */
+#[CoversClass(\OCA\Shillinq\Service\Pipelinq\PersistentTimelineRetryQueue::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\TimelineEventDto::class)]
 #[UsesClass(UtcIso::class)]
 #[UsesClass(SavedObjectId::class)]
 final class PersistentTimelineRetryQueueEdgesTest extends TestCase {

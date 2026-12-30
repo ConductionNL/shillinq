@@ -26,7 +26,7 @@ because the evaluator does not parse it and the field silently never computes.
   the JSON-AST `{ "prop": "@ref.rate.dailyRate" }`
 
 #### Scenario: A relatedObject FK read is converted to @ref mode relatedObject
-@e2e exclude spec and register differ: the shipped DepreciationSchedule.bookValue keeps the string expression "asset.acquisitionCost - accumulatedDepreciation" with the reference entry (schema FixedAsset, mode relatedObject, field assetRef) but no materialise flag and no JSON-AST expression; a story to reconcile the two is needed before a test can assert the scenario
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testDepreciationBookValueReadsItsAssetThroughARelatedObjectReference (phpunit)
 
 - **GIVEN** a calc `DepreciationSchedule.bookValue` declared as the string
   `"relatedObject('FixedAsset', assetRef).purchaseCost - accumulatedDepreciation"`

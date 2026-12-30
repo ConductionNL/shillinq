@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Lifecycle\GLReversalGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,11 +32,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The guard reads the linked GLTransaction from the configured register,
  * and denies a void when it is missing or the lookup fails.
- *
- * @covers \OCA\Shillinq\Lifecycle\GLReversalGuard
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\GLReversalGuard::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class GLReversalGuardLookupTest extends TestCase {
 
 	/**

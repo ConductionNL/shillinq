@@ -30,6 +30,8 @@ use OCA\Shillinq\Service\Asset\FixedAssetDepreciation;
 use OCA\Shillinq\Service\Asset\ReinvestmentReserves;
 use OCA\Shillinq\Service\PublicSector\ReserveBalances;
 use OCA\Shillinq\Service\Usage\MeterReadingRating;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,14 +39,14 @@ use PHPUnit\Framework\TestCase;
  * method and returns what the service returns; the previous data, the
  * parameters and the action name play no part.
  *
- * @covers \OCA\Shillinq\Lifecycle\Action\ApplyReinvestmentReserveAction
- * @covers \OCA\Shillinq\Lifecycle\Action\ExtraDepreciationAction
- * @covers \OCA\Shillinq\Lifecycle\Action\RateMeterReadingAction
- * @covers \OCA\Shillinq\Lifecycle\Action\RealiseReserveMutationAction
- * @covers \OCA\Shillinq\Lifecycle\Action\ReviseDepreciationAction
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\ApplyReinvestmentReserveAction::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\ExtraDepreciationAction::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\RateMeterReadingAction::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\RealiseReserveMutationAction::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\ReviseDepreciationAction::class)]
 final class SingleServiceActionsTest extends TestCase {
 
 	private const OBJECT = ['id' => 'obj-1', 'amount' => 1200.0];
@@ -77,10 +79,10 @@ final class SingleServiceActionsTest extends TestCase {
 	 * @param string       $method       The service method.
 	 * @param string       $argument     The parameter name of that method.
 	 *
-	 * @dataProvider actions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('actions')]
 	public function testTheObjectGoesToTheServiceAndItsAnswerComesBack(string $actionClass, string $serviceClass, string $method, string $argument): void {
 		$service = $this->createMock($serviceClass);
 		$service->expects($this->once())->method($method)->with(self::OBJECT)->willReturn(self::RESULT);

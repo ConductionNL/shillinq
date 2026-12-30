@@ -39,6 +39,8 @@ use OCA\Shillinq\Service\External\TreasuryRate\LogTreasuryRateAdapter;
 use OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateAdapterInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,13 +50,12 @@ use RuntimeException;
 
 /**
  * Unit tests for ConnectionReportService.
- *
- * @covers \OCA\Shillinq\Service\ConnectionReportService
- * @uses   \OCA\Shillinq\Service\External\DepositPayment\LogDepositPaymentAdapter
- * @uses   \OCA\Shillinq\Service\External\Digipoort\LogDigipoortSbrAdapter
- * @uses   \OCA\Shillinq\Service\External\Digipoort\DigipoortSubmissionResult
- * @uses   \OCA\Shillinq\Service\External\TreasuryRate\LogTreasuryRateAdapter
  */
+#[CoversClass(\OCA\Shillinq\Service\ConnectionReportService::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\DepositPayment\LogDepositPaymentAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Digipoort\LogDigipoortSbrAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Digipoort\DigipoortSubmissionResult::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\TreasuryRate\LogTreasuryRateAdapter::class)]
 class ConnectionReportServiceTest extends TestCase {
 
 	/**

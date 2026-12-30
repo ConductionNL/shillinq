@@ -28,15 +28,16 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SDD-011: a draft batch from the open invoices with a mandate.
- *
- * @covers \OCA\Shillinq\Service\Receivables\DirectDebitBatchService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\SettingsService
  */
+#[CoversClass(\OCA\Shillinq\Service\Receivables\DirectDebitBatchService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
 class DirectDebitBatchServiceTest extends TestCase {
 
 	private const ADMIN = 'adm-1';

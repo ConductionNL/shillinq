@@ -38,6 +38,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -45,15 +47,14 @@ use RuntimeException;
 /**
  * REQ-SDD-011 / REQ-SDD-012: propose and download, each refused outside the
  * caller's administrations.
- *
- * @covers \OCA\Shillinq\Controller\DirectDebitBatchController
- * @uses   \OCA\Shillinq\Service\Receivables\DirectDebitBatchService
- * @uses   \OCA\Shillinq\Service\Receivables\DirectDebitFileService
- * @uses   \OCA\Shillinq\Receivables\SepaPain008Generator
- * @uses   \OCA\Shillinq\Receivables\SepaPain008Validator
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Controller\DirectDebitBatchController::class)]
+#[UsesClass(\OCA\Shillinq\Service\Receivables\DirectDebitBatchService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Receivables\DirectDebitFileService::class)]
+#[UsesClass(\OCA\Shillinq\Receivables\SepaPain008Generator::class)]
+#[UsesClass(\OCA\Shillinq\Receivables\SepaPain008Validator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class DirectDebitBatchControllerTest extends TestCase {
 
 	/**

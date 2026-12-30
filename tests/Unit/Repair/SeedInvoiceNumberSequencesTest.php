@@ -29,17 +29,18 @@ use OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\Lock\ILockingProvider;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * REQ-SIIC-001 migration: each series starts after the numbers already in use.
- *
- * @covers \OCA\Shillinq\Repair\SeedInvoiceNumberSequences
- * @uses   \OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService
- * @uses   \OCA\Shillinq\Service\Sales\InvoiceNumberPattern
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Repair\SeedInvoiceNumberSequences::class)]
+#[UsesClass(\OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Sales\InvoiceNumberPattern::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class SeedInvoiceNumberSequencesTest extends TestCase {
 	/**
 	 * Run the step over the given records on 1 October 2026.

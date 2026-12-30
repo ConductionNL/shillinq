@@ -21,6 +21,9 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Bank\LifecycleFaithfulTransitionEngine;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -28,16 +31,15 @@ use Psr\Container\ContainerInterface;
  * REQ-GRC-007 / REQ-GRC-008: a joint arrangement allocation run over the real
  * GRAllocationRun lifecycle, real-shaped GL lines and participants, with the
  * run and its invoices validated against the merged register schema.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\JointArrangementAllocation
- * @covers \OCA\Shillinq\Lifecycle\Action\JointArrangementAllocationAction
- * @uses   \OCA\Shillinq\Service\PublicSector\PublicSectorRecords
- * @uses   \OCA\Shillinq\Service\LedgerActuals
- * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses \OCA\Shillinq\Service\SettingsService
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\JointArrangementAllocation::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\JointArrangementAllocationAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\PublicSector\PublicSectorRecords::class)]
+#[UsesClass(\OCA\Shillinq\Service\LedgerActuals::class)]
+#[UsesClass(\OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
 final class JointArrangementAllocationTest extends TestCase {
 
 	private const KEY = '55555555-0001-4000-8000-000000000001';
@@ -428,12 +430,12 @@ final class JointArrangementAllocationTest extends TestCase {
 	 * A run without its fields, with an unknown key or with no participant to
 	 * split over is refused with the reason.
 	 *
-	 * @dataProvider refusedRuns
 	 *
 	 * @param array<string,mixed> $overrides The run fields changed.
 	 * @param string              $message   The refusal.
 	 * @param bool                $noShares  Whether every participant is archived first.
 	 */
+	#[DataProvider('refusedRuns')]
 	public function testAnIncompleteRunIsRefused(array $overrides, string $message, bool $noShares = false): void {
 		$this->seed();
 		if ($noShares === true) {

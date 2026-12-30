@@ -48,6 +48,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -782,12 +783,11 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider refusedAppCallers
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-010)
 	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-an-app-without-the-grant-is-refused
 	 */
-	#[\PHPUnit\Framework\Attributes\DataProvider('refusedAppCallers')]
+	#[DataProvider('refusedAppCallers')]
 	public function testAnAppThatIsNotGrantedIsRefusedAndNothingIsWritten(string $appId, array $appGrants, array $enabledApps): void {
 		$provider = $this->makeAppProvider(appGrants: $appGrants, enabledApps: $enabledApps);
 

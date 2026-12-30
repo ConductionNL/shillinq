@@ -26,17 +26,18 @@ use OCA\Shillinq\Reporting\StatementCalculator;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Cash flow movements, account lookups, trial balance line ordering and fallbacks.
- *
- * @covers \OCA\Shillinq\Reporting\StatementCalculator
- * @uses   \OCA\Shillinq\Service\FiscalYearContextService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Reporting\StatementPeriods
  */
+#[CoversClass(\OCA\Shillinq\Reporting\StatementCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\FiscalYearContextService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
 class StatementCalculatorMovementsTest extends TestCase {
 
 	/**

@@ -184,11 +184,11 @@ The `RepaymentInstallment` schema MUST declare:
 
 | Field | Type | Required | Purpose |
 |---|---|---|---|
-| `subsidieId` | string | Yes | FK back to `Subsidie.id` |
+| `subsidyId` | string | Yes | FK back to `Subsidie.id` |
 | `installmentNumber` | integer | Yes | Sequential (1, 2, 3…) |
 | `dueDate` | date | Yes | When this instalment is due |
 | `amount` | number | Yes | Instalment amount |
-| `state` | enum | Yes | `scheduled`, `paid`, `overdue`, `cancelled` |
+| `status` | enum | No (defaults to `pending`) | `pending`, `due`, `overdue`, `paid`, `cancelled` |
 | `paidDate` | date | No | Set on transition to `paid` |
 | `journalEntryId` | string | No | Back-reference to the T1 journal entry posting the receipt |
 
@@ -205,7 +205,7 @@ The `RepaymentInstallment` schema MUST declare:
 @e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an instalment with `dueDate: "2026-03-15"` and
-  `state: "scheduled"`
+  `status: "pending"`
 - **WHEN** today is 2026-03-16
 - **THEN** the instalment's calculated `isOverdue` derived field
   MUST be `true` AND a notification SHOULD fire (per

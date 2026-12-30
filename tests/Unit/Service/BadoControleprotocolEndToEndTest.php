@@ -55,6 +55,8 @@ use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -67,8 +69,6 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Shillinq\Service\BadoControleprotocolService
- * @covers \OCA\Shillinq\Service\AccountantsdossierExportService
  *
  * The materialiteit/tolerantie arithmetic is deliberately exercised through the
  * REAL calculator (see the walkthrough above) rather than a stub, so it is a
@@ -78,7 +78,6 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * sigil in prose — PHPUnit parses docblock text as metadata and reports the
  * bare mention as "is invalid".)
  *
- * @uses \OCA\Shillinq\Service\BadoControleprotocolCalculator
  *
  * ObjectIdentifier is the same shape of collaborator, and it only became
  * REACHABLE with the ADR-084 rewiring in this branch. Both subjects resolve a
@@ -86,13 +85,15 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * AccountantsdossierExportService:892); until the seeded store was reconnected
  * the lookup short-circuited before it, so the class never executed and the
  * strict-coverage check had nothing to report. It is used, not covered.
- *
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\DossierSummaryRenderer
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\BadoControleprotocolService::class)]
+#[CoversClass(\OCA\Shillinq\Service\AccountantsdossierExportService::class)]
+#[UsesClass(\OCA\Shillinq\Service\BadoControleprotocolCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\DossierSummaryRenderer::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class BadoControleprotocolEndToEndTest extends TestCase {
 
 	/**

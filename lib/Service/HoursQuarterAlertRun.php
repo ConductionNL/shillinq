@@ -41,6 +41,13 @@ class HoursQuarterAlertRun {
 	private const ALERT_SCHEMA = 'UrenAlert';
 
 	/**
+	 * How many days back a missed quarter end is still caught up.
+	 *
+	 * @var int
+	 */
+	private const CATCH_UP_DAYS = 3;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PublicSectorRecords $records Reads and saves register objects
@@ -62,13 +69,14 @@ class HoursQuarterAlertRun {
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-003-drempel-alerts-op-kritieke-momenten
 	 */
 	public function run(string $today): array {
-		$counts = ['years' => 0, 'saved' => 0, 'alreadySaved' => 0];
-		if ($this->alerts->isKwartaalEinde(date: $today) === false) {
+		$counts     = ['years' => 0, 'saved' => 0, 'alreadySaved' => 0];
+		$quarterEnd = $this->latestQuarterEnd(today: $today);
+		if ($quarterEnd === null) {
 			return $counts;
 		}
 
-		foreach ($this->years(today: $today) as $year) {
-			[$saved, $alreadySaved] = $this->saveYear(year: $year, today: $today);
+		foreach ($this->years(today: $quarterEnd) as $year) {
+			[$saved, $alreadySaved] = $this->saveYear(year: $year, today: $quarterEnd);
 			$counts['years']++;
 			$counts['saved']        += $saved;
 			$counts['alreadySaved'] += $alreadySaved;
@@ -77,6 +85,33 @@ class HoursQuarterAlertRun {
 		return $counts;
 
 	}//end run()
+
+	/**
+	 * The latest quarter end from the given day back over the catch-up days, or null when there is none.
+	 *
+	 * A cron that runs late still finds the quarter end it missed.
+	 *
+	 * @param string $today The day, as Y-m-d
+	 *
+	 * @return string|null The quarter end, as Y-m-d
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#requirement-req-urc-003-drempel-alerts-op-kritieke-momenten
+	 */
+	private function latestQuarterEnd(string $today): ?string {
+		$day = \DateTimeImmutable::createFromFormat('!Y-m-d', $today);
+		if ($day === false) {
+			return null;
+		}
+
+		for ($back = 0; $back <= self::CATCH_UP_DAYS; $back++) {
+			$date = $day->modify('-'.$back.' days')->format('Y-m-d');
+			if ($this->alerts->isKwartaalEinde(date: $date) === true) {
+				return $date;
+			}
+		}
+
+		return null;
+	}//end latestQuarterEnd()
 
 	/**
 	 * The hours-criterion years of the calendar year of a day.

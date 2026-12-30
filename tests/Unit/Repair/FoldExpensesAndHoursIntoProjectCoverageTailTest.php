@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Repair;
 
 use OCA\Shillinq\Repair\FoldExpensesAndHoursIntoProject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A touched project key without a loaded project is skipped and nothing is saved.
- *
- * @covers \OCA\Shillinq\Repair\FoldExpensesAndHoursIntoProject
  */
+#[CoversClass(\OCA\Shillinq\Repair\FoldExpensesAndHoursIntoProject::class)]
 final class FoldExpensesAndHoursIntoProjectCoverageTailTest extends TestCase {
 
 	/**

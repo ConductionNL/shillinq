@@ -33,20 +33,20 @@ use OCA\Shillinq\Service\Deferral\DeferralService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\SoftCloseExecutor;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Shillinq\Service\Accrual\AccrualBooking
- * @covers \OCA\Shillinq\Service\SoftCloseExecutor
- * @uses   \OCA\Shillinq\Service\SoftCloseRun
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\Deferral\DeferralService
- * @uses   \OCA\Shillinq\Service\Deferral\DeferralPlan
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- */
+#[CoversClass(\OCA\Shillinq\Service\Accrual\AccrualBooking::class)]
+#[CoversClass(\OCA\Shillinq\Service\SoftCloseExecutor::class)]
+#[UsesClass(\OCA\Shillinq\Service\SoftCloseRun::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\Deferral\DeferralService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Deferral\DeferralPlan::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class AccrualBookingTest extends TestCase {
 
 	/**

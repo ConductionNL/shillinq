@@ -5,5 +5,5 @@
 - [x] 1.3 Replace the class-name strings with `::class` (FX revaluation, trial balance; the two nonexistent classes are gone).
 - [x] 1.4 Lease postings and revenue cut-off reported as skipped with their reason.
 - [x] 2.1 Unit tests in `SoftCloseExecutorTest` for each scenario.
-- [ ] 3.1 Revenue cut-off posting through `RevenueRecognitionService` (follow-up story ConductionNL/shillinq#4367).
-- [ ] 3.2 Archive this change after the merge.
+- [x] 3.1 Revenue cut-off posting through `RevenueRecognitionService` (built by ConductionNL/shillinq#4367, PR #4425, merged).
+- [x] 3.2 Archive this change after the merge.

@@ -246,6 +246,11 @@
      "channel",
      "refundStatus"
     ],
+    "authorization": {
+     "create": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"],
+     "read": ["shillinq_admin", "shillinq_ar_controller", "shillinq_auditor", "shillinq_bookkeeper", "shillinq_controller"],
+     "update": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"]
+    },
     "properties": {
      "appointmentId": {
       "type": "string",

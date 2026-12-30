@@ -11,33 +11,33 @@ namespace OCA\Shillinq\Tests\Unit\PaymentPlan;
 
 use OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException;
 use OCA\Shillinq\PaymentPlan\PaymentPlanService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
 
 /**
  * RW124 probe: assertNotInOpenPlan over the magic-accessor, OR-faithful store.
- *
- * @coversNothing
  */
+#[CoversNothing]
 /**
  * An invoice already on an open payment plan is refused, over the shared
  * stub's OpenRegister-like scope.
- *
- * @covers \OCA\Shillinq\PaymentPlan\PaymentPlanService
- * @uses   \OCA\Shillinq\PaymentPlan\PaymentPlanAllocator
- * @uses   \OCA\Shillinq\PaymentPlan\PaymentPlanMailer
- * @uses   \OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException
- * @uses   \OCA\Shillinq\PaymentPlan\PaymentPlanSchedule
- * @uses   \OCA\Shillinq\Service\DunningRunService
- * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\SettingsService
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses \OCA\Shillinq\Service\Dunning\DunningRecords
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\Dunning\DunningRecords::class)]
+#[CoversClass(\OCA\Shillinq\PaymentPlan\PaymentPlanService::class)]
+#[UsesClass(\OCA\Shillinq\PaymentPlan\PaymentPlanAllocator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentPlan\PaymentPlanMailer::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException::class)]
+#[UsesClass(\OCA\Shillinq\PaymentPlan\PaymentPlanSchedule::class)]
+#[UsesClass(\OCA\Shillinq\Service\DunningRunService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Service\Dunning\DunningRecords::class)]
 final class Rw124OpenPlanProbeTest extends TestCase {
 	use PaymentPlanFixture;
 

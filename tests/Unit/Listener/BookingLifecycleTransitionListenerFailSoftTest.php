@@ -32,6 +32,8 @@ use OCA\Shillinq\Listener\BookingLifecycleTransitionListener;
 use OCA\Shillinq\Service\Pipelinq\PipelinqAdminNotifier;
 use OCA\Shillinq\Service\Pipelinq\PipelinqContactAdapter;
 use OCA\Shillinq\Service\Pipelinq\TimelineRetryQueue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,11 +41,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Only a transition event is handled, and an adapter that throws while
  * publishing is logged as an error and swallowed so the booking commits.
- *
- * @covers \OCA\Shillinq\Listener\BookingLifecycleTransitionListener
- * @uses   \OCA\Shillinq\Listener\BookingTimelineFields
- * @uses   \OCA\Shillinq\Kernel\Model\TimelineEventDto
  */
+#[CoversClass(\OCA\Shillinq\Listener\BookingLifecycleTransitionListener::class)]
+#[UsesClass(\OCA\Shillinq\Listener\BookingTimelineFields::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\TimelineEventDto::class)]
 final class BookingLifecycleTransitionListenerFailSoftTest extends TestCase {
 	/**
 	 * The pipelinq adapter.

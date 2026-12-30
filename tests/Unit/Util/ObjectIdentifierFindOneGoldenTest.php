@@ -11,6 +11,7 @@ namespace OCA\Shillinq\Tests\Unit\Util;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
@@ -19,9 +20,8 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  * Golden record of findOne() over object-service doubles that do not report
  * their register and schema: every call with its arguments, and the result,
  * for uuid hits, misses, fallbacks, empty answers, entities and failures.
- *
- * @covers \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ObjectIdentifierFindOneGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../../fixtures/golden/object-identifier-find-one.json';

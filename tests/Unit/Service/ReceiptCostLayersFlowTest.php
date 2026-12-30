@@ -34,6 +34,8 @@ use OCA\Shillinq\Service\SchemaRecordStore;
 use OCA\Shillinq\Service\StockMovePosting;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,20 +43,20 @@ use Psr\Log\LoggerInterface;
 require_once __DIR__ . '/InMemoryObjectService.php';
 
 /**
- * @covers \OCA\Shillinq\Service\StockMovePosting
- * @uses   \OCA\Shillinq\Service\FifoValuationService
- * @uses   \OCA\Shillinq\Service\RecordStoreLog
- * @uses   \OCA\Shillinq\Service\RegisterBinding
- * @uses   \OCA\Shillinq\Service\SchemaRecordStore
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Service\FifoIssueAllocation
- * @uses \OCA\Shillinq\Service\InventoryValuationStore
- * @uses \OCA\Shillinq\Service\StockMoveValuationKey
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\StockMovePosting::class)]
+#[UsesClass(\OCA\Shillinq\Service\FifoValuationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecordStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
+#[UsesClass(\OCA\Shillinq\Service\SchemaRecordStore::class)]
+#[UsesClass(\OCA\Shillinq\Service\FifoIssueAllocation::class)]
+#[UsesClass(\OCA\Shillinq\Service\InventoryValuationStore::class)]
+#[UsesClass(\OCA\Shillinq\Service\StockMoveValuationKey::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class ReceiptCostLayersFlowTest extends TestCase {
 
 	/**

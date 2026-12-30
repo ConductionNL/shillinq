@@ -114,6 +114,11 @@
                         }
                     }
                 },
+                "authorization": {
+                    "create": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"],
+                    "read": ["shillinq_admin", "shillinq_ar_controller", "shillinq_auditor", "shillinq_bookkeeper", "shillinq_controller"],
+                    "update": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"]
+                },
                 "properties": {
                     "channelId": {
                         "type": "string",
@@ -391,6 +396,11 @@
                 "x-openregister-audit-trail": {
                     "enabled": true,
                     "description": "Every create, update and delete of a web shop channel is written to OpenRegister's immutable audit trail."
+                },
+                "authorization": {
+                    "create": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"],
+                    "read": ["shillinq_admin", "shillinq_ar_controller", "shillinq_auditor", "shillinq_bookkeeper", "shillinq_controller"],
+                    "update": ["shillinq_admin", "shillinq_ar_controller", "shillinq_bookkeeper", "shillinq_controller"]
                 },
                 "properties": {
                     "name": {

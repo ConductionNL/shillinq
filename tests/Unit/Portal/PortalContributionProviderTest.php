@@ -29,7 +29,7 @@
  * type, instance-local relative endpoint, method, minTrust), that both
  * `salesInvoices` and `paymentRequests` reference it as a `rowAction`, that
  * `confirmationSummary` joins the `paymentRequests` field whitelist, and that
- * the `supplier` / `accountant` manifests keep empty `actions`.
+ * the `accountant` manifest keeps empty `actions` and the `supplier` manifest carries only the acknowledge action.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Portal
@@ -664,8 +664,17 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertIsArray($manifest);
 		$this->assertNotSame('Shillinq', $manifest['label']);
-		$this->assertSame([], $manifest['actions']);
+		$this->assertSame(['acknowledge-order'], array_column($manifest['actions'], 'id'));
 		$this->assertSame([], $manifest['notifications']);
+
+		$acknowledge = $manifest['actions'][0];
+		$this->assertSame(
+			['endpoint-forward', '/apps/shillinq/api/portal/purchase-orders/acknowledge', 'POST', 'orderId', ['field' => 'statusCode', 'in' => ['sent']]],
+			[$acknowledge['type'], $acknowledge['endpoint'], $acknowledge['method'], $acknowledge['rowField'], $acknowledge['rowWhen']]
+		);
+		$byId = array_column($manifest['collections'], null, 'id');
+		$this->assertSame('acknowledge-order', $byId['purchaseOrders']['rowAction']);
+		$this->assertArrayNotHasKey('rowAction', $byId['supplierInvoices']);
 
 		$this->assertSame(
 			['purchaseOrders', 'supplierInvoices'],

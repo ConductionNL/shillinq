@@ -25,16 +25,17 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\PaymentActionAppGrant;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An app may act only when the admin-granted list names it for that action
  * and the app is enabled.
  *
- * @covers \OCA\Shillinq\Service\PaymentActionAppGrant
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\PaymentActionAppGrant::class)]
 final class PaymentActionAppGrantTest extends TestCase {
 
 	/**

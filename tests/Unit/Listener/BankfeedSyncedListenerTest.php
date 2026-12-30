@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\Shillinq\Listener\BankfeedSyncedListener;
 use OCA\Shillinq\Service\Bank\BankfeedIntakeService;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,8 @@ use Psr\Log\LoggerInterface;
  * Only a created `transactions.synced` CloudEvent in integriq's event schema
  * with array data is ingested, and the outcome is logged; a failing intake
  * is logged as a warning and swallowed.
- *
- * @covers \OCA\Shillinq\Listener\BankfeedSyncedListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\BankfeedSyncedListener::class)]
 final class BankfeedSyncedListenerTest extends TestCase {
 	/**
 	 * The schema resolver.

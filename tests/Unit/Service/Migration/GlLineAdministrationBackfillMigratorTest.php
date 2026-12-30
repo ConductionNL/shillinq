@@ -33,14 +33,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Migration;
 
 use OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests the pure migration core: resolve + stamp + count-abort + completeness.
- *
- * @covers \OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator
  */
+#[CoversClass(\OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator::class)]
 final class GlLineAdministrationBackfillMigratorTest extends TestCase {
 
 	/**

@@ -192,9 +192,15 @@ for an id that is no longer orphaned is a stale exception per
 `nav-reachability-gate` REQ-NAVR-003, and this change is the one responsible
 for pruning these 25 specifically.
 
-#### Scenario: All 25 IA-gap baseline entries are pruned
-@e2e exclude spec drift, not yet true: tests/nav-reachability-baseline.json still carries nine of the IA-gap entries marked "to be resolved by nav-six-clusters" (for example `KostenpostDetail`, `IPAssetValuationDetail`, `ReconciliationReportDetail`, `ReviewWorkflowDetail`, `CashflowWeekDetail`), so the check passes only because they are still baselined; the scenario holds once they are resolved and removed
+A page that cannot get a menu entry or link stays in the baseline with a
+reason that names the cause and never says it waits on this change.
+`BookingsForm` is drawn inline in the calendar page's side panel, and the
+consolidated detail pages `CostCenterDetail`, `CostObjectDetail` and
+`ConsolidationsDetail` are reached by their own URL after the duplicate index
+pages were merged into the canonical ones.
 
+#### Scenario: All 25 IA-gap baseline entries are pruned
+@e2e exclude covered by tests/vitest/validateNavReachability.spec.js::names no exception as waiting on nav-six-clusters (vitest)
 - **GIVEN** `tests/nav-reachability-baseline.json` as seeded by
   `nav-reachability-gate`, carrying the 25 IA-gap ids in its `exceptions`
   map

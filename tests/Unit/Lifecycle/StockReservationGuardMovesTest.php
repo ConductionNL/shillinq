@@ -24,6 +24,8 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\StockReservationGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,12 +39,11 @@ use RuntimeException;
  *
  * The register is an in-memory InventoryStock table behind the object
  * service double; nothing else is mocked but the logger and app config.
- *
- * @covers \OCA\Shillinq\Lifecycle\StockReservationGuard
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\StockReservationGuard::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class StockReservationGuardMovesTest extends TestCase {
 
 	/**

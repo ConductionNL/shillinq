@@ -46,6 +46,11 @@
           "kind",
           "state"
         ],
+        "authorization": {
+          "create": ["shillinq_admin", "shillinq_controller"],
+          "read": ["shillinq_admin", "shillinq_auditor", "shillinq_controller"],
+          "update": ["shillinq_admin", "shillinq_controller"]
+        },
         "properties": {
           "customerId": {
             "type": "string",

@@ -24,17 +24,19 @@ use OCA\Shillinq\Service\InventorySeedService;
 use OCA\Shillinq\Service\Seed\SeedImport;
 use OCA\Shillinq\Service\Seed\SeedImporter;
 use OCA\Shillinq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Early returns and dedup keys of the inventory seeders.
- *
- * @covers \OCA\Shillinq\Service\InventorySeedService
- * @uses   \OCA\Shillinq\Service\Seed\SeedImport
- * @uses   \OCA\Shillinq\Service\Seed\SeedMessages
  */
+#[CoversClass(\OCA\Shillinq\Service\InventorySeedService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedImport::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedMessages::class)]
 final class InventorySeedServiceTest extends TestCase {
 
 	/**
@@ -115,10 +117,10 @@ final class InventorySeedServiceTest extends TestCase {
 	 * @param string $file The seed file it reads.
 	 * @param string $empty Its nothing-seeded message.
 	 *
-	 * @dataProvider fileSeeders
 	 *
 	 * @return void
 	 */
+	#[DataProvider('fileSeeders')]
 	public function testUnreadableSeedFileReturnsTheImporterError(string $method, string $file, string $empty): void {
 		$error = ['success' => false, 'message' => 'Seed file not found'];
 		$this->importer->expects(self::once())->method('read')
@@ -136,10 +138,10 @@ final class InventorySeedServiceTest extends TestCase {
 	 * @param string $file The seed file it reads.
 	 * @param string $empty Its nothing-seeded message.
 	 *
-	 * @dataProvider fileSeeders
 	 *
 	 * @return void
 	 */
+	#[DataProvider('fileSeeders')]
 	public function testEmptySeedFileSeedsNothing(string $method, string $file, string $empty): void {
 		$this->importer->method('read')->willReturn(['data' => []]);
 		$this->importer->expects(self::never())->method('import');

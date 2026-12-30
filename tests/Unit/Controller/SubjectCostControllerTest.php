@@ -29,6 +29,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,11 +42,11 @@ use RuntimeException;
  * These tests exist because the capability shipped without one. Every branch
  * below is a branch that had no caller at all before this controller.
  *
- * @covers \OCA\Shillinq\Controller\SubjectCostController
- * @uses   \OCA\Shillinq\Controller\SubjectCostQuery
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\SubjectCostController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\SubjectCostQuery::class)]
 final class SubjectCostControllerTest extends TestCase {
 	/**
 	 * Mock IRequest.

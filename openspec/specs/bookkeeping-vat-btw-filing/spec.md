@@ -214,6 +214,12 @@ to multiple approvers depending on administration policy. shillinq
 MUST NOT author a custom approval table, queue, or notification
 service — this is the ADR-022 anti-pattern.
 
+The amount a return's `approvalThreshold` is judged on, and the amount an
+approval records as `approvedAmount`, MUST be the payable amount the server
+recomputes from the booked ledger lines of the return's administration and
+period, never the `amount` an operator wrote. When that amount cannot be
+computed, the submission and the approval MUST be refused.
+
 #### Scenario: Submission without approval fails
 @e2e exclude covered in part by tests/Unit/Guard/VatSubmissionGuardTest.php::testSubmitDeniedAboveThreshold and ::testSubmitDeniedWhenAmountChangedAfterApproval (phpunit: a return over the approval threshold may not submit without an approval for that amount). Not covered: the "approval required" error text, which is OpenRegister's approval engine.
 
@@ -233,6 +239,18 @@ service — this is the ADR-022 anti-pattern.
   `submit`
 - **THEN** the transition MUST succeed AND the audit trail MUST
   record both the approval event and the submission event.
+
+#### Scenario: A lowered amount does not skip the approval
+
+- **GIVEN** a VatReturn whose ledger lines total 8000, with `approvalThreshold` 5000
+- **AND** the operator wrote `amount` 4000
+- **WHEN** the operator submits it
+- **THEN** the submission MUST be refused until a controller approves the return for 8000
+
+#### Scenario: The computed amount is what an approval records
+
+- **GIVEN** a controller approves that return
+- **THEN** `approvedAmount` MUST be the computed 8000, not the written amount
 
 ### Requirement: REQ-VBTW-007 — The system SHALL provide ICP-opgaaf for intracommunautaire prestaties as a separate `IcpStatement` register
 

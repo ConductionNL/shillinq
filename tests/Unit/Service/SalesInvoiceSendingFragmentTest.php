@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The merged CustomerMaster declares a payment term, a delivery method and an
  * invoice address with their defaults, and every Customers column names a
  * property CustomerMaster declares.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class SalesInvoiceSendingFragmentTest extends TestCase {
 
 	/**

@@ -26,6 +26,8 @@ use OCA\Shillinq\Service\Asset\AssetRecords;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
@@ -34,11 +36,11 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  * Reads and writes go to the register of the app and the named schema;
  * records always carry an id; a journal is saved and then posted directly.
  *
- * @covers \OCA\Shillinq\Service\Asset\AssetRecords
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Asset\AssetRecords::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class AssetRecordsTest extends TestCase {
 
 	/**

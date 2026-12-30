@@ -22,16 +22,16 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\ContractLifecycleGuard;
 use OCA\Shillinq\Lifecycle\OrderFulfilmentGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A denial is logged with its context; when the log itself fails the guard
  * still denies (fail-closed) and records the error.
- *
- * @covers \OCA\Shillinq\Lifecycle\OrderFulfilmentGuard
- * @covers \OCA\Shillinq\Lifecycle\ContractLifecycleGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\OrderFulfilmentGuard::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\ContractLifecycleGuard::class)]
 final class GuardDenialLoggingTest extends TestCase {
 
 	/**

@@ -31,13 +31,13 @@ namespace OCA\Shillinq\Tests\Unit\Settings;
 
 use OCA\Shillinq\Service\ConnectionReportService;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Guards lib/Settings/connections.json against design D2 of connection-registry.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class ConnectionsDeclarationTest extends TestCase {
 
 	/**
