@@ -107,10 +107,7 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 	public function run(IOutput $output): void {
 		try {
 			$this->registerSlug = $this->settingsService->getRegisterSlug();
-			$marked = [];
-			foreach ($this->seedRoles() as $number => $byName) {
-				$marked = array_merge($marked, $this->markAccounts(number: (string)$number, byName: $byName));
-			}
+			$marked = $this->markAllAccounts();
 
 			array_map(static fn (string $line) => $output->info($line), $marked);
 			$this->warnUnmarkedRoles(output: $output);
@@ -121,6 +118,20 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 			$this->logger->warning('Shillinq: marking the posting role accounts failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end run()
+
+	/**
+	 * Mark every account that matches a seed's role account.
+	 *
+	 * @return list<string> One log line per account marked.
+	 */
+	private function markAllAccounts(): array {
+		$marked = [];
+		foreach ($this->seedRoles() as $number => $byName) {
+			$marked = array_merge($marked, $this->markAccounts(number: (string)$number, byName: $byName));
+		}
+
+		return $marked;
+	}//end markAllAccounts()
 
 	/**
 	 * Warn, per administration marked in this run, about the roles of the shipped seeds it still has no account for.
