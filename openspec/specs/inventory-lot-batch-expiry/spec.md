@@ -214,6 +214,7 @@ Transitions:
   appear in subsequent FEFO pick-list queries.
 
 #### Scenario: Transitioning to expired from an active lot with future expiry fails
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotExpiryLifecycleScenariosTest.php::testAnActiveLotCannotExpireBeforeItsExpiryDate (phpunit): the register declares the active to expired transition with its expiry-date guard and its "not yet reached" message; the guard itself runs in OpenRegister and no test saves a lot
 
 - **GIVEN** lot `LOT-2026-001` has `expiryDate: "2027-01-15"` and today
   is before that date
@@ -222,6 +223,7 @@ Transitions:
   reached" error; the lot MUST remain `active`.
 
 #### Scenario: Lot is auto-exhausted when stock movement reduces quantity to zero
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotExpiryLifecycleScenariosTest.php::testAnActiveLotIsExhaustedOnlyWhenNoStockIsLeft (phpunit): the register declares the active to exhausted transition and refuses it while quantity is above zero; the stock movement that triggers it, and the block on further picks, are not run
 
 - **GIVEN** lot `LOT-2026-001` has `quantity: 5`
 - **WHEN** a `StockMovement` of type `pick` reduces the lot quantity to 0
