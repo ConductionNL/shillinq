@@ -48,7 +48,7 @@ final class UrenPrognosePlannedHolidayTest extends TestCase {
 
 		$service = new HoursForecastService(logger: $this->createMock(type: LoggerInterface::class));
 
-		return $service->bouwPrognose(
+		return $service->buildForecast(
 			input: [
 				'asOf'         => '2026-07-01',
 				'calendarYear' => 2026,

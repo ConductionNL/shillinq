@@ -90,7 +90,7 @@ december-dip), bekende vakantieperioden, en ingeplande opdrachten.
 - **WHEN** prognose wordt berekend
 - **THEN** moet die periode op 0 uren staan
 - **AND** moet kansBehaaldNorm dienovereenkomstig dalen
-@e2e exclude partly covered by tests/Unit/Service/UrenPrognoseServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). tests/Unit/Service/UrenPrognosePlannedHolidayTest.php::testPlannedHolidayLowersForecastAndChanceOfNorm (phpunit) runs this scenario's own range, 15 July to 9 August: July and August are halved, September is untouched, the year falls under 1225 hours and kansBehaaldNorm drops with it. That a partial month is cut down to the exact days that remain, rather than halved, is not built, so it is not asserted.
+@e2e exclude partly covered by tests/Unit/Service/HoursForecastServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). tests/Unit/Service/UrenPrognosePlannedHolidayTest.php::testPlannedHolidayLowersForecastAndChanceOfNorm (phpunit) runs this scenario's own range, 15 July to 9 August: July and August are halved, September is untouched, the year falls under 1225 hours and kansBehaaldNorm drops with it. That a partial month is cut down to the exact days that remain, rather than halved, is not built, so it is not asserted.
 
 #### Scenario: Prognose past seizoenscorrectie toe
 
