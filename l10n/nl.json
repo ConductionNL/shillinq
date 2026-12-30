@@ -561,7 +561,6 @@
         "Submission Number": "Indieningsnummer",
         "Submitted At": "Ingediend op",
         "Subsidy": "Subsidie",
-        "Subsidy ID": "Subsidie ID",
         "Subsidy Name": "Subsidie Name",
         "Subsidy Number": "Subsidie Number",
         "Subsidy Scheme": "Subsidie Regeling",
@@ -1985,7 +1984,8 @@
         "Barcode format": "Barcodeformaat",
         "Size": "Maat",
         "Colour": "Kleur",
-        "Manufacturer": "Fabrikant"
+        "Manufacturer": "Fabrikant",
+        "Transition date": "Overgangsdatum"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

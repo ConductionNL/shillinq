@@ -64,68 +64,83 @@ final class LeaseTransitionPosting {
 	 * @spec openspec/specs/bookkeeping-ifrs-rj-dual-gaap/spec.md
 	 */
 	public function post(array $transition): array {
-		$administrationId = (string)($transition['administrationId'] ?? '');
-		$method           = (string)($transition['method'] ?? 'modified-retrospective');
-		$date             = substr((string)($transition['transitionDate'] ?? ''), 0, 10);
-		$expedients       = array_map('boolval', (array)($transition['practicalExpedients'] ?? []));
+		$result = $this->wizard->compute(
+			leases: $this->activeLeases(administrationId: (string)($transition['administrationId'] ?? '')),
+			method: (string)($transition['method'] ?? 'modified-retrospective'),
+			transitionDate: substr((string)($transition['transitionDate'] ?? ''), 0, 10),
+			practicalExpedients: array_map('boolval', (array)($transition['practicalExpedients'] ?? []))
+		);
 
+		$lines   = $this->openingLines(result: $result, administrationId: (string)($transition['administrationId'] ?? ''));
+		$journal = $this->journal(transition: $transition, result: $result);
+
+		$journal['lines'] = $lines;
+
+		return $this->recorded(transition: $transition, result: $result, journalId: $this->records->postJournal(journal: $journal));
+
+	}//end post()
+
+	/**
+	 * The administration's active leases.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return list<array<string,mixed>> The leases.
+	 *
+	 * @throws DomainException When there is none.
+	 */
+	private function activeLeases(string $administrationId): array {
 		$leases = $this->records->records(schema: 'LeaseContract', filters: ['administrationId' => $administrationId, 'status' => 'active']);
 		if ($leases === []) {
 			throw new DomainException('The administration has no active lease to move onto IFRS 16.');
 		}
 
-		$result = $this->wizard->compute(
-			leases: $leases,
-			method: $method,
-			transitionDate: $date,
-			practicalExpedients: $expedients
+		return $leases;
+
+	}//end activeLeases()
+
+	/**
+	 * The record with the run's totals and the posted journal entry.
+	 *
+	 * @param array<string,mixed> $transition The record.
+	 * @param array<string,mixed> $result     The wizard's result.
+	 * @param string              $journalId  The posted journal entry.
+	 *
+	 * @return array<string,mixed> The record to save.
+	 */
+	private function recorded(array $transition, array $result, string $journalId): array {
+		return array_merge(
+			$transition,
+			[
+				'journalEntryId' => $journalId,
+				'totalRouAsset' => $result['totalRouAsset'],
+				'totalLeaseLiability' => $result['totalLeaseLiability'],
+				'openingRetainedEarningsAdjustment' => $result['openingRetainedEarningsAdjustment'],
+				'leaseCount' => count($result['recognitions']),
+				'disclosureNoteSeed' => $result['disclosureNoteSeed'],
+			]
 		);
 
-		$lines = $this->openingLines(result: $result, administrationId: $administrationId, method: $result['method']);
-
-		$transition['journalEntryId']      = $this->records->postJournal(journal: $this->journal(transition: $transition, result: $result, lines: $lines));
-		$transition['totalRouAsset']       = $result['totalRouAsset'];
-		$transition['totalLeaseLiability'] = $result['totalLeaseLiability'];
-		$transition['openingRetainedEarningsAdjustment'] = $result['openingRetainedEarningsAdjustment'];
-		$transition['leaseCount']          = count($result['recognitions']);
-		$transition['disclosureNoteSeed']  = $result['disclosureNoteSeed'];
-
-		return $transition;
-
-	}//end post()
+	}//end recorded()
 
 	/**
 	 * The journal lines of every recognition, with a full retrospective catch-up on opening retained earnings.
 	 *
 	 * @param array<string,mixed> $result           The wizard's result.
 	 * @param string              $administrationId The administration.
-	 * @param string              $method           The transition method.
 	 *
 	 * @return list<array<string,mixed>> The balanced lines.
 	 *
-	 * @throws DomainException When the lines do not balance.
+	 * @throws DomainException When the lines do not balance and the method allows no catch-up.
 	 */
-	private function openingLines(array $result, string $administrationId, string $method): array {
-		$lines = [];
-		$debit = 0;
-		foreach ($result['recognitions'] as $entry) {
-			foreach ($entry['recognition']['journalLines'] as $line) {
-				$cents  = (int)round(((float)$line['amount']) * 100);
-				$debit  += $this->signed(side: (string)$line['side'], cents: $cents);
-				$lines[] = [
-					'accountNumber' => $this->leaseAccounts->accountForLine(line: $line, administrationId: $administrationId),
-					'side' => $line['side'],
-					'amount' => ($cents / 100),
-					'description' => (string)$line['narrative'],
-				];
-			}
-		}
-
+	private function openingLines(array $result, string $administrationId): array {
+		$lines = $this->recognitionLines(result: $result, administrationId: $administrationId);
+		$debit = $this->imbalance(lines: $lines);
 		if ($debit === 0) {
 			return $lines;
 		}
 
-		if ($method !== 'full-retrospective') {
+		if ($result['method'] !== 'full-retrospective') {
 			throw new DomainException('The opening entries do not balance and the modified retrospective method allows no catch-up.');
 		}
 
@@ -139,6 +154,48 @@ final class LeaseTransitionPosting {
 		return $lines;
 
 	}//end openingLines()
+
+	/**
+	 * The journal lines of every recognition, on their ledger accounts.
+	 *
+	 * @param array<string,mixed> $result           The wizard's result.
+	 * @param string              $administrationId The administration.
+	 *
+	 * @return list<array<string,mixed>> The lines.
+	 */
+	private function recognitionLines(array $result, string $administrationId): array {
+		$lines = [];
+		foreach ($result['recognitions'] as $entry) {
+			foreach ($entry['recognition']['journalLines'] as $line) {
+				$lines[] = [
+					'accountNumber' => $this->leaseAccounts->accountForLine(line: $line, administrationId: $administrationId),
+					'side' => $line['side'],
+					'amount' => (round(((float)$line['amount']) * 100) / 100),
+					'description' => (string)$line['narrative'],
+				];
+			}
+		}
+
+		return $lines;
+
+	}//end recognitionLines()
+
+	/**
+	 * Debits less credits of the lines, in cents.
+	 *
+	 * @param list<array<string,mixed>> $lines The lines.
+	 *
+	 * @return int The imbalance in cents.
+	 */
+	private function imbalance(array $lines): int {
+		$debit = 0;
+		foreach ($lines as $line) {
+			$debit += $this->signed(side: (string)$line['side'], cents: (int)round(((float)$line['amount']) * 100));
+		}
+
+		return $debit;
+
+	}//end imbalance()
 
 	/**
 	 * Debits count positive and credits negative.
@@ -176,20 +233,19 @@ final class LeaseTransitionPosting {
 	/**
 	 * The journal entry payload.
 	 *
-	 * @param array<string,mixed>       $transition The record.
-	 * @param array<string,mixed>       $result     The wizard's result.
-	 * @param list<array<string,mixed>> $lines      The lines.
+	 * @param array<string,mixed> $transition The record.
+	 * @param array<string,mixed> $result     The wizard's result.
 	 *
 	 * @return array<string,mixed> The payload.
 	 */
-	private function journal(array $transition, array $result, array $lines): array {
+	private function journal(array $transition, array $result): array {
 		$date = (string)$result['transitionDate'];
 
 		return [
 			'journalNumber'    => sprintf('IFRS16-%s-%s', $date, substr(hash('sha256', (string)($transition['id'] ?? $date)), 0, 8)),
 			'entryDate'        => $date,
 			'description'      => sprintf('IFRS 16 transition (%s)', (string)$result['method']),
-			'lines'            => $lines,
+			'lines'            => [],
 			'journalType'      => 'manual',
 			'approvalState'    => 'not-required',
 			'administrationId' => (string)($transition['administrationId'] ?? ''),

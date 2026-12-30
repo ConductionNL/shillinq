@@ -7128,7 +7128,12 @@
         "The held period is skipped.": "The held period is skipped.",
         "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.": "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.",
         "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.": "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.",
-        "Go back to quarterly": "Go back to quarterly"
+        "Go back to quarterly": "Go back to quarterly",
+        "IFRS 16 transition": "IFRS 16 transition",
+        "Transition date": "Transition date",
+        "Right-of-use asset": "Right-of-use asset",
+        "Lease liability": "Lease liability",
+        "Move your active leases onto IFRS 16 with the modified or full retrospective method. Run the transition from its record and the opening entries are posted.": "Move your active leases onto IFRS 16 with the modified or full retrospective method. Run the transition from its record and the opening entries are posted."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
