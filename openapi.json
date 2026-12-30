@@ -552,6 +552,10 @@
             "description": "A customer ends their own subscription from the portal."
         },
         {
+            "name": "portal-purchase-order-acknowledge",
+            "description": "A supplier acknowledges a purchase order from the portal."
+        },
+        {
             "name": "portal-withdrawal",
             "description": "A consumer withdraws from an appointment booked online, from the portal or a signed link."
         },
@@ -11025,6 +11029,49 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/portal/purchase-orders/acknowledge": {
+            "post": {
+                "operationId": "portal-purchase-order-acknowledge-acknowledge",
+                "summary": "Acknowledge a purchase order sent to the supplier",
+                "description": "Acknowledge a purchase order sent to the supplier. Portaliq forwards `POST /apps/shillinq/api/portal/purchase-orders/acknowledge` with `{\"orderId\": \"<uuid>\"}` and the signed assertion header. Response contract: 200 `{status: acknowledged}`; 401 missing or invalid assertion; 403 the assertion does not allow acknowledging this order (one body for every reason, no existence oracle); 409 the order cannot be acknowledged in its current state; 502 on a downstream failure, never with internals. Rate limit: 20 calls a minute per address. Public: it needs no login.",
+                "tags": [
+                    "portal-purchase-order-acknowledge"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "502": {
+                        "description": "A downstream service failed; the body names no internals.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     }
                 }
             }
