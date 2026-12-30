@@ -101,6 +101,7 @@ The system SHALL satisfy this requirement: The `FixedAsset` schema SHALL declare
 Schema.org annotation: `schema:Thing` (tangible asset).
 
 #### Scenario: Schema validator accepts a minimal asset
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetsSchemaScenariosTest.php::testTheSchemaAcceptsAMinimalAsset (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** `{assetNumber:"ASSET-2026-0001", name:"Company Car", assetType:"vehicle", purchaseDate:"2026-01-15", purchaseCost:25000, usefulLifeYears:5, depreciationMethod:"linear", administrationId:"adm-1", status:"active"}` is saved
@@ -266,6 +267,7 @@ cost center.
   for all future calculations; **AND** no GL posting is required.
 
 #### Scenario: Proportional split creates separate schedule
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testProportionalSplitCreatesSeparateSchedule (phpunit)
 
 - **GIVEN** `FixedAsset ASSET-002` worth €10,000 transferred 30% to a
   new department
