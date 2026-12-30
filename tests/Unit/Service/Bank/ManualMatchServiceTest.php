@@ -566,4 +566,27 @@ final class ManualMatchServiceTest extends TestCase {
 		}
 
 	}//end testAMatchedLineTakesNeitherAPaymentRequestNorAPayout()
+
+	/**
+	 * A manual match records both sides, the manual algorithm and the manual override flag.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
+	 */
+	public function testAManualMatchRecordsBothSidesAsAManualOverride(): void {
+		$match = ManualMatchService::buildMatch(
+			['id' => 'line-bank-0042', 'lineId' => 'L-42', 'administrationId' => 'adm-1'],
+			['type' => 'gl-transaction', 'ids' => ['tx-gl-001']],
+			500.0
+		);
+
+		self::assertSame(['line-bank-0042'], $match['bankLineRefs']);
+		self::assertSame(['tx-gl-001'], $match['targetRefs']);
+		self::assertSame('gl-transaction', $match['targetType']);
+		self::assertSame('manual', $match['matchAlgorithm']);
+		self::assertTrue($match['manualOverride']);
+		self::assertSame(500.0, $match['matchedAmount']);
+
+	}//end testAManualMatchRecordsBothSidesAsAManualOverride()
 }//end class

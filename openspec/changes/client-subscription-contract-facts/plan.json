@@ -1,0 +1,14 @@
+{
+  "change": "client-subscription-contract-facts",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "created": "2026-12-27",
+  "tracking_issue": 4612,
+  "feature_branch": "feature/4612/subscription-contract-facts",
+  "tasks": [
+    {"id": "1", "title": "OpenSpec change with the three scenarios", "status": "done", "spec_ref": "portal-contribution"},
+    {"id": "2", "title": "Register fragment adding purchaseOrderNumber and dataLocation", "status": "done", "spec_ref": "portal-contribution"},
+    {"id": "3", "title": "Client subscriptions collection carries purchaseOrderNumber and dataLocation, never lines", "status": "done", "spec_ref": "portal-contribution"},
+    {"id": "4", "title": "Unit test for the collection's fields and scope", "status": "done", "spec_ref": "portal-contribution"}
+  ]
+}

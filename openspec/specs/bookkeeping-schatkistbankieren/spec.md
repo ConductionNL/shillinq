@@ -227,6 +227,7 @@ or `ComplianceScoringService.php` classes — scoring is a calculation, not a se
 - **THEN** no such files SHALL exist; report generation and scoring are calculation extensions.
 
 #### Scenario: Compliance score is auto-calculated from passing rules
+@e2e exclude covered by tests/Unit/Lifecycle/Action/CreateComplianceReportActionTest.php::testFourPassingRulesOutOfFiveScoreEightyAndListAllFive (phpunit: five rule results with four passing give a score of 80, all five listed in order, status draft). The count of active BankingRule records and the 20 points per rule are not asserted: the score is the share of passing rules, which is the same number only while every rule weighs the same.
 
 - **GIVEN** five active `BankingRule` records (each 20 points max), and four pass while one fails
 - **WHEN** a `ComplianceReport` is generated

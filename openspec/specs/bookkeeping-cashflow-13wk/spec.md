@@ -36,6 +36,7 @@ Cashflow categorization follows IAS 7 statement-of-cashflows pattern (operatione
 - **THEN** a new `CashflowForecastHorizon` SHALL be created with `horizonStart: today's date`, `horizonEind: today + 91 days`, `openingSaldo` from PSD2 bankfeed or manual entry, `rolledOp: now()`
 
 #### Scenario: Horizon roll every Monday
+<!-- @e2e exclude covered by tests/Unit/BackgroundJob/HorizonRollingJobTest.php::testShiftHorizonAdvancesWindowByOneWeek (phpunit): the job sets horizonEnd to start + 90 days (2026-08-23, as REQ-CF-001 says), so the end dates in this scenario are one day off -->
 
 - **GIVEN** `CashflowForecastHorizon` with `horizonStart: 2026-05-18`, `horizonEind: 2026-08-17` (13 weeks)
 - **WHEN** cron job fires at 2026-05-25T02:00:00Z (Monday)
@@ -66,6 +67,7 @@ The `CashflowForecastHorizon` register SHALL declare the following required fiel
 - 1:M with `CashflowScenario`
 
 #### Scenario: Schema validation accepts opening saldo breakdown
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingCashflow13wkScenariosTest.php::testTheOpeningBalanceBreakdownValidates (phpunit): the scenario's Dutch field names are the English ones in the schema (openingBalance, businessAccount, total) -->
 
 - **GIVEN** the schema
 - **WHEN** `{horizonStart: "2026-05-25", horizonEind: "2026-08-23", openingSaldo: {zakelijkeRekening: 14820.00, spaardoel_btw: 3200.00, spaardoel_ib: 5800.00, spaardoel_buffer: 8200.00}, administrazioneId: "adm-1"}` is saved
