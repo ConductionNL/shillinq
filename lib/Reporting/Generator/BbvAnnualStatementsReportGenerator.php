@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Reporting\Generator;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportFiscalYear;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
@@ -53,12 +54,14 @@ final class BbvAnnualStatementsReportGenerator implements ReportGeneratorInterfa
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface                  $container The container, for OpenRegister's object and report services.
+	 * @param ContainerInterface                  $container     The container, for OpenRegister's report engine.
+	 * @param ObjectServiceInterface              $objectService OpenRegister's object service, for the stored template.
 	 * @param \Psr\Log\LoggerInterface            $logger    The logger the shared report data trait writes to.
 	 * @param ReportTemplateGenerator|null        $engine    The report engine; resolved from the container when null.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		protected readonly \Psr\Log\LoggerInterface $logger,
 		private readonly ?ReportTemplateGenerator $engine=null,
 	) {
@@ -150,7 +153,7 @@ final class BbvAnnualStatementsReportGenerator implements ReportGeneratorInterfa
 	 * @throws InvalidArgumentException When the template is not stored.
 	 */
 	private function template(): array {
-		$rows = $this->container->get('OCA\OpenRegister\Service\ObjectService')
+		$rows = $this->objectService
 			->setRegister(self::TEMPLATE_REGISTER)
 			->setSchema(self::TEMPLATE_REGISTER)
 			->findAll(['limit' => 1, 'filters' => ['slug' => self::TEMPLATE_SLUG]]);

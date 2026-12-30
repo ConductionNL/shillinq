@@ -62,7 +62,7 @@ class DocudeskTemplateDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-five-new-declarations-exist-and-document-the-block-vocabulary
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-four-declarations-exist-and-document-the-block-vocabulary
 	 */
 	public function testEveryReportTemplateIsDeclaredWithItsBlockVocabulary(): void {
 		$declared = $this->declared();
