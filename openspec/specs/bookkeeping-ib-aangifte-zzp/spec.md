@@ -446,7 +446,7 @@ Per art. 3.16 lid 2 Wet IB, home-office deduction is subject to strict qualifica
   - Suggests alternative: "Aftrek werkruimte via huisvesting-componenten (art. 3.17) is mogelijk. Vul huisvesting-kosten in en wij berekenen het toelaatbare deel."
   - Excludes EUR 1.800 from IBWinstOpgave.huisvestingskosten
 
-@e2e exclude spec drift, found by reading the code: nothing in lib/ or src/ implements the home-office qualification questions, the art. 3.16 check or the rejection message of this scenario, and no register fragment declares them (the only hit for the art. 3.16 wording is a reference-ledger seed, lib/Settings/seeds/rgs-3.5-zzp.json). Needs a story of its own
+@e2e exclude spec drift, found by reading the code: nothing in lib/ or src/ implements the home-office qualification questions, the art. 3.16 check or the rejection message of this scenario, and no register fragment declares them (the only hit for "werkruimte" is two ledger accounts in the reference seed lib/Settings/seeds/rgs-3.5-zzp.json). Needs a story of its own
 
 ### Requirement: REQ-IB-015 Box 3 savings and investments per overbruggingswet
 
