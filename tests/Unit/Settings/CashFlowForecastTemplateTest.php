@@ -152,7 +152,10 @@ final class CashFlowForecastTemplateTest extends TestCase {
 
 		$this->assertSame('grouped', $section['type']);
 		$this->assertSame('CashflowARProjection', $section['schema']);
-		$this->assertSame(['groupBy' => 'customerId', 'metric' => 'sum', 'field' => 'outstandingAmount'], ['groupBy' => $section['groupBy'], 'metric' => $section['metric'], 'field' => $section['field']]);
+		$this->assertSame(
+			['groupBy' => 'customerId', 'metric' => 'sum', 'field' => 'outstandingAmount'],
+			['groupBy' => $section['groupBy'], 'metric' => $section['metric'], 'field' => $section['field']]
+		);
 		$this->assertSame(['value', 'desc', 5, false], [$section['orderBy'], $section['direction'], $section['limit'], $section['other']]);
 		$this->assertSame(['horizonId' => ['$param' => 'horizonId']], $section['filters']);
 		foreach (['customerId', 'outstandingAmount', 'horizonId'] as $field) {
