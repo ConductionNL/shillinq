@@ -36,6 +36,8 @@ synced from the archived `compliance-deadline-calendar` change.
 - THEN a VEVENT MUST appear on the app calendar for that deadline and an NC
   Notification MUST be raised within the user's lead time
 
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testDeadlineIsPublishedAsIdempotentVevent and ::testReminderFiresExactlyOnceWithinLeadTime (phpunit: the calendar job writes the BTW VEVENT for 2026-Q1 with its due date, and the reminder job raises exactly one notification inside the lead time)
+
 The normative requirements (REQ-CDC-001 … REQ-CDC-007) below were synced from the
 archived change (`openspec/changes/archive/2026-07-12-compliance-deadline-calendar/`).
 They cover: the dedicated app calendar + idempotent fail-soft VEVENT upsert, filing /
@@ -86,6 +88,8 @@ once the corresponding filing reaches a submitted/closed state.
 - WHEN the calendar service runs
 - THEN a VEVENT "BTW-aangifte 2026-Q1" MUST be published on the app calendar with
   that due date
+
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testDeadlineIsPublishedAsIdempotentVevent (phpunit: SUMMARY `BTW-aangifte 2026-Q1` with DTSTART 2026-04-30, the last day of the month after the period)
 
 #### Scenario: Submitted filing removes its deadline VEVENT
 @e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testSubmittedFilingRemovesItsVevent (phpunit)
@@ -147,6 +151,8 @@ continue to work; the VEVENT publication is additive alongside it.
 - THEN the extended `ObligationTaskBridge` MUST publish a deadline VEVENT for
   2026-06-01 in addition to its existing VTODO, without a separate contract-reading
   service
+
+@e2e exclude covered by tests/Unit/Service/ObligationTaskBridgeTest.php::testCreateTaskAlsoPublishesDeadlineVevent (phpunit: an obligation due 2026-06-01 writes the VTODO and then a VEVENT with DTSTART 2026-06-01 and the `contract:` UID)
 
 #### Scenario: Bridge remains fail-soft
 

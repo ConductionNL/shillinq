@@ -536,6 +536,8 @@ class ComplianceDeadlineCalendarServiceTest extends TestCase {
 	 * the derived due date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-deadline-calendar/spec.md#scenario-btw-filing-deadline-appears-on-the-calendar
 	 */
 	public function testDeadlineIsPublishedAsIdempotentVevent(): void {
 		$service = $this->buildService(
@@ -1196,6 +1198,8 @@ class ComplianceDeadlineCalendarServiceTest extends TestCase {
 	 * second (daily) run.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-deadline-calendar/spec.md#scenario-a-filing-deadline-appears-on-the-calendar-and-reminds-the-user
 	 */
 	public function testReminderFiresExactlyOnceWithinLeadTime(): void {
 		$today = new DateTimeImmutable('2026-04-23');
