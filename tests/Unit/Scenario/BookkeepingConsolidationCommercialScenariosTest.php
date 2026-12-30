@@ -1,12 +1,11 @@
 <?php
 
 /**
- * Scenario test for the goodwill and badwill figures of the
- * bookkeeping-consolidation-commercial spec.
+ * Scenario tests for the bookkeeping-consolidation-commercial spec.
  *
- * The goodwill amount is a declared calculation on the Goodwill schema,
- * evaluated by OpenRegister on save. This suite reads the shipped expression
- * and evaluates it for the amounts of the two acquisition scenarios.
+ * Each test drives the shipped ConsolidationMappingService with the GIVEN of
+ * one spec scenario and asserts its THEN. The chart-of-accounts mapping has no
+ * screen of its own, so this suite is its proof instead of a Playwright test.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Scenario
@@ -29,56 +28,95 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Scenario;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Service\ConsolidationMappingService;
+use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
- * The declared goodwill calculation of an acquisition.
+ * One test per consolidation scenario that the account mapping decides.
  */
+#[CoversClass(ConsolidationMappingService::class)]
 final class BookkeepingConsolidationCommercialScenariosTest extends TestCase {
 
 	/**
-	 * Read the declared goodwill expression from the register fragment.
+	 * Build the mapping service with inert collaborators.
 	 *
-	 * @return string The expression.
+	 * @return ConsolidationMappingService
 	 */
-	private function expression(): string {
-		$path = (__DIR__ . '/../../../lib/Settings/register.d/bookkeeping-consolidation-commercial.json');
-		$fragment = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-		return $fragment['components']['schemas']['Goodwill']['x-openregister-calculations']['goodwillAmount']['expr'];
-	}
+	private function mappingService(): ConsolidationMappingService {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+
+		return new ConsolidationMappingService(
+			objectService: $this->createMock(ObjectServiceInterface::class),
+			appConfig: $appConfig,
+			logger: $this->createMock(LoggerInterface::class),
+		);
+	}//end mappingService()
 
 	/**
-	 * Evaluate the declared `@self.a - @self.b` expression for one acquisition.
+	 * Scenario: Divergent chart of accounts is mapped.
 	 *
-	 * @param float $purchasePrice The price paid.
-	 * @param float $fairValue     The fair value of the identifiable net assets.
-	 *
-	 * @return float The goodwill amount.
-	 */
-	private function goodwillFor(float $purchasePrice, float $fairValue): float {
-		$matched = preg_match('/^@self\.(\w+) - @self\.(\w+)$/', $this->expression(), $parts);
-		self::assertSame(1, $matched, 'the expression is a difference of two properties');
-		$object = ['purchasePrice' => $purchasePrice, 'fairValueNetAssetsAcquired' => $fairValue];
-		self::assertArrayHasKey($parts[1], $object);
-		self::assertArrayHasKey($parts[2], $object);
-		return ($object[$parts[1]] - $object[$parts[2]]);
-	}
-
-	/**
-	 * Holding BV pays 1,500,000 for net assets of 1,000,000: goodwill 500,000.
+	 * A subsidiary's local account 4310 (telefoonkosten) lands on group account 6210.
 	 *
 	 * @return void
 	 */
-	public function testGoodwillIsThePriceAboveTheFairValue(): void {
-		self::assertSame(500000.0, $this->goodwillFor(1500000.0, 1000000.0));
-	}
+	public function testALocalAccountIsMappedToTheGroupAccount(): void {
+		$mapping = [
+			'rules' => [
+				['sourceAccount' => '4310', 'destinationAccount' => '6210'],
+				['sourceAccount' => '4320', 'destinationAccount' => '6220'],
+			],
+		];
+
+		$result = $this->mappingService()->applyMapping(mapping: $mapping, sourceAccounts: ['4310']);
+
+		self::assertSame([['source' => '4310', 'destination' => '6210']], $result['mapped']);
+		self::assertSame([], $result['unmapped']);
+	}//end testALocalAccountIsMappedToTheGroupAccount()
 
 	/**
-	 * A price of 800,000 for net assets of 1,000,000 gives badwill of -200,000.
+	 * Scenario: Divergent chart of accounts is mapped (unknown accounts).
+	 *
+	 * An account with no rule is not rewritten and is reported as unmapped, so
+	 * the gap is visible instead of the line being lost.
 	 *
 	 * @return void
 	 */
-	public function testBadwillIsNegative(): void {
-		self::assertSame(-200000.0, $this->goodwillFor(800000.0, 1000000.0));
-	}
-}
+	public function testAnUnknownAccountIsReportedAsUnmapped(): void {
+		$mapping = [
+			'rules' => [
+				['sourceAccount' => '4310', 'destinationAccount' => '6210'],
+			],
+		];
+
+		$result = $this->mappingService()->applyMapping(mapping: $mapping, sourceAccounts: ['4310', '4399']);
+
+		self::assertSame(
+			[
+				['source' => '4310', 'destination' => '6210'],
+				['source' => '4399', 'destination' => '4399'],
+			],
+			$result['mapped']
+		);
+		self::assertSame(['4399'], array_values($result['unmapped']));
+	}//end testAnUnknownAccountIsReportedAsUnmapped()
+
+	/**
+	 * A rule whose destination is empty does not blank the account.
+	 *
+	 * @return void
+	 */
+	public function testARuleWithoutADestinationKeepsTheLocalAccount(): void {
+		$mapping = [
+			'rules' => [
+				['sourceAccount' => '4310', 'destinationAccount' => ''],
+			],
+		];
+
+		self::assertSame('4310', $this->mappingService()->applyAccountRule(mapping: $mapping, sourceAccount: '4310'));
+	}//end testARuleWithoutADestinationKeepsTheLocalAccount()
+}//end class

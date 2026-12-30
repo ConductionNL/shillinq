@@ -84,6 +84,7 @@ the registers + import flow only.
   URI persisted in `sourceDocumentUri`.
 
 #### Scenario: MT940 import produces equivalent output
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBankReconciliationStatementFormatsScenariosTest.php::testMt940ParsesToTheSameLinesAsCamt053 (phpunit) -->
 
 - **GIVEN** an MT940 statement covering the same 25 transactions
 - **WHEN** the operator uploads it

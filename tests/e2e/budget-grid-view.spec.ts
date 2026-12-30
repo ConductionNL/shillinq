@@ -9,6 +9,12 @@
  * budget, a grootboek row drills through to ChartOfAccountsDetail, and the
  * expand/collapse toggle is keyboard-operable (ADR-059).
  *
+ * @e2e budget-grid-view::grid-renders-rows-and-columns
+ * @e2e budget-grid-view::verzamelpost-expand-reveals-children
+ * @e2e budget-grid-view::expand-keyboard-operable
+ * @e2e budget-grid-view::grootboek-drill-through-navigates
+ * @e2e budget-grid-view::past-column-shows-actuals-and-deviation
+ *
  * Covers the browser-visible surface only (fleet rule: Playwright stays
  * UI-only, per `BudgetLineCommitments.vue`'s own header comment). The
  * deeper guarantees are owned by other layers and referenced here so each
