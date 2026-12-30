@@ -49,6 +49,7 @@
 		"BudgetBBVMapping",
 		"BudgetLine",
 		"BudgetLineDerivation",
+		"BudgetParagraph",
 		"BudgetProgramme",
 		"BudgetProvision",
 		"BudgetReserve",

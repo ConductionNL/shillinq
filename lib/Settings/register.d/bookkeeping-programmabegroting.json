@@ -853,11 +853,11 @@
           ]
         }
       },
-      "Paragraaf": {
-        "slug": "Paragraaf",
+      "BudgetParagraph": {
+        "slug": "BudgetParagraph",
         "icon": "TextBoxOutline",
         "version": "0.1.0",
-        "title": "Paragraaf",
+        "title": "Budget paragraph",
         "description": "One of the seven mandated BBV paragrafen with narrative and structured kerncijfers (REQ-007). All seven are auto-created on first Programmabegroting draft; narrative must be non-empty before vaststelling.",
         "x-schema-org": "schema:Report",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
@@ -909,6 +909,22 @@
             "example": "adm-gov-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a budget paragraph is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "Meerjarenraming": {
@@ -1350,7 +1366,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
+          "schema": "BudgetParagraph",
           "slug": "par-2027-lokaleHeffingen"
         },
         "budgetId": "pb-gem-2027",
@@ -1366,7 +1382,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
+          "schema": "BudgetParagraph",
           "slug": "par-2027-weerstandsvermogen"
         },
         "budgetId": "pb-gem-2027",

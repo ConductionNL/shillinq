@@ -74,10 +74,12 @@ class MoveBudgetLinesTest extends TestCase {
 			'Taakveld' => [],
 			'Voorziening' => [],
 			'Reserve' => [],
+			'Paragraaf' => [],
 			'BudgetProgramme' => [],
 			'BudgetTaskField' => [],
 			'BudgetProvision' => [],
 			'BudgetReserve' => [],
+			'BudgetParagraph' => [],
 		];
 		$this->output = $this->createMock(IOutput::class);
 	}//end setUp()
@@ -197,6 +199,30 @@ class MoveBudgetLinesTest extends TestCase {
 			message: 'the standing reserve is neither copied nor removed'
 		);
 	}//end testABudgetReserveMovesAndAStandingReserveStays()
+
+	/**
+	 * A paragraph saved with a budget moves to BudgetParagraph; an annual paragraph stays.
+	 *
+	 * @return void
+	 */
+	public function testABudgetParagraphMovesAndAnAnnualParagraphStays(): void {
+		$this->store['Paragraaf'] = [
+			'g1' => ['id' => 'g1', 'budgetId' => 'b1', 'type' => 'financiering', 'keyFigures' => ['netDebt' => 12]],
+			'g2' => ['id' => 'g2', 'type' => 'Financing', 'financialYear' => 2026],
+		];
+
+		$this->step()->run($this->output);
+
+		self::assertSame(
+			expected: ['id' => 'g1', 'budgetId' => 'b1', 'type' => 'financiering', 'keyFigures' => ['netDebt' => 12]],
+			actual: $this->store['BudgetParagraph']['g1']
+		);
+		self::assertSame(
+			expected: ['g2'],
+			actual: array_keys(array: $this->store['Paragraaf']),
+			message: 'the annual paragraph is neither copied nor removed'
+		);
+	}//end testABudgetParagraphMovesAndAnAnnualParagraphStays()
 
 	/**
 	 * A second run creates no duplicates.
