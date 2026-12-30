@@ -117,7 +117,7 @@ REQ-GL-001.
   journal MUST reference the heffing-posting via
   `sourceReference`.
 
-<!-- @e2e exclude no passing test: nothing in lib/ creates a journal entry from a `WaterschapHeffingPosting`, so the scenario describes behaviour the app does not have yet (spec drift). The schema exists in the register; the posting service and its test are open work -->
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/Action/LevyPostingTest.php::testPurificationLevyBecomesTwoBalancedManualLines (phpunit: a purification levy of 1500.00 maps to a manual journal entry with one debit and one credit line of 150000 cents), ::testTheRegisterBooksTheLevyOnPost (the post transition runs MaterialiseGlTransactionAction with the levy source) and ::testTheLedgerActionSupportsTheLevyPostingSource. The schema is now WaterBoardLevyPosting with English property names. Not asserted: the `sourceReference` WaterBoardLevyPosting:<id> on the written transaction, which the action stamps in its posting header -->
 
 ### REQ-WSB-005: The system SHALL apply the BBVW-specific EMU-saldo exclusion rules in the EMU computation
 
