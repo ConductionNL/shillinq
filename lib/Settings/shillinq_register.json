@@ -3117,13 +3117,14 @@
                 {
                   "trigger": "x-openregister-lifecycle-action",
                   "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                  "description": "Book the levy as one balanced manual journal entry: debit debitAccountNumber and credit creditAccountNumber for assessmentAmount, with sourceReference WaterBoardLevyPosting:<id>, and set glTransactionId. A posting without an amount or an account is refused. Posting again books nothing twice.",
+                  "description": "Book the levy as one balanced manual journal entry: debit debitAccountNumber and credit creditAccountNumber for assessmentAmount, with sourceReference WaterBoardLevyPosting:<id>, and set journalEntryId to the transaction's id. A posting without an amount or an account is refused. Posting again books nothing twice.",
                   "actionParameters": {
                     "sourceSchema": "WaterBoardLevyPosting",
                     "register": "shillinq",
                     "schema": "GLTransaction",
                     "linesSchema": "GLLine",
-                    "keepBalanced": true
+                    "keepBalanced": true,
+                    "backReferenceField": "journalEntryId"
                   }
                 }
               ]
