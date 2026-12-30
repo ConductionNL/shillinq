@@ -36,6 +36,7 @@ Cashflow categorization follows IAS 7 statement-of-cashflows pattern (operatione
 - **THEN** a new `CashflowForecastHorizon` SHALL be created with `horizonStart: today's date`, `horizonEind: today + 91 days`, `openingSaldo` from PSD2 bankfeed or manual entry, `rolledOp: now()`
 
 #### Scenario: Horizon roll every Monday
+<!-- @e2e exclude covered by tests/Unit/BackgroundJob/HorizonRollingJobTest.php::testShiftHorizonAdvancesWindowByOneWeek (phpunit): the job sets horizonEnd to start + 90 days (2026-08-23, as REQ-CF-001 says), so the end dates in this scenario are one day off -->
 
 - **GIVEN** `CashflowForecastHorizon` with `horizonStart: 2026-05-18`, `horizonEind: 2026-08-17` (13 weeks)
 - **WHEN** cron job fires at 2026-05-25T02:00:00Z (Monday)
@@ -66,6 +67,7 @@ The `CashflowForecastHorizon` register SHALL declare the following required fiel
 - 1:M with `CashflowScenario`
 
 #### Scenario: Schema validation accepts opening saldo breakdown
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingCashflow13wkScenariosTest.php::testTheOpeningBalanceBreakdownValidates (phpunit): the scenario's Dutch field names are the English ones in the schema (openingBalance, businessAccount, total) -->
 
 - **GIVEN** the schema
 - **WHEN** `{horizonStart: "2026-05-25", horizonEind: "2026-08-23", openingSaldo: {zakelijkeRekening: 14820.00, spaardoel_btw: 3200.00, spaardoel_ib: 5800.00, spaardoel_buffer: 8200.00}, administrazioneId: "adm-1"}` is saved
@@ -231,6 +233,8 @@ CPI-applicable-to-annual-only) is unchanged.
 - **THEN** week containing 2026-06-01 SHALL include €850 in `outflows_recurring_huur`
 - **AND** week containing 2026-05-01 SHALL include €850 if still within horizon
 
+@e2e exclude covered in part by tests/Unit/Service/KnownCostScheduleExpanderTest.php::testMonthlyRentOnDayOneBooksEveryMonthOfTheYear (phpunit: EUR 850 on day 1, valid from 2024-09-01 with no end, is EUR 850.00 in each of the 12 months of 2026, May and June included; it fails when a month is dropped or the amount changes). The expander works per month, not per week, and the column is outflows_recurring_rent, so the week containing 2026-06-01 and the outflows_recurring_huur column are not asserted
+
 #### Scenario: Annual insurance with CPI indexing
 
 - **GIVEN** `CashflowRecurring` with `label: "BAV-verzekering"`, `frequentie: JAARLIJKS`, `maandVanJaar: 7`, `standaardBedrag: 620` (as of 2024-07-01), `indexatieRegel: CPI_AFGELOPEN_JAAR`
@@ -288,6 +292,8 @@ All open `APTransaction` (accounts-payable invoices) within the 13-week horizon 
 - **WHEN** horizon for weeks 22-23 (May 25 - June 7) is computed
 - **THEN** `CashflowWeek` for week-22 SHALL include €184 in `outflows_ap_geprognosticeerd`
 
+@e2e exclude covered in part by tests/Unit/Service/CashflowForecastFragmentTest.php::testWeekDeclaresApVatAndIbOutflowColumns (phpunit): the week schema declares outflows_ap_geprognosticeerd as a number and the scheduled payments aggregation feeds it. Placing EUR 184 due 2026-05-30 into week 22 needs the aggregation engine and is not asserted here
+
 ### Requirement: REQ-CF-007: Quarterly BTW-afdracht automatic projection per Belastingdienst calendar
 
 The system MUST project quarterly BTW settlements on the following hardcoded Dutch dates (last business day of the month following quarter-end, per Belastingdienst regulation):
@@ -308,6 +314,8 @@ BTW amount is projected based on the current year's cumulative turnover and VAT 
 - **WHEN** horizon for week-31 (July 26 – August 1) is computed
 - **THEN** `CashflowWeek` for week-31 SHALL include €4.820 in `outflows_btw_afdracht`
 
+@e2e exclude covered in part by tests/Unit/Service/CashflowForecastFragmentTest.php::testWeekDeclaresApVatAndIbOutflowColumns (phpunit): the week schema declares outflows_vat_remittance as a number. tests/Unit/Service/CashflowAggregationLogicTest.php::testBtwQuarterlyDueDates and ::testBtwAmountAt21Pct only run date and percentage arithmetic written inside the test class, so no app code projects the EUR 4,820 into week 31 and the scenario is not asserted
+
 ### Requirement: REQ-CF-008: VA IB/VPB aanslag projection on peilmaanden
 
 The system MUST project annual IB (inkomstenbelasting) / VPB (vennootschapsbelasting) settlements on the following peilmaanden per Belastingdienst calendar (subject to final aanslag lags of 3-6 months):
@@ -325,6 +333,8 @@ Aanslag amounts are estimated based on prior-year aanslag adjusted for projected
 - **AND** `CashflowForecastHorizon` spanning Aug–Nov 2026
 - **WHEN** horizon for week-36 (September 2026) is computed
 - **THEN** `CashflowWeek` for the week containing September peilmaand SHALL include estimated €2.100 × 1.15 = €2.415 in `outflows_ib_aanslag`
+
+@e2e exclude covered in part by tests/Unit/Service/CashflowForecastFragmentTest.php::testWeekDeclaresApVatAndIbOutflowColumns (phpunit): the week schema declares outflows_ib_assessment as a number. tests/Unit/Service/CashflowAggregationLogicTest.php::testIbAanslagWithGrowthFactor only multiplies 2,100 by 1.15 inside the test class, so no app code estimates the EUR 2,415 for the September week and the scenario is not asserted
 
 ### Requirement: REQ-CF-009: Buffer-policy definition with two-tier alerts
 

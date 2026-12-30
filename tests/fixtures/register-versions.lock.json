@@ -384,15 +384,39 @@
         {
             "appVersion": "0.6.0-beta.25",
             "versionsSha256": "60db103cd6182042b00cb43aad4605e15ccdd5fe4d774ac4a177b61f569993b0"
+        },
+        {
+            "appVersion": "0.6.0-beta.28",
+            "versionsSha256": "4ba811cc0cb81fb7748ada90d983f93c79c1c962e1ba682a6ec6420c8a8549f0"
+        },
+        {
+            "appVersion": "0.6.0-beta.29",
+            "versionsSha256": "4ba811cc0cb81fb7748ada90d983f93c79c1c962e1ba682a6ec6420c8a8549f0"
+        },
+        {
+            "appVersion": "0.6.0-beta.30",
+            "versionsSha256": "9995e029ac15939b0c3d3ce498b9364d62998f5a4fea7d3ae9af364462af3171"
+        },
+        {
+            "appVersion": "0.6.0-beta.31",
+            "versionsSha256": "5619eb72a060434cb6c090748d8d41259f71b044b402a45a7f4bac9778bb2404"
+        },
+        {
+            "appVersion": "0.6.0-beta.32",
+            "versionsSha256": "7d27fac275c7c88b42d75842d5b786efdb88cfecf0b5bdaa8b21297663e375f3"
+        },
+        {
+            "appVersion": "0.6.0-beta.33",
+            "versionsSha256": "3a5743f73767da679520b925302c5b3dfe8ca157d48b5dd3783b7304529d9f13"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
-        "register:shillinq": "0.7.10",
+        "register:shillinq": "0.7.13",
         "schema:ACMReport": "0.1.0",
-        "schema:APInvoice": "0.2.0",
-        "schema:APTransaction": "0.4.0",
-        "schema:ARInvoice": "0.21.0",
+        "schema:APInvoice": "0.2.1",
+        "schema:APTransaction": "0.4.1",
+        "schema:ARInvoice": "0.21.1",
         "schema:Aansluiting": "0.1.0",
         "schema:AansluitingResult": "0.1.0",
         "schema:Account": "0.5.1",
@@ -432,7 +456,7 @@
         "schema:BankReconciliation": "0.1.0",
         "schema:BankReconciliationGroup": "0.1.0",
         "schema:BankReconciliationMatch": "0.1.0",
-        "schema:BankStatement": "0.3.0",
+        "schema:BankStatement": "0.3.1",
         "schema:BankStatementLine": "0.1.0",
         "schema:BankingRule": "0.1.0",
         "schema:Barcode": "0.1.0",
@@ -462,7 +486,10 @@
         "schema:BudgetBBVMapping": "0.3.0",
         "schema:BudgetLine": "0.1.0",
         "schema:BudgetLineDerivation": "0.1.0",
+        "schema:BudgetParagraph": "0.1.0",
         "schema:BudgetProgramme": "0.2.0",
+        "schema:BudgetProvision": "0.1.0",
+        "schema:BudgetReserve": "0.1.0",
         "schema:BudgetScenario": "0.1.0",
         "schema:BudgetScenarioModifier": "0.1.0",
         "schema:BudgetTaskField": "0.2.0",
@@ -551,7 +578,7 @@
         "schema:DefinitieveAanslag": "0.1.0",
         "schema:Delivery": "0.1.0",
         "schema:DepositPayment": "0.1.0",
-        "schema:DepreciationSchedule": "0.1.1",
+        "schema:DepreciationSchedule": "0.1.2",
         "schema:Derivaat": "0.1.0",
         "schema:DeterminationLetter": "0.1.0",
         "schema:DirectDebitBatch": "0.1.0",
@@ -653,7 +680,7 @@
         "schema:InnovatieboxAuditEvent": "0.1.0",
         "schema:InnovatieboxElection": "0.1.0",
         "schema:InnovatieboxTariff": "0.1.0",
-        "schema:IntegralCostPrice": "0.1.0",
+        "schema:IntegralCostPrice": "0.2.0",
         "schema:IntercompanyJournalEntry": "0.1.0",
         "schema:IntercompanyLoan": "0.1.0",
         "schema:IntercompanyMatch": "0.1.0",
@@ -907,7 +934,7 @@
         "schema:VatCode": "0.1.1",
         "schema:VatCorrection": "0.2.0",
         "schema:VatFiscalUnity": "0.1.0",
-        "schema:VatReturn": "0.2.0",
+        "schema:VatReturn": "0.2.1",
         "schema:VatReturnFiling": "0.3.0",
         "schema:VatTariff": "0.5.0",
         "schema:VendorPerformance": "0.1.0",

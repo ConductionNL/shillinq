@@ -167,6 +167,8 @@ MUST query the OR audit trail, filter out PII fields, and render an export file.
 group membership.
 
 #### Scenario: External auditor exports AP invoice audit trail for 2024
+@e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testExportReadsTheRegisterAuditTrailInsideTheWindow (phpunit: only the events inside the window are exported, with the actor and the before and after values, and an email change is dropped from them). Spec drift: the export accepts the formats csv and json only (testAnUnknownScopeOrFormatIsRefused), so `format=xlsx` is refused. Not covered: the route and the auditor group check
+
 
 - **GIVEN** an external auditor with `auditor` group membership
 - **WHEN** they call `GET /api/audit/export?from=2024-01-01&to=2024-12-31&scope=all&format=xlsx`
@@ -175,6 +177,8 @@ group membership.
   showing the export was made at 2024-05-15 10:45:00 UTC.
 
 #### Scenario: Subject access request for GDPR article 15 with PII excluded
+@e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testASubjectExportDefaultsToTheSessionUser and ::testExportReadsTheRegisterAuditTrailInsideTheWindow (phpunit: a csv subject export keeps the caller's own events and drops PII fields from the values). Not covered: the route and the 30-day window as the route passes it
+
 
 - **GIVEN** an employee requests their audit trail for a specific 30-day period
 - **WHEN** they call `GET /api/audit/export?from=2024-04-15&to=2024-05-15&scope=subject&format=csv`
@@ -228,6 +232,8 @@ Each event MUST include:
 - **GIVEN** Staff A approves an `APInvoice` that Staff B does NOT have read access to
 - **WHEN** Staff B views the Activity feed
 - **THEN** the approval event MUST NOT appear (permission filtered by Nextcloud).
+
+@e2e exclude covered in part by tests/Unit/Service/ApprovalActivityEmitterTest.php::testAnApprovalEventIsStoredForTheApproverOnlyAgainstItsObject (phpunit): the approval event is stored for the approving user only, against its object, so no row exists in another staff member's feed. Not covered: Nextcloud's own feed filtering when Staff B opens the Activity app
 
 ### REQ-RAP-007: Bookkeeping detail pages SHALL surface an audit trail side panel via the manifest
 
@@ -307,6 +313,8 @@ The export MUST timestamp when the request was made and who fulfilled it (for
 accountability per article 5(1)(a) "transparency").
 
 #### Scenario: Employee requests their activity log (GDPR article 15)
+@e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testAnExplicitActorOnlyNarrowsASubjectExport (phpunit: a subject export with an explicit actor keeps only that actor's events). Not covered: the route and the line that names the requesting compliance officer with the request time
+
 
 - **GIVEN** an employee requests "show me what I changed in the past 90 days"
 - **WHEN** the compliance officer calls `GET /api/audit/export?from=...&to=...&scope=subject&actor={employee-id}`

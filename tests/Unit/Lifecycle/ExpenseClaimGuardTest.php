@@ -231,6 +231,8 @@ class ExpenseClaimGuardTest extends TestCase {
 	/**
 	 * Claim with a receipt missing costCentreCode is denied on submit.
 	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-missing-cost-centre-blocks-submission
+	 *
 	 * @return void
 	 */
 	public function testRequireCostCentresAndItemsDeniesItemMissingCostCentre(): void {
