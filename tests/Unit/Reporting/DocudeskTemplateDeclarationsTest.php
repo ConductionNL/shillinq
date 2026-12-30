@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 class DocudeskTemplateDeclarationsTest extends TestCase {
 
 	/**
-	 * The template ids the five document reports select.
+	 * The template ids the four docudesk document reports select.
 	 *
 	 * @var list<string>
 	 */
@@ -37,7 +37,6 @@ class DocudeskTemplateDeclarationsTest extends TestCase {
 		'shillinq-winst-verlies',
 		'shillinq-jaarrekening',
 		'shillinq-management-letter',
-		'shillinq-bbv-jaarstukken',
 	];
 
 	/**

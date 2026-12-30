@@ -54,12 +54,12 @@ final class BbvAnnualStatementsReportGenerator implements ReportGeneratorInterfa
 	 * Constructor.
 	 *
 	 * @param ContainerInterface                  $container The container, for OpenRegister's object and report services.
-	 * @param \Psr\Log\LoggerInterface            $logger    The logger.
+	 * @param \Psr\Log\LoggerInterface            $logger    The logger the shared report data trait writes to.
 	 * @param ReportTemplateGenerator|null        $engine    The report engine; resolved from the container when null.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly \Psr\Log\LoggerInterface $logger,
+		protected readonly \Psr\Log\LoggerInterface $logger,
 		private readonly ?ReportTemplateGenerator $engine=null,
 	) {
 

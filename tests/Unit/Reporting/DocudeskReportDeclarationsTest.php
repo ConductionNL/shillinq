@@ -49,7 +49,6 @@ class DocudeskReportDeclarationsTest extends TestCase {
 			'shillinq-winst-verlies' => 'profit-loss',
 			'shillinq-jaarrekening' => 'annual-accounts',
 			'shillinq-management-letter' => 'management-letter',
-			'shillinq-bbv-jaarstukken' => 'bbv-jaarstukken',
 		];
 		foreach ($expected as $templateId => $reportType) {
 			self::assertArrayHasKey($templateId, $templates);

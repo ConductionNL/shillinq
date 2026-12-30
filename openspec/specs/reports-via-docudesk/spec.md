@@ -4,8 +4,8 @@
 Removes `phpoffice/phpword` (resolved today only via cross-app vendor-dir
 reach into OpenRegister/docudesk's own vendor trees — banned by ADR-075 D3)
 from shillinq's `lib/Reporting/Generator/` document report stack, and
-re-implements the five document report generators (balance sheet, profit and
-loss, annual accounts, management letter, BBV jaarstukken) as docudesk
+re-implements the four document report generators (balance sheet, profit and
+loss, annual accounts, management letter) as docudesk
 consumers per the hrmq `payslip-pdf-docudesk` reference pattern: shillinq
 assembles the report's structured content, docudesk renders it. Docudesk's
 absence degrades to a visible, distinguishable outcome, never a silent drop
@@ -13,12 +13,11 @@ absence degrades to a visible, distinguishable outcome, never a silent drop
 
 ## Requirements
 
-### Requirement: REQ-RVD-001: The five document report generators SHALL carry no PhpOffice reference anywhere in `lib/`
+### Requirement: REQ-RVD-001: The four docudesk document report generators SHALL carry no PhpOffice reference anywhere in `lib/`
 
-`AbstractDocumentReportGenerator` and its five subclasses
+`AbstractDocumentReportGenerator` and its four subclasses
 (`BalanceSheetReportGenerator`, `ProfitLossReportGenerator`,
-`AnnualAccountsReportGenerator`, `ManagementLetterReportGenerator`,
-`BbvJaarstukkenReportGenerator`) MUST NOT `use` any `PhpOffice\PhpWord\*`
+`AnnualAccountsReportGenerator`, `ManagementLetterReportGenerator`) MUST NOT `use` any `PhpOffice\PhpWord\*`
 class, construct `new PhpWord()`, call `IOFactory::createWriter()`, or resolve
 `\Dompdf\Dompdf` by any means (reflection, `class_exists`, or otherwise).
 `composer.json` MUST NOT declare `phpoffice/phpword` (per the binding
@@ -46,7 +45,7 @@ A document report generator SHALL assemble its content as a `ReportSection`
 block tree and MUST NOT construct, serialise, or write any document/PDF
 bytes itself — rendering is docudesk's exclusive responsibility (ADR-075).
 
-Each of the five generators' `build(ReportSection $section, array $context)`
+Each of the four docudesk generators' `build(ReportSection $section, array $context)`
 method retains its existing OpenRegister object loading and business
 classification logic (account-type bucketing, GL-movement derivation,
 rule-audit summarisation, BBV programme/taakveld aggregation) unchanged, but
@@ -92,7 +91,7 @@ NOT offer `docx`.
 `AbstractDocumentReportGenerator::supportedFormats()` returns `['odt', 'pdf']`
 (previously `['docx', 'odt', 'pdf']`). A requested format of `odt` maps to
 docudesk's `format: 'odf'` option value; `pdf` maps to `pdf` directly.
-`ReportCatalogue`'s five document-kind entries' `formats` arrays are updated
+`ReportCatalogue`'s four docudesk document-kind entries' `formats` arrays are updated
 to `['odt', 'pdf']`.
 
 #### Scenario: odt request maps to docudesk's odf format key
@@ -199,37 +198,37 @@ schema's `status` enum alongside `generating`/`ready`/`failed`), and returns
 - **GIVEN** `ReportGenerationService::generators()`'s glob-and-instantiate
   discovery
 - **WHEN** every file under `lib/Reporting/Generator/*.php` is instantiated
-- **THEN** all five document generators are always present in the discovered
+- **THEN** all four docudesk document generators are always present in the discovered
   index regardless of docudesk's install state — docudesk availability is
   checked lazily inside `generate()`, never at instantiation, so a docudesk
   outage cannot make a report type vanish from `GET /api/reporting/types`
 
 ### Requirement: REQ-RVD-006: Template content authoring is declared, not fabricated by the leaf
 
-This change SHALL declare the block vocabulary each of the five docudesk
+This change SHALL declare the block vocabulary each of the four docudesk
 templates must render, and MUST NOT fabricate the docudesk-side Twig/HTML
 `content` itself — that is out of scope, handed back explicitly.
 
-`lib/Settings/docudesk-templates.json` gains five entries (`shillinq-balans`,
+`lib/Settings/docudesk-templates.json` gains four entries (`shillinq-balans`,
 `shillinq-winst-verlies`, `shillinq-jaarrekening`,
-`shillinq-management-letter`, `shillinq-bbv-jaarstukken`) documenting the
+`shillinq-management-letter`) documenting the
 `ReportSection` block vocabulary (`heading`/`text`/`textBreak`/`note`/
 `amountTable`/`detailsTable`/`table`) each corresponding docudesk
 `namespace: "shillinq"` Template object must be able to render. This change
-does NOT create those five docudesk Template objects (Twig/HTML `content`) —
+does NOT create those four docudesk Template objects (Twig/HTML `content`) —
 per hrmq's own `hrmq-docudesk-documents` precedent ("seeding starter
 templates into docudesk" is an explicit Non-Goal, "follow-up — cross-app
 write"), template content authoring is handed back as follow-up work.
 
-#### Scenario: Five new declarations exist and document the block vocabulary
-@e2e exclude covered by tests/Unit/Reporting/DocudeskReportDeclarationsTest.php::testEachDocumentReportDeclaresItsBlockVocabulary (phpunit: the five templateIds exist in docudesk-templates.json, each bound to its report catalogue id with a block vocabulary, seen failing when one is renamed)
+#### Scenario: Four declarations exist and document the block vocabulary
+@e2e exclude covered by tests/Unit/Reporting/DocudeskReportDeclarationsTest.php::testEachDocumentReportDeclaresItsBlockVocabulary (phpunit: the four templateIds exist in docudesk-templates.json, each bound to its report catalogue id with a block vocabulary, seen failing when one is renamed)
 @e2e exclude a static declaration file with no screen; covered by phpunit tests/Unit/Reporting/DocudeskTemplateDeclarationsTest.php::testEveryReportTemplateIsDeclaredWithItsBlockVocabulary, which fails when a template or its blockVocabulary is missing.
 
 - **GIVEN** `lib/Settings/docudesk-templates.json`
 - **WHEN** parsed as JSON
 - **THEN** it contains one entry per `templateId` in
   `['shillinq-balans', 'shillinq-winst-verlies', 'shillinq-jaarrekening',
-  'shillinq-management-letter', 'shillinq-bbv-jaarstukken']`, each describing
+  'shillinq-management-letter']`, each describing
   which `ReportSection` block types the corresponding report emits
 
 #### Scenario: No fabricated docudesk Template objects are claimed to exist
@@ -240,4 +239,14 @@ write"), template content authoring is handed back as follow-up work.
   OpenRegister objects
 - **THEN** no such task exists — REQ-RVD-004's zero-match fail-closed path is
   the honest, current behaviour until a docudesk-side follow-up seeds the
-  five templates
+  four templates
+
+### Requirement: REQ-RVD-007: The BBV annual statements render through OpenRegister's report engine
+
+The report type `bbv-jaarstukken` is served by `BbvAnnualStatementsReportGenerator`,
+which reads the fiscal year from the period, loads the stored template
+`statement-bbv-annual-statements`, binds the year and renders it through
+OpenRegister's report engine. It uses no docudesk template; the screen, the
+generate route, the stored file and the scheduled delivery keep their path
+through `ReportGenerationService`. The deliberate differences from the former
+generator are named in the change `bbv-annual-statements-engine-template`.
