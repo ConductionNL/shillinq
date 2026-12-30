@@ -247,6 +247,8 @@ final class SubscriptionCancellationServiceTest extends TestCase {
 	/**
 	 * The customer ends their own active subscription, with their reason, as the app.
 	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-member-cancels-and-says-why
+	 *
 	 * @return void
 	 */
 	public function testACustomerEndsTheirOwnSubscription(): void {
@@ -258,6 +260,23 @@ final class SubscriptionCancellationServiceTest extends TestCase {
 			$this->engine->made
 		);
 	}//end testACustomerEndsTheirOwnSubscription()
+
+	/**
+	 * Skipping the reason question still cancels an active subscription, with reason not given.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-member-cancels-without-a-reason
+	 *
+	 * @return void
+	 */
+	public function testAMemberCancelsWithoutAReason(): void {
+		$result = $this->service()->cancel(claims: $this->claims(), profileId: self::PROFILE);
+
+		$this->assertSame('cancelled', $result);
+		$this->assertSame(
+			[[self::PROFILE, 'endFromActive', 'shillinq', ['cancellationReasonCode' => 'not-given', 'cancellationReasonText' => null]]],
+			$this->engine->made
+		);
+	}//end testAMemberCancelsWithoutAReason()
 
 	/**
 	 * A paused one ends through endFromPaused, and an unlisted reason becomes not-given.

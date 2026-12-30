@@ -156,7 +156,7 @@ class DirectDebitBatchServiceTest extends TestCase {
 	 */
 	private function service(?array $records=null): DirectDebitBatchService {
 		$this->saved = [];
-		$store = new InMemoryObjectServiceStub(data: ($records ?? self::records()), saveSink: $this->saved, findAllRendersEntities: true);
+		$store = new InMemoryObjectServiceStub(data: ($records ?? self::records()), saveSink: $this->saved);
 		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-10-01T09:30:00+00:00'));

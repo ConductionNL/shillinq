@@ -74,6 +74,31 @@ final class DepositPaymentFragmentTest extends TestCase {
 	}//end testSchemaDeclaresRequiredFields()
 
 	/**
+	 * Scenario "Currency code as a declared field": the deposit logic names no
+	 * currency, so a later currency other than EUR only changes the stored field.
+	 *
+	 * @return void
+	 */
+	public function testDepositLogicAssumesNoCurrency(): void {
+		$root  = dirname(path: __DIR__, levels: 3);
+		$files = [
+			'lib/Service/DepositReconciliationService.php',
+			'lib/Controller/DepositWebhookController.php',
+			'lib/Service/External/DepositPayment/DepositPaymentAdapterInterface.php',
+			'lib/Service/External/DepositPayment/LogDepositPaymentAdapter.php',
+			'lib/Kernel/Contracts/DepositReconciliationServiceInterface.php',
+		];
+		foreach ($files as $file) {
+			$code = (string) file_get_contents(filename: $root.'/'.$file);
+			self::assertNotSame(expected: '', actual: $code, message: $file.' must exist');
+			self::assertDoesNotMatchRegularExpression(pattern: '/[\'"](EUR|eur|€)[\'"]/', string: $code, message: $file.' must not assume a currency');
+		}
+
+		self::assertSame(expected: 3, actual: $this->schema['properties']['currencyCode']['minLength']);
+		self::assertSame(expected: 3, actual: $this->schema['properties']['currencyCode']['maxLength']);
+	}//end testDepositLogicAssumesNoCurrency()
+
+	/**
 	 * The lifecycle covers every state and the key transitions the spec mandates.
 	 *
 	 * @return void

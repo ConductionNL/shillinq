@@ -110,11 +110,15 @@ The `CashflowWeek` register SHALL declare one record per calendar week in the ho
 - **WHEN** `CashflowWeek` for week-22 is computed
 - **THEN** `inflows_ar_geprognosticeerd` SHALL be €11.500 for that week
 
+@e2e exclude covered in part by tests/Unit/Service/CashflowForecastFragmentTest.php::testArProjectionDeclaresReceiptsAggregation and ::testWeekSumsProjectedReceiptsPerWeek (phpunit): the projection schema declares a sum of outstandingAmount grouped by expectedReceiptWeek, and the week schema declares the per-week sum of inflows_ar_geprognosticeerd, which that aggregation feeds. The EUR 11,500 total itself is computed by OpenRegister's aggregation engine and is not asserted here
+
 #### Scenario: Recurring cost expansion into weekly slots
 
 - **GIVEN** recurring "huur €850 on day 1 of month"
 - **WHEN** horizon weeks are populated
 - **THEN** weeks containing day-1 of any month within the horizon SHALL include €850 in `outflows_recurring_huur`
+
+@e2e exclude spec drift, pinned by tests/Unit/Service/CashflowForecastFragmentTest.php::testWeekDeclaresRecurringCostColumns (phpunit): the week schema carries recurring cost columns, but the rent column is outflows_recurring_rent, not outflows_recurring_huur, and no code in the app expands day-1 recurring rows into weeks; the expansion is not asserted
 
 ### Requirement: REQ-CF-003: Customer-specific AR projection using betalingsgedrag history
 
@@ -138,6 +142,8 @@ For variance analysis, support scenario weights: "80% probability on-time, 20% d
 - **THEN** `verwachtOntvangstDatum` SHALL be 2026-05-28 (May 15 + 13 days)
 - **AND** `betrouwbaarheidScore` SHALL be 0.75
 
+@e2e exclude half covered by tests/Unit/Service/CashflowForecastFragmentTest.php::testArProjectionStoresReceiptDateWeekAndScore (phpunit): the projection schema stores expectedReceiptDate, expectedReceiptWeek and reliabilityScore. tests/Unit/Service/CashflowAggregationLogicTest.php::testProjectionWithMeanOffset and ::testBetalingsgedragConfidenceFormula only run date and min(1, count / 12) arithmetic written inside the test class, so they do not test any app code; no service in the app computes the projection
+
 #### Scenario: New customer without payment history
 
 - **GIVEN** customer "New Corp" has 0 prior invoices
@@ -145,6 +151,8 @@ For variance analysis, support scenario weights: "80% probability on-time, 20% d
 - **WHEN** AR projection is computed
 - **THEN** `verwachtOntvangstDatum` SHALL be 2026-06-22 (30 days + 7-day buffer)
 - **AND** `betrouwbaarheidScore` SHALL be marked "LAAG" (< 5 samples)
+
+@e2e exclude half covered by tests/Unit/Service/CashflowForecastFragmentTest.php::testArProjectionStoresReceiptDateWeekAndScore (phpunit): the projection schema can hold the date, week and score. The 30 days plus 7 day fallback and the LAAG marker are only arithmetic in tests/Unit/Service/CashflowAggregationLogicTest.php::testNewCustomerFallbackAddsBuffer, a helper inside the test class, so no app code is asserted and no service computes it
 
 ### Requirement: REQ-CF-004: CashflowARProjection Schema
 
@@ -176,6 +184,8 @@ The `CashflowARProjection` register SHALL track one record per open AR invoice, 
 - **GIVEN** an open AR invoice with `vervalDatum: "2026-05-15"` and a customer betalingsgedrag offset of +13 days at confidence 0.75
 - **WHEN** a `CashflowARProjection` is created for the invoice
 - **THEN** the record SHALL store `verwachtOntvangstDatum: "2026-05-28"`, `verwachtOntvangstWeek: "2026-w22"` and `betrouwbaarheidScore: 0.75`
+
+@e2e exclude covered in part by tests/Unit/Service/CashflowForecastFragmentTest.php::testArProjectionStoresReceiptDateWeekAndScore (phpunit): the CashflowARProjection schema declares and requires expectedReceiptDate, and declares expectedReceiptWeek and reliabilityScore as optional numbers and text. Creating the record for an invoice (2026-05-28, 2026-w22, 0.75) needs a service that does not exist in the app and is not asserted
 
 ### Requirement: REQ-CF-005: Recurring costs automatic scheduling with lifecycle + CPI indexing
 
@@ -228,6 +238,8 @@ CPI-applicable-to-annual-only) is unchanged.
 - **WHEN** horizon for July 2025 is computed
 - **THEN** projected amount SHALL be €620 × 1.032 = €639.84
 - **AND** amount for July 2024 shall remain €620 (no retroactive reindex)
+
+@e2e exclude partly covered by tests/Unit/Service/KnownCostScheduleExpanderTest.php::testAnnualCpiIndexedCostIsNotReindexedRetroactively (phpunit: EUR 620 from 2024-07-01 at CPI +3.2% is EUR 639.84 in July 2025 and EUR 620.00 in July 2024, and the other months are zero; it fails when the indexation factor is dropped). The expander works per month from `cpiRatePercent` on the row, not per week from a CBS publication, so the weekly slot and the CBS source in the scenario are not asserted.
 
 #### Scenario: An existing `CashflowRecurring` row with no `contractReference`/`cpiRatePercent` remains valid unchanged
 
@@ -288,6 +300,8 @@ The system MUST project quarterly BTW settlements on the following hardcoded Dut
 BTW amount is projected based on the current year's cumulative turnover and VAT rate (21% standard; 9% reduced; 0% exempt — per onderneming configuration or AR turnover split).
 
 #### Scenario: Q2 BTW due July 31
+@e2e exclude not covered by app code: tests/Unit/Service/CashflowAggregationLogicTest.php::testBtwQuarterlyDueDates (phpunit) only checks the 30 April, 31 July, 31 October and 31 January dates with a helper inside the test class, so it asserts no code of the app, and no service in lib/ fills `outflows_btw_afdracht` for the week of a due date; the EUR 4,820 in week 31 is not asserted
+
 
 - **GIVEN** `CashflowForecastHorizon` spanning May–August 2026
 - **AND** projected Q2 BTW liability = €4.820 (based on Apr–Jun turnover)
@@ -338,6 +352,8 @@ The operator SHALL configure a `CashflowBufferPolicy` record defining the minimu
 - `alertOndergrens` = buffer × 50% (red critical: "crisis mode — immediate action required")
 
 #### Scenario: Buffer-onderschrijding within 4 weeks
+@e2e exclude not covered by app code: tests/Unit/Service/CashflowAggregationLogicTest.php::testBufferStatusClassifier (phpunit) runs a classifier written inside the test class, so it asserts no code of the app, and no service computes `bufferStatus` or writes the alert record. The example also disagrees with the spec's own thresholds: a saldo of EUR 4,800 against a buffer of EUR 5,200 is above the 50% ondergrens (EUR 2,600), so it would not be `CRISIS`; the spec needs a fix before a test can pin it
+
 
 - **GIVEN** buffer policy "min 1 month vaste kosten" = €5.200
 - **AND** week-24 saldo projection = €4.800
@@ -346,6 +362,8 @@ The operator SHALL configure a `CashflowBufferPolicy` record defining the minimu
 - **AND** an alert record SHALL be added: `{type: "BUFFER_ONDERSCHRIJDING", severity: "RED", suggestedActions: [...]}`
 
 #### Scenario: Vooralarm (yellow alert)
+@e2e exclude not covered by app code: tests/Unit/Service/CashflowAggregationLogicTest.php::testBufferStatusClassifier (phpunit) runs a classifier written inside the test class, so it asserts no code of the app, and its status for the case is `PRE_ALERT`, not `VOORALARM`. No service computes `bufferStatus` or draws the yellow alert
+
 
 - **GIVEN** buffer policy €5.200 with vooralarm at €7.800 (150%)
 - **AND** week-23 saldo = €7.500
@@ -364,6 +382,8 @@ When the 13-week forecast predicts a negative ending saldo in any week within th
 **Crisis-mode deactivation**: Once the forecast shows all weeks in the next 4 weeks with positive saldo, crisis mode is deactivated automatically.
 
 #### Scenario: Crisis-mode activated and deactivated
+@e2e exclude partly covered by tests/Unit/BackgroundJob/CrisisModeRefreshJobTest.php::testRunRefreshesHorizonWithNegativeBalance and ::testRunLeavesHealthyHorizonUntouched (phpunit): the daily job rolls a horizon whose balance is negative and leaves a healthy one untouched. The activation rule over weeks 1 to 4 is asserted only by tests/Unit/Service/CashflowAggregationLogicTest.php::testCrisisModeTriggerWithinFourWeeks, whose helper lives inside the test class, so the banner, the ranked suggested actions and the switch back to the weekly schedule are not asserted
+
 
 - **GIVEN** week-2 projected saldo = -€2.400
 - **WHEN** dashboard loads

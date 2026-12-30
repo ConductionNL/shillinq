@@ -135,6 +135,8 @@ final class ExtractionCompletedListenerTest extends TestCase {
 	 * confidence-scored draft.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-supplier-invoice-extraction-becomes-a-confidence-scored-draft
 	 */
 	public function testSupplierInvoiceExtractionCreatesDraft(): void {
 		$saved = [];
@@ -169,6 +171,8 @@ final class ExtractionCompletedListenerTest extends TestCase {
 	 * pending-review draft is created AND requestedBy is notified.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-unmatched-documenturi-is-not-dropped
 	 */
 	public function testUnmatchedDocumentUriCreatesDraftAndNotifies(): void {
 		$saved = [];
@@ -313,8 +317,7 @@ final class ExtractionCompletedListenerTest extends TestCase {
 					['id' => 'm-2', 'userId' => 'alice', 'administrationId' => 'adm-1'],
 				],
 			],
-			$saved,
-			findAllRendersEntities: true
+			$saved
 		);
 		$unused = [];
 		$listener = $this->buildListenerOver(store: $store, notifications: $unused);
@@ -345,8 +348,7 @@ final class ExtractionCompletedListenerTest extends TestCase {
 					['id' => 'm-now', 'userId' => 'bob', 'administrationId' => 'adm-7', 'validFrom' => '2020-01-01'],
 				],
 			],
-			$saved,
-			findAllRendersEntities: true
+			$saved
 		);
 		$unused = [];
 		$listener = $this->buildListenerOver(store: $store, notifications: $unused);
@@ -368,8 +370,7 @@ final class ExtractionCompletedListenerTest extends TestCase {
 				'Receipt' => [],
 				'AdministrationMembership' => [['id' => 'm-old', 'userId' => 'bob', 'administrationId' => 'adm-former', 'validUntil' => '2020-01-01']],
 			],
-			$saved,
-			findAllRendersEntities: true
+			$saved
 		);
 		$unused = [];
 		$listener = $this->buildListenerOver(store: $store, notifications: $unused);

@@ -180,6 +180,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: Product registers no longer present in shillinq.
      *
      * @return void
+     *
+     * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md#scenario-product-registers-no-longer-present-in-shillinq
      */
     public function testTheMergedRegisterDeclaresNoProductSchemas(): void
     {
@@ -194,6 +196,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: Uniqueness now keyed by productId.
      *
      * @return void
+     *
+     * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md#scenario-uniqueness-now-keyed-by-productid
      */
     public function testInventoryStockIsUniquePerProductIdLocationAndAdministration(): void
     {
@@ -535,6 +539,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: The generic Payment schema carries a marker.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-schema-markers/spec.md#scenario-the-generic-payment-schema-carries-a-marker
      */
     public function testTheBasePaymentSchemaCarriesASchemaOrgMarker(): void
     {
@@ -553,6 +559,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: The IFRS 15 Contract is marked schema:Contract.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-schema-markers/spec.md#scenario-the-ifrs-15-contract-is-marked-schema-contract
      */
     public function testTheIfrs15ContractIsMarkedSchemaContractLikeTheClmContract(): void
     {
@@ -566,6 +574,53 @@ class SchemaShapeScenariosTest extends TestCase
         $this->assertSame(expected: 'schema:Contract', actual: $marker, message: 'not schema:CreativeWork');
         $this->assertSame(expected: $marker, actual: $this->rawSchema(slug: 'RevenueContract')['x-schema-org'], message: 'the merge keeps it');
         $this->assertSame(expected: $this->rawSchema(slug: 'Contract')['x-schema-org'], actual: $marker, message: 'consistent with the CLM Contract marker');
+    }
+
+    /**
+     * Scenario: All markers are prefixed CURIEs.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/semantic-schema-markers/spec.md#scenario-all-markers-are-prefixed-curies
+     */
+    public function testEveryXSchemaOrgMarkerIsAPrefixedCurieAndTheQuoteOrderInvoiceOnesAreSchemaTypes(): void
+    {
+        $settings = dirname(__DIR__, 3) . '/lib/Settings';
+        $files = array_merge([$settings . '/shillinq_register.json'], glob($settings . '/register.d/*.json') ?: []);
+        $markers = [];
+        $collect = static function (mixed $node, string $file) use (&$collect, &$markers): void {
+            if (is_array($node) === false) {
+                return;
+            }
+
+            foreach ($node as $key => $value) {
+                if ($key === 'x-schema-org' && is_string($value) === true) {
+                    $markers[] = [$file, $value];
+                }
+
+                $collect($value, $file);
+            }
+        };
+        foreach ($files as $file) {
+            $collect(json_decode((string)file_get_contents($file), true, flags: JSON_THROW_ON_ERROR), basename($file));
+        }
+
+        $this->assertNotEmpty(actual: $markers, message: 'the register declares markers');
+        foreach ($markers as [$file, $marker]) {
+            $this->assertMatchesRegularExpression(
+                pattern: '/^([A-Za-z][A-Za-z0-9_-]*:[A-Za-z][A-Za-z0-9_]*|ns#[A-Za-z][A-Za-z0-9_]*)$/',
+                string: $marker,
+                message: $file . ' carries a bare or malformed marker: ' . $marker
+            );
+        }
+
+        $quote = array_values(array_unique(array_column(
+            array_filter($markers, static fn (array $m): bool => $m[0] === 'bookkeeping-quote-order-invoice.json'),
+            1
+        )));
+        foreach (['schema:Offer', 'schema:Order', 'schema:ParcelDelivery', 'schema:Invoice'] as $expected) {
+            $this->assertContains(needle: $expected, haystack: $quote, message: 'quote-order-invoice carries ' . $expected);
+        }
     }
 
     /**

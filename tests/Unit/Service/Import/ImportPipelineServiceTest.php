@@ -65,7 +65,7 @@ final class ImportPipelineServiceTest extends TestCase {
 
 		$settings = $this->createMock(RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
-		$this->store = new InMemoryObjectServiceStub(findAllRendersEntities: true);
+		$this->store = new InMemoryObjectServiceStub();
 		$posting     = new ImportPosting(
 			objectService: $this->store,
 			transitions: new ObjectTransitionRunner(container: $container),

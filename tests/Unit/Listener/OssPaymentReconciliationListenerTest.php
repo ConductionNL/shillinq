@@ -193,6 +193,8 @@ class OssPaymentReconciliationListenerTest extends TestCase {
 	 * payment (REQ-GLTAX-004).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/revive-gl-tax-capabilities/spec.md#scenario-a-matching-distribution-reconciles-the-payment
 	 */
 	public function testMatchingDistributionReconcilesThePayment(): void {
 		$this->seedReturn();
@@ -210,6 +212,8 @@ class OssPaymentReconciliationListenerTest extends TestCase {
 	 * difference (REQ-GLTAX-004).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/revive-gl-tax-capabilities/spec.md#scenario-a-diverging-distribution-flags-the-payment
 	 */
 	public function testDivergingDistributionFlagsADiscrepancy(): void {
 		$this->seedReturn();

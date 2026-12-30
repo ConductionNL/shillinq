@@ -150,7 +150,7 @@ final class VatFiscalUnityResolverTest extends TestCase {
 	 */
 	private function resolver(): VatFiscalUnityResolver {
 		return new VatFiscalUnityResolver(
-			objectService: new InMemoryObjectServiceStub(data: ['VatFiscalUnity' => self::UNITIES], findAllRendersEntities: true),
+			objectService: new InMemoryObjectServiceStub(data: ['VatFiscalUnity' => self::UNITIES]),
 			register: 'shillinq'
 		);
 	}//end resolver()

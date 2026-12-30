@@ -106,6 +106,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-007)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-the-ouderbijdrage-invoice-tells-the-parent-it-is-voluntary
 	 */
 	public function testAVoluntaryChargeIsMarkedOnTheInvoice(): void {
 		$charge = $this->builder->normaliseCharge($this->call(), '2026-09-27');
@@ -282,6 +283,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-malformed-rate-is-refused
 	 */
 	public function testAMalformedRateIsRefused(): void {
 		foreach (['abc', -1, 101, true] as $rate) {
@@ -301,6 +303,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-the-reference-names-the-owning-app
 	 */
 	public function testTheRequestReferencesTheChargeableAndTheChild(): void {
 		$charge = $this->builder->normaliseCharge(
@@ -361,6 +364,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-malformed-call-is-refused-whole
 	 */
 	#[DataProvider('malformedCalls')]
 	public function testNormaliseRefusesAMalformedCall(array $overrides, string $message): void {

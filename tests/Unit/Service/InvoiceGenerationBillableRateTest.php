@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Exception\UnratedHoursException;
 use OCA\Shillinq\Request\InvoiceGenerationRequest;
 use OCA\Shillinq\Service\Billing\PassThroughBilling;
@@ -224,6 +226,8 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 	 * and each line keeps its own rate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-two-people-on-one-invoice-keep-their-own-rates
 	 */
 	public function testTwoPeopleOnOneInvoiceKeepTheirOwnRates(): void {
 		$invoice = $this->service()->draftInvoice(self::request(['te-alice', 'te-bram']));
@@ -237,6 +241,43 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 		self::assertSame([6.0, 4.5], array_map(static fn (array $line): float => (float)$line['billableUnits'], $lines));
 		self::assertCount(2, $this->saved(schema: 'RateRecord'));
 	}//end testTwoPeopleOnOneInvoiceKeepTheirOwnRates()
+
+	/**
+	 * When Alice's rate goes to EUR 140 from 1 October 2026 after the draft is
+	 * written, her draft line still reads EUR 130, while her hour would now
+	 * resolve to EUR 140.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-a-later-rate-change-leaves-a-drafted-line-alone
+	 */
+	public function testALaterRateChangeLeavesADraftedLineAlone(): void {
+		$this->service()->draftInvoice(self::request(['te-alice', 'te-bram']));
+		$writesBefore = count($this->lines());
+
+		$target = new ObjectSaveOptions(target: new ObjectFindTarget(register: 'shillinq', schema: 'RateSchedule'));
+		$base   = [
+			'versionId' => 'rcv-std', 'tier' => 'user', 'entityId' => 'user-alice', 'unit' => 'hourly',
+			'status' => 'active', 'administrationId' => self::ADMIN, 'expiryDate' => '2026-12-31',
+		];
+		$this->store->saveObject(array_merge($base, ['id' => 'rs-alice', 'rate' => 130, 'effectiveDate' => '2026-01-01', 'expiryDate' => '2026-09-30']), $target);
+		$this->store->saveObject(array_merge($base, ['id' => 'rs-alice-140', 'rate' => 140, 'effectiveDate' => '2026-10-01']), $target);
+
+		$rates = new BillableRateService(
+			$this->store,
+			$this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']),
+			$this->createMock(ITimeFactory::class)
+		);
+		$now = $rates->preview(
+			['personId' => 'user-alice', 'projectId' => self::PROJECT, 'date' => '2026-10-14', 'administrationId' => self::ADMIN, 'hours' => 6]
+		);
+		self::assertSame('rs-alice-140', $now['scheduleId']);
+
+		$stored = $this->store->setSchema('BillableInvoiceLine')->findAllRows();
+		self::assertSame([13000, 12000], array_map(static fn (array $line): int => $line['rateApplied']['rateCents'], $stored));
+		self::assertSame('rs-alice', $stored[0]['rateApplied']['scheduleId']);
+		self::assertCount($writesBefore, $this->lines());
+	}//end testALaterRateChangeLeavesADraftedLineAlone()
 
 	/**
 	 * An hour of a person without an assignment refuses the draft, naming her

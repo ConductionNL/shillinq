@@ -221,7 +221,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 */
 	private function rewriteRequest(callable $change): void {
 		$scoped = $this->store->setRegister('shillinq')->setSchema('PaymentRequest');
-		$request = $scoped->findAll()[0];
+		$request = $scoped->findAllRows()[0];
 		$scoped->saveObject(object: $change($request));
 		$this->store->saved = [];
 	}//end rewriteRequest()
@@ -292,6 +292,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-a-treasurer-pays-milas-refund
 	 */
 	public function testMarkPaidMovesToRefunded(): void {
 		$refunds = $this->refundRequested();

@@ -20,6 +20,7 @@ memoriaalboeking) MUST remain two separate menu entries / pages — they are
 NOT merged.
 
 #### Scenario: Menu shows the disambiguated label
+
 - **Given** a user opens the shillinq Bookkeeping menu group
 - **When** the navigation renders
 - **Then** the entry bound to schema `JournalEntry` reads "Manual Journals"
@@ -27,6 +28,8 @@ NOT merged.
   "General Ledger" (schema `GLTransaction`)
 
 #### Scenario: Route, id and schema are unchanged
+@e2e exclude the id, route and schema are read from the manifest; proven by tests/vitest/navIaCleanup.spec.js (keeps the Journals id, route and schema, and only the label changed) (vitest)
+
 - **Given** the relabel has been applied
 - **When** the navigation and page registry are inspected
 - **Then** the menu id is still `Journals`, the route is still `Journals`, and
@@ -71,6 +74,8 @@ analytical management-accounting register, already removed by
 @e2e nav-six-clusters::preset-deep-links-resolve
 
 #### Scenario: CostProjects is untouched
+@e2e exclude the absence of a page is read from the manifest; proven by tests/vitest/navIaCleanup.spec.js (keeps Utilisatie as its own page and leaves CostProjects retired) (vitest)
+
 - **GIVEN** the restructured manifest
 - **WHEN** the Bookkeeping cluster renders
 - **THEN** the `CostProjects` leaf (schema `CostProject`) is still absent
@@ -86,6 +91,8 @@ e2e specs that navigate to route `Projects` continue to resolve.
 
 
 #### Scenario: Deep link to a removed-from-nav page still resolves
+@e2e exclude covered by tests/e2e/nav-ia-purchasing-active-leaf.spec.ts::a direct visit to the Projects route renders the Projects page (playwright), and tests/vitest/navIaCleanupManifest.spec.js::keeps Projects as a page that lists its objects (vitest: the page stays a routable index page)
+
 - **Given** the `Projects` menu leaf has been removed via `removals`
 - **When** a user navigates directly to the `Projects` route (e.g. a saved
   bookmark or inbound link)
@@ -101,12 +108,14 @@ bare path-prefix string matching. For any single active route, at most one nav
 leaf is in the active state.
 
 #### Scenario: A purchase-order detail lights up only its own leaf
+
 - **Given** a user opens a purchase order detail (`/inkoop/purchase-orders/:id`)
 - **When** the navigation renders the active state
 - **Then** only the `PurchaseOrders` leaf is highlighted and the
   `GoodsReceipts` leaf is NOT highlighted
 
 #### Scenario: A goods-receipt detail lights up only its own leaf
+
 - **Given** a user opens a goods receipt detail (`/inkoop/goods-receipts/:id`)
 - **When** the navigation renders the active state
 - **Then** only the `GoodsReceipts` leaf is highlighted and the
@@ -120,6 +129,8 @@ registered twice or under two index leaves — the same defect class as
 shillinq's earlier duplicate-route-name 404.
 
 #### Scenario: No duplicate detail-route registration
+@e2e exclude route registration is read from the manifest; proven by tests/vitest/navIaCleanup.spec.js (registers each Purchasing detail route once, under its own index leaf) (vitest)
+
 - **Given** the manifest page registry
 - **When** the `PurchaseOrderDetail` and `GoodsReceiptDetail` page definitions
   are inspected
@@ -134,6 +145,7 @@ The change MUST add e2e assertions that: (a) the menu shows "Manual Journals";
 menu leaf is removed.
 
 #### Scenario: e2e verifies the IA corrections
+
 - **Given** the rebuilt shillinq frontend
 - **When** the e2e suite runs
 - **Then** it asserts the "Manual Journals" label is present, exactly one nav
@@ -153,6 +165,7 @@ card-first across the fleet, e.g. `BBVKPICards`); the fix is the renderer's
 wrapper decision.
 
 #### Scenario: Cashflow buffer-status KPI has single card chrome
+
 - **Given** a user opens the Cashflow Forecast dashboard
   (`/cashflow/dashboard`)
 - **When** the `buffer-status` stats-block widget renders
@@ -168,6 +181,8 @@ renders a double card after the renderer fix. This is the
 hydra-gate-dashboard-antipattern family (hydra#316) applied to KPI tiles.
 
 #### Scenario: No dashboard renders a nested stats-block card
+@e2e exclude covered in part: tests/e2e/cashflow-buffer-status-single-card.spec.ts proves it for the one Cashflow tile; the audit of every other `type: dashboard` page with a stats-block, and the hydra-gate-dashboard-antipattern run, belong to the hydra gates and no test in this repo asserts them
+
 - **Given** the renderer no longer wraps stats-block widgets
 - **When** every `type: dashboard` page with a stats-block widget is opened
 - **Then** each stats-block tile renders with single card chrome and

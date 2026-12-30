@@ -28,6 +28,8 @@ remain visible behind the modal so the bookkeeper never loses their place.
 - **Then** the wizard emits `close`, the modal disappears
 - **And** the Financial overview is shown unchanged
 
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard leaving closing after an import still refreshes the widgets; before one it only closes (vitest: closing before an import emits `close` and refreshes nothing, so the dashboard behind the modal is untouched).
+
 ### Requirement: REQ-BSW-002 — Step 1: file format selection
 
 The wizard SHALL open with a format picker offering **CAMT.053 XML**, **MT940**
@@ -37,6 +39,7 @@ before the file picker is presented. The step MUST also offer a discoverable
 operator can choose automatic imports instead of a manual upload.
 
 #### Scenario: Format selection reveals format-specific guidance
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard renders step 1 with a format: its instructions and the file field accepting its extensions (vitest)
 
 - **Given** the wizard is open on step 1
 - **When** the bookkeeper selects **CAMT.053 XML**
@@ -44,6 +47,7 @@ operator can choose automatic imports instead of a manual upload.
 - **And** a file picker accepting the chosen format becomes available
 
 #### Scenario: PSD2 link is discoverable from the import flow
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard step 1 sends the PSD2 link to the admin settings and closes (vitest)
 
 - **Given** the wizard is open on step 1
 - **When** the bookkeeper clicks **Connect via PSD2**
@@ -58,12 +62,14 @@ of accounts via an accessible `NcSelect` (carrying an `inputLabel`). For repeat
 imports from the same IBAN the mapping MUST be remembered and this step skipped.
 
 #### Scenario: Operator maps the statement IBAN to a GL account
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard import imports, remembers the IBAN mapping and reports the result (vitest: the chosen glAccountId is what the import posts and remembers)
 
 - **Given** the wizard is on step 2 with a parsed statement IBAN
 - **When** the operator selects a GL account in the mapping `NcSelect`
 - **Then** the chosen `glAccountId` is captured for the import
 
 #### Scenario: A remembered IBAN skips the mapping step
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard step 1 skips the mapping step and imports for a remembered IBAN (vitest)
 
 - **Given** the statement IBAN already has a stored mapping in
   `localStorage['shillinq:bank-iban-map']`
@@ -84,6 +90,7 @@ input MUST yield HTTP 422; malformed input MUST yield 400. The summary screen
 displays `transactionCount` and the matched / unmatched breakdown.
 
 #### Scenario: A valid CAMT.053 upload creates a statement and lines
+@e2e exclude an API endpoint with no screen of its own; covered by phpunit tests/Unit/Controller/BankStatementImportControllerTest.php::testValidImportCreatesStatementAndLines (one statement and N lines scoped to the server-resolved administration, with transactionCount N, matchedCount 0 and unmatchedCount N).
 
 - **Given** a well-formed CAMT.053 file with N entries
 - **When** the file is POSTed to `/api/v1/bank-statements/import`
@@ -94,6 +101,7 @@ displays `transactionCount` and the matched / unmatched breakdown.
   unmatchedCount: N }`
 
 #### Scenario: Unparseable input is rejected
+@e2e exclude covered by tests/Unit/Controller/BankStatementImportControllerTest.php::testUnparseableInputReturns422 (phpunit)
 
 - **Given** an empty or unparseable upload
 - **When** it is POSTed to the import endpoint
@@ -101,6 +109,7 @@ displays `transactionCount` and the matched / unmatched breakdown.
   objects
 
 #### Scenario: The endpoint never trusts a client administrationId
+@e2e exclude covered by tests/Unit/Controller/BankStatementImportControllerTest.php::testNeverTrustsClientAdministrationId (phpunit)
 
 - **Given** a request body carrying an `administrationId` field
 - **When** the import runs
@@ -118,6 +127,7 @@ that returns to the dashboard, the wizard MUST emit `cn:widget:refresh` for the
 payables and receivables widgets so they reload.
 
 #### Scenario: Import and review navigates to reconciliation
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard leaving review sets the breadcrumb, refreshes both widgets, closes and opens reconciliation (vitest)
 
 - **Given** the wizard is on the summary step after a successful import
 - **When** the operator clicks **Import and review matches**
@@ -132,8 +142,7 @@ payables and receivables widgets so they reload.
 - **Then** the payables and receivables widgets are refreshed via
   `cn:widget:refresh`
 
-@e2e exclude Net-new wizard UI in this change; the summary + navigation flow is
-covered by the vitest spec until the deep-e2e slice lands.
+@e2e exclude covered by tests/vitest/BankStatementWizardModal.spec.js::BankStatementWizard leaving review sets the breadcrumb, refreshes both widgets, closes and opens reconciliation and closing after an import still refreshes the widgets; before one it only closes (vitest: both `cn:widget:refresh` events, for the debtors and the creditors widget, are emitted after an import).
 
 ### Requirement: REQ-BSW-006 — IBAN → account memory
 
@@ -149,10 +158,14 @@ helpers MUST never throw when `localStorage` is unavailable.
 - **Then** `localStorage['shillinq:bank-iban-map']` contains
   `{ "NL91ABNA0417164300": "10100" }` with a saved timestamp
 
+@e2e exclude browser storage rule; covered by tests/vitest/bankStatementWizard.spec.js::round-trips a mapping (step 2 skip on repeat imports) and tests/vitest/BankStatementWizardModal.spec.js::imports, remembers the IBAN mapping and reports the result (vitest)
+
 #### Scenario: Mappings older than one year are ignored
 
 - **Given** a stored IBAN mapping whose timestamp is older than one year
 - **When** the wizard reads the map for that IBAN
 - **Then** the stale entry is treated as absent and the operator is asked to map
   again
+
+@e2e exclude browser storage rule; covered by tests/vitest/bankStatementWizard.spec.js::expires mappings older than one year (vitest)
 

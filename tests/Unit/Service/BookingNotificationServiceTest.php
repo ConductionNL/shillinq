@@ -163,6 +163,56 @@ class BookingNotificationServiceTest extends TestCase {
 	}//end testRenderTemplateSubstitutesBookingVariables()
 
 	/**
+	 * A confirmation template renders its subject and body from the booking's fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-email-templates/spec.md#scenario-dispatch-confirmation-with-variables-substituted
+	 */
+	public function testAConfirmationIsRenderedFromTheBookingFields(): void {
+		$template = [
+			'subject' => 'Boeking bevestigd: {{ booking.bookingRef }}',
+			'body' => 'Hallo {{ booking.customerName }}, uw boeking op {{ booking.bookingDate }} om {{ booking.bookingTime }} is geconfirmeerd.',
+		];
+		$booking = [
+			'customerName' => 'Femke Jansen',
+			'bookingRef' => 'BK20260521042',
+			'bookingDate' => '22 mei 2026',
+			'bookingTime' => '10:00',
+		];
+
+		$rendered = $this->service->renderTemplate(template: $template, booking: $booking, recipient: []);
+
+		static::assertSame(expected: 'Boeking bevestigd: BK20260521042', actual: $rendered['subject']);
+		static::assertSame(
+			expected: 'Hallo Femke Jansen, uw boeking op 22 mei 2026 om 10:00 is geconfirmeerd.',
+			actual: $rendered['body']
+		);
+	}//end testAConfirmationIsRenderedFromTheBookingFields()
+
+	/**
+	 * A cancellation template carries the booking's cancellation reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-email-templates/spec.md#scenario-include-booking-cancellation-reason-in-email
+	 */
+	public function testACancellationNamesItsReason(): void {
+		$template = [
+			'subject' => 'Geannuleerd',
+			'body' => "Uw boeking {{ booking.bookingRef }} is geannuleerd.\nReden: {{ booking.cancellationReason }}",
+		];
+		$booking = ['bookingRef' => 'BK20260521042', 'cancellationReason' => 'Customer requested'];
+
+		$rendered = $this->service->renderTemplate(template: $template, booking: $booking, recipient: []);
+
+		static::assertSame(
+			expected: "Uw boeking BK20260521042 is geannuleerd.\nReden: Customer requested",
+			actual: $rendered['body']
+		);
+	}//end testACancellationNamesItsReason()
+
+	/**
 	 * Missing template variables render as empty string, not error.
 	 *
 	 * @return void
