@@ -11,7 +11,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bbv-annual-statements-engine-template/specs/bookkeeping-bbv-compliance/spec.md#requirement-the-bbv-annual-statements-are-rendered-by-openregisters-report-engine
+ * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md#requirement-the-bbv-annual-statements-are-rendered-by-openregisters-report-engine
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

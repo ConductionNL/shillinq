@@ -249,4 +249,4 @@ which reads the fiscal year from the period, loads the stored template
 OpenRegister's report engine. It uses no docudesk template; the screen, the
 generate route, the stored file and the scheduled delivery keep their path
 through `ReportGenerationService`. The deliberate differences from the former
-generator are named in the change `bbv-annual-statements-engine-template`.
+generator are named in the archived change `2026-12-30-bbv-annual-statements-engine-template`.

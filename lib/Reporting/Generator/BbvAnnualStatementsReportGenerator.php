@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bbv-annual-statements-engine-template/specs/bookkeeping-bbv-compliance/spec.md
+ * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  */
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters -- the trait's helpers take positional arguments.
@@ -40,7 +40,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Engine-backed generator for the `bbv-jaarstukken` report type.
  *
- * @spec openspec/changes/bbv-annual-statements-engine-template/specs/bookkeeping-bbv-compliance/spec.md
+ * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  */
 final class BbvAnnualStatementsReportGenerator implements ReportGeneratorInterface {
 
@@ -70,7 +70,7 @@ final class BbvAnnualStatementsReportGenerator implements ReportGeneratorInterfa
 	 *
 	 * @return string The catalogue id.
 	 *
-	 * @spec openspec/changes/bbv-annual-statements-engine-template/specs/bookkeeping-bbv-compliance/spec.md
+	 * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
 	 */
 	public static function reportType(): string {
 		return 'bbv-jaarstukken';
@@ -81,7 +81,7 @@ final class BbvAnnualStatementsReportGenerator implements ReportGeneratorInterfa
 	 *
 	 * @return array<int, string> The formats, preferred first.
 	 *
-	 * @spec openspec/changes/bbv-annual-statements-engine-template/specs/bookkeeping-bbv-compliance/spec.md
+	 * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
 	 */
 	public static function supportedFormats(): array {
 		return ['pdf', 'xlsx', 'ods', 'csv', 'html'];
@@ -97,7 +97,7 @@ final class BbvAnnualStatementsReportGenerator implements ReportGeneratorInterfa
 	 *
 	 * @throws InvalidArgumentException When the period names no fiscal year.
 	 *
-	 * @spec openspec/changes/bbv-annual-statements-engine-template/specs/bookkeeping-bbv-compliance/spec.md
+	 * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
 	 */
 	public function generate(array $context, string $format): GeneratedFile {
 		$year = self::fiscalYearOf(period: $this->contextString($context, 'period'));
@@ -123,7 +123,7 @@ final class BbvAnnualStatementsReportGenerator implements ReportGeneratorInterfa
 	 *
 	 * @throws InvalidArgumentException When the period holds no four-digit year.
 	 *
-	 * @spec openspec/changes/bbv-annual-statements-engine-template/specs/bookkeeping-bbv-compliance/spec.md
+	 * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
 	 */
 	public static function fiscalYearOf(string $period): int {
 		if (preg_match('/(\d{4})/', $period, $found) !== 1) {

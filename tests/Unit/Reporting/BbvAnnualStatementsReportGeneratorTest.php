@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The BBV annual statements generator names the fiscal year it renders and offers the engine's formats.
  *
- * @spec openspec/changes/bbv-annual-statements-engine-template/specs/bookkeeping-bbv-compliance/spec.md
+ * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
