@@ -118,8 +118,7 @@ class CogsPosterService implements CogsPosterServiceInterface {
 
 		$run = new CogsPostingRun(move: $move, cogsCents: $cogsCents);
 		$run->valuation = $valuation;
-		$run->cogsAccount = $this->cogsAccount();
-		$run->inventoryAccount = $this->inventoryAccount();
+		$this->resolveAccounts(run: $run);
 		if ($run->cogsAccount === '' || $run->inventoryAccount === '') {
 			return $this->markUnconfigured(run: $run);
 		}
@@ -326,7 +325,7 @@ class CogsPosterService implements CogsPosterServiceInterface {
 					'amount' => round(($run->cogsCents / 100), 2),
 					'currency' => 'EUR',
 					'description' => $header['description'],
-				]
+				] + $run->subLedgerFields()
 			);
 		}
 	}//end saveLines()
@@ -409,6 +408,26 @@ class CogsPosterService implements CogsPosterServiceInterface {
 		$quarter = (int)ceil(max(1, $month) / 3);
 		return sprintf('%04d-Q%d', $year, $quarter);
 	}//end periodId()
+
+	/**
+	 * Set the run's accounts: the administration's active InventoryGLConfig
+	 * decides, the app configuration is the fallback when it has none.
+	 *
+	 * @param CogsPostingRun $run The posting run.
+	 *
+	 * @return void
+	 */
+	private function resolveAccounts(CogsPostingRun $run): void {
+		$config = $this->postedTransactions()->activeInventoryConfig(
+			administrationId: (string)($run->move['administrationId'] ?? '')
+		);
+		$run->cogsAccount = trim((string)($config['cogsAccountNumber'] ?? ''));
+		$run->inventoryAccount = trim((string)($config['inventoryAssetAccountNumber'] ?? ''));
+		if ($config === null) {
+			$run->cogsAccount = $this->cogsAccount();
+			$run->inventoryAccount = $this->inventoryAccount();
+		}
+	}//end resolveAccounts()
 
 	/**
 	 * Resolve COGS account number from app config, default empty.
