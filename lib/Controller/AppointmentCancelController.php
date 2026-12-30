@@ -158,7 +158,7 @@ class AppointmentCancelController extends Controller {
 			return new JSONResponse(['error' => 'invalid_cancellation', 'message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->settle(objectService: $objectService, cancelled: array_merge($cancelled, $this->cancelFields(userId: $userId, appointmentId: $appointmentId)));
+		return $this->settle(objectService: $objectService, cancelled: $this->stamp(userId: $userId, appointmentId: $appointmentId) + $cancelled);
 	}//end cancelFor()
 
 	/**
@@ -169,9 +169,9 @@ class AppointmentCancelController extends Controller {
 	 *
 	 * @return array<string, string> The status, the canceller and the id.
 	 */
-	private function cancelFields(string $userId, string $appointmentId): array {
+	private function stamp(string $userId, string $appointmentId): array {
 		return ['status' => 'cancelled', 'cancelledBy' => $userId, 'appointmentId' => $appointmentId];
-	}//end cancelFields()
+	}//end stamp()
 
 	/**
 	 * Why this appointment cannot be cancelled by this caller, or null.

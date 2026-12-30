@@ -433,7 +433,12 @@ class WidgetService implements WidgetServiceInterface {
 	 */
 	private function stampedAppointment(object $objectService, array $request): array {
 		$policy = $this->policySnapshot(objectService: $objectService, administrationId: $request['administrationId']);
-		return $this->appointmentRecord(request: $request) + ($policy === null ? [] : ['appliedPolicy' => $policy]);
+		$record = $this->appointmentRecord(request: $request);
+		if ($policy === null) {
+			return $record;
+		}
+
+		return $record + ['appliedPolicy' => $policy];
 	}//end stampedAppointment()
 
 	/**
