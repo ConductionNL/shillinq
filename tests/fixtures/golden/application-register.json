@@ -1190,13 +1190,6 @@
     [
         "registerServiceAlias",
         [
-            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\CashflowExportServiceInterface'",
-            "'OCA\\\\Shillinq\\\\Service\\\\CashflowExportService'"
-        ]
-    ],
-    [
-        "registerServiceAlias",
-        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\CBSExportServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\CBSExportService'"
         ]

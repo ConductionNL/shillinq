@@ -57,7 +57,6 @@ use OCA\Shillinq\Kernel\Contracts\BudgetScenarioDefaultPromoterInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetScenarioEvaluatorInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetScenarioReaderInterface;
 use OCA\Shillinq\Kernel\Contracts\CalendarRowsInterface;
-use OCA\Shillinq\Kernel\Contracts\CashflowExportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\CBSExportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ChartOfAccountsCandidateServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ChartTemplateServiceInterface;
@@ -420,7 +419,6 @@ final class ContractRegistrar {
 		BudgetScenarioEvaluatorInterface::class => BudgetScenarioEvaluator::class,
 		BudgetScenarioReaderInterface::class => BudgetScenarioReader::class,
 		CalendarRowsInterface::class => CalendarRows::class,
-		CashflowExportServiceInterface::class => CashflowExportService::class,
 		CBSExportServiceInterface::class => CBSExportService::class,
 		ChartOfAccountsCandidateServiceInterface::class => ChartOfAccountsCandidateService::class,
 		ChartTemplateServiceInterface::class => ChartTemplateService::class,
