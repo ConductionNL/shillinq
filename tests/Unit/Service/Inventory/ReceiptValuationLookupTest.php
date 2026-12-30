@@ -63,13 +63,13 @@ final class ReceiptValuationLookupTest extends TestCase {
 	 * @return ReceiptValuationLookup The lookup, scoped to administration "adm-1".
 	 */
 	private function lookup(array $answers): ReceiptValuationLookup {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => $default
 		);
 
 		$schema  = '';
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnCallback(
 			function (string $value) use (&$schema, $objects): ObjectServiceInterface {
@@ -86,7 +86,7 @@ final class ReceiptValuationLookupTest extends TestCase {
 
 		$records = new SchemaRecordStore(
 			binding: new RegisterBinding(objectService: $objects, appConfig: $config),
-			log: new RecordStoreLog(logger: $this->createMock(originalClassName: LoggerInterface::class), source: 'ReceiptValuationLookupTest')
+			log: new RecordStoreLog(logger: $this->createMock(type: LoggerInterface::class), source: 'ReceiptValuationLookupTest')
 		);
 
 		return new ReceiptValuationLookup(records: $records, administrationId: 'adm-1');
