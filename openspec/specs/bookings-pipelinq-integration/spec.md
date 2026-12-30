@@ -51,8 +51,7 @@ HTTP status and a sanitised message without the token otherwise. All
 three endpoints MUST require the shillinq admin setting.
 
 #### Scenario: Testing an unreachable pipelinq
-@e2e exclude covered in part by tests/Unit/Service/Pipelinq/PipelinqConfigTest.php::testTestConnectionFailureOn5xx (phpunit: a /health answer of 503 gives `success` false and status 503). Not covered: the message text "Pipelinq returned HTTP 503."
-
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConfigTest.php::testTestConnectionFailureOn5xx (phpunit), which answers /health with 503 and asserts success false, status 503 and the message "Pipelinq returned HTTP 503."
 
 - GIVEN an endpoint whose `/health` answers 503
 - WHEN the admin presses Test connection
@@ -150,6 +149,7 @@ page, and exhausted retries, an open breaker or a malformed body MUST give
 an `unavailable` result with a WARNING log.
 
 #### Scenario: Pipelinq is down
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqKlantbeeldTest.php::testKlantbeeldUnavailableWhenEveryAttemptAnswers500 (phpunit)
 
 - GIVEN pipelinq answers 500 on every attempt
 - WHEN the klantbeeld is read
@@ -166,7 +166,6 @@ unavailable.
 
 #### Scenario: A linked booking
 @e2e exclude covered by tests/Unit/Controller/BookingDetailControllerTest.php::testLinkedBookingHydratesProfileAndHistory (phpunit)
-
 
 - GIVEN an appointment linked to contact `KVK-123`
 - WHEN its detail is requested
@@ -219,8 +218,7 @@ and distinct empty, unavailable and hidden states.
 retry and breaker, and MUST return an outcome instead of throwing.
 
 #### Scenario: A publish succeeds
-@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqPublishOutcomesTest.php::testASuccessIsLoggedAtInfoAndReportedAsSuccess (phpunit)
-
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqTimelineAuthHandlingTest.php::testSuccessOutcomeOn201 (phpunit)
 
 - GIVEN pipelinq accepts the event
 - WHEN it is published
@@ -261,6 +259,7 @@ API token" (without the token), MUST alert the admin through the
 pipelinq admin notifier and MUST NOT be queued for retry.
 
 #### Scenario: A revoked token
+@e2e exclude covered by tests/Unit/Listener/BookingLifecycleTransitionListenerTest.php::testAuthRejectedOutcomeFiresAdminNotifierAndSkipsRetry (phpunit)
 
 - GIVEN pipelinq answers 401
 - WHEN a lifecycle event is published
@@ -275,6 +274,7 @@ after 1, 5 and 30 minutes; a tick that runs before `nextRetryAt`
 reschedules itself; a successful retry deletes the entry.
 
 #### Scenario: The second try succeeds
+@e2e exclude covered by tests/Unit/BackgroundJob/PipelinqTimelineRetryJobTest.php::testSuccessfulRetryDrainsEntry (phpunit)
 
 - GIVEN a queued `booking.created` event
 - WHEN the job runs after a minute and pipelinq accepts it
