@@ -19,6 +19,9 @@
           "create": [
             "shillinq_admin"
           ],
+          "read": [
+            "authenticated"
+          ],
           "update": [
             "shillinq_admin"
           ],

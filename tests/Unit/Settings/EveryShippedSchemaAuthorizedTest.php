@@ -31,17 +31,9 @@ final class EveryShippedSchemaAuthorizedTest extends TestCase {
 	 * Schemas that ship without a read grant today. This list may only shrink: a new schema without
 	 * an authorization block fails, and a listed one that gets a block must leave the list.
 	 */
-	private const SHIPPED_WITHOUT_READ_GRANT = [
-		'CustomerConsent',
-		'HelpArticle',
-		'InvoiceLayout',
-		'SelfBilledInvoiceRefusal',
-		'WebshopChannel',
-		'WebshopOrder',
-		'Withdrawal',
-	];
+	private const SHIPPED_WITHOUT_READ_GRANT = [];
 
-	private const READABLE_BY_EVERY_SIGNED_IN_USER = ['Administration', 'AdministrationMembership', 'StandardsPolicy'];
+	private const READABLE_BY_EVERY_SIGNED_IN_USER = ['Administration', 'AdministrationMembership', 'HelpArticle', 'StandardsPolicy'];
 
 	/**
 	 * A schema without a read grant lists nothing to a user outside every shillinq_* group.
@@ -88,4 +80,26 @@ final class EveryShippedSchemaAuthorizedTest extends TestCase {
 			}
 		}
 	}//end testNoTransitionReliesOnADroppedRoleKey()
+
+	/**
+	 * A signed-in user with no shillinq role reads none of the schemas that hold business records.
+	 *
+	 * @return void
+	 */
+	public function testAUserWithoutARoleReadsNoBusinessSchema(): void {
+		$schemas = $this->shippedSchemas();
+		foreach (['CustomerConsent', 'InvoiceLayout', 'SelfBilledInvoiceRefusal', 'WebshopChannel', 'WebshopOrder', 'Withdrawal'] as $name) {
+			self::assertArrayHasKey($name, $schemas);
+			$read = (array)($schemas[$name]['authorization']['read'] ?? []);
+			self::assertNotSame([], $read, "$name has no read grant.");
+			foreach ($read as $rule) {
+				$group = (string)$rule;
+				if (is_array($rule) === true) {
+					$group = (string)($rule['group'] ?? '');
+				}
+
+				self::assertStringStartsWith('shillinq_', $group, "$name is readable by a user with no shillinq role.");
+			}
+		}
+	}//end testAUserWithoutARoleReadsNoBusinessSchema()
 }//end class
