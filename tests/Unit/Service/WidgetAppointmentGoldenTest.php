@@ -50,6 +50,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Shillinq\Service\WidgetService::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\CancellationPolicySnapshot::class)]
 final class WidgetAppointmentGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/widget-appointment-golden.json';
