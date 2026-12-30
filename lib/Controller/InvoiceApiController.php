@@ -142,7 +142,7 @@ class InvoiceApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -180,7 +180,7 @@ class InvoiceApiController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `{timeEntries, expenses}`; 401 when anonymous.
 	 *
-	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 	 */
 	#[NoAdminRequired]
 	public function billable(): JSONResponse {
@@ -207,7 +207,7 @@ class InvoiceApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -236,7 +236,7 @@ class InvoiceApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -265,7 +265,7 @@ class InvoiceApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -296,7 +296,7 @@ class InvoiceApiController extends Controller {
 	 *
 	 * @return DataDisplayResponse|JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

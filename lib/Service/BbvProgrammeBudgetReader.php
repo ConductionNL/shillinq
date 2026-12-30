@@ -152,7 +152,7 @@ class BbvProgrammeBudgetReader {
 	 *
 	 * @return integer The fiscal year, or 0 when the field is absent.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-002
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-002
 	 */
 	private function budgetYear(array $budget): int {
 		return (int)($budget['fiscalYear'] ?? 0);

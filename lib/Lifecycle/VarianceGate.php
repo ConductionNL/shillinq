@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ use OCA\Shillinq\Support\Cents;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
  */
 class VarianceGate implements VarianceGateInterface {
 
@@ -115,7 +115,7 @@ class VarianceGate implements VarianceGateInterface {
 	 *
 	 * @return bool True when the scope is valid; false otherwise.
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
 	 */
 	public function requireValidScope(array $count): bool {
 		try {
@@ -199,7 +199,7 @@ class VarianceGate implements VarianceGateInterface {
 	 *
 	 * @return bool True when every flagged line carries a valid active reasonCode; false otherwise.
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
 	 */
 	public function requireReasonsOnPost(array $count): bool {
 		try {
@@ -303,7 +303,7 @@ class VarianceGate implements VarianceGateInterface {
 	 *
 	 * @return array<string,mixed> The line with countedValue, quantityVariance, valueVariance, requiresReason refreshed.
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
 	 */
 	public function recalculateLine(
 		array $line,
@@ -339,7 +339,7 @@ class VarianceGate implements VarianceGateInterface {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
 	 */
 	private function withExpectedValue(array $line, float|null $expectedQty, float|null $unitCost): array {
 		if ($expectedQty !== null && $unitCost !== null) {
@@ -358,7 +358,7 @@ class VarianceGate implements VarianceGateInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
 	 */
 	private function isIncomplete(float|null $countedQty, float|null $unitCost, float|null $expectedQty): bool {
 		return ($countedQty === null || $unitCost === null || $expectedQty === null);
@@ -372,7 +372,7 @@ class VarianceGate implements VarianceGateInterface {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
 	 */
 	private function withVariances(array $line, array $quantities): array {
 		['countedQty' => $countedQty, 'expectedQty' => $expectedQty, 'unitCost' => $unitCost] = $quantities;

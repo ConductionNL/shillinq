@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * x-openregister-lifecycle transitions.escalate.requires as
  * OCA\Shillinq\Lifecycle\IrregularityReportGuard::canEscalate.
  *
- * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 class IrregularityReportGuard {
 
@@ -95,7 +95,7 @@ class IrregularityReportGuard {
 	 *
 	 * @return bool True when the report may escalate.
 	 *
-	 * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
 	 */
 	public function canEscalate(string $irregularityReportId, ?array $object = null): bool {
 		try {

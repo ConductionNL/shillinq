@@ -288,6 +288,8 @@ GIVEN: 50 pendingOps in client cache after 2 hours offline
 WHEN: Network becomes available and sync runs
 THEN: Client sends 50 operations to server, server ACKs, client deletes synced records in under 10 seconds
 
+@e2e exclude proven in part by tests/Unit/Service/InventoryMobileScannerServiceSyncTest.php::testDownloadFiltersByTenantAndSince and ::testValidationReasons (phpunit): the delta download returns only the tenant's records changed since the timestamp, and an upload is validated per operation with a reason for each refusal; no test uploads 50 operations or measures the 10 seconds, and the client's deletion of synced records is not asserted
+
 ---
 
 ### Requirement: REQ-OFFLINE-003: Conflict Resolution — Last-Write-Wins
@@ -311,6 +313,8 @@ Every operation uploaded via `POST /api/v1/inventory/sync` MUST include a unique
 GIVEN: Client uploads receive operation with transactionId X, then network fails
 WHEN: App retries and sends same operation with same transactionId
 THEN: Server detects duplicate, returns same ACK without incrementing quantity twice
+
+@e2e exclude covered by tests/Unit/Service/InventoryMobileScannerServiceTest.php::testDuplicateTransactionIdReturnsCachedAck and tests/Unit/Service/InventoryMobileScannerServiceSyncTest.php::testDuplicateWindow (phpunit): a repeated transactionId is answered "duplicate" with the first acknowledgement time and nothing is saved again; a row older than the window is accepted again and another tenant's row does not count; the retry after a failed network is not driven end to end
 
 ---
 

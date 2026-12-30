@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Resolves the administratie-aware RBAC context and enforces tenant isolation.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
  */
 class AdministrationContextService implements AdministrationContextServiceInterface {
 	/**
@@ -130,7 +130,7 @@ class AdministrationContextService implements AdministrationContextServiceInterf
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
 	 */
 	public function currentUserId(): ?string {
 		$user = $this->userSession->getUser();
@@ -151,7 +151,7 @@ class AdministrationContextService implements AdministrationContextServiceInterf
 	 *
 	 * @return array{userId:?string,administrations:array<int,array<string,mixed>>,activeAdministrationId:?string}
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
 	 */
 	public function buildContext(): array {
 		$userId = $this->currentUserId();
@@ -187,7 +187,7 @@ class AdministrationContextService implements AdministrationContextServiceInterf
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
 	 */
 	private function accessibleAdministration(array $membership): array|null {
 		$administrationId = (string)($membership['administrationId'] ?? '');
@@ -220,7 +220,7 @@ class AdministrationContextService implements AdministrationContextServiceInterf
 	 *
 	 * @return array<int,string>
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	public function accessibleAdministrationIds(): array {
 		// Access is granted by a valid AdministrationMembership (REQ-MA-001) — the
@@ -314,7 +314,7 @@ class AdministrationContextService implements AdministrationContextServiceInterf
 	 *
 	 * @return bool True when the user has a valid membership for the administration.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	public function canAccess(string $administrationId): bool {
 		if ($administrationId === '') {
@@ -334,7 +334,7 @@ class AdministrationContextService implements AdministrationContextServiceInterf
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-21
 	 */
 	public function canPostJournalEntry(string $administrationId): bool {
 		foreach ($this->buildContext()['administrations'] as $administration) {
@@ -353,7 +353,7 @@ class AdministrationContextService implements AdministrationContextServiceInterf
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	public function isOwnerOf(string $administrationId): bool {
 		$userId = $this->currentUserId();
@@ -433,7 +433,7 @@ class AdministrationContextService implements AdministrationContextServiceInterf
 	 *
 	 * @return string|null The id to make active, or null when access is denied.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
 	 */
 	public function resolveSwitchTarget(string $targetId): ?string {
 		if ($this->canAccess(administrationId: $targetId) === false) {

@@ -329,14 +329,14 @@
 								"period",
 								"calculatedOn",
 								"status",
-								"componenten",
+								"components",
 								"totalCost",
 								"soldUnits",
 								"unitLabel",
 								"costPricePerUnit",
 								"appliedRate",
-								"marge",
-								"margePercentage",
+								"margin",
+								"marginPercentage",
 								"compliant",
 								"definitiefSignedBy",
 								"definitiefSignedAt",
@@ -359,7 +359,7 @@
 									"order": 4,
 									"label": "Status"
 								},
-								"componenten": {
+								"components": {
 									"order": 5,
 									"label": "Components"
 								},
@@ -383,11 +383,11 @@
 									"order": 10,
 									"label": "Applied Tariff"
 								},
-								"marge": {
+								"margin": {
 									"order": 11,
 									"label": "Margin"
 								},
-								"margePercentage": {
+								"marginPercentage": {
 									"order": 12,
 									"label": "Margin %"
 								},

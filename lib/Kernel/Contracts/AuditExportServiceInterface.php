@@ -53,7 +53,7 @@ interface AuditExportServiceInterface {
 	 *
 	 * @return array<string,mixed> The ledger payload (events list + summary).
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
 	 */
 	public function buildLedger(array $bundle): array;
 
@@ -92,7 +92,7 @@ interface AuditExportServiceInterface {
 	 * @throws \RuntimeException On cross-tenant access, missing invoice,
 	 *                           or ZIP write failure.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
 	 */
 	public function generateAuditPackage(string $administrationId, string $invoiceId): array;
 }//end interface

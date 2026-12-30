@@ -256,6 +256,9 @@ class FoldIntoOrderTest extends TestCase {
 	/**
 	 * A Subsidie row is folded into an Order(orderType=subsidie) with every
 	 * field preserved on the `subsidie` group and no field dropped.
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-subsidie-is-an-order-of-type-subsidie
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-migration-is-lossless
 	 */
 	public function testFoldsSubsidieIntoOrderLosslessly(): void {
 		$subsidy = [
@@ -321,9 +324,47 @@ class FoldIntoOrderTest extends TestCase {
 	}//end testFoldsSubsidieIntoOrderLosslessly()
 
 	/**
+	 * After the fold every Subsidie, PurchaseOrder and DBAOpdracht row still exists unchanged,
+	 * and no repair step in appinfo/info.xml retires a source schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-the-source-records-stay
+	 */
+	public function testSourceRecordsStayUnchangedAfterTheFold(): void {
+		$sources = [
+			'Subsidie' => [['id' => 'sub-1', 'administrationId' => 'adm-1', 'subsidyNumber' => 'SUB-1', 'grantedAmount' => 100.0, 'state' => 'granted']],
+			'PurchaseOrder' => [['id' => 'po-1', 'administrationId' => 'adm-1', 'poNumber' => 'PO-1', 'totalInclVat' => 12100, 'statusCode' => 'approved']],
+			'DBAOpdracht' => [['id' => 'dba-1', 'administrationId' => 'adm-1', 'assignmentName' => 'Build', 'expectedRevenue' => 5000]],
+		];
+
+		$fakeOs = $this->fakeObjectService($sources);
+		$this->container->method('get')->willReturn($fakeOs);
+
+		$step = new FoldIntoOrder(
+			registerLocation: $this->settingsService,
+			logger: $this->logger,
+			groupManager: $this->groupManager,
+			container: $this->container,
+		);
+		$step->run($this->output);
+
+		self::assertCount(3, $fakeOs->saved('OrderPrimitive'));
+		foreach ($sources as $schema => $rows) {
+			self::assertSame($rows, $fakeOs->saved($schema), $schema . ' rows must stay exactly as they were');
+		}
+
+		$info = (string)file_get_contents(__DIR__ . '/../../../appinfo/info.xml');
+		self::assertDoesNotMatchRegularExpression('/<step>[^<]*Retire(Subsidie|PurchaseOrder|DBAOpdracht)[^<]*<\/step>/i', $info);
+	}//end testSourceRecordsStayUnchangedAfterTheFold()
+
+	/**
 	 * A PurchaseOrder's integer-cent totalInclVat is converted to decimal EUR
 	 * on the shared totalAmount, while the original cent value is preserved
 	 * verbatim inside the `purchase` group (ADR-022 money-unit boundary).
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-purchase-order-is-an-order-of-type-purchase
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-money-units-are-normalised-without-losing-precision
 	 */
 	public function testFoldsPurchaseOrderWithCentToEuroConversion(): void {
 		$po = [
@@ -376,6 +417,8 @@ class FoldIntoOrderTest extends TestCase {
 	/**
 	 * A DBAOpdracht row is folded into an Order(orderType=engagement) with
 	 * its intakeStatus lifecycle vocabulary preserved verbatim on state.
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-a-dba-engagement-is-an-order-of-type-engagement
 	 */
 	public function testFoldsDbaOpdrachtIntoEngagementOrder(): void {
 		$assignment = [
@@ -659,6 +702,67 @@ class FoldIntoOrderTest extends TestCase {
 		);
 
 	}//end testSecondRunIsIdempotentForEverySourceType()
+
+	/**
+	 * The fold only adds Orders: every Subsidie, PurchaseOrder and DBAOpdracht row
+	 * is still there afterwards, unchanged, and nothing else is written to them.
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-the-source-records-stay
+	 */
+	public function testTheSourceRecordsStayUnchanged(): void {
+		$records = [
+			'Subsidie' => [
+				[
+					'id' => 'sub-keep-1',
+					'administrationId' => 'adm-1',
+					'direction' => 'outgoing',
+					'subsidyNumber' => 'SUB-KEEP-1',
+					'counterpartyName' => 'Stichting Behoud',
+					'grantedAmount' => 100.0,
+					'state' => 'granted',
+					'currency' => 'EUR',
+				],
+			],
+			'PurchaseOrder' => [
+				[
+					'id' => 'po-keep-1',
+					'administrationId' => 'adm-1',
+					'poNumber' => 'PO-KEEP-1',
+					'supplierName' => 'Leverancier BV',
+					'totalInclVat' => 121000,
+					'state' => 'approved',
+				],
+			],
+			'DBAOpdracht' => [
+				[
+					'id' => 'dba-keep-1',
+					'enterpriseId' => 'onp-1',
+					'customerId' => 'kl-1',
+					'assignmentName' => 'Opdracht Behoud',
+					'startDate' => '2026-02-01',
+					'intakeStatus' => 'ACTIVE',
+					'riskLevel' => 'LOW',
+				],
+			],
+		];
+
+		$fakeOs = $this->fakeObjectService($records);
+		$this->container->method('get')->willReturn($fakeOs);
+
+		$step = new FoldIntoOrder(
+			registerLocation: $this->settingsService,
+			logger: $this->logger,
+			groupManager: $this->groupManager,
+			container: $this->container,
+		);
+		$step->run($this->output);
+
+		self::assertCount(3, $fakeOs->saved('OrderPrimitive'), 'one Order per source row');
+		foreach ($records as $schema => $rows) {
+			self::assertSame($rows, $fakeOs->saved($schema), $schema . ' rows must stay exactly as they were');
+		}
+
+	}//end testTheSourceRecordsStayUnchanged()
 
 	/**
 	 * Empty source schemas are handled gracefully (fresh-tenant no-op).

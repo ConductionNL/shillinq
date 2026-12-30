@@ -1,7 +1,7 @@
 # Barcode Lookup API
 
 **Endpoint:** `GET /index.php/apps/shillinq/api/barcode/lookup/{code}`
-**Spec:** [`inventory-barcode-sku`](../../openspec/changes/inventory-barcode-sku/specs/inventory-barcode-sku/spec.md) — REQ-SKU-007, REQ-SKU-008, REQ-SKU-009.
+**Spec:** [`inventory-barcode-sku`](../../openspec/changes/inventory-barcode-sku/specs/inventory-barcode-sku/spec.md). REQ-SKU-007, REQ-SKU-008, REQ-SKU-009.
 **Consumers:** pipelinq `pos-barcode-scan` module (primary), any retail/wholesale POS terminal.
 
 ## Purpose
@@ -18,7 +18,7 @@ checkout.
 ## Authentication
 
 `#[PublicPage]` controller so POS terminals without a Nextcloud session can
-reach the endpoint — but every request MUST present a valid Bearer API key
+reach the endpoint. But every request MUST present a valid Bearer API key
 matching the app-config secret `shillinq:barcode_lookup_api_key`:
 
 ```
@@ -26,7 +26,7 @@ Authorization: Bearer <secret>
 ```
 
 The key is compared with `hash_equals` (constant-time). If the secret is not
-yet provisioned the endpoint **fails secure** — anonymous callers are
+yet provisioned the endpoint **fails secure**. Anonymous callers are
 rejected and the endpoint only accepts authenticated Nextcloud users (ADR-005).
 
 Provision the key once per POS fleet:
@@ -46,7 +46,7 @@ Revoke a compromised key by overwriting it (no per-key revocation list yet).
 
 ## Responses
 
-### 200 OK — barcode resolved
+### 200 OK: barcode resolved
 
 ```json
 {
@@ -75,7 +75,7 @@ Revoke a compromised key by overwriting it (no per-key revocation list yet).
 inventory-product-catalog has not yet seeded the demo catalog). The barcode
 record is still returned so the POS can fall back to a manual lookup.
 
-### 404 Not Found — barcode missing or inactive
+### 404 Not Found: barcode missing or inactive
 
 ```json
 { "error": "Barcode not found" }
@@ -86,7 +86,7 @@ Returned in three cases:
 2. The matching record has `isActive: false` (REQ-SKU-008).
 3. `code` is empty after trimming.
 
-### 401 Unauthorized — missing / invalid Bearer token
+### 401 Unauthorized: missing / invalid Bearer token
 
 ```json
 { "error": "Unauthorized" }
@@ -120,9 +120,9 @@ alongside the barcode to prevent checkout errors:
 ```
 
 Examples:
-- `1× EA | Dragonvale Cat Senior 2kg` — single unit.
-- `4× CA | Dragonvale Cat Senior 2kg` — carton of 4.
-- `100× PL | Dragonvale Cat Senior 2kg` — full pallet.
+- `1× EA | Dragonvale Cat Senior 2kg`: single unit.
+- `4× CA | Dragonvale Cat Senior 2kg`: carton of 4.
+- `100× PL | Dragonvale Cat Senior 2kg`: full pallet.
 
 This requirement is owned by the pipelinq POS module; shillinq supplies the
 `quantity` and `uomCode` fields in the lookup response.
@@ -142,5 +142,5 @@ the controller today.
 - Duplicate barcode values across different products is prevented at write
   time by the `(productSku, barcodeType, uomCode)` uniqueness constraint on
   the `Barcode` schema (REQ-SKU-005).
-- All ObjectService failures are caught and presented as empty results — no
+- All ObjectService failures are caught and presented as empty results. No
   database stack traces ever leak to the client (ADR-005).

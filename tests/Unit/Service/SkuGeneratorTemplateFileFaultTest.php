@@ -25,15 +25,16 @@ require_once __DIR__ . '/Support/ServiceFunctionShadow.php';
 use InvalidArgumentException;
 use OCA\Shillinq\Service\SkuGenerator;
 use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each way the shipped template file can fail is refused with its own message.
  *
- * @covers \OCA\Shillinq\Service\SkuGenerator
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\SkuGenerator::class)]
 final class SkuGeneratorTemplateFileFaultTest extends TestCase {
 
 	/**

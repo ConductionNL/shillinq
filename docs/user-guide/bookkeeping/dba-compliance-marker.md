@@ -1,7 +1,7 @@
 ---
 sidebar_position: 20
 title: DBA Compliance Marker
-description: Per-engagement Wet DBA and VBAR compliance — intake wizard, risk scoring, automatic flag generation, evidence dossier, and Belastingdienst audit report.
+description: Per-engagement Wet DBA and VBAR compliance. Intake wizard, risk scoring, automatic flag generation, evidence dossier, and Belastingdienst audit report.
 ---
 
 # DBA Compliance Marker
@@ -50,7 +50,7 @@ switch to hard mode once your team is comfortable with the workflow.
 Navigate to **DBA compliance → DBA Intake Wizard** and create a new opdracht
 with klant, opdrachtnaam, startdatum, verwachte einddatum, en verwachte omzet.
 
-If the opdracht is one-off and < EUR 5.000, mark it `eenmaligLageDrempel` —
+If the opdracht is one-off and < EUR 5.000, mark it `eenmaligLageDrempel`,
 the wizard will offer a 3-question short form instead of the full 20-question
 intake (REQ-DBA-001).
 
@@ -58,10 +58,10 @@ intake (REQ-DBA-001).
 
 The wizard collects answers across four blocks:
 
-1. **Gezagsverhouding** — instructies, resultaatvrijheid, werkoverleg-integratie (max 20).
-2. **Persoonlijke arbeid** — vervangbaarheid (contractueel + feitelijk, max 20).
-3. **Financieel risico** — factuurfrequentie, betalingsrisico, eigen middelen (max 20).
-4. **Deliveroo-criteria** — duur, exclusiviteit, eigen klanten, eigen reclame, model, feitelijke uitvoering (max 40).
+1. **Gezagsverhouding**: instructies, resultaatvrijheid, werkoverleg-integratie (max 20).
+2. **Persoonlijke arbeid**: vervangbaarheid (contractueel + feitelijk, max 20).
+3. **Financieel risico**: factuurfrequentie, betalingsrisico, eigen middelen (max 20).
+4. **Deliveroo-criteria**: duur, exclusiviteit, eigen klanten, eigen reclame, model, feitelijke uitvoering (max 40).
 
 The total score (0-100) is computed live and mapped onto a risk band:
 
@@ -72,7 +72,7 @@ The total score (0-100) is computed live and mapped onto a risk band:
 | `MIDDEN_HOOG`   | 50-74  | Advisory caution; consider modelovereenkomst review.                    |
 | `HOOG`          | 75-100 | In hard mode: first factuur blocked until management-override.          |
 
-Save the intake — the opdracht transitions to `INTAKE_VOLTOOID` and a
+Save the intake. The opdracht transitions to `INTAKE_VOLTOOID` and a
 DBAIntake record is persisted in the OpenRegister.
 
 ## 4. Couple a modelovereenkomst
@@ -80,7 +80,7 @@ DBAIntake record is persisted in the OpenRegister.
 Open **DBA compliance → Modelovereenkomst Register** and pick one of the
 seeded Belastingdienst-templates:
 
-- Tussenkomstvrij — algemeen (Belastingdienst v3 - 2024).
+- Tussenkomstvrij: algemeen (Belastingdienst v3 - 2024).
 - Leverancier-zelfstandig (Belastingdienst v2 - 2023).
 - Tussenkomst (Belastingdienst v1 - 2024).
 
@@ -154,7 +154,7 @@ When you mark an opdracht **BEEINDIGD**, the system:
 
 1. Closes the evidence-trail (read-only).
 2. Generates an end-report (intake + score-progression + flags + actions).
-3. Starts the AWR art. 52 retention clock — delete-eligible 7 years after
+3. Starts the AWR art. 52 retention clock. Delete-eligible 7 years after
    the `feitelijkeEindDatum`.
 
 The retention deadline is visible on the opdracht detail page; an automatic
@@ -176,19 +176,19 @@ migration is required.
 
 ## See also
 
-- `openspec/specs/dba-compliance-marker/spec.md` — the authoritative spec.
-- `openspec/changes/dba-compliance-marker/design.md` — design decisions.
-- `lib/Enums/DBAConstants.php` — fiscal & policy constants in code.
-- `lib/Settings/register.d/dba-compliance-marker.json` — register fragment.
+- `openspec/specs/dba-compliance-marker/spec.md`: the authoritative spec.
+- `openspec/changes/dba-compliance-marker/design.md`: design decisions.
+- `lib/Enums/DBAConstants.php`: fiscal & policy constants in code.
+- `lib/Settings/register.d/dba-compliance-marker.json`: register fragment.
 
 ## References
 
 - Wet deregulering beoordeling arbeidsrelaties (Wet DBA), mei 2016.
 - Wetsvoorstel Verduidelijking Beoordeling Arbeidsrelaties en
-  Rechtsvermoeden (VBAR), 2025/2026 — uurtariefgrens EUR 33 (peil 2024).
+  Rechtsvermoeden (VBAR), 2025/2026. Uurtariefgrens EUR 33 (peil 2024).
 - HR 24 maart 2023, ECLI:NL:HR:2023:443, NJ 2023/188 (Deliveroo-arrest).
 - BW art. 7:610 (arbeidsovereenkomst-criteria).
 - AWR art. 52 (bewaarplicht 7 jaar).
-- AVG (Verordening (EU) 2016/679) — verwerking persoonsgegevens wederpartij.
+- AVG (Verordening (EU) 2016/679). Verwerking persoonsgegevens wederpartij.
 - Wet allocatie arbeidskrachten door intermediairs (Waadi).
 - Wet ketenaansprakelijkheid (Wka).

@@ -57,5 +57,5 @@ verify a source→target object count and MUST abort (leaving the source intact)
 - **AND** references to the old schemas MUST now resolve to the canonical/renamed ones
 - **AND** if the source→target count does not match, the step MUST abort with the source data intact (no drop)
 
-@e2e exclude migration count/abort behaviour is unit-tested on seeded objects; the full register migration is verified on a live import.
+@e2e exclude migration count/abort behaviour is unit-tested on seeded objects; covered by tests/Unit/Service/SubsidieOrderConsolidationMigratorTest.php::testMigrateBatchRepointsEveryObject and tests/Unit/Service/SubsidieOrderConsolidationMigratorTest.php::testAssertCountsMatchAbortsOnMismatch (phpunit); the full register migration is verified on a live import.
 

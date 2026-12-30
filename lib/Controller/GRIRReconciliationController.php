@@ -115,7 +115,7 @@ class GRIRReconciliationController extends Controller {
 	 * ADR-050 error-message leak below (REQ-003).
 	 *
 	 * @spec openspec/specs/revive-gl-tax-capabilities/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -146,7 +146,7 @@ class GRIRReconciliationController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function administrationRefusal(string $administrationId): ?JSONResponse {
 		if ($administrationId === '') {
@@ -168,7 +168,7 @@ class GRIRReconciliationController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the balance, 404 / 400 on a refusal, or a logged 500.
 	 *
-	 * @spec openspec/changes/revive-gl-tax-capabilities/specs/revive-gl-tax-capabilities/spec.md
+	 * @spec openspec/specs/revive-gl-tax-capabilities/spec.md
 	 */
 	private function computedSaldo(string $administrationId, string $periodId): JSONResponse {
 		$context = ['administrationId' => $administrationId, 'periodId' => $periodId];
@@ -201,7 +201,7 @@ class GRIRReconciliationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	private function saldoRefused(\RuntimeException $e, array $context): JSONResponse {
 		if (str_contains($e->getMessage(), 'not found') === true) {
@@ -220,7 +220,7 @@ class GRIRReconciliationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	private function invalidSaldoRequest(\RuntimeException $e, array $context): JSONResponse {
 		$this->logger->error(

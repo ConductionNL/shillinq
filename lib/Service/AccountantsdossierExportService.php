@@ -61,7 +61,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
  */
 
 declare(strict_types=1);
@@ -97,7 +97,7 @@ use ZipArchive;
  * ADR-031 exception-path host bundling the deterministic dossier writer
  * for the 7 BADO schemas + the PDF/A HTML summary + the PKIO delegation.
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
  */
 class AccountantsdossierExportService implements AccountantsdossierExportServiceInterface {
 
@@ -230,7 +230,7 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	 *
 	 * @throws RuntimeException When the protocol cannot be resolved.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function buildDossier(string $protocolId): array {
 		if ($protocolId === '') {
@@ -351,7 +351,7 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	 *
 	 * @throws RuntimeException When the bundle cannot be written.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function exportDossier(string $protocolId): array {
 		$envelope = $this->buildDossier(protocolId: $protocolId);
@@ -806,7 +806,7 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	 *
 	 * @psalm-taint-escape file The id is reduced to [A-Za-z0-9_-], so it cannot carry a path.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	private function packageId(string $protocolId, string $generatedAt): string {
 		$safe = preg_replace('/[^A-Za-z0-9_-]/', '_', $protocolId);

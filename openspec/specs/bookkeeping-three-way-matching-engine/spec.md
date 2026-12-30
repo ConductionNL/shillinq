@@ -42,6 +42,8 @@ snapshots.
 - **WHEN** subsequent invoices from that supplier are matched
 - **THEN** the engine applies the supplier-scoped profile instead of the global one, treats any variance as an exception, routes to crediteuren-administrateur + controller, and logs the profile change with a before/after snapshot
 
+@e2e exclude covered in part by tests/Unit/Service/ToleranceProfileServiceTest.php::testSupplierScopedProfileOverridesGlobal (phpunit: a supplier-scoped profile with price tolerance amount 0 and percentage 0 is the applicable profile for that supplier's invoice instead of the active global one). Not asserted: that a variance then becomes an exception, the routing to crediteuren-administrateur and the controller, and the before/after snapshot of the profile change.
+
 ### Requirement: A delivery outside the date tolerance is an exception (REQ-TWM-003)
 
 The ThreeWayMatch match_status enum MUST include `exception_date`.

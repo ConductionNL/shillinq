@@ -204,7 +204,7 @@ class BankRulePreviewService implements BankRulePreviewServiceInterface {
 
 		return [
 			'matchingRuleId' => $matchingRuleId,
-			'ruleName' => (string)($rule['ruleName'] ?? ''),
+			'ruleName' => (string)($rule['name'] ?? ($rule['ruleName'] ?? '')),
 			'targetType' => (string)($rule['targetType'] ?? 'gl-transaction'),
 			'targetGlAccount' => $this->targetGlAccount(rule: $rule),
 			'confidence' => (float)($rule['confidenceScore'] ?? 1.0),

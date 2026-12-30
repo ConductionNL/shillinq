@@ -70,6 +70,8 @@ accumulated depreciation) per the same T1 pattern.
   depreciation-expense account, credit accumulated-depreciation
   account) with matching amounts.
 
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetsPostingScenariosTest.php::testEveryDepreciationPostingIsBalancedAndAYearAddsUpToTheAnnualAmount (phpunit)
+
 ### REQ-FA-002: The `FixedAsset` schema SHALL declare a fixed minimum field set
 
 The system SHALL satisfy this requirement: The `FixedAsset` schema SHALL declare a fixed minimum field set.
@@ -99,6 +101,7 @@ The system SHALL satisfy this requirement: The `FixedAsset` schema SHALL declare
 Schema.org annotation: `schema:Thing` (tangible asset).
 
 #### Scenario: Schema validator accepts a minimal asset
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetSchemaScenariosTest.php::testAMinimalFixedAssetIsAccepted (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** `{assetNumber:"ASSET-2026-0001", name:"Company Car", assetType:"vehicle", purchaseDate:"2026-01-15", purchaseCost:25000, usefulLifeYears:5, depreciationMethod:"linear", administrationId:"adm-1", status:"active"}` is saved
@@ -156,6 +159,7 @@ Schema.org annotation: `schema:Thing`.
 - **THEN** `bookValue` MUST be €20,000 (calculated, not stored as a separate field).
 
 #### Scenario: Annual rate is applied per depreciation method
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testAnnualRateIsAppliedPerDepreciationMethod (phpunit)
 
 - **GIVEN** a linear-depreciation asset with `annualRate: 0.20` (20% per year)
 - **WHEN** the schedule is for a full fiscal year
@@ -263,6 +267,7 @@ cost center.
   for all future calculations; **AND** no GL posting is required.
 
 #### Scenario: Proportional split creates separate schedule
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testProportionalSplitCreatesSeparateSchedule (phpunit)
 
 - **GIVEN** `FixedAsset ASSET-002` worth €10,000 transferred 30% to a
   new department
@@ -303,6 +308,8 @@ no `AssetManagementService`. Calculations are declarative metadata.
 - **THEN** a balanced `GLTransaction` MUST be created with debit
   depreciation-expense €5,000 and credit accumulated-depreciation
   €5,000.
+
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetsPostingScenariosTest.php::testEveryDepreciationPostingIsBalancedAndAYearAddsUpToTheAnnualAmount (phpunit)
 
 ### REQ-FA-008: Asset acquisition and retirement SHALL materialise balanced GL postings
 

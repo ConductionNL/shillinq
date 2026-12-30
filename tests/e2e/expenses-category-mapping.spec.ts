@@ -17,7 +17,7 @@
  * on a fresh instance without seeded categories or claims and leave nothing
  * behind.
  *
- * @spec openspec/changes/expenses-category-mapping/specs/expense-capture-core/spec.md
+ * @spec openspec/specs/expense-capture-core/spec.md
  * @e2e expense-capture-core/requirement-expense-categories-name-an-expense-account-req-ecm-001/a-bookkeeper-maps-software-subscriptions
  * @e2e expense-capture-core/requirement-each-expense-line-resolves-to-an-account-in-a-fixed-order-req-ecm-003
  */

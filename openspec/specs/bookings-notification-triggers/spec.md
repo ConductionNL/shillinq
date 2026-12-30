@@ -43,6 +43,8 @@ Each trigger type MUST carry an event payload containing:
 - **WHEN** the booking is saved and the status transitions to `confirmed`
 - **THEN** the `booking.created` event MUST be emitted with all required payload fields
 
+@e2e exclude covered in part by tests/Unit/Listener/BookingEventListenerRoutingTest.php::testANewBookingFiresTheCreatedTrigger (phpunit): a created booking object reaches the trigger evaluation as `created` with its full payload; the `confirmed` status transition is not asserted
+
 #### Scenario: booking.changed event includes before/after values
 
 - **GIVEN** an organizer reschedules a booking from 2026-06-01 10:00 to 2026-06-01 14:00
@@ -55,11 +57,16 @@ Each trigger type MUST carry an event payload containing:
 - **WHEN** the booking is cancelled
 - **THEN** the `booking.cancelled` event MUST be emitted with status `cancelled`
 
+@e2e exclude covered in part by tests/Unit/Listener/BookingEventListenerRoutingTest.php::testARemovedBookingFiresTheCancelledTrigger (phpunit): a deleted booking object is routed as `cancelled`; cancellation by status change is not mapped by the listener
+
 #### Scenario: booking.reminder event fires on schedule
 
-- **GIVEN** a booking scheduled for 2026-06-01 10:00
-- **WHEN** the background job runs at 2026-05-31 09:00 (24 hours before)
+- **GIVEN** a confirmed booking scheduled for 2026-06-01 10:00
+- **WHEN** the background job runs at 2026-05-31 10:00 (24 hours before)
 - **THEN** the `booking.reminder` event MUST be emitted with `hoursUntilEvent: 24`
+- **AND** a run at 2026-05-31 09:00 (25 hours before) MUST NOT emit a reminder for it, because the 24-hour window reads bookings 23.5 to 24.5 hours ahead
+
+@e2e exclude covered by tests/Unit/BackgroundJob/BookingReminderJobGoldenTest.php::testWindowsQueriesAndEvents (phpunit)
 
 ### REQ-BNT-002: Notification templates SHALL support variable substitution for booking context
 
@@ -213,16 +220,22 @@ OpenRegister with fields:
 The audit record MUST be tamper-evident (hash-chained per OR standard).
 
 #### Scenario: Audit record created on send
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (phpunit): a send that succeeds on a later channel saves one NotificationDelivery row with status sent and the channel; the test does not assert the sentAt value
 
 - **GIVEN** a notification is sent to alice@example.com via email
 - **WHEN** the send completes successfully
 - **THEN** an audit event MUST be recorded with status "sent", channel "email", sentAt timestamp
 
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (the sent row carries its status, channel and a sentAt timestamp) (phpunit)
+
 #### Scenario: Audit record logs failure reason
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (phpunit): when every channel fails the row has status failed, failureReason and retryCount; the reason is the fixed text 'all channels exhausted', not the SMTP error, and the count is the number of channels tried
 
 - **GIVEN** a notification send fails (e.g., SMTP error)
 - **WHEN** all retry attempts are exhausted
 - **THEN** the audit event MUST record status "failed", failureReason: "SMTP connection timeout", retryCount: 3
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (failureReason is the error the last channel returned) and tests/Unit/Service/BookingNotificationMailTest.php::testARefusedMailIsAuditedAsFailedAndNotRecorded (the mail server refusal is named) (phpunit)
 
 ### REQ-BNT-006: Rate-limiting SHALL prevent notification storms
 
@@ -238,10 +251,13 @@ Rate-limit violations are logged with reason and the excess notification is
 queued for manual review.
 
 #### Scenario: Rate-limit enforced per booking
+@e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testBookingHourLimitSuppressesSend (phpunit): a full booking hour stops the send and logs a warning; the notification is dropped, not queued, and nothing flags it for admin review
 
 - **GIVEN** 10 notifications have been sent for booking X in the current hour
 - **WHEN** a new trigger fires for booking X
 - **THEN** the notification MUST be queued (not sent immediately) and flagged for admin review
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testBookingHourLimitSuppressesSend (nothing is sent, a "queued" NotificationDelivery row is written and the warning names the booking and the trigger type) (phpunit)
 
 #### Scenario: Deduplication prevents double-sends
 

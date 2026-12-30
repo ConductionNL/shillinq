@@ -38,6 +38,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -51,11 +52,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * Calendar bookings golden tests.
  *
- * @covers \OCA\Shillinq\Controller\CalendarController
- * @covers \OCA\Shillinq\Service\Booking\CalendarRows
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\CalendarController::class)]
+#[CoversClass(\OCA\Shillinq\Service\Booking\CalendarRows::class)]
 #[UsesClass(ObjectRows::class)]
 final class CalendarBookingsGoldenTest extends TestCase {
 

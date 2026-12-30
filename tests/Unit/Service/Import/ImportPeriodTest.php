@@ -26,15 +26,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\Import;
 use OCA\Shillinq\Service\Import\ImportPeriod;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Whether the migration date falls in an open fiscal year.
- *
- * @covers \OCA\Shillinq\Service\Import\ImportPeriod
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportPeriod::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub::class)]
 final class ImportPeriodTest extends TestCase {
 
 	/**

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * What a timeline publish answers and logs, split out of the adapter.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
  */
 class PipelinqPublishOutcomes {
 	/**
@@ -55,7 +55,7 @@ class PipelinqPublishOutcomes {
 	 *
 	 * @return TimelinePublishOutcome
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
 	 */
 	public function recordPublishSuccess(TimelineEventDto $event): TimelinePublishOutcome {
 		$this->logger->info(
@@ -77,7 +77,7 @@ class PipelinqPublishOutcomes {
 	 *
 	 * @return TimelinePublishOutcome
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
 	 */
 	public function publishFailureOutcome(TimelineEventDto $event, PipelinqTransportException $error, string $breakerState): TimelinePublishOutcome {
 		// 401 is a permanent failure — the configured token is
@@ -109,7 +109,7 @@ class PipelinqPublishOutcomes {
 	 *
 	 * @return TimelinePublishOutcome
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
 	 */
 	public function rejectInvalidToken(TimelineEventDto $event): TimelinePublishOutcome {
 		$this->logger->error(
@@ -133,7 +133,7 @@ class PipelinqPublishOutcomes {
 	 *
 	 * @return string 'breaker_open' or 'transport'.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
 	 */
 	public function publishFailureReason(PipelinqTransportException $error): string {
 		if ($error->isCircuitOpen() === true) {
@@ -151,7 +151,7 @@ class PipelinqPublishOutcomes {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
 	 */
 	public function timelineLogContext(TimelineEventDto $event): array {
 		return [

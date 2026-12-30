@@ -24,7 +24,7 @@
  match the ReportingComplianceOverview convention so
  tests/e2e/NavSixClusters.spec.js has stable selectors (design.md §3/§11).
 
- @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+ @spec openspec/specs/nav-clusters/spec.md#req-navc-002
 -->
 <template>
 	<div
@@ -119,7 +119,7 @@ export default {
 		 *
 		 * @param {{route: string, params?: object, query?: object}} card The card descriptor.
 		 * @return {{name: string, params?: object, query?: object}} The router-link target.
-		 * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+		 * @spec openspec/specs/nav-clusters/spec.md#req-navc-002
 		 */
 		cardTo(card) {
 			const target = { name: card.route }

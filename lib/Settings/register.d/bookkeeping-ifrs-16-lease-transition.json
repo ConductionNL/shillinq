@@ -1,0 +1,172 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "lease-transition-wired",
+    "adr": "ADR-037 modular register fragment",
+    "description": "IFRS 16 transition run: a LeaseTransition record whose `run` transition moves the administration's active leases onto IFRS 16 with the modified or full retrospective method and posts the opening entries (PostLeaseTransitionAction)."
+  },
+  "components": {
+    "schemas": {
+      "LeaseTransition": {
+        "slug": "LeaseTransition",
+        "icon": "SwapHorizontal",
+        "version": "0.1.0",
+        "title": "Lease transition",
+        "description": "One-time move of the active leases onto IFRS 16: the transition date, the method and the practical expedients chosen. Running it posts the opening entries.",
+        "x-spec": "openspec/specs/bookkeeping-ifrs-rj-dual-gaap/spec.md",
+        "type": "object",
+        "required": [
+          "administrationId",
+          "transitionDate",
+          "method",
+          "lifecycleState"
+        ],
+        "properties": {
+          "administrationId": {
+            "type": "string",
+            "title": "Administration ID",
+            "description": "The administration whose active leases are moved.",
+            "example": "adm-smb-1"
+          },
+          "transitionDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Transition date",
+            "description": "The date the leases are recognised under IFRS 16.",
+            "example": "2026-01-01"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "modified-retrospective",
+              "full-retrospective"
+            ],
+            "x-enum-labels": {
+              "modified-retrospective": "Modified retrospective",
+              "full-retrospective": "Full retrospective"
+            },
+            "default": "modified-retrospective",
+            "title": "Method",
+            "description": "Modified: no comparative restatement. Full: the catch-up goes to opening retained earnings.",
+            "example": "modified-retrospective"
+          },
+          "practicalExpedients": {
+            "type": "object",
+            "nullable": true,
+            "title": "Practical expedients",
+            "description": "The IFRS 16.C3 and C10 elections, each true or false.",
+            "example": {
+              "short-term-exempt-at-transition": true
+            }
+          },
+          "leaseCount": {
+            "type": "integer",
+            "nullable": true,
+            "title": "Leases moved",
+            "description": "The number of leases recognised by the run.",
+            "example": 3
+          },
+          "totalRouAsset": {
+            "type": "number",
+            "nullable": true,
+            "title": "Total right-of-use asset",
+            "description": "The right-of-use assets recognised together.",
+            "example": 120000
+          },
+          "totalLeaseLiability": {
+            "type": "number",
+            "nullable": true,
+            "title": "Total lease liability",
+            "description": "The lease liabilities recognised together.",
+            "example": 118500
+          },
+          "openingRetainedEarningsAdjustment": {
+            "type": "number",
+            "nullable": true,
+            "title": "Opening retained earnings adjustment",
+            "description": "The catch-up posted to opening retained earnings; zero for the modified method.",
+            "example": 0
+          },
+          "journalEntryId": {
+            "type": "string",
+            "nullable": true,
+            "title": "Journal entry",
+            "description": "The posted opening journal entry.",
+            "example": null
+          },
+          "disclosureNoteSeed": {
+            "type": "string",
+            "nullable": true,
+            "title": "Disclosure note",
+            "description": "The transition disclosure text for the notes.",
+            "example": "Transition to IFRS 16 by the modified retrospective method."
+          },
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "posted"
+            ],
+            "x-enum-labels": {
+              "draft": "Draft",
+              "posted": "Posted"
+            },
+            "default": "draft",
+            "title": "State",
+            "description": "draft: not yet run; posted: the opening entries are in the ledger.",
+            "example": "draft"
+          }
+        },
+        "x-openregister-lifecycle": {
+          "field": "lifecycleState",
+          "initialState": "draft",
+          "states": {
+            "draft": {
+              "label": "Draft",
+              "description": "Chosen but not run."
+            },
+            "posted": {
+              "label": "Posted",
+              "description": "The leases are on IFRS 16 and the opening entries are posted."
+            }
+          },
+          "transitions": {
+            "run": {
+              "from": [
+                "draft"
+              ],
+              "to": "posted",
+              "label": "Run the transition",
+              "description": "Recognise every active lease under IFRS 16 and post the opening entries.",
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\PostLeaseTransitionAction",
+                  "description": "Compute the transition and post the opening journal (PostLeaseTransitionAction)."
+                }
+              ]
+            }
+          }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Who ran the IFRS 16 transition, with which method and when."
+        },
+        "authorization": {
+          "read": [
+            "shillinq_bookkeeper",
+            "shillinq_controller",
+            "shillinq_auditor"
+          ],
+          "create": [
+            "shillinq_controller"
+          ],
+          "update": [
+            "shillinq_controller"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -25,13 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\Kvk;
 
 use Error;
 use OCA\Shillinq\Service\External\Kvk\KvkLookupResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for KvkLookupResult.
- *
- * @covers \OCA\Shillinq\Service\External\Kvk\KvkLookupResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Kvk\KvkLookupResult::class)]
 class KvkLookupResultTest extends TestCase {
 
 	/**

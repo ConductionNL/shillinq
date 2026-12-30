@@ -180,6 +180,9 @@ every transition with actor, before/after, hash chain.
   immutable (subsequent edit attempts MUST fail).
 
 #### Scenario: Reversing requires a compensating posting
+@e2e exclude covered by tests/Unit/Lifecycle/GLReversalGuardCompensatingPostingTest.php::testTheAdapterDeniesAReverseWithoutACompensatingPosting (phpunit)
+
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testTheReverseTransitionDeclaresNoGuardForTheCompensatingPosting (phpunit): reverse is the only transition into reversed, but it declares no guard or precondition that looks for the compensating posting, so a direct reversal is not rejected by the lifecycle; the rule is only in the transition's description
 
 - **GIVEN** a posted transaction `T1`
 - **WHEN** the operator attempts to transition `T1` directly to
@@ -230,6 +233,7 @@ unbalanced postings differing by €0.01 MUST fail.
 - **WHEN** the operator transitions the transaction to `posted`
 - **THEN** the transition MUST fail with an "account is blocked"
   error.
+@e2e exclude no test and no guard found: the account lifecycle has a `blocked` state (`lib/Settings/shillinq_register.json`), but a search of the post-transition guards (`RuleComplianceGuard`, `BalanceGuard`, `JournalEntryGuard`) finds nothing that reads it, and no test posts against a blocked account. If a compliance rule in configuration already refuses it, a test is what is missing; if not, the guard is. Either way the scenario needs a first assertion before it counts.
 
 ### REQ-GL-006: `GLLine.periodId` SHALL be auto-resolved against the active fiscal-period record on the `post` transition, and the resolved value MUST equal the parent's
 
@@ -312,6 +316,8 @@ T2 lands MUST succeed in T1.
 - **THEN** the save MUST succeed; OR MUST NOT attempt to
   resolve the reference.
 
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testASubLedgerReferenceThatResolvesToNothingIsAccepted (phpunit)
+
 ### REQ-GL-009: Posted lines and headers SHALL be immutable; corrections happen through reversing + new postings
 
 The system SHALL satisfy this requirement: Posted lines and headers SHALL be immutable; corrections happen through reversing + new postings.
@@ -328,12 +334,14 @@ write attempt against a posted transaction MUST fail with an
 - **GIVEN** a posted `GLTransaction`
 - **WHEN** an operator attempts to update its `description`
 - **THEN** the save MUST fail with a posted-immutability error.
+@e2e exclude the refusal is OpenRegister's lifecycle engine, as the requirement says, not shillinq code: shillinq only declares `posted` as the immutable state of GLTransaction in `lib/Settings/shillinq_register.json`, and no unit test here can drive a write through the engine. No test in this repository asserts the refusal; it needs a running OpenRegister (a Newman or Playwright test that updates a posted transaction's description).
 
 #### Scenario: Delete on posted line fails
 
 - **GIVEN** a posted `GLLine`
 - **WHEN** any actor attempts to delete it
 - **THEN** the delete MUST fail; the line remains queryable.
+@e2e exclude same as the edit scenario above: the refusal belongs to OpenRegister's lifecycle engine and no test in this repository asserts it. It needs a running OpenRegister (a Newman test that deletes a posted GLLine and reads it back).
 
 ### REQ-GL-010: Asset repair linked GL transactions SHALL use sub-ledger reference and posting date fields
 
@@ -352,6 +360,8 @@ current date, addressing market demand for asset repair reconciliation.
 - **THEN** the posting MUST succeed; **AND** the repair module MAY
   query GL lines by `subLedgerRef` for reconciliation reporting.
 
+@e2e exclude proven in part by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testAnAssetRepairPostsOnItsCompletionDateWithAReceivableLink (phpunit): a line with the receivable sub-ledger type and a repair reference, and a transaction with its own posting date, both validate against the schema; the posting itself and querying lines by subLedgerRef are not asserted by any test
+
 ### Requirement: A balanced transaction posts from the general ledger page (REQ-LPP-001)
 
 Shillinq SHALL register a lifecycle action handler under the name
@@ -368,6 +378,7 @@ MUST NOT abort because the declared action has no handler.
 - AND no error about an unresolved lifecycle action appears
 
 #### Scenario: A posted entry is locked, kept and on the audit trail
+@e2e exclude covered by tests/Unit/Lifecycle/Action/StampPostingActionTest.php::testThePostIsStampedWithThePostingUser (phpunit)
 
 - GIVEN the balanced memorial entry of the scenario above, dated 2026-09-20
 - WHEN the bookkeeper presses Post transaction

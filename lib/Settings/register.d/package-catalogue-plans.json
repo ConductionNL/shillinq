@@ -1,0 +1,148 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "package-catalogue-plans",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Declares CatalogueProduct: the packages and options an operator sells through the portal, with a price per user or a flat price, per month and per year, in cents. OCA\\Shillinq\\Portal\\PublicPlans serves the public ones that are valid today to portaliq as the public index kind `plans` (portaliq client-plan-order, Q1 decided 26 Dec 2026).",
+    "spec": "openspec/changes/package-catalogue-plans/specs/package-catalogue/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "CatalogueProduct": {
+        "slug": "CatalogueProduct",
+        "icon": "PackageVariant",
+        "version": "0.1.0",
+        "title": "Catalogue Product",
+        "description": "A package or an option the operator sells, with its price per term. A public product that is valid today is shown on the portal's packages, request and order pages.",
+        "x-schema-org": "schema:Product",
+        "x-openregister-purpose": "config",
+        "x-spec": "openspec/changes/package-catalogue-plans/specs/package-catalogue/spec.md",
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "unit",
+          "monthlyCents"
+        ],
+        "authorization": {
+          "create": [
+            "shillinq_controller",
+            "shillinq_ar_controller"
+          ],
+          "read": [
+            "shillinq_bookkeeper",
+            "shillinq_ar_controller",
+            "shillinq_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_controller",
+            "shillinq_ar_controller"
+          ],
+          "delete": [
+            "shillinq_controller"
+          ]
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Catalogue Product is written to OpenRegister's immutable audit trail with actor and timestamp, so a price change can be traced."
+        },
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Name",
+            "description": "The name the client reads, such as Gemeente or Extra opslag.",
+            "example": "Gemeente"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "option"
+            ],
+            "title": "Kind",
+            "description": "plan for a package a client picks one of, option for an extra that comes on top.",
+            "example": "plan"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "per-user",
+              "flat"
+            ],
+            "title": "Unit",
+            "description": "per-user when the price is multiplied by the number of users, flat when it is one price.",
+            "example": "per-user"
+          },
+          "monthlyCents": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Price per month",
+            "description": "The price per month without VAT, in cents, per user or flat as the unit says.",
+            "example": 300
+          },
+          "yearlyCents": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "title": "Price per year",
+            "description": "The price per year without VAT, in cents, when paying yearly costs less. Empty when there is no yearly price.",
+            "example": 3240
+          },
+          "currency": {
+            "type": "string",
+            "default": "EUR",
+            "title": "Currency",
+            "description": "The ISO 4217 currency of the prices.",
+            "example": "EUR"
+          },
+          "publicCatalogue": {
+            "type": "boolean",
+            "default": false,
+            "title": "Shown on the portal",
+            "description": "Whether the product is shown to visitors and clients on the portal.",
+            "example": true
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "title": "Valid from",
+            "description": "The first day the product can be ordered. Empty means it can be ordered now.",
+            "example": "2026-01-01"
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "title": "Valid until",
+            "description": "The last day the product can be ordered. Empty means it has no end.",
+            "example": "2027-12-31"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "title": "Included",
+            "description": "What a package includes, one line each, as the packages page lists them.",
+            "example": [
+              "2 TB opslag",
+              "Alle apps"
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "default": 0,
+            "title": "Order",
+            "description": "Where the product is listed among the others, lowest first.",
+            "example": 10
+          }
+        }
+      }
+    }
+  }
+}

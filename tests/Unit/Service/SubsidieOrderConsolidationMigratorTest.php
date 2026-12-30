@@ -113,6 +113,8 @@ final class SubsidieOrderConsolidationMigratorTest extends TestCase {
 	 * migrateBatch re-points every source object and preserves the count.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-consolidation/spec.md#scenario-migration-preserves-every-object-and-aborts-on-mismatch
 	 */
 	public function testMigrateBatchRepointsEveryObject(): void {
 		$source = [
@@ -145,6 +147,8 @@ final class SubsidieOrderConsolidationMigratorTest extends TestCase {
 	 * assertCountsMatch ABORTS (throws) on a mismatch — no-row-loss guard.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-consolidation/spec.md#scenario-migration-preserves-every-object-and-aborts-on-mismatch
 	 */
 	public function testAssertCountsMatchAbortsOnMismatch(): void {
 		$this->expectException(RuntimeException::class);

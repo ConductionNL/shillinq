@@ -36,16 +36,16 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Util\ObjectRows;
 
@@ -56,18 +56,18 @@ use OCA\Shillinq\Util\ObjectRows;
  * Fail-closed: a missing `glTransactionId`, an unresolvable GLTransaction, or
  * any lookup exception all deny the void.
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 class GLReversalGuard {
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug resolution.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -81,7 +81,7 @@ class GLReversalGuard {
 	 *
 	 * @return bool True when the linked GLTransaction is reversed and void may proceed.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function isReversed(array $object): bool {
 		$glTransactionId = trim((string)($object['glTransactionId'] ?? ''));
@@ -92,13 +92,9 @@ class GLReversalGuard {
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$found = $objectService
-				->setRegister($this->register())
-				->setSchema('GLTransaction')
-				->findAll(['filters' => ['id' => $glTransactionId], 'limit' => 1]);
+			$found = $this->lookup(filters: ['id' => $glTransactionId]);
 
-			if (is_array($found) === false || $found === []) {
+			if ($found === []) {
 				$this->logger->info(
 					'GLReversalGuard: linked GLTransaction not found — denying void',
 					['glTransactionId' => $glTransactionId]
@@ -118,6 +114,53 @@ class GLReversalGuard {
 		}//end try
 
 	}//end isReversed()
+
+	/**
+	 * Precondition for `reverse`: a compensating GLTransaction must reference this one.
+	 *
+	 * The compensating posting is the GLTransaction whose `reversesTransactionId`
+	 * is the id of the transaction being reversed. Without one the transition is
+	 * refused and the transaction stays posted.
+	 *
+	 * @param string $transactionId The GLTransaction being reversed.
+	 *
+	 * @return bool True when a compensating transaction exists and the reversal may proceed.
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-reversing-requires-a-compensating-posting
+	 */
+	public function hasCompensatingPosting(string $transactionId): bool {
+		$transactionId = trim($transactionId);
+		if ($transactionId === '') {
+			return false;
+		}
+
+		try {
+			return $this->lookup(filters: ['reversesTransactionId' => $transactionId]) !== [];
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'GLReversalGuard: hasCompensatingPosting check failed — denying reverse (fail-closed)',
+				['exception' => $e->getMessage()]
+			);
+			return false;
+		}//end try
+
+	}//end hasCompensatingPosting()
+
+	/**
+	 * The first GLTransaction rows matching the filters.
+	 *
+	 * @param array<string, string> $filters The filters of the lookup.
+	 *
+	 * @return array<int|string, mixed> The rows found, empty when none.
+	 */
+	private function lookup(array $filters): array {
+		$found = $this->objectService
+			->setRegister($this->register())
+			->setSchema('GLTransaction')
+			->findAll(['filters' => $filters, 'limit' => 1]);
+
+		return $found;
+	}//end lookup()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.

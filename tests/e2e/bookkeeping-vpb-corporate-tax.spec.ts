@@ -33,7 +33,7 @@
  * TaxNotificationServiceTest, TaxReportCalculatorTest, TaxReportServiceTest
  * — 26 new tests, full suite 261 green).
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-42
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-42
  */
 
 import type { Page } from '@playwright/test'

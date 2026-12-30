@@ -12,8 +12,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/gl-account-suggestion-consume/specs/gl-account-suggestion-consume/spec.md#requirement-req-gac-003
- * @spec openspec/changes/gl-account-suggestion-consume/specs/gl-account-suggestion-consume/spec.md#requirement-req-gac-005
+ * @spec openspec/specs/gl-account-suggestion-consume/spec.md
+ * @spec openspec/specs/gl-account-suggestion-consume/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -117,11 +117,11 @@ final class GlAccountSuggestionClientTest extends TestCase {
 			]
 		);
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn($body);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects(self::once())->method('post')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -162,7 +162,7 @@ final class GlAccountSuggestionClientTest extends TestCase {
 	public function testRequestSuggestionDegradesOnTransportFailure(): void {
 		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://nc.example/x');
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('post')->willThrowException(new \RuntimeException('connection refused'));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -184,10 +184,10 @@ final class GlAccountSuggestionClientTest extends TestCase {
 			->with(GlAccountSuggestionClient::CORRECTIONS_ROUTE_NAME, ['id' => 'ext-123'])
 			->willReturn('https://nc.example/apps/docudesk/api/extraction/ext-123/corrections');
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->expects(self::once())
 			->method('post')
 			->with(
@@ -219,7 +219,7 @@ final class GlAccountSuggestionClientTest extends TestCase {
 	public function testPostCorrectionFailsSoftly(): void {
 		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://nc.example/x');
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('post')->willThrowException(new \RuntimeException('timeout'));
 		$this->clientService->method('newClient')->willReturn($client);
 

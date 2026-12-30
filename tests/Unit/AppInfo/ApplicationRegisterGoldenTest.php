@@ -11,14 +11,14 @@ namespace OCA\Shillinq\Tests\Unit\AppInfo;
 
 use OCA\Shillinq\AppInfo\Application;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins every call Application::register() makes on the registration context,
  * in order, with its string arguments.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class ApplicationRegisterGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../../fixtures/golden/application-register.json';

@@ -20,7 +20,7 @@
  Opened with spawnDialog from the Generate invoices header action on Sales
  invoices (src/utils/invoiceGenerateWizard.js).
 
- @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 -->
 
 <template>
@@ -395,7 +395,7 @@ export default {
 	/**
 	 * Load the active administration's customers, rate cards and retainers.
 	 *
-	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 	 */
 	async mounted() {
 		this.loading = true
@@ -458,7 +458,7 @@ export default {
 		 *
 		 * @param {string} stepId The step being left.
 		 * @return {Promise<boolean|string>} True to go on, or the reason not to.
-		 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+		 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 		 */
 		async validate(stepId) {
 			this.error = ''
@@ -606,7 +606,7 @@ export default {
 		/**
 		 * Post the draft to sales invoices and show the result.
 		 *
-		 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+		 * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
 		 */
 		async onSubmit() {
 			const id = this.draft?.id || this.draft?.invoiceId || ''

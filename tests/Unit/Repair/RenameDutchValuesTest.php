@@ -710,7 +710,7 @@ final class RenameDutchValuesTest extends TestCase
 
         $settings = __DIR__.'/../../../lib/Settings/';
         $register = json_decode((string) file_get_contents($settings.'shillinq_register.json'), true);
-        $enum     = $register['components']['schemas']['WaterschapHeffingPosting']['properties']['levyType']['enum'];
+        $enum     = $register['components']['schemas']['WaterBoardLevyPosting']['properties']['levyType']['enum'];
         self::assertEqualsCanonicalizing(array_values($map), $enum);
 
         $mock = (string) file_get_contents($settings.'shillinq_mock_register.json');

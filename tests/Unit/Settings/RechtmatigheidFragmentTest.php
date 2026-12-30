@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-rechtmatigheidsverantwoording/specs/bookkeeping-rechtmatigheidsverantwoording/spec.md
+ * @spec openspec/specs/bookkeeping-rechtmatigheidsverantwoording/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -224,7 +224,7 @@ class RechtmatigheidFragmentTest extends TestCase {
 			}
 		}
 
-		self::assertGreaterThanOrEqual(expected: 3, actual: $found, message: 'Expected at least three guarded transitions.');
+		self::assertGreaterThanOrEqual(minimum: 3, actual: $found, message: 'Expected at least three guarded transitions.');
 
 	}//end testLifecycleGuardReferencesResolve()
 

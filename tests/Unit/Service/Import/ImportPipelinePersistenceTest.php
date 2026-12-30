@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-13
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,6 +32,8 @@ use OCA\Shillinq\Service\Import\ImportProfile\MoneybirdProfile;
 use OCA\Shillinq\Service\Import\ImportProfile\SnelstartProfile;
 use OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,16 +42,15 @@ use RuntimeException;
 
 /**
  * Staging and mapping a batch read from, and written back to, the register.
- *
- * @covers \OCA\Shillinq\Service\Import\ImportPipelineService
- * @uses   \OCA\Shillinq\Service\Import\AuditfileParser
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\Import\ImportProfile\EBoekhoudenProfile
- * @uses   \OCA\Shillinq\Service\Import\ImportProfile\ExactOnlineProfile
- * @uses   \OCA\Shillinq\Service\Import\ImportProfile\MoneybirdProfile
- * @uses   \OCA\Shillinq\Service\Import\ImportProfile\SnelstartProfile
- * @uses   \OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportPipelineService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\AuditfileParser::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportProfile\EBoekhoudenProfile::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportProfile\ExactOnlineProfile::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportProfile\MoneybirdProfile::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportProfile\SnelstartProfile::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile::class)]
 final class ImportPipelinePersistenceTest extends TestCase {
 
 	/**

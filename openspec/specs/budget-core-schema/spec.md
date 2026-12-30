@@ -45,7 +45,7 @@ verification if that gate has not yet merged)
   the failure `lib/Service/BbvBudgetVocabulary.php`'s docblock recorded as
   measured on the rig before this change
 
-@e2e budget-core-schema::budgets-nav-group-reachable
+@e2e exclude covered by tests/Unit/Scenario/BbvProgrammeBudgetCreateScenarioTest.php::testABbvShapedBudgetValidatesWithoutTheCommitmentFields (phpunit)
 
 ### Requirement: REQ-BCS-002 — Every consumer of the retired `Budget` slug MUST be updated to its renamed schema
 

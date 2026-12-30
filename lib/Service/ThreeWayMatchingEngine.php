@@ -699,7 +699,7 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The lines.
 	 *
-	 * @spec openspec/changes/three-way-match-delivery-date-exception/specs/bookkeeping-three-way-matching-engine/spec.md#requirement-a-delivery-outside-the-date-tolerance-is-an-exception-req-twm-003
+	 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md#requirement-a-delivery-outside-the-date-tolerance-is-an-exception-req-twm-003
 	 */
 	private static function withReceivedAt(array $lines, string $receivedAt): array {
 		if ($receivedAt === '') {
@@ -722,7 +722,7 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The lines.
 	 *
-	 * @spec openspec/changes/three-way-match-delivery-date-exception/specs/bookkeeping-three-way-matching-engine/spec.md#requirement-a-delivery-outside-the-date-tolerance-is-an-exception-req-twm-003
+	 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md#requirement-a-delivery-outside-the-date-tolerance-is-an-exception-req-twm-003
 	 */
 	private static function withOrderDeliveryDate(array $poLines, ?array $po): array {
 		$orderDate = trim((string)($po['expectedDeliveryDate'] ?? ''));
