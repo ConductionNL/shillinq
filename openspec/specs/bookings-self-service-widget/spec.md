@@ -64,6 +64,8 @@ The `GET /slots` endpoint MUST return all available time slots for a given servi
 - **THEN** the response MUST include slots: 09:00–09:45, 10:45–11:30, 11:30–12:15, ... (excluding 10:00–10:45)
 
 #### Scenario: Slots endpoint caches results for 5 minutes
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerGapsTest.php::testSlotsAnswersNotModifiedForAMatchingETag (phpunit: a request with a matching If-None-Match answers 304 with the ETag). Not covered: the five-minute cache and that nothing is recomputed
+
 
 - **GIVEN** the first request for slots on 2026-05-22 at 10:00 UTC
 - **WHEN** the same request is made at 10:02 UTC (2 minutes later)
@@ -108,6 +110,8 @@ All fields MUST use i18n strings (English and Dutch). The component MUST be acce
 - **AND** user MUST NOT be able to select past dates
 
 #### Scenario: Widget displays error when slot becomes unavailable during selection
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testConflictIsMappedToSlotUnavailable (phpunit: a 409 from the write path answers 409 with the message "This slot was just booked. Please select another time."). Not covered: the widget showing it and refreshing the slots
+
 
 - **GIVEN** customer is selecting appointment details for slot 10:00–10:45 on 2026-05-22
 - **WHEN** another customer books the same slot (race condition)
@@ -186,6 +190,8 @@ The customer details form MUST:
 Validation errors MUST be shown inline with user-friendly messages (e.g., "Please enter a valid email address").
 
 #### Scenario: Widget rejects invalid email
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testInvalidPayloadIsRefusedWithItsMessage (phpunit: the booking action refuses "anna@" with the message "Please enter a valid email address." before any write). Not covered: the inline error and the disabled submit button in the widget
+
 
 - **GIVEN** customer form with email field
 - **WHEN** customer enters "alice@invalid" (no domain TLD)
@@ -193,6 +199,8 @@ Validation errors MUST be shown inline with user-friendly messages (e.g., "Pleas
 - **AND** the submit button MUST remain disabled until valid email is entered
 
 #### Scenario: Widget accepts international phone numbers
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testAcceptedPayloadIsForwarded and ::testInvalidPayloadIsRefusedWithItsMessage (phpunit: the booking action accepts the E.164 digits 31612345678 and refuses 0612 with "Phone number must be E.164"). Not covered: the widget, and the number with its leading plus sign as the spec writes it
+
 
 - **GIVEN** customer form with phone field
 - **WHEN** customer enters "+31612345678" (Dutch phone)
@@ -227,6 +235,8 @@ The widget MUST handle these error conditions gracefully:
 All errors MUST be user-friendly (no stack traces or technical jargon). The widget MUST log errors server-side for debugging.
 
 #### Scenario: Slot booking fails due to race condition
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testConflictIsMappedToSlotUnavailable (phpunit: a 409 from the write path answers 409 with the message "This slot was just booked. Please select another time."). Not covered: the widget showing it and refreshing the slots
+
 
 - **GIVEN** customer submits appointment for slot 10:00–10:45
 - **WHEN** another customer just booked the same slot (409 Conflict response)
