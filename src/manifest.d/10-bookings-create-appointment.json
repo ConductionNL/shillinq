@@ -71,6 +71,16 @@
 				"detailRoute": "AfspraakDetail",
 				"_note_rowRoute": "`detailRoute` is inert — the library never reads it. AfspraakDetail is a `type:\"custom\"` page, so CnPageRenderer's register+schema detail lookup finds nothing and rows do not open without `rowRoute`.",
 				"rowRoute": "AfspraakDetail",
+				"actions": [
+					{
+						"id": "cancel-appointment",
+						"label": "Cancel appointment",
+						"icon": "CalendarRemoveOutline",
+						"handler": "openCancelAppointment",
+						"visibleWhen": {"field": "status", "op": "neq", "value": "cancelled"},
+						"description": "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider."
+					}
+				],
 				"headerActions": [
 					{
 						"id": "new-repeating-appointment",
