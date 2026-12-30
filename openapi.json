@@ -1951,6 +1951,72 @@
                 }
             }
         },
+        "/appointments/{appointmentId}": {
+            "delete": {
+                "operationId": "appointment-cancel",
+                "summary": "DELETE /api/v1/appointments/{appointmentId}",
+                "description": "DELETE /api/v1/appointments/{appointmentId}. Cancel an appointment under the cancellation terms recorded on it. The refund is calculated from those terms and paid from the appointment's deposit when a payment provider is connected; its status is `pending`, `processed` or `failed`. The caller is recorded as `cancelledBy`. A second cancellation answers 409. Needs a signed-in Nextcloud user with access to the appointment's administration.",
+                "tags": [
+                    "booking-depth"
+                ],
+                "parameters": [
+                    {
+                        "name": "appointmentId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Appointment id (path parameter).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reason",
+                        "in": "query",
+                        "required": false,
+                        "description": "Why the appointment is cancelled: customer_request (default), double_booked, schedule_conflict, payment_issue, no_show or other.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The appointment is cancelled: `{appointmentId, cancelledAt, cancelledReason, refundAmount, refundStatus, cancelledBy}`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/appointments/{appointmentId}/confirm": {
             "patch": {
                 "operationId": "confirmation-api-confirm",

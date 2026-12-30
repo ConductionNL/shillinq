@@ -57,6 +57,7 @@ The `GET /slots` endpoint MUST return all available time slots for a given servi
 - Times when the service is marked unavailable
 
 #### Scenario: Retrieve slots for a service on a given date
+@e2e exclude covered by tests/Unit/Service/SlotServiceWidgetScenariosTest.php::testABookedWindowIsLeftOutOfTheSlotsOffered (phpunit)
 
 - **GIVEN** Service "haircut" (duration: 45 min) and Resource "chair-1" (availability: 09:00–18:00)
 - **AND** existing confirmed appointment: 10:00–10:45 on 2026-05-22
@@ -64,6 +65,7 @@ The `GET /slots` endpoint MUST return all available time slots for a given servi
 - **THEN** the response MUST include slots: 09:00–09:45, 10:45–11:30, 11:30–12:15, ... (excluding 10:00–10:45)
 
 #### Scenario: Slots endpoint caches results for 5 minutes
+@e2e exclude covered by tests/Unit/Service/SlotServiceWidgetScenariosTest.php::testASecondRequestIsServedFromTheCacheWithTheSameEtag (phpunit), which proves the cached answer, the same ETag and the 300 second lifetime at the service the endpoint calls
 
 - **GIVEN** the first request for slots on 2026-05-22 at 10:00 UTC
 - **WHEN** the same request is made at 10:02 UTC (2 minutes later)

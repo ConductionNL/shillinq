@@ -36,12 +36,14 @@ Shillinq SHALL support a `Resource` entity representing any bookable item: staff
 | updatedAt | datetime | Yes | OpenRegister built-in |
 
 #### Scenario: Create a staff resource
+@e2e exclude covered in part by tests/Unit/Service/ResourceCalendarSchemaTest.php::testAStaffResourceIsAccepted (phpunit): the schema accepts a `staff` resource named "Jan Peeters" and defaults its status to `active`; the UUID is assigned by OpenRegister and not proven here
 
 - GIVEN a user in the admin role
 - WHEN the user creates a resource with type `staff` and name "Jan Peeters"
 - THEN the resource is stored with a UUID and status `active`
 
 #### Scenario: Create a room resource
+@e2e exclude covered in part by tests/Unit/Service/ResourceCalendarSchemaTest.php::testARoomResourceIsAccepted (phpunit): the schema accepts a `room` resource; its appearance in the resource list is not proven here
 
 - GIVEN a user in the admin role
 - WHEN the user creates a resource with type `room` and name "Vergaderruimte A"
@@ -63,6 +65,7 @@ Shillinq SHALL support a `Calendar` entity representing a time zone and working 
 | updatedAt | datetime | Yes | OpenRegister built-in |
 
 #### Scenario: Create a calendar with Dutch working hours
+@e2e exclude covered in part by tests/Unit/Service/ResourceCalendarSchemaTest.php::testACalendarWithDutchWorkingHoursIsLinkedToItsResource (phpunit): a calendar with timeZone "Europe/Amsterdam" and weekday hours is accepted and must name its resource; closed days with `null` are not proven, because the merged schema refuses a null inside `workingHours` (the helper that validates objects documents that OpenRegister does the same for nested nulls)
 
 - GIVEN a resource "Jan Peeters" (staff)
 - WHEN a user creates a calendar with timeZone "Europe/Amsterdam" and workingHours `{mon: "09:00-17:00", ..., sat: null, sun: null}`

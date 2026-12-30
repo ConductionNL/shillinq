@@ -69,12 +69,14 @@ all existing `BankAccount` objects implicitly carry `primaryCurrency: EUR`.
 Schema.org annotation: existing `schema:BankAccount`.
 
 #### Scenario: Validate primaryCurrency is ISO 4217 compliant
+@e2e exclude partly covered by tests/Unit/Register/BankAccountPrimaryCurrencyTest.php::testAPrimaryCurrencyThatIsNotAThreeLetterCodeIsRefused (phpunit: the imported BankAccount schema refuses INVALID, usd and US on `primaryCurrency` and accepts USD). Not asserted: the message "Invalid ISO 4217 code", because the schema only declares a three-capital-letter pattern and OpenRegister words the refusal; the pattern also accepts a code that is not in ISO 4217 (for example ZZZ).
 
 - **GIVEN** the BankAccount schema with `primaryCurrency` extension
 - **WHEN** `{accountName:"Test", primaryCurrency:"INVALID"}` is attempted
 - **THEN** validation MUST fail with "Invalid ISO 4217 code".
 
 #### Scenario: Allow null primaryCurrency for backward compat
+@e2e exclude partly covered by tests/Unit/Register/BankAccountPrimaryCurrencyTest.php::testANullOrMissingPrimaryCurrencyPasses (phpunit: a null and a missing `primaryCurrency` both validate). Not asserted: that the system treats it as EUR on read, which OpenRegister does from the schema default.
 
 - **GIVEN** the schema
 - **WHEN** `{accountName:"Legacy", primaryCurrency:null}` is saved
@@ -341,6 +343,8 @@ produces a material revaluation movement per REQ-MC-006.
   (`"SYSTEM:FxRevaluationService"` — REQ-CLS-010 permits either the
   orchestrator or "specific service" as the posting actor; this change
   attributes to the specific service that computed the revaluation)
+
+@e2e exclude covered by tests/Unit/Service/Treasury/FxRevaluationServiceTest.php::testAPostedRevaluationCarriesTheRunAndTheMarkFieldForField (phpunit: the posting carries positionId, priorRate, closingRate, rateSource and postedBy `SYSTEM:FxRevaluationService`)
 
 
 ### Requirement: REQ-MC-010: Settlement of a foreign-currency AR invoice MUST post the realised FX gain/loss as a balanced GL entry

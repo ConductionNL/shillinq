@@ -75,10 +75,12 @@ class MoveBudgetLinesTest extends TestCase {
 			'Taakveld' => [],
 			'Voorziening' => [],
 			'Reserve' => [],
+			'Paragraaf' => [],
 			'BudgetProgramme' => [],
 			'BudgetTaskField' => [],
 			'BudgetProvision' => [],
 			'BudgetReserve' => [],
+			'BudgetParagraph' => [],
 		];
 		$this->output = $this->createMock(IOutput::class);
 	}//end setUp()
@@ -200,6 +202,30 @@ class MoveBudgetLinesTest extends TestCase {
 	}//end testABudgetReserveMovesAndAStandingReserveStays()
 
 	/**
+	 * A paragraph saved with a budget moves to BudgetParagraph; an annual paragraph stays.
+	 *
+	 * @return void
+	 */
+	public function testABudgetParagraphMovesAndAnAnnualParagraphStays(): void {
+		$this->store['Paragraaf'] = [
+			'g1' => ['id' => 'g1', 'budgetId' => 'b1', 'type' => 'financiering', 'keyFigures' => ['netDebt' => 12]],
+			'g2' => ['id' => 'g2', 'type' => 'Financing', 'financialYear' => 2026],
+		];
+
+		$this->step()->run($this->output);
+
+		self::assertSame(
+			expected: ['id' => 'g1', 'budgetId' => 'b1', 'type' => 'financiering', 'keyFigures' => ['netDebt' => 12]],
+			actual: $this->store['BudgetParagraph']['g1']
+		);
+		self::assertSame(
+			expected: ['g2'],
+			actual: array_keys(array: $this->store['Paragraaf']),
+			message: 'the annual paragraph is neither copied nor removed'
+		);
+	}//end testABudgetParagraphMovesAndAnAnnualParagraphStays()
+
+	/**
 	 * A provision saved with both field sets is copied to BudgetProvision and also kept.
 	 *
 	 * @return void
@@ -266,6 +292,25 @@ class MoveBudgetLinesTest extends TestCase {
 		self::assertSame(expected: ['v4'], actual: array_keys(array: $this->store['BudgetProvision']));
 		self::assertSame(expected: $both, actual: $this->store['Voorziening']['v4'], message: 'the standing provision is kept');
 	}//end testACopyUnderTheOriginalIdIsNotCopiedAgain()
+
+	/**
+	 * A paragraph saved with both field sets is copied to BudgetParagraph and also kept.
+	 *
+	 * @return void
+	 */
+	public function testAParagraphWithBothFieldSetsIsCopiedAndKept(): void {
+		$both = ['id' => 'g3', 'budgetId' => 'b1', 'type' => 'Financing', 'keyFigures' => [], 'financialYear' => 2026];
+		$this->store['Paragraaf'] = ['g3' => $both];
+
+		$this->step()->run($this->output);
+		$this->step()->run($this->output);
+
+		$copies = $this->store['BudgetParagraph'];
+		self::assertCount(expectedCount: 1, haystack: $copies, message: 'the second run adds no copy');
+		self::assertNotSame(expected: 'g3', actual: (string)array_key_first(array: $copies), message: 'the copy has an id of its own');
+		self::assertSame(expected: array_diff_key($both, ['id' => true]), actual: array_diff_key(reset($copies), ['id' => true]));
+		self::assertSame(expected: $both, actual: $this->store['Paragraaf']['g3'], message: 'the annual paragraph is kept');
+	}//end testAParagraphWithBothFieldSetsIsCopiedAndKept()
 
 	/**
 	 * A second run creates no duplicates.
