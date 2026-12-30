@@ -1,6 +1,6 @@
 {
     "x-shillinq-fragment": "reporting-balance-sheet-template",
-    "x-notes": "The balance sheet as a report template of OpenRegister's report engine (openspec/changes/balance-sheet-on-the-engine). Parameters: administrationId, asOf (the balance date) and yearStart (the first day of the fiscal year that asOf is in). Every section counts the ledger lines that count in the result up to asOf; a line carries accountClass, accountType, postingDate and signedAmount (credit positive). OPEN: the engine's rollUp.signs sets a sign per tree node, so the assets section cannot read debit positive without naming the chart's root accounts; the engine story that adds one sign for a whole roll-up is linked on shillinq#4283. Until then assets read credit positive here and the parity test does not run.",
+    "x-notes": "The balance sheet as a report template of OpenRegister's report engine (openspec/changes/balance-sheet-on-the-engine). Parameters: administrationId, asOf (the balance date) and yearStart (the first day of the fiscal year that asOf is in). Every section counts the ledger lines that count in the result up to asOf; a line carries accountClass, accountType, postingDate and signedAmount (credit positive). The assets section sets rollUp.sign -1 (openregister#21480), so assets read debit positive; liabilities and equity keep the credit-positive sign. A balance account whose type is none of these (an empty type included) is listed under the section unclassified, credit positive and without a roll-up: the old code placed such an account by the sign of its sum, which a section cannot do (design.md, deliberate differences).",
     "components": {
         "objects": [
             {
@@ -67,6 +67,7 @@
                             "key": "accountNumber",
                             "parent": "parentAccountNumber",
                             "label": "name",
+                            "sign": -1,
                             "filters": {
                                 "administrationId": {
                                     "$param": "administrationId"
@@ -139,6 +140,30 @@
                                     "$param": "administrationId"
                                 },
                                 "accountType": [
+                                    "equity",
+                                    "eigen-vermogen"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "key": "unclassified",
+                        "title": "Unclassified",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "accountClass": "balance",
+                            "accountType": {
+                                "notIn": [
+                                    "assets",
+                                    "asset",
+                                    "activa",
+                                    "liabilities",
+                                    "liability",
+                                    "debts",
+                                    "vreemd-vermogen",
                                     "equity",
                                     "eigen-vermogen"
                                 ]
