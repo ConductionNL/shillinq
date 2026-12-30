@@ -151,6 +151,8 @@ warning.
 - **THEN** the `confirm` transition MUST succeed, the `StockMove` MUST be
   created per REQ-001, and a structured warning MUST be logged.
 
+@e2e exclude covered in part by tests/Unit/Lifecycle/QuoteOrderInvoiceGuardStockTest.php::testConfirmAllowedWhenNegativeStockExplicitlyAllowed (phpunit: with allowNegativeStockOnDispatch true on the administration's InventoryGLConfig and 4 in stock against 10 shipped, the guard the register names on the confirm transition permits it, and refuses it without the opt-in in ::testConfirmDeniedWhenStockInsufficientAndNegativeNotAllowed). Not asserted: the StockMove created on confirm and the structured warning
+
 ### Requirement: REQ-006: Cancelling a Delivery before shipment MUST reverse any stock it issued
 
 `Delivery` MUST gain a `cancel` transition (from `draft` or `confirmed` to
