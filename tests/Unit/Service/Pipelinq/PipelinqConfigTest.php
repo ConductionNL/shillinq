@@ -272,6 +272,25 @@ final class PipelinqConfigTest extends TestCase {
 	}//end testTestConnectionFailureOn5xx()
 
 	/**
+	 * An endpoint whose /health answers 503 reports the failure with the status in its message.
+	 *
+	 * @spec openspec/specs/bookings-pipelinq-integration/spec.md#scenario-testing-an-unreachable-pipelinq
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachablePipelinqReportsTheStatusInItsMessage(): void {
+		$this->primeEndpointAndToken('https://pipelinq.example.com', 'tok');
+		$this->stubHealthResponse(statusCode: 503);
+
+		$result = $this->config->testConnection();
+
+		self::assertFalse($result['success']);
+		self::assertSame(503, $result['status']);
+		self::assertSame('Pipelinq returned HTTP 503.', $result['message']);
+
+	}//end testAnUnreachablePipelinqReportsTheStatusInItsMessage()
+
+	/**
 	 * testConnection: transport exception (timeout/DNS) → success:false,
 	 * status:0, exception class+message logged (NO token in the log).
 	 */
