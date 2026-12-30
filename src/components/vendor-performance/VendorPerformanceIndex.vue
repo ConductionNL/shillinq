@@ -17,7 +17,7 @@
  Data flow: GET /apps/openregister/api/objects/shillinq/VendorPerformance
  — paginated by the OR endpoint; sorted in-memory after fetch.
 
- @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 -->
 <template>
 	<div class="vp-index">
@@ -231,7 +231,7 @@ export default {
 	},
 
 	methods: {
-		/** @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md */
+		/** @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md */
 		async loadRows() {
 			this.loading = true
 			this.error = ''

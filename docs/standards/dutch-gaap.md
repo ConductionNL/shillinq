@@ -1,14 +1,14 @@
 ---
 sidebar_position: 3
 title: Dutch GAAP & tax
-description: Dutch accounting standards — Title 9 Book 2 BW (the law), the Richtlijnen voor de Jaarverslaggeving (RJ), and the fiscal basis goed koopmansgebruik.
+description: Dutch accounting standards. Title 9 Book 2 BW (the law), the Richtlijnen voor de Jaarverslaggeving (RJ), and the fiscal basis goed koopmansgebruik.
 ---
 
 # Dutch GAAP & tax (Nederlandse jaarverslaggeving)
 
 Dutch GAAP is a layered system:
 
-1. **The law — Title 9 of Book 2 of the Burgerlijk Wetboek (BW2 Titel 9,
+1. **The law: Title 9 of Book 2 of the Burgerlijk Wetboek (BW2 Titel 9,
    "Jaarrekening en bestuursverslag")** sets the binding framework: the
    true-and-fair ("inzicht") requirement, mandatory layouts, valuation rules and
    disclosures.
@@ -16,15 +16,15 @@ Dutch GAAP is a layered system:
    de Jaarverslaggeving**, elaborate the open norms of the law. They distinguish
    **stellige uitspraken** (firm pronouncements, "comply or explain") from
    **aanbevelingen** (recommendations).
-3. **Size regime** — micro / klein / middelgroot / groot (art. 2:395a–2:398 BW),
+3. **Size regime**: micro / klein / middelgroot / groot (art. 2:395a–2:398 BW),
    set by a two-out-of-three test (balance-sheet total, net turnover, average
    headcount) on two consecutive balance dates. Smaller entities get lighter
    regimes; small entities may use the dedicated **RJk-bundel**.
 
 A company may instead apply [IFRS](./ifrs.md) (mandatory for the consolidated
 accounts of EU-listed groups; optional otherwise). Separately, the **fiscale
-jaarrekening** (tax accounts) is computed on a different basis — **goed
-koopmansgebruik** — so commercial and tax profit routinely diverge.
+jaarrekening** (tax accounts) is computed on a different basis. **goed
+koopmansgebruik**. So commercial and tax profit routinely diverge.
 
 :::note
 Links verified against wetten.overheid.nl, rjnet.nl and sra.nl (June 2026). The
@@ -35,7 +35,7 @@ Stb. 2024, 52) should be confirmed against the current RJ-bundel before relying
 on them.
 :::
 
-## BW2 Titel 9 — structure & key articles (the law)
+## BW2 Titel 9: structure & key articles (the law)
 
 Canonical source: `BWBR0003045` on
 [wetten.overheid.nl](https://wetten.overheid.nl/BWBR0003045/).
@@ -58,7 +58,7 @@ Canonical source: `BWBR0003045` on
 | Art. 2:397 | Middelgroot | Medium-sized exemptions (abbreviated layouts) | [wetten.overheid.nl](https://wetten.overheid.nl/jci1.3:c:BWBR0003045&boek=2&titeldeel=9&afdeling=11&artikel=397) |
 | Art. 2:398 | Toepassing groottecriteria | How the size criteria apply (two-of-three, consolidation, exclusions) | [wetten.overheid.nl](https://wetten.overheid.nl/jci1.3:c:BWBR0003045&boek=2&titeldeel=9&afdeling=11&artikel=398) |
 
-## RJ — Richtlijnen voor de Jaarverslaggeving
+## RJ: Richtlijnen voor de Jaarverslaggeving
 
 Chapter titles verified via the RJ jaareditie index. The RJ-bundel covers
 groot/middelgroot; the **RJk-bundel** is the small-entity counterpart.
@@ -82,7 +82,7 @@ groot/middelgroot; the **RJk-bundel** is the small-entity counterpart.
 Per-chapter titles are also browsable (free) via the
 [SRA RJ jaareditie index](https://www.sra.nl/vaktechniek/accountancy/jaarverslaggeving/richtlijnen-voor-de-jaarverslaggeving/).
 
-## Deep dive — RJ 270 opbrengstverantwoording (revenue)
+## Deep dive: RJ 270 opbrengstverantwoording (revenue)
 
 | Key point | Requirement | Ref. | Source |
 |---|---|---|---|
@@ -95,7 +95,7 @@ Per-chapter titles are also browsable (free) via the
 *See the [revenue comparison](./comparisons.md#revenue-recognition). RJ keeps the
 lighter realisable/earned approach with IFRS 15 optional.*
 
-## Deep dive — RJ 220 voorraden (inventories)
+## Deep dive: RJ 220 voorraden (inventories)
 
 | Key point | Requirement | Ref. | Source |
 |---|---|---|---|
@@ -104,7 +104,7 @@ lighter realisable/earned approach with IFRS 15 optional.*
 | Cost formulas | FIFO or weighted average; LIFO permitted under BW but discouraged/restricted by RJ | RJ 220 / art. 2:385 BW | [art. 2:385](https://wetten.overheid.nl/jci1.3:c:BWBR0003045&boek=2&titeldeel=9&afdeling=6&artikel=385) |
 | Write-down | Write down to NRV when below cost; reverse if conditions reverse | RJ 220; art. 2:387 BW | [art. 2:387](https://wetten.overheid.nl/jci1.3:c:BWBR0003045&boek=2&titeldeel=9&afdeling=6&artikel=387) |
 
-## Deep dive — goed koopmansgebruik (fiscal accounting)
+## Deep dive: goed koopmansgebruik (fiscal accounting)
 
 Tax profit (jaarwinst) is set by **art. 3.25 Wet IB 2001** (via art. 8 Wet Vpb
 1969 for corporates): annual profit is determined per **goed koopmansgebruik**,
@@ -120,7 +120,7 @@ expected outcome.
 | Eenvoudbeginsel | The profit-determination system must be simple/practical relative to firm size | Case law | [Belastingdienst](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/goed_koopmansgebruik) |
 | Statutory overrides | Specific articles override gkg (e.g. depreciation/impairment limits art. 3.29b, 3.30, 3.30a Wet IB 2001) | Wet IB 2001 | [wetten.overheid.nl](https://wetten.overheid.nl/jci1.3:c:BWBR0011353&hoofdstuk=3&artikel=3.30) |
 
-*Tax may defer profit / accelerate losses relative to BW2/RJ — so commercial
+*Tax may defer profit / accelerate losses relative to BW2/RJ. So commercial
 profit ≠ taxable profit. This is the most common standards "conflict" a Dutch SME
 faces, and a primary reason to set a precedence policy.*
 
@@ -128,7 +128,7 @@ faces, and a primary reason to set a precedence policy.*
 
 - [BW2 Titel 9 (Burgerlijk Wetboek Boek 2), `BWBR0003045`](https://wetten.overheid.nl/BWBR0003045/)
 - [Wet inkomstenbelasting 2001 (art. 3.25 e.v.), `BWBR0011353`](https://wetten.overheid.nl/BWBR0011353/)
-- [Raad voor de Jaarverslaggeving — Richtlijnen](https://www.rjnet.nl/richtlijnen/)
+- [Raad voor de Jaarverslaggeving: Richtlijnen](https://www.rjnet.nl/richtlijnen/)
 - [SRA RJ jaareditie index (free chapter browse)](https://www.sra.nl/vaktechniek/accountancy/jaarverslaggeving/richtlijnen-voor-de-jaarverslaggeving/)
-- [Belastingdienst — Goed koopmansgebruik](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/goed_koopmansgebruik)
-- [EY — Vergelijking IFRS met Nederlandse wet- en regelgeving 2025 (PDF)](https://www.ey.com/content/dam/ey-unified-site/ey-com/nl-nl/technical/tax/documents/ey-vergelijking-ifrs-met-nederlandse-wet-en-regelgeving-nl-20250619.pdf)
+- [Belastingdienst: Goed koopmansgebruik](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/goed_koopmansgebruik)
+- [EY: Vergelijking IFRS met Nederlandse wet- en regelgeving 2025 (PDF)](https://www.ey.com/content/dam/ey-unified-site/ey-com/nl-nl/technical/tax/documents/ey-vergelijking-ifrs-met-nederlandse-wet-en-regelgeving-nl-20250619.pdf)

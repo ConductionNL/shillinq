@@ -46,7 +46,7 @@ interface WebshopOrderInvoicerInterface {
 	 *
 	 * @return string invoiced, duplicate, refused, or skipped for an order that is not waiting for its invoice.
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
 	 */
 	public function handle(array $order, string $orderId, string $today): string;
 
@@ -66,7 +66,7 @@ interface WebshopOrderInvoicerInterface {
 	 *
 	 * @return string settled, pending, or skipped (no invoice, already settled, invoice not issued, no clearing account).
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.4
 	 */
 	public function settle(array $order, string $orderId): string;
 
@@ -86,7 +86,7 @@ interface WebshopOrderInvoicerInterface {
 	 *
 	 * @return string credited, or skipped (not invoiced, not refunded or cancelled, already credited, invoice gone, nothing to credit).
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.5
 	 */
 	public function credit(array $order, string $orderId, string $today): string;
 
@@ -97,7 +97,7 @@ interface WebshopOrderInvoicerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
 	 */
 	public static function isWaiting(array $order): bool;
 }//end interface

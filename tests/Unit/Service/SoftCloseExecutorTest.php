@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-30
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Calculations are pure functions — no DI required beyond a stub container +
  * stub config — they only consume the rule + run context.
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-30
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */

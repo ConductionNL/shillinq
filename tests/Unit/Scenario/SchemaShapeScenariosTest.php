@@ -214,10 +214,22 @@ class SchemaShapeScenariosTest extends TestCase
             true,
             flags: JSON_THROW_ON_ERROR
         );
+        $fragment = json_decode(
+            (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/register.d/bookkeeping-sbr-xbrl-reporting.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
 
-        foreach (['XBRLTaxonomy', 'SBRDocumentType', 'XBRLMapping'] as $slug) {
+        foreach (['XBRLTaxonomy', 'XBRLMapping'] as $slug) {
             $this->assertArrayHasKey(key: $slug, array: $base['components']['schemas'], message: "$slug is declared");
         }
+
+        $this->assertArrayHasKey(
+            key: 'SBRDocumentType',
+            array: $fragment['components']['schemas'],
+            message: 'SBRDocumentType is declared in its register.d fragment only'
+        );
+        $this->assertArrayNotHasKey(key: 'SBRDocumentType', array: $base['components']['schemas']);
     }
 
     /**
@@ -496,6 +508,28 @@ class SchemaShapeScenariosTest extends TestCase
         $this->assertSame(expected: '@self.country', actual: $rate['filters']['country']);
         $this->assertSame(expected: 'calendarYear', actual: $rate['effectiveDate']['field']);
         $this->assertTrue(condition: $perDiem['x-openregister-calculations']['dailyRate']['materialise']);
+    }
+
+    /**
+     * Scenario: A relatedObject FK read is converted to @ref mode relatedObject.
+     *
+     * @return void
+     */
+    public function testDepreciationBookValueReadsItsAssetThroughARelatedObjectReference(): void
+    {
+        $schedule = $this->rawSchema(slug: 'DepreciationSchedule');
+        $asset = $schedule['x-openregister-references']['asset'];
+
+        $this->assertSame(expected: 'FixedAsset', actual: $asset['schema']);
+        $this->assertSame(expected: 'relatedObject', actual: $asset['mode']);
+        $this->assertSame(expected: 'assetRef', actual: $asset['field']);
+
+        $calc = $schedule['x-openregister-calculations']['bookValue'];
+        $this->assertTrue(condition: $calc['materialise']);
+        $this->assertSame(
+            expected: ['-' => [['prop' => '@ref.asset.acquisitionCost'], ['prop' => 'accumulatedDepreciation']]],
+            actual: $calc['expression']
+        );
     }
 
     /**

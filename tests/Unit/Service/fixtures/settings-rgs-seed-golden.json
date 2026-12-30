@@ -120,7 +120,7 @@
         },
         "calls": {
             "count": 448,
-            "sha256": "0988a322f5c1205ebaf3ad49ce5549bcbfa04d8d9c96fbe9aa5fcd5b0abc1edd",
+            "sha256": "a6ef3a15e56ff3912670c418c81979890f537b6748ddd41d0c1f6b867a90424e",
             "head": [
                 {
                     "setRegister": "books"
@@ -358,12 +358,12 @@
         "result": {
             "success": true,
             "message": "RGS template seeded successfully.",
-            "seeded": 72,
-            "skipped": 72
+            "seeded": 76,
+            "skipped": 76
         },
         "calls": {
-            "count": 504,
-            "sha256": "83e7fd6855d79901cb2d84a2f8427585592e1814df425b9f0aed79b4bdedc37e",
+            "count": 532,
+            "sha256": "56104c5267377adfb77d1c83556090e62bb50c5a5280361b314803e929420e17",
             "head": [
                 {
                     "setRegister": "shillinq"
@@ -440,8 +440,8 @@
                 "message": "Shillinq: RGS template seeded",
                 "context": {
                     "variant": "mkb",
-                    "seeded": 72,
-                    "skipped": 72
+                    "seeded": 76,
+                    "skipped": 76
                 }
             }
         ]
@@ -450,12 +450,12 @@
         "result": {
             "success": true,
             "message": "RGS template seeded successfully.",
-            "seeded": 144,
+            "seeded": 152,
             "skipped": 0
         },
         "calls": {
-            "count": 576,
-            "sha256": "078952161ce77cec521eddbfef81b34eac724e9bc63915c5e935b9074bf51ef9",
+            "count": 608,
+            "sha256": "f29ecf6e237853f5a6d6d8dfe0ad8ab02f3fe9c4fc0100072767d328f59d26bd",
             "head": [
                 {
                     "setRegister": "books"
@@ -558,7 +558,7 @@
                 "message": "Shillinq: RGS template seeded",
                 "context": {
                     "variant": "mkb",
-                    "seeded": 144,
+                    "seeded": 152,
                     "skipped": 0
                 }
             }
@@ -766,12 +766,12 @@
         "result": {
             "success": true,
             "message": "RGS template seeded successfully.",
-            "seeded": 30,
-            "skipped": 30
+            "seeded": 35,
+            "skipped": 35
         },
         "calls": {
-            "count": 210,
-            "sha256": "cd786619e222403e843b5dd03518bb2fc08c2ace6609cd79bd0f35aaaf20d0ec",
+            "count": 245,
+            "sha256": "338ccb2d4e33c5253152dfbccfc1c62216c378589c962ee7bfab955c086bdba4",
             "head": [
                 {
                     "setRegister": "shillinq"
@@ -848,8 +848,8 @@
                 "message": "Shillinq: RGS template seeded",
                 "context": {
                     "variant": "zzp",
-                    "seeded": 30,
-                    "skipped": 30
+                    "seeded": 35,
+                    "skipped": 35
                 }
             }
         ]
@@ -858,12 +858,12 @@
         "result": {
             "success": true,
             "message": "RGS template seeded successfully.",
-            "seeded": 60,
+            "seeded": 70,
             "skipped": 0
         },
         "calls": {
-            "count": 240,
-            "sha256": "8fb14359c59283545b38103b6051d4bbd5e4a88530fb8f17ea04c753b2b8ce24",
+            "count": 280,
+            "sha256": "12eabc2525fc40f0f1772b211e87fce5698d716c4773ac32c38907857f47a016",
             "head": [
                 {
                     "setRegister": "books"
@@ -966,7 +966,7 @@
                 "message": "Shillinq: RGS template seeded",
                 "context": {
                     "variant": "zzp",
-                    "seeded": 60,
+                    "seeded": 70,
                     "skipped": 0
                 }
             }

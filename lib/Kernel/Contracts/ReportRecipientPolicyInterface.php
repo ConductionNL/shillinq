@@ -46,7 +46,7 @@ interface ReportRecipientPolicyInterface {
 	 *
 	 * @return array<int, string> The refused entries, empty when all are allowed.
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
 	 */
 	public function refused(string $ownerId, string $administrationId, array $recipients): array;
 }//end interface

@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
  */
 
 declare(strict_types=1);
@@ -59,8 +59,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Signature-verified shared payment webhook endpoint (REQ-APL-004).
  *
- * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class PaymentRequestWebhookController extends PaymentWebhookReceiver {
 	/**
@@ -157,7 +157,7 @@ class PaymentRequestWebhookController extends PaymentWebhookReceiver {
 	 * @return JSONResponse 200 on success, 202 when an idempotent no-op, 400 on bad
 	 *                      signature or malformed payload, 404 when no record matches.
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004)
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

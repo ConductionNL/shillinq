@@ -54,7 +54,7 @@ interface BudgetBlockerInterface {
 	 *
 	 * @return bool True when the commitment may be signed.
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md
 	 */
 	public function canCommit(string $commitmentNumber, ?array $object = null): bool;
 }//end interface

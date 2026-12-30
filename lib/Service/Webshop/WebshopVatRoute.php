@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ class WebshopVatRoute {
 	 * @param OssRateResolverInterface $rates  The destination rate in force on a date.
 	 * @param ViesServiceInterface     $vies   Validates a business buyer's VAT id.
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.3
 	 */
 	public function __construct(
 		private readonly OssInvoiceRouter $router,
@@ -82,7 +82,7 @@ class WebshopVatRoute {
 	 *
 	 * @return array<string,mixed> The route: route, country, rates, ossContext, mention and refusal (null unless refused).
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.3
 	 */
 	public function routeFor(array $order, string $invoiceDate, string $adminId): array {
 		$buyer   = (array)($order['buyer'] ?? []);
@@ -146,7 +146,7 @@ class WebshopVatRoute {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.3
 	 */
 	public static function rateKey(float $rate): string {
 		return rtrim(rtrim(number_format($rate, 2, '.', ''), '0'), '.');

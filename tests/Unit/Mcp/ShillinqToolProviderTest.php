@@ -64,6 +64,7 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
+use OCA\Shillinq\Service\HeldPeriodDecision;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -77,6 +78,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(ShillinqToolProvider::class)]
 #[CoversClass(McpInvocationAudit::class)]
+#[UsesClass(HeldPeriodDecision::class)]
 #[UsesClass(McpArgumentValidator::class)]
 #[UsesClass(McpAdministrationGate::class)]
 #[UsesClass(McpPeriodCloseTools::class)]
@@ -329,6 +331,8 @@ class ShillinqToolProviderTest extends TestCase {
 			'profileId' => 'p-1',
 			'receiptId' => 'rcp-1',
 			'claimId' => 'clm-1',
+			'billingPeriod' => '2026-10',
+			'outcome' => 'issue',
 		];
 		foreach ($this->provider->getTools() as $tool) {
 			$args = array_intersect_key($values, array_flip($tool['inputSchema']['required']));

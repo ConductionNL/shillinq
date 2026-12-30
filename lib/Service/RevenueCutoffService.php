@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-17
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use OCP\IAppConfig;
  * caller (sourced from the AR/invoice module); the asset/liability split and the
  * remaining-amount waterfall come from RevenueRecognitionCalculator.
  *
- * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-17
  */
 class RevenueCutoffService implements RevenueCutoffServiceInterface {
 	/**
@@ -88,7 +88,7 @@ class RevenueCutoffService implements RevenueCutoffServiceInterface {
 	 *
 	 * @return array{data: array<int,array<string,mixed>>, total: int}
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-17
 	 */
 	public function compute(string $administrationId, string $periodEnd, array $billedByContract = []): array {
 		$run = new CutoffRun();

@@ -1,17 +1,17 @@
 ---
 sidebar_position: 5
 title: Exemptions
-description: Configure short-term and low-value lease exemptions per asset class — straight-line expense posting and policy elections at portfolio level.
+description: Configure short-term and low-value lease exemptions per asset class. Straight-line expense posting and policy elections at portfolio level.
 ---
 
 # Short-term and low-value exemptions
 
 IFRS 16.5–6 allows lessees to elect not to capitalise:
 
-- **Short-term leases** — non-cancellable term (including all options reasonably certain to be exercised) ≤ 12 months. Election is per asset class.
-- **Low-value leases** — underlying asset value when new is ≤ ~USD 5,000 (e.g. office equipment, tablets, small fittings). Election is per lease.
+- **Short-term leases**: non-cancellable term (including all options reasonably certain to be exercised) ≤ 12 months. Election is per asset class.
+- **Low-value leases**: underlying asset value when new is ≤ ~USD 5,000 (e.g. office equipment, tablets, small fittings). Election is per lease.
 
-Either election turns into a straight-line expense in P&L (Dr. Lease expense / Cr. Bank) over the lease term — no RoU asset, no lease liability, no schedule.
+Either election turns into a straight-line expense in P&L (Dr. Lease expense / Cr. Bank) over the lease term. No RoU asset, no lease liability, no schedule.
 
 ## The policy schema
 
@@ -20,7 +20,7 @@ Either election turns into a straight-line expense in P&L (Dr. Lease expense / C
 | Field | Purpose |
 |---|---|
 | `policyEffectiveDate` | When the policy applies from. |
-| `shortTermByClass` | Per-asset-class boolean — which classes the short-term exemption is elected for. |
+| `shortTermByClass` | Per-asset-class boolean. Which classes the short-term exemption is elected for. |
 | `lowValueThresholdCents` | Tenant's low-value threshold in cents (default ≈ USD 5,000 equivalent). |
 | `lowValueByClass` | Per-asset-class boolean. |
 | `approver` / `policyDocument` | Approver person id + docudesk policy PDF FK. |
