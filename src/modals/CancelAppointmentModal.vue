@@ -152,9 +152,9 @@ export default {
 		bracketText(bracket) {
 			const days = Number(bracket?.daysBeforeStart || 0)
 			if (bracket?.feeType === 'fixed') {
-				return t('shillinq', 'Less than {days} days before the start: a fee of {amount}', { days, amount: this.money(bracket.feeAmount) })
+				return t('shillinq', '{days} or more days before the start: a fee of {amount}', { days, amount: this.money(bracket.feeAmount) })
 			}
-			return t('shillinq', 'Less than {days} days before the start: a fee of {percentage} percent', { days, percentage: Number(bracket?.feeAmount || 0) })
+			return t('shillinq', '{days} or more days before the start: a fee of {percentage} percent', { days, percentage: Number(bracket?.feeAmount || 0) })
 		},
 
 		/**

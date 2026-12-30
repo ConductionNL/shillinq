@@ -13323,8 +13323,8 @@ OC.L10N.register(
         "Schedule conflict": "Botsing in de planning",
         "Payment problem": "Probleem met de betaling",
         "No-show": "Niet verschenen",
-        "Less than {days} days before the start: a fee of {amount}": "Minder dan {days} dagen voor het begin: {amount} annuleringskosten",
-        "Less than {days} days before the start: a fee of {percentage} percent": "Minder dan {days} dagen voor het begin: {percentage} procent annuleringskosten",
+        "{days} or more days before the start: a fee of {amount}": "{days} of meer dagen voor het begin: {amount} annuleringskosten",
+        "{days} or more days before the start: a fee of {percentage} percent": "{days} of meer dagen voor het begin: {percentage} procent annuleringskosten",
         "The appointment could not be cancelled.": "De afspraak kon niet worden geannuleerd.",
         "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.": "Nu annuleren kost {fee} aan annuleringskosten. De klant krijgt {refund} terug.",
         "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider.": "Annuleer de afspraak onder de voorwaarden die erop staan, met een reden; de terugbetaling gaat naar de betaalprovider."

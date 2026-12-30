@@ -66,8 +66,8 @@ describe('CancelAppointmentModal', () => {
 
 		expect(view.standIns('CnDialog')[0].name).toBe('Cancel appointment')
 		const terms = vnodeText(view.byTestId('cancel-appointment-terms'))
-		expect(terms).toContain('Less than 2 days before the start: a fee of 20 percent')
-		expect(terms).toContain('Less than 0 days before the start: a fee of EUR 100,00')
+		expect(terms).toContain('2 or more days before the start: a fee of 20 percent')
+		expect(terms).toContain('0 or more days before the start: a fee of EUR 100,00')
 		expect(view.html).toContain('EUR 100,00')
 	})
 
