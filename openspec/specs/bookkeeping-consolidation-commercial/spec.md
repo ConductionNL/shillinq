@@ -202,6 +202,7 @@ Dutch name: Acquisitie-accounting (goodwill, badwill).
 On first consolidation of a newly acquired subsidiary, the system MUST compare the purchase price with the fair value of the acquired net assets and recognise the difference as goodwill (positive) or badwill (negative) per RJ 216 / IFRS 3. `Goodwill.goodwillAmount = purchasePrice − fairValueNetAssetsAcquired` is a declarative calculation. The amortisation treatment is gated by `ConsolidationGroup.reportingFramework`: RJ linear (default 10 years, max 20 with onderbouwing) vs IFRS annual impairment (IAS 36).
 
 #### Scenario: Goodwill on a RJ acquisition
+@e2e exclude covered in part by tests/Unit/Scenario/ConsolidationGoodwillScenarioTest.php::testAnRjAcquisitionRecordValidatesAndYieldsFiveHundredThousandOfGoodwill and testTheTenYearLinearMethodIsDeclaredAndAnUnknownOneIsRefused (phpunit), which prove the declared calculation gives goodwill of 500,000 for a 1.5 million price over 1 million of net assets and that `RJ-linear-10yr` is a declared amortisation method; the capitalisation under intangible fixed assets and the amortisation postings are not built here and are not asserted
 
 **GIVEN:**
 - Holding BV buys 100% of Target BV for €1,500,000 on 2025-07-01; fair value of identifiable net assets is €1,000,000; reportingFramework RJ217.
