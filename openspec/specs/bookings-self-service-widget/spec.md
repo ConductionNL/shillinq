@@ -70,6 +70,7 @@ The `GET /slots` endpoint MUST return all available time slots for a given servi
 - **GIVEN** the first request for slots on 2026-05-22 at 10:00 UTC
 - **WHEN** the same request is made at 10:02 UTC (2 minutes later)
 - **THEN** the response MUST include ETag header and be served from cache (no re-computation)
+- @e2e exclude covered in part by tests/Unit/Service/SlotServiceFiveMinuteCacheTest.php::testARepeatRequestIsServedFromTheCacheWithoutRecomputing (phpunit): the repeat request is served from the cache with the same ETag, reads nothing from OpenRegister, and the answer is kept for 300 seconds; the ETag response header itself is not asserted here
 
 #### Scenario: Cache is invalidated after appointment creation
 @e2e exclude covered in part by tests/Unit/Service/WidgetServiceTest.php::testABookingInvalidatesTheSlotsOfItsDayOnly (phpunit): a created booking drops the cached slots of its day and a refused one does not; the next GET /slots recomputing is the slot service's own read path, not asserted here
