@@ -43,12 +43,14 @@ Schema.org annotations: `CashPool: schema:FinancialProduct`, `CashPoolMembership
 @e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
 
 #### Scenario: Notional pool records interest calculation without cash movement
+@e2e exclude not built: the CashPool schema holds `type`, the daily rate and `interestAllocationMethod`, but no code or calculation computes the daily interest on the aggregate balance or splits it per member, so there is nothing to assert the EUR 18.49, EUR 12.33 and EUR 6.16 against. Interest allocation is meant to run in the n8n orchestration, outside this repository.
 
 - **GIVEN** CashPool with `type: notional`, daily rate 4.5%, members A (EUR 100K) and B (EUR 50K)
 - **WHEN** daily interest aggregates on the EUR 150K balance (EUR 150000 × 4.5% / 365 = EUR 18.49)
 - **THEN** interest MUST be allocated per `interestAllocationMethod` (proportional: A gets EUR 12.33, B gets EUR 6.16) and posted monthly to GL **without moving cash**.
 
 #### Scenario: Zero-balance pool executes end-of-day sweep
+@e2e exclude not built: the pool and membership schemas declare `sweepDirection`, `sweepTime` and the target balance, and the sweep is meant to run in the n8n orchestration. No PHP or declared calculation here creates the sweep transfers or the intercompany current-account entries, so the A, B, C and master balances cannot be asserted.
 
 - **GIVEN** zero-balance pool with master account M and members A (ending at +EUR 50K), B (at -EUR 30K), C (at +EUR 10K)
 - **WHEN** sweep job runs at 23:30
@@ -69,6 +71,7 @@ For pools with `type: zero-balance`, the system MUST execute nightly sweep job:
 No partial sweeps; all-or-nothing per pool execution.
 
 #### Scenario: Sweep materializes balanced GL entries
+@e2e exclude not built: no code here posts sweep journal entries, so there is no balanced GL posting to assert. It follows the sweep scenario above and waits on the same orchestration.
 
 - **GIVEN** zero-balance pool with master account NL91ABNA0417164300 and member A account NL12INGD1234567890 (EUR 50K balance)
 - **WHEN** sweep job runs and creates IntercompanyTransaction (amount: EUR 50000, direction: upstream, status: draft)
@@ -89,6 +92,7 @@ For pools with `type: notional`, system MUST:
 4. No cash movement; interest accrues as GL entries only
 
 #### Scenario: Interest allocated proportionally, posted monthly
+@e2e exclude not built: nothing allocates the month's notional interest over the members (EUR 368.95 and EUR 184.47) or posts the interest-expense and intercompany-interest-payable entries. `InterestAllocationService` is the public-sector reserves allocation (REQ-PSRI-003), not the cash-pool one.
 
 - **GIVEN** notional pool (daily rate 4.5%, members A: EUR 100K balance, B: EUR 50K balance)
 - **WHEN** month-end close runs with calculated daily interest EUR 553.42

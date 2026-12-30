@@ -126,6 +126,7 @@ New nested object:
 - Deposit amount (after tax) MUST NOT exceed booking's total price
 
 #### Scenario: Deposit due-date validation
+@e2e exclude covered in part by tests/Unit/Service/DepositPaymentDeclarationsTest.php::testDueDateIsTheEventDateMinusTheOffset and ::testRequestPaymentGuardRefusesAnInvalidDepositRule (phpunit): the dueDate calculation is the event date minus dueOffsetDays and the requestPayment guard refuses a zero amount or an offset outside 0..365; the rule that makes a deposit due immediately when the event is inside the offset, and the percentage range check, are not built
 
 - **GIVEN** a booking-type with depositRule.type=percentage, percentage=50, dueOffsetDays=14
 - **WHEN** a booking is created for event date 2026-06-15 (today is 2026-05-21, 25 days away)
@@ -173,6 +174,7 @@ New nested object:
 **Requirement:** DepositPayment MUST have a calculated `paymentLink` field (per `x-openregister-calculations`) that generates a customer-facing payment URL.
 
 #### Scenario: Payment-link generation
+@e2e exclude covered in part by tests/Unit/Service/DepositPaymentDeclarationsTest.php::testPaymentLinkEmbedsDepositInvoiceAndSignedToken (phpunit): the paymentLink calculation embeds the deposit id, the invoice id and a one hour signed token; the email text and OpenConnector's hosted payment page are not asserted there
 
 - **GIVEN** a DepositPayment with state=pending, depositPaymentId=dp-123
 - **AND** an ARInvoice has been created (inv-ar-5001)
@@ -221,6 +223,7 @@ New nested object:
 - `operator_approval`: A refund request is created for operator review (future feature, T3+)
 
 #### Scenario: Automatic refund on cancellation
+@e2e exclude covered in part by tests/Unit/Service/DepositPaymentDeclarationsTest.php::testCancellationVoidsTheDepositWithARefundAndCreditNote (phpunit): an authorized or captured deposit moves to voided with a refund through OpenConnector and a credit note, and the refund policy decides between automatic and operator approval; the order cancellation and the refund email are not asserted there
 
 - **GIVEN** a booking (Order.id=ord-500) with state=confirmed
 - **AND** a DepositPayment (depositPaymentId=dp-500) with state=captured, amount=7500
@@ -249,6 +252,7 @@ New nested object:
 **Requirement:** The booking-detail manifest page MUST include a deposit widget showing DepositPayment state + payment-link. A separate `Deposits` overview page MUST list all pending/failed deposits for operator management.
 
 #### Scenario: Booking-detail widget and deposits overview
+@e2e exclude covered in part by tests/Unit/Service/DepositPaymentDeclarationsTest.php::testBookingDetailWidgetShowsTheDepositFields (phpunit): the deposit widget declares state, amount, due date, the payment link while pending and the invoice link; the Deposits overview page, its filters and its bulk actions are not asserted there
 
 - **GIVEN** a booking with a DepositPayment in pending state
 - **WHEN** the operator opens the booking-detail manifest page

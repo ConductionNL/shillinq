@@ -398,6 +398,8 @@ not through app-local tables.
   thresholds or escalation routing
 - **THEN** no such code SHALL exist outside `openregister` configuration.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoExpenseCodeDefinesApprovalThresholdsOrEscalationRouting (phpunit)
+
 ### REQ-EC-011: Expense report aggregation SHALL group by category, cost centre, and date range
 
 `x-openregister-aggregations` query MUST support:

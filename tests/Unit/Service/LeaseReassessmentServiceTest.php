@@ -357,6 +357,48 @@ final class LeaseReassessmentServiceTest extends TestCase {
 	}//end testPaymentModificationEventType()
 
 	/**
+	 * An added floor with a higher payment is a catch-up scope modification that raises liability and RoU.
+	 *
+	 * Dr. RoU asset and Cr. lease liability carry the same amount (REQ-LR-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-reassessment/spec.md
+	 */
+	public function testAddedFloorIsACatchUpScopeModificationRaisingLiabilityAndRou(): void {
+		[$service, ] = $this->buildService([$this->leaseFixture()]);
+
+		$event = $service->recordModification(
+			leaseContractId: 'lease-v',
+			administrationId: 'adm-1',
+			newTerms: ['basePaymentAmount' => 1500.0, 'leasedFloors' => 6],
+			trigger: ['approach' => 'catch-up-adjustment', 'description' => 'One extra floor'],
+		);
+
+		self::assertIsArray($event);
+		self::assertSame('scope-modification', $event['eventType']);
+		self::assertSame('catch-up-adjustment', $event['remeasurementApproach']);
+		self::assertGreaterThan($event['preEventLeaseLiability'], $event['postEventLeaseLiability']);
+		self::assertGreaterThan(0.0, $event['rouAssetAdjustment']);
+
+		$debitRou = 0.0;
+		$creditLiability = 0.0;
+		foreach ($event['glLines'] as $line) {
+			if ($line['side'] === 'debit' && $line['leaseAccountSubtype'] === 'rou-asset' && $line['rouSubtype'] === 'rou-vehicles') {
+				$debitRou += (float)$line['amount'];
+			}
+
+			if ($line['side'] === 'credit' && $line['leaseAccountSubtype'] === 'lease-liability-noncurrent') {
+				$creditLiability += (float)$line['amount'];
+			}
+		}
+
+		self::assertGreaterThan(0.0, $debitRou);
+		self::assertEqualsWithDelta($debitRou, $creditLiability, 0.01);
+
+	}//end testAddedFloorIsACatchUpScopeModificationRaisingLiabilityAndRou()
+
+	/**
 	 * Modification with term change routes to term-modification (REQ-LR-003).
 	 *
 	 * @return void
