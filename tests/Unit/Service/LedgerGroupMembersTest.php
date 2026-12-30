@@ -45,6 +45,28 @@ final class LedgerGroupMembersTest extends TestCase {
 	}//end testResolvesRangeMembers()
 
 	/**
+	 * A group over 1000-1099 that excludes 1050 has every account in that
+	 * range as a member except 1050, and nothing outside it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-004
+	 */
+	public function testARangeGroupHonoursAnExplicitExclude(): void {
+		$group = new LedgerGroupMembers(
+			ledgerGroup: [
+				'accountRanges' => [['from' => '1000', 'to' => '1099']],
+				'excludedAccountNumbers' => ['1050'],
+			]
+		);
+
+		self::assertSame(
+			expected: ['1000', '1049', '1051', '1099'],
+			actual: $group->resolve(accountNumbers: ['0999', '1000', '1049', '1050', '1051', '1099', '1100'])
+		);
+	}//end testARangeGroupHonoursAnExplicitExclude()
+
+	/**
 	 * Included accounts are added after range members, excluded ones are dropped, blanks ignored.
 	 *
 	 * @return void

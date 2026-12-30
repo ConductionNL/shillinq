@@ -676,4 +676,37 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertSame(0.0, $figures['weightedAverageIbrByClass']['vehicle']);
 
 	}//end testUnknownClassFallsBackToOtherAndUnclassifiedLeasesAreIgnored()
+
+	/**
+	 * A 48-month lease paying 1,000 a month lands 12,000 undiscounted in each of its first four year buckets.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 */
+	public function testMaturityAnalysisSpreadsTheUndiscountedPaymentsOverYearBuckets(): void {
+		$lease = [
+			'status' => 'active',
+			'assetClass' => 'vehicle',
+			'classification' => 'IFRS16-capitalised',
+			'nonCancellableTermMonths' => 48,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 1000.0,
+			'ibrPercent' => 5.0,
+			'extensionOptions' => [],
+		];
+
+		$figures = $this->buildService([])->aggregateFromLeases([$lease]);
+		$maturity = $figures['maturityAnalysis'];
+
+		self::assertEqualsWithDelta(12000.0, $maturity['lt1y'], 0.05);
+		self::assertEqualsWithDelta(12000.0, $maturity['y1to2'], 0.05);
+		self::assertEqualsWithDelta(12000.0, $maturity['y2to3'], 0.05);
+		self::assertEqualsWithDelta(12000.0, $maturity['y3to4'], 0.05);
+		self::assertEqualsWithDelta(0.0, $maturity['y4to5'], 0.05);
+		self::assertEqualsWithDelta(0.0, $maturity['gt5y'], 0.05);
+		self::assertEqualsWithDelta(48000.0, array_sum($maturity), 0.05);
+
+	}//end testMaturityAnalysisSpreadsTheUndiscountedPaymentsOverYearBuckets()
 }//end class

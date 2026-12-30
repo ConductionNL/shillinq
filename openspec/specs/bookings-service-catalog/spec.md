@@ -69,6 +69,7 @@ The system SHALL satisfy this requirement: The `Service` schema SHALL declare a 
 Schema.org annotation: `schema:Service`.
 
 #### Scenario: Schema validator accepts a minimal service
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testAMinimalServiceMeetsTheSchema (phpunit) — the required fields, their types, the status enum and the minimums accept the example. Spec drift: the schema also requires `serviceId` (operator-assigned), which the example omits, so the example alone would not validate -->
 
 - **GIVEN** the schema
 - **WHEN** `{name:"Haircut", code:"haircut", duration:30, basePrice:25.00, currency:"EUR", serviceCategory:"Hair", status:"active", administrationId:"adm-1"}` is saved
@@ -141,6 +142,7 @@ The `Service` schema MUST declare:
   `VolumeDiscount`); the `Service` register is NOT modified.
 
 #### Scenario: Fixed-price service
+<!-- @e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceSaysWhetherItsBasePriceIsFinal (phpunit), which asserts `dynamicPricing` is a boolean that defaults to false and that the schema says basePrice is final then. Not asserted: what a booking system does with it -->
 
 - **GIVEN** a service with `basePrice: 25.00, dynamicPricing: false`
 - **WHEN** a booking system queries the service
@@ -148,6 +150,7 @@ The `Service` schema MUST declare:
   lookup is required.
 
 #### Scenario: Dynamic-price service signals complexity ahead
+<!-- @e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheServiceSaysWhetherItsBasePriceIsFinal (phpunit), which asserts the flag and the description that basePrice must not be used as the final price. Not asserted: what a booking system does with it -->
 
 - **GIVEN** a service with `basePrice: 100.00, dynamicPricing: true`
 - **WHEN** a booking system queries the service
@@ -191,6 +194,7 @@ Services are grouped via a flat `serviceCategory` field (string). No hierarchica
 category register exists in T1. Nested/hierarchical category management deferred to T2+.
 
 #### Scenario: Services grouped by category
+@e2e exclude covered in part by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheCategoryIsAFlatTextField (phpunit): serviceCategory is a flat, length-limited text field with no hierarchy; the grouped display in the booking UI is not asserted there
 
 - **GIVEN** services with `serviceCategory: "Hair Services"` and `serviceCategory: "Skincare"`
 - **WHEN** the booking UI queries by category
@@ -213,6 +217,7 @@ Dependent specs (e.g., `bookings-resource-allocation`, `bookings-availability`) 
 and validate `resourceTypeRef` according to their own requirements.
 
 #### Scenario: Service linked to a resource type
+<!-- @e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheResourceTypeReferenceIsOptionalAndNullable (phpunit), which asserts `resourceTypeRef` is a declared string a dependent spec can read. Not asserted: the dependent spec's matching -->
 
 - **GIVEN** a service with `resourceTypeRef: "hairdresser"`
 - **WHEN** a dependent booking spec queries the service
@@ -220,6 +225,7 @@ and validate `resourceTypeRef` according to their own requirements.
   resource-matching logic.
 
 #### Scenario: Service with no resource requirement
+<!-- @e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheResourceTypeReferenceIsOptionalAndNullable (phpunit), which asserts `resourceTypeRef` is not required and is nullable -->
 
 - **GIVEN** a service with `resourceTypeRef: null` (e.g., a subscription or product)
 - **WHEN** a dependent booking spec processes the service

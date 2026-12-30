@@ -22,7 +22,7 @@ second row's chart MUST close the first.
 - **THEN** a chart renders beneath that row showing Actual, Projected, and
   Begroot series, without navigating away from the grid
 
-@e2e budget-charts::grid-row-trend-toggle-renders-chart
+@e2e budget-charts::opening-a-verzamelpost-rows-chart-reveals-a-three-series-chart-inline
 
 #### Scenario: Opening a second row's chart closes the first
 
@@ -51,7 +51,7 @@ does not work on this page's still-unmigrated `type: "detail"` dialect.
 - **THEN** a chart renders showing Actual, Projected, and Begroot series
   scoped to that one account
 
-@e2e budget-charts::account-detail-chart-renders
+@e2e budget-charts::the-account-detail-page-renders-its-own-trend-chart
 
 ### Requirement: REQ-BCH-003 — The three series MUST be sourced exactly as specced by the three sibling changes, never re-derived
 
@@ -129,7 +129,7 @@ complete figure.
 - **THEN** the cell reads "Cannot project yet" (localised), not "€0" and
   not blank
 
-@e2e budget-charts::unprojectable-renders-as-text-not-zero
+@e2e budget-charts::an-unprojectable-month-shows-explicit-text-not-a-zero-value
 
 #### Scenario: A partially unprojectable `LedgerGroup` shows its real partial sum, tagged
 
@@ -167,7 +167,7 @@ rule before summing.
   fiscal-year-to-date sums, differing from the Trend view's per-period
   values for at least one month
 
-@e2e budget-charts::cumulative-toggle-changes-rendering
+@e2e budget-charts::the-cumulative-toggle-changes-rendered-values-for-a-flow-account
 
 #### Scenario: The Cumulative toggle is disabled for a stock account
 
@@ -298,7 +298,7 @@ of the axe-core pass required by `tasks.md` on both consuming pages
   row per series (Actual/Projected/Begroot), and any `unprojectable` cell
   reading "Cannot project yet"
 
-@e2e budget-charts::unprojectable-renders-as-text-not-zero
+@e2e budget-charts::an-unprojectable-month-shows-explicit-text-not-a-zero-value
 
 ### Requirement: REQ-BCH-010 — Non-goals
 

@@ -45,9 +45,7 @@ verification if that gate has not yet merged)
   the failure `lib/Service/BbvBudgetVocabulary.php`'s docblock recorded as
   measured on the rig before this change
 
-@e2e exclude register-level behaviour, no browser-visible surface — the create is
-accepted when the schema's required list is the BBV list; verified by
-`BudgetSchemaSplitRegisterTest` against the merged effective register
+@e2e exclude covered by tests/Unit/Scenario/BbvProgrammeBudgetCreateScenarioTest.php::testABbvShapedBudgetValidatesWithoutTheCommitmentFields (phpunit) and tests/Unit/Service/BudgetSchemaSplitRegisterTest.php::testBbvShapedCreateSatisfiesRequiredFields (phpunit)
 
 ### Requirement: REQ-BCS-002 — Every consumer of the retired `Budget` slug MUST be updated to its renamed schema
 
@@ -126,8 +124,7 @@ and `ChartOfAccountsMapping` precedents. `effectiveFrom`/`effectiveTo`
 - **THEN** every `Account` with `accountNumber` in `1000`–`1099` is a
   member except `1050`
 
-@e2e exclude backend membership resolution, no browser-visible surface —
-verified by PHPUnit `LedgerGroupMembersTest::testRangeGroupHonoursExplicitExclude`
+@e2e exclude covered by tests/Unit/Service/LedgerGroupMembersTest.php::testARangeGroupHonoursAnExplicitExclude (phpunit) and tests/Unit/Service/LedgerGroupMembersTest.php::testRangeGroupHonoursExplicitExclude (phpunit)
 
 #### Scenario: A nested `LedgerGroup` is reachable from its parent
 

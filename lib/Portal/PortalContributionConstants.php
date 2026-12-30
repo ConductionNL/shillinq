@@ -132,6 +132,25 @@ trait PortalContributionConstants {
 	];
 
 	/**
+	 * The RecurringInvoiceProfile fields a client reads on its contract block:
+	 * the customer's fields plus the purchase number, where the data is kept and
+	 * the net total of one period (the sum of the lines, without VAT).
+	 * Not `lines`: each line also carries the revenue account and cost centre,
+	 * internal bookkeeping a client must not see, and the portal projects only
+	 * top-level fields.
+	 *
+	 * @spec openspec/changes/client-subscription-contract-facts/specs/portal-contribution/spec.md
+	 *
+	 * @var array<int, string>
+	 */
+	private const CLIENT_SUBSCRIPTION_FIELDS = [
+		...self::SUBSCRIPTION_FIELDS,
+		'purchaseOrderNumber',
+		'dataLocation',
+		'perPeriodNetAmount',
+	];
+
+	/**
 	 * The ARInvoice fields a customer reads, in the list and on the detail card.
 	 *
 	 * @var array<int, string>
@@ -686,7 +705,7 @@ trait PortalContributionConstants {
 		],
 		'label' => 'My subscriptions',
 		'listable' => false,
-		'fields' => self::SUBSCRIPTION_FIELDS,
+		'fields' => self::CLIENT_SUBSCRIPTION_FIELDS,
 	];
 
 	/**

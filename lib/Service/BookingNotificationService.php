@@ -188,7 +188,8 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	}//end queueForReview()
 
 	/**
-	 * The audit-trail notification of a rate-limited send: no channel or template was chosen.
+	 * The audit-trail notification of a rate-limited send: no template was chosen, and the channel is
+	 * email because the register requires one of its enum (the opt-out record does the same).
 	 *
 	 * @param array{eventType: string, booking: array<mixed>, trigger: array<mixed>} $event   Booking event type, booking payload and the trigger.
 	 * @param string $address The resolved recipient address.
@@ -203,7 +204,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			'triggerType' => $event['eventType'],
 			'bookingId' => (string)($event['booking']['id'] ?? ''),
 			'recipient' => $address,
-			'channel' => '',
+			'channel' => 'email',
 			'templateName' => '',
 		];
 	}//end heldRecord()
