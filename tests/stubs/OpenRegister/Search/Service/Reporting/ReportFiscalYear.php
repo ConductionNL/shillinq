@@ -17,10 +17,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 final class ReportFiscalYear {
-	public function __construct(int $startMonth) {
+	public function __construct(private int $startMonth) {
 	}
 
 	public function period(int $year): ReportPeriod {
-		return new ReportPeriod(from: (string)$year, to: (string)$year);
+		return new ReportPeriod(from: sprintf('%04d-%02d-01', $year, $this->startMonth), to: sprintf('%04d-12-31', $year));
 	}
 }

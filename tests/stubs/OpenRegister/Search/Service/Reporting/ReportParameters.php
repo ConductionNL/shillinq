@@ -24,6 +24,9 @@ final class ReportParameters {
 	 * @return array<string, mixed>
 	 */
 	public function bind(array $template, array $values): array {
+		// Records the bound values so a test can see what a caller bound.
+		$template['boundValues'] = $values;
+
 		return $template;
 	}
 }
