@@ -55,6 +55,7 @@ voorgaande boekjaar automatisch detecteren of de groep onder CbCR / Pillar 2 val
 conform Wet Vpb art. 29b en Wet Minimumbelasting 2024.
 
 #### Scenario: Groep overschrijdt EUR 750M-drempel in FY2025
+@e2e exclude covered by tests/Unit/Service/Cbcr/GroupScopeServiceTest.php::testCrossingTheThresholdBringsTheCbcReportOnly (phpunit): EUR 720M in 2024 and EUR 805M in 2025 put 2026 in scope for CbCR with the first filing due 2027-12-31, and leave Pillar 2 out of scope
 
 - **GIVEN** een groep met geconsolideerde groepsopbrengsten EUR 720M in FY2024
   en EUR 805M in FY2025
@@ -200,6 +201,7 @@ Het systeem MOET het CbCR-rapport exporteren in het OESO CbC XML-schema v2.0
 (of nieuwer), klaar voor SBR/Digipoort-indiening bij de Belastingdienst.
 
 #### Scenario: CbCR-indiening 2026 naar Belastingdienst
+@e2e exclude covered in part by tests/Unit/Service/Cbcr/CbcXmlDocumentTest.php::testTheMessageSpecIsAFirstFileForTheYear and ::testOneReportPerJurisdictionWithItsResidents, and CbcXsdSetTest.php::testAMatchingFileIsValid (phpunit): the application itself renders the OECD CbC v2.0 file with MessageSpec, DocSpec and one report per jurisdiction, and it validates against the bundled schema; the 23 jurisdictions and 47 entities of the example and the Genereer CbCR XML button are not asserted there
 
 - **GIVEN** een complete `cbcr-return` met 23 jurisdictie-summaries en 47 constituent
   entities voor FY2026
