@@ -307,6 +307,7 @@ tie-out differences across every computed aansluiting.
   current status.
 
 #### Scenario: Open-count aggregation excludes resolved results
+@e2e exclude covered by tests/Unit/Scenario/AansluitingOpenCountScenariosTest.php::testOpenCountByAdministrationCountsOpenResultsAndLeavesResolvedOnesOut (phpunit): the aggregation is a declaration that OpenRegister runs, so the test applies its filter and groupBy to the scenario's five records; the run inside OpenRegister is not exercised here
 
 - **GIVEN** 3 `AansluitingResult` records in status `open` and 2 in status
   `resolved` for one administration
