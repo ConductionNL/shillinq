@@ -87,6 +87,7 @@ action MUST fail gracefully with `success: false` and a human-readable
 message rather than throwing.
 
 #### Scenario: Operator forces a configuration re-import
+@e2e exclude covered by tests/Unit/Service/SettingsServiceSeedingTest.php::testForcedLoadImportsWithForceAndReportsTheImportedVersion (phpunit): the forced load hands the importer force=true and answers success with the imported version.
 
 
 - **GIVEN** OpenRegister is installed and `shillinq_register.json` is present
@@ -95,6 +96,7 @@ message rather than throwing.
   response MUST report `success: true` with the imported `version`.
 
 #### Scenario: Re-import attempted without OpenRegister
+@e2e exclude covered by tests/Unit/Service/SettingsServiceSeedingTest.php::testLoadConfigurationWithoutOpenRegister (phpunit): without OpenRegister the load answers success false with the not-installed message, logs a warning and does not throw.
 
 
 - **GIVEN** OpenRegister is not installed
