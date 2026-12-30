@@ -83,13 +83,15 @@ The system SHALL satisfy this requirement: The `Project` schema SHALL declare a 
 | `recognitionStage` | enum | Yes | From `rj-270-stages.json` seed: `initiation`, `execution`, `closeout`, `complete` |
 
 #### Scenario: A minimal project validates
+@e2e exclude covered by tests/Unit/Scenario/ConsultancyProjectScenariosTest.php::testAMinimalProjectValidatesAndNeedsItsIdentifyingFields (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** an object with `administrationId: "mkb-a"`,
   `projectNumber: "PRJ-2026-001"`, `name: "OR-rollout client X"`,
   `customerId: "cust-1"`, `state: "active"`, `totalContractValue:
   100000`, `totalEstimatedCosts: 70000`, `recognitionMethod:
-  "percentage-of-completion-cost-to-cost"` is created
+  "percentage-of-completion-cost-to-cost"`, `recognitionStage:
+  "initiation"` is created
 - **THEN** validation MUST pass.
 
 ### REQ-CPA-003: The `Project` lifecycle SHALL be declarative per ADR-031

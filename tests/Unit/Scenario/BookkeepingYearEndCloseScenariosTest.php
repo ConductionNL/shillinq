@@ -122,4 +122,26 @@ final class BookkeepingYearEndCloseScenariosTest extends TestCase {
 		self::assertSame('closing', $begin['to']);
 		self::assertSame(['closingJournalId' => '@created.id'], $begin['sets']);
 	}//end testStartingTheCloseStoresTheClosingJournalId()
+
+	/**
+	 * Scenario: Opening-balance journal carries only balance-sheet accounts (the declaration half).
+	 *
+	 * Completing the close moves closing to closed, the year keeps a nullable pointer to the
+	 * opening journal, and the transition says it posts balance-sheet accounts only and creates
+	 * the next year in state open.
+	 *
+	 * @return void
+	 */
+	public function testCompletingTheCloseDeclaresTheOpeningJournalForTheNextYear(): void {
+		$close = $this->lifecycle()['transitions']['close'];
+		$properties = RegisterSchema::schema(slug: 'FiscalYear')['properties'];
+
+		self::assertSame('closing', $close['from']);
+		self::assertSame('closed', $close['to']);
+		self::assertStringContainsString('opening-balance JournalEntry for the next FiscalYear', $close['description']);
+		self::assertStringContainsString('balance-sheet accounts only', $close['description']);
+		self::assertStringContainsString('next FiscalYear record in state open', $close['description']);
+		self::assertSame('string', $properties['openingJournalId']['type']);
+		self::assertTrue($properties['openingJournalId']['nullable']);
+	}//end testCompletingTheCloseDeclaresTheOpeningJournalForTheNextYear()
 }//end class
