@@ -185,10 +185,11 @@ Pipeline:
 6. Aggregate per topic: count by severity + sum cents per axis.
 7. Verdict: `materieelCount > 0 → adverse`, else
    `teCorrigerenCount > 0 → qualified`, else `acceptable`.
-8. Opinion (`deriveOpinion`): BADO decision tree — pervasive scope
-   limitation → `oordeelonthouding`, materieel pervasive →
-   `afkeurend`, materieel local → `met-beperking`, otherwise →
-   `goedkeurend`.
+8. Opinion (`deriveOpinion`): the errors and uncertainties of all topics
+   are compared with the audit base. A scope limitation, a base that is
+   not positive, or uncertainties above 10% → `oordeelonthouding`; errors
+   above 3% → `afkeurend`; errors above 1% or uncertainties above 3% →
+   `met-beperking`; otherwise → `goedkeurend`.
 
 Money math is performed in integer cents (`toCents()`); a percentage of
 materialiteit is computed as `cents × pct / 100`.
