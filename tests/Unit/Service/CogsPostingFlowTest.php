@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -177,6 +177,10 @@ final class CogsPostingFlowTest extends TestCase {
 			public function setSchema(string $schema): static {
 				$this->schema = $schema;
 				return $this;
+			}
+
+			public function findAll(array $args = []): array {
+				return [];
 			}
 
 			public function saveObject(array $object): array {

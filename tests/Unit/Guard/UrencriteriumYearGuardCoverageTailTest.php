@@ -21,14 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\UrencriteriumYearGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * bepaalDrempelStatus() over every band and its boundaries.
- *
- * @covers \OCA\Shillinq\Guard\UrencriteriumYearGuard
  */
+#[CoversClass(\OCA\Shillinq\Guard\UrencriteriumYearGuard::class)]
 final class UrencriteriumYearGuardCoverageTailTest extends TestCase {
 
 	/**
@@ -54,10 +55,10 @@ final class UrencriteriumYearGuardCoverageTailTest extends TestCase {
 	 * @param int    $norm     The norm.
 	 * @param string $expected Expected status.
 	 *
-	 * @dataProvider bands
 	 *
 	 * @return void
 	 */
+	#[DataProvider('bands')]
 	public function testDrempelStatus(float $hours, float $forecast, int $norm, string $expected): void {
 		$guard = new UrencriteriumYearGuard(logger: new NullLogger());
 

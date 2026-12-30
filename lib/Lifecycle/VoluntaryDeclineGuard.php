@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCA\Shillinq\Service\Dunning\VoluntaryContributionPolicy;
 /**
  * Admits the decline transitions for a voluntary contribution only.
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
  */
 class VoluntaryDeclineGuard {
 	/**
@@ -43,7 +43,7 @@ class VoluntaryDeclineGuard {
 	 *
 	 * @return bool True when the invoice is a voluntary contribution.
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 */
 	public function requireVoluntary(array $invoice): bool {
 		return (new VoluntaryContributionPolicy())->isVoluntary(invoice: $invoice);

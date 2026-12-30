@@ -24,15 +24,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\DepreciationCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins splitTransferAllocations(), currentBookValue() for a 'none' method
  * and the default reference date of the stream book values.
- *
- * @covers \OCA\Shillinq\Service\DepreciationCalculator
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\DepreciationCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class DepreciationCalculatorSplitTest extends TestCase {
 

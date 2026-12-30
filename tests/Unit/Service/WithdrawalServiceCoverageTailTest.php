@@ -22,15 +22,15 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\Booking\WithdrawalMailer;
 use OCA\Shillinq\Service\WithdrawalService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Without a mailer the withdrawal is returned unacknowledged and nothing is saved.
- *
- * @covers \OCA\Shillinq\Service\WithdrawalService
  */
+#[CoversClass(\OCA\Shillinq\Service\WithdrawalService::class)]
 final class WithdrawalServiceCoverageTailTest extends TestCase {
 
 	/**

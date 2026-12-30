@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-financial-statements/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -43,9 +43,11 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  * in shillinq_register.json and returns true when the precondition holds
  * (transition permitted), or throws on hard failure (fail-closed).
  *
- * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-financial-statements/tasks.md#task-9
  */
 class ConsolidationGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with lazy DI of OR's ObjectService.
 	 *
@@ -61,15 +63,6 @@ class ConsolidationGuard {
 	}//end __construct()
 
 	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
-
-	/**
 	 * Guard for BalanceSheet and TrialBalance draft→final transition.
 	 *
 	 * Returns true when the FiscalYear referenced by `fiscalYearId` is closed
@@ -82,7 +75,7 @@ class ConsolidationGuard {
 	 *
 	 * @return bool True when fiscal period is closed and transition is permitted.
 	 *
-	 * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-financial-statements/tasks.md#task-9
 	 */
 	public function requireFiscalPeriodClosed(array $statement): bool {
 		$fiscalYearId = ($statement['fiscalYearId'] ?? null);
@@ -137,7 +130,7 @@ class ConsolidationGuard {
 	 *
 	 * @return bool True when all member statements are final.
 	 *
-	 * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-financial-statements/tasks.md#task-12
 	 */
 	public function requireAllMembersFinalised(array $consolidatedReport): bool {
 		$consolidationGroupId = ($consolidatedReport['consolidationGroupId'] ?? null);
@@ -180,7 +173,7 @@ class ConsolidationGuard {
 	 *
 	 * @return array<mixed> The member administration ids (empty when the group is unknown).
 	 *
-	 * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-financial-statements/tasks.md#task-12
 	 */
 	private function groupAdministrationIds(mixed $consolidationGroupId): array {
 		// ADR-022: find(), not findObject() — see requireFiscalPeriodClosed().
@@ -205,7 +198,7 @@ class ConsolidationGuard {
 	 *
 	 * @return bool True when all member statements are final.
 	 *
-	 * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-financial-statements/tasks.md#task-12
 	 */
 	private function allMembersHaveFinalBalanceSheet(array $administrationIds, mixed $fiscalYearId): bool {
 		foreach ($administrationIds as $administrationId) {
@@ -252,7 +245,7 @@ class ConsolidationGuard {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-financial-statements/tasks.md#task-13
 	 */
 	public function requirePublicationApproval(array $statement): bool {
 		// Role-based enforcement (controller only) is the publish transition's authorization.

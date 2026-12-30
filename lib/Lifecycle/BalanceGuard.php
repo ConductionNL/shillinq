@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-general-ledger/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-general-ledger/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,11 +34,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * Lifecycle precondition guard for GLTransaction balance invariant.
@@ -46,7 +46,7 @@ use OCA\Shillinq\Support\Cents;
  * Referenced from shillinq_register.json GLTransaction.x-openregister-lifecycle
  * transitions.post.requires as OCA\Shillinq\Lifecycle\BalanceGuard::isBalanced.
  *
- * @spec openspec/changes/bookkeeping-general-ledger/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-general-ledger/tasks.md#task-7
  */
 class BalanceGuard {
 	/**
@@ -76,15 +76,12 @@ class BalanceGuard {
 	 *
 	 * @return bool True when the transaction is balanced and may be posted.
 	 *
-	 * @spec openspec/changes/bookkeeping-general-ledger/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-general-ledger/tasks.md#task-7
 	 */
 	public function isBalanced(string $transactionId): bool {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-			if ($register === '') {
-				$register = 'shillinq';
-			}
+			$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 			$lines = $objectService
 				->setRegister($register)

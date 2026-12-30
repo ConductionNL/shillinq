@@ -119,6 +119,9 @@
         (s2) Lifecycle\Action\TypedFxRate (a posting line's typed rate and rate
         snapshot fields) is the same: final, NO constructor, NO properties, NO
         collaborators. Remove the entry if that stops being true.
+        (s3) Service\LeaseRouSubtype (a lease's asset class to its right-of-use
+        account subtype) is a lookup of category (b): final, NO constructor, NO
+        properties, NO collaborators. Remove the entry if that stops being true.
     -->
     <rule ref="rulesets/cleancode.xml/StaticAccess">
         <properties>
@@ -149,6 +152,8 @@
                 OCA\Shillinq\Util\ObjectIdentifier,
                 OCA\Shillinq\Util\RawPayloadText,
                 OCA\Shillinq\Util\ObjectRows,
+                OCA\Shillinq\Util\SavedObjectId,
+                OCA\Shillinq\Support\UtcIso,
                 OCA\Shillinq\Util\LinkedObjectReferences,
                 OCA\Shillinq\Standards\Checks\CheckFields,
                 OCA\Shillinq\Standards\Checks\TailCheckValues,
@@ -169,6 +174,7 @@
                 OCA\Shillinq\Standards\Checks\InvoiceParts,
                 OCA\Shillinq\Service\BudgetMonthFields,
                 OCA\Shillinq\Service\LedgerGroupEntryKey,
+                OCA\Shillinq\Service\LeaseRouSubtype,
                 OCA\Shillinq\Reporting\CostSource\SubjectCostGrouping,
                 OCA\Shillinq\Reporting\CostSource\ReportPeriod,
                 OCA\Shillinq\Reporting\StatementPeriods,

@@ -22,16 +22,6 @@
           "enabled": true,
           "description": "Every lifecycle transition (preparer, verifier, sign-off comment, timestamp) appended to an immutable audit trail per ADR-022."
         },
-        "required": [
-          "bankAccountId",
-          "statementDate",
-          "statementPeriodStart",
-          "statementPeriodEnd",
-          "openingBalance",
-          "closingBalance",
-          "reconciliationStatus",
-          "administrationId"
-        ],
         "properties": {
           "bankAccountId": {
             "type": "string",
@@ -231,7 +221,7 @@
           "varianceByPeriod": {
             "field": "variance",
             "metric": "sum",
-            "description": "Variance by (bankAccountId, statementPeriodEnd). Used for trend analysis: accountants spot drift across multiple closing periods.",
+            "description": "Variance by (bankAccountId, statementPeriodEnd). Used for trend analysis: accountants spot drift across multiple closing periods. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "bankAccountId",
               "statementPeriodEnd"
@@ -353,7 +343,7 @@
           "varianceByType": {
             "field": "resolutionStatus",
             "metric": "count",
-            "description": "Variance-by-type aggregation: count of unmatched items by classification (timing/pending/adjustment). Excludes resolved 'matched' items.",
+            "description": "Variance-by-type aggregation: count of unmatched items by classification (timing/pending/adjustment). Excludes resolved 'matched' items. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "reconId",
               "resolutionStatus"

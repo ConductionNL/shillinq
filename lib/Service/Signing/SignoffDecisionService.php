@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-delegation-via-events/specs/shillinq-delegate-signing/spec.md
+ * @spec openspec/specs/shillinq-delegate-signing/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use RuntimeException;
  * consumed by a listener) — no hard-coded hostnames and no phantom integration
  * registry (REQ-SIGN-005).
  *
- * @spec openspec/changes/shillinq-delegation-via-events/tasks.md
+ * @spec openspec/changes/archive/2026-07-22-shillinq-delegation-via-events/tasks.md
  */
 class SignoffDecisionService implements SignoffDecisionServiceInterface {
 
@@ -104,7 +104,7 @@ class SignoffDecisionService implements SignoffDecisionServiceInterface {
 	 *
 	 * @throws RuntimeException When decidesk is not installed or did not handle the request (fail-closed).
 	 *
-	 * @spec openspec/changes/shillinq-delegation-via-events/tasks.md
+	 * @spec openspec/changes/archive/2026-07-22-shillinq-delegation-via-events/tasks.md
 	 */
 	public function requestSignoff(array $financeObject, string $subjectSchema, string $decisionType = 'sign-off'): array {
 		$currentOutcome = (string)($financeObject['decisionOutcome'] ?? '');
@@ -264,7 +264,7 @@ class SignoffDecisionService implements SignoffDecisionServiceInterface {
 	 *
 	 * @return array<string,mixed> Updated finance object.
 	 *
-	 * @spec openspec/changes/shillinq-delegation-via-events/specs/shillinq-delegate-signing/spec.md
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
 	 */
 	public function onDecisionCallback(
 		array $financeObject,

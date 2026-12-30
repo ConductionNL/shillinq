@@ -76,6 +76,7 @@ MUST succeed with a warning surfaced to the operator; the operator MAY
 proceed or investigate. The variance is captured in `BankReconciliation.variance`.
 
 #### Scenario: Statement closing balance matches GL balance
+@e2e exclude covered by tests/Unit/Guard/StatementVerifyGuardVarianceTest.php::testTyingBalanceFlagsZeroVariance (phpunit)
 
 - **GIVEN** account EUR-0001 has GL opening balance €100,000 and net
   GL activity of €25,000 (credit) for the period
@@ -84,6 +85,7 @@ proceed or investigate. The variance is captured in `BankReconciliation.variance
   `variance` MUST be 0.
 
 #### Scenario: Variance surfaces warning but allows proceed
+@e2e exclude covered by tests/Unit/Guard/StatementVerifyGuardVarianceTest.php::testNonTyingBalanceIsFlagged (phpunit)
 
 - **GIVEN** the GL balance is €75,000 but statement shows €75,001.52
 - **WHEN** the operator attempts `draft → in-progress`
@@ -114,6 +116,7 @@ All transitions MUST be audit-trailed with actor, timestamp, and reason (if prov
   MUST be able to review and match transactions.
 
 #### Scenario: Cannot close reconciliation with unresolved items
+@e2e exclude covered by tests/Unit/Guard/StatementVerifyGuardGoldenTest.php::testMatchPagingAndUnresolved (phpunit)
 
 - **GIVEN** an `in-progress` reconciliation with 5 unmatched bank lines
 - **WHEN** the operator attempts `in-progress → verified`

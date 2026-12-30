@@ -16,8 +16,6 @@
  *
  * @spec openspec/specs/recurring-revenue-recognition/spec.md
  *
- * @covers \OCA\Shillinq\Controller\RevenueWindow
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -28,8 +26,10 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\RevenueWindow;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Controller\RevenueWindow::class)]
 final class RevenueWindowTest extends TestCase {
 	private function window(array $params): RevenueWindow {
 		$request = $this->createMock(IRequest::class);

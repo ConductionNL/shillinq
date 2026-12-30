@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
  */
 
 declare(strict_types=1);
@@ -25,13 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\Payment;
 use OCA\Shillinq\Service\Payment\PayLinkService;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Valid, tampered, foreign-administration and rotated tokens; the pay URL.
- *
- * @covers \OCA\Shillinq\Service\Payment\PayLinkService
  */
+#[CoversClass(\OCA\Shillinq\Service\Payment\PayLinkService::class)]
 class PayLinkServiceTest extends TestCase {
 
 	/**

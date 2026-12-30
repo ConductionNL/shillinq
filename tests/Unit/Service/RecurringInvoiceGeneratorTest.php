@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/recurring-invoicing/specs/recurring-invoicing/spec.md
+ * @spec openspec/specs/recurring-invoicing/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -252,7 +252,7 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
+	 * @spec openspec/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
 	 */
 	public function testTheGeneratedInvoiceCarriesItsLinesAsInvoiceLines(): void {
 		$payload = RecurringInvoiceGenerator::buildArInvoicePayload(
@@ -474,6 +474,7 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 			$this->profile(['id' => 'future', 'nextRunDate' => '2027-02-01']),
 			$this->profile(['id' => 'unscheduled']),
 			$this->profile(['id' => 'paused', 'status' => 'paused', 'nextRunDate' => '2027-01-01']),
+			$this->profile(['id' => 'ended', 'status' => 'ended', 'nextRunDate' => '2027-01-01']),
 		]);
 		$os->seed('RecurringInvoiceProfile', [
 			$this->profile(['id' => 'boom', 'nextRunDate' => '2027-01-01']),

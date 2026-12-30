@@ -35,58 +35,61 @@ use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-SIIC-001 and REQ-SIIC-003 at the one `requires` of ARInvoice.issue.
- *
- * @covers \OCA\Shillinq\Lifecycle\RuleComplianceGuard
- * @uses   \OCA\Shillinq\Lifecycle\SalesInvoiceApprovalGuard
- * @uses   \OCA\Shillinq\Lifecycle\VatPreconditionGuard
- * @uses   \OCA\Shillinq\Lifecycle\VatPreconditionRun
- * @uses   \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Lifecycle\Action\AssignInvoiceNumberAction
- * @uses   \OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter
- * @uses   \OCA\Shillinq\Lifecycle\LedgerPostingRegistration
- * @uses   \OCA\Shillinq\Lifecycle\BalanceGuard
- * @uses   \OCA\Shillinq\Lifecycle\PostingRestrictionGuard
- * @uses   \OCA\Shillinq\Standards\RuleEngine
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction
- * @uses \OCA\Shillinq\Service\Tax\ReverseChargeNotice
- * @uses \OCA\Shillinq\Standards\Checks\AmlBankingChecks
- * @uses \OCA\Shillinq\Standards\Checks\CbcrChecks
- * @uses \OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks
- * @uses \OCA\Shillinq\Standards\Checks\ComplianceTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\FinalTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\FinancialStatementsChecks
- * @uses \OCA\Shillinq\Standards\Checks\GirChecks
- * @uses \OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
- * @uses \OCA\Shillinq\Standards\Checks\InvoicingExtraChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoicingTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks
- * @uses \OCA\Shillinq\Standards\Checks\NationalExtraTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\OssIossChecks
- * @uses \OCA\Shillinq\Standards\Checks\PublicSectorIpsasGasbChecks
- * @uses \OCA\Shillinq\Standards\Checks\RemainingVatChecks
- * @uses \OCA\Shillinq\Standards\Checks\SustainabilityChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
- * @uses \OCA\Shillinq\Standards\RuleCatalogue
- * @uses \OCA\Shillinq\Standards\Violation
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
- * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\RuleComplianceGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\SalesInvoiceApprovalGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\VatPreconditionGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\VatPreconditionRun::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\Action\AssignInvoiceNumberAction::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\LedgerPostingRegistration::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\BalanceGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\PostingRestrictionGuard::class)]
+#[UsesClass(\OCA\Shillinq\Standards\RuleEngine::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Tax\ReverseChargeNotice::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\AmlBankingChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CbcrChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\ComplianceTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\FinalTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\FinancialStatementsChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\GirChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceParts::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoicingExtraChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoicingTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\NationalExtraTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\NationalReportingTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\OssIossChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\PublicSectorIpsasGasbChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\RemainingVatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\SustainabilityChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatReturnChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\RuleCatalogue::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Violation::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatBreakdown::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Support\VatIdShape::class)]
+#[UsesClass(RegisterSlug::class)]
 class RuleComplianceGuardIssueControlsTest extends TestCase {
 	/**
 	 * The warnings the guard logged.

@@ -31,14 +31,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-13
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -50,9 +50,11 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * transitions.create.requires as
  * OCA\Shillinq\Lifecycle\IntercompanyToleranceGuard::isWithinTolerance.
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-13
  */
 class IntercompanyToleranceGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
@@ -66,15 +68,6 @@ class IntercompanyToleranceGuard {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Returns true iff the match's mismatch is within the applicable tolerance.
@@ -94,7 +87,7 @@ class IntercompanyToleranceGuard {
 	 *
 	 * @return bool True when the mismatch is within tolerance.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-13
 	 */
 	public function isWithinTolerance(array $match): bool {
 		$status = (string)($match['matchStatus'] ?? '');

@@ -65,7 +65,8 @@ final class InvoicePostingFrame {
 	 *
 	 * @param array<string,mixed> $invoice The invoice.
 	 *
-	 * @return array{codes: array<string,array<string,mixed>>, ledgers: AccountLedgers, accounts: array<string,string>}
+	 * @return array{codes: array<string,array<string,mixed>>, pending: array<string,array<string,mixed>>,
+	 *     ledgers: AccountLedgers, accounts: array<string,string>}
 	 *
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
@@ -73,9 +74,14 @@ final class InvoicePostingFrame {
 		$id     = (string) ($invoice['administrationId'] ?? '');
 		$config = new BookingConfiguration(objectService: $this->objectService, register: (string) $this->context['register']);
 
-		$codes  = $config->vatCodes(administrationId: $id);
+		$table  = $config->vatTable(administrationId: $id);
 
-		return ['codes' => $codes, 'ledgers' => $config->ledgers(administrationId: $id), 'accounts' => $this->context['accounts']];
+		return [
+			'codes'    => $table['codes'],
+			'pending'  => $table['pending'],
+			'ledgers'  => $config->ledgers(administrationId: $id),
+			'accounts' => $this->context['accounts'],
+		];
 	}//end administration()
 
 	/**

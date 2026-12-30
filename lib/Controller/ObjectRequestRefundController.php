@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,9 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\ObjectRequestRefundServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentActionAuthorizerInterface;
+use OCA\Shillinq\Kernel\Exception\RefundRefusedException;
 use OCA\Shillinq\Kernel\Exception\RefundStepForbiddenException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Approves and marks paid a requested refund.
  *
- * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
  */
 class ObjectRequestRefundController extends Controller {
 
@@ -74,7 +74,7 @@ class ObjectRequestRefundController extends Controller {
 	 *
 	 * @return JSONResponse The request, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	#[NoAdminRequired]
 	public function approve(string $id): JSONResponse {
@@ -94,7 +94,7 @@ class ObjectRequestRefundController extends Controller {
 	 *
 	 * @return JSONResponse The request, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	#[NoAdminRequired]
 	public function markPaid(string $id, string $bankReference = '', string $bankAccount = ''): JSONResponse {
@@ -118,9 +118,10 @@ class ObjectRequestRefundController extends Controller {
 		try {
 			$request = $step();
 		} catch (RefundStepForbiddenException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			// The service's own refusals are written for the caller; any other exception is not (REQ-003).
+			return new JSONResponse(['message' => $e->getMessage(), 'error' => 'refund-step-forbidden'], Http::STATUS_FORBIDDEN);
+		} catch (RefundRefusedException $refusal) {
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: a refund step could not be carried out', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The refund step could not be carried out.'], Http::STATUS_INTERNAL_SERVER_ERROR);

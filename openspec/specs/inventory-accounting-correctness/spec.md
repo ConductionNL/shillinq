@@ -24,11 +24,13 @@ items SHALL replay the running weighted average. The costing method SHALL be rea
 `InventoryValuation.valuationMethod` (default FIFO). No FIFO-layer object persistence is required.
 
 #### Scenario: FIFO value before any issue
+@e2e exclude covered by tests/Unit/Service/InventoryValuationReportServiceTest.php::testValuationAsOfBeforeIssue (phpunit)
 
 - **WHEN** the ledger holds receipts 30@10,00 and 20@12,00 and the cut-off precedes any issue
 - **THEN** `valuationAsOf` returns totalValue 540,00 over quantity 50
 
 #### Scenario: FIFO value after an issue consumes the oldest lots
+@e2e exclude covered by tests/Unit/Service/InventoryValuationReportServiceTest.php::testValuationAsOfAfterIssue (phpunit)
 
 - **WHEN** a 35-unit issue posts against those receipts and the cut-off follows it
 - **THEN** FIFO consumes 30@10,00 + 5@12,00 and `valuationAsOf` returns totalValue 180,00 over quantity 15 at unit cost 12,00

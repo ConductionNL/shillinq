@@ -84,9 +84,14 @@ final class SalesInvoiceJournalPosting {
 	private function bookingContext(array $invoice): array {
 		$administration = (string) ($invoice['administrationId'] ?? '');
 		$configuration  = new BookingConfiguration(objectService: $this->objectService, register: (string) $this->context['register']);
-		$codes          = $configuration->vatCodes(administrationId: $administration);
+		$table          = $configuration->vatTable(administrationId: $administration);
 
-		return ['codes' => $codes, 'ledgers' => $configuration->ledgers(administrationId: $administration), 'accounts' => $this->context['accounts']];
+		return [
+			'codes'    => $table['codes'],
+			'pending'  => $table['pending'],
+			'ledgers'  => $configuration->ledgers(administrationId: $administration),
+			'accounts' => $this->context['accounts'],
+		];
 	}//end bookingContext()
 
 	/**

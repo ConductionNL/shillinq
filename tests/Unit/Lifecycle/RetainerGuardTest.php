@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retainer-billing-engine/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -198,7 +198,7 @@ class RetainerGuardTest extends TestCase {
 	 * A pool with no overlapping sibling for the same client/project may activate
 	 * (REQ-RETN-001). The only sibling returned has a non-overlapping period.
 	 *
-	 * @spec openspec/specs/retainer-billing-management/spec.md#create-a-monthly-retainer-pool-for-a-client
+	 * @spec openspec/specs/retainer-billing-management/spec.md
 	 *
 	 * @return void
 	 */
@@ -350,6 +350,74 @@ class RetainerGuardTest extends TestCase {
 		self::assertFalse($this->guard->canActivatePool(poolId: 'RETN-2026-01-001', object: $pool));
 
 	}//end testInvertedPeriodCannotActivate()
+
+	/**
+	 * A prepaid pool has no end date and no period window, so it activates
+	 * with a client alone and never conflicts with a sibling (REQ-RETN-013).
+	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testPrepaidPoolActivatesWithoutAnEndDate(): void {
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		$this->stubObjectService(
+			rows: [
+				['poolId' => 'STRIP-1', 'clientId' => 'c1', 'projectId' => '', 'periodStart' => '2026-01-01', 'periodEnd' => '2026-12-31', 'status' => 'active'],
+			]
+		);
+
+		$pool = [
+			'poolId' => 'STRIP-2',
+			'clientId' => 'c1',
+			'projectId' => '',
+			'poolKind' => 'prepaid',
+			'periodStart' => '2026-03-01',
+			'purchasedHours' => 40,
+		];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canActivatePool(poolId: 'STRIP-2', object: $pool));
+		self::assertFalse($this->guard->canActivatePool(poolId: 'STRIP-2', object: ['clientId' => ''] + $pool));
+		self::assertFalse($this->guard->canActivatePool(poolId: 'STRIP-2', object: ['poolKind' => 'periodic'] + $pool));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testPrepaidPoolActivatesWithoutAnEndDate()
+
+	/**
+	 * A drawdown on a prepaid pool counts hours: it materializes without a rate
+	 * or an amount, refuses negative hours, and a periodic pool still demands
+	 * both figures (REQ-RETN-002, REQ-RETN-013).
+	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testPrepaidDrawdownMaterializesInHours(): void {
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		$this->stubObjectService(
+			rows: [
+				['id' => 'STRIP-1', 'poolId' => 'STRIP-1', 'poolKind' => 'prepaid', 'purchasedHours' => 60],
+			]
+		);
+
+		$drawdown = ['poolId' => 'STRIP-1', 'hoursOrAmount' => 2.5];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: $drawdown));
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['hoursOrAmount' => -1] + $drawdown));
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['hoursOrAmount' => 'x'] + $drawdown));
+		// A priced drawdown on a prepaid pool is still checked for consistency.
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: $drawdown + ['drawdownRate' => 95, 'drawdownAmount' => 10]));
+		self::assertTrue($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: $drawdown + ['drawdownRate' => 100, 'drawdownAmount' => 250]));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		$this->stubObjectService(rows: [['id' => 'STRIP-1', 'poolId' => 'STRIP-1', 'retainerRate' => 75]]);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: $drawdown));
+
+	}//end testPrepaidDrawdownMaterializesInHours()
 
 	/**
 	 * A drawdown whose amount equals hoursOrAmount × drawdownRate materializes
@@ -542,6 +610,7 @@ class RetainerGuardTest extends TestCase {
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters
 		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: array_diff_key($base, ['drawdownAmount' => true])));
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: array_diff_key($base, ['poolId' => true])));
 		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['hoursOrAmount' => -2, 'drawdownAmount' => -20] + $base));
 		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['drawdownRate' => -10, 'drawdownAmount' => -20] + $base));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters

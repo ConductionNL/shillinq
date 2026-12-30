@@ -29,7 +29,7 @@
  * type, instance-local relative endpoint, method, minTrust), that both
  * `salesInvoices` and `paymentRequests` reference it as a `rowAction`, that
  * `confirmationSummary` joins the `paymentRequests` field whitelist, and that
- * the `supplier` / `accountant` manifests keep empty `actions`.
+ * the `accountant` manifest keeps empty `actions` and the `supplier` manifest carries only the acknowledge action.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Portal
@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-contribution/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
  */
 
@@ -58,7 +58,7 @@ require_once __DIR__ . '/CatalogueFactory.php';
 /**
  * Tests for PortalContributionProvider.
  *
- * @spec openspec/changes/portal-contribution/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  */
 class PortalContributionProviderTest extends TestCase {
 	use CatalogueFactory;
@@ -252,7 +252,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pages-in-dutch-groups/specs/portal-contribution/spec.md#requirement-every-portal-page-names-its-menu-group-in-dutch
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-portal-page-names-its-menu-group-in-dutch
 	 */
 	public function testEveryPageHasAGroupAndEveryLabelIsDutch(): void {
 		$english = '/\\b(My|Pay|Purchase|Sales|Journal|General|Trial|VAT|Invoice|Date|Due|Amount|For|School|will)\\b/';
@@ -274,7 +274,7 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame(array_column($listable, 'id'), array_column($listPages, 'id'), $audience);
 			// A collection that is not listable only stands on the details page,
 			// or, for a client, is a row the site reads (its payment term).
-			$unlisted = ['customer' => ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], 'client' => ['myBilling', 'myStripCards']];
+			$unlisted = ['customer' => ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], 'client' => ['myBilling', 'myStripCards', 'mySupportHours', 'subscriptions']];
 			$this->assertSame($unlisted[$audience] ?? [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
 
 
@@ -652,8 +652,17 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertIsArray($manifest);
 		$this->assertNotSame('Shillinq', $manifest['label']);
-		$this->assertSame([], $manifest['actions']);
+		$this->assertSame(['acknowledge-order'], array_column($manifest['actions'], 'id'));
 		$this->assertSame([], $manifest['notifications']);
+
+		$acknowledge = $manifest['actions'][0];
+		$this->assertSame(
+			['endpoint-forward', '/apps/shillinq/api/portal/purchase-orders/acknowledge', 'POST', 'orderId', ['field' => 'statusCode', 'in' => ['sent']]],
+			[$acknowledge['type'], $acknowledge['endpoint'], $acknowledge['method'], $acknowledge['rowField'], $acknowledge['rowWhen']]
+		);
+		$byId = array_column($manifest['collections'], null, 'id');
+		$this->assertSame('acknowledge-order', $byId['purchaseOrders']['rowAction']);
+		$this->assertArrayNotHasKey('rowAction', $byId['supplierInvoices']);
 
 		$this->assertSame(
 			['purchaseOrders', 'supplierInvoices'],
@@ -993,7 +1002,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-007)
 	 */
 	public function testEveryListedFieldIsADeclaredProperty(): void {
 		$schemas = $this->effectiveRegister()['components']['schemas'];
@@ -1042,6 +1051,30 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertContains('paidAt', $invoices['fields']);
 	}//end testAClientReadsWhenHerInvoiceWasPaid()
+
+	/**
+	 * A client reads what each invoice is for: the client manifest lists
+	 * `invoiceNote` and shows it as the Description column after the due
+	 * date, while the customer manifest keeps its five columns.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-invoice-description/specs/portal-contribution/spec.md
+	 */
+	public function testAClientReadsWhatHerInvoiceIsFor(): void {
+		$invoices = $this->collectionsById($this->provider->getContribution(['audience' => 'client']))['salesInvoices'];
+
+		$this->assertContains('invoiceNote', $invoices['fields']);
+		$this->assertSame(
+			['invoiceNumber', 'invoiceDate', 'dueDate', 'invoiceNote', 'grossAmount', 'lifecycleState'],
+			array_column($invoices['columns'], 'field')
+		);
+		// The label is translated into the reader's language.
+		$this->assertContains($invoices['columns'][3]['label'], ['Description', 'Omschrijving']);
+
+		$customer = $this->collectionsById($this->provider->getContribution(self::CUSTOMER_SUBJECT))['salesInvoices'];
+		$this->assertNotContains('invoiceNote', array_column($customer['columns'], 'field'));
+	}//end testAClientReadsWhatHerInvoiceIsFor()
 
 	/**
 	 * A manifest's collections keyed by id.
@@ -1097,7 +1130,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 */
 	public function testTheParentManifestListsTheContributionInvoicesAndThePayAction(): void {
 		$manifest = $this->provider->getContribution(['audience' => 'parent']);
@@ -1168,21 +1201,27 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	public function testTheClientManifestListsTheLinkedClientsInvoicesReadOnly(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
 
 		self::assertIsArray(actual: $manifest);
 		self::assertSame(expected: 'Facturen', actual: $manifest['label']);
-		self::assertSame(expected: ['salesInvoices', 'paymentRequests', 'myBilling', 'myStripCards'], actual: array_column($manifest['collections'], 'id'));
+		self::assertSame(
+			expected: ['salesInvoices', 'paymentRequests', 'myBilling', 'myStripCards', 'mySupportHours', 'subscriptions'],
+			actual: array_column($manifest['collections'], 'id')
+		);
 		$join = ['register' => 'shillinq', 'schema' => 'CustomerMaster', 'scopeField' => 'externalReference', 'targetField' => 'id', 'match' => 'scopeField'];
 		foreach (array_slice($manifest['collections'], 0, 2) as $collection) {
 			self::assertSame(expected: 'pipelinq.clientId', actual: $collection['scopeClaim']);
 			self::assertSame(expected: $join, actual: $collection['via']);
 		}
 
-		self::assertSame(expected: ['customerId', 'debtor.customerMasterId', 'externalReference', 'clientId'], actual: array_column($manifest['collections'], 'scopeField'));
+		self::assertSame(
+			expected: ['customerId', 'debtor.customerMasterId', 'externalReference', 'clientId', 'clientId', 'customerMasterId'],
+			actual: array_column($manifest['collections'], 'scopeField')
+		);
 		self::assertSame(expected: [], actual: $manifest['actions']);
 		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['pages'], 'id'));
 	}//end testTheClientManifestListsTheLinkedClientsInvoicesReadOnly()
@@ -1195,7 +1234,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheClientManifestReadsItsOwnPaymentTerm(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
@@ -1207,7 +1246,7 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: 'pipelinq.clientId', actual: $billing[0]['scopeClaim']);
 		self::assertArrayNotHasKey(key: 'via', array: $billing[0]);
 		self::assertFalse(condition: $billing[0]['listable']);
-		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail'], actual: $billing[0]['fields']);
+		self::assertSame(expected: ['paymentTermDays', 'deliveryMethod', 'invoiceEmail', 'address'], actual: $billing[0]['fields']);
 		self::assertSame(expected: 'Betaaltermijn', actual: $billing[0]['fieldConfigs']['paymentTermDays']['label']);
 		self::assertSame(expected: '{value} dagen', actual: $billing[0]['fieldConfigs']['paymentTermDays']['template']);
 	}//end testTheClientManifestReadsItsOwnPaymentTerm()
@@ -1219,7 +1258,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheClientManifestReadsHowItsInvoicesReachIt(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
@@ -1232,6 +1271,8 @@ class PortalContributionProviderTest extends TestCase {
 		);
 		self::assertSame(expected: 'Factuur-e-mailadres', actual: $billing['fieldConfigs']['invoiceEmail']['label']);
 		self::assertNotContains(needle: 'iban', haystack: $billing['fields']);
+		self::assertContains(needle: 'address', haystack: $billing['fields']);
+		self::assertSame(expected: 'Adres', actual: $billing['fieldConfigs']['address']['label']);
 		self::assertSame(expected: $billing['fields'], actual: $billing['detail']['fields']);
 	}//end testTheClientManifestReadsHowItsInvoicesReachIt()
 
@@ -1243,7 +1284,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
 	 */
 	public function testTheClientManifestReadsItsOwnStripCards(): void {
 		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
@@ -1260,11 +1301,15 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame(expected: ['poolKind' => ['prepaid']], actual: $cards[0]['filter']);
 		self::assertFalse(condition: $cards[0]['listable']);
 		self::assertContains(needle: 'purchasedHours', haystack: $cards[0]['fields']);
-		self::assertContains(needle: 'openingBalanceHours', haystack: $cards[0]['fields']);
+		// Hours left is the live balance, not the migration's opening balance (REQ-RETN-014).
+		self::assertContains(needle: 'remainingHours', haystack: $cards[0]['fields']);
+		self::assertContains(needle: 'lowBalance', haystack: $cards[0]['fields']);
+		self::assertNotContains(needle: 'openingBalanceHours', haystack: $cards[0]['fields']);
 		self::assertContains(needle: 'periodEnd', haystack: $cards[0]['fields']);
 		self::assertSame(expected: 'Strippenkaarten', actual: $cards[0]['label']);
 		self::assertSame(expected: 'Uren gekocht', actual: $cards[0]['fieldConfigs']['purchasedHours']['label']);
-		self::assertSame(expected: 'Uren over', actual: $cards[0]['fieldConfigs']['openingBalanceHours']['label']);
+		self::assertSame(expected: 'Uren over', actual: $cards[0]['fieldConfigs']['remainingHours']['label']);
+		self::assertSame(expected: 'Laag saldo', actual: $cards[0]['fieldConfigs']['lowBalance']['label']);
 		self::assertSame(expected: 'Geldig tot', actual: $cards[0]['fieldConfigs']['periodEnd']['label']);
 
 		// No other audience reads them.
@@ -1275,6 +1320,87 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testTheClientManifestReadsItsOwnStripCards()
 
 	/**
+	 * A client reads its own support bundles: periodic hour pools under the
+	 * strip cards' scope, read only, as rows the overview reads, in Dutch. A
+	 * strip card is not a support bundle and a support bundle is no strip card.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-support-hours/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestReadsItsOwnSupportBundles(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$byId     = array_column($manifest['collections'], null, 'id');
+		$hours    = $byId['mySupportHours'];
+
+		self::assertSame(expected: 'RetainerPool', actual: $hours['schema']);
+		self::assertSame(expected: 'pipelinq.clientId', actual: $hours['scopeClaim']);
+		// The same scope as the strip cards: through the customer's debtor code.
+		self::assertSame(expected: $byId['myStripCards']['scopeField'], actual: $hours['scopeField']);
+		self::assertSame(expected: $byId['myStripCards']['via'], actual: $hours['via']);
+		// Only periodic pools that count in hours; the strip cards keep only prepaid ones.
+		self::assertSame(expected: ['poolKind' => ['periodic'], 'retainerRateUnit' => ['hour']], actual: $hours['filter']);
+		self::assertSame(expected: ['prepaid'], actual: $byId['myStripCards']['filter']['poolKind']);
+		self::assertFalse(condition: $hours['listable']);
+		foreach (['includedHours', 'usedHours', 'hoursLeft', 'periodEnd', 'rolloverPolicy'] as $field) {
+			self::assertContains(needle: $field, haystack: $hours['fields']);
+		}
+
+		self::assertSame(expected: 'Supporturen', actual: $hours['label']);
+		self::assertSame(expected: 'Uren in de bundel', actual: $hours['fieldConfigs']['includedHours']['label']);
+		self::assertSame(expected: 'Uren gebruikt', actual: $hours['fieldConfigs']['usedHours']['label']);
+		self::assertSame(expected: 'Uren over', actual: $hours['fieldConfigs']['hoursLeft']['label']);
+		self::assertSame(expected: 'Laatste dag', actual: $hours['fieldConfigs']['periodEnd']['label']);
+
+		foreach (['customer', 'supplier', 'accountant', 'parent', 'employer'] as $audience) {
+			$other = $this->provider->getContribution(subject: ['audience' => $audience]);
+			self::assertNotContains(needle: 'mySupportHours', haystack: array_column($other['collections'], 'id'), message: $audience);
+		}
+	}//end testTheClientManifestReadsItsOwnSupportBundles()
+
+	/**
+	 * A client reads its own subscriptions for the limits on its environment
+	 * page: the RecurringInvoiceProfile rows of the customer whose
+	 * externalReference is its pipelinq.clientId claim, with the contracted
+	 * seats and storage, read only and not listable. A customer keeps its own
+	 * listable subscriptions, scoped on its customerMasterId claim.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientManifestReadsItsOwnSubscriptionLimits(): void {
+		$manifest      = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$subscriptions = array_values(array_filter($manifest['collections'], static fn (array $collection): bool => $collection['id'] === 'subscriptions'));
+
+		self::assertCount(expectedCount: 1, haystack: $subscriptions);
+		self::assertSame(expected: 'RecurringInvoiceProfile', actual: $subscriptions[0]['schema']);
+		self::assertSame(expected: 'customerMasterId', actual: $subscriptions[0]['scopeField']);
+		self::assertSame(expected: 'pipelinq.clientId', actual: $subscriptions[0]['scopeClaim']);
+		$join = [
+			'register'    => 'shillinq',
+			'schema'      => 'CustomerMaster',
+			'scopeField'  => 'externalReference',
+			'targetField' => 'id',
+			'match'       => 'scopeField',
+		];
+		self::assertSame(expected: $join, actual: $subscriptions[0]['via']);
+		self::assertFalse(condition: $subscriptions[0]['listable']);
+		self::assertContains(needle: 'contractedSeats', haystack: $subscriptions[0]['fields']);
+		self::assertContains(needle: 'contractedStorageBytes', haystack: $subscriptions[0]['fields']);
+		self::assertArrayNotHasKey(key: 'rowAction', array: $subscriptions[0]);
+		self::assertSame(expected: 'Mijn abonnementen', actual: $subscriptions[0]['label']);
+		self::assertNotContains(needle: 'cancel-subscription', haystack: array_column($manifest['actions'], 'id'));
+
+		// A customer's own subscriptions stay as they were: listable, on its own claim.
+		$customerManifest = $this->provider->getContribution(subject: ['audience' => 'customer']);
+		$customer         = array_column($customerManifest['collections'], null, 'id')['subscriptions'];
+		self::assertSame(expected: 'customerMasterId', actual: $customer['scopeClaim']);
+		self::assertArrayNotHasKey(key: 'via', array: $customer);
+		self::assertTrue(condition: $customer['listable']);
+	}//end testTheClientManifestReadsItsOwnSubscriptionLimits()
+
+	/**
 	 * A parent can answer the voluntary reminder with "I will not pay": the
 	 * parent manifest declares the decline action next to pay, forwarding only
 	 * the invoice id to an instance-local path; a customer never sees it
@@ -1282,7 +1408,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function testOnlyTheParentManifestCarriesTheDeclineAction(): void {
 		$parent = $this->provider->getContribution(['audience' => 'parent']);
@@ -1314,7 +1440,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testARequestWithoutAnInvoiceIsListedAndPayable(): void {
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
@@ -1359,7 +1485,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
 	 */
 	public function testThePayActionNamesItsRowKeyAndItsPayableRows(): void {
 		$payable = (new \ReflectionClassConstant(\OCA\Shillinq\Service\Payment\PaymentRecords::class, 'PAYABLE_STATES'))->getValue();

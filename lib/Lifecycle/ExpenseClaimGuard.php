@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expense-capture-core/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -45,9 +45,11 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  * - transitions.submit.requires → requireCostCentresAndItems
  * - transitions.post.requires   → requireOpenPeriodAndCostCentres
  *
- * @spec openspec/changes/expense-capture-core/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-9
  */
 class ExpenseClaimGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
@@ -63,15 +65,6 @@ class ExpenseClaimGuard {
 	}//end __construct()
 
 	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
-
-	/**
 	 * Precondition for the submit transition.
 	 *
 	 * Validates:
@@ -84,7 +77,7 @@ class ExpenseClaimGuard {
 	 *
 	 * @return bool True when the claim may be submitted.
 	 *
-	 * @spec openspec/changes/expense-capture-core/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-9
 	 */
 	public function requireCostCentresAndItems(array $claim): bool {
 		try {
@@ -128,7 +121,7 @@ class ExpenseClaimGuard {
 	 *
 	 * @return bool True when the claim may be posted.
 	 *
-	 * @spec openspec/changes/expense-capture-core/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-9
 	 */
 	public function requireOpenPeriodAndCostCentres(array $claim): bool {
 		try {
@@ -219,7 +212,7 @@ class ExpenseClaimGuard {
 	 *
 	 * @return bool True when the fiscal period is open (or not yet seeded).
 	 *
-	 * @spec openspec/changes/expense-capture-core/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-9
 	 */
 	private function isFiscalPeriodOpen(array $claim): bool {
 		$fromDate = (string)($claim['fromDate'] ?? '');

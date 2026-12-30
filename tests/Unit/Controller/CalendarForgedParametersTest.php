@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,19 +39,23 @@ use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Forged-parameter cases for the calendar booking endpoints.
  *
- * @covers \OCA\Shillinq\Controller\CalendarController
- * @uses   \OCA\Shillinq\Service\Booking\CalendarRows
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\CalendarController::class)]
+#[UsesClass(\OCA\Shillinq\Service\Booking\CalendarRows::class)]
+#[UsesClass(ObjectRows::class)]
 final class CalendarForgedParametersTest extends TestCase {
 
 	private const FORGED = [

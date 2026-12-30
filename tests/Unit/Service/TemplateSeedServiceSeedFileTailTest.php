@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\Seed\SeedImporter;
 use OCA\Shillinq\Service\TemplateSeedService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,8 @@ use ReflectionMethod;
  * The shipped allocation-rule seed files always exist and parse, so the
  * reader's "missing" and "not JSON" refusals are driven directly with file
  * names that resolve to a missing file and to a non-JSON fixture.
- *
- * @covers \OCA\Shillinq\Service\TemplateSeedService
  */
+#[CoversClass(\OCA\Shillinq\Service\TemplateSeedService::class)]
 final class TemplateSeedServiceSeedFileTailTest extends TestCase {
 
 	/**

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -24,13 +24,13 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\PaymentTerm;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The default term is the app setting, 30 days when unset, and a customer's own term wins.
- *
- * @covers \OCA\Shillinq\Service\PaymentTerm
  */
+#[CoversClass(\OCA\Shillinq\Service\PaymentTerm::class)]
 final class PaymentTermTest extends TestCase {
 
 	/**

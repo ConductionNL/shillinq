@@ -28,25 +28,28 @@ use OCA\Shillinq\Service\SalesDispatchStockIssueService;
 use OCA\Shillinq\Sort\FefoSort;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Branch tests for SalesDispatchStockIssueService.
- *
- * @covers \OCA\Shillinq\Service\SalesDispatchStockIssueService
- * @uses   \OCA\Shillinq\Service\DeliveryIssueRun
- * @uses   \OCA\Shillinq\Service\DeliveryIssueLine
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\Inventory\StockMoveNumber
- * @uses   \OCA\Shillinq\Lifecycle\LotSellabilityGuard
- * @uses   \OCA\Shillinq\Sort\FefoSort
  */
+#[CoversClass(\OCA\Shillinq\Service\SalesDispatchStockIssueService::class)]
+#[UsesClass(\OCA\Shillinq\Service\DeliveryIssueRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\DeliveryIssueLine::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\Inventory\StockMoveNumber::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\LotSellabilityGuard::class)]
+#[UsesClass(\OCA\Shillinq\Sort\FefoSort::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
+#[UsesClass(ObjectRows::class)]
 final class SalesDispatchStockIssueBranchesTest extends TestCase {
 
 	/**

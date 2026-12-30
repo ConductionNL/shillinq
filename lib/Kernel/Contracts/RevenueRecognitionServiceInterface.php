@@ -52,7 +52,20 @@ interface RevenueRecognitionServiceInterface {
 	 *
 	 * @return array{recognized:float, oneOff:float, arr:float, currency:string, lineCount:int}
 	 *
-	 * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
 	 */
 	public function computeRecurring(string $administrationId, string $from, string $to): array;
+
+	/**
+	 * Post one administration's recognised recurring revenue of a yyyy-mm period (the soft close's revenue cut-off).
+	 *
+	 * @param string $administrationId The administration.
+	 * @param string $periodId         The yyyy-mm period.
+	 *
+	 * @return array{posted:int, skipped:string} The entries posted, and the reason nothing could be posted
+	 *                                           ('' when the cut-off ran).
+	 *
+	 * @spec openspec/changes/revenue-cutoff-posting/specs/bookkeeping-ifrs15-revenue/spec.md#requirement-the-soft-close-posts-the-periods-recognised-revenue-once
+	 */
+	public function postCutoff(string $administrationId, string $periodId): array;
 }//end interface

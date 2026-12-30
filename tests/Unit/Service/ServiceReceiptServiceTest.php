@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+ * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
  */
 
 declare(strict_types=1);

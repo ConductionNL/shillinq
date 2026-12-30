@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-30
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use OCP\IAppConfig;
 /**
  * Reads programmabegroting data and produces sluitend-status and exports.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-30
  */
 class ProgrammabegrotingService implements ProgrammabegrotingServiceInterface {
 	/**
@@ -72,7 +72,7 @@ class ProgrammabegrotingService implements ProgrammabegrotingServiceInterface {
 	 *
 	 * @return array{budgetId:string,structurallyBalanced:bool,sluitendReëel:bool,supervisionRegime:string,jaren:array<int,array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-19
 	 */
 	public function sluitendStatus(string $administrationId, string $budgetId): array {
 		$budget = $this->fetchOne(schema: 'Programmabegroting', filters: ['id' => $budgetId, 'administrationId' => $administrationId]);
@@ -115,12 +115,12 @@ class ProgrammabegrotingService implements ProgrammabegrotingServiceInterface {
 	 *
 	 * @return array<string,mixed> The JSON-serialisable export shape.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-30
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-30
 	 */
 	public function jsonExport(string $administrationId, string $budgetId): array {
 		$budget = $this->fetchOne(schema: 'Programmabegroting', filters: ['id' => $budgetId, 'administrationId' => $administrationId]);
-		$programmas = $this->fetchMany(schema: 'Programma', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
-		$taskFields = $this->fetchMany(schema: 'Taakveld', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
+		$programmas = $this->fetchMany(schema: 'BudgetProgramme', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
+		$taskFields = $this->fetchMany(schema: 'BudgetTaskField', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
 		$paragrafen = $this->fetchMany(schema: 'Paragraaf', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
 
 		return $this->exporter->jsonExport(
@@ -140,10 +140,10 @@ class ProgrammabegrotingService implements ProgrammabegrotingServiceInterface {
 	 *
 	 * @return array<int,array{taskFieldCode:string,revenue:float,expenses:float}> The iv3 rows.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-28
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-28
 	 */
 	public function iv3Export(string $administrationId, string $budgetId): array {
-		$taskFields = $this->fetchMany(schema: 'Taakveld', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
+		$taskFields = $this->fetchMany(schema: 'BudgetTaskField', filters: ['budgetId' => $budgetId, 'administrationId' => $administrationId]);
 		return $this->exporter->iv3Rows(taskFields: $taskFields);
 	}//end iv3Export()
 

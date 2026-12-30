@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,16 +32,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Vat;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Service\VatSuppletieDetectionService;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
-use RuntimeException;
 
 /**
  * Check a broken fiscal year's VAT returns for corrections and total them.
  *
- * @spec openspec/changes/tax-vat-return-from-books/specs/bookkeeping-vat-btw-filing/spec.md#requirement-corrections-are-grouped-by-a-broken-fiscal-year-req-tvrb-002
+ * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#requirement-corrections-are-grouped-by-a-broken-fiscal-year-req-tvrb-002
  */
 class VatFiscalYearCorrectionService {
 
@@ -73,7 +73,7 @@ class VatFiscalYearCorrectionService {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function findFiscalYear(string $fiscalYearId): ?array {
 		return $this->findOne(schema: 'FiscalYear', id: $fiscalYearId);
@@ -86,9 +86,9 @@ class VatFiscalYearCorrectionService {
 	 *
 	 * @return array{fiscalYearId:string,fiscalYear:string,returns:list<array{returnId:string,returnNumber:string,drift:bool,correctionId:string|null,correctionTotal:float}>,total:float,thresholdExceeded:bool}
 	 *
-	 * @throws RuntimeException When the administration's fiscal year is the calendar year, or the year has no dates.
+	 * @throws VatSuppletieRefusedException When the administration's fiscal year is the calendar year, or the year has no dates.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function check(array $fiscalYear): array {
 		$fiscalYearId     = ObjectIdentifier::resolve(saved: $fiscalYear);
@@ -96,12 +96,12 @@ class VatFiscalYearCorrectionService {
 		$start            = substr((string)($fiscalYear['startDate'] ?? ''), 0, 10);
 		$end              = substr((string)($fiscalYear['endDate'] ?? ''), 0, 10);
 		if ($start === '' || $end === '') {
-			throw new RuntimeException('The fiscal year has no start or end date.');
+			throw new VatSuppletieRefusedException(slug: 'vat-fiscal-year-without-dates', message: 'The fiscal year has no start or end date.');
 		}
 
 		$administration = $this->findOne(schema: 'Administration', id: $administrationId);
 		if (($administration['nonCalendarFiscalYear'] ?? false) !== true) {
-			throw new RuntimeException('The fiscal year of this administration is the calendar year; check its returns one by one.');
+			self::calendarYear();
 		}
 
 		$label   = self::label(start: $start, end: $end);
@@ -151,7 +151,7 @@ class VatFiscalYearCorrectionService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public static function label(string $start, string $end): string {
 		$from = substr($start, 0, 4);
@@ -269,11 +269,21 @@ class VatFiscalYearCorrectionService {
 	 * @return string
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with the vat-fiscal-year-is-calendar-year slug.
+	 *
+	 * @return never
+	 *
+	 * @throws VatSuppletieRefusedException Always.
+	 */
+	private static function calendarYear(): never {
+		throw new VatSuppletieRefusedException(
+			slug: 'vat-fiscal-year-is-calendar-year',
+			message: 'The fiscal year of this administration is the calendar year; check its returns one by one.'
+		);
+	}//end calendarYear()
+
 }//end class

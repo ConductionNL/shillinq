@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use OCA\Shillinq\Support\Cents;
  * conditional decision tree the declarative engine cannot yet express
  * (ADR-031).
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  */
 class BadoControleprotocolCalculator {
 	/**
@@ -72,7 +72,7 @@ class BadoControleprotocolCalculator {
 	 *
 	 * @return int Amount in whole cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function toCents(mixed $amount): int {
 		return Cents::fromEuros(amount: $amount);
@@ -93,7 +93,7 @@ class BadoControleprotocolCalculator {
 	 *
 	 * @return array<int,string> Field names whose ceiling exceeds the statutory maximum (or is negative).
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-6
 	 */
 	public function validateCeilings(array $row): array {
 		$approvalFields = [
@@ -140,7 +140,7 @@ class BadoControleprotocolCalculator {
 	 *
 	 * @return array{approvalCents: int, qualificationCents: int}
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function ceilingCentsForAxis(mixed $materialityAmount, array $row, string $axis): array {
 		$materialityCents = $this->toCents(amount: $materialityAmount);
@@ -180,7 +180,7 @@ class BadoControleprotocolCalculator {
 	 *
 	 * @return string One of: acceptabel, te-corrigeren, materieel.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-9
 	 */
 	public function classifySeverity(array $finding, array $toleranceRow, mixed $materialityAmount): string {
 		$axis = $this->exceptionAxis(finding: $finding);
@@ -266,7 +266,7 @@ class BadoControleprotocolCalculator {
 	 *
 	 * @return array<int,array<string,mixed>> One row per topic with counts + verdict.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
 	 */
 	public function aggregateFindings(array $findings): array {
 		$byTopic = [];
@@ -386,7 +386,7 @@ class BadoControleprotocolCalculator {
 	 *
 	 * @return string One of: goedkeurend, met-beperking, oordeelonthouding, afkeurend.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-13
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) scope-limitation is a first-class BADO decision-tree input, not a behaviour toggle.
 	 */
@@ -396,12 +396,7 @@ class BadoControleprotocolCalculator {
 		}
 
 		$topicCount = count($topicVerdicts);
-		$adverseTopics = 0;
-		foreach ($topicVerdicts as $verdict) {
-			if ((string)($verdict['verdict'] ?? '') === 'adverse' || (int)($verdict['materieelCount'] ?? 0) > 0) {
-				$adverseTopics++;
-			}
-		}
+		$adverseTopics = count(array_filter($topicVerdicts, [$this, 'isAdverseTopic']));
 
 		if ($adverseTopics === 0) {
 			return 'goedkeurend';
@@ -416,6 +411,21 @@ class BadoControleprotocolCalculator {
 	}//end deriveOpinion()
 
 	/**
+	 * Whether one topic verdict counts as adverse.
+	 *
+	 * @param mixed $verdict One aggregateFindings() entry.
+	 *
+	 * @return bool True when adverse or carrying a materieel finding.
+	 */
+	private function isAdverseTopic(mixed $verdict): bool {
+		if (is_array($verdict) === false) {
+			return false;
+		}
+
+		return (string)($verdict['verdict'] ?? '') === 'adverse' || (int)($verdict['materieelCount'] ?? 0) > 0;
+	}//end isAdverseTopic()
+
+	/**
 	 * Whether a finding's four-eye workflow is complete (REQ-006).
 	 *
 	 * A finding may only become resolved when BOTH the controller response and
@@ -427,7 +437,7 @@ class BadoControleprotocolCalculator {
 	 *
 	 * @return bool True when both four-eye fields and both axes are populated.
 	 *
-	 * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
 	 */
 	public function isFourEyeComplete(array $finding): bool {
 		$hasController = (trim((string)($finding['controllerResponse'] ?? '')) !== '');

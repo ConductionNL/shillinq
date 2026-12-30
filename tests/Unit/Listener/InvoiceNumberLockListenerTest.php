@@ -27,13 +27,13 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Shillinq\Listener\InvoiceNumberLockListener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIIC-002: an assigned invoice number cannot be edited.
- *
- * @covers \OCA\Shillinq\Listener\InvoiceNumberLockListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\InvoiceNumberLockListener::class)]
 class InvoiceNumberLockListenerTest extends TestCase {
 	/**
 	 * The listener, with every object read as the given schema.

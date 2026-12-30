@@ -23,9 +23,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Mcp;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\DunningRunServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\IncassoDossierComposerInterface;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -268,10 +268,7 @@ class McpDunningTools {
 	 * @return array<string, mixed>|null
 	 */
 	private function findPause(string $pauseId): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			$register = 'shillinq';
-		}
+		$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		try {
 			$scoped = $this->objectService->setRegister($register)->setSchema('DunningPauseDispute');

@@ -134,6 +134,8 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** The DepositPayment amount MUST appear on the invoice as a negative `InvoiceLine` (credit), reducing the gross amount due.
 
 #### Scenario: Deposit credit reduces gross amount
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testBuildLineItemsWithDepositCredit (phpunit)
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testComputeTotalsWithDepositCredit (phpunit)
 
 - **GIVEN** an Invoice with Line 1: Studio Portrait Session (2h), €150.00, 21% VAT → €178.50 gross, and Line 2: Deposit Credit Applied, -€75.00, 0% VAT → -€75.00 gross
 - **THEN** Invoice.netAmount = €150.00 (service net only)
@@ -146,6 +148,8 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** VAT MUST be calculated on the service amount only; the deposit credit is applied with 0% tax (deposit was already taxed at collection time).
 
 #### Scenario: VAT only on service amount
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testBuildLineItemsWithDepositCredit (phpunit)
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testComputeTotalsWithDepositCredit (phpunit)
 
 - **GIVEN** Service gross (with 21% VAT): €178.50, Deposit collected and taxed: €75.00 (included €15.75 VAT), Due date for final invoice: event completion date
 - **WHEN** invoice is created
@@ -159,6 +163,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** Invoice due date MUST be calculated from the invoice date plus configured payment terms (default: 14 days for bookings).
 
 #### Scenario: Due date from payment terms
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testComputeDueDateDefault (phpunit)
 
 - **GIVEN** a completed booking with Invoice.invoiceDate = 2026-06-15 (completion date) and Payment terms = "Net 14 days"
 - **THEN** Invoice.dueDate = 2026-06-29 (14 days later)
@@ -191,6 +196,8 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** If a booking has no deposit rule, a final invoice MUST still be created with the full service amount (no credit line).
 
 #### Scenario: Invoice without deposit credit
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testBuildLineItemsWithoutDeposit (phpunit)
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testComputeTotalsWithoutDeposit (phpunit)
 
 - **GIVEN** a booking-type with no depositRule, Order.estimatedTotal = 15000 EUR cents, DepositRequired = false
 - **WHEN** Order completes

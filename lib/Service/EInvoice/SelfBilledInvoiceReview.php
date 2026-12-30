@@ -29,9 +29,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\EInvoice;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\SelfBilledInvoiceReviewInterface;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -118,32 +118,32 @@ class SelfBilledInvoiceReview implements SelfBilledInvoiceReviewInterface {
 	 *
 	 * @return array<string,mixed> The rejected invoice.
 	 *
-	 * @throws RuntimeException `ARInvoice not found` for a missing or inaccessible
-	 *                          invoice; otherwise the refusal.
+	 * @throws SelfBilledRejectRefusedException `ARInvoice not found` for a missing or inaccessible
+	 *                                 invoice; otherwise the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-sales-einvoice-exchange/tasks.md#task-3.4
 	 */
 	public function reject(string $administrationId, string $invoiceNumber, string $reason): array {
 		if ($this->administrationContext->canAccess(administrationId: $administrationId) === false) {
-			throw new RuntimeException('ARInvoice not found');
+			throw new SelfBilledRejectRefusedException(slug: SelfBilledRejectRefusedException::NOT_FOUND, message: 'ARInvoice not found');
 		}
 
 		$invoice = $this->first(schema: 'ARInvoice', filters: ['administrationId' => $administrationId, 'invoiceNumber' => $invoiceNumber]);
 		if ($invoice === null) {
-			throw new RuntimeException('ARInvoice not found');
+			throw new SelfBilledRejectRefusedException(slug: SelfBilledRejectRefusedException::NOT_FOUND, message: 'ARInvoice not found');
 		}
 
 		if (($invoice['selfBilled'] ?? false) !== true || (string)($invoice['lifecycleState'] ?? '') !== 'draft') {
-			throw new RuntimeException('Only a draft self-billed invoice can be rejected');
+			throw new SelfBilledRejectRefusedException(slug: 'self-billed-invoice-not-draft', message: 'Only a draft self-billed invoice can be rejected');
 		}
 
 		$reason = trim($reason);
 		if ($reason === '') {
-			throw new RuntimeException('A reason is required to reject a self-billed invoice');
+			self::deny(slug: 'self-billed-reject-reason-missing', message: 'A reason is required to reject a self-billed invoice');
 		}
 
 		if (mb_strlen($reason) > self::MAX_REASON_LENGTH) {
-			throw new RuntimeException(sprintf('The reason is longer than %d characters', self::MAX_REASON_LENGTH));
+			self::reasonTooLong();
 		}
 
 		$selfBilling = $invoice['selfBilling'] ?? [];
@@ -192,11 +192,35 @@ class SelfBilledInvoiceReview implements SelfBilledInvoiceReviewInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws SelfBilledRejectRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new SelfBilledRejectRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
+	/**
+	 * Refuse with the self-billed-reject-reason-too-long slug.
+	 *
+	 * @return never
+	 *
+	 * @throws SelfBilledRejectRefusedException Always.
+	 */
+	private static function reasonTooLong(): never {
+		throw new SelfBilledRejectRefusedException(
+			slug: 'self-billed-reject-reason-too-long',
+			message: sprintf('The reason is longer than %d characters', self::MAX_REASON_LENGTH)
+		);
+	}//end reasonTooLong()
+
 }//end class

@@ -24,13 +24,12 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\Sisa;
 use OCA\Shillinq\Service\External\Sisa\BzkSisaUploadAdapterInterface;
 use OCA\Shillinq\Service\External\Sisa\BzkSisaUploadResult;
 use OCA\Shillinq\Service\External\Sisa\LogBzkSisaUploadAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Service\External\Sisa\LogBzkSisaUploadAdapter
- * @covers \OCA\Shillinq\Service\External\Sisa\BzkSisaUploadResult
- */
+#[CoversClass(\OCA\Shillinq\Service\External\Sisa\LogBzkSisaUploadAdapter::class)]
+#[CoversClass(\OCA\Shillinq\Service\External\Sisa\BzkSisaUploadResult::class)]
 class LogBzkSisaUploadAdapterTest extends TestCase {
 
 	/**

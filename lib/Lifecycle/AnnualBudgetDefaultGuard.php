@@ -40,7 +40,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-006
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-006
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ use Throwable;
  * Fail-closed: any lookup exception denies activation (CWE-863 / OWASP
  * A01:2021).
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-006
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-006
  */
 class AnnualBudgetDefaultGuard {
 	/**
@@ -99,7 +99,7 @@ class AnnualBudgetDefaultGuard {
 	 *
 	 * @return bool True when activation may proceed.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-006
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-006
 	 */
 	public function isUniqueDefault(array $budget): bool {
 		$claimsDefault = (($budget['isDefault'] ?? false) === true);

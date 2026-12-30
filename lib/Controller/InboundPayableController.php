@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\InboundPayableServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentActionAuthorizerInterface;
+use OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -128,13 +128,14 @@ class InboundPayableController extends Controller {
 	 *
 	 * @param callable(): array<string, mixed> $step The step.
 	 *
-	 * @return JSONResponse The payable, a 400 with the reason, or a 500.
+	 * @return JSONResponse The payable, a 400 with the refusal, or a logged 500.
 	 */
 	private function answer(callable $step): JSONResponse {
 		try {
 			$payable = $step();
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (InboundPayableRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: a payout step could not be carried out', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The payout step could not be carried out.'], Http::STATUS_INTERNAL_SERVER_ERROR);

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,6 +32,8 @@ use OCA\Shillinq\Service\External\Integriq\IntegriqPaymentAdapter;
 use OCA\Shillinq\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +41,9 @@ use RuntimeException;
 
 /**
  * Verifies how the adapter sends integriq's payment command and reads its answer.
- *
- * @covers \OCA\Shillinq\Service\External\Integriq\IntegriqPaymentAdapter
- * @uses   \OCA\Shillinq\Service\External\Mollie\MolliePaymentResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Integriq\IntegriqPaymentAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Mollie\MolliePaymentResult::class)]
 final class IntegriqPaymentAdapterTest extends TestCase {
 
 	/**
@@ -228,7 +229,7 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	public function testSandboxPaymentsHandsOutTheLogProviderCheckout(): void {
 		$this->dispatcher->expects($this->exactly(2))->method('dispatchTyped')->willReturnCallback(

@@ -59,10 +59,11 @@ interface SoftCloseExecutorInterface {
 	 *   intercompanyMatches: int,
 	 *   trialBalanceComplete: bool,
 	 *   completedAt: string,
-	 *   alerts: array<int,array<string,mixed>>
+	 *   alerts: array<int,array<string,mixed>>,
+	 *   skippedSteps: array<int,array{step:string,reason:string}>
 	 * } The structured run report.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-20
 	 */
 	public function execute(string $administrationId, string $periodId, DateTimeImmutable $asOf): array;
 }//end interface

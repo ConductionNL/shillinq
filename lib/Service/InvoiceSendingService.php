@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
@@ -31,11 +31,13 @@ namespace OCA\Shillinq\Service;
 use DateTimeZone;
 use DomainException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\InvoiceSendingServiceInterface;
+use OCA\Shillinq\Kernel\Exception\InvoiceSendRefusedException;
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\EInvoice\EInvoiceService;
+use OCA\Shillinq\Service\EInvoice\InvoiceUblFile;
 use OCA\Shillinq\Service\Payment\PayLinkService;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -52,7 +54,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    -- a watched and an unwatched send differ only in
  *                                                   whether a Peppol fallback mails without asking.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
  */
 class InvoiceSendingService implements InvoiceSendingServiceInterface {
 
@@ -110,6 +112,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 * @param ITimeFactory                 $time                  The moment of the send.
 	 * @param LoggerInterface              $logger                A failed send, without the mail body.
 	 * @param PayLinkService|null          $payLinks              The pay link an open invoice's mail carries; without it none.
+	 * @param InvoiceUblFile|null          $ublFile               Stores the sent invoice's UBL file on it; without it none.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -123,6 +126,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,
 		private readonly ?PayLinkService $payLinks = null,
+		private readonly ?InvoiceUblFile $ublFile = null,
 	) {
 	}//end __construct()
 
@@ -145,8 +149,8 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 * @throws OutOfBoundsException When the invoice is not found in an administration the user may act on.
 	 * @throws DomainException      When the invoice is not issued or overdue.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
 	 */
 	public function send(string $administrationId, string $invoiceId, string $via = '', bool $mailOnFallback = false): array {
 		if ($administrationId === '' || $this->administrationContext->canAccess(administrationId: $administrationId) === false) {
@@ -174,7 +178,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 * @throws OutOfBoundsException When the invoice is not found in that administration.
 	 * @throws DomainException      When the invoice is not issued or overdue.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-4.1
 	 */
 	public function sendUnattended(string $administrationId, string $invoiceId, string $via = ''): array {
 		if ($administrationId === '') {
@@ -230,7 +234,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return array<string, mixed> The outcome.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private function mailInstead(array $invoice, ?array $customer): array {
 		$outcome = $this->viaEmail(invoice: $invoice, customer: $customer);
@@ -248,7 +252,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.2
 	 */
 	public function methodOf(?array $customer): string {
 		$method = ($customer['deliveryMethod'] ?? 'email');
@@ -266,7 +270,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return string The address, or '' when the customer has none.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
 	 */
 	public function addressOf(?array $customer): string {
 		foreach (['invoiceEmail', 'email'] as $key) {
@@ -288,7 +292,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @throws OutOfBoundsException When it is not found in the administration.
-	 * @throws DomainException      When it is not issued or overdue.
+	 * @throws InvoiceSendRefusedException When it is not issued or overdue.
 	 */
 	private function sendableInvoice(string $administrationId, string $invoiceId): array {
 		$invoice = $this->find(schema: 'ARInvoice', id: $invoiceId);
@@ -297,7 +301,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 		}
 
 		if (in_array((string)($invoice['lifecycleState'] ?? ''), self::SENDABLE_STATES, true) === false) {
-			throw new DomainException('Only an issued invoice can be sent.');
+			throw new InvoiceSendRefusedException(slug: 'invoice-not-issued', message: 'Only an issued invoice can be sent.');
 		}
 
 		return $invoice;
@@ -360,7 +364,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return array<string, mixed>|string The attachment, or the error.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private function mailablePdf(array $invoice): array|string {
 		$attachment = $this->pdfOf(invoice: $invoice);
@@ -383,7 +387,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return array{status: string, sending: array<string, mixed>, error: string}
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.2
 	 */
 	private function viaPeppol(array $invoice): array {
 		try {
@@ -452,7 +456,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.2
 	 */
 	private function mailBody(array $invoice): string {
 		$parameters = [
@@ -508,12 +512,15 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	/**
 	 * Write the outcome onto the invoice's `sending` group: on success the
 	 * method, the address and the moment; on failure one more attempt and the
-	 * error, keeping an earlier successful send's moment.
+	 * error, keeping an earlier successful send's moment. A send that went out
+	 * also stores the invoice's UBL file on it and names it in `ublRef`.
 	 *
 	 * @param array<string, mixed>                                          $invoice The ARInvoice.
 	 * @param array{status: string, sending: array<string, mixed>, error: string} $outcome The outcome.
 	 *
 	 * @return array<string, mixed> The `sending` group as stored.
+	 *
+	 * @spec openspec/changes/sales-invoice-ubl-file/specs/portal-contribution/spec.md#requirement-a-sent-sales-invoice-carries-its-ubl-file
 	 */
 	private function record(array $invoice, array $outcome): array {
 		$sending = (array)($invoice['sending'] ?? []);
@@ -524,7 +531,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 			$sending['lastError'] = '';
 		}
 
-		$invoice['sending'] = $sending;
+		$invoice = $this->withUblRef(invoice: ['sending' => $sending] + $invoice, outcome: $outcome);
 		try {
 			$this->objectService
 				->setRegister($this->register())
@@ -540,6 +547,29 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 
 		return $sending;
 	}//end record()
+
+	/**
+	 * The invoice with its UBL file stored and named in `ublRef`, after a send that did not fail.
+	 *
+	 * @param array<string, mixed>                                          $invoice The ARInvoice.
+	 * @param array{status: string, sending: array<string, mixed>, error: string} $outcome The outcome.
+	 *
+	 * @return array<string, mixed> The invoice, with `ublRef` when a file was stored.
+	 *
+	 * @spec openspec/changes/sales-invoice-ubl-file/specs/portal-contribution/spec.md#requirement-a-sent-sales-invoice-carries-its-ubl-file
+	 */
+	private function withUblRef(array $invoice, array $outcome): array {
+		if ($outcome['status'] === self::STATUS_FAILED || $this->ublFile === null) {
+			return $invoice;
+		}
+
+		$ublRef = $this->ublFile->store(invoice: $invoice);
+		if ($ublRef !== '') {
+			$invoice['ublRef'] = $ublRef;
+		}
+
+		return $invoice;
+	}//end withUblRef()
 
 	/**
 	 * A send by post or none: nothing is mailed, the method is recorded.
@@ -606,11 +636,6 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

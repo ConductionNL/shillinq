@@ -26,16 +26,17 @@ use DOMDocument;
 use DOMXPath;
 use OCA\Shillinq\Receivables\SepaPain008Generator;
 use OCA\Shillinq\Receivables\SepaPain008Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SDD-012: the batch is written as a pain.008.001.02 file that passes the XSD.
- *
- * @covers \OCA\Shillinq\Receivables\SepaPain008Generator
- * @covers \OCA\Shillinq\Receivables\SepaPain008Validator
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
- * @uses   \OCA\Shillinq\Validation\IbanValidator
  */
+#[CoversClass(\OCA\Shillinq\Receivables\SepaPain008Generator::class)]
+#[CoversClass(\OCA\Shillinq\Receivables\SepaPain008Validator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
+#[UsesClass(\OCA\Shillinq\Validation\IbanValidator::class)]
 class SepaPain008GeneratorTest extends TestCase {
 
 	private const CREDITOR = [
@@ -167,6 +168,34 @@ class SepaPain008GeneratorTest extends TestCase {
 		$this->assertSame('NOTPROVIDED', $value('//p:DrctDbtTxInf[2]/p:DbtrAgt/p:FinInstnId/p:Othr/p:Id'));
 
 	}//end testTwoCollectionsWriteAValidFileWithTheirControlSum()
+
+	/**
+	 * Three collections totalling 247.50 in one scheme, sequence and date write one PmtInf with that control sum.
+	 *
+	 * @spec openspec/specs/bookkeeping-sepa-direct-debit/spec.md#scenario-valid-3-collection-batch-generates-and-validates
+	 *
+	 * @return void
+	 */
+	public function testThreeCollectionsWriteOnePaymentInstructionWithTheCreditorSchemeAndTheirSum(): void {
+		$collections = [
+			self::collection(ref: 'MR-1', amount: 100.0),
+			self::collection(ref: 'MR-2', amount: 97.5),
+			self::collection(ref: 'MR-3', amount: 50.0),
+		];
+
+		$file = (new SepaPain008Generator())->render(batch: self::BATCH, collections: $collections, creditor: self::CREDITOR);
+
+		$this->assertSame([], (new SepaPain008Validator())->errors(xml: $file->content, collections: $collections, creditor: self::CREDITOR));
+		$xpath = self::xpath(xml: $file->content);
+		$value = static fn (string $path): string => (string)$xpath->evaluate('string(' . $path . ')');
+		$this->assertSame(1.0, $xpath->evaluate('count(//p:PmtInf)'));
+		$this->assertSame('SEPA', $value('//p:CdtrSchmeId/p:Id/p:PrvtId/p:Othr/p:SchmeNm/p:Prtry'));
+		$this->assertSame('NL98ZZZ999999999999', $value('//p:CdtrSchmeId/p:Id/p:PrvtId/p:Othr/p:Id'));
+		$this->assertSame('247.50', $value('/p:Document/p:CstmrDrctDbtInitn/p:GrpHdr/p:CtrlSum'));
+		$this->assertSame('3', $value('/p:Document/p:CstmrDrctDbtInitn/p:GrpHdr/p:NbOfTxs'));
+		$this->assertSame('3', $value('//p:PmtInf/p:NbOfTxs'));
+
+	}//end testThreeCollectionsWriteOnePaymentInstructionWithTheCreditorSchemeAndTheirSum()
 
 	/**
 	 * Missing identifiers fall back, a missing creation time is now (UTC), a

@@ -7,7 +7,7 @@
       "BookingOrder": {
         "slug": "BookingOrder",
         "icon": "CalendarCheckOutline",
-        "version": "0.4.0",
+        "version": "0.4.1",
         "title": "Booking Order",
         "description": "Base order/agreement primitive. Concrete kinds (booking, sales, purchase, grant, engagement, quote, blanket) discriminate via `orderType` and extend with their own tail; payments (deposits, disbursements) and lines are related objects (Payment / OrderLine), not fields. Booking orders (orderType=booking) keep the completed → invoiced lifecycle: on completion a final Invoice is materialised and linked via invoiceId; on cancellation after invoicing a reversing CreditNote is materialised.",
         "x-schema-org": "schema:Order",
@@ -260,6 +260,12 @@
                 }
               ]
             },
+            "cancelUnpaid": {
+              "from": "pending_payment",
+              "to": "cancelled",
+              "label": "Cancel unpaid order",
+              "description": "Cancel an order whose deposit payment failed, so an unpaid booking does not hold the slot. Fired by DepositReconciliationService when the DepositPayment moves to failed (REQ-DP-004). No Invoice exists yet, so no CreditNote is needed."
+            },
             "cancelConfirmed": {
               "from": "confirmed",
               "to": "cancelled",
@@ -285,6 +291,36 @@
                   }
                 }
               ]
+            }
+          }
+        },
+        "x-openregister-notifications": {
+          "onCancelledUnpaid": {
+            "trigger": {
+              "type": "transition",
+              "action": "cancelUnpaid"
+            },
+            "description": "Tell the customer, and the booking-operator, that the booking was cancelled because its deposit payment failed.",
+            "enabled": true,
+            "channels": [
+              "email",
+              "nc-notification"
+            ],
+            "recipients": [
+              {
+                "kind": "field",
+                "field": "customerId"
+              },
+              {
+                "kind": "groups",
+                "groups": [
+                  "booking-operator"
+                ]
+              }
+            ],
+            "subject": {
+              "nl": "Boeking {{orderId}} geannuleerd: de aanbetaling is mislukt",
+              "en": "Booking {{orderId}} cancelled: the deposit payment failed"
             }
           }
         },
@@ -318,12 +354,6 @@
         "x-schema-org": "schema:PaymentChargeSpecification",
         "x-openregister-purpose": "dimension",
         "type": "object",
-        "required": [
-          "administrationId",
-          "depositPaymentId",
-          "amount",
-          "state"
-        ],
         "properties": {
           "administrationId": {
             "type": "string",
@@ -699,7 +729,8 @@
           "customerId",
           "creditDate",
           "grossAmount",
-          "state"
+          "state",
+          "sourceInvoiceReference"
         ],
         "properties": {
           "administrationId": {

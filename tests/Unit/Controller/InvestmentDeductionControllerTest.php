@@ -23,18 +23,21 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\Shillinq\Kernel\Exception\InvestmentDeductionRefusedException;
 use OCA\Shillinq\Controller\InvestmentDeductionController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The recalculation runs only in an administration the user may post in.
- *
- * @covers \OCA\Shillinq\Controller\InvestmentDeductionController
  */
+#[CoversClass(\OCA\Shillinq\Controller\InvestmentDeductionController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\InvestmentDeductionRefusedException::class)]
 class InvestmentDeductionControllerTest extends TestCase {
 
 	/**
@@ -109,8 +112,12 @@ class InvestmentDeductionControllerTest extends TestCase {
 		self::assertSame(400, $this->controller()->calculate(year: 26)->getStatus());
 		self::assertSame([], $this->calculated);
 
-		$missing = $this->controller(failure: new InvalidArgumentException('No KIA tiers are loaded for 2027.'))->calculate(year: 2027);
-		self::assertSame([422, ['error' => 'No KIA tiers are loaded for 2027.']], [$missing->getStatus(), $missing->getData()]);
+		$missing = $this->controller(
+			failure: new InvestmentDeductionRefusedException(slug: 'investment-deduction-no-tiers', message: 'No KIA tiers are loaded for 2027.')
+		)->calculate(year: 2027);
+		self::assertSame([422, ['message' => 'No KIA tiers are loaded for 2027.', 'error' => 'investment-deduction-no-tiers']], [$missing->getStatus(), $missing->getData()]);
+		$foreign = $this->controller(failure: new InvalidArgumentException('SQLSTATE secret'))->calculate(year: 2026);
+		self::assertSame([500, ['error' => 'Failed to calculate the investment deductions']], [$foreign->getStatus(), $foreign->getData()]);
 		self::assertSame(500, $this->controller(failure: new \RuntimeException('down'))->calculate(year: 2026)->getStatus());
 	}//end testRefusals()
 }//end class

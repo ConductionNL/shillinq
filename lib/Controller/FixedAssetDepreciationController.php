@@ -26,17 +26,18 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use DomainException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\AssetRecordsInterface;
 use OCA\Shillinq\Kernel\Contracts\DepreciationScheduleServiceInterface;
+use OCA\Shillinq\Kernel\Exception\DepreciationRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\Shillinq\Support\Cents;
 
@@ -55,6 +56,7 @@ class FixedAssetDepreciationController extends Controller {
 	 * @param AssetRecordsInterface                 $records   The register.
 	 * @param DepreciationScheduleServiceInterface  $schedules The schedule.
 	 * @param ITimeFactory                 $time      The clock.
+	 * @param LoggerInterface|null         $logger    Logs a failed posting.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -62,6 +64,7 @@ class FixedAssetDepreciationController extends Controller {
 		private readonly AssetRecordsInterface $records,
 		private readonly DepreciationScheduleServiceInterface $schedules,
 		private readonly ITimeFactory $time,
+		private readonly ?LoggerInterface $logger = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -92,7 +95,7 @@ class FixedAssetDepreciationController extends Controller {
 	 *
 	 * @param string $id The asset's id.
 	 *
-	 * @return JSONResponse {rows: [{period, amount}], total} of what was posted, or 422 with the reason.
+	 * @return JSONResponse {rows: [{period, amount}], total} of what was posted, 422 with the reason, or a logged 500.
 	 *
 	 * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
 	 */
@@ -105,8 +108,12 @@ class FixedAssetDepreciationController extends Controller {
 
 		try {
 			return new JSONResponse($this->summary(rows: $this->schedules->postMissed(asset: $asset, beforeMonth: $this->thisMonth())));
-		} catch (DomainException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (DepreciationRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (Throwable $e) {
+			$this->logger?->error('FixedAssetDepreciationController: posting missed depreciation failed', ['exception' => $e->getMessage()]);
+			return new JSONResponse(['error' => 'The depreciation could not be posted.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end postMissed()

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\Shillinq\Service\EInvoice\SelfBilledInvoiceIntake;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\PaymentReconciliationService;
 use OCA\Shillinq\Service\Payout\PayoutIntakeService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use Psr\Log\LoggerInterface;
  * A payment-status CloudEvent without data is skipped with an info log, a
  * failing schema check or reconciliation is logged as a warning and
  * swallowed, and an event in another register and schema is not reconciled.
- *
- * @covers \OCA\Shillinq\Listener\IntegriqCloudEventListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\IntegriqCloudEventListener::class)]
 final class IntegriqCloudEventListenerFailSoftTest extends TestCase {
 	/**
 	 * The schema resolver.

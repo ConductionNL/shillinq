@@ -39,6 +39,8 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -188,17 +190,16 @@ final class LookupWarnings extends AbstractLogger {
 
 /**
  * Tests ReportGenerationService's lookups and fail-soft paths.
- *
- * @covers \OCA\Shillinq\Reporting\ReportGenerationService
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
- * @uses   \OCA\Shillinq\Reporting\ReportCatalogue
- * @uses   \OCA\Shillinq\Reporting\SystemTagAssigner
- * @uses   \OCA\Shillinq\Reporting\TaggedFileStore
- * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreLog
- * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreMessages
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Reporting\GeneratedReportFileStore
  */
+#[CoversClass(\OCA\Shillinq\Reporting\ReportGenerationService::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportCatalogue::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\SystemTagAssigner::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStore::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreMessages::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\GeneratedReportFileStore::class)]
 final class ReportGenerationServiceLookupTest extends TestCase {
 
 	/**

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/spec/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-spec/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -117,13 +117,73 @@ class SettingsServiceTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * Every managed key reads as an empty string when unset, next to the two flags.
+	 *
+	 * @return void
+	 */
+	public function testUnsetManagedKeysReadAsEmptyStringsNextToTheFlags(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = ''): string {
+				return $default;
+			}
+		);
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->with('admin')->willReturn(true);
+
+		$settings = $this->service->getSettings();
+
+		self::assertSame('', $settings['register']);
+		self::assertSame('', $settings['rgs_template']);
+		self::assertTrue($settings['openregisters']);
+		self::assertTrue($settings['isAdmin']);
+		foreach ($settings as $key => $value) {
+			if (in_array($key, ['openregisters', 'isAdmin'], true) === false) {
+				self::assertSame('', $value, $key.' must read as an empty string when unset');
+			}
+		}
+	}//end testUnsetManagedKeysReadAsEmptyStringsNextToTheFlags()
+
+	/**
+	 * A managed key is stored as a string and the refreshed config is returned.
+	 *
+	 * @return void
+	 */
+	public function testAManagedKeyIsStoredAsAStringAndTheConfigIsRefreshed(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+
+		$settings = $this->service->updateSettings(['register' => 'shillinq', 'administration_id' => 42]);
+
+		self::assertSame('shillinq', $stored['register']);
+		self::assertSame('42', $stored['administration_id']);
+		self::assertSame('shillinq', $settings['register']);
+		self::assertSame('42', $settings['administration_id']);
+	}//end testAManagedKeyIsStoredAsAStringAndTheConfigIsRefreshed()
+
+	/**
 	 * The checkout's return address is an operator setting: an absolute https
 	 * address or empty is stored and read back; plain http, a script URL and a
 	 * relative path are refused and nothing is written (REQ-SPPI-010).
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 */
 	public function testThePortalReturnAddressIsStoredOnlyWhenHttps(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);
@@ -174,7 +234,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	public function testTheSandboxPaymentsSwitchIsStoredAsTrueOrFalse(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);
@@ -217,7 +277,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payment-term-default-14/specs/bookkeeping-accounts-receivable-core/spec.md
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
 	 */
 	public function testTheDefaultPaymentTermIsStoredAsWholeDaysOrRefused(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);
@@ -253,6 +313,48 @@ class SettingsServiceTest extends TestCase {
 
 		self::assertArrayNotHasKey(key: 'register', array: $stored, message: 'a refused save must write nothing at all');
 	}//end testTheDefaultPaymentTermIsStoredAsWholeDaysOrRefused()
+
+	/**
+	 * The reporting year is stored as four digits, or empty for the current
+	 * calendar year; anything else is refused and nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
+	 */
+	public function testTheReportingYearIsStoredAsFourDigitsOrRefused(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+
+		foreach ([['2026', '2026'], [2025, '2025'], ['', '']] as [$sent, $expected]) {
+			$settings = $this->service->updateSettings(data: [SettingsService::FISCAL_YEAR_KEY => $sent]);
+			self::assertSame(expected: $expected, actual: $stored[SettingsService::FISCAL_YEAR_KEY]);
+			self::assertSame(expected: $expected, actual: $settings[SettingsService::FISCAL_YEAR_KEY]);
+		}
+
+		foreach (['abc', '26', '20266', '2026-27'] as $refused) {
+			try {
+				$this->service->updateSettings(data: [SettingsService::FISCAL_YEAR_KEY => $refused, 'register' => 'other']);
+				self::fail(message: 'stored a reporting year of ' . $refused);
+			} catch (\InvalidArgumentException $e) {
+				self::assertStringContainsString(needle: 'four digits', haystack: $e->getMessage());
+			}
+		}
+
+		self::assertArrayNotHasKey(key: 'register', array: $stored, message: 'a refused save must write nothing at all');
+	}//end testTheReportingYearIsStoredAsFourDigitsOrRefused()
 
 	/**
 	 * The reminder days are stored largest first; a list that is not whole
@@ -467,7 +569,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	public function testSeedDefaultAdministrationFailsWhenOpenRegisterUnavailable(): void {
 		$this->appManager->expects($this->once())
@@ -491,7 +593,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	public function testDefaultAdministrationSeedFileIsValid(): void {
 		$seedPath = __DIR__ . '/../../../lib/Settings/seeds/administraties/default.json';
@@ -527,7 +629,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testReadDefaultAdministrationCodeReturnsSeedFileValue(): void {
 		$reflection = new \ReflectionMethod(SettingsService::class, 'readDefaultAdministrationCode');
@@ -544,7 +646,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
 	 */
 	public function testSeedDefaultAdministrationResolvesObjectService(): void {
 		$this->appManager->expects($this->once())
@@ -574,11 +676,11 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-5
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-6
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-7
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-8
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-9
 	 */
 	public function testMultiAdministratieRegisterFragmentDeclaresSchemas(): void {
 		$fragmentPath = __DIR__ . '/../../../lib/Settings/register.d/bookkeeping-multi-administratie.json';
@@ -611,7 +713,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-1
 	 */
 	public function testMultiAdministratieSchemasNotInMonolith(): void {
 		$monolithPath = __DIR__ . '/../../../lib/Settings/shillinq_register.json';
@@ -1114,7 +1216,7 @@ class SettingsServiceTest extends TestCase {
 		$this->appManager->method('isInstalled')->willReturn(true);
 		$this->appManager->method('isEnabledForUser')->willReturn(true);
 		$templates = $this->createMock(ChartTemplateService::class);
-		$templates->method('seedFromTemplate')->willThrowException(new \InvalidArgumentException('Template not found.'));
+		$templates->method('seedFromTemplate')->willThrowException(new \OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException(slug: 'chart-template-not-found', message: 'Template not found.'));
 		$this->container->method('get')->willReturn($templates);
 
 		$result = $this->service->seedRgsTemplate(templateVariant: 'office:gone', administrationId: 'adm-plein');

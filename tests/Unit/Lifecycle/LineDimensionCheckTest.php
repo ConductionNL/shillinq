@@ -27,15 +27,19 @@ use OCA\Shillinq\Lifecycle\LineDimensionCheck;
 use OCA\Shillinq\Lifecycle\PostingRefusedException;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A line's cost centre, cost carrier and project must be active dimensions of
  * the administration on the posting date; the refusal names line and code.
- *
- * @covers \OCA\Shillinq\Lifecycle\LineDimensionCheck
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\LineDimensionCheck::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class LineDimensionCheckTest extends TestCase {
 
 	/**
@@ -110,11 +114,10 @@ final class LineDimensionCheckTest extends TestCase {
 	}//end refusals()
 
 	/**
-	 * @dataProvider refusals
-	 *
 	 * @param array<string,string> $codes   The codes on line 2.
 	 * @param string               $message The refusal.
 	 */
+	#[DataProvider('refusals')]
 	public function testACodeThatIsNoActiveDimensionOfItsKindIsRefused(array $codes, string $message): void {
 		$this->expectException(PostingRefusedException::class);
 		$this->expectExceptionMessage($message);

@@ -16,8 +16,6 @@
  *
  * @spec openspec/changes/archive/2026-11-24-budget-charts/specs/budget-charts/spec.md#req-bch-003
  *
- * @covers \OCA\Shillinq\Controller\ChartSeriesQuery
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -28,8 +26,10 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\ChartSeriesQuery;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Controller\ChartSeriesQuery::class)]
 final class ChartSeriesQueryTest extends TestCase {
 	private function query(array $params): ChartSeriesQuery {
 		$request = $this->createMock(IRequest::class);

@@ -99,6 +99,39 @@ class SourceInvariantScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: src/store/modules/object.js no longer exists.
+     *
+     * @return void
+     */
+    public function testTheRetiredObjectStoreFileIsGone(): void
+    {
+        $this->assertDirectoryExists(directory: $this->root() . '/src/store/modules');
+        $this->assertFileDoesNotExist(filename: $this->root() . '/src/store/modules/object.js');
+    }
+
+    /**
+     * Scenario: The fixed register passes with exactly one Contract and one RevenueContract.
+     *
+     * @return void
+     */
+    public function testEachContractSlugHasExactlyOneFullDefinition(): void
+    {
+        $declared = ['Contract' => [], 'RevenueContract' => []];
+        foreach (glob($this->root() . '/lib/Settings/register.d/*.json') as $path) {
+            $schemas = $this->register(path: substr($path, strlen($this->root()) + 1))['components']['schemas'] ?? [];
+            foreach (array_keys($declared) as $slug) {
+                $schema = $schemas[$slug] ?? null;
+                if (is_array($schema) === true && isset($schema['type'], $schema['required']) === true) {
+                    $declared[$slug][] = basename($path);
+                }
+            }
+        }
+
+        $this->assertSame(expected: ['contract-lifecycle-management.json'], actual: $declared['Contract']);
+        $this->assertSame(expected: ['bookkeeping-ifrs15-revenue.json'], actual: $declared['RevenueContract']);
+    }
+
+    /**
      * Scenario: No raw fetch remains in the object-store code path.
      *
      * @return void
@@ -170,18 +203,18 @@ class SourceInvariantScenariosTest extends TestCase
     /**
      * Scenario: The dead fallbackGuard/guard keys no longer appear in the register source.
      *
+     * Both aggregations that carried them are gone: the engine runs neither, and
+     * TransactionSampleService and RateCardResolver do the work (shillinq#4343).
+     *
      * @return void
      */
     public function testTheDeadGuardKeysAreGoneFromTheTwoAggregations(): void
     {
         $base = $this->register(path: 'lib/Settings/shillinq_register.json');
-        $resolveRate = $base['components']['schemas']['RateSchedule']['x-openregister-aggregations']['resolveRate'];
-        $this->assertArrayHasKey(key: 'tierPrecedence', array: $resolveRate, message: 'this is the rate-lookup aggregation');
-        $this->assertArrayNotHasKey(key: 'fallbackGuard', array: $resolveRate);
+        $this->assertArrayNotHasKey(key: 'resolveRate', array: $base['components']['schemas']['RateSchedule']['x-openregister-aggregations']);
+        $this->assertArrayNotHasKey(key: 'steekproef', array: $base['components']['schemas']['GLTransaction']['x-openregister-aggregations']);
 
         $pack = $this->register(path: 'lib/Settings/register.d/add-shillinq-rekenkamer-audit-pack.json');
-        $steekproef = $pack['components']['schemas']['GLTransaction']['x-openregister-aggregations']['steekproef'];
-        $this->assertArrayHasKey(key: 'filter', array: $steekproef, message: 'this is the sample aggregation');
-        $this->assertArrayNotHasKey(key: 'guard', array: $steekproef);
+        $this->assertArrayNotHasKey(key: 'steekproef', array: $pack['components']['schemas']['GLTransaction']['x-openregister-aggregations']);
     }
 }

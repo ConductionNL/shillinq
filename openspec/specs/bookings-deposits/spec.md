@@ -164,6 +164,8 @@ New nested object:
 - **THEN** Order.state automatically transitions to cancelled
 - **AND** cancellation email is sent to customer
 
+@e2e exclude covered by DepositFailureCancelsOrderTest::testAFailedDepositCancelsItsPendingPaymentOrder (phpunit): a failed gateway outcome runs the BookingOrder `cancelUnpaid` transition (pending_payment to cancelled) on the order that carries the deposit's orderId; the cancellation notice is declared on that transition (`x-openregister-notifications.onCancelledUnpaid`), and an order that is no longer pending payment, an authorised deposit or a replayed failure cancels nothing
+
 ### Requirement: REQ-DP-005: Payment-Link Generation
 
 **Requirement:** DepositPayment MUST have a calculated `paymentLink` field (per `x-openregister-calculations`) that generates a customer-facing payment URL.

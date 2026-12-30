@@ -98,7 +98,7 @@ class PurchaseOrderController extends Controller {
 	 *                      401 anonymous; 404 on cross-tenant; 500 without stack trace.
 	 *
 	 * @spec openspec/specs/bookkeeping-purchase-order-core/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\UrenPrognoseService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -21,9 +22,8 @@ use ReflectionMethod;
 
 /**
  * The holiday-month map before it is split into named steps.
- *
- * @covers \OCA\Shillinq\Service\UrenPrognoseService
  */
+#[CoversClass(\OCA\Shillinq\Service\UrenPrognoseService::class)]
 final class UrenPrognoseHolidayMonthsTest extends TestCase {
 
 	/**

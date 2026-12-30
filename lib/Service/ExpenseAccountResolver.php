@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.1
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  * Every answer has the same shape: the account number or null, where it came
  * from, and why it is null when it is.
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.1
  */
 final class ExpenseAccountResolver {
 	/**
@@ -125,7 +125,7 @@ final class ExpenseAccountResolver {
 	 *
 	 * @return array{account: string|null, source: string, reason: string} The answer.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.1
 	 */
 	public function forReceipt(array $receipt): array {
 		$line = $this->lineName(receipt: $receipt);
@@ -165,7 +165,7 @@ final class ExpenseAccountResolver {
 	 *
 	 * @return array{account: string|null, source: string, reason: string} The answer.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.1
 	 */
 	public function forMileage(string $administrationId): array {
 		return $this->setting(administrationId: $administrationId, setting: self::MILEAGE_ACCOUNT, purpose: 'mileage');
@@ -178,7 +178,7 @@ final class ExpenseAccountResolver {
 	 *
 	 * @return array{account: string|null, source: string, reason: string} The answer.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.1
 	 */
 	public function forPerDiem(string $administrationId): array {
 		return $this->setting(administrationId: $administrationId, setting: self::PER_DIEM_ACCOUNT, purpose: 'per diem');
@@ -191,7 +191,7 @@ final class ExpenseAccountResolver {
 	 *
 	 * @return array{account: string|null, source: string, reason: string} The answer.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.1
 	 */
 	public function payable(string $administrationId): array {
 		return $this->setting(administrationId: $administrationId, setting: self::PAYABLE_ACCOUNT, purpose: 'expense payable');

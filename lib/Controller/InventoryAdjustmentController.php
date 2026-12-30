@@ -86,7 +86,7 @@ class InventoryAdjustmentController extends Controller {
 	 * No guard change needed.
 	 *
 	 * @spec openspec/specs/inventory-accounting-correctness/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -122,7 +122,7 @@ class InventoryAdjustmentController extends Controller {
 	 * the caller-verified `administrationId`. No guard change needed.
 	 *
 	 * @spec openspec/specs/inventory-accounting-correctness/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

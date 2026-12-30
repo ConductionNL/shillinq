@@ -83,6 +83,7 @@ Schema.org annotation: `schema:DigitalDocument` (per shillinq
 config.yaml `rules.specs`).
 
 #### Scenario: Schema validator accepts a foreign-currency receipt
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAForeignCurrencyReceiptValidatesAndConvertsAtTheRate (phpunit) — the test validates a 45.00 USD receipt carrying exchangeRate 0.92 against the Receipt schema and evaluates the declared conversion to 41.40, both currencies kept on the object; mutation-checked -->
 
 - **GIVEN** the schema
 - **WHEN** a receipt with `{amount: 45.00, currency: "USD", exchangeRate: 0.92}` is saved
@@ -157,18 +158,21 @@ Schema.org annotation: `schema:Offer` per existing `PerDiem`
 definition in ADR-000.
 
 #### Scenario: Per-diem auto-calculates allowance
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testThePerDiemAllowanceIsTheNightsTimesTheMasterRate (phpunit) — the allowance is a calculation declared on the PerDiem schema; the test evaluates it for 2 nights at the 125.00 master rate and asserts 250.00; mutation-checked -->
 
 - **GIVEN** the schema and master rate: 2026 NL = €125/day
 - **WHEN** a `PerDiem` with `{travelStartDate: "2026-06-01", travelEndDate: "2026-06-03", nightCount: 2, country: "NL", dailyRate: 125.00}` is saved
 - **THEN** `allowanceAmount` MUST be auto-set to `2 × 125.00 = 250.00` EUR.
 
 #### Scenario: Night count mismatch is warned but not rejected
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testANightCountThatDoesNotMatchTheDatesIsWarnedAboutNotRejected (phpunit) — the warning is a calculation of severity warning on the PerDiem schema; the test asserts the warning text for an off-by-one night count, null for a matching one, and that the object still passes schema validation; mutation-checked -->
 
 - **GIVEN** a `PerDiem` with `travelStartDate` and `travelEndDate` spanning 3 calendar days
 - **WHEN** `nightCount: 2` is entered (off by 1 night)
 - **THEN** validation MUST issue a warning (not an error); operator may override.
 
 #### Scenario: Invalid country code is rejected
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAnUnknownCountryCodeIsRejectedAndAValidOneStillPasses (phpunit) — the country is an enum of the ISO 3166-1 alpha-2 codes on the PerDiem schema; the test validates country XX and asserts the error, and asserts NL, DE, US and ZW pass -->
 
 - **GIVEN** the schema
 - **WHEN** a `PerDiem` with `country: "XX"` is saved
@@ -200,6 +204,7 @@ The system SHALL satisfy this requirement: The `ExpenseClaimEntry` schema SHALL 
 Schema.org annotation: `schema:Invoice`.
 
 #### Scenario: Claim auto-sums line totals
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAClaimTotalIsTheSumOfItsReceiptsMileageAndPerDiem (phpunit) — the total is the claimTotalAmount aggregation declared on ExpenseClaimEntry; the test applies its sources to a receipt of 50.00, mileage of 31.50 and a per-diem of 250.00 and asserts 331.50, with another claim's receipt left out -->
 
 - **GIVEN** a claim with:
   - Receipt €50.00
@@ -209,6 +214,7 @@ Schema.org annotation: `schema:Invoice`.
 - **THEN** `totalAmount` MUST be auto-set to €331.50.
 
 #### Scenario: Empty claim is rejected
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/ExpenseClaimGuardTest.php::testRequireCostCentresAndItemsDeniesEmptyClaim (phpunit) — the submit precondition requireCostCentresAndItems refuses a claim with no receipt, mileage or per-diem and permits one with a single item (testRequireCostCentresAndItemsPermitsAClaimWithOneItem) -->
 
 - **GIVEN** a claim with no receipts, mileage, or per-diem
 - **WHEN** the operator attempts to submit

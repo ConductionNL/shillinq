@@ -63,7 +63,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-contribution/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
  */
 
@@ -100,7 +100,7 @@ use Throwable;
  * rows of `salesInvoices` / `paymentRequests` (REQ-SPPI-006). `supplier` /
  * `accountant` manifests keep empty `actions` — the write leg is customer-only.
  *
- * @spec openspec/changes/portal-contribution/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
  * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-006)
  *
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Pre-existing debt (issue
@@ -139,6 +139,40 @@ class PortalContributionProvider {
 	}//end invoiceDocuments()
 
 	/**
+	 * The public index items shillinq offers every portal: its catalogue
+	 * products that are public and valid today, as items of type `plans`.
+	 * portaliq probes for this method by name.
+	 *
+	 * @param string $portal The portal asking; every portal reads the same catalogue.
+	 *
+	 * @return array<int, array<string, mixed>> The `plans` items, empty when the catalogue cannot be read.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The portal is part of portaliq's call.
+	 *
+	 * @spec openspec/changes/package-catalogue-plans/specs/package-catalogue/spec.md#requirement-a-public-catalogue-product-is-served-to-the-portal-as-a-plan-or-an-option-req-pcp-001
+	 */
+	public function getPublicIndex(string $portal=''): array {
+		$rows = (new CatalogueProducts(container: $this->container))->publicRows();
+
+		return (new PublicPlans())->items(rows: $rows, today: gmdate('Y-m-d'));
+	}//end getPublicIndex()
+
+	/**
+	 * The public index kinds shillinq declares: `plans`.
+	 *
+	 * @param string $portal The portal asking.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The portal is part of portaliq's call.
+	 *
+	 * @spec openspec/changes/package-catalogue-plans/specs/package-catalogue/spec.md#requirement-the-plans-kind-is-declared-req-pcp-002
+	 */
+	public function getPublicIndexKinds(string $portal=''): array {
+		return [(new PublicPlans())->kind()];
+	}//end getPublicIndexKinds()
+
+	/**
 	 * The audiences this provider contributes to (contract v2, preferred).
 	 *
 	 * The registry probes for this method first; the audience vocabulary is
@@ -173,7 +207,7 @@ class PortalContributionProvider {
 	 *
 	 * @return string The audience identifier.
 	 *
-	 * @spec openspec/changes/portal-contribution/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
 	 */
 	public function getAudience(): string {
 		return 'customer';
@@ -193,7 +227,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null The manifest, or null when not contributing.
 	 *
-	 * @spec openspec/changes/portal-contribution/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
 	 */
 	public function getContribution(array $subject): ?array {
 		$audience = $subject['audience'] ?? '';
@@ -225,20 +259,27 @@ class PortalContributionProvider {
 
 	/**
 	 * The rows a site reads for an audience, not pages of their own: a
-	 * client's payment term and strip cards.
+	 * client's payment term, strip cards and subscription limits.
 	 *
 	 * @param string $audience The subject's audience.
 	 *
 	 * @return list<array<string, mixed>> The collections.
 	 *
-	 * @spec openspec/changes/portal-client-strip-cards/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
+	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/client-support-hours/specs/portal-contribution/spec.md
 	 */
 	private static function siteRows(string $audience): array {
 		if ($audience !== 'client') {
 			return [];
 		}
 
-		return [self::CLIENT_BILLING_COLLECTION, self::CLIENT_STRIP_CARDS_COLLECTION];
+		return [
+			self::CLIENT_BILLING_COLLECTION,
+			self::CLIENT_STRIP_CARDS_COLLECTION,
+			self::CLIENT_SUPPORT_HOURS_COLLECTION,
+			self::CLIENT_SUBSCRIPTIONS_COLLECTION,
+		];
 	}//end siteRows()
 
 	/**
@@ -249,7 +290,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null The manifest.
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	private function manifestFor(string $audience): ?array {
 		return match ($audience) {
@@ -276,7 +317,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The manifest in the reader's language.
 	 *
-	 * @spec openspec/changes/portal-words-in-the-readers-language/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function inReadersLanguage(array $manifest): array {
 		if ($this->l10nFactory === null) {
@@ -497,7 +538,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>> The pages.
 	 *
-	 * @spec openspec/changes/portal-pages-in-dutch-groups/specs/portal-contribution/spec.md#requirement-every-portal-page-names-its-menu-group-in-dutch
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-portal-page-names-its-menu-group-in-dutch
 	 */
 	private function pagesFor(array $collections, string $group): array {
 		$pages = [];
@@ -601,9 +642,9 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The parent manifest.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
 	 */
 	private function parentManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;
@@ -664,18 +705,50 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The client manifest.
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/portal-client-payment-term/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function clientManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;
 
 		$manifest['label'] = 'Invoices';
-		$manifest['collections'] = $this->invoiceCollections(collections: $manifest['collections'], scoped: [$this, 'clientScoped']);
+		$manifest['collections'] = array_map(
+			[$this, 'withDescription'],
+			$this->invoiceCollections(collections: $manifest['collections'], scoped: [$this, 'clientScoped'])
+		);
 		$manifest['actions'] = [];
 
 		return $manifest;
 	}//end clientManifest()
+
+	/**
+	 * A client's invoice list says what each invoice is for: `invoiceNote`
+	 * as the Description column after the due date (board conduction/PtInvoices).
+	 *
+	 * @param array<string, mixed> $collection A client collection.
+	 *
+	 * @return array<string, mixed> The collection, with the description for sales invoices.
+	 *
+	 * @spec openspec/changes/client-invoice-description/specs/portal-contribution/spec.md
+	 */
+	private function withDescription(array $collection): array {
+		if ($collection['id'] !== 'salesInvoices') {
+			return $collection;
+		}
+
+		$collection['fields'][] = 'invoiceNote';
+		$columns = [];
+		foreach ($collection['columns'] as $column) {
+			$columns[] = $column;
+			if ($column['field'] === 'dueDate') {
+				$columns[] = ['field' => 'invoiceNote', 'label' => 'Description', 'render' => 'text'];
+			}
+		}
+
+		$collection['columns'] = $columns;
+
+		return $collection;
+	}//end withDescription()
 
 	/**
 	 * A client collection scoped by the linked client organisation: its rows'
@@ -686,7 +759,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	private function clientScoped(array $collection): array {
 		return $this->customerJoined(collection: $collection, claim: self::CLIENT_SCOPE_CLAIM);
@@ -701,7 +774,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	private function invoiceCollections(array $collections, callable $scoped): array {
 		$invoices = array_filter(
@@ -722,7 +795,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-client-invoices/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-invoices-billed-to-its-organisation
 	 */
 	private function customerJoined(array $collection, string $claim): array {
 		$collection['scopeField'] = self::COMPANY_OWNER_FIELDS[$collection['id']];
@@ -834,7 +907,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The supplier manifest.
 	 *
-	 * @spec openspec/changes/portal-contribution/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-portal-contribution/tasks.md
 	 */
 	private function supplierManifest(): array {
 		return self::SUPPLIER_MANIFEST;

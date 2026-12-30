@@ -31,15 +31,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * REQ-011: the draw action, refused outside the caller's administrations.
- *
- * @covers \OCA\Shillinq\Controller\AuditSampleController
  */
+#[CoversClass(\OCA\Shillinq\Controller\AuditSampleController::class)]
 class AuditSampleControllerTest extends TestCase {
 
 	/**
@@ -179,7 +179,10 @@ class AuditSampleControllerTest extends TestCase {
 	public function testFailuresAreTranslated(): void {
 		$refused = $this->controller(['protocol_id' => 'prot-1', 'size' => '11'], failure: new DomainException('A sample must hold between 1 and 10 lines; 11 were asked.'))->draw();
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
-		$this->assertSame(['error' => 'A sample must hold between 1 and 10 lines; 11 were asked.'], $refused->getData());
+		$this->assertSame(
+			['message' => 'A sample must hold between 1 and 10 lines; 11 were asked.', 'error' => 'audit-sample-refused'],
+			$refused->getData()
+		);
 
 		$failed = $this->controller(['protocol_id' => 'prot-1', 'size' => '3'], failure: new RuntimeException('database gone'))->draw();
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $failed->getStatus());

@@ -188,8 +188,9 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 			return;
 		}
 
-		throw new RuntimeException(
-			sprintf(
+		throw new VatSuppletieRefusedException(
+			slug: 'vat-return-not-filed',
+			message: sprintf(
 				'VATReturn %s is %s; only a filed (submitted or later) return can be checked for drift.',
 				$vatReturnId,
 				$this->statusLabel(status: $status)
@@ -304,7 +305,7 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
 	 */
 	public function correctionTotal(array $correction): float {
 		return $this->netCorrection(deltas: $this->snapshotDeltas(correction: $correction));
@@ -322,8 +323,9 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	private function fetchDetectedCorrection(string $vatCorrectionId): array {
 		$correction = $this->fetchCorrection(vatCorrectionId: $vatCorrectionId);
 		if ((string)($correction['state'] ?? '') !== 'draft' || ($correction['preparedAt'] ?? null) !== null) {
-			throw new RuntimeException(
-				sprintf('VatCorrection %s is not in the detected sub-state (draft, unprepared).', $vatCorrectionId)
+			throw new VatSuppletieRefusedException(
+				slug: 'vat-correction-not-detected',
+				message: sprintf('VatCorrection %s is not in the detected sub-state (draft, unprepared).', $vatCorrectionId)
 			);
 		}
 
@@ -946,7 +948,7 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 		);
 
 		if ($correction === null) {
-			throw new RuntimeException(sprintf('VatCorrection %s not found', $vatCorrectionId));
+			throw new VatSuppletieRefusedException(slug: 'vat-correction-not-found', message: sprintf('VatCorrection %s not found', $vatCorrectionId));
 		}
 
 		return $correction->jsonSerialize();

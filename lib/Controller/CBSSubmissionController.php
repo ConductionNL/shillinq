@@ -32,8 +32,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-cbs-bestanden-extended/specs.md
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-cbs-bestanden-extended/specs.md
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  */
 
 declare(strict_types=1);
@@ -62,7 +62,7 @@ use Psr\Log\LoggerInterface;
 /**
  * CBS Submission CRUD + lifecycle controller.
  *
- * @spec openspec/changes/bookkeeping-cbs-bestanden-extended/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-cbs-bestanden-extended/specs.md
  */
 class CBSSubmissionController extends Controller {
 	/**
@@ -111,7 +111,7 @@ class CBSSubmissionController extends Controller {
 	 *
 	 * @return JSONResponse|null A 401 response when unauthenticated, null when ok.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function requireUser(): ?JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -147,7 +147,7 @@ class CBSSubmissionController extends Controller {
 	 *
 	 * @return JSONResponse|null A 403 response when the caller is not a member, null when ok.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function requireAdministrationAccess(string $administrationId): ?JSONResponse {
 		$uid = (string)($this->userSession->getUser()?->getUID() ?? '');
@@ -182,7 +182,7 @@ class CBSSubmissionController extends Controller {
 	 *                      explicit `administrationId` filter names an
 	 *                      administration the caller is not a member of.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -215,7 +215,7 @@ class CBSSubmissionController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function filterAccessRefusal(string $reqAdministrationId): JSONResponse|null {
 		if ($reqAdministrationId !== '') {
@@ -237,7 +237,7 @@ class CBSSubmissionController extends Controller {
 	 *
 	 * @return array{submissions: list<array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function listSubmissions(array $filters, string $reqAdministrationId): array {
 		$submissions = array_map(
@@ -285,7 +285,7 @@ class CBSSubmissionController extends Controller {
 	 *                      403 when the caller is not a member of the
 	 *                      submission's administration; 404 when missing.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]
 	public function show(string $id): JSONResponse {
@@ -312,7 +312,7 @@ class CBSSubmissionController extends Controller {
 	 *
 	 * @return JSONResponse 201 on success; 400 on missing required field.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
@@ -372,7 +372,7 @@ class CBSSubmissionController extends Controller {
 	 *                      member of the submission's administration; 422
 	 *                      on validation failure.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
@@ -414,7 +414,7 @@ class CBSSubmissionController extends Controller {
 	 *                      submission's administration; 409 when not in
 	 *                      draft state.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $id): JSONResponse {
@@ -449,7 +449,7 @@ class CBSSubmissionController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function validationRefusal(array $body): JSONResponse|null {
 		if (($body['status'] ?? '') === 'validated') {
@@ -481,7 +481,7 @@ class CBSSubmissionController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function deleteConflict(array $existing): JSONResponse|null {
 		$status = (string)($existing['status'] ?? '');
@@ -510,7 +510,7 @@ class CBSSubmissionController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the regenerated submission; 400/403/404/409.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]
 	public function generate(string $id): JSONResponse {
@@ -723,17 +723,14 @@ class CBSSubmissionController extends Controller {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$serialized = $row->jsonSerialize();
-			if (is_array($serialized) === true) {
-				return $serialized;
+		foreach (['jsonSerialize', 'getObject'] as $reader) {
+			if (is_object($row) === false || method_exists($row, $reader) === false) {
+				continue;
 			}
-		}
 
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$inner = $row->getObject();
-			if (is_array($inner) === true) {
-				return $inner;
+			$out = $row->$reader();
+			if (is_array($out) === true) {
+				return $out;
 			}
 		}
 

@@ -104,6 +104,7 @@ based on the mandate's previous collection states. Operator input of
 Schema.org annotation: `schema:PaymentMethod` or `schema:FinancialProduct`.
 
 #### Scenario: First recurring collection defaults to FRST
+<!-- @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitBatchServiceTest.php::testARecurringMandateWithoutAnyCollectionIsCollectedAsFirst (phpunit) — the batch proposal sets the sequence type itself, with no input to override it; the test proposes a collection on a recurring mandate that has no collection and asserts FRST on the batch and on the collection; mutation-checked -->
 
 - **GIVEN** a recurring mandate with no previous collections
 - **WHEN** a collection is scheduled for `requestedCollectionDate: 2026-07-15`
@@ -172,24 +173,35 @@ days for FRST/OOFF, D-2 business days for RCUR/FNAL) and the SDD B2B
 window (D-1 business day for all sequence types) when generating a batch.
 A "business day" is any day except Saturday, Sunday, and Dutch public
 holidays.
+The lead time is the number of business days strictly between the
+generation date and the collection date; a generation date on or after the
+collection date is refused.
 
-#### Scenario: FRST within window is accepted
+#### Scenario: FRST too close to the collection date is refused
+
+@e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testFrstCoreTooLate (phpunit): the guard is a server-side rule with no screen of its own
 
 - **GIVEN** a FRST collection in a CORE batch with `requestedCollectionDate: 2026-07-15` (a Wednesday)
-- **WHEN** the bookkeeper attempts batch generation on 2026-07-10 (a Thursday, which is 3 business days before due)
-- **THEN** the system MUST block with error code `sdd.submission.window.late`, indicate the latest valid generation date was 2026-07-09 (D-5 counting back from Wednesday), and refuse the batch.
+- **WHEN** the bookkeeper attempts batch generation on 2026-07-10 (a Friday)
+- **THEN** the system MUST refuse the batch, because only 2 business days lie strictly between the two dates (Monday 13th and Tuesday 14th) and a FRST needs 5.
+- **AND** the same batch generated on Friday 2026-07-03 MUST be accepted (`testFrstCoreWithinWindow`).
 
 #### Scenario: RCUR at D-2 boundary is accepted
 
-- **GIVEN** a RCUR collection in a CORE batch with `requestedCollectionDate: 2026-07-15` (Wednesday)
-- **WHEN** the bookkeeper generates a batch on 2026-07-13 (Monday, which is 2 business days counting back: Friday 12th, Monday 13th would be 1; recalc: Wed 15 - 2 bus days = Mon 13)
-- **THEN** the system MUST accept the batch (2 business days lead time satisfied).
+@e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testRcurCoreAtBoundary (phpunit): the guard is a server-side rule with no screen of its own
 
-#### Scenario: B2B collection with D-1 lead time is accepted
+- **GIVEN** a RCUR collection in a CORE batch with `requestedCollectionDate: 2026-07-15` (Wednesday)
+- **WHEN** the bookkeeper generates a batch on 2026-07-10 (Friday)
+- **THEN** the system MUST accept the batch: the business days strictly between the two dates are Monday 13th and Tuesday 14th, which meets the required 2.
+
+#### Scenario: B2B collection needs one business day between
+
+@e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testB2bOneBusinessDay (phpunit): the guard is a server-side rule with no screen of its own
 
 - **GIVEN** a B2B collection with `requestedCollectionDate: 2026-07-15` (Wednesday)
-- **WHEN** the bookkeeper generates a batch on 2026-07-14 (Tuesday, 1 business day lead time)
+- **WHEN** the bookkeeper generates a batch on 2026-07-13 (Monday, with Tuesday 14th strictly between)
 - **THEN** the system MUST accept.
+- **AND** a batch generated on Tuesday 2026-07-14, with no business day between, MUST be refused.
 
 ### REQ-SDD-005: pain.008.001.02 generation and validation
 
@@ -226,6 +238,7 @@ The `DirectDebitBatch` schema SHALL declare:
 - Carry debtor BIC if `debtorBic IS NOT NULL`; BIC is mandatory for non-EEA destinations
 
 #### Scenario: Valid 3-collection batch generates and validates
+<!-- @e2e exclude covered by tests/Unit/Receivables/SepaPain008GeneratorTest.php::testThreeCollectionsWriteOnePaymentInstructionWithTheCreditorSchemeAndTheirSum (phpunit) — the generator writes the file from a batch of three collections totalling 247.50 and the test asserts the XSD validation, a single PmtInf, SchmeNm/Prtry SEPA, CtrlSum 247.50 and NbOfTxs 3; mutation-checked -->
 
 - **GIVEN** a batch with 3 active collections totaling EUR 247.50 with valid mandates, pre-notifications, and IBANs
 - **WHEN** the batch is generated

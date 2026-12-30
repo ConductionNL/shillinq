@@ -23,12 +23,11 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\ReportTable;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Reporting\ReportTableCell
- * @covers \OCA\Shillinq\Reporting\ReportTable
- */
+#[CoversClass(\OCA\Shillinq\Reporting\ReportTableCell::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\ReportTable::class)]
 final class ReportTableCellTest extends TestCase {
 
 	public function testAddTextFillsOnlyItsOwnCellAndDefaultsTheStyle(): void {

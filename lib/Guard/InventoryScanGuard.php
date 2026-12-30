@@ -40,7 +40,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T1.2
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -58,9 +58,11 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the save (CWE-863).
  *
- * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T1.2
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  */
 class InventoryScanGuard {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Operation types this guard recognises.
@@ -82,15 +84,6 @@ class InventoryScanGuard {
 	}//end __construct()
 
 	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
-
-	/**
 	 * Save precondition for the MobileScanOperation schema.
 	 *
 	 * Runs the full create-time validation chain. Returns true only when every
@@ -103,7 +96,7 @@ class InventoryScanGuard {
 	 *
 	 * @return bool True when the operation may be saved.
 	 *
-	 * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T1.2
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function validateOperation(array $operation): bool {
 		try {

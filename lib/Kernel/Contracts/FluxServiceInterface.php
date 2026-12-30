@@ -52,7 +52,7 @@ interface FluxServiceInterface {
 	 *   rows: array<int,array<string,mixed>>
 	 * } Narrative structure.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function buildNarrative(array $items, string $periodId): array;
 
@@ -63,7 +63,7 @@ interface FluxServiceInterface {
 	 *
 	 * @return string Markdown text.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function renderNarrativeMarkdown(array $narrative): string;
 
@@ -103,7 +103,7 @@ interface FluxServiceInterface {
 	 *   items: array<int, array<string, mixed>>
 	 * } Run summary.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function run(array $inputs): array;
 }//end interface

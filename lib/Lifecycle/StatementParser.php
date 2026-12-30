@@ -32,15 +32,15 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md#req-br-003
- * @spec openspec/changes/add-shillinq-bank-reconciliation/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-bank-reconciliation/tasks.md#task-10
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\StatementParserInterface;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
  * Bank statement parser + reconciliation-complete guard.
  *
  * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md#req-br-003
- * @spec openspec/changes/add-shillinq-bank-reconciliation/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-bank-reconciliation/tasks.md#task-10
  */
 class StatementParser implements StatementParserInterface {
 	/**
@@ -80,7 +80,7 @@ class StatementParser implements StatementParserInterface {
 	 * @return array<int,array<string,mixed>> Normalised BankStatementLine field maps.
 	 *
 	 * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md#req-br-003
-	 * @spec openspec/changes/add-shillinq-bank-reconciliation/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-bank-reconciliation/tasks.md#task-10
 	 */
 	public function parse(string $contents, string $format): array {
 		try {
@@ -115,15 +115,12 @@ class StatementParser implements StatementParserInterface {
 	 * @return bool True when every line is matched or routed-to-suspense.
 	 *
 	 * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md#req-br-003
-	 * @spec openspec/changes/add-shillinq-bank-reconciliation/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-bank-reconciliation/tasks.md#task-10
 	 */
 	public function allLinesResolved(string $statementId): bool {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-			if ($register === '') {
-				$register = 'shillinq';
-			}
+			$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 			$unmatched = $objectService
 				->setRegister($register)

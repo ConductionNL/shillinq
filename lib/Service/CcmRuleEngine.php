@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Throwable;
  * per operator — would be far harder to audit against the spec's single
  * operator table).
  *
- * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
@@ -176,7 +176,7 @@ class CcmRuleEngine {
 	 *
 	 * @throws \InvalidArgumentException When the DSL contains an unknown operator or bad shape.
 	 *
-	 * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
 	 *
 	 */
 	public function validateDsl(array $dsl): bool {
@@ -264,7 +264,7 @@ class CcmRuleEngine {
 	 *
 	 * @throws \InvalidArgumentException When the rule has no/invalid ruleLogic.
 	 *
-	 * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
 	 */
 	public function compileRule(array $rule): array {
 		$cacheKey = $this->cacheKey(rule: $rule);
@@ -297,7 +297,7 @@ class CcmRuleEngine {
 	 *
 	 * @return array{fired:bool,diagnostics:array<string,mixed>} The evaluation outcome.
 	 *
-	 * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
 	 */
 	public function evaluate(array $ast, array $context): array {
 		$this->diagnostics = [];
@@ -326,7 +326,7 @@ class CcmRuleEngine {
 	 *
 	 * @return array{fired:bool,diagnostics:array<string,mixed>} The evaluation outcome.
 	 *
-	 * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
 	 */
 	public function evaluateRule(array $rule, array $context): array {
 		try {
@@ -349,7 +349,7 @@ class CcmRuleEngine {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
 	 */
 	public function invalidate(array $rule): void {
 		unset($this->astCache[$this->cacheKey(rule: $rule)]);

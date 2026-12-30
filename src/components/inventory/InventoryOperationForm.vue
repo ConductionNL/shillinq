@@ -81,15 +81,15 @@ export default {
 }
 
 .inventory-operation__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .inventory-operation__warning {
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 }
 
 .inventory-operation__success {
-	color: var(--color-success);
+	color: var(--color-success-text);
 }
 
 .inventory-operation__actions {

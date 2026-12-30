@@ -26,9 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
+use OCA\Shillinq\Kernel\Exception\InvestmentDeductionRefusedException;
 use OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -87,8 +87,9 @@ class InvestmentDeductionController extends Controller {
 			}
 
 			return new JSONResponse($this->deductions->calculateYear(administrationId: $administrationId, year: $year), Http::STATUS_OK);
-		} catch (InvalidArgumentException $missing) {
-			return new JSONResponse(['error' => $missing->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (InvestmentDeductionRefusedException $missing) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $missing->getMessage(), 'error' => $missing->slug], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
 			$this->logger->error('InvestmentDeductionController: failed to calculate the year', ['year' => $year, 'exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Failed to calculate the investment deductions'], Http::STATUS_INTERNAL_SERVER_ERROR);

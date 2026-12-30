@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCA\Shillinq\Service\Import\ImportProfileInterface;
 /**
  * Exact Online import profile (REQ-AIM-003).
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -46,7 +46,7 @@ class ExactOnlineProfile implements ImportProfileInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
 	 */
 	public function sourceSystem(): string {
 		return 'exact-online';
@@ -62,7 +62,7 @@ class ExactOnlineProfile implements ImportProfileInterface {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
 	 */
 	public function normalizeLedgerAccounts(array $parsed): array {
 		$accounts = ($parsed['ledgerAccounts'] ?? []);
@@ -91,7 +91,7 @@ class ExactOnlineProfile implements ImportProfileInterface {
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
 	 */
 	public function mapCsvColumns(string $artifact): array {
 		if ($artifact === 'open-items') {
@@ -128,7 +128,7 @@ class ExactOnlineProfile implements ImportProfileInterface {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-7
 	 */
 	public function applyDialectQuirks(array $parsed): array {
 		$parsed['ledgerAccounts'] = $this->normalizeLedgerAccounts(parsed: $parsed);

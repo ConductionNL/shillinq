@@ -24,9 +24,9 @@ namespace OCA\Shillinq\Reporting;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use InvalidArgumentException;
 use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Exception\StatementRefusedException;
 use OCA\Shillinq\Service\RegisterLocation;
 use Throwable;
 
@@ -535,7 +535,7 @@ class CashFlowCalculator {
 	 *
 	 * @return array<string, mixed> scope, from, to, lines and total.
 	 *
-	 * @throws InvalidArgumentException When the key is malformed or its range is.
+	 * @throws StatementRefusedException When the key is malformed or its range is.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-3.1
 	 *
@@ -543,7 +543,7 @@ class CashFlowCalculator {
 	 */
 	public function lines(string $administrationId, string $key): array {
 		if (preg_match(self::LINES_KEY, $key, $match) !== 1) {
-			throw new InvalidArgumentException('key must be scope~from~to.');
+			throw new StatementRefusedException(slug: 'statement-key-malformed', message: 'key must be scope~from~to.');
 		}
 
 		[, $scope, $from, $to] = $match;

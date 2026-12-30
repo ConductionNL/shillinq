@@ -33,21 +33,21 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\BackgroundJob\PipelinqTimelineRetryJob;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
+use OCA\Shillinq\Support\UtcIso;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\SavedObjectId;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -62,7 +62,7 @@ use Throwable;
 /**
  * Admin endpoints over the timeline dead-letter queue.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
 class TimelineDeadLetterController extends Controller {
 	/**
@@ -97,7 +97,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function index(): JSONResponse {
@@ -167,7 +167,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function retry(string $id): JSONResponse {
@@ -192,7 +192,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function retryFailed(string $id, Throwable $e): JSONResponse {
 		$this->logger->error(
@@ -216,7 +216,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse|null The rejection, or null when the request may proceed.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function retryGuard(string $id): JSONResponse|null {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -245,7 +245,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @throws Throwable When the container or OpenRegister fails.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function requeue(string $id): JSONResponse {
 		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
@@ -276,7 +276,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @throws Throwable When OpenRegister fails to save.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function requeueDead(array $store, array $row): JSONResponse {
 		$dead   = $row['dead'];
@@ -309,7 +309,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function buildRetryEntry(array $dead, string $nowIso): array {
 		return [
@@ -336,7 +336,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @throws Throwable When OpenRegister fails to save.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function saveTo(array $target, array $object): mixed {
 		$registerSlug = $target['registerSlug'];
@@ -360,7 +360,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @throws Throwable When OpenRegister fails to save.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function saveDead(array $store, array $row): string {
 		$dead   = $row['dead'];
@@ -389,7 +389,7 @@ class TimelineDeadLetterController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function requeuedResponse(string $deadId, string $entryId, array $retry): JSONResponse {
 		$this->logger->info(
@@ -436,100 +436,8 @@ class TimelineDeadLetterController extends Controller {
 	 * @return string|null
 	 */
 	private function extractId(mixed $result): ?string {
-		if (is_array($result) === true) {
-			$id = (string)($result['id'] ?? '');
-			if ($id !== '') {
-				return $id;
-			}
-
-			return null;
-		}
-
-		if (is_object($result) === true) {
-			return $this->extractObjectId(result: $result);
-		}
-
-		return null;
+		return SavedObjectId::read(result: $result);
 	}//end extractId()
-
-	/**
-	 * Extract a string id from an object saveObject() return value.
-	 *
-	 * Tries getUuid(), then the serialised payload, then getId().
-	 *
-	 * @param object $result saveObject() return value.
-	 *
-	 * @return string|null
-	 */
-	private function extractObjectId(object $result): string|null {
-		$id = $this->uuidIdOf(result: $result);
-		if ($id === null) {
-			$id = $this->payloadIdOf(result: $result);
-		}
-
-		if ($id === null) {
-			$id = $this->getIdOf(result: $result);
-		}
-
-		return $id;
-	}//end extractObjectId()
-
-	/**
-	 * Non-empty getUuid() value of an object.
-	 *
-	 * @param object $result saveObject() return value.
-	 *
-	 * @return string|null
-	 */
-	private function uuidIdOf(object $result): string|null {
-		if (method_exists($result, 'getUuid') === true) {
-			$uuid = (string)$result->getUuid();
-			if ($uuid !== '') {
-				return $uuid;
-			}
-		}
-
-		return null;
-	}//end uuidIdOf()
-
-	/**
-	 * Non-empty id from an object's jsonSerialize() payload.
-	 *
-	 * @param object $result saveObject() return value.
-	 *
-	 * @return string|null
-	 */
-	private function payloadIdOf(object $result): string|null {
-		if (method_exists($result, 'jsonSerialize') === true) {
-			$payload = $result->jsonSerialize();
-			if (is_array($payload) === true) {
-				$id = (string)($payload['id'] ?? ($payload['@self']['id'] ?? ''));
-				if ($id !== '') {
-					return $id;
-				}
-			}
-		}
-
-		return null;
-	}//end payloadIdOf()
-
-	/**
-	 * Non-empty getId() value of an object.
-	 *
-	 * @param object $result saveObject() return value.
-	 *
-	 * @return string|null
-	 */
-	private function getIdOf(object $result): string|null {
-		if (method_exists($result, 'getId') === true) {
-			$id = (string)$result->getId();
-			if ($id !== '') {
-				return $id;
-			}
-		}
-
-		return null;
-	}//end getIdOf()
 
 	/**
 	 * Current UTC time as ISO-8601.
@@ -537,9 +445,7 @@ class TimelineDeadLetterController extends Controller {
 	 * @return string
 	 */
 	private function nowIso(): string {
-		return DateTimeImmutable::createFromInterface(
-			$this->time->getDateTime()
-		)->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
+		return UtcIso::format(moment: $this->time->getDateTime());
 
 	}//end nowIso()
 

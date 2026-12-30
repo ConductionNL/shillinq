@@ -28,16 +28,17 @@ use OCA\Shillinq\Kernel\Contracts\SepaPain008ValidatorInterface;
 use OCA\Shillinq\PaymentRun\RenderedFile;
 use OCA\Shillinq\Service\Receivables\DirectDebitFileService;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A store that ignores the submittedInBatchId filter still only yields the
  * batch's own collections to the file: the service re-checks the batch id.
- *
- * @covers \OCA\Shillinq\Service\Receivables\DirectDebitFileService
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Receivables\DirectDebitFileService::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class DirectDebitFileServiceCoverageTailTest extends TestCase {
 
 	/**

@@ -31,15 +31,16 @@ use OCA\Shillinq\Service\Import\ImportPeriod;
 use OCA\Shillinq\Service\Import\ImportPipelineService;
 use OCA\Shillinq\Service\Import\ImportSourceReader;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The id refusal, the keyless post and the unreadable mapping row.
- *
- * @covers \OCA\Shillinq\Service\Import\ImportBatchSteps
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportBatchSteps::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ImportBatchStepsEdgesTest extends TestCase {
 
 	/**
@@ -136,4 +137,39 @@ final class ImportBatchStepsEdgesTest extends TestCase {
 		$this->assertSame(['findings' => []], $posted['postingReport']);
 
 	}//end testAKeylessPostSkipsTheEarlierImportCheckAndUnreadableRows()
+
+	/**
+	 * A mapping that names its target ledger passes the identity on; one that does not stays as it was.
+	 *
+	 * @return void
+	 */
+	public function testAMappingCarriesTheTargetLedgerIdentityItNames(): void {
+		$steps = $this->steps();
+		$this->objects->method('findAll')->willReturn([
+			[
+				'id'             => 'm-1',
+				'sourceCode'     => 'crediteuren',
+				'targetAccount'  => '1600',
+				'targetLedgerId' => ' acc-1600-a ',
+				'mappingSource'  => 'manual',
+				'confirmed'      => true,
+			],
+			['id' => 'm-2', 'sourceCode' => 'kas', 'targetAccount' => '1000', 'targetLedgerId' => '', 'mappingSource' => 'manual', 'confirmed' => true],
+		]);
+		$this->pipeline->expects($this->once())->method('post')
+			->with($this->callback(static fn (array $batch): bool => $batch['mappings'] === [
+				[
+					'sourceCode'     => 'crediteuren',
+					'targetAccount'  => '1600',
+					'mappingSource'  => 'manual',
+					'confirmed'      => true,
+					'targetLedgerId' => 'acc-1600-a',
+				],
+				['sourceCode' => 'kas', 'targetAccount' => '1000', 'mappingSource' => 'manual', 'confirmed' => true],
+			]))
+			->willReturn(['postingRefs' => [], 'findings' => [], 'status' => 'posted']);
+
+		$this->assertSame('posted', $steps->post(['id' => 'batch-1', 'status' => 'dry_run_completed'])['status']);
+
+	}//end testAMappingCarriesTheTargetLedgerIdentityItNames()
 }//end class

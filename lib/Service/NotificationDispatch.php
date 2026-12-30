@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,7 @@ namespace OCA\Shillinq\Service;
 /**
  * A trigger's notification to one recipient about one booking.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
  */
 final class NotificationDispatch {
 	/**
@@ -54,7 +54,7 @@ final class NotificationDispatch {
 	 *
 	 * @return array<mixed>
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
 	 */
 	public function channels(): array {
 		return ($this->recipient['channels'] ?? ['email']);
@@ -65,7 +65,7 @@ final class NotificationDispatch {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
 	 */
 	public function address(): string {
 		return (string)($this->recipient['address'] ?? '');
@@ -79,7 +79,7 @@ final class NotificationDispatch {
 	 *
 	 * @return OpenconnectorNotification
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-2
 	 */
 	public function via(string $channel, array $rendered): OpenconnectorNotification {
 		return new OpenconnectorNotification(
@@ -99,7 +99,7 @@ final class NotificationDispatch {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-8
 	 */
 	public function auditRecord(string $channel, int $retryCount): array {
 		return [

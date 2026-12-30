@@ -28,13 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The PurchaseOrder schema declares OpenRegister's approval chain.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class PurchaseOrderApprovalChainFragmentTest extends TestCase {
 
 	/**
@@ -84,6 +84,38 @@ final class PurchaseOrderApprovalChainFragmentTest extends TestCase {
 		self::assertSame('advanceTransition', $chain['onApprove']);
 		self::assertTrue($chain['separationOfDuties']);
 	}//end testTheChainGatesTheApproveTransition()
+
+	/**
+	 * A patched `statusCode` cannot reach `approved` any way but through the chain.
+	 *
+	 * OpenRegister judges every update that moves the lifecycle field against the chains that
+	 * name the matched transition (approval-workflow REQ-007), so a PATCH to `approved` is held
+	 * by the chain, not by a role. That holds only while the one transition into `approved` is
+	 * the one the chain names, and no second path or guard-free shortcut exists.
+	 *
+	 * @return void
+	 */
+	public function testNoTransitionReachesApprovedWithoutTheChain(): void {
+		$order      = $this->purchaseOrder();
+		$chainNames = [];
+		foreach ($order['x-openregister-approval-chains'] as $chain) {
+			$chainNames[] = $chain['transition'];
+		}
+
+		$intoApproved = [];
+		foreach ($order['x-openregister-lifecycle']['transitions'] as $name => $transition) {
+			if ($transition['to'] === 'approved') {
+				$intoApproved[$name] = $transition['from'];
+			}
+		}
+
+		self::assertSame(expected: ['approve' => 'draft'], actual: $intoApproved, message: 'draft -> approved is the only way into approved');
+		foreach (array_keys($intoApproved) as $name) {
+			self::assertContains(needle: $name, haystack: $chainNames, message: 'every transition into approved is gated by a chain');
+		}
+
+		self::assertSame(expected: 'draft', actual: $order['x-openregister-lifecycle']['initialState']);
+	}//end testNoTransitionReachesApprovedWithoutTheChain()
 
 	/**
 	 * The amount field is a declared integer-cents property.

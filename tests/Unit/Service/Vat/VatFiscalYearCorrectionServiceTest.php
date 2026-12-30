@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-4.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,11 +27,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 use OCA\Shillinq\Service\Vat\VatFiscalYearCorrectionService;
 use OCA\Shillinq\Service\VatSuppletieDetectionService;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 /**
  * The lookups and the edges of the fiscal-year check.
@@ -79,7 +79,7 @@ final class VatFiscalYearCorrectionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAYearWithoutDatesIsRefused(): void {
-		$this->expectException(RuntimeException::class);
+		$this->expectException(VatSuppletieRefusedException::class);
 		$this->expectExceptionMessage('The fiscal year has no start or end date.');
 
 		$this->service(new InMemoryObjectServiceStub())->check(['id' => 'fy-1', 'startDate' => '2025-07-01']);

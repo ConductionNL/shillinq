@@ -11,7 +11,7 @@
       "RetainerPool": {
         "slug": "RetainerPool",
         "icon": "WalletOutline",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "title": "Retainer Pool",
         "description": "A monthly retainer allocation per client (and optional project) with an effective-period window, a fixed pool amount in the pool currency, a per-hour or per-day retainer rate used to convert time-entry hours into drawdown amount, and a rollover policy (carryover cap in amount or hours, or reset-balance for monthly reset). One pool per (clientId, projectId, period) combination; overlapping periods for the same (client, project) pair MUST be rejected. Operator-driven lifecycle draft → active → closed → archived; once closed, pool amount/rate/policy are immutable so the true-up calculation remains deterministic (Design D6).",
         "x-schema-org": "schema:MonetaryGrant",

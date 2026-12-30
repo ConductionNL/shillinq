@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SlotService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Data json_encode refuses (invalid UTF-8) hashes like an empty list.
- *
- * @covers \OCA\Shillinq\Service\SlotService
  */
+#[CoversClass(\OCA\Shillinq\Service\SlotService::class)]
 final class SlotServiceCoverageTailTest extends TestCase {
 
 	/**

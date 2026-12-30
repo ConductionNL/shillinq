@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ namespace OCA\Shillinq\Service;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\TenderNedStatusSyncInterface;
 use OCA\Shillinq\Support\FleetAppId;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -64,9 +64,11 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 class TenderNedStatusSync implements TenderNedStatusSyncInterface {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Openconnector outbound source binding name. Resolved lazily so the
@@ -112,7 +114,7 @@ class TenderNedStatusSync implements TenderNedStatusSyncInterface {
 	 *
 	 * @return bool True when a sync attempt was made; false when ineligible.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
 	 */
 	public function syncCompletion(array $oplevering): bool {
 		try {
@@ -321,13 +323,4 @@ class TenderNedStatusSync implements TenderNedStatusSyncInterface {
 		return FleetAppId::getService($this->container, 'integriq', self::INTEGRIQ_GATEWAY);
 
 	}//end resolveGateway()
-
-	/**
-	 * Return the configured OR register slug, defaulting to `shillinq`.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

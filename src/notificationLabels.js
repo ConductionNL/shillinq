@@ -66,7 +66,6 @@ export default {
 	'ZzpDeduction.onCriteriumAtRisk': 'On criterium at risk',
 	'EMUReport.onConcept': 'On concept',
 	'EMUReport.onIngediend': 'On ingediend',
-	'BookingSmsReminderChannel.onBookingReminderDue': 'On booking reminder due',
 	'ACMReport.signingStatusSigned': 'Signing status signed',
 	'ACMReport.signingStatusDeclined': 'Signing status declined',
 	'ACMReport.decisionOutcomeApproved': 'Decision outcome approved',

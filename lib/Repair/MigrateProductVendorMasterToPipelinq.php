@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
  *   live), the step logs and returns WITHOUT marking completed, so it re-runs on the
  *   next upgrade once pipelinq is deployed.
  *
- * @spec openspec/changes/shillinq-product-vendor-to-pipelinq/tasks.md#phase-5
+ * @spec openspec/changes/archive/2026-06-14-shillinq-product-vendor-to-pipelinq/tasks.md
  * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md (REQ-SPVP-009)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -538,22 +538,7 @@ class MigrateProductVendorMasterToPipelinq implements IRepairStep {
 				return null;
 			}
 
-			$normalizedTarget = $this->normalizeIban(iban: $iban);
-
-			foreach ($results as $contact) {
-				// Check that the IBAN also matches (any of the contact's IBAN properties).
-				$contactIban = (string)($contact['IBAN'] ?? ($contact['X-CUSTOM-IBAN'] ?? ''));
-				if ($this->normalizeIban(iban: $contactIban) === $normalizedTarget) {
-					$uid = (string)($contact['URI'] ?? ($contact['UID'] ?? ''));
-					if ($uid !== '') {
-						return $uid;
-					}
-
-					return null;
-				}
-			}
-
-			return null;
+			return $this->uidOfIbanMatch(results: $results, iban: $iban);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'MigrateProductVendorMasterToPipelinq: Contacts name+IBAN search failed: ' . $e->getMessage()
@@ -562,6 +547,33 @@ class MigrateProductVendorMasterToPipelinq implements IRepairStep {
 		}//end try
 
 	}//end searchContactByNameAndIban()
+
+	/**
+	 * The UID of the first contact whose IBAN equals the target, null when none matches or it has no UID.
+	 *
+	 * @param array<int, mixed> $results The contacts returned by the name search.
+	 * @param string            $iban    The vendor IBAN to verify against.
+	 *
+	 * @return string|null The contact UID, or null.
+	 */
+	private function uidOfIbanMatch(array $results, string $iban): ?string {
+		$normalizedTarget = $this->normalizeIban(iban: $iban);
+
+		foreach ($results as $contact) {
+			// Check that the IBAN also matches (any of the contact's IBAN properties).
+			$contactIban = (string)($contact['IBAN'] ?? ($contact['X-CUSTOM-IBAN'] ?? ''));
+			if ($this->normalizeIban(iban: $contactIban) === $normalizedTarget) {
+				$uid = (string)($contact['URI'] ?? ($contact['UID'] ?? ''));
+				if ($uid !== '') {
+					return $uid;
+				}
+
+				return null;
+			}
+		}
+
+		return null;
+	}//end uidOfIbanMatch()
 
 	/**
 	 * Normalise an IBAN for comparison: strip whitespace and uppercase.

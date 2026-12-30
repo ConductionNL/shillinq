@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use OCP\IUserSession;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
  */
 class ReportScheduleWriteListener implements IEventListener {
 
@@ -87,7 +87,7 @@ class ReportScheduleWriteListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.8
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.8
 	 */
 	public function handle(Event $event): void {
 		$caller = $this->userSession->getUser()?->getUID();
@@ -155,12 +155,8 @@ class ReportScheduleWriteListener implements IEventListener {
 	 * @return string|null
 	 */
 	private function refusal(array $after, ?array $before, string $owner, string $caller): ?string {
-		if ($before !== null && $owner !== $caller) {
-			foreach (self::OWNER_FIELDS as $field) {
-				if (json_encode($before[$field] ?? null) !== json_encode($after[$field] ?? null)) {
-					return self::MESSAGE_NOT_OWNER;
-				}
-			}
+		if ($before !== null && $owner !== $caller && $this->ownerFieldChanged(before: $before, after: $after) === true) {
+			return self::MESSAGE_NOT_OWNER;
 		}
 
 		$refused = $this->policy->refused(
@@ -174,4 +170,22 @@ class ReportScheduleWriteListener implements IEventListener {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Whether any owner-only field differs between the stored and the new schedule.
+	 *
+	 * @param array<string, mixed> $before The stored schedule.
+	 * @param array<string, mixed> $after  The schedule as it would be saved.
+	 *
+	 * @return bool True when an owner-only field changed.
+	 */
+	private function ownerFieldChanged(array $before, array $after): bool {
+		foreach (self::OWNER_FIELDS as $field) {
+			if (json_encode($before[$field] ?? null) !== json_encode($after[$field] ?? null)) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end ownerFieldChanged()
 }//end class

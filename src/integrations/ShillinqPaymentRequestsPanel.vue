@@ -241,7 +241,7 @@ export default {
 			}
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		emptyLabel() {
 			return t(
 				'shillinq',
@@ -254,7 +254,7 @@ export default {
 		 * no payment link can be created and Send payment link is disabled.
 		 *
 		 * @return {boolean} True when online payment is not set up.
-		 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 		 */
 		onlinePaymentOff() {
 			return Boolean(this.onlinePayment) && this.onlinePayment.live === false
@@ -264,7 +264,7 @@ export default {
 		 * Why Send payment link is disabled, and where to set it up.
 		 *
 		 * @return {string} The reason.
-		 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.3
 		 */
 		onlinePaymentOffLabel() {
 			return t(
@@ -273,47 +273,47 @@ export default {
 			)
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		sendLabel() {
 			return t('shillinq', 'Send payment link')
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		settleLabel() {
 			return t('shillinq', 'Mark paid by other means')
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		confirmSettleLabel() {
 			return t('shillinq', 'Record the payment')
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		cancelLabel() {
 			return t('shillinq', 'Cancel')
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		methodLabel() {
 			return t('shillinq', 'How the money arrived')
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		referenceLabel() {
 			return t('shillinq', 'Reference')
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		referencePlaceholder() {
 			return t('shillinq', 'What the bank statement will show')
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		reasonLabel() {
 			return t('shillinq', 'Reason, which a waiver needs')
 		},
 
-		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
+		/** @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
 		settlementMethods() {
 			return [
 				{ value: 'pin', label: t('shillinq', 'Pin at the counter') },
@@ -379,7 +379,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 		 */
 		async load() {
 			await this.readHostLeaf(PAYMENT_REQUESTS_DATA_LEAF, {
@@ -405,7 +405,7 @@ export default {
 		 * @param {object} request One request.
 		 * @return {string} The amount.
 		 *
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 		 */
 		amountOf(request) {
 			return formatAmount(request.amount, request.currency)
@@ -417,7 +417,7 @@ export default {
 		 * @param {object} request One request.
 		 * @return {string} The reported state.
 		 *
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 		 */
 		stateOf(request) {
 			const reported = request.reported
@@ -433,7 +433,7 @@ export default {
 		 * @param {object} request One request.
 		 * @return {string} The line, or an empty string.
 		 *
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 		 */
 		dueLine(request) {
 			if (!request.dueAt) {
@@ -450,7 +450,7 @@ export default {
 		 * @param {object} request The request to send.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 		 */
 		async send(request) {
 			this.busyId = request.id
@@ -477,7 +477,7 @@ export default {
 		 * @param {object} request The request.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 		 */
 		openSettle(request) {
 			this.settleFor = request.id
@@ -489,7 +489,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 		 */
 		closeSettle() {
 			this.settleFor = ''
@@ -501,7 +501,7 @@ export default {
 		 * @param {object} request The request to settle.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 		 */
 		async settle(request) {
 			this.busyId = request.id

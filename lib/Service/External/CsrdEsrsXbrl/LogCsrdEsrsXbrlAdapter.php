@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Dormant log-backed CSRD / ESRS XBRL adapter.
  *
- * @spec openspec/changes/bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/specs/bookkeeping-csrd-esrs/index.md
  */
 class LogCsrdEsrsXbrlAdapter implements CsrdEsrsXbrlAdapterInterface {
 	/**

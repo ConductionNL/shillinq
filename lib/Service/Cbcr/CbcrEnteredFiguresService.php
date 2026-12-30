@@ -31,10 +31,10 @@ namespace OCA\Shillinq\Service\Cbcr;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -97,7 +97,7 @@ class CbcrEnteredFiguresService {
 	 *
 	 * @return array<string,mixed> The stored CbcrEntityFigures record.
 	 *
-	 * @throws InvalidArgumentException When the entity keeps its books here, or a figure is missing or malformed.
+	 * @throws CbcrFiguresRefusedException When the entity keeps its books here, or a figure is missing or malformed.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-6.1
 	 */
@@ -106,13 +106,12 @@ class CbcrEnteredFiguresService {
 		$now    = ($provenance['now'] ?? null);
 		$entityId = (string)($entity['id'] ?? '');
 		if ($entityId === '' || in_array($source, self::SOURCES, true) === false) {
-			throw new InvalidArgumentException($this->l10n->t('These figures cannot be stored.'));
+			throw new CbcrFiguresRefusedException(slug: 'cbcr-figures-not-storable', message: $this->l10n->t('These figures cannot be stored.'));
 		}
 
 		if (trim((string)($entity['administrationId'] ?? '')) !== '') {
-			throw new InvalidArgumentException(
-				$this->l10n->t('%s keeps its books in Shillinq; read its figures from the books instead.', [(string)($entity['entityName'] ?? $entityId)])
-			);
+			$name = (string)($entity['entityName'] ?? $entityId);
+			$this->keepsBooks(name: $name);
 		}
 
 		$record = [
@@ -149,7 +148,7 @@ class CbcrEnteredFiguresService {
 	 *
 	 * @return array<string,string> The figures by name, for enter().
 	 *
-	 * @throws InvalidArgumentException When a line names no known figure or a figure appears twice.
+	 * @throws CbcrFiguresRefusedException When a line names no known figure or a figure appears twice.
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-6.1
 	 */
@@ -166,11 +165,11 @@ class CbcrEnteredFiguresService {
 
 			$field = $byName[$name] ?? null;
 			if ($field === null) {
-				throw new InvalidArgumentException($this->l10n->t('Line %1$s names no known figure: %2$s.', [(string)($number + 1), $cells[0]]));
+				$this->unknownFigure(number: $number, cell: $cells[0]);
 			}
 
 			if (array_key_exists($field, $input) === true) {
-				throw new InvalidArgumentException($this->l10n->t('The figure %s is given twice.', [$field]));
+				self::deny(slug: 'cbcr-figure-repeated', message: $this->l10n->t('The figure %s is given twice.', [$field]));
 			}
 
 			$input[$field] = ($cells[1] ?? '');
@@ -188,7 +187,7 @@ class CbcrEnteredFiguresService {
 	 *
 	 * @return array<string,float|int>
 	 *
-	 * @throws InvalidArgumentException When a figure is missing or malformed.
+	 * @throws CbcrFiguresRefusedException When a figure is missing or malformed.
 	 */
 	private function figures(array $input): array {
 		$figures = [];
@@ -201,7 +200,7 @@ class CbcrEnteredFiguresService {
 
 		$employees = $figures['numberOfEmployees'];
 		if ($employees < 0 || floor($employees) !== $employees) {
-			throw new InvalidArgumentException($this->l10n->t('The number of employees is a whole number of at least zero.'));
+			self::deny(slug: 'cbcr-employees-invalid', message: $this->l10n->t('The number of employees is a whole number of at least zero.'));
 		}
 
 		$figures['numberOfEmployees'] = (int)$employees;
@@ -217,7 +216,7 @@ class CbcrEnteredFiguresService {
 	 *
 	 * @return float|null
 	 *
-	 * @throws InvalidArgumentException When the figure is required and missing, or not a number.
+	 * @throws CbcrFiguresRefusedException When the figure is required and missing, or not a number.
 	 */
 	private function figureOf(array $input, string $field): ?float {
 		$value = $this->entered(input: $input, field: $field);
@@ -226,7 +225,7 @@ class CbcrEnteredFiguresService {
 		}
 
 		if (is_numeric($value) === false || is_finite((float)$value) === false) {
-			throw new InvalidArgumentException($this->l10n->t('The figure %s is not a number.', [$field]));
+			self::deny(slug: 'cbcr-figure-not-a-number', message: $this->l10n->t('The figure %s is not a number.', [$field]));
 		}
 
 		return (float)$value;
@@ -260,11 +259,11 @@ class CbcrEnteredFiguresService {
 	 *
 	 * @return null
 	 *
-	 * @throws InvalidArgumentException When the figure is required.
+	 * @throws CbcrFiguresRefusedException When the figure is required.
 	 */
 	private function emptyFigure(string $field): null {
 		if (in_array($field, self::REQUIRED_FIGURES, true) === true) {
-			throw new InvalidArgumentException($this->l10n->t('Give the figure %s.', [$field]));
+			throw new CbcrFiguresRefusedException(slug: 'cbcr-figure-missing', message: $this->l10n->t('Give the figure %s.', [$field]));
 		}
 
 		return null;
@@ -277,7 +276,7 @@ class CbcrEnteredFiguresService {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the currency is not three letters.
+	 * @throws CbcrFiguresRefusedException When the currency is not three letters.
 	 */
 	private function currency(mixed $value): string {
 		$currency = strtoupper(trim((string)($value ?? '')));
@@ -286,7 +285,7 @@ class CbcrEnteredFiguresService {
 		}
 
 		if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
-			throw new InvalidArgumentException($this->l10n->t('The currency is a three-letter code, for example EUR.'));
+			self::deny(slug: 'cbcr-invalid-currency', message: $this->l10n->t('The currency is a three-letter code, for example EUR.'));
 		}
 
 		return $currency;
@@ -320,11 +319,54 @@ class CbcrEnteredFiguresService {
 	 * @return string
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
+
+	/**
+	 * Refuse with a fixed slug and a sentence written for the caller.
+	 *
+	 * @param string $slug    The refusal's fixed slug.
+	 * @param string $message The sentence for the caller.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private static function deny(string $slug, string $message): never {
+		throw new CbcrFiguresRefusedException(slug: $slug, message: $message);
+	}//end deny()
+
+	/**
+	 * Refuse with the cbcr-entity-keeps-books slug.
+	 *
+	 * @param string $name The entity name.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private function keepsBooks(string $name): never {
+		throw new CbcrFiguresRefusedException(
+			slug: 'cbcr-entity-keeps-books',
+			message: $this->l10n->t('%s keeps its books in Shillinq; read its figures from the books instead.', [$name])
+		);
+	}//end keepsBooks()
+
+	/**
+	 * Refuse with the cbcr-unknown-figure slug.
+	 *
+	 * @param int $number The zero-based line index.
+	 * @param string $cell The figure name the line gives.
+	 *
+	 * @return never
+	 *
+	 * @throws CbcrFiguresRefusedException Always.
+	 */
+	private function unknownFigure(int $number, string $cell): never {
+		throw new CbcrFiguresRefusedException(
+			slug: 'cbcr-unknown-figure',
+			message: $this->l10n->t('Line %1$s names no known figure: %2$s.', [(string)($number + 1), $cell])
+		);
+	}//end unknownFigure()
+
 }//end class

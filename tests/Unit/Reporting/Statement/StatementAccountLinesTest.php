@@ -23,17 +23,19 @@ namespace OCA\Shillinq\Tests\Unit\Reporting\Statement;
 use InvalidArgumentException;
 use OCA\Shillinq\Reporting\ProfitLossComparison;
 use OCA\Shillinq\Reporting\StatementCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every figure opens the lines behind it (REQ-RFS-003).
- *
- * @covers \OCA\Shillinq\Reporting\StatementCalculator
- * @covers \OCA\Shillinq\Reporting\ProfitLossComparison
- * @uses   \OCA\Shillinq\Reporting\StatementPeriods
- * @uses   \OCA\Shillinq\Service\FiscalYearContextService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Reporting\StatementCalculator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\ProfitLossComparison::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
+#[UsesClass(\OCA\Shillinq\Service\FiscalYearContextService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\StatementRefusedException::class)]
 class StatementAccountLinesTest extends TestCase {
 
 	/**

@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\PassThroughMarkupResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-STEB-004 / REQ-STEB-005: the most specific rule wins (customer and
  * category, customer, category, global), a percentage rule gives cost times
  * the rate, a fixed rule its value, and no rule passes the expense on at cost.
- *
- * @covers \OCA\Shillinq\Service\PassThroughMarkupResolver
  */
+#[CoversClass(\OCA\Shillinq\Service\PassThroughMarkupResolver::class)]
 final class PassThroughMarkupResolverTest extends TestCase {
 
 	/**
@@ -103,6 +103,22 @@ final class PassThroughMarkupResolverTest extends TestCase {
 			$resolver->resolve(rules: [['@self' => ['id' => 'parking-fee'], 'markupType' => 'fixedAmount', 'markupValue' => 1.5]], customerId: 'het-anker', category: 'parking', cost: 12.50)
 		);
 	}//end testTheLockedValuesNameTheRuleTheRateAndTheMarkup()
+
+	public function testACustomerAndCategoryRuleOfTenPercentBeatsTheCustomerRuleOfFivePercent(): void {
+		$rules = [
+			['id' => 'anker-all', 'targetCustomerId' => 'het-anker', 'targetCategory' => '', 'markupType' => 'percentage', 'markupValue' => 0.05],
+			['id' => 'anker-travel', 'targetCustomerId' => 'het-anker', 'targetCategory' => 'travel', 'markupType' => 'percentage', 'markupValue' => 0.10],
+		];
+
+		$this->assertSame(
+			['markupRuleId' => 'anker-travel', 'markupRateApplied' => 0.10, 'markupAmountCalculated' => 4.28],
+			(new PassThroughMarkupResolver())->resolve(rules: $rules, customerId: 'het-anker', category: 'travel', cost: 42.80)
+		);
+		$this->assertSame(
+			['markupRuleId' => 'anker-all', 'markupRateApplied' => 0.05, 'markupAmountCalculated' => 2.14],
+			(new PassThroughMarkupResolver())->resolve(rules: $rules, customerId: 'het-anker', category: 'parking', cost: 42.80)
+		);
+	}//end testACustomerAndCategoryRuleOfTenPercentBeatsTheCustomerRuleOfFivePercent()
 
 	public function testWithoutARuleTheExpenseIsPassedOnAtCostAndSaysSo(): void {
 		$this->assertSame(

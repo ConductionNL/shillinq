@@ -12,7 +12,7 @@ credit. The customer only pays the difference.
    (fulfilment / checkout), Shillinq creates one final invoice for it.
 3. **The deposit is credited automatically.** The invoice shows two lines:
    - the service line (with 21% VAT, or the rate set on the order), and
-   - a *Deposit Credit Applied* line — a negative amount with 0% VAT, because
+   - a *Deposit Credit Applied* line: a negative amount with 0% VAT, because
      the deposit was already taxed when it was collected.
 4. **The customer pays the balance.** The invoice total is the service amount
    with VAT, minus the deposit already paid.
@@ -31,7 +31,7 @@ and the final invoice are fully traceable in Accounts Receivable.
 
 ## Bookings without a deposit
 
-If the booking has no deposit rule, the final invoice is still created — just
+If the booking has no deposit rule, the final invoice is still created. Just
 with the full service amount and no credit line.
 
 ## Cancelling after the invoice is issued

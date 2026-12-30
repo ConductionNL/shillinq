@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-cycle-count/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-10
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,16 +23,18 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\CycleCountLines;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Integers, floats and numeric strings convert to cents and back.
  *
- * @covers \OCA\Shillinq\Service\CycleCountLines
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\CycleCountLines::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class CycleCountLinesTest extends TestCase {
 
 	/**

@@ -41,7 +41,8 @@ namespace OCA\Shillinq\Service;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Kernel\Contracts\FinancialDashboardServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -52,6 +53,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/financial-dashboard-graphs/spec.md
  */
 class FinancialDashboardService implements FinancialDashboardServiceInterface {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Trailing months used when no explicit from/to range is given
 	 * (mirrors the client widgets' FALLBACK_MONTHS).
@@ -91,6 +94,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		'lines' => 'GLLine',
 		'arInvoices' => 'ARInvoice',
 		'apTransactions' => 'APTransaction',
+		'supplierInvoices' => 'SupplierInvoice',
 	];
 
 	/**
@@ -215,7 +219,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		$now = ($now ?? new DateTimeImmutable());
 		$months = $this->resolveMonths(from: (string)$from, to: (string)$to, now: $now);
 		$previousMonths = $this->previousMonths(months: $months);
-		$data = $this->fetchSchemas(schemas: self::SUMMARY_SCHEMAS);
+		$data = $this->withSupplierInvoices(data: $this->fetchSchemas(schemas: self::SUMMARY_SCHEMAS));
 		$hourEntries = $this->hourEntries(months: array_merge($previousMonths, $months));
 		$data['hourEntries'] = ($hourEntries ?? []);
 		$current = $this->calculator->computeRangeKpis(data: $data, months: $months);
@@ -594,6 +598,22 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	}//end cashPosition()
 
 	/**
+	 * Add the approved, unpaid supplier invoices to the AP transactions the open creditors figure reads.
+	 *
+	 * @param array<string,array<int,array<string,mixed>>> $data The fetched bag.
+	 *
+	 * @return array<string,array<int,array<string,mixed>>> The bag with the open invoices under `apTransactions`.
+	 *
+	 * @spec openspec/changes/open-creditors-from-supplier-invoices/specs/financial-dashboard-graphs/spec.md
+	 */
+	private function withSupplierInvoices(array $data): array {
+		$payables = (new SupplierInvoicePayables())->rows(invoices: ($data['supplierInvoices'] ?? []));
+		$data['apTransactions'] = array_merge(($data['apTransactions'] ?? []), $payables);
+
+		return $data;
+	}//end withSupplierInvoices()
+
+	/**
 	 * Fetch every schema in the map and keep only the records of one
 	 * administration.
 	 *
@@ -668,7 +688,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	private function rowsOf(mixed $records): array {
 		$rows = [];
 		foreach ($records as $record) {
-			$row = $this->toArray(record: $record);
+			$row = ObjectRows::serialised(record: $record);
 			if ($row !== null) {
 				$rows[] = $row;
 			}
@@ -676,25 +696,6 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 
 		return $rows;
 	}//end rowsOf()
-
-	/**
-	 * Normalise an OR record to an array.
-	 *
-	 * @param mixed $record The record (object or array).
-	 *
-	 * @return array<string,mixed>|null The array form, or null.
-	 */
-	private function toArray(mixed $record): ?array {
-		if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
-			$record = $record->jsonSerialize();
-		}
-
-		if (is_array($record) === false) {
-			return null;
-		}
-
-		return $record;
-	}//end toArray()
 
 	/**
 	 * Resolve OR's ObjectService, or null when OpenRegister is unavailable.
@@ -712,13 +713,4 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 			return null;
 		}
 	}//end getObjectService()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string The register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 }//end class

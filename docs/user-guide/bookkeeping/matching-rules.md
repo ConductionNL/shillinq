@@ -6,7 +6,7 @@ description: Configure automatic matching rules in Shillinq to speed up bank rec
 
 # Matching rules
 
-**Matching rules** teach Shillinq how to automatically match or categorise specific bank transactions during reconciliation. Once a rule is configured, Shillinq applies it every time a matching transaction is imported — so recurring entries like bank charges, salary payments, and subscription fees are handled without manual intervention.
+**Matching rules** teach Shillinq how to automatically match or categorise specific bank transactions during reconciliation. Once a rule is configured, Shillinq applies it every time a matching transaction is imported. So recurring entries like bank charges, salary payments, and subscription fees are handled without manual intervention.
 
 ![Matching rules index showing empty state with Add Matching Rule button](/screenshots/matching-rules.png)
 
@@ -38,7 +38,7 @@ During bank reconciliation, Shillinq evaluates each unmatched transaction agains
 | **Match to invoice by reference** | The payment description contains an invoice number |
 | **Match to oldest open bill** | Payment from a known supplier, match to their oldest open bill |
 
-5. Set **priority** — lower numbers run first. Put specific rules (exact amount + IBAN) before broad rules (name contains).
+5. Set **priority**: lower numbers run first. Put specific rules (exact amount + IBAN) before broad rules (name contains).
 6. Click **Save**.
 
 ## Example rules
@@ -55,7 +55,7 @@ During bank reconciliation, Shillinq evaluates each unmatched transaction agains
 | Field | Value |
 |-------|-------|
 | Description contains | `SALARIS` |
-| Counterparty IBAN | *(leave empty — matches any payroll IBAN)* |
+| Counterparty IBAN | *(leave empty. Matches any payroll IBAN)* |
 | Action | Assign to GL `44000` (Salary costs) |
 
 ### VAT payment to Belastingdienst
@@ -71,6 +71,6 @@ Before saving, click **Test rule** to run it against your last 30 imported trans
 
 ## Related
 
-- [Bank Reconciliation](../../guides/import-bank-statements.md) — the full reconciliation workflow
-- [Bank connections](bank-connections.md) — import transactions automatically via PSD2
-- [Chart of accounts](chart-of-accounts.md) — find the right GL account for rule actions
+- [Bank Reconciliation](../../guides/import-bank-statements.md): the full reconciliation workflow
+- [Bank connections](bank-connections.md): import transactions automatically via PSD2
+- [Chart of accounts](chart-of-accounts.md): find the right GL account for rule actions

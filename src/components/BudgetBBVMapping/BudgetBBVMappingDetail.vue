@@ -839,7 +839,7 @@ export default {
 
 .bbv-mapping-detail__error {
 	background: var(--color-background-hover);
-	color: var(--color-error);
+	color: var(--color-error-text);
 	padding: 0.5rem 0.75rem;
 	border-radius: var(--border-radius);
 	margin: 0;
@@ -876,7 +876,7 @@ export default {
 
 .bbv-mapping-detail__btn--danger {
 	border-color: var(--color-error);
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .bbv-mapping-detail__btn--danger:hover:not(:disabled) {

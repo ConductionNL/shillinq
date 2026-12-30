@@ -1207,10 +1207,6 @@
         "x-schema-org": "schema:Invoice",
         "x-spec": "openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md",
         "type": "object",
-        "required": [
-          "creditNoteNumber",
-          "sourceInvoiceReference"
-        ],
         "properties": {
           "creditNoteNumber": {
             "type": "string",

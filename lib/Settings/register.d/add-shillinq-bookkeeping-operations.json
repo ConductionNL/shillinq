@@ -21,7 +21,7 @@
       "VatReturn": {
         "slug": "VatReturn",
         "icon": "FileDocumentOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "BTW-aangifte",
         "description": "Periodic VAT return (BTW-aangifte) per administration and period. Tracks the draft → submitted → accepted → corrected lifecycle, aggregates GL postings by VAT rate into rubrieken, and submits via the digipoort-sbr OpenConnector source. ADR-022 audit/approval, ADR-031 declarative lifecycle.",
         "x-schema-org": "schema:GovernmentService",
@@ -76,6 +76,7 @@
             "type": "string",
             "enum": [
               "draft",
+              "approved",
               "submitted",
               "accepted",
               "corrected"
@@ -101,6 +102,28 @@
             "nullable": true,
             "description": "Operator-configurable liability above which submission needs approval.",
             "title": "Approval Threshold"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "description": "User who approved the return. Written by the server on approval.",
+            "title": "Approved by"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "description": "When the return was approved. Written by the server on approval.",
+            "title": "Approved at"
+          },
+          "approvedAmount": {
+            "type": "number",
+            "nullable": true,
+            "readOnly": true,
+            "description": "The amount as approved. Written by the server on approval; submission is refused when amount no longer equals it.",
+            "title": "Approved amount"
           },
           "submittedAt": {
             "type": "string",
@@ -142,6 +165,10 @@
               "label": "Concept",
               "description": "Return is being prepared; rubrieken aggregated from GL."
             },
+            "approved": {
+              "label": "Goedgekeurd",
+              "description": "A controller approved the return for its current amount; it is submitted from here when it is above approvalThreshold."
+            },
             "submitted": {
               "label": "Ingediend",
               "description": "Submitted to the Belastingdienst via Digipoort/SBR. Awaiting acknowledgement."
@@ -160,8 +187,33 @@
               "from": "draft",
               "to": "submitted",
               "label": "Indienen via Digipoort",
-              "description": "Operator submits the return; requires approval above approvalThreshold.",
+              "description": "Operator submits the return. At or below approvalThreshold, or without one, from draft; above it only after approval (submitApproved).",
               "requires": "OCA\\Shillinq\\Guard\\VatSubmissionGuard::requireApproval"
+            },
+            "approve": {
+              "from": "draft",
+              "to": "approved",
+              "label": "Goedkeuren",
+              "description": "A controller approves the return for its current amount. The server records approvedBy, approvedAt and approvedAmount (submission-approval-evidence D2). Four eyes: whoever prepared or changed it may not approve it (D4).",
+              "authorization": [
+                {
+                  "role": "controller"
+                }
+              ],
+              "requires": "OCA\\Shillinq\\Guard\\FourEyesSubmissionGuard"
+            },
+            "submitApproved": {
+              "from": "approved",
+              "to": "submitted",
+              "label": "Indienen via Digipoort",
+              "description": "Operator submits an approved return; refused when amount no longer equals approvedAmount.",
+              "requires": "OCA\\Shillinq\\Guard\\VatSubmissionGuard::requireApproval"
+            },
+            "reopen": {
+              "from": "approved",
+              "to": "draft",
+              "label": "Heropenen",
+              "description": "Takes an approved return back to draft, for instance after its amount changed. The server clears approvedBy, approvedAt and approvedAmount, so it needs a new approval before it is submitted above approvalThreshold."
             },
             "accept": {
               "from": "submitted",
@@ -185,7 +237,7 @@
         },
         "x-openregister-aggregations": {
           "rubrieken": {
-            "description": "VAT buckets summed per rate (21%, 9%, 0%, verlegd/reverse-charge) over GL postings in the return period and.",
+            "description": "VAT buckets summed per rate (21%, 9%, 0%, verlegd/reverse-charge) over GL postings in the return period and. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "GLLine",
             "groupBy": [
               "vatRate",
@@ -649,7 +701,7 @@
       "BbvAccountMapping": {
         "slug": "BbvAccountMapping",
         "icon": "TableArrowRight",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "BBV-toewijzing",
         "description": "Maps an RGS account to a BBV taakveld/programma/paragraaf for municipal administrations. Operator-overrideable per administration; default seeded from rgs-bbv.json. Carries bcfCompensable + compensablePercentage driving BCF claim aggregation and iv3Bucket driving IV3 export.",
         "x-schema-org": "schema:PropertyValue",
@@ -657,7 +709,9 @@
         "required": [
           "administrationId",
           "accountNumber",
-          "taskField"
+          "taskField",
+          "bcfCompensable",
+          "iv3Bucket"
         ],
         "properties": {
           "administrationId": {
@@ -734,6 +788,14 @@
           ]
         },
         "x-openregister-aggregations": {
+          "byProgramma": {
+            "field": "programmeCode",
+            "description": "Number of accounts mapped per programma code.",
+            "groupBy": [
+              "programmeCode"
+            ],
+            "metric": "count"
+          },
           "byTaakveld": {
             "description": "GL postings grouped by taakveld for programma roll-up reporting.",
             "source": "GLLine",
@@ -746,12 +808,64 @@
               "credit"
             ]
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "lifecycleState",
+          "initialState": "active",
+          "states": {
+            "active": {
+              "label": "Active",
+              "description": "Mapping is active and applied to new GL postings."
+            },
+            "archived": {
+              "label": "Archived",
+              "description": "Mapping is archived; no longer applied to new postings."
+            }
+          },
+          "transitions": {
+            "archive": {
+              "from": "active",
+              "to": "archived",
+              "label": "Archive mapping",
+              "description": "Deactivate this BBV account mapping."
+            },
+            "restore": {
+              "from": "archived",
+              "to": "active",
+              "label": "Restore mapping",
+              "description": "Reactivate an archived BBV account mapping."
+            }
+          },
+          "retention": {
+            "rule": "selectielijst:5.1.1"
+          },
+          "requires": {
+            "update": {
+              "approval-workflow": {
+                "condition": "bcfCompensable_changed OR taakveld_changed",
+                "description": "bcfCompensable flag flips and taakveld reassignments may require approval per administration policy."
+              }
+            }
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "BbvTaakveld": {
         "slug": "BbvTaakveld",
         "icon": "FormatListBulletedType",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "BBV-taakveld",
         "description": "Canonical BBV taakveld catalogue entry per Besluit BBV bijlage IV. Seeded from bbv-taakvelden-2024.json.",
         "x-schema-org": "schema:DefinedTerm",
@@ -786,12 +900,50 @@
             "example": "2024",
             "title": "BBV Version"
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "lifecycleState",
+          "initialState": "active",
+          "states": {
+            "active": {
+              "label": "Active",
+              "description": "Taakveld is current and in the active BBV catalogue."
+            },
+            "superseded": {
+              "label": "Superseded",
+              "description": "Replaced by a newer BBV catalogue revision."
+            }
+          },
+          "transitions": {
+            "supersede": {
+              "from": "active",
+              "to": "superseded",
+              "label": "Mark as superseded",
+              "description": "Mark this taakveld as replaced by a newer BBV revision."
+            }
+          },
+          "retention": {
+            "rule": "selectielijst:5.1.1"
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "BcfClaim": {
         "slug": "BcfClaim",
         "icon": "CashRefund",
-        "version": "0.1.0",
+        "version": "0.3.0",
         "title": "BCF-claim",
         "description": "BTW-Compensatiefonds claim per quarter for municipalities. Aggregates compensable VAT across BbvAccountMapping entries, tracks draft → submitted → accepted → settled lifecycle, and submits via the digikoppeling-bcf OpenConnector source.",
         "x-schema-org": "schema:GovernmentService",
@@ -801,7 +953,8 @@
           "periodYear",
           "periodQuarter",
           "state",
-          "claimNumber"
+          "claimNumber",
+          "claimQuarter"
         ],
         "properties": {
           "administrationId": {
@@ -833,6 +986,7 @@
             "type": "string",
             "enum": [
               "draft",
+              "approved",
               "submitted",
               "accepted",
               "settled"
@@ -858,6 +1012,28 @@
             "nullable": true,
             "description": "Operator-configurable amount above which submission needs approval.",
             "title": "Approval Threshold"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "description": "User who approved the claim. Written by the server on approval.",
+            "title": "Approved by"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "description": "When the claim was approved. Written by the server on approval.",
+            "title": "Approved at"
+          },
+          "approvedAmount": {
+            "type": "number",
+            "nullable": true,
+            "readOnly": true,
+            "description": "The totalClaimAmount as approved. Written by the server on approval; submission is refused when totalClaimAmount no longer equals it.",
+            "title": "Approved amount"
           },
           "claimDate": {
             "type": "string",
@@ -906,6 +1082,10 @@
               "label": "Concept",
               "description": "Claim being prepared; totalClaimAmount aggregated from compensable accounts."
             },
+            "approved": {
+              "label": "Goedgekeurd",
+              "description": "A controller approved the claim for its current totalClaimAmount; it is submitted from here when it is above approvalThreshold."
+            },
             "submitted": {
               "label": "Ingediend",
               "description": "Submitted to the Compensatiefonds via DigiKoppeling."
@@ -924,8 +1104,33 @@
               "from": "draft",
               "to": "submitted",
               "label": "Indienen via DigiKoppeling",
-              "description": "Operator submits the claim; requires approval above approvalThreshold.",
-              "requires": "OCA\\Shillinq\\Guard\\BcfSubmissionGuard::requireApproval"
+              "description": "Operator submits the claim. At or below approvalThreshold, or without one, from draft; above it only after approval (submitApproved).",
+              "requires": "OCA\\Shillinq\\Lifecycle\\BcfClaimGuard::canSubmit"
+            },
+            "approve": {
+              "from": "draft",
+              "to": "approved",
+              "label": "Goedkeuren",
+              "description": "A controller approves the claim for its current totalClaimAmount. The server records approvedBy, approvedAt and approvedAmount (submission-approval-evidence D2). Four eyes: whoever prepared or changed it may not approve it (D4).",
+              "authorization": [
+                {
+                  "role": "controller"
+                }
+              ],
+              "requires": "OCA\\Shillinq\\Guard\\FourEyesSubmissionGuard"
+            },
+            "submitApproved": {
+              "from": "approved",
+              "to": "submitted",
+              "label": "Indienen via DigiKoppeling",
+              "description": "Operator submits an approved claim; refused when totalClaimAmount no longer equals approvedAmount.",
+              "requires": "OCA\\Shillinq\\Lifecycle\\BcfClaimGuard::canSubmit"
+            },
+            "reopen": {
+              "from": "approved",
+              "to": "draft",
+              "label": "Heropenen",
+              "description": "Takes an approved claim back to draft, for instance after its totalClaimAmount changed. The server clears approvedBy, approvedAt and approvedAmount, so it needs a new approval before it is submitted above approvalThreshold."
             },
             "accept": {
               "from": "submitted",
@@ -991,6 +1196,9 @@
           "roles": {
             "bcf-administrator": [
               "shillinq_bcf_administrator"
+            ],
+            "controller": [
+              "shillinq_controller"
             ]
           },
           "create": [
@@ -1375,12 +1583,197 @@
               "pending",
               "due",
               "overdue",
-              "paid"
+              "paid",
+              "cancelled"
             ],
             "default": "pending",
             "description": "Instalment status.",
             "title": "Status"
+          },
+          "journalEntryId": {
+            "type": "string",
+            "description": "Back-reference to the T1 JournalEntry posting the receipt of this instalment.",
+            "nullable": true,
+            "example": null,
+            "title": "Journal Entry ID"
+          },
+          "isOverdue": {
+            "type": "boolean",
+            "description": "Derived (do not set directly): true when dueDate is past and the instalment is pending, due or overdue. Materialised via x-openregister-calculations.",
+            "nullable": true,
+            "example": false,
+            "title": "Is Overdue"
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "status",
+          "initialState": "pending",
+          "states": {
+            "pending": {
+              "label": "Gepland",
+              "description": "Betaling gepland voor dueDate."
+            },
+            "due": {
+              "label": "Verschuldigd",
+              "description": "De betaaldatum is bereikt."
+            },
+            "overdue": {
+              "label": "Achterstallig",
+              "description": "dueDate verstreken zonder betaling."
+            },
+            "paid": {
+              "label": "Betaald",
+              "description": "Termijn ontvangen en geboekt."
+            },
+            "cancelled": {
+              "label": "Geannuleerd",
+              "description": "Termijn geannuleerd (bijv. herstructurering plan)."
+            }
+          },
+          "transitions": {
+            "markDue": {
+              "from": "pending",
+              "to": "due",
+              "label": "Markeer als verschuldigd",
+              "description": "Auto-transition op dueDate.",
+              "timeBased": {
+                "field": "dueDate",
+                "offsetDays": 0
+              }
+            },
+            "markPaid": {
+              "from": [
+                "pending",
+                "due"
+              ],
+              "to": "paid",
+              "label": "Markeer als betaald",
+              "description": "Registreer ontvangst van de termijn.",
+              "requires": {
+                "fields": [
+                  "paidDate"
+                ]
+              }
+            },
+            "markOverdue": {
+              "from": [
+                "pending",
+                "due"
+              ],
+              "to": "overdue",
+              "label": "Markeer als achterstallig",
+              "description": "Auto-transition op dueDate + 1 dag als nog niet betaald.",
+              "timeBased": {
+                "field": "dueDate",
+                "offsetDays": 1
+              }
+            },
+            "cancel": {
+              "from": [
+                "pending",
+                "due",
+                "overdue"
+              ],
+              "to": "cancelled",
+              "label": "Annuleer termijn",
+              "description": "Annuleer deze termijn."
+            },
+            "markPaidFromOverdue": {
+              "from": "overdue",
+              "to": "paid",
+              "label": "Markeer als betaald (was achterstallig)",
+              "description": "Registreer alsnog ontvangst van de achterstallige termijn.",
+              "requires": {
+                "fields": [
+                  "paidDate"
+                ]
+              }
+            }
+          }
+        },
+        "x-openregister-calculations": {
+          "isOverdue": {
+            "materialise": true,
+            "targetField": "isOverdue",
+            "expression": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "eq": [
+                        {
+                          "prop": "status"
+                        },
+                        {
+                          "lit": "pending"
+                        }
+                      ]
+                    },
+                    {
+                      "eq": [
+                        {
+                          "prop": "status"
+                        },
+                        {
+                          "lit": "due"
+                        }
+                      ]
+                    },
+                    {
+                      "eq": [
+                        {
+                          "prop": "status"
+                        },
+                        {
+                          "lit": "overdue"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "lt": [
+                    {
+                      "prop": "dueDate"
+                    },
+                    {
+                      "now": []
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "boolean",
+            "description": "Derived flag: true when dueDate is past and instalment is pending, due or overdue (not yet paid or cancelled). JSON-AST: and(or(status=='pending', status=='due', status=='overdue'), dueDate<now). ADR-031.",
+            "example": false
+          }
+        },
+        "x-openregister-notifications": {
+          "onOverdue": {
+            "trigger": "lifecycle.markOverdue",
+            "recipients": [
+              "subsidie-coordinator"
+            ],
+            "channels": [
+              "nc-notification",
+              "email"
+            ],
+            "template": "repayment-instalment-overdue",
+            "description": "Notify subsidie-coordinator when a repayment instalment becomes overdue +."
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_subsidie_coordinator"
+          ],
+          "read": [
+            "shillinq_subsidie_coordinator",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_subsidie_coordinator"
+          ]
         }
       }
     }

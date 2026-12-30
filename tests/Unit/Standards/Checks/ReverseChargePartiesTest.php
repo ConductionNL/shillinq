@@ -10,16 +10,17 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\InvoicingTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * EN 16931 BR-AE-02: a reverse-charged invoice identifies the seller and the buyer.
  *
- * @covers \OCA\Shillinq\Standards\Checks\InvoicingTailChecks
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\InvoicingTailChecks::class)]
 final class ReverseChargePartiesTest extends TestCase {
 
 	/**

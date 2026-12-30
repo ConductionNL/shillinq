@@ -29,16 +29,17 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Scenario;
 
 use OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The general ledger gives one card per account, narrowed by period and administration.
- *
- * @covers \OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
 final class GeneralLedgerScenariosTest extends TestCase {
 
 	/**

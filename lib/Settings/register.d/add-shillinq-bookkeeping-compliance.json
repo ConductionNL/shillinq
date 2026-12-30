@@ -383,7 +383,7 @@
             "ARInvoice": {
                 "slug": "ARInvoice",
                 "icon": "FileDocumentOutline",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "title": "AR Invoice",
                 "description": "A customer (accounts-receivable) invoice sub-ledger record. On issue it materialises a balanced GLTransaction (T1 pattern) and is subject to a credit-limit check. Dunning is consumed from OR's dunning-workflow (DunningGuard fallback per ADR-031). Payment matching links to a BankStatementLine from bank-reconciliation.",
                 "x-schema-org": "schema:Invoice",
@@ -492,9 +492,18 @@
                     },
                     "sourceDocumentUri": {
                         "type": "string",
+                        "format": "uri",
+                        "pattern": "^(docudesk://attachments/[a-f0-9-]{36}/.+|(?!docudesk:)[A-Za-z][A-Za-z0-9+.-]*:.+)$",
                         "nullable": true,
                         "description": "Docudesk FK URI (PDF invoice) per bookkeeping-document-attachment-integration.",
                         "title": "Source Document URI"
+                    },
+                    "sourceDocumentApp": {
+                        "type": "string",
+                        "enum": ["docudesk", "external"],
+                        "nullable": true,
+                        "description": "Origin app of the source document URI: docudesk for an attachment in docudesk, external for a stable URI elsewhere that the bookkeeping flow does not resolve.",
+                        "title": "Source Document App"
                     },
                     "matchedBankLineId": {
                         "type": "string",
@@ -572,7 +581,8 @@
                                     "actionParameters": {
                                         "sourceSchema": "ARInvoice",
                                         "register": "shillinq",
-                                        "keepBalanced": true
+                                        "keepBalanced": true,
+                                        "booking": "journal"
                                     }
                                 },
                                 {
@@ -644,7 +654,7 @@
                 "x-openregister-aggregations": {
                     "arAging": {
                         "label": "AR Aging",
-                        "description": "Groups open AR invoices by customer and aging bucket. Excludes paid and written-off invoices.",
+                        "description": "Groups open AR invoices by customer and aging bucket. Excludes paid and written-off invoices. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
                         "register": "shillinq",
                         "schema": "ARInvoice",
                         "filter": {
@@ -927,9 +937,18 @@
                     },
                     "sourceDocumentUri": {
                         "type": "string",
+                        "format": "uri",
+                        "pattern": "^(docudesk://attachments/[a-f0-9-]{36}/.+|(?!docudesk:)[A-Za-z][A-Za-z0-9+.-]*:.+)$",
                         "nullable": true,
                         "description": "Docudesk FK URI for the original bank-statement file (consume bookkeeping-document-attachment-integration).",
                         "title": "Source Document URI"
+                    },
+                    "sourceDocumentApp": {
+                        "type": "string",
+                        "enum": ["docudesk", "external"],
+                        "nullable": true,
+                        "description": "Origin app of the source document URI: docudesk for an attachment in docudesk, external for a stable URI elsewhere that the bookkeeping flow does not resolve.",
+                        "title": "Source Document App"
                     },
                     "statementSource": {
                         "type": "string",
@@ -1024,7 +1043,7 @@
                         }
                     }
                 },
-                "version": "0.2.0"
+                "version": "0.3.0"
             },
             "BankStatementLine": {
                 "slug": "BankStatementLine",
@@ -1045,7 +1064,8 @@
                     "valueDate",
                     "amount",
                     "currency",
-                    "status"
+                    "status",
+                    "administrationId"
                 ],
                 "properties": {
                     "lineId": {
@@ -1144,7 +1164,33 @@
                         "nullable": true,
                         "description": "FK to ReconciliationMatch.matchId once matched.",
                         "title": "Reconciliation Match ID"
+                    },
+                    "administrationId": {
+                        "type": "string",
+                        "description": "FK to the Administration owning this line (inherited from the statement).",
+                        "title": "Administration ID"
+                    },
+                    "reference": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Payment reference (invoice number, kenmerk) as the bank reported it.",
+                        "title": "Reference"
                     }
+                },
+                "authorization": {
+                    "create": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer"
+                    ],
+                    "read": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer",
+                        "shillinq_auditor"
+                    ],
+                    "update": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer"
+                    ]
                 },
                 "x-openregister-lifecycle": {
                     "field": "status",
@@ -1489,6 +1535,18 @@
                         "nullable": true,
                         "description": "Operator-supplied reason when status=rejected (e.g. 'not the right invoice', 'amount mismatch').",
                         "title": "Rejected Reason"
+                    },
+                    "paymentJournalEntryId": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Payment journal entry",
+                        "description": "The journal entry that posted this invoice match's payment. Set once; a match that names it is not posted again."
+                    },
+                    "paymentPostingFinding": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Payment posting finding",
+                        "description": "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed."
                     }
                 },
                 "x-openregister-lifecycle": {
@@ -1513,7 +1571,17 @@
                             "from": "pending",
                             "to": "confirmed",
                             "label": "Confirm match",
-                            "description": "Emit reconciliation-match-confirmed event; AR/AP invoice lifecycles consume it."
+                            "description": "Emit reconciliation-match-confirmed event; AR/AP invoice lifecycles consume it.",
+                            "actions": [
+                                {
+                                    "trigger": "x-openregister-lifecycle-action",
+                                    "action": "OCA\\Shillinq\\Lifecycle\\Action\\PostMatchPaymentAction",
+                                    "description": "Post the payment of an invoice match as booking type 3 or 4: the bank's ledger account against the receivables or payables control account, one line per invoice (ledger-booking-types D8d). A match that already names its paymentJournalEntryId posts nothing again.",
+                                    "actionParameters": {
+                                        "booking": "journal"
+                                    }
+                                }
+                            ]
                         },
                         "reject": {
                             "from": "pending",

@@ -30,6 +30,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\SlotService;
 use OCA\Shillinq\Service\WidgetService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,15 +38,18 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Widget appointment golden tests.
  *
- * @covers \OCA\Shillinq\Service\WidgetService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\WidgetService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class WidgetAppointmentGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/widget-appointment-golden.json';

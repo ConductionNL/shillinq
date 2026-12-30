@@ -12,9 +12,9 @@ on it.
 
 ## Available
 
-* [Pipelinq — Configuring the Customer Bridge](./pipelinq-admin.md) —
+* [Pipelinq. Configuring the Customer Bridge](./pipelinq-admin.md),
   admin setup, testing, observability, troubleshooting.
-* [Pipelinq — Integration Architecture](./pipelinq-architecture.md) —
+* [Pipelinq. Integration Architecture](./pipelinq-architecture.md),
   developer-facing architecture, adapter / cache / circuit-breaker /
   retry-queue walk-through, log + metrics contract.
 

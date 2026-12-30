@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-nl-btw-invoice/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookings-nl-btw-invoice/tasks.md#task-8
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -51,7 +51,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * - service: {0, 9, 21}
  * - exempt: {0}
  *
- * @spec openspec/changes/bookings-nl-btw-invoice/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookings-nl-btw-invoice/tasks.md#task-8
  */
 class VatPreconditionGuard {
 
@@ -94,14 +94,11 @@ class VatPreconditionGuard {
 	 *
 	 * @return bool True when all preconditions pass and issuance may proceed.
 	 *
-	 * @spec openspec/changes/bookings-nl-btw-invoice/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookings-nl-btw-invoice/tasks.md#task-8
 	 */
 	public function validate(string $invoiceId, string $administrationId): bool {
 		try {
-			$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-			if ($register === '') {
-				$register = 'shillinq';
-			}
+			$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 			return $this->preconditionsMet(
 				run: new VatPreconditionRun(

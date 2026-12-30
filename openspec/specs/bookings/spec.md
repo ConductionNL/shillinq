@@ -93,6 +93,7 @@ Shillinq SHALL support a `Booking` entity representing a scheduled appointment o
 | updatedAt | datetime | Yes | OpenRegister built-in |
 
 #### Scenario: Create a booking on a calendar
+@e2e exclude covered by tests/Unit/Controller/CalendarControllerTest.php::testCreateBookingReturns201OnSuccess (phpunit)
 
 - GIVEN a calendar "cal-001" for resource "Jan Peeters"
 - WHEN a user creates a booking with title "Klant: Anna de Wit", startTime "2026-05-21T10:00:00Z", endTime "2026-05-21T10:30:00Z"

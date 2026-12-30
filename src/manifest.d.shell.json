@@ -6619,6 +6619,13 @@
 							"order": 10
 						},
 						{
+							"id": "CashflowWeeks",
+							"label": "Forecast Weeks",
+							"icon": "CalendarWeekOutline",
+							"route": "CashflowWeeks",
+							"order": 15
+						},
+						{
 							"id": "CashflowRecurring",
 							"label": "Recurring Costs",
 							"icon": "Sync",
@@ -6650,6 +6657,13 @@
 				}
 			],
 			"pages": [
+				{
+					"_fragment": "zzp-cashflow-13wk",
+					"id": "CashflowWeeks",
+					"route": "/cashflow/weeks",
+					"type": "index",
+					"title": "Forecast Weeks"
+				},
 				{
 					"_fragment": "zzp-cashflow-13wk",
 					"id": "CashflowWeekDetail",

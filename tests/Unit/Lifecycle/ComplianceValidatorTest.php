@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-schatkistbankieren/specs/bookkeeping-schatkistbankieren/spec.md#REQ-SCHATKIST-005
+ * @spec openspec/specs/bookkeeping-schatkistbankieren/spec.md#REQ-SCHATKIST-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -382,6 +382,141 @@ class ComplianceValidatorTest extends TestCase {
 	}//end testAllRulesPassReturnsTrue()
 
 	/**
+	 * OpenRegister's findAll() answers entities, not arrays: rules that arrive as
+	 * entities are read by their payload, and a passing set still permits activation.
+	 *
+	 * @return void
+	 */
+	public function testRulesAnsweredAsEntitiesAreEvaluated(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$'],
+			]),
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertTrue(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+
+	}//end testRulesAnsweredAsEntitiesAreEvaluated()
+
+	/**
+	 * A blocking rule that arrives as an entity still blocks activation when it fails.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRuleAnsweredAsAnEntityStillBlocks(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^DE[0-9]{20}$'],
+			]),
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertFalse(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+
+	}//end testAFailingRuleAnsweredAsAnEntityStillBlocks()
+
+	/**
+	 * The compliance report lists every active rule with its own pass or fail, whether the
+	 * rules arrive as entities or arrays, and a missing severity reads as blocking.
+	 *
+	 * @return void
+	 */
+	public function testCriteriaResultsNameEveryActiveRuleWithItsOutcome(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'advisory',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$'],
+			]),
+			[
+				'ruleNumber' => 'rule-foreign-iban',
+				'ruleType' => 'iban-format',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^DE[0-9]{20}$'],
+			],
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$results = $this->validator->criteriaResults(account: $this->buildAccount(), evaluatedAt: '2026-12-28T10:00:00+00:00');
+
+		$this->assertSame(
+			expected: [
+				[
+					'ruleNumber' => 'rule-iban-format',
+					'ruleType' => 'iban-format',
+					'severity' => 'advisory',
+					'status' => 'pass',
+					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+				],
+				[
+					'ruleNumber' => 'rule-foreign-iban',
+					'ruleType' => 'iban-format',
+					'severity' => 'blocking',
+					'status' => 'fail',
+					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+				],
+			],
+			actual: $results
+		);
+
+	}//end testCriteriaResultsNameEveryActiveRuleWithItsOutcome()
+
+	/**
+	 * An administration without active rules has nothing to report.
+	 *
+	 * @return void
+	 */
+	public function testCriteriaResultsAreEmptyWithoutRules(): void {
+		$this->assertSame(
+			expected: [],
+			actual: $this->validator->criteriaResults(account: $this->buildAccount(), evaluatedAt: '2026-12-28T10:00:00+00:00')
+		);
+
+	}//end testCriteriaResultsAreEmptyWithoutRules()
+
+	/**
+	 * Wrap a payload the way an OpenRegister entity answers it: through jsonSerialize().
+	 *
+	 * @param array<string, mixed> $payload The object's data.
+	 *
+	 * @return \JsonSerializable The entity stand-in.
+	 */
+	private function asEntity(array $payload): \JsonSerializable {
+		return new class($payload) implements \JsonSerializable {
+
+			/**
+			 * @param array<string, mixed> $payload The object's data.
+			 */
+			public function __construct(private readonly array $payload) {
+			}//end __construct()
+
+			/**
+			 * @return array<string, mixed> The payload.
+			 */
+			public function jsonSerialize(): array {
+				return $this->payload;
+			}//end jsonSerialize()
+		};
+	}//end asEntity()
+
+	/**
 	 * IBAN format rule fails with blocking severity → isCompliant returns false.
 	 *
 	 * @return void
@@ -506,6 +641,91 @@ class ComplianceValidatorTest extends TestCase {
 		$this->assertTrue(condition: $result, message: 'Expected isCompliant() to return true when only warning-severity rules fail.');
 
 	}//end testWarningSeverityFailureDoesNotBlock()
+
+	/**
+	 * A blocking rule of a type without a check fails closed and the log names it.
+	 *
+	 * @return void
+	 */
+	public function testABlockingRuleTypeWithoutACheckBlocksActivation(): void {
+		foreach (['transaction-limit', 'reporting-period'] as $ruleType) {
+			$named  = false;
+			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger->method('warning')
+				->willReturnCallback(
+					static function (string $message, array $context = []) use (&$named, $ruleType): void {
+						if (str_contains(haystack: $message, needle: 'no check yet') === true
+							&& ($context['ruleNumber'] ?? null) === 'rule-unchecked'
+							&& ($context['ruleType'] ?? null) === $ruleType
+						) {
+							$named = true;
+						}
+					}
+				);
+			$validator = new ComplianceValidator(
+				appConfig: $this->appConfig,
+				logger: $logger,
+				objectService: new DuckObjectServiceAdapter(
+					$this->buildObjectServiceMock(
+						bankingRuleRules: [
+							[
+								'ruleNumber' => 'rule-unchecked',
+								'ruleType' => $ruleType,
+								'severity' => 'blocking',
+								'isActive' => true,
+								'evaluationCriteria' => [],
+							],
+						]
+					)
+				),
+			);
+
+			$this->assertFalse(
+				condition: $validator->isCompliant(account: $this->buildAccount()),
+				message: "A blocking {$ruleType} rule has no check, so activation must be blocked."
+			);
+			$this->assertTrue(condition: $named, message: "The log must name the {$ruleType} rule and say its type has no check yet.");
+		}
+
+	}//end testABlockingRuleTypeWithoutACheckBlocksActivation()
+
+	/**
+	 * A warning rule of a type without a check is logged as failed and does not block.
+	 *
+	 * @return void
+	 */
+	public function testAWarningRuleTypeWithoutACheckDoesNotBlock(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('info')
+			->with(
+				$this->stringContains('rule failed'),
+				$this->callback(static fn (array $context): bool => $context['severity'] === 'warning')
+			);
+		$validator = new ComplianceValidator(
+			appConfig: $this->appConfig,
+			logger: $logger,
+			objectService: new DuckObjectServiceAdapter(
+				$this->buildObjectServiceMock(
+					bankingRuleRules: [
+						[
+							'ruleNumber' => 'rule-unchecked',
+							'ruleType' => 'transaction-limit',
+							'severity' => 'warning',
+							'isActive' => true,
+							'evaluationCriteria' => [],
+						],
+					]
+				)
+			),
+		);
+
+		$this->assertTrue(
+			condition: $validator->isCompliant(account: $this->buildAccount()),
+			message: 'A warning rule without a check is logged as failed but must not block.'
+		);
+
+	}//end testAWarningRuleTypeWithoutACheckDoesNotBlock()
 
 	/**
 	 * Multi-criteria check: one rule passes, another (blocking) fails → returns false.

@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use OCA\Shillinq\BackgroundJob\ReorderProposalJob;
 use OCA\Shillinq\Service\ReorderProposalService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -35,9 +36,8 @@ use RuntimeException;
 /**
  * The daily job hands the run moment to the reorder pass, logs its report,
  * and never lets a failure escape to the job runner.
- *
- * @covers \OCA\Shillinq\BackgroundJob\ReorderProposalJob
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\ReorderProposalJob::class)]
 final class ReorderProposalJobTest extends TestCase {
 
 	/**

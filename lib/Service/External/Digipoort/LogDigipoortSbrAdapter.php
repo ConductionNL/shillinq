@@ -30,7 +30,7 @@
  * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
  * @spec openspec/specs/bookkeeping-financial-statements/spec.md
  * @spec openspec/specs/bookkeeping-sbr-xbrl-reporting/spec.md
- * @spec openspec/changes/bookkeeping-csrd-esrs/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/tasks.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
  * @spec openspec/specs/bookkeeping-financial-statements/spec.md
  * @spec openspec/specs/bookkeeping-sbr-xbrl-reporting/spec.md
- * @spec openspec/changes/bookkeeping-csrd-esrs/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-csrd-esrs/tasks.md
  */
 class LogDigipoortSbrAdapter implements DigipoortSbrAdapterInterface {
 	/**

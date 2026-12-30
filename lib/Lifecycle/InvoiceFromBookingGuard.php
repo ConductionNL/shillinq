@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-6
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ namespace OCA\Shillinq\Lifecycle;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -57,9 +57,11 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the completion (CWE-863).
  *
- * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-6
  */
 class InvoiceFromBookingGuard {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Default net payment terms, in days, when an order declares none (REQ-DI-005).
@@ -99,7 +101,7 @@ class InvoiceFromBookingGuard {
 	 *
 	 * @return bool True when the order may transition to completed.
 	 *
-	 * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-22
 	 */
 	public function canComplete(string $orderId, ?array $object = null): bool {
 		try {
@@ -236,7 +238,7 @@ class InvoiceFromBookingGuard {
 	 *
 	 * @return int Deposit credit amount in minor units (>= 0).
 	 *
-	 * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-7
 	 */
 	public function resolveDepositCreditCents(array $order): int {
 		if (((bool)($order['depositRequired'] ?? false)) === false) {
@@ -274,7 +276,7 @@ class InvoiceFromBookingGuard {
 	 *
 	 * @return array<int,array<string,mixed>> Ordered invoice line arrays.
 	 *
-	 * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-8
 	 */
 	public function buildLineItems(array $order, int $depositCreditCents): array {
 		$lines = [$this->serviceLine(order: $order)];
@@ -354,7 +356,7 @@ class InvoiceFromBookingGuard {
 	 *
 	 * @return array{netAmount:int,vatAmount:int,grossAmount:int} Totals in minor units.
 	 *
-	 * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-9
 	 */
 	public function computeTotals(array $lines): array {
 		$net = 0;
@@ -390,7 +392,7 @@ class InvoiceFromBookingGuard {
 	 *
 	 * @return string Due date as YYYY-MM-DD.
 	 *
-	 * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-10
 	 */
 	public function computeDueDate(string $invoiceDate, array $order): string {
 		$termsDays = (int)($order['paymentTermsDays'] ?? self::DEFAULT_PAYMENT_TERMS_DAYS);
@@ -422,7 +424,7 @@ class InvoiceFromBookingGuard {
 	 *
 	 * @return string The URN urn:nextcloud:booking:order:{orderId}.
 	 *
-	 * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-11
 	 */
 	public function sourceDocumentUri(string $orderId): string {
 		return 'urn:nextcloud:booking:order:' . $orderId;
@@ -446,15 +448,6 @@ class InvoiceFromBookingGuard {
 
 		return (int)round(($netCents * $taxRate) / 100);
 	}//end vatOn()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Find a single record by exact-match filters in the configured register.

@@ -33,18 +33,18 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\ContributionRaiseServiceInterface;
+use OCA\Shillinq\Kernel\Exception\ContributionRefusedException;
 use OCA\Shillinq\Service\Payment\PaymentLinkCreator;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -56,7 +56,7 @@ use Throwable;
 /**
  * Raises one invoice and one payment request per guardian for a chargeable.
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  */
 final class ContributionRaiseService implements ContributionRaiseServiceInterface {
 	/**
@@ -121,11 +121,11 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	 * @return array{batchId: string, raised: int, skipped: int, failed: int, results: array<int, array<string, mixed>>} The outcome per recipient.
 	 *
 	 * @throws RuntimeException When the caller lacks the payment.request action (message starts with 403).
-	 * @throws InvalidArgumentException When the call cannot be raised as a whole.
+	 * @throws ContributionRefusedException When the call cannot be raised as a whole.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function raise(array $payload): array {
 		if ($this->authorizer->may(PaymentActionAuthorizer::ACTION_REQUEST) === false) {
@@ -223,22 +223,16 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			);
 			$this->validator->validate(request: $probe, existing: $run['existing']);
 
-			$run['sequence']++;
-			$invoice = $this->builder->buildInvoice(
-				charge: $charge,
-				amount: $amount,
-				recipient: ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary],
-				batch: ['id' => $batchId, 'sequence' => $run['sequence']],
+			$written = $this->writeRaised(
+				job: [
+					'charge' => $charge,
+					'party' => ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary, 'key' => $key],
+					'pair' => ['amount' => $amount, 'probe' => $probe],
+					'state' => ['run' => &$run, 'invoiceId' => &$invoiceId],
+				],
 			);
-			$invoiceId = $this->save(object: $invoice, schema: 'ARInvoice');
-
-			$request = $probe;
-			$request['invoiceReference'] = $invoiceId;
-			$requestId = $this->save(object: $request, schema: 'PaymentRequest');
-			$this->storePaymentLink(request: $request, requestId: $requestId);
-
-			$run['taken'][$key] = $requestId;
-			$run['existing'][] = $request + ['id' => $requestId];
+			$invoice   = $written['invoice'];
+			$requestId = $written['requestId'];
 
 			return [
 				'status' => self::STATUS_RAISED,
@@ -248,13 +242,70 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 				'customerMasterId' => $customerId,
 				'portalLinked' => $debtor['portalLinked'],
 			];
-		} catch (InvalidArgumentException $e) {
-			return $this->failed(reason: $e->getMessage(), invoiceId: $invoiceId);
+		} catch (ContributionRefusedException $refusal) {
+			// Only the services' own refusals, worded for the caller, reach the result (REQ-003).
+			return $this->failed(reason: $refusal->getMessage(), invoiceId: $invoiceId);
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: a school contribution could not be written', ['exception' => $e->getMessage()]);
-			return $this->failed(reason: 'The contribution could not be written: ' . $e->getMessage(), invoiceId: $invoiceId);
+			return $this->failed(reason: 'The contribution could not be written.', invoiceId: $invoiceId);
 		}//end try
 	}//end raiseOne()
+
+	/**
+	 * Write the invoice and the payment request for one checked recipient.
+	 *
+	 * @param array<string, mixed> $job The charge, the party (customerMasterId, beneficiary and key), the pair
+	 *                                  (net amount and validated request) and the state (run and invoice id;
+	 *                                  both are grown here, so a failure still names the invoice).
+	 *
+	 * @return array<string, mixed> The written invoice and the request id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	private function writeRaised(array $job): array {
+		$invoice   = $this->writeInvoice(job: $job);
+		$requestId = $this->writeRequest(job: $job);
+
+		return ['invoice' => $invoice, 'requestId' => $requestId];
+	}//end writeRaised()
+
+	/**
+	 * Write the invoice of a checked recipient and remember its id in the state.
+	 *
+	 * @param array<string, mixed> $job The job described on writeRaised().
+	 *
+	 * @return array<string, mixed> The written invoice.
+	 */
+	private function writeInvoice(array $job): array {
+		$run       = &$job['state']['run'];
+		$recipient = ['customerMasterId' => $job['party']['customerMasterId'], 'beneficiary' => $job['party']['beneficiary']];
+		$batch     = ['id' => (string)$run['batchId'], 'sequence' => ++$run['sequence']];
+
+		$invoice = $this->builder->buildInvoice(charge: $job['charge'], amount: $job['pair']['amount'], recipient: $recipient, batch: $batch);
+		$job['state']['invoiceId'] = $this->save(object: $invoice, schema: 'ARInvoice');
+
+		return $invoice;
+	}//end writeInvoice()
+
+	/**
+	 * Write the payment request of the invoice just written and record it in the run.
+	 *
+	 * @param array<string, mixed> $job The job described on writeRaised().
+	 *
+	 * @return string The request id.
+	 */
+	private function writeRequest(array $job): string {
+		$run     = &$job['state']['run'];
+		$request = $job['pair']['probe'];
+		$request['invoiceReference'] = $job['state']['invoiceId'];
+		$requestId = $this->save(object: $request, schema: 'PaymentRequest');
+		$this->storePaymentLink(request: $request, requestId: $requestId);
+
+		$run['taken'][$job['party']['key']] = $requestId;
+		$run['existing'][] = $request + ['id' => $requestId];
+
+		return $requestId;
+	}//end writeRequest()
 
 	/**
 	 * A failed result, naming the invoice when one was already written so an
@@ -340,7 +391,7 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.3
 	 */
 	private function storePaymentLink(array $request, string $requestId): void {
 		if ($this->linkCreator === null) {

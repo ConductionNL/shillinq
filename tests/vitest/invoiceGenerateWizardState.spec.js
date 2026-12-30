@@ -7,7 +7,7 @@
  * line groups per model, toggling lines and posting the draft. Methods,
  * computeds and watchers run bound to a fake `this` seeded from `data()`.
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 
 import axios from '@nextcloud/axios'

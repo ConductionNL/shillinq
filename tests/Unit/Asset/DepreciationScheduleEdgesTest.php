@@ -35,22 +35,24 @@ use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Bank\LifecycleFaithfulTransitionEngine;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Refusals and boundaries of DepreciationScheduleService and DepreciationPlanner.
- *
- * @covers \OCA\Shillinq\Service\Asset\DepreciationScheduleService
- * @covers \OCA\Shillinq\Service\Asset\DepreciationPlanner
- * @uses   \OCA\Shillinq\Service\Asset\AssetRecords
- * @uses   \OCA\Shillinq\Service\Asset\DepreciationPlanRun
- * @uses   \OCA\Shillinq\Service\Asset\DepreciationPosting
- * @uses   \OCA\Shillinq\Service\Asset\ScheduleTerms
- * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Asset\DepreciationScheduleService::class)]
+#[CoversClass(\OCA\Shillinq\Service\Asset\DepreciationPlanner::class)]
+#[UsesClass(\OCA\Shillinq\Service\Asset\AssetRecords::class)]
+#[UsesClass(\OCA\Shillinq\Service\Asset\DepreciationPlanRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\Asset\DepreciationPosting::class)]
+#[UsesClass(\OCA\Shillinq\Service\Asset\ScheduleTerms::class)]
+#[UsesClass(\OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\DepreciationRefusedException::class)]
 class DepreciationScheduleEdgesTest extends TestCase {
 
 	private const KIOSK = '0a0e0000-0000-4000-8000-0000000000b1';

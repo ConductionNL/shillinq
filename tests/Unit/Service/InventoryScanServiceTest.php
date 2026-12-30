@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T6.1
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -621,6 +621,22 @@ class InventoryScanServiceTest extends TestCase {
 		$this->assertCount(2, $full);
 
 	}//end testStockDeltaFiltersByTimestamp()
+
+	/**
+	 * A record modified exactly at the cut-off is part of the delta.
+	 *
+	 * @return void
+	 */
+	public function testStockDeltaIncludesARecordModifiedExactlyAtTheCutoff(): void {
+		$this->store->records['InventoryStock'] = [
+			['administrationId' => 'adm-1', 'sku' => 'A', 'lastModified' => '2026-05-15T00:00:00Z'],
+			['administrationId' => 'adm-1', 'sku' => 'B', 'lastModified' => '2026-05-14T23:59:59Z'],
+		];
+
+		$this->assertSame(['A'], array_column($this->service->getStockDelta('2026-05-15T00:00:00Z', 'adm-1'), 'sku'));
+
+	}//end testStockDeltaIncludesARecordModifiedExactlyAtTheCutoff()
+
 	/**
 	 * A blank barcode resolves to nothing without a lookup.
 	 *

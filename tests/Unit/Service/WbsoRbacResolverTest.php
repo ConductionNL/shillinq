@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-30
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * Verifies the group→role mapping, admin elevation, default fallback and
  * hasAny()/canCreate() helpers per REQ-WBSO-005.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-30
  */
 final class WbsoRbacResolverTest extends TestCase {
 

@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
@@ -51,9 +51,10 @@ use Psr\Log\LoggerInterface;
 /**
  * Weekly horizon-rolling job for the 13-week rolling cashflow forecast (REQ-CF-000).
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 class HorizonRollingJob extends TimedJob {
+	use ReadsRegisterSlug;
 	use RunsJobAsSystem;
 
 	/**
@@ -74,7 +75,7 @@ class HorizonRollingJob extends TimedJob {
 	 * @param IAppConfig $appConfig App config for register slug resolution.
 	 * @param LoggerInterface $logger Logger.
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -94,22 +95,13 @@ class HorizonRollingJob extends TimedJob {
 	}//end __construct()
 
 	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
-
-	/**
 	 * Run the job inside OpenRegister's system context.
 	 *
 	 * @param mixed $argument The job argument.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+	 * @spec openspec/specs/schema-authorization/spec.md
 	 */
 	protected function run(mixed $argument): void {
 		$this->asSystem(work: function () use ($argument): void {
@@ -126,7 +118,7 @@ class HorizonRollingJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	private function runAsJob(mixed $argument): void {
 		$this->logger->info('Shillinq: HorizonRollingJob started');

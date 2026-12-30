@@ -30,21 +30,23 @@ use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Reporting\Statement\VanDijkLedger;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The statement endpoints check the caller and the administration first (REQ-RFS-001, REQ-RFS-002).
- *
- * @covers \OCA\Shillinq\Controller\FinancialStatementController
- * @uses   \OCA\Shillinq\Reporting\CashFlowCalculator
- * @uses   \OCA\Shillinq\Reporting\ProfitLossComparison
- * @uses   \OCA\Shillinq\Reporting\StatementCalculator
- * @uses   \OCA\Shillinq\Reporting\StatementPeriods
- * @uses   \OCA\Shillinq\Service\FiscalYearContextService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Controller\FinancialStatementController::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\CashFlowCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ProfitLossComparison::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
+#[UsesClass(\OCA\Shillinq\Service\FiscalYearContextService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\StatementRefusedException::class)]
 class FinancialStatementControllerTest extends TestCase {
 
 	/**
@@ -129,7 +131,7 @@ class FinancialStatementControllerTest extends TestCase {
 		self::assertSame([Http::STATUS_NOT_FOUND, ['error' => 'Not found']], [$foreign->getStatus(), $foreign->getData()]);
 
 		$reversed = $this->controller(['from' => '2026-09-30', 'to' => '2026-01-01'], 'director', $calculator, null, $untouched)->cashFlow();
-		self::assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'to must not be before from.']], [$reversed->getStatus(), $reversed->getData()]);
+		self::assertSame([Http::STATUS_BAD_REQUEST, ['message' => 'to must not be before from.', 'error' => 'statement-range-reversed']], [$reversed->getStatus(), $reversed->getData()]);
 
 		$noDate = $this->controller(['to' => '2026-09-30'], 'director', $calculator, null, $untouched)->cashFlow();
 		self::assertSame(Http::STATUS_BAD_REQUEST, $noDate->getStatus());
@@ -194,7 +196,7 @@ class FinancialStatementControllerTest extends TestCase {
 
 		$malformed = $this->controller(params: ['key' => '4100~2026'])->accountLines();
 		self::assertSame(
-			expected: [Http::STATUS_BAD_REQUEST, ['error' => 'key must be account~from~to or a trial balance line id.']],
+			expected: [Http::STATUS_BAD_REQUEST, ['message' => 'key must be account~from~to or a trial balance line id.', 'error' => 'statement-key-malformed']],
 			actual: [$malformed->getStatus(), $malformed->getData()]
 		);
 	}
@@ -218,10 +220,10 @@ class FinancialStatementControllerTest extends TestCase {
 		self::assertSame([Http::STATUS_NOT_FOUND, ['error' => 'Not found']], [$foreign->getStatus(), $foreign->getData()]);
 
 		$malformed = $this->controller(['key' => 'result'])->cashFlowLines();
-		self::assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'key must be scope~from~to.']], [$malformed->getStatus(), $malformed->getData()]);
+		self::assertSame([Http::STATUS_BAD_REQUEST, ['message' => 'key must be scope~from~to.', 'error' => 'statement-key-malformed']], [$malformed->getStatus(), $malformed->getData()]);
 
 		$reversed = $this->controller(['key' => 'result~2026-09-30~2026-01-01'])->cashFlowLines();
-		self::assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'to must not be before from.']], [$reversed->getStatus(), $reversed->getData()]);
+		self::assertSame([Http::STATUS_BAD_REQUEST, ['message' => 'to must not be before from.', 'error' => 'statement-range-reversed']], [$reversed->getStatus(), $reversed->getData()]);
 	}
 
 	/**
@@ -291,13 +293,13 @@ class FinancialStatementControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $foreignPnl->getStatus());
 
 		$badDate = $this->controller(['asOf' => '30-09-2026'], 'director', $untouched)->balanceSheet();
-		self::assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'asOf must be a date as YYYY-MM-DD.']], [$badDate->getStatus(), $badDate->getData()]);
+		self::assertSame([Http::STATUS_BAD_REQUEST, ['message' => 'asOf must be a date as YYYY-MM-DD.', 'error' => 'statement-invalid-date']], [$badDate->getStatus(), $badDate->getData()]);
 
 		$badCompare = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30', 'compare' => 'budget'], 'director', $untouched)->profitAndLoss();
 		self::assertSame(Http::STATUS_BAD_REQUEST, $badCompare->getStatus());
 
 		$reversed = $this->controller(['from' => '2026-09-30', 'to' => '2026-01-01'], 'director', $untouched)->profitAndLoss();
-		self::assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'to must not be before from.']], [$reversed->getStatus(), $reversed->getData()]);
+		self::assertSame([Http::STATUS_BAD_REQUEST, ['message' => 'to must not be before from.', 'error' => 'statement-range-reversed']], [$reversed->getStatus(), $reversed->getData()]);
 	}
 
 	/**
@@ -329,6 +331,22 @@ class FinancialStatementControllerTest extends TestCase {
 		$calculator->method('balancesAsOf')->willThrowException(new RuntimeException('register down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with('FinancialStatementController: statement failed', ['exception' => 'register down']);
+
+		$response = $this->controller(['asOf' => '2026-09-30'], 'director', $calculator, $logger)->balanceSheet();
+
+		self::assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'Statement unavailable']], [$response->getStatus(), $response->getData()]);
+	}
+
+	/**
+	 * An InvalidArgumentException that is not a statement refusal is logged and masked too.
+	 *
+	 * @return void
+	 */
+	public function testAForeignInvalidArgumentIsLoggedAndMasked(): void {
+		$calculator = $this->createMock(StatementCalculator::class);
+		$calculator->method('balancesAsOf')->willThrowException(new \InvalidArgumentException('bad filter on oc_openregister_objects'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error');
 
 		$response = $this->controller(['asOf' => '2026-09-30'], 'director', $calculator, $logger)->balanceSheet();
 

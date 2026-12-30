@@ -242,7 +242,11 @@
                 },
                 "documents": {
                     "label": "Documenten",
-                    "provider": "invoiceDocuments"
+                    "provider": "invoiceDocuments",
+                    "year": {
+                        "dateField": "invoiceDate",
+                        "mimeType": "application/pdf"
+                    }
                 },
                 "defaultSort": {
                     "field": "invoiceDate",
@@ -994,7 +998,8 @@
                 "scopeField": "supplierId",
                 "scopeClaim": "supplierId",
                 "label": "Inkooporders",
-                "listable": true
+                "listable": true,
+                "rowAction": "acknowledge-order"
             },
             {
                 "id": "supplierInvoices",
@@ -1006,7 +1011,23 @@
                 "listable": true
             }
         ],
-        "actions": [],
+        "actions": [
+            {
+                "id": "acknowledge-order",
+                "label": "Order bevestigen",
+                "type": "endpoint-forward",
+                "endpoint": "/apps/shillinq/api/portal/purchase-orders/acknowledge",
+                "method": "POST",
+                "minTrust": "low",
+                "rowField": "orderId",
+                "rowWhen": {
+                    "field": "statusCode",
+                    "in": [
+                        "sent"
+                    ]
+                }
+            }
+        ],
         "notifications": [],
         "pages": [
             {
@@ -1394,7 +1415,11 @@
                 },
                 "documents": {
                     "label": "Documenten",
-                    "provider": "invoiceDocuments"
+                    "provider": "invoiceDocuments",
+                    "year": {
+                        "dateField": "invoiceDate",
+                        "mimeType": "application/pdf"
+                    }
                 },
                 "defaultSort": {
                     "field": "invoiceDate",
@@ -1756,7 +1781,11 @@
                 },
                 "documents": {
                     "label": "Documenten",
-                    "provider": "invoiceDocuments"
+                    "provider": "invoiceDocuments",
+                    "year": {
+                        "dateField": "invoiceDate",
+                        "mimeType": "application/pdf"
+                    }
                 },
                 "defaultSort": {
                     "field": "invoiceDate",

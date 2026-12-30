@@ -36,7 +36,8 @@
       "parentAccountNumber": "1000",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Zakelijke betaalrekening."
+      "description": "Zakelijke betaalrekening.",
+      "postingRole": "bank"
     },
     {
       "accountNumber": "1100",
@@ -45,7 +46,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Openstaande facturen bij opdrachtgevers."
+      "description": "Openstaande facturen bij opdrachtgevers.",
+      "postingRole": "receivables"
     },
     {
       "accountNumber": "1110",
@@ -74,7 +76,8 @@
       "parentAccountNumber": "1200",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Terugvorderbare BTW (hogere inkoop-BTW dan omzet-BTW)."
+      "description": "Terugvorderbare BTW (hogere inkoop-BTW dan omzet-BTW).",
+      "postingRole": "input-vat"
     },
     {
       "accountNumber": "1220",
@@ -116,6 +119,50 @@
       "description": "Laptop, smartphone en overige ICT-middelen."
     },
     {
+      "accountNumber": "1570",
+      "name": "Gebruiksrecht vervoermiddelen",
+      "accountType": "assets",
+      "currency": "EUR",
+      "parentAccountNumber": "1500",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Gebruiksrecht (right-of-use) op geleasde vervoermiddelen onder IFRS 16.",
+      "postingRole": "rou-vehicles"
+    },
+    {
+      "accountNumber": "1571",
+      "name": "Gebruiksrecht vastgoed",
+      "accountType": "assets",
+      "currency": "EUR",
+      "parentAccountNumber": "1500",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Gebruiksrecht (right-of-use) op gehuurd of geleasd vastgoed onder IFRS 16.",
+      "postingRole": "rou-real-estate"
+    },
+    {
+      "accountNumber": "1572",
+      "name": "Gebruiksrecht ICT",
+      "accountType": "assets",
+      "currency": "EUR",
+      "parentAccountNumber": "1500",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Gebruiksrecht (right-of-use) op geleasde computers en ICT-apparatuur onder IFRS 16.",
+      "postingRole": "rou-IT"
+    },
+    {
+      "accountNumber": "1573",
+      "name": "Gebruiksrecht overige activa",
+      "accountType": "assets",
+      "currency": "EUR",
+      "parentAccountNumber": "1500",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Gebruiksrecht (right-of-use) op overige geleasde activa, zoals machines, onder IFRS 16.",
+      "postingRole": "rou-other"
+    },
+    {
       "accountNumber": "1800",
       "name": "Cumulatieve afschrijvingen",
       "accountType": "assets",
@@ -151,7 +198,8 @@
       "currency": "EUR",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Openstaande facturen van leveranciers."
+      "description": "Openstaande facturen van leveranciers.",
+      "postingRole": "payables"
     },
     {
       "accountNumber": "2010",
@@ -180,7 +228,8 @@
       "parentAccountNumber": "2100",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Af te dragen BTW aan de Belastingdienst."
+      "description": "Af te dragen BTW aan de Belastingdienst.",
+      "postingRole": "output-vat"
     },
     {
       "accountNumber": "2120",
@@ -209,7 +258,59 @@
       "parentAccountNumber": "2200",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Ontvangen aanbetalingen van opdrachtgevers."
+      "description": "Ontvangen aanbetalingen van opdrachtgevers.",
+      "postingRole": "advances"
+    },
+    {
+      "accountNumber": "2240",
+      "name": "Kortlopend deel leaseverplichtingen",
+      "accountType": "liabilities",
+      "currency": "EUR",
+      "parentAccountNumber": "2200",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Deel van de leaseverplichtingen dat binnen een jaar vervalt (IFRS 16).",
+      "postingRole": "lease-liability-current"
+    },
+    {
+      "accountNumber": "2400",
+      "name": "Langlopende schulden",
+      "accountType": "liabilities",
+      "currency": "EUR",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Groepsrekening schulden die na een jaar vervallen."
+    },
+    {
+      "accountNumber": "2440",
+      "name": "Leaseverplichtingen langlopend",
+      "accountType": "liabilities",
+      "currency": "EUR",
+      "parentAccountNumber": "2400",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Contante waarde van de leasebetalingen die na een jaar vervallen (IFRS 16).",
+      "postingRole": "lease-liability-noncurrent"
+    },
+    {
+      "accountNumber": "2500",
+      "name": "Voorzieningen",
+      "accountType": "liabilities",
+      "currency": "EUR",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Groepsrekening voorzieningen."
+    },
+    {
+      "accountNumber": "2540",
+      "name": "Voorziening herstelverplichting",
+      "accountType": "liabilities",
+      "currency": "EUR",
+      "parentAccountNumber": "2500",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Voorziening voor het in oorspronkelijke staat terugbrengen van een geleasd actief aan het einde van de lease (IFRS 16).",
+      "postingRole": "lease-restoration-obligation"
     },
     {
       "accountNumber": "3000",
@@ -228,7 +329,8 @@
       "parentAccountNumber": "3000",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Eigen vermogen begin van het boekjaar."
+      "description": "Eigen vermogen begin van het boekjaar.",
+      "postingRole": "opening-retained-earnings"
     },
     {
       "accountNumber": "3020",
@@ -249,6 +351,17 @@
       "administrationId": "template",
       "lifecycleState": "active",
       "description": "Opnamen ten behoeve van privégebruik (min-post op eigen vermogen)."
+    },
+    {
+      "accountNumber": "3040",
+      "name": "Herinvesteringsreserve",
+      "accountType": "equity",
+      "currency": "EUR",
+      "parentAccountNumber": "3000",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Fiscale herinvesteringsreserve voor de boekwinst op een verkocht bedrijfsmiddel, uiterlijk drie jaar na het jaar van vorming te besteden.",
+      "postingRole": "reinvestment-reserve"
     },
     {
       "accountNumber": "3900",
@@ -455,7 +568,8 @@
       "parentAccountNumber": "4700",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Maandelijkse bankkosten zakelijke betaalrekening."
+      "description": "Maandelijkse bankkosten zakelijke betaalrekening.",
+      "postingRole": "bank-fees"
     },
     {
       "accountNumber": "4800",
@@ -518,6 +632,17 @@
       "description": "Vakbladen, vakliteratuur en brancheverenigingscontributies."
     },
     {
+      "accountNumber": "4950",
+      "name": "Resultaat op leasewijzigingen",
+      "accountType": "expenses",
+      "currency": "EUR",
+      "parentAccountNumber": "4900",
+      "administrationId": "template",
+      "lifecycleState": "active",
+      "description": "Winst of verlies bij een wijziging of herbeoordeling van een lease (IFRS 16).",
+      "postingRole": "lease-modification-gain-loss"
+    },
+    {
       "accountNumber": "8000",
       "name": "Omzet",
       "accountType": "revenue",
@@ -525,7 +650,8 @@
       "administrationId": "template",
       "lifecycleState": "active",
       "description": "Groepsrekening netto-omzet dienstverlening.",
-      "vatApplicable": true
+      "vatApplicable": true,
+      "postingRole": "revenue"
     },
     {
       "accountNumber": "8010",

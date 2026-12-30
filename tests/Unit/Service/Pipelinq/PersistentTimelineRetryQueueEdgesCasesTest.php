@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,14 +43,18 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Support\UtcIso;
+use OCA\Shillinq\Util\SavedObjectId;
 
 /**
  * Verifies the queue's id extraction, timestamp rendering and failure paths.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
 #[CoversClass(PersistentTimelineRetryQueue::class)]
 #[UsesClass(TimelineEventDto::class)]
+#[UsesClass(UtcIso::class)]
+#[UsesClass(SavedObjectId::class)]
 final class PersistentTimelineRetryQueueEdgesCasesTest extends TestCase {
 
 	/**

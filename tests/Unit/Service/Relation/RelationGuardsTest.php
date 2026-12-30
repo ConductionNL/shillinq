@@ -25,17 +25,20 @@ namespace OCA\Shillinq\Tests\Unit\Service\Relation;
 use DomainException;
 use OCA\Shillinq\Service\Relation\RelationBothSidesService;
 use OCA\Shillinq\Service\Relation\RelationLinkService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Linking refuses what it cannot do; reads answer nothing for what is not there.
- *
- * @covers \OCA\Shillinq\Service\Relation\RelationLinkService
- * @covers \OCA\Shillinq\Service\Relation\RelationBothSidesService
- * @covers \OCA\Shillinq\Service\Relation\RelationRecords
- * @uses   \OCA\Shillinq\Service\Relation\RelationReportQuery
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Relation\RelationLinkService::class)]
+#[CoversClass(\OCA\Shillinq\Service\Relation\RelationBothSidesService::class)]
+#[CoversClass(\OCA\Shillinq\Service\Relation\RelationRecords::class)]
+#[UsesClass(\OCA\Shillinq\Service\Relation\RelationReportQuery::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\RelationRefusedException::class)]
 final class RelationGuardsTest extends TestCase {
 
 	/**
@@ -62,10 +65,10 @@ final class RelationGuardsTest extends TestCase {
 	 * @param string $matchedOn The basis.
 	 * @param string $message   The refusal.
 	 *
-	 * @dataProvider refusedLinks
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedLinks')]
 	public function testARefusedLinkSavesNothing(string $customer, string $payee, string $matchedOn, string $message): void {
 		$saved = [];
 		$service = new RelationLinkService(RelationFixture::records($this, null, $saved));

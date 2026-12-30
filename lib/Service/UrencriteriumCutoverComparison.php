@@ -86,24 +86,40 @@ class UrencriteriumCutoverComparison {
 	 */
 	public function perPerson(array $registered, array $humaniq, int $year): array {
 		$records = $this->asGuardRecords(entries: $humaniq);
+		// UrenRegistratie names the day `date`; the guard reads `workDate`.
+		$dated = array_map(static fn (array $row): array => $row + ['workDate' => substr((string)($row['date'] ?? ''), 0, 10)], array_values($registered));
 		$people = array_unique(array_merge($this->peopleOf(records: $registered), $this->peopleOf(records: $records)));
 		sort($people, SORT_STRING);
 
 		$rows = [];
 		foreach ($people as $personId) {
-			$old = $this->guard->currentYtdHours(hourRecords: array_values($registered), personId: $personId, year: $year);
+			$old = $this->guard->currentYtdHours(hourRecords: $dated, personId: $personId, year: $year);
 			$new = $this->guard->currentYtdHours(hourRecords: $records, personId: $personId, year: $year);
-			$rows[] = [
-				'personId' => $personId,
-				'registered' => $old,
-				'humaniq' => $new,
-				// Compare in hundredths: two sums of the same quarter hours may differ in the last float bit.
-				'equal' => ((int)round($old * 100) === (int)round($new * 100)),
-			];
+			$rows[] = $this->row(personId: $personId, hours: [$old, $new]);
 		}
 
 		return $rows;
 	}//end perPerson()
+
+	/**
+	 * One person's two year-to-date hours and whether they are equal.
+	 *
+	 * @param string            $personId The person.
+	 * @param array{0: float, 1: float} $hours    UrenRegistratie's hours, then humaniq's.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function row(string $personId, array $hours): array {
+		[$old, $new] = $hours;
+
+		return [
+			'personId' => $personId,
+			'registered' => $old,
+			'humaniq' => $new,
+			// Compare in hundredths: two sums of the same quarter hours may differ in the last float bit.
+			'equal' => ((int)round($old * 100) === (int)round($new * 100)),
+		];
+	}//end row()
 
 	/**
 	 * Humaniq entries as the records the guard reads.
@@ -125,7 +141,7 @@ class UrencriteriumCutoverComparison {
 			}
 
 			$records[] = [
-				'personId' => (string)($entry['personId'] ?? ''),
+				'personId' => $this->accountOf(entry: $entry),
 				'workDate' => substr((string)($entry['date'] ?? ''), 0, 10),
 				'hours' => (float)$hours,
 				'category' => $category,
@@ -134,6 +150,26 @@ class UrencriteriumCutoverComparison {
 
 		return $records;
 	}//end asGuardRecords()
+
+	/**
+	 * The person of a humaniq entry as UrenRegistratie names them: their Nextcloud account.
+	 *
+	 * An entry without an account keeps its employee uuid, so it shows up as its own person.
+	 *
+	 * @param array<string, mixed> $entry The normalised humaniq entry.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 */
+	private function accountOf(array $entry): string {
+		$account = trim((string)($entry['userId'] ?? ''));
+		if ($account !== '') {
+			return $account;
+		}
+
+		return (string)($entry['personId'] ?? '');
+	}//end accountOf()
 
 	/**
 	 * The people named by a set of hour records.

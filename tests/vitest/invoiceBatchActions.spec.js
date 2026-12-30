@@ -6,7 +6,7 @@
  * task 3.2): the selection goes to the send-batch endpoint in the active
  * administration, and the user is told it is queued or why it was not.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.2
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -74,7 +74,12 @@ describe('sendSelectedInvoices', () => {
 
 	it("shows the server's reason when the batch is refused", async () => {
 		http.post.mockRejectedValue({
-			response: { data: { error: 'A batch sends at most 200 invoices.' } },
+			response: {
+				data: {
+					message: 'A batch sends at most 200 invoices.',
+					error: 'invoice-batch-too-many',
+				},
+			},
 		})
 
 		expect(

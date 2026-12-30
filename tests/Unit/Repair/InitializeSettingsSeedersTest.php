@@ -28,19 +28,23 @@ use OCA\Shillinq\Service\Migration\RevenueContractRenameMigrator;
 use OCA\Shillinq\Service\SettingsService;
 use OCA\Shillinq\Service\StatementManifestService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Seeder-level tests for InitializeSettings: success, failure and skip
  * branches of every seeder, driven through reflection on the private steps.
- *
- * @covers \OCA\Shillinq\Repair\InitializeSettings
- * @uses   \OCA\Shillinq\Service\Migration\RevenueContractRenameMigrator
  */
+#[CoversClass(\OCA\Shillinq\Repair\InitializeSettings::class)]
+#[UsesClass(\OCA\Shillinq\Service\Migration\RevenueContractRenameMigrator::class)]
+#[UsesClass(ObjectRows::class)]
 class InitializeSettingsSeedersTest extends TestCase {
 
 	/**
@@ -677,9 +681,8 @@ class InitializeSettingsSeedersTest extends TestCase {
 	 * @param string $issueLine   The expected warning line on failure.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider delegatingSeeders
 	 */
+	#[DataProvider('delegatingSeeders')]
 	public function testDelegatingSeederReportsSuccess(string $seeder, string $delegate, bool $needsAdmin, string $successLine, string $issueLine): void {
 		$this->withAdministration('adm-1');
 		$mocker = $this->settingsService->expects($this->once())->method($delegate);
@@ -706,9 +709,8 @@ class InitializeSettingsSeedersTest extends TestCase {
 	 * @param string $issueLine   The expected warning line on failure.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider delegatingSeeders
 	 */
+	#[DataProvider('delegatingSeeders')]
 	public function testDelegatingSeederReportsFailure(string $seeder, string $delegate, bool $needsAdmin, string $successLine, string $issueLine): void {
 		$this->withAdministration('adm-1');
 		$this->settingsService->expects($this->once())
