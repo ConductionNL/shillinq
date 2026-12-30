@@ -185,4 +185,20 @@ final class DBAOpdrachtGuardTest extends TestCase {
 		$this->assertSame('2033-03-31', $this->guard->computeRetentieDeadline(feitelijkeEindDatum: '2026-03-31'));
 		$this->assertNull($this->guard->computeRetentieDeadline(feitelijkeEindDatum: 'not a date'));
 	}//end testComputeRetentieDeadline()
+
+	/**
+	 * Scenario: Opdracht beëindigd. Ended on 30 September 2026 the opdracht is delete-eligible on 30 September 2033, not a day earlier.
+	 *
+	 * @return void
+	 */
+	public function testOpdrachtEndedOnThirtySeptemberIsDeleteEligibleSevenYearsLater(): void {
+		$this->assertSame('2033-09-30', $this->guard->computeRetentieDeadline(feitelijkeEindDatum: '2026-09-30'));
+
+		$ended = ['intakeStatus' => 'ENDED', 'actualEndDate' => '2026-09-30'];
+		$this->assertSame([], $this->guard->validateOnSave(assignment: $ended + ['retentionDeadline' => '2033-09-30']));
+		$this->assertSame(
+			['REQ-DBA-018: retentieDeadline 2033-09-29 wijkt af van verwachte 2033-09-30 (einddatum + 7 jaar).'],
+			$this->guard->validateOnSave(assignment: $ended + ['retentionDeadline' => '2033-09-29'])
+		);
+	}//end testOpdrachtEndedOnThirtySeptemberIsDeleteEligibleSevenYearsLater()
 }//end class
