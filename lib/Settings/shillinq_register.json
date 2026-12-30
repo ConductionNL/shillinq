@@ -17721,7 +17721,7 @@
         "description": "Every create, update and delete of an AP Invoice is written to OpenRegister's immutable audit trail with actor and timestamp."
       },
       "icon": "ReceiptTextOutline",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "AP Invoice",
       "description": "Accounts payable sub-ledger invoice recording vendor billing and payment obligation. Posting materialises a balanced GLTransaction per T1. Lifecycle: draft → pending → approved → posted → paid with disputed/voided branches. Approval routing consumes OR approval-workflow per ADR-022. Per and.",
       "x-schema-org": "schema:Invoice",
@@ -17854,6 +17854,12 @@
           "nullable": true,
           "example": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeeff/acme-2026-00123.pdf",
           "title": "Scanned Invoice"
+        },
+        "legacySourceDocumentUri": {
+          "type": "string",
+          "nullable": true,
+          "title": "Earlier source document link",
+          "description": "A docudesk://files/... link this record held before sourceDocumentUri took the attachment form, kept here by the upgrade when it could not map the link to an attachment."
         },
         "sourceDocumentApp": {
           "type": "string",

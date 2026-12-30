@@ -392,15 +392,19 @@
         {
             "appVersion": "0.6.0-beta.29",
             "versionsSha256": "4ba811cc0cb81fb7748ada90d983f93c79c1c962e1ba682a6ec6420c8a8549f0"
+        },
+        {
+            "appVersion": "0.6.0-beta.30",
+            "versionsSha256": "9995e029ac15939b0c3d3ce498b9364d62998f5a4fea7d3ae9af364462af3171"
         }
     ],
     "versions": {
         "info": "0.1.0-zzp-cashflow-13wk",
         "register:shillinq": "0.7.10",
         "schema:ACMReport": "0.1.0",
-        "schema:APInvoice": "0.2.0",
-        "schema:APTransaction": "0.4.0",
-        "schema:ARInvoice": "0.21.0",
+        "schema:APInvoice": "0.2.1",
+        "schema:APTransaction": "0.4.1",
+        "schema:ARInvoice": "0.21.1",
         "schema:Aansluiting": "0.1.0",
         "schema:AansluitingResult": "0.1.0",
         "schema:Account": "0.5.1",
@@ -440,7 +444,7 @@
         "schema:BankReconciliation": "0.1.0",
         "schema:BankReconciliationGroup": "0.1.0",
         "schema:BankReconciliationMatch": "0.1.0",
-        "schema:BankStatement": "0.3.0",
+        "schema:BankStatement": "0.3.1",
         "schema:BankStatementLine": "0.1.0",
         "schema:BankingRule": "0.1.0",
         "schema:Barcode": "0.1.0",
