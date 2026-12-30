@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for UrenPrognoseService.
+ * Unit tests for HoursForecastService.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Service
@@ -22,23 +22,23 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\UrenPrognoseService;
+use OCA\Shillinq\Service\HoursForecastService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Covers REQ-URC-002: 12-week rolling + seasonal + vakantie + planning prognose.
  */
-final class UrenPrognoseServiceTest extends TestCase {
+final class HoursForecastServiceTest extends TestCase {
 
 	/**
 	 * Build a service.
 	 *
-	 * @return UrenPrognoseService
+	 * @return HoursForecastService
 	 */
-	private function build(): UrenPrognoseService {
+	private function build(): HoursForecastService {
 		$logger = $this->createMock(LoggerInterface::class);
-		return new UrenPrognoseService(logger: $logger);
+		return new HoursForecastService(logger: $logger);
 	}//end build()
 
 	/**
@@ -65,7 +65,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSteadyInputYieldsPositivePrognose(): void {
-		$result = $this->build()->bouwPrognose(
+		$result = $this->build()->buildForecast(
 			input: [
 				'asOf' => '2026-06-30',
 				'calendarYear' => 2026,
@@ -75,7 +75,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 			]
 		);
 
-		self::assertSame(UrenPrognoseService::MODEL_VERSION, $result['modelVersion']);
+		self::assertSame(HoursForecastService::MODEL_VERSION, $result['modelVersion']);
 		self::assertGreaterThan(700.0, $result['totalForecast']);
 		self::assertIsArray($result['perMonthPrognose']);
 		self::assertNotEmpty($result['perMonthPrognose']);
@@ -92,7 +92,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeasonalFactorsLowerAugustAndDecember(): void {
-		$result = $this->build()->bouwPrognose(
+		$result = $this->build()->buildForecast(
 			input: [
 				'asOf' => '2026-06-30',
 				'calendarYear' => 2026,
@@ -122,7 +122,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFullMonthVakantieZeroes(): void {
-		$result = $this->build()->bouwPrognose(
+		$result = $this->build()->buildForecast(
 			input: [
 				'asOf' => '2026-06-30',
 				'calendarYear' => 2026,
@@ -143,7 +143,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGeplandeOpdrachtOverridesMaand(): void {
-		$result = $this->build()->bouwPrognose(
+		$result = $this->build()->buildForecast(
 			input: [
 				'asOf' => '2026-06-30',
 				'calendarYear' => 2026,
@@ -175,7 +175,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 			$noisy[gmdate('Y-m-d', $endTs - ($i * 86400))] = (($week % 2 === 0) ? 0.0 : 8.57);
 		}
 
-		$steady = $this->build()->bouwPrognose(
+		$steady = $this->build()->buildForecast(
 			input: [
 				'asOf' => $end,
 				'calendarYear' => 2026,
@@ -185,7 +185,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 			]
 		);
 
-		$noisyResult = $this->build()->bouwPrognose(
+		$noisyResult = $this->build()->buildForecast(
 			input: [
 				'asOf' => $end,
 				'calendarYear' => 2026,
@@ -213,7 +213,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 			$tallies[gmdate('Y-m-d', $endTs - ($i * 86400))] = 7.0;
 		}
 
-		$result = $this->build()->bouwPrognose(
+		$result = $this->build()->buildForecast(
 			input: [
 				'asOf' => '2026-02-28',
 				'calendarYear' => 2026,
@@ -234,7 +234,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyTalliesReturnsZeroPrognose(): void {
-		$result = $this->build()->bouwPrognose(
+		$result = $this->build()->buildForecast(
 			input: [
 				'asOf' => '2026-06-30',
 				'calendarYear' => 2026,
@@ -245,7 +245,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 		);
 
 		self::assertSame(0.0, $result['totalForecast']);
-		self::assertSame(UrenPrognoseService::MODEL_VERSION, $result['modelVersion']);
+		self::assertSame(HoursForecastService::MODEL_VERSION, $result['modelVersion']);
 
 	}//end testEmptyTalliesReturnsZeroPrognose()
 
@@ -256,7 +256,7 @@ final class UrenPrognoseServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnparseableDateAndZeroNorm(): void {
-		$result = $this->build()->bouwPrognose(
+		$result = $this->build()->buildForecast(
 			input: [
 				'asOf' => 'not-a-date',
 				'calendarYear' => 2026,

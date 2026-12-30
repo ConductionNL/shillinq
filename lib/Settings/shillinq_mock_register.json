@@ -23706,15 +23706,48 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
-          "slug": "paragraaf-paragraaf-1-1"
+          "schema": "BudgetParagraph",
+          "slug": "budgetparagraph-voorbeeld-1-1"
         },
         "budgetId": "Voorbeeld Budgetid 1",
         "type": "lokaleHeffingen",
+        "narrative": "Voorbeeld Narrative 1",
         "keyFigures": {},
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetParagraph",
+          "slug": "budgetparagraph-voorbeeld-2-2"
+        },
+        "budgetId": "Voorbeeld Budgetid 2",
+        "type": "financiering",
+        "narrative": "Voorbeeld Narrative 2",
+        "keyFigures": {},
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetParagraph",
+          "slug": "budgetparagraph-voorbeeld-3-3"
+        },
+        "budgetId": "Voorbeeld Budgetid 3",
+        "type": "grondbeleid",
+        "narrative": "Voorbeeld Narrative 3",
+        "keyFigures": {},
+        "administrationId": "Voorbeeld Administrationid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Paragraaf",
+          "slug": "paragraaf-paragraaf-1-1"
+        },
+        "type": "local_levies",
         "administrationId": "Voorbeeld Administrationid 1",
         "financialYear": 1,
-        "narrative": "Voorbeeld Narrative 1",
         "content": "Voorbeeld Content 1",
         "weerstandsratio": 1.0,
         "complete": false
@@ -23725,12 +23758,9 @@
           "schema": "Paragraaf",
           "slug": "paragraaf-paragraaf-2-2"
         },
-        "budgetId": "Voorbeeld Budgetid 2",
-        "type": "weerstandsvermogenRisicobeheersing",
-        "keyFigures": {},
+        "type": "Resilience",
         "administrationId": "Voorbeeld Administrationid 2",
         "financialYear": 2,
-        "narrative": "Voorbeeld Narrative 2",
         "content": "Voorbeeld Content 2",
         "weerstandsratio": 2.0,
         "complete": false
@@ -23741,12 +23771,9 @@
           "schema": "Paragraaf",
           "slug": "paragraaf-paragraaf-3-3"
         },
-        "budgetId": "Voorbeeld Budgetid 3",
-        "type": "onderhoudKapitaalgoederen",
-        "keyFigures": {},
+        "type": "maintenance_capital_goods",
         "administrationId": "Voorbeeld Administrationid 3",
         "financialYear": 3,
-        "narrative": "Voorbeeld Narrative 3",
         "content": "Voorbeeld Content 3",
         "weerstandsratio": 3.0,
         "complete": false
@@ -27876,7 +27903,6 @@
         "targetRefs": [
           "Voorbeeld Targetrefs 1"
         ],
-        "state": "candidate",
         "administrationId": "Voorbeeld Administrationid 1",
         "partial": false,
         "confidenceScore": 0.0,
@@ -27911,7 +27937,6 @@
         "targetRefs": [
           "Voorbeeld Targetrefs 2"
         ],
-        "state": "confirmed",
         "administrationId": "Voorbeeld Administrationid 2",
         "partial": false,
         "confidenceScore": 1.0,
@@ -27946,7 +27971,6 @@
         "targetRefs": [
           "Voorbeeld Targetrefs 3"
         ],
-        "state": "rejected",
         "administrationId": "Voorbeeld Administrationid 3",
         "partial": false,
         "confidenceScore": 1.0,
@@ -28650,19 +28674,60 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Reserve",
-          "slug": "reserve-voorbeeld-name-1-1"
+          "schema": "BudgetReserve",
+          "slug": "budgetreserve-voorbeeld-name-1-1"
         },
         "budgetId": "Voorbeeld Budgetid 1",
         "type": "algemene-reserve",
         "name": "Voorbeeld Name 1",
         "openingBalance": 1.0,
-        "closingBalance": 1.0,
-        "administrationId": "Voorbeeld Administrationid 1",
-        "kind": "algemeen",
         "toevoegingen": 0,
         "onttrekkingen": 0,
+        "closingBalance": 1.0,
         "designatedPurpose": "Voorbeeld Designatedpurpose 1",
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetReserve",
+          "slug": "budgetreserve-voorbeeld-name-2-2"
+        },
+        "budgetId": "Voorbeeld Budgetid 2",
+        "type": "bestemmingsreserve",
+        "name": "Voorbeeld Name 2",
+        "openingBalance": 2.0,
+        "toevoegingen": 0,
+        "onttrekkingen": 0,
+        "closingBalance": 2.0,
+        "designatedPurpose": "Voorbeeld Designatedpurpose 2",
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetReserve",
+          "slug": "budgetreserve-voorbeeld-name-3-3"
+        },
+        "budgetId": "Voorbeeld Budgetid 3",
+        "type": "bestemmingsreserve",
+        "name": "Voorbeeld Name 3",
+        "openingBalance": 3.0,
+        "toevoegingen": 0,
+        "onttrekkingen": 0,
+        "closingBalance": 3.0,
+        "designatedPurpose": "Voorbeeld Designatedpurpose 3",
+        "administrationId": "Voorbeeld Administrationid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Reserve",
+          "slug": "reserve-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "kind": "algemeen",
         "purpose": "Voorbeeld Purpose 1",
         "councilResolutionInstitution": "Voorbeeld Councilresolutioninstitution 1",
         "plafondCents": 1,
@@ -28679,16 +28744,9 @@
           "schema": "Reserve",
           "slug": "reserve-voorbeeld-name-2-2"
         },
-        "budgetId": "Voorbeeld Budgetid 2",
-        "type": "bestemmingsreserve",
         "name": "Voorbeeld Name 2",
-        "openingBalance": 2.0,
-        "closingBalance": 2.0,
         "administrationId": "Voorbeeld Administrationid 2",
         "kind": "bestemming",
-        "toevoegingen": 0,
-        "onttrekkingen": 0,
-        "designatedPurpose": "Voorbeeld Designatedpurpose 2",
         "purpose": "Voorbeeld Purpose 2",
         "councilResolutionInstitution": "Voorbeeld Councilresolutioninstitution 2",
         "plafondCents": 2,
@@ -28705,16 +28763,9 @@
           "schema": "Reserve",
           "slug": "reserve-voorbeeld-name-3-3"
         },
-        "budgetId": "Voorbeeld Budgetid 3",
-        "type": "algemene-reserve",
         "name": "Voorbeeld Name 3",
-        "openingBalance": 3.0,
-        "closingBalance": 3.0,
         "administrationId": "Voorbeeld Administrationid 3",
         "kind": "algemeen",
-        "toevoegingen": 0,
-        "onttrekkingen": 0,
-        "designatedPurpose": "Voorbeeld Designatedpurpose 3",
         "purpose": "Voorbeeld Purpose 3",
         "councilResolutionInstitution": "Voorbeeld Councilresolutioninstitution 3",
         "plafondCents": 3,
@@ -35247,19 +35298,60 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Voorziening",
-          "slug": "voorziening-voorbeeld-name-1-1"
+          "schema": "BudgetProvision",
+          "slug": "budgetprovision-voorbeeld-name-1-1"
         },
         "budgetId": "Voorbeeld Budgetid 1",
         "name": "Voorbeeld Name 1",
         "basis": "a",
         "openingBalance": 1.0,
-        "closingBalance": 1.0,
-        "administrationId": "Voorbeeld Administrationid 1",
-        "bbvArticle44Category": "a",
         "additions": 0,
         "release": 0,
         "utilisations": 0,
+        "closingBalance": 1.0,
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetProvision",
+          "slug": "budgetprovision-voorbeeld-name-2-2"
+        },
+        "budgetId": "Voorbeeld Budgetid 2",
+        "name": "Voorbeeld Name 2",
+        "basis": "b",
+        "openingBalance": 2.0,
+        "additions": 0,
+        "release": 0,
+        "utilisations": 0,
+        "closingBalance": 2.0,
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetProvision",
+          "slug": "budgetprovision-voorbeeld-name-3-3"
+        },
+        "budgetId": "Voorbeeld Budgetid 3",
+        "name": "Voorbeeld Name 3",
+        "basis": "c",
+        "openingBalance": 3.0,
+        "additions": 0,
+        "release": 0,
+        "utilisations": 0,
+        "closingBalance": 3.0,
+        "administrationId": "Voorbeeld Administrationid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Voorziening",
+          "slug": "voorziening-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "bbvArticle44Category": "a",
         "substantiationDocument": "Voorbeeld Substantiationdocument 1",
         "updateFrequencyYears": 1,
         "nextUpdate": "2026-03-01",
@@ -35275,16 +35367,9 @@
           "schema": "Voorziening",
           "slug": "voorziening-voorbeeld-name-2-2"
         },
-        "budgetId": "Voorbeeld Budgetid 2",
         "name": "Voorbeeld Name 2",
-        "basis": "b",
-        "openingBalance": 2.0,
-        "closingBalance": 2.0,
         "administrationId": "Voorbeeld Administrationid 2",
         "bbvArticle44Category": "b",
-        "additions": 0,
-        "release": 0,
-        "utilisations": 0,
         "substantiationDocument": "Voorbeeld Substantiationdocument 2",
         "updateFrequencyYears": 2,
         "nextUpdate": "2026-03-02",
@@ -35300,16 +35385,9 @@
           "schema": "Voorziening",
           "slug": "voorziening-voorbeeld-name-3-3"
         },
-        "budgetId": "Voorbeeld Budgetid 3",
         "name": "Voorbeeld Name 3",
-        "basis": "c",
-        "openingBalance": 3.0,
-        "closingBalance": 3.0,
         "administrationId": "Voorbeeld Administrationid 3",
         "bbvArticle44Category": "c",
-        "additions": 0,
-        "release": 0,
-        "utilisations": 0,
         "substantiationDocument": "Voorbeeld Substantiationdocument 3",
         "updateFrequencyYears": 3,
         "nextUpdate": "2026-03-03",

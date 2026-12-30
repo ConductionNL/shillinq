@@ -182,7 +182,7 @@ class ProgrammabegrotingServiceTest extends TestCase {
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 5.0, 'expenses' => 3.0],
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 1.0, 'expenses' => 2.0],
 			],
-			'Paragraaf'          => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'type' => 'weerstandsvermogen', 'narrative' => 'x']],
+			'BudgetParagraph'    => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'type' => 'weerstandsvermogen', 'narrative' => 'x']],
 		]);
 
 		$export = $service->jsonExport(administrationId: 'a-1', budgetId: 'b-1');
