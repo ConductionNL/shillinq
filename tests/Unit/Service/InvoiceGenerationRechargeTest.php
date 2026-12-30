@@ -281,7 +281,10 @@ final class InvoiceGenerationRechargeTest extends TestCase {
 		} catch (RuntimeException $refusal) {
 			self::assertStringContainsString('Conflict: source ids already invoiced', $refusal->getMessage());
 			self::assertStringContainsString('inv-2026-001', $refusal->getMessage());
+			self::assertStringContainsString('te-1', $refusal->getMessage());
 		}
+
+		self::assertSame(['BillableInvoice'], array_column($this->store->saved, 'schema'));
 	}//end testATimeEntryOfAPostedInvoiceIsNotBilledAgain()
 
 	/**
