@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator;
-use OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator;
 use OCA\Shillinq\Reporting\ReportSection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -37,10 +36,9 @@ use ReflectionMethod;
 use RuntimeException;
 
 /**
- * The key-facts rows of the two statement documents.
+ * The key-facts rows of the annual accounts.
  *
  * @covers \OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator
  * @uses   \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
  * @uses   \OCA\Shillinq\Reporting\ReportSection
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
@@ -197,57 +195,6 @@ final class StatementKeyFactsTest extends TestCase {
 		$this->assertArrayNotHasKey('Gemiddeld personeel', $notANumber);
 
 	}//end testTheAverageEmployeeCountIsRoundedAndOmittedWhenItIsNotANumber()
-
-	/**
-	 * Every entityType enum value has its own Dutch label; an unknown value is
-	 * shown as it is stored.
-	 *
-	 * @return array<string, array{0: string, 1: string}>
-	 */
-	public static function entityTypes(): array {
-		return [
-			'municipality' => ['municipality', 'Gemeente'],
-			'province' => ['province', 'Provincie'],
-			'water authority' => ['waterAuthority', 'Waterschap'],
-			'unknown' => ['gemeenschappelijke-regeling', 'gemeenschappelijke-regeling'],
-		];
-
-	}//end entityTypes()
-
-	/**
-	 * The BBV-jaarstukken label the kind of public body they are for.
-	 *
-	 * @param string $stored The stored entityType.
-	 * @param string $label  The label it renders.
-	 *
-	 * @return void
-	 */
-	#[DataProvider('entityTypes')]
-	public function testTheBbvJaarstukkenLabelTheKindOfPublicBody(string $stored, string $label): void {
-		$rows = $this->keyFacts(
-			BbvJaarstukkenReportGenerator::class,
-			['entityType' => $stored, 'documentType' => 'jaarstukken', 'fiscalYear' => '2026']
-		);
-
-		$this->assertSame($label, $rows['Soort lichaam']);
-		$this->assertSame('Jaarstukken', $rows['Documenttype']);
-
-	}//end testTheBbvJaarstukkenLabelTheKindOfPublicBody()
-
-	/**
-	 * A BBV document without a stored documentType is read as jaarstukken; a
-	 * budget says so.
-	 *
-	 * @return void
-	 */
-	public function testABbvDocumentWithoutATypeIsReadAsJaarstukken(): void {
-		$untyped = $this->keyFacts(BbvJaarstukkenReportGenerator::class, ['fiscalYear' => '2026']);
-		$budget = $this->keyFacts(BbvJaarstukkenReportGenerator::class, ['documentType' => 'begroting', 'fiscalYear' => '2026']);
-
-		$this->assertSame('Jaarstukken', $untyped['Documenttype']);
-		$this->assertSame('Begroting', $budget['Documenttype']);
-
-	}//end testABbvDocumentWithoutATypeIsReadAsJaarstukken()
 
 	/**
 	 * A named statement that the store answers as an entity rather than an

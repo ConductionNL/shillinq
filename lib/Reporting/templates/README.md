@@ -24,7 +24,6 @@ authored (templates are customised in docudesk, never required here):
 | `balance-sheet`    | `shillinq-balans`            | `BalanceSheetReportGenerator`         |
 | `profit-loss`      | `shillinq-winst-verlies`     | `ProfitLossReportGenerator`           |
 | `management-letter`| `shillinq-management-letter` | `ManagementLetterReportGenerator`     |
-| `bbv-jaarstukken`  | `shillinq-bbv-jaarstukken`   | `BbvJaarstukkenReportGenerator`       |
 
 ## Rendering pipeline
 

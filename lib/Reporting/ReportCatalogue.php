@@ -23,6 +23,9 @@
  * generator (`ReportGenerationService::generate()` returns `no-generator` for
  * them) — out of this catalogue entry's control, tracked separately).
  *
+ * `bbv-jaarstukken` is kind 'data' with no template: OpenRegister's report engine
+ * renders it from the template `statement-bbv-annual-statements`.
+ *
  * @category Reporting
  * @package  OCA\Shillinq\Reporting
  *
@@ -110,7 +113,7 @@ final class ReportCatalogue {
 			// --- Public sector ---
 			['id' => 'iv3', 'label' => 'IV3-rapportage', 'category' => 'public-sector', 'kind' => 'data', 'formats' => ['xml', 'csv'], 'templateId' => null, 'description' => 'Informatie voor derden (CBS).'],
 			['id' => 'subject-costs-per-type', 'label' => 'Zaakkosten per zaaktype', 'category' => 'public-sector', 'kind' => 'data', 'formats' => ['csv'], 'templateId' => null, 'description' => 'Kosten van de uren op zaken per zaaktype, per maand, kwartaal of jaar.'],
-			['id' => 'bbv-jaarstukken', 'label' => 'BBV-jaarstukken', 'category' => 'public-sector', 'kind' => 'document', 'formats' => ['odt', 'pdf'], 'templateId' => 'shillinq-bbv-jaarstukken', 'description' => 'BBV programmaverantwoording & jaarstukken.'],
+			['id' => 'bbv-jaarstukken', 'label' => 'BBV-jaarstukken', 'category' => 'public-sector', 'kind' => 'data', 'formats' => ['pdf', 'xlsx', 'ods', 'csv', 'html'], 'templateId' => null, 'description' => 'BBV programmaverantwoording & jaarstukken.'],
 
 			// --- Compliance / audit trail ---
 			['id' => 'rule-audit', 'label' => 'Compliance-auditrapport', 'category' => 'compliance', 'kind' => 'data', 'formats' => ['csv', 'pdf'], 'templateId' => null, 'description' => 'Resultaat van de regelmotor (shillinq:rules:audit): afdwingbare regels, overtredingen, dekking.'],

@@ -30,7 +30,7 @@ namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator;
 use OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator;
-use OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator;
+use OCA\Shillinq\Reporting\Generator\BbvAnnualStatementsReportGenerator;
 use OCA\Shillinq\Reporting\Generator\CbcXmlGenerator;
 use OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator;
 use OCA\Shillinq\Reporting\Generator\GirXmlGenerator;
@@ -56,7 +56,7 @@ use ReflectionClass;
  *
  * @covers \OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator
  * @covers \OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator
+ * @covers \OCA\Shillinq\Reporting\Generator\BbvAnnualStatementsReportGenerator
  * @covers \OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator
  * @covers \OCA\Shillinq\Reporting\Generator\GirXmlGenerator
  * @covers \OCA\Shillinq\Reporting\Generator\IcpReportGenerator
@@ -85,7 +85,7 @@ class ReportGeneratorCatalogueContractTest extends TestCase {
 	private const GENERATORS = [
 		AnnualAccountsReportGenerator::class,
 		BalanceSheetReportGenerator::class,
-		BbvJaarstukkenReportGenerator::class,
+		BbvAnnualStatementsReportGenerator::class,
 		CbcXmlGenerator::class,
 		GeneralLedgerReportGenerator::class,
 		GirXmlGenerator::class,

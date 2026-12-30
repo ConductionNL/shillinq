@@ -6,7 +6,7 @@
  * A minimal, docudesk-agnostic stand-in for PhpWord's `Element\Table` /
  * `Element\Cell` API, kept API-shaped identically (`addRow()`, `addCell()`
  * returning a chainable cell that supports `addText()`) so the two
- * hand-rolled tables in BbvJaarstukkenReportGenerator port with a mechanical
+ * hand-rolled tables in the document generators port with a mechanical
  * find/replace rather than a rewrite. Widths are relative hints (plain
  * numbers, formerly twips from `Converter::cmToTwip()`) a docudesk template
  * may use or ignore — there is no physical page to lay out against once

@@ -32,7 +32,6 @@ namespace OCA\Shillinq\Tests\Unit\Reporting;
 use OCA\Shillinq\Reporting\DocudeskUnavailableException;
 use OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator;
 use OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator;
-use OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator;
 use OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator;
 use OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator;
 use OCP\App\IAppManager;
@@ -152,7 +151,6 @@ final class HandoffTemplateService {
 			['id' => 'tpl-jaarrekening', 'category' => 'shillinq-jaarrekening'],
 			['id' => 'tpl-balans', 'category' => 'shillinq-balans'],
 			['id' => 'tpl-winst-verlies', 'category' => 'shillinq-winst-verlies'],
-			['id' => 'tpl-bbv', 'category' => 'shillinq-bbv-jaarstukken'],
 			['id' => 'tpl-management-letter', 'category' => 'shillinq-management-letter'],
 		];
 
@@ -219,7 +217,6 @@ final class HandoffEmptyObjectService {
  *
  * @covers \OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator
  * @covers \OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator
  * @covers \OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator
  * @covers \OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator
  * @covers \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
@@ -305,7 +302,6 @@ final class DocumentReportHandoffTest extends TestCase {
 				'Winst- en verliesrekening',
 				'tpl-winst-verlies',
 			],
-			'bbv jaarstukken' => [BbvJaarstukkenReportGenerator::class, 'bbv-jaarstukken', 'BBV-jaarstukken', 'BBV-jaarstukken', 'tpl-bbv'],
 			'management letter' => [
 				ManagementLetterReportGenerator::class,
 				'management-letter',
@@ -424,7 +420,7 @@ final class DocumentReportHandoffTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableRendererIsTheSameRefusal(): void {
-		$generator = new BbvJaarstukkenReportGenerator($this->container(true, false));
+		$generator = new BalanceSheetReportGenerator($this->container(true, false));
 
 		$this->expectException(DocudeskUnavailableException::class);
 
