@@ -228,5 +228,52 @@ final class PeriodCloseFragmentTest extends TestCase {
 
 	}//end testSeedObjectsAreConsistent()
 
+	/**
+	 * A quarterly period with every required field passes the FiscalPeriod schema's own rules.
+	 *
+	 * The register declares which fields are required, their types and the state enum; this
+	 * checks a quarterly period against exactly those, so a new required field or a changed
+	 * enum fails here until the period payload is updated.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-period-close/spec.md
+	 */
+	public function testAValidQuarterlyPeriodSatisfiesTheSchema(): void {
+		$schema = $this->fragment()['components']['schemas']['FiscalPeriod'];
+		$period = [
+			'periodId' => '2026-Q1',
+			'name' => 'Q1 2026',
+			'startDate' => '2026-01-01',
+			'endDate' => '2026-03-31',
+			'fiscalYear' => 2026,
+			'administrationId' => 'adm-1',
+			'state' => 'open',
+		];
+
+		foreach ($schema['required'] as $field) {
+			self::assertArrayHasKey($field, $period, "Required field $field is missing from the period");
+		}
+
+		foreach ($period as $field => $value) {
+			$declared = $schema['properties'][$field];
+			$type = match ($declared['type']) {
+				'integer' => is_int($value),
+				default => is_string($value),
+			};
+			self::assertTrue($type, "Field $field does not match its declared type {$declared['type']}");
+			if (($declared['format'] ?? null) === 'date') {
+				self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $value, "Field $field is not a date");
+			}
+
+			if (isset($declared['enum']) === true) {
+				self::assertContains($value, $declared['enum'], "Field $field holds a value outside its enum");
+			}
+		}
+
+		self::assertLessThanOrEqual($period['endDate'], $period['startDate']);
+
+	}//end testAValidQuarterlyPeriodSatisfiesTheSchema()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

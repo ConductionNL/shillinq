@@ -79,6 +79,8 @@ Schema.org annotation: `schema:DateRange` (per shillinq config.yaml
 - **WHEN** `{periodId: "2026-Q1", name: "Q1 2026", startDate: "2026-01-01", endDate: "2026-03-31", fiscalYear: "FY2026", administrationId: "adm-1", state: "open"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered in part by tests/Unit/Service/PeriodCloseFragmentTest.php::testAValidQuarterlyPeriodSatisfiesTheSchema (phpunit: a quarterly period holds every required field of the FiscalPeriod schema, with the declared types, date format and state enum). Not asserted: OpenRegister's own validator run, and the example's `fiscalYear: "FY2026"`, which the schema (an integer) does not accept
+
 #### Scenario: Overlapping periods within one administration are rejected
 
 - **GIVEN** period `2026-Q1` exists with `startDate: 2026-01-01`, `endDate: 2026-03-31`
@@ -332,6 +334,8 @@ but the year-rollover automation does not ship in T2.
   `FY2026`; the operator MUST author the opening balance journal
   manually per T1 REQ-GL-008 until the year-end-close capability
   ships (T3).
+
+@e2e exclude covered by tests/Unit/Service/PeriodCloseServiceTest.php::testClosingAYearEndPeriodWritesNoOpeningBalanceJournal (phpunit)
 
 ### Requirement: A period that starts closing copies the checklist template (REQ-LPE-001)
 
