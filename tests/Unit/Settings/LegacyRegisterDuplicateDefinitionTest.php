@@ -46,7 +46,6 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 		'MatchingRule',
 		'Paragraaf',
 		'ReconciliationMatch',
-		'RepaymentInstallment',
 		'Reserve',
 		'SalesOrder',
 		'SalesOrderLine',

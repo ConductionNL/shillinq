@@ -23504,7 +23504,7 @@
                                 "label": "Amount (EUR)"
                             },
                             {
-                                "key": "state",
+                                "key": "status",
                                 "label": "Status"
                             },
                             {
