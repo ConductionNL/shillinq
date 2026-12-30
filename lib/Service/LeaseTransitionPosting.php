@@ -76,7 +76,9 @@ final class LeaseTransitionPosting {
 
 		$journal['lines'] = $lines;
 
-		return $this->recorded(transition: $transition, result: $result, journalId: $this->records->postJournal(journal: $journal));
+		$transition['journalEntryId'] = $this->records->postJournal(journal: $journal);
+
+		return $this->recorded(transition: $transition, result: $result);
 
 	}//end post()
 
@@ -104,15 +106,13 @@ final class LeaseTransitionPosting {
 	 *
 	 * @param array<string,mixed> $transition The record.
 	 * @param array<string,mixed> $result     The wizard's result.
-	 * @param string              $journalId  The posted journal entry.
 	 *
 	 * @return array<string,mixed> The record to save.
 	 */
-	private function recorded(array $transition, array $result, string $journalId): array {
+	private function recorded(array $transition, array $result): array {
 		return array_merge(
 			$transition,
 			[
-				'journalEntryId' => $journalId,
 				'totalRouAsset' => $result['totalRouAsset'],
 				'totalLeaseLiability' => $result['totalLeaseLiability'],
 				'openingRetainedEarningsAdjustment' => $result['openingRetainedEarningsAdjustment'],
@@ -144,16 +144,29 @@ final class LeaseTransitionPosting {
 			throw new DomainException('The opening entries do not balance and the modified retrospective method allows no catch-up.');
 		}
 
-		$lines[] = [
+		$lines[] = $this->catchUpLine(debit: $debit, administrationId: $administrationId);
+
+		return $lines;
+
+	}//end openingLines()
+
+	/**
+	 * The line that takes the imbalance to opening retained earnings.
+	 *
+	 * @param int    $debit            Debits less credits, in cents.
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string,mixed> The line.
+	 */
+	private function catchUpLine(int $debit, string $administrationId): array {
+		return [
 			'accountNumber' => $this->roleAccounts->accountFor(role: 'opening-retained-earnings', administrationId: $administrationId),
 			'side' => $this->sideToBalance(debitMinusCredit: $debit),
 			'amount' => (abs($debit) / 100),
 			'description' => 'IFRS 16 full retrospective catch-up',
 		];
 
-		return $lines;
-
-	}//end openingLines()
+	}//end catchUpLine()
 
 	/**
 	 * The journal lines of every recognition, on their ledger accounts.
