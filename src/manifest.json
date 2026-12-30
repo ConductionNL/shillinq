@@ -11804,6 +11804,8 @@
                                     "templateId": "statement-balance-sheet",
                                     "format": "json",
                                     "section": "assets",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
                                     "parameters": {
                                         "administrationId": "@workspace.administrationId",
                                         "asOf": "@workspace.asOf",
@@ -11838,6 +11840,8 @@
                                     "templateId": "statement-balance-sheet",
                                     "format": "json",
                                     "section": "liabilities",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
                                     "parameters": {
                                         "administrationId": "@workspace.administrationId",
                                         "asOf": "@workspace.asOf",
@@ -11872,6 +11876,8 @@
                                     "templateId": "statement-balance-sheet",
                                     "format": "json",
                                     "section": "equity",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
                                     "parameters": {
                                         "administrationId": "@workspace.administrationId",
                                         "asOf": "@workspace.asOf",
@@ -11906,6 +11912,8 @@
                                     "templateId": "statement-balance-sheet",
                                     "format": "json",
                                     "section": "unclassified",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
                                     "parameters": {
                                         "administrationId": "@workspace.administrationId",
                                         "asOf": "@workspace.asOf",
@@ -11940,6 +11948,8 @@
                                     "templateId": "statement-balance-sheet",
                                     "format": "json",
                                     "section": "result-earlier",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
                                     "parameters": {
                                         "administrationId": "@workspace.administrationId",
                                         "asOf": "@workspace.asOf",
@@ -11974,6 +11984,8 @@
                                     "templateId": "statement-balance-sheet",
                                     "format": "json",
                                     "section": "result-running",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
                                     "parameters": {
                                         "administrationId": "@workspace.administrationId",
                                         "asOf": "@workspace.asOf",
