@@ -77,6 +77,28 @@ final class ContractRepositoryScenariosTest extends TestCase {
 	}//end testTheRepositoryIsSearchableThroughTheRegisterAndFilterable()
 
 	/**
+	 * Scenario: Operator lists contracts via the OpenRegister API.
+	 *
+	 * The contract schema is declared in the register fragment, the list page reads it through the register, and no
+	 * route of the app lists, creates or changes a contract on its own.
+	 *
+	 * @return void
+	 */
+	public function testContractsAreListedThroughTheRegisterAndNoLocalRouteServesThem(): void {
+		$schemas = $this->json('lib/Settings/register.d/contract-lifecycle-management.json')['components']['schemas'];
+		$this->assertArrayHasKey('Contract', $schemas);
+		$this->assertSame('object', $schemas['Contract']['type']);
+
+		$config = $this->repository();
+		$this->assertSame('Contract', $config['schema']);
+		$this->assertArrayHasKey('register', $config);
+
+		$routes = (string) file_get_contents(dirname(__DIR__, 3).'/appinfo/routes.php');
+		$this->assertSame(0, preg_match('/[\'"]url[\'"]\s*=>\s*[\'"][^\'"]*contracts?\b[^\'"]*[\'"]/i', $routes), 'a route serves contracts next to the register');
+		$this->assertSame(0, preg_match('/[\'"]name[\'"]\s*=>\s*[\'"]contracts?#/i', $routes), 'a contract controller is routed');
+	}//end testContractsAreListedThroughTheRegisterAndNoLocalRouteServesThem()
+
+	/**
 	 * Scenario: Expiring-soon filter surfaces contracts in the decision window.
 	 *
 	 * @return void
