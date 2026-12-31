@@ -72,4 +72,30 @@ final class AppMetadataScenariosTest extends TestCase
 
         $this->assertDoesNotMatchRegularExpression('/agpl/i', $this->read(path: 'appinfo/info.xml'), 'no leftover agpl declaration');
     }//end testTheLicenceElementAgreesWithEveryOtherLicenceDeclaration()
+
+    /**
+     * Scenario: Declared minimum Nextcloud version matches the tested floor. The scenario names 31; the app declares 32
+     * on purpose (Nextcloud 31 ships PHP 8.3 and the app needs 8.4), so the test pins the invariant that holds: no
+     * version below the lowest tested major is claimed, and the PHP floor is stated.
+     *
+     * @spec openspec/specs/app-administration/spec.md#scenario-declared-minimum-nextcloud-version-matches-the-tested-floor
+     *
+     * @return void
+     */
+    public function testTheMinimumNextcloudVersionIsNotBelowTheTestedFloor(): void
+    {
+        $info = simplexml_load_string($this->read(path: 'appinfo/info.xml'));
+        $this->assertNotFalse($info);
+        $config = json_decode($this->read(path: 'openspec/app-config.json'), true);
+
+        $refs = array_map(
+            static fn (string $ref): int => (int)preg_replace('/\D/', '', $ref),
+            $config['cicd']['nextcloudRefs']
+        );
+        $minimum = (int)$info->dependencies->nextcloud['min-version'];
+
+        $this->assertNotSame([], $refs);
+        $this->assertGreaterThanOrEqual(min($refs), $minimum, 'no version below the tested floor is claimed');
+        $this->assertSame('8.4', (string)$info->dependencies->php['min-version']);
+    }//end testTheMinimumNextcloudVersionIsNotBelowTheTestedFloor()
 }//end class

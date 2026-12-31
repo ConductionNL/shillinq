@@ -193,6 +193,63 @@ final class FifoValuationServiceTest extends TestCase {
 	}//end testIdempotentOnRetry()
 
 	/**
+	 * An outbound issue the engine already processed is skipped when it is
+	 * triggered again: the second run posts no COGS and leaves the single
+	 * InventoryValuation snapshot as the first run left it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-valuation-fifo-avg/spec.md#req-inv-003-the-system-shall-compute-fifo-valuation-on-each-stock-movement
+	 */
+	public function testAProcessedIssueTriggeredAgainIsNotDuplicated(): void {
+		$os = new InMemoryObjectService();
+		$os->seed(schema: 'StockMove', rows: [
+			[
+				'id' => 'mv-1',
+				'uuid' => 'uuid-mv-1',
+				'movementType' => 'receipt',
+				'itemId' => 'P1',
+				'destinationLocationId' => 'WH-A',
+				'quantity' => 10.0,
+				'unitCost' => 5.0,
+				'lifecycleState' => 'posted',
+				'postedAt' => '2026-04-01T09:00:00Z',
+				'administrationId' => 'adm-1',
+			],
+		]);
+
+		$service = $this->makeService(os: $os);
+		$issue = [
+			'id' => 'mv-2',
+			'uuid' => 'uuid-mv-2',
+			'movementType' => 'issue',
+			'itemId' => 'P1',
+			'sourceLocationId' => 'WH-A',
+			'quantity' => 4.0,
+			'lifecycleState' => 'posted',
+			'postedAt' => '2026-04-02T09:00:00Z',
+			'administrationId' => 'adm-1',
+		];
+
+		$first = $service->processStockMove(move: $issue);
+		self::assertTrue($first['processed']);
+		self::assertSame(2000, $first['cogsCents']);
+		$afterFirst = $os->dump(schema: 'InventoryValuation');
+		self::assertCount(1, $afterFirst);
+
+		$retry = $service->processStockMove(move: $issue);
+
+		self::assertFalse($retry['processed']);
+		self::assertSame('idempotent retry', $retry['message']);
+		self::assertSame(0, $retry['cogsCents']);
+		self::assertSame([], $retry['cogsBasis']);
+		$afterRetry = $os->dump(schema: 'InventoryValuation');
+		self::assertSame($afterFirst, $afterRetry);
+		self::assertSame(6.0, (float)$afterRetry[0]['quantity']);
+
+	}//end testAProcessedIssueTriggeredAgainIsNotDuplicated()
+
+	/**
 	 * REQ-INV-003 full-lot exhaustion: outbound takes the entire oldest
 	 * lot exactly, leaving the second lot untouched.
 	 *

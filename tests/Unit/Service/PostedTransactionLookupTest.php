@@ -39,8 +39,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Shillinq\Service\SchemaRecordStore::class)]
 #[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
 #[UsesClass(\OCA\Shillinq\Service\RecordStoreLog::class)]
-#[UsesClass(\OCA\Shillinq\Service\RegisterSlug::class)]
-#[UsesClass(\OCA\Shillinq\Service\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 class PostedTransactionLookupTest extends TestCase {
 
 	/**

@@ -72,8 +72,10 @@ Schema.org annotation: `schema:Service`.
 <!-- @e2e exclude partly covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testAMinimalServiceMeetsTheSchema (phpunit) — the required fields, their types, the status enum and the minimums accept the example. Spec drift: the schema also requires `serviceId` (operator-assigned), which the example omits, so the example alone would not validate -->
 
 - **GIVEN** the schema
-- **WHEN** `{name:"Haircut", code:"haircut", duration:30, basePrice:25.00, currency:"EUR", serviceCategory:"Hair", status:"active", administrationId:"adm-1"}` is saved
+- **WHEN** `{serviceId:"svc-1", name:"Haircut", code:"haircut", duration:30, basePrice:25.00, currency:"EUR", serviceCategory:"Hair", status:"active", administrationId:"adm-1"}` is saved
 - **THEN** validation MUST pass.
+
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testAMinimalServiceValidatesAndNeedsItsIdentifyingFields (phpunit)
 
 #### Scenario: Negative durations and buffers are rejected
 
