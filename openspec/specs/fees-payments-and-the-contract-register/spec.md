@@ -80,6 +80,7 @@ than recorded for zero.
 Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 
 #### Scenario: A pin payment at the counter is recorded against the case
+@e2e exclude covered in part by tests/Unit/Controller/PaymentRequestActionControllerTest.php::testPermittedHandlerSettlesByOtherMeans (phpunit): a permitted handler settles a pending request by pin with a terminal reference, the settlement keeps the method, the reference and the amount, and the request reports as paid. Not asserted: the clerk's own name, because the settlement records the actor as the role `handler`
 
 - **GIVEN** an open request of 245.00 on a case
 - **WHEN** a clerk records a settlement of 245.00 by `pin` with a terminal reference
@@ -92,6 +93,7 @@ Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 - **THEN** both are readable and the request reports an overpayment of that amount
 
 #### Scenario: A user without the right cannot settle
+@e2e exclude covered by tests/Unit/Controller/PaymentRequestActionControllerTest.php::testHandlerWithoutTheActionCannotSettle (phpunit): without the payment.administer action, settle answers 403 and nothing is saved
 
 - **GIVEN** a user without the payment administration right
 - **WHEN** they record a settlement
