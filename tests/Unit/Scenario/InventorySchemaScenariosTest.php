@@ -206,6 +206,37 @@ class InventorySchemaScenariosTest extends TestCase
         $this->assertFalse(condition: $properties['autoPurchaseOrder']['default'], message: 'autoPurchaseOrder defaults to false');
     }
     /**
+     * Scenario: a reorder rule references an existing inventory stock record.
+     *
+     * @return void
+     */
+    public function testReorderRuleCarriesTheIdOfItsStockRecord(): void
+    {
+        $rule = [
+            'inventoryStockId'  => 'stock-amsterdam-sku-001',
+            'minimumLevel'      => 10,
+            'maximumLevel'      => 100,
+            'reorderPoint'      => 25,
+            'reorderQuantity'   => 50,
+            'autoPurchaseOrder' => false,
+            'lifecycleState'    => 'active',
+            'administrationId'  => 'adm-1',
+        ];
+
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'InventoryReorderRule', object: $rule));
+
+        $schema = RegisterSchema::schema(slug: 'InventoryReorderRule');
+        $this->assertSame(expected: 'string', actual: $schema['properties']['inventoryStockId']['type']);
+        $this->assertContains(needle: 'inventoryStockId', haystack: $schema['required']);
+
+        unset($rule['inventoryStockId']);
+        $this->assertTrue(
+            condition: $this->names(errors: RegisterSchema::errors(slug: 'InventoryReorderRule', object: $rule), field: 'inventoryStockId'),
+            message: 'a rule without the id of its stock record is refused'
+        );
+    }
+
+    /**
      * Scenario: the SKU template file structure is valid JSON.
      *
      * @return void
