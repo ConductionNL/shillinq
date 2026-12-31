@@ -389,4 +389,27 @@ final class ObjectRequestInvoiceServiceTest extends TestCase {
 		self::assertSame('2026-12-31', $past['dueDate']);
 		self::assertSame('Payment request', $past['invoiceLines'][0]['itemName']);
 	}//end testBuildInvoiceFallbacks()
+
+	/**
+	 * An invoice built for a request about two cases carries both references, in the order given.
+	 *
+	 * @spec openspec/specs/financial-documents-on-any-object/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceNamesBothCasesOfItsRequest(): void {
+		$cases = [
+			['register' => 'dossiq', 'schema' => 'case', 'id' => 'c-1'],
+			['register' => 'dossiq', 'schema' => 'case', 'id' => 'c-2'],
+		];
+
+		$invoice = $this->invoices()->buildInvoice(
+			request: ['amount' => 50, 'linkedObjects' => $cases],
+			customerMasterId: 'cm-1',
+			administrationId: 'adm-1',
+			today: '2026-12-01'
+		);
+
+		self::assertSame($cases, $invoice['linkedObjects']);
+	}//end testAnInvoiceNamesBothCasesOfItsRequest()
 }//end class
