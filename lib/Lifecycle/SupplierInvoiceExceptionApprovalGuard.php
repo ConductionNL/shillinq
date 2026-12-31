@@ -63,12 +63,10 @@ final class SupplierInvoiceExceptionApprovalGuard extends ServerWriteGrantGuard 
 	 *
 	 * @param ServerWriteAuthority            $authority    The server-write grants.
 	 * @param SupplierInvoiceChecksInterface  $checks       Reads the invoice's payee.
-	 * @param BlockedPayeeRefusal             $blockedPayee The refusal for a blocked payee, shared with the match guard.
 	 */
 	public function __construct(
 		ServerWriteAuthority $authority,
 		private readonly SupplierInvoiceChecksInterface $checks,
-		private readonly BlockedPayeeRefusal $blockedPayee = new BlockedPayeeRefusal(),
 	) {
 		parent::__construct(authority: $authority);
 
@@ -114,7 +112,7 @@ final class SupplierInvoiceExceptionApprovalGuard extends ServerWriteGrantGuard 
 			return null;
 		}
 
-		return $this->blockedPayee->forPayee(payee: $payee);
+		return (new BlockedPayeeRefusal())->forPayee(payee: $payee);
 
 	}//end payeeRefusal()
 }//end class
