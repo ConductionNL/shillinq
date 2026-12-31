@@ -88,21 +88,33 @@ final class SupplierInvoiceExceptionApprovalGuard extends ServerWriteGrantGuard 
 	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		try {
-			$payee = $this->checks->payee(supplierId: (string)($object['supplierId'] ?? ''));
-		} catch (Throwable $e) {
+			$refusal = $this->payeeRefusal(invoice: $object);
+		} catch (Throwable) {
 			return GuardResult::deny('The invoice cannot be approved: its checks could not be completed.');
 		}
 
-		$blocked = null;
-		if ($payee !== null) {
-			$blocked = $this->blockedPayee->forPayee(payee: $payee);
-		}
-
-		if ($blocked !== null) {
-			return GuardResult::deny($blocked);
+		if ($refusal !== null) {
+			return GuardResult::deny($refusal);
 		}
 
 		return parent::check(object: $object, action: $action, userId: $userId);
 
 	}//end check()
+
+	/**
+	 * The blocked-payee refusal for the invoice's payee, or null when there is none.
+	 *
+	 * @param array<string, mixed> $invoice The invoice.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function payeeRefusal(array $invoice): string|null {
+		$payee = $this->checks->payee(supplierId: (string)($invoice['supplierId'] ?? ''));
+		if ($payee === null) {
+			return null;
+		}
+
+		return $this->blockedPayee->forPayee(payee: $payee);
+
+	}//end payeeRefusal()
 }//end class
