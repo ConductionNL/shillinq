@@ -61,6 +61,8 @@ At the end of each fiscal period (annual, quarterly, as configured), the system:
   - weighted-average-ibr-by-class = { vehicles: 4.2%, real-estate: 3.8%, IT: 4.5%, machinery: 4.0% }
   - maturity-analysis = { "<1y": 450,000, "1-2y": 430,000, "2-3y": 420,000, ... ">5y": 800,000 }
 
+@e2e exclude covered in part by tests/Unit/Service/LeaseDisclosureServiceTest.php::testEveryAssetClassCarriesItsOwnWeightedAverageIbr (phpunit: leases of four asset classes give each class its own weighted-average IBR, the RoU asset is listed for all five classes, and the maturity analysis totals the undiscounted payments). Not asserted: total-rou-additions and total-rou-disposals, which the service sets to 0 and does not compute
+
 ### Requirement: REQ-LD-002: The maturity analysis SHALL be disclosed in undiscounted future cash-flow basis
 
 IFRS 16.52(a) requires the maturity analysis to show undiscounted future lease payments (not PV). The table MUST include:
