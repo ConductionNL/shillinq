@@ -36,7 +36,6 @@ no parallel `VpbAccount` register.
 - **WHEN** a posting against the account is booked
 - **THEN** the posting MUST appear in the Vpb-balans aggregation
   (REQ-VPB-003).
-- @e2e exclude covered in part by tests/Unit/Scenario/BookkeepingVpbCorporateTaxScenariosTest.php::testTheAccountFlagIsABooleanThatDefaultsToNotLiable (phpunit: the register declares `vpbPligtig` on Account as a boolean that defaults to false; with the default flipped it fails). Not covered: that a booked posting then appears in the aggregation, which OpenRegister's aggregation engine runs
 
 ### REQ-VPB-002: The system SHALL declare a `VpbBalansLink` overlay tying ondernemingsactiviteit cost-centers to Vpb-pligtig accounts
 
@@ -56,7 +55,6 @@ Per ADR-031 this is a schema overlay — no Vpb service.
   of 5 accountNumbers is stored
 - **THEN** the save MUST succeed; **AND** the Vpb-balans per
   ondernemingsactiviteit MUST group these 5 accounts.
-- @e2e exclude covered in part by tests/Unit/Scenario/BookkeepingVpbCorporateTaxScenariosTest.php::testALinkWithACostCenterAndFiveAccountNumbersIsAccepted (phpunit: a link with a cost center and five account numbers passes the VpbBalansLink schema, and one with no account numbers or no cost center is refused; with `minItems` lowered it fails). Not covered: the grouping of the five accounts, which the aggregation does
 
 ### REQ-VPB-003: The system SHALL produce a Vpb-balans per ondernemingsactiviteit as a declarative aggregation
 
@@ -77,7 +75,6 @@ Vpb-balans service.
 - **THEN** the result MUST surface €50 000 as net result;
   **AND** Activa and Passiva columns MUST be in balance (per
   T1's balance invariant REQ-GL-005).
-- @e2e exclude covered in part by tests/Unit/Scenario/BookkeepingVpbCorporateTaxScenariosTest.php::testTheBalansIsAGlLineAggregationGroupedPerCostCenterThatChecksItsBalance (phpunit: the declared aggregation reads GLLine, groups per cost center on the linked account numbers and warns when activa, passiva and result do not balance). Not covered: the EUR 50,000 net result of a closed year, which needs OpenRegister to run the aggregation
 
 ### REQ-VPB-004: The system SHALL produce a Vpb-aangifte voorbereiding document via docudesk
 
