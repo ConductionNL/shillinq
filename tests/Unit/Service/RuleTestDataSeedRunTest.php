@@ -51,6 +51,7 @@ use OCA\Shillinq\Support\Cents;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -84,7 +85,7 @@ use RuntimeException;
 #[UsesClass(VatChecks::class)]
 #[UsesClass(VatReturnChecks::class)]
 #[UsesClass(RuleEngine::class)]
-#[UsesClass(SustainabilitySeedRows::class)]
+#[UsesTrait(SustainabilitySeedRows::class)]
 final class RuleTestDataSeedRunTest extends TestCase {
 
 	/**
