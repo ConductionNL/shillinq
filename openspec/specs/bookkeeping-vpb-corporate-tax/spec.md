@@ -47,6 +47,7 @@ belonging to this ondernemingsactiviteit), `vpbPligtigVanaf`
 Per ADR-031 this is a schema overlay — no Vpb service.
 
 #### Scenario: An ondernemingsactiviteit is linked to Vpb-pligtige accounts
+@e2e exclude the save and the grouping are register configuration with no screen of their own; asserted by phpunit:OCA\Shillinq\Tests\Unit\Scenario\BookkeepingVpbLinkScenariosTest::testALinkOfACostCenterAndFiveAccountNumbersIsAccepted and ::testTheVpbBalansGroupsTheLinkedAccountsPerCostCenter (a link of a cost-center and five accounts passes the merged schema, an empty account list or a missing cost-center is refused, and the Vpb-balans aggregation reads VpbBalansLink.accountNumbers and groups by costCenterId; seen red with minItems and the groupBy key removed)
 
 - **GIVEN** a cost-center with `ondernemingsActiviteit: true`
 - **WHEN** a `VpbBalansLink` carrying that cost-center + a list
