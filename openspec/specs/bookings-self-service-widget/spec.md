@@ -104,6 +104,7 @@ All fields MUST use i18n strings (English and Dutch). The component MUST be acce
 - **THEN** the widget MUST POST appointment with startTime: "2026-05-22T09:45:00Z", endTime: "2026-05-22T10:30:00Z"
 
 #### Scenario: Widget prevents booking in the past
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::offers no date before today (vitest): on 2026-05-21 the date field the date step renders has `min="2026-05-21"`, so the browser's picker greys out 2026-05-20; the greyed-out look itself is the browser's and is not asserted
 
 - **GIVEN** today is 2026-05-21
 - **WHEN** customer attempts to select a past date (e.g., 2026-05-20)
@@ -189,6 +190,7 @@ The customer details form MUST:
 Validation errors MUST be shown inline with user-friendly messages (e.g., "Please enter a valid email address").
 
 #### Scenario: Widget rejects invalid email
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::refuses an email without a domain suffix until a valid one is entered (vitest): "alice@invalid" gives the inline error and an invalid details step, and a valid address clears both; that the submit button is disabled is not rendered here, it is bound to the same `detailsValid` value
 
 - **GIVEN** customer form with email field
 - **WHEN** customer enters "alice@invalid" (no domain TLD)
@@ -196,6 +198,7 @@ Validation errors MUST be shown inline with user-friendly messages (e.g., "Pleas
 - **AND** the submit button MUST remain disabled until valid email is entered
 
 #### Scenario: Widget accepts international phone numbers
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::accepts a Dutch number in international format and keeps it as typed (vitest): "+31612345678" validates and stays as typed; that the appointment is then created with that phone is not asserted
 
 - **GIVEN** customer form with phone field
 - **WHEN** customer enters "+31612345678" (Dutch phone)
@@ -278,6 +281,7 @@ Language is set at embed time via `lang` parameter (e.g., `?lang=nl`) and MUST N
 - **THEN** all strings MUST be in Dutch: "Afspraak Maken", "Dienst", "Datum", "Bevestigen", etc.
 
 #### Scenario: Validation error message is localized
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::shows the email error in the language of the supplied translations (vitest): with a Dutch translation table the invalid email error reads "Voer een geldig e-mailadres in"; that `lang=nl` makes the embed fetch and pass that table is not asserted here
 
 - **GIVEN** widget loaded with lang=nl
 - **WHEN** customer enters invalid email
