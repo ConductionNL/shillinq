@@ -325,44 +325,6 @@ final class LeaseDisclosureServiceTest extends TestCase {
 	}//end testWeightedAverageIbrAcrossTwoLeases()
 
 	/**
-	 * A year-end table over leases of four asset classes keeps one weighted IBR per
-	 * class, names the period, and leaves the unused class at zero (REQ-LD-001, REQ-LD-003).
-	 *
-	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
-	 *
-	 * @return void
-	 */
-	public function testAYearEndTableKeepsOneWeightedIbrPerAssetClass(): void {
-		$base = [
-			'status' => 'active',
-			'classification' => 'IFRS16-capitalised',
-			'nonCancellableTermMonths' => 36,
-			'paymentFrequency' => 'monthly',
-			'paymentTiming' => 'in-arrears',
-			'basePaymentAmount' => 1000.0,
-			'administrationId' => 'adm-4',
-			'extensionOptions' => [],
-		];
-		$leases = [];
-		foreach (['vehicle' => 4.2, 'real-estate' => 3.8, 'IT-hardware' => 4.5, 'machinery' => 4.0] as $class => $ibr) {
-			$leases[] = ($base + ['@self' => ['slug' => 'lease-'.$class], 'assetClass' => $class, 'ibrPercent' => $ibr]);
-		}
-
-		$table = $this->buildService($leases)->generateForPeriod('adm-4', '2024');
-
-		self::assertSame('2024', $table['fiscalPeriod']);
-		self::assertEqualsWithDelta(4.2, $table['weightedAverageIbrByClass']['vehicle'], 0.01);
-		self::assertEqualsWithDelta(3.8, $table['weightedAverageIbrByClass']['real-estate'], 0.01);
-		self::assertEqualsWithDelta(4.5, $table['weightedAverageIbrByClass']['IT-hardware'], 0.01);
-		self::assertEqualsWithDelta(4.0, $table['weightedAverageIbrByClass']['machinery'], 0.01);
-		self::assertSame(0.0, (float)($table['weightedAverageIbrByClass']['other'] ?? 0.0));
-
-		// Four 36 x 1,000 leases: 144,000 undiscounted across the maturity buckets.
-		self::assertEqualsWithDelta(144000.0, array_sum($table['maturityAnalysis']), 4.0);
-
-	}//end testAYearEndTableKeepsOneWeightedIbrPerAssetClass()
-
-	/**
 	 * Only active / modified leases are aggregated; drafts are excluded (REQ-LD-001).
 	 *
 	 * @return void
@@ -747,4 +709,45 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertEqualsWithDelta(48000.0, array_sum($maturity), 0.05);
 
 	}//end testMaturityAnalysisSpreadsTheUndiscountedPaymentsOverYearBuckets()
+
+	/**
+	 * Leases of the four asset classes each get their own weighted-average IBR, and the RoU asset is listed for every class.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 */
+	public function testEveryAssetClassCarriesItsOwnWeightedAverageIbr(): void {
+		$base = [
+			'status' => 'active',
+			'classification' => 'IFRS16-capitalised',
+			'nonCancellableTermMonths' => 36,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 1000.0,
+			'extensionOptions' => [],
+		];
+
+		$figures = $this->buildService([])->aggregateFromLeases(
+			[
+				$base + ['assetClass' => 'vehicle', 'ibrPercent' => 4.2],
+				$base + ['assetClass' => 'real-estate', 'ibrPercent' => 3.8],
+				$base + ['assetClass' => 'IT-hardware', 'ibrPercent' => 4.5],
+				$base + ['assetClass' => 'machinery', 'ibrPercent' => 4.0],
+			]
+		);
+
+		$ibr = $figures['weightedAverageIbrByClass'];
+		self::assertEqualsWithDelta(4.2, $ibr['vehicle'], 0.01);
+		self::assertEqualsWithDelta(3.8, $ibr['real-estate'], 0.01);
+		self::assertEqualsWithDelta(4.5, $ibr['IT-hardware'], 0.01);
+		self::assertEqualsWithDelta(4.0, $ibr['machinery'], 0.01);
+		self::assertSame(0.0, $ibr['other']);
+		self::assertSame(
+			['vehicle', 'real-estate', 'IT-hardware', 'machinery', 'other'],
+			array_keys($figures['totalRouAssetByClass'])
+		);
+		self::assertEqualsWithDelta(144000.0, array_sum($figures['maturityAnalysis']), 1.0);
+
+	}//end testEveryAssetClassCarriesItsOwnWeightedAverageIbr()
 }//end class
