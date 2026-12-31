@@ -92,6 +92,8 @@ Schema.org annotation: `schema:Event` (per shillinq config.yaml `rules.specs` �
 - **WHEN** destinationLocationId is provided
 - **THEN** validation MUST fail with message "Issue movement requires null destinationLocationId".
 
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveLocationRulesScenarioTest.php::testAReceiptWithASourceLocationIsRefused and ::testAnIssueWithADestinationLocationIsRefused (phpunit): the StockMove schema declares both create-time rules, a receipt with a source location and an issue with a destination location, with the spec's two messages; seen red with the receipt message changed. The refusal itself is OpenRegister's validator and is not run here
+
 ### REQ-SM-003: Stock move lifecycle SHALL be `draft → posted → cancelled` with immutability lock
 
 The system SHALL satisfy this requirement: Stock move lifecycle SHALL be `draft → posted → cancelled` with immutability lock.
