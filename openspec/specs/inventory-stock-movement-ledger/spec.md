@@ -207,6 +207,7 @@ GL lines reference the `StockMove` UUID via `subLedgerType: "inventory"`,
 `subLedgerRef: "<StockMove UUID>"` per T1 REQ-GL-009 pattern.
 
 #### Scenario: Issue move posts COGS GL entry
+@e2e exclude covered in part by tests/Unit/Service/CogsPosterServiceTest.php::testIssueMovePostsCogsDebitAndInventoryCreditOfTheSameAmount (phpunit): an issue of 10 at 25.00 posts a debit of 250.00 on 5100 and a credit of 250.00 on 1300, both with subLedgerType inventory. Not asserted as written: subLedgerRef is the driving valuation's id in the code, not the move's UUID
 
 - **GIVEN** StockMove SM-999 (issue, quantity=10, unitCost=25.00, movementType=issue)
 - **WHEN** transition to `posted`
