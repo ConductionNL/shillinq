@@ -340,6 +340,26 @@ final class ReorderProposalServiceTest extends TestCase {
 	}//end testLowStockRaisesTheAlertAndADraftOrder()
 
 	/**
+	 * Stock that has just reached the reorder point raises a proposal; one unit above it raises nothing.
+	 *
+	 * @spec openspec/specs/inventory-reorder-automation/spec.md#scenario-alert-fires-at-minimum-threshold
+	 *
+	 * @return void
+	 */
+	public function testStockReachingTheReorderPointRaisesAProposalAndOneAboveDoesNot(): void {
+		$atPoint = $this->service(['InventoryReorderRule' => [$this->rule()], 'InventoryStock' => [$this->stock(['quantityOnHand' => 10])]]);
+		$report  = $atPoint->proposeAll(now: $this->now());
+		self::assertSame(1, $report['proposed']);
+		self::assertSame(10.0, $this->store->saved[1][1]['quantityOnHand']);
+
+		$this->store->saved = [];
+		$above = $this->service(['InventoryReorderRule' => [$this->rule()], 'InventoryStock' => [$this->stock(['quantityOnHand' => 11])]]);
+		$report = $above->proposeAll(now: $this->now());
+		self::assertSame(0, $report['proposed']);
+		self::assertSame([], $this->store->saved);
+	}//end testStockReachingTheReorderPointRaisesAProposalAndOneAboveDoesNot()
+
+	/**
 	 * An empty register setting reads and writes the shillinq register.
 	 *
 	 * @return void

@@ -110,6 +110,7 @@ rule's alert policy. The alert MUST include:
 - **GIVEN** an `InventoryReorderRule` with minimumLevel=50
 - **WHEN** `InventoryStock.quantity` transitions from 51 → 50
 - **THEN** a low-stock alert MUST be generated immediately.
+- @e2e exclude covered by `tests/Unit/Service/ReorderProposalServiceTest.php::testStockReachingTheReorderPointRaisesAProposalAndOneAboveDoesNot` (phpunit); backend behaviour with no browser surface. The pass raises a proposal for stock exactly at the reorder point and none one unit above it
 
 #### Scenario: Alert includes reorder-now action link if auto-PO enabled
 
