@@ -230,7 +230,7 @@ The system SHALL satisfy this requirement: Audit trail with mandatory reason cod
 - **WHEN** operator attempts to transition to `posted`
 - **THEN** the request MUST be rejected with message "movementReason is required to post".
 
-@e2e exclude partly covered by tests/Unit/Settings/StockMoveReasonRequiredTest.php::testAMoveWithoutAReasonCodeIsRefused (phpunit): a StockMove without a movementReason, or with a null one, is refused by the register schema and the refusal names the field. The exact message "movementReason is required to post" is the engine's standard required-field refusal and is not asserted.
+@e2e exclude partly covered by tests/Unit/Lifecycle/StockMoveReasonGuardGoldenTest.php::testDecisionsMatchGolden (phpunit): the post guard StockMoveReasonGuard::requireReasonOnPost denies a move whose movementReason is missing, null or blank, and by tests/Unit/Settings/StockMoveReasonRequiredTest.php::testAMoveWithoutAReasonCodeIsRefused (phpunit): the register schema refuses a StockMove without one and the refusal names the field. Neither asserts the message "movementReason is required to post", which nothing in the code produces.
 
 ### REQ-SM-008: Manifest navigation entries for Stock Movements, Stock Ledger, Reserved Stock
 

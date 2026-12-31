@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Unit tests for the reason code of a StockMove as the register declares it: a move without one is refused, and
- * every standard reason code is accepted (REQ-SM-007).
+ * Unit tests for the reason code of a StockMove as the register declares it: a move with a standard reason code
+ * validates, and one without a reason code or with an unknown one is refused (REQ-SM-007).
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Settings
