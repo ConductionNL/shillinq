@@ -51,6 +51,8 @@ asset; issue: debit COGS, credit inventory asset).
   (destination minus source)
 - **THEN** the sum MUST equal 50 (allowing for rounding to 2 decimals).
 
+@e2e exclude covered by tests/Unit/Service/StockLedgerServiceTest.php::testPostedNonCancelledMovesNetToTheStockQuantity (phpunit)
+
 ### REQ-SM-002: The `StockMove` schema SHALL declare a fixed minimum field set
 
 The system SHALL satisfy this requirement: The `StockMove` schema SHALL declare a fixed minimum field set.
