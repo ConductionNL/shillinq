@@ -28,6 +28,7 @@ register is exposed through OpenRegister's generic CRUD HTTP surface;
 shillinq adds no per-app endpoint for basic reads.
 
 #### Scenario: Warehouse manager inspects current valuation via the OR API
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryValuationReadPathScenarioTest.php::testNoShillinqSideValuationListPathExists (phpunit) and ::testTheValuationSchemaDeclaresTheFieldsTheListCarries (phpunit): shillinq has no valuation controller, mapper or list route, so the list is OpenRegister's, and the schema declares quantity, unitCost, totalValue, valuationMethod, warehouse and status; the seeded records and the pagination are OpenRegister's behaviour and are not asserted here
 
 - **GIVEN** shillinq is installed with the `InventoryValuation` schema
   declared and seed data loaded
