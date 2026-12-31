@@ -709,4 +709,42 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertEqualsWithDelta(48000.0, array_sum($maturity), 0.05);
 
 	}//end testMaturityAnalysisSpreadsTheUndiscountedPaymentsOverYearBuckets()
+
+	/**
+	 * Leases across four asset classes each fold into their own class: the undiscounted payments add up, the
+	 * weighted IBR stays per class, and a class with no lease reports nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md#scenario-annual-disclosure-table-is-generated-at-2024-year-end
+	 */
+	public function testLeasesOfFourClassesAreDisclosedPerClass(): void {
+		$base = [
+			'status' => 'active',
+			'classification' => 'IFRS16-capitalised',
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'extensionOptions' => [],
+		];
+		$leases = [
+			($base + ['assetClass' => 'vehicle', 'nonCancellableTermMonths' => 36, 'basePaymentAmount' => 1000.0, 'ibrPercent' => 4.2]),
+			($base + ['assetClass' => 'real-estate', 'nonCancellableTermMonths' => 60, 'basePaymentAmount' => 2500.0, 'ibrPercent' => 3.8]),
+			($base + ['assetClass' => 'IT-hardware', 'nonCancellableTermMonths' => 24, 'basePaymentAmount' => 800.0, 'ibrPercent' => 4.5]),
+			($base + ['assetClass' => 'machinery', 'nonCancellableTermMonths' => 48, 'basePaymentAmount' => 500.0, 'ibrPercent' => 4.0]),
+		];
+
+		$figures = $this->buildService([])->aggregateFromLeases($leases);
+
+		self::assertSame(['vehicle', 'real-estate', 'IT-hardware', 'machinery', 'other'], array_keys($figures['weightedAverageIbrByClass']));
+		self::assertEqualsWithDelta(4.2, $figures['weightedAverageIbrByClass']['vehicle'], 0.01);
+		self::assertEqualsWithDelta(3.8, $figures['weightedAverageIbrByClass']['real-estate'], 0.01);
+		self::assertEqualsWithDelta(4.5, $figures['weightedAverageIbrByClass']['IT-hardware'], 0.01);
+		self::assertEqualsWithDelta(4.0, $figures['weightedAverageIbrByClass']['machinery'], 0.01);
+		self::assertEqualsWithDelta(0.0, $figures['weightedAverageIbrByClass']['other'], 0.01);
+		self::assertSame(0.0, $figures['totalRouAssetByClass']['other']);
+		// Undiscounted: 36 x 1,000 + 60 x 2,500 + 24 x 800 + 48 x 500.
+		self::assertEqualsWithDelta(36000.0 + 150000.0 + 19200.0 + 24000.0, array_sum($figures['maturityAnalysis']), 0.05);
+		self::assertEqualsWithDelta(0.0, $figures['maturityAnalysis']['gt5y'], 0.05);
+
+	}//end testLeasesOfFourClassesAreDisclosedPerClass()
 }//end class
