@@ -143,7 +143,7 @@ rows or re-implements backend resolution. The existing VTODO task creation MUST
 continue to work; the VEVENT publication is additive alongside it.
 
 #### Scenario: Opzegtermijn deadline is published via the extended bridge
-@e2e exclude covered in part by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testContractDeadlinesAreDelegatedToTheBridge (phpunit): a contract deadline listed by the ObligationTaskBridge is published as a VEVENT and the service never reads ContractObligation itself. Not asserted: the bridge listing the deadline on create or update of an obligation, and the existing VTODO
+@e2e exclude covered by tests/Unit/Listener/ContractObligationTaskListenerTest.php::testOutcomes and tests/Unit/Service/ObligationTaskBridgeTest.php::testCreateTaskAlsoPublishesDeadlineVevent (phpunit): a created or updated ContractObligation is handed to the ObligationTaskBridge, and the bridge writes the VTODO and, in addition, the deadline VEVENT for 2026-06-01; the calendar service never reads ContractObligation itself (ComplianceDeadlineCalendarServiceTest::testContractDeadlinesAreDelegatedToTheBridge)
 
 - GIVEN a `ContractObligation` with an opzegtermijn deadline of 2026-06-01
 - WHEN the obligation is created/updated
