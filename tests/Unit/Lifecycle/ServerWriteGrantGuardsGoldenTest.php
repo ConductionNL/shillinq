@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\PaymentRunReconcileGuard;
+use OCA\Shillinq\Kernel\Contracts\SupplierInvoiceChecksInterface;
 use OCA\Shillinq\Lifecycle\SupplierInvoiceExceptionApprovalGuard;
 use OCA\Shillinq\Service\ServerWriteAuthority;
 use PHPUnit\Framework\TestCase;
@@ -93,7 +94,7 @@ final class ServerWriteGrantGuardsGoldenTest extends TestCase {
 	 */
 	private function decide(string $guardClass, ?array $grant, array $object): array {
 		$authority = new ServerWriteAuthority();
-		$guard = new $guardClass($authority);
+		$guard = ($guardClass === SupplierInvoiceExceptionApprovalGuard::class) ? new $guardClass($authority, $this->createStub(SupplierInvoiceChecksInterface::class)) : new $guardClass($authority);
 		$check = static fn () => $guard->check($object, 'transition', 'user-1');
 		$decision = $check();
 		if ($grant !== null) {
