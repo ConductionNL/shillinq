@@ -89,6 +89,8 @@ largest available quantity (`quantity - reservedQuantity`) for
 
 #### Scenario: Explicit Delivery-level warehouse is used when set
 
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryUsesTheDeliveryLevelSourceLocation (phpunit)
+
 - **GIVEN** a `Delivery` with `sourceLocationId: "loc-w01-z01-b100"` and a
   line with no per-line override
 - **WHEN** the delivery is confirmed
@@ -96,6 +98,8 @@ largest available quantity (`quantity - reservedQuantity`) for
   `"loc-w01-z01-b100"`.
 
 #### Scenario: Fallback resolves to the location with the most available stock
+
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryFallsBackToTheLocationWithTheMostAvailableStock (phpunit)
 
 - **GIVEN** a `Delivery` with no `sourceLocationId` set anywhere, and two
   `InventoryStock` rows for the line's SKU with available quantities 3 and

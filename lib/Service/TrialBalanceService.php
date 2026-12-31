@@ -220,11 +220,14 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	}//end movementsByAccount()
 
 	/**
-	 * The ids of the transactions, as a set.
+	 * The ids of the transactions, each marked whether its lines count.
+	 *
+	 * A reversed transaction is kept in the map but marked false, so its lines are
+	 * excluded without an all-reversed period reading as "no scope" (REQ-TB-002).
 	 *
 	 * @param iterable<mixed> $transactions The GLTransaction records.
 	 *
-	 * @return array<string,true>
+	 * @return array<string,bool>
 	 */
 	private function transactionIds(iterable $transactions): array {
 		$transactionIds = [];
@@ -233,7 +236,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			$transaction = $this->asArray(row: $rawTransaction);
 			$id = ($transaction['id'] ?? ($transaction['@self']['id'] ?? null));
 			if ($id !== null) {
-				$transactionIds[(string)$id] = true;
+				$transactionIds[(string)$id] = (($transaction['state'] ?? null) !== 'reversed');
 			}
 		}
 
@@ -280,7 +283,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 		}
 
 		$transactionId = (string)($line['transactionId'] ?? '');
-		if ($transactionIds !== [] && isset($transactionIds[$transactionId]) === false) {
+		if ($transactionIds !== [] && ($transactionIds[$transactionId] ?? false) === false) {
 			return false;
 		}
 

@@ -467,16 +467,13 @@ final class ExtractionRequestControllerTest extends TestCase {
 	}//end testRequestCapturesAndPersistsExtractionId()
 
 	/**
-	 * REQ-GAC-001: a first-ever request, with no draft yet, is accepted and persists nothing.
-	 *
-	 * Docudesk answers 201 with an id, but there is no draft to hold it, so the request still succeeds
-	 * and nothing fails.
+	 * A first-ever extraction request targets no draft: docudesk answers 201 with an id, the caller gets 202 and
+	 * nothing is written, with no error for the missing draft.
 	 *
 	 * @return void
-	 *
 	 * @spec openspec/specs/gl-account-suggestion-consume/spec.md#scenario-a-first-ever-extraction-request-no-existing-draft-has-nothing-to-persist-onto
 	 */
-	public function testAFirstEverRequestWithoutADraftIsAcceptedAndPersistsNothing(): void {
+	public function testAFirstEverRequestWithNoDraftIsAcceptedAndPersistsNothing(): void {
 		$this->request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null): mixed {
 				return match ($key) {
@@ -487,16 +484,16 @@ final class ExtractionRequestControllerTest extends TestCase {
 			}
 		);
 		$this->extractionClient->method('requestExtraction')->willReturn(
-			['success' => true, 'statusCode' => 201, 'error' => null, 'extractionId' => 'ext-123']
+			['success' => true, 'statusCode' => 201, 'error' => null, 'extractionId' => 'ext-777']
 		);
 
 		$response = $this->buildController()->request();
 
 		self::assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
 		self::assertTrue($response->getData()['accepted']);
-		self::assertSame([], $this->savedObjects, 'there is no draft to persist the id onto');
-
-	}//end testAFirstEverRequestWithoutADraftIsAcceptedAndPersistsNothing()
+		self::assertArrayNotHasKey('error', $response->getData());
+		self::assertSame([], $this->savedObjects);
+	}//end testAFirstEverRequestWithNoDraftIsAcceptedAndPersistsNothing()
 
 	/**
 	 * Confirm() rejects an unknown/missing schema before touching OR.
