@@ -225,6 +225,8 @@ The web confirmation portal (`src/views/ConfirmationPortal.vue`) MUST:
 
 #### Scenario: Token is validated on portal load (dry-run)
 
+@e2e exclude covered in part by tests/Unit/Controller/ConfirmationApiControllerTest.php::testValidateReturnsMaskedAppointment and ::testValidateExpiredMapsTo403 (phpunit): the dry-run endpoint answers the appointment details for a valid token and `{ok:false,reason:expired}` for an expired one, and validating changes nothing (AppointmentConfirmationServiceTest::testValidateTokenHasNoSideEffects). Spec drift: the endpoint answers a reason code, and the message "This confirmation link is no longer valid" is drawn by the portal page, which no unit test covers
+
 - **GIVEN** a customer visits `https://myserver.nl/index.php/apps/bookings/confirm?token=abc123def456`
 - **WHEN** the portal loads
 - **THEN** the system MUST:
