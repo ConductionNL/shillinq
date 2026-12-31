@@ -290,6 +290,7 @@ dead letters (`GET /api/pipelinq/dead-letter`) and re-queue one (`POST
 with `retryCount` 0 and stamps `dispatchedAt` on the dead letter.
 
 #### Scenario: An admin re-queues a dead letter
+@e2e exclude covered by tests/Unit/Controller/TimelineDeadLetterControllerTest.php::testRetryRequeuesAndStampsDispatchedAt (phpunit): retrying a dead letter saves a new retry entry, schedules its retry job and stamps dispatchedAt on the dead-letter row
 
 - GIVEN a dead-lettered `booking.confirmed` event
 - WHEN the admin retries it
@@ -305,6 +306,7 @@ permanently failed), retry attempts and dead letters, and record the
 circuit state.
 
 #### Scenario: A failure is traceable without the token
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqTimelinePublishTest.php::testAFailedPublishIsLoggedAndNoLineHoldsTheToken (phpunit): a publish that fails on every attempt leaves warning lines, and no line holds the bearer token
 
 - GIVEN a failed publish
 - WHEN the logs are read

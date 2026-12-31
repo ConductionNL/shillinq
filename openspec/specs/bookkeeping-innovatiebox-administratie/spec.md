@@ -52,6 +52,7 @@ The system MUST declare a `QualifyingAsset` register with:
 For `type: 'combinatie'`, both `so_verklaring_nummer` AND (`octrooi_nummer` OR `kwekersrecht_nummer`) MUST be present.
 
 #### Scenario: S&O-route asset is registered with RVO certificate validation
+@e2e exclude proven in part by tests/Unit/Service/QualifyingAssetValidatorTest.php::testValidSoVerklaringIsValid and ::testMalformedSoVerklaringIsInvalid (phpunit): an in-date S&O-verklaring S2024/001234 gives status valid and a malformed number is refused. Not asserted: that a valid asset enters the nexus and profit-attribution calculations; the validator names the fields `accessTicket.kind` and `rnd_declaration_number` where the scenario names `toegangsticket.soort` and `so_verklaring_nummer`
 
 - **GIVEN** an administration with a valid S&O-verklaring S2024/001234 (van 2024-01-01, tot 2024-12-31)
 - **WHEN** a `QualifyingAsset` with `type: 'software'`, `toegangsticket.soort: 'so_verklaring'`, `toegangsticket.so_verklaring_nummer: 'S2024/001234'` is saved
@@ -186,6 +187,7 @@ The system MUST declare an `IBExpenseAllocation` register with:
 - Conflicting must be resolved before Vpb-aangifte submission
 
 #### Scenario: R&D loon is allocated to innovatiebox, must not duplicate in GL
+@e2e exclude covered by tests/Unit/Service/DoorsnijdingsVerbodValidatorTest.php::testFlagsDuplicateAccountKostenplaatsPair and ::testValidationQueriesResultAndAuditEventAreExact (phpunit; a EUR 60,000 exclusive allocation on account 4010 that the GL also holds is flagged with the year-end-close message and the result blocks the close; the year-end close itself is not run here)
 
 - **GIVEN** employee loon costs €60k allocated to asset A via S&O-uren, marked `exclusief_in_winstbepaling: true` on account 4010
 - **WHEN** GL also shows a €60k entry on account 4010 for the same employee/periode

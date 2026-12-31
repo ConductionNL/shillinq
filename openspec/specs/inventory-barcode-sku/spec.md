@@ -356,9 +356,12 @@ initial app installation or when `APP_ENV=development`.
 
 #### Scenario: Seed data is idempotent
 
+@e2e exclude covered by tests/Unit/Scenario/InventoryBarcodeSeedScenariosTest.php::testSeedingAgainCreatesNoDuplicateBarcode (phpunit): the real seed file is imported twice into an object store; the second run skips all five barcodes and keeps an edit, and testTheSameBarcodeInAnotherUnitIsNotSkipped pins the (barcode, uomCode) key
+
 - **GIVEN** demo data has been loaded
 - **WHEN** the repair step is executed again
 - **THEN** no duplicate barcodes MUST be created (check by barcode value + UoM)
+- @e2e exclude covered by `tests/Unit/Service/InventorySeedServiceTest.php::testBarcodeMatchKeyIsTheValueAndTheUnitOfMeasure` (phpunit); backend behaviour with no browser surface. The seeder matches an existing record on barcode value and unit of measure, so a second run finds the first run's records
 
 ## Non-Requirements
 

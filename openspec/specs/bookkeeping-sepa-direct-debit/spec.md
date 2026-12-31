@@ -119,6 +119,7 @@ Schema.org annotation: `schema:PaymentMethod` or `schema:FinancialProduct`.
 - **THEN** the system MUST auto-set `sequenceType: RCUR`.
 
 #### Scenario: One-off mandate allows only one collection
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testOneOffSecondCollectionRefused (phpunit) — an active one-off mandate accepts a first collection and the guard refuses a second one. Not asserted: the error code `sdd.mandate.oneoff.second_collection_refused`, which the guard does not return (it answers true or false) -->
 
 - **GIVEN** a mandate with `type: oneoff` and one collection already in `succeeded` state
 - **WHEN** an operator attempts to schedule a second collection against the same mandate
@@ -343,6 +344,7 @@ per the rulebook.
 - **THEN** the mandate MUST transition to `status: expired`, and the bookkeeper MUST be notified (email + dashboard alert) that a fresh mandate is required before further collection.
 
 #### Scenario: Collection against cancelled mandate is refused
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testBlockingMandateStatesRefuseCollection (phpunit) — a cancelled mandate refuses a new collection, and an active one accepts it. Not asserted: the error code `sdd.mandate.cancelled`, which the guard does not return -->
 
 - **GIVEN** a cancelled mandate
 - **WHEN** the bookkeeper tries to schedule a new collection against it
@@ -365,6 +367,7 @@ back via `repostedAsCollectionId` and preserving the original invoice link.
 - **THEN** a new collection MUST be created against the same mandate for the same amount, scheduled for the next valid collection date respecting REQ-SDD-004, with `sequenceType: RCUR` (because the mandate is now active), and the originating collection's `repostedAsCollectionId` MUST point to the new collection UUID.
 
 #### Scenario: Reposting after debtor-refusal rejection is forbidden
+<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/RepostingEligibilityGuardTest.php::testDebtorRefusalCannotRepost (phpunit) — `MD01` and `MD06` may not repost, and an unknown reason fails closed. Not asserted: the error code `sdd.mandate.debtor_refusal` as a user-facing answer with its explanation -->
 
 - **GIVEN** a rejected collection with `pain002ReasonCode: MD01` (no mandate / mandate cancelled by debtor)
 - **WHEN** the bookkeeper clicks "Opnieuw incasseren"

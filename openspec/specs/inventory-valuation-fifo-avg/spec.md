@@ -176,6 +176,8 @@ precondition if OR cannot express cross-field uniqueness declaratively).
 
 #### Scenario: Second active valuation record for same item+warehouse is rejected
 
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationMethodScenariosTest.php::testASecondActiveValuationForTheSameItemAndWarehouseIsRefused (phpunit): the guard the schema names for create refuses a second active valuation of the same product and warehouse; the engine that applies the guard is OpenRegister's
+
 - **GIVEN** an `InventoryValuation` record with `status: active` for
   product `GT-10-2026` in warehouse `Magazijn Noord`
 - **WHEN** a second `InventoryValuation` record is created for the same
@@ -197,6 +199,8 @@ legitimate seam".
 
 #### Scenario: Method change on stocked item is rejected
 
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationMethodScenariosTest.php::testAMethodChangeOnAStockedItemIsRefused (phpunit): the guard the schema names for a method change refuses it with 50 on hand; the engine that applies the guard is OpenRegister's
+
 - **GIVEN** item `GT-10-2026` with `InventoryValuation.quantity = 50`
   and `valuationMethod: FIFO`
 - **WHEN** the operator attempts to change `valuationMethod` to
@@ -205,6 +209,8 @@ legitimate seam".
   "non-zero stock" error and the `valuationMethod` MUST remain `FIFO`.
 
 #### Scenario: Method change on zero-stock item succeeds
+
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationMethodScenariosTest.php::testAMethodChangeOnAZeroStockItemIsPermitted (phpunit): the same guard lets a method change through with nothing on hand; the engine that applies the guard is OpenRegister's
 
 - **GIVEN** item `GT-10-2026` with `InventoryValuation.quantity = 0`
   and `valuationMethod: FIFO`
@@ -341,6 +347,7 @@ receipts added.
 - GIVEN layers of 40 bags at EUR 18.50 and 40 bags at EUR 19.25
 - WHEN a delivery of 50 bags is dispatched
 - THEN the posted cost of goods sold is EUR 932.50
+- @e2e exclude covered by `tests/Unit/Service/FifoValuationServiceTest.php::testFiftyBagsAcrossTwoLayersCostNineHundredThirtyTwoFifty` (phpunit); backend behaviour with no browser surface. An issue of 50 over layers of 40 at 18.50 and 40 at 19.25 costs 932.50 and leaves 30 bags worth 577.50
 
 ### Requirement: Past receipts get their layers once (REQ-IRCL-003)
 

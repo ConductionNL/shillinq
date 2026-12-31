@@ -177,6 +177,7 @@ When the bookkeeper records the consolidated euro payment to the Belastingdienst
 A tenant MUST be able to register for OSS voluntarily before crossing EUR 10,000 (Article 369a Directive 2006/112/EC), and the system MUST then route all qualifying sales through OSS regardless of turnover level.
 
 #### Scenario: Voluntary opt-in routes sales through OSS
+<!-- @e2e exclude covered in part by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testAVoluntaryOptInRoutesAB2cSaleToAnotherMemberStateThroughOss (phpunit) — below the threshold without a registration nothing forces OSS, the opt-in needs an OSS-identifier and an effective date, and a B2C sale to Germany routes to OSS at the German rate. Not asserted: the router does not compare the invoice date with the effective date, so sales before 2026-07-01 are not shown to stay domestic -->
 
 - **GIVEN** a tenant with running counter EUR 2,000 and no OssRegistration
 - **WHEN** the bookkeeper enables OSS in settings and provides an OSS-identifier with effective date 2026-07-01

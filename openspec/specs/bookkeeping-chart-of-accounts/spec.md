@@ -343,6 +343,8 @@ by a sub-ledger SHALL NOT be refused by this check.
 - WHEN the booking is confirmed
 - THEN the journal entry posts with its VAT line on 1230 BTW-vordering
 
+@e2e exclude covered in part by tests/Unit/Service/Ledger/Booking/BankLineBookingTest.php::testABankLineBookedToOtherCostsPostsItsVatLineOnTheInputVatAccount (phpunit: a -121.00 bank line booked to 4910 at 21 percent with VAT account 1230 builds the journal rows 4910 debit 100.00, 1230 debit 21.00 and the bank credit 121.00). Not asserted: the confirm step that saves the entry, and that 1230 is the account the chart of accounts names "BTW-vordering"; the booking takes the VAT account as the choice it is given
+
 ### Requirement: The booking line shows the account's guidance (REQ-LBR-003)
 
 The lines on the journal detail page and the general ledger detail page
