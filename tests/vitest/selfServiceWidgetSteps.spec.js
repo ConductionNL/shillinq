@@ -223,6 +223,20 @@ describe('SelfServiceWidget labels', () => {
 		expect(vm.errors.email).toBe('')
 	})
 
+	it('shows the email error in the language of the supplied translations', () => {
+		const vm = widget({
+			customerName: 'Alice',
+			email: 'alice@invalid',
+			translations: {
+				'Please enter a valid email address': 'Voer een geldig e-mailadres in',
+			},
+		})
+
+		expect(vm.detailsValid).toBe(false)
+		expect(vm.errors.email).toBe('Voer een geldig e-mailadres in')
+		expect(vm.errors.name).toBe('')
+	})
+
 	it('accepts a Dutch number in international format and keeps it as typed', () => {
 		const vm = widget({
 			customerName: 'Alice',

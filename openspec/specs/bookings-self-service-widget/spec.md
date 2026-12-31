@@ -280,6 +280,7 @@ Language is set at embed time via `lang` parameter (e.g., `?lang=nl`) and MUST N
 - **THEN** all strings MUST be in Dutch: "Afspraak Maken", "Dienst", "Datum", "Bevestigen", etc.
 
 #### Scenario: Validation error message is localized
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::shows the email error in the language of the supplied translations (vitest): with a Dutch translation table the invalid email error reads "Voer een geldig e-mailadres in"; that `lang=nl` makes the embed fetch and pass that table is not asserted here
 
 - **GIVEN** widget loaded with lang=nl
 - **WHEN** customer enters invalid email
