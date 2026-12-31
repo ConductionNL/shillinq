@@ -76,9 +76,24 @@ class HumaniqGuardRecords {
 			'personId' => $this->accountOf(entry: $entry),
 			'workDate' => substr((string)($entry['date'] ?? ''), 0, 10),
 			'hours' => (float)$hours,
-			'category' => ($counts === false) ? self::EXCLUDED : '',
+			'category' => $this->categoryOf(counts: $counts),
 		];
 	}//end recordOf()
+
+	/**
+	 * The category of an hour: excluded when it does not count, empty otherwise.
+	 *
+	 * @param bool $counts Whether the hour counts.
+	 *
+	 * @return string
+	 */
+	private function categoryOf(bool $counts): string {
+		if ($counts === false) {
+			return self::EXCLUDED;
+		}
+
+		return '';
+	}//end categoryOf()
 
 	/**
 	 * The person of a humaniq entry as UrenRegistratie names them: their Nextcloud account.
