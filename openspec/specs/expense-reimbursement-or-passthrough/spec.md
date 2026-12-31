@@ -242,6 +242,7 @@ Per T1 REQ-JE-007, the GL entry is balanced and immutable; audit trail records
 the settlement mode on the entry.
 
 #### Scenario: Reimbursable claim materialises GL entry
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/MaterialiseExpenseClaimTest.php::testAReimbursableClaimSplitOverTwoCostCentresPostsBothAndThePayable (phpunit: a 500.00 claim over CC100 300.00 and CC200 200.00 posts one transaction with a line per cost centre and one 500.00 line on payable 2200; the sides follow double entry, cost centres debited and the payable credited, the opposite of what this Then names)
 
 - **GIVEN** a reimbursable `ExpenseClaim` for €500 (2 cost centres: €300 + €200)
   in `approved` state
