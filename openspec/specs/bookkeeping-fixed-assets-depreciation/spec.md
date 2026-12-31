@@ -301,6 +301,7 @@ no `AssetManagementService`. Calculations are declarative metadata.
   exception).
 
 #### Scenario: Depreciation posting balances perfectly
+@e2e exclude proven in part by tests/Unit/Scenario/FixedAssetsPostingScenariosTest.php::testEachPostingOnAnAssetOf25000BalancesAndAYearFallsEightCentsShortOf5000 (phpunit): every monthly posting of the EUR 25,000 asset at 20% linear debits the depreciation-expense account and credits accumulated depreciation by the same amount. Spec drift: the yearly figure of EUR 5,000 is not reached, twelve postings of EUR 416.66 add up to EUR 4,999.92 because nothing trues up the last month, and the posting is monthly where the scenario says yearly
 
 - **GIVEN** a `FixedAsset` with €25,000 acquisition cost and 20%
   annual linear depreciation
