@@ -49,7 +49,7 @@ refused at save.
 Candidate C-intake-44, the channel half.
 
 #### Scenario: The counter charges more than the website
-@e2e exclude covered in part by tests/Unit/Service/FeeScheduleMatcherTest.php::testTheCounterIsChargedTheDefaultAndTheWebItsOwnAmount (phpunit): with 245.00 for the channel web and a default of 265.00, a case through the counter matches the default entry (265.00) and the web its own (245.00). Not asserted: the payment request being raised with that amount, which other classes do
+@e2e exclude covered in part by tests/Unit/Service/FeeScheduleMatcherTest.php::testTheCounterIsChargedTheDefaultAndTheWebItsOwnAmount (phpunit) and tests/Unit/Service/FeeScheduleServiceTest.php::testTheCounterPaysTheDefaultWhenOnlyTheWebsiteHasItsOwnPrice (phpunit): with 245.00 for the channel web and a default of 265.00, a case through the counter matches the default entry (265.00) and the web its own (245.00). Not asserted: the payment request being raised with that amount, which other classes do
 
 - **GIVEN** a schedule with 245.00 for channel `web` and a default of 265.00
 - **WHEN** a case arrives through the counter
