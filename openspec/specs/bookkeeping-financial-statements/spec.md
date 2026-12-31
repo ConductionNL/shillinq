@@ -113,6 +113,7 @@ action on fiscal-year close.
   **AND** the TrialBalance MUST also transition to `final`.
 
 #### Scenario: Published balance sheet is immutable
+@e2e exclude spec drift, not covered by a test: the shipped `BalanceSheet` schema has only the statuses `draft` and `final`, so there is no `published` state to make immutable and no "immutable published statement" refusal. The `published` state with its lock exists on `TrialBalance` only, where it is a lifecycle description
 
 - **GIVEN** a `published` BalanceSheet
 - **WHEN** an operator attempts to modify any field
@@ -179,6 +180,7 @@ The aggregation MUST be `x-openregister-aggregations` per ADR-031; no
 `TrialBalanceService.php`.
 
 #### Scenario: Trial balance verifies debits = credits
+@e2e exclude proven in part by tests/Unit/Scenario/TrialBalanceVerificationScenariosTest.php::testTheTrialBalanceSumsDebitsAndCreditsAndChecksTheyAreEqual (phpunit): the `trialBalanceTotals` aggregation sums the debit and credit lines of the ledger without eliminated lines and checks them into `isBalanced`. Not asserted: the engine's arithmetic, the per-account listing (declared inert until openregister#432) and the footer text "Trial Balance Verified"
 
 - **GIVEN** GL entries totalling €500k debits and €500k credits
 - **WHEN** trial-balance aggregation runs
