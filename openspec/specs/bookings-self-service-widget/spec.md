@@ -251,6 +251,7 @@ The system MUST:
 5. **Audit trail** — log all API key operations (created, rotated, revoked) with timestamp and actor
 
 #### Scenario: Partner receives API key upon signup
+@e2e exclude covered in part by tests/Unit/Service/WidgetAuthServiceKeysTest.php::testCreatePersistsHashedKeyAndAudit (phpunit): a created key is `bk_live_` followed by its random part, only its hash and 8-character prefix are stored (the plaintext appears in no stored field), and the plaintext is returned once to the caller; that the partner is emailed the key and that the dashboard shows it once is not asserted here
 
 - **GIVEN** partner signs up for Nextcloud Bookings SaaS
 - **WHEN** signup completes
@@ -258,6 +259,7 @@ The system MUST:
 - **AND** the key MUST be displayed once in the partner dashboard (not stored in plaintext)
 
 #### Scenario: API key is rotated after 30 days
+@e2e exclude covered in part by tests/Unit/Service/WidgetAuthServiceKeysTest.php::testRotateMarksPredecessorAndMintsSuccessor (phpunit): rotating moves the old key to `rotating` with its rotation time and mints a new active key that keeps the rate limit and allowed origins, and the rotation is audited; that the rotation starts by itself after 30 days, that the partner is emailed and that the old key is revoked after 7 days are not built (the service says callers clear rotating records)
 
 - **GIVEN** API key created on 2026-04-21
 - **WHEN** current date is 2026-05-21 (30 days later)
