@@ -128,6 +128,7 @@ report-building logic.
   evaluate true; no error MUST be surfaced.
 
 #### Scenario: Imbalance is reported with delta
+@e2e exclude covered by tests/Unit/Service/TrialBalanceServiceTest.php::testAnImbalanceIsReportedWithItsDeltaAndTheOffendingPairs (phpunit)
 
 - **GIVEN** a hypothetical corrupted state where a posted
   transaction's lines no longer balance (only reachable via
