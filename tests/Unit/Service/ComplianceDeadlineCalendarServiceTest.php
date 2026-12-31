@@ -834,6 +834,7 @@ class ComplianceDeadlineCalendarServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-integration-leaves-consume/tasks.md
+	 * @spec openspec/specs/compliance-deadline-calendar/spec.md#scenario-btw-filing-deadline-appears-on-the-calendar
 	 */
 	public function testVatReturnDeadlineIsPublishedAndLinkedToTheReturn(): void {
 		$return = [
