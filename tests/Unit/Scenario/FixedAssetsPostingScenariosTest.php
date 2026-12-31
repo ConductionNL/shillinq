@@ -137,6 +137,43 @@ final class FixedAssetsPostingScenariosTest extends TestCase {
 	}//end testEveryDepreciationPostingIsBalancedAndAYearAddsUpToTheAnnualAmount()
 
 	/**
+	 * Scenario: Depreciation posting balances perfectly (25,000 at 20% a year).
+	 *
+	 * Every posting balances; the year lands on 4,999.92 rather than the scenario's 5,000
+	 * because the monthly amount is 416.66 and nothing trues up the last month.
+	 *
+	 * @return void
+	 */
+	public function testEachPostingOnAnAssetOf25000BalancesAndAYearFallsEightCentsShortOf5000(): void {
+		$this->givenAnAsset(
+			[
+				'assetNumber'        => 'FA-25',
+				'acquisitionDate'    => '2026-01-15',
+				'acquisitionCost'    => 25000,
+				'usefulLifeYears'    => 5,
+				'residualValue'      => 0,
+				'depreciationMethod' => 'linear',
+			]
+		);
+
+		for ($month = 1; $month <= 12; $month++) {
+			$this->schedules->postMonth(sprintf('2026-%02d', $month));
+		}
+
+		$journals = $this->journals();
+		self::assertCount(12, $journals);
+		$debit = 0;
+		foreach ($journals as $journal) {
+			self::assertSame($this->cents($journal, 'debit'), $this->cents($journal, 'credit'));
+			self::assertSame(41666, $this->cents($journal, 'debit'));
+			$debit += $this->cents($journal, 'debit');
+		}
+
+		self::assertSame(499992, $debit);
+
+	}//end testEachPostingOnAnAssetOf25000BalancesAndAYearFallsEightCentsShortOf5000()
+
+	/**
 	 * Scenario: September's depreciation is posted (a monthly amount of 750).
 	 *
 	 * @return void

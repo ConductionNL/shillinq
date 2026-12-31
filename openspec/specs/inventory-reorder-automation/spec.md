@@ -42,11 +42,14 @@ velocity.
 @e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
 
 #### Scenario: Reorder rule references existing inventory stock location
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryReorderRuleStockLinkScenarioTest.php::testAReorderRuleCarriesTheIdOfItsInventoryStock (phpunit): the register requires inventoryStockId on the rule and the low-stock trigger reads the InventoryStock it names; that OpenRegister's relation engine resolves the id at runtime is not asserted here
 
 - **GIVEN** an `InventoryStock` record with sku="SKU-001" location="Amsterdam"
 - **WHEN** an `InventoryReorderRule` is created for that stock
 - **THEN** the rule MUST carry `inventoryStockId = <UUID of the InventoryStock>`,
   and the FK MUST resolve via OR's relation engine.
+
+@e2e exclude covered in part by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testReorderRuleCarriesTheIdOfItsStockRecord (phpunit: the merged register requires `inventoryStockId` as a string on the rule and refuses a rule without it). Not asserted: OpenRegister's relation engine resolving the id on a real save
 
 ### Requirement: REQ-IRA-002: The `InventoryReorderRule` schema SHALL declare a fixed minimum field set
 
@@ -110,6 +113,7 @@ rule's alert policy. The alert MUST include:
 - **GIVEN** an `InventoryReorderRule` with minimumLevel=50
 - **WHEN** `InventoryStock.quantity` transitions from 51 → 50
 - **THEN** a low-stock alert MUST be generated immediately.
+- @e2e exclude covered by `tests/Unit/Service/ReorderProposalServiceTest.php::testStockReachingTheReorderPointRaisesAProposalAndOneAboveDoesNot` (phpunit); backend behaviour with no browser surface. The pass raises a proposal for stock exactly at the reorder point and none one unit above it
 
 #### Scenario: Alert includes reorder-now action link if auto-PO enabled
 

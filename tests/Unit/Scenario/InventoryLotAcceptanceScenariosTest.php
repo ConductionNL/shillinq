@@ -71,4 +71,16 @@ class InventoryLotAcceptanceScenariosTest extends TestCase
             $this->assertStringContainsString(needle: $field, haystack: (string) json_encode($errors));
         }
     }
+
+    /**
+     * Scenario: the lot schema carries the Schema.org type the discovery output exposes.
+     *
+     * @return void
+     */
+    public function testInventoryLotDeclaresTheSchemaOrgProductType(): void
+    {
+        $schema = RegisterSchema::schema(slug: 'InventoryLot');
+
+        $this->assertSame(expected: 'schema:Product', actual: $schema['x-schema-org']);
+    }
 }

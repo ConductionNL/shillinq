@@ -231,6 +231,22 @@ class TrialBalanceCalculator {
 	}//end isBalanced()
 
 	/**
+	 * The amount by which total debit movements exceed total credit movements.
+	 *
+	 * Zero when the rows balance; negative when credits exceed debits. Computed in
+	 * integer cents so the delta is exact to the cent (REQ-TB-003).
+	 *
+	 * @param array<int,array<string,mixed>> $rows Per-account rows with debitMovement + creditMovement.
+	 *
+	 * @return float The debit minus the credit total.
+	 */
+	public function imbalanceDelta(array $rows): float {
+		[$debit, $credit] = $this->movementCents(rows: $rows);
+
+		return $this->fromCents(cents: ($debit - $credit));
+	}//end imbalanceDelta()
+
+	/**
 	 * Sum closing balances per account type for the KPI cards (REQ-TB-011).
 	 *
 	 * Returns totals (in float money) keyed by the five account types plus the

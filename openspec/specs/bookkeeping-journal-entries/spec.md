@@ -130,6 +130,8 @@ period-close transition.
   €1 000, posted, and the original transaction's
   `reversesTransactionId` MUST point at the new one.
 
+@e2e exclude covered in part by tests/Unit/Validation/JournalEntrySchemaTest.php::testReversesOnReadyForPeriodBoundaryTrigger (phpunit: `reversing` is a journal type and `reversesOn` is a nullable string period reference, the pointer the inverse posting is meant to be driven from). Not built: no code in lib/ materialises the inverse GL transaction when the next period begins or sets `reversesTransactionId` on the original from it (the existing test names the period-boundary firing as deferred to period-close), so the debit and credit swap of the scenario has nothing to assert against.
+
 ### REQ-JE-005: Recurring journals SHALL declare a `cadence` object that the OR scheduled-workflow primitive consumes
 
 A `JournalEntry` with `journalType: "recurring"` MUST carry a

@@ -171,6 +171,26 @@ final class InventorySeedServiceTest extends TestCase {
 	}//end testValuationMatchKey()
 
 	/**
+	 * Barcodes are matched on barcode value and unit of measure, so a second run finds the first run's records.
+	 *
+	 * @spec openspec/specs/inventory-barcode-sku/spec.md#scenario-seed-data-is-idempotent
+	 *
+	 * @return void
+	 */
+	public function testBarcodeMatchKeyIsTheValueAndTheUnitOfMeasure(): void {
+		$import = $this->captureImport();
+		$this->importer->method('read')->willReturn(['data' => ['barcodes' => [['barcode' => '8710000000011', 'uomCode' => 'EA']]]]);
+
+		self::assertSame(['seeded' => 1], $this->service->seedInventoryBarcodes());
+		self::assertSame('Barcode', $import->value->schema);
+		self::assertSame([['barcode' => '8710000000011', 'uomCode' => 'EA']], $import->value->rows);
+		$match = $import->value->match;
+		$record = ['barcode' => '8710000000011', 'uomCode' => 'EA', 'productSku' => 'SKU-1'];
+		self::assertSame(['barcode' => '8710000000011', 'uomCode' => 'EA'], $match($record));
+		self::assertNotSame($match(['barcode' => '8710000000011', 'uomCode' => 'EA']), $match(['barcode' => '8710000000011', 'uomCode' => 'CTN']));
+	}//end testBarcodeMatchKeyIsTheValueAndTheUnitOfMeasure()
+
+	/**
 	 * The stock dedup key needs productSku and locationCode.
 	 *
 	 * @return void
