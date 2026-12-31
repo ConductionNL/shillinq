@@ -77,6 +77,7 @@ commitment logic.
   `VerplichtingRegel` of EUR 75.000 (programma 5.1, boekjaar 2026) MUST be created
 - AND the budget's `openstaande_verplichtingen` MUST increase by EUR 75.000 and
   `vrije_ruimte` decrease by EUR 75.000 (via the existing `BudgetBlocker`)
+@e2e exclude covered in part by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testPurchaseOrderApprovalMaterialisesCommitment (phpunit: an approved purchase order with a covering mandate materialises one commitment of 7,500,000 cents with the PO as source reference, status committed and one line for programme 5.1, financial year 2026; with the financial year changed it fails). Not covered: the budget's outstanding and free amounts moving by the amount, which the budget guard does and this test does not read back (the commitment event is only asserted to be dispatched once)
 
 #### Scenario: Materialisation is idempotent on transition replay
 @e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testMaterialisationIsIdempotent (phpunit)
@@ -241,6 +242,7 @@ and remains a deliberate imperative exception.
 - **WHEN** the `verplichting-goedkeuring` entry is read
 - **THEN** its `transition` MUST equal `goedkeuren`
 - **AND** `goedkeuren` MUST exist in `x-openregister-lifecycle.transitions` with `from` `in_goedkeuring` and `to` `aangegaan`
+- @e2e exclude covered by tests/Unit/Settings/CommitmentApprovalChainFragmentTest.php::testChainTargetsGoedkeurenTransition (phpunit: the chain's transition is `goedkeuren` and that transition exists in the lifecycle from `in_approval` to `committed`, the English names of `in_goedkeuring` and `aangegaan`; with the chain's transition renamed it fails)
 
 #### Scenario: The chain routes by commitment amount to a single approver tier
 - **GIVEN** the declared chain sets `amountField: totaalbedrag_excl_btw`
@@ -248,6 +250,7 @@ and remains a deliberate imperative exception.
 - **THEN** there MUST be a `minAmount: 0` tier requiring role `commitment-administrator`
 - **AND** a higher tier (`minAmount: 25000000`) requiring role `finance-director`
 - **AND** each tier MUST carry `role` and `min` (≥ 1)
+- @e2e exclude covered by tests/Unit/Settings/CommitmentApprovalChainFragmentTest.php::testChainRoutesByRealAmountField and ::testChainDeclaresOrderedApproverTiers (phpunit: the amount field is a real integer property, the tiers are ordered with `commitment-administrator` from 0 and `finance-director` from 25,000,000, and each carries a role and a `min` of at least 1; with the higher tier moved it fails)
 
 #### Scenario: The chain enforces separation of duties and auto-advances
 - **GIVEN** the declared chain
