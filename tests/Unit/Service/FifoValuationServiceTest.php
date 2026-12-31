@@ -144,7 +144,15 @@ final class FifoValuationServiceTest extends TestCase {
 	 */
 	public function testFiftyBagsAcrossTwoLayersCostNineHundredThirtyTwoFifty(): void {
 		$os   = new InMemoryObjectService();
-		$base = ['movementType' => 'receipt', 'itemId' => 'TARWEBLOEM-25', 'destinationLocationId' => 'WH-1', 'sourceLocationId' => null, 'quantity' => 40.0, 'lifecycleState' => 'posted', 'administrationId' => 'adm-1'];
+		$base = [
+			'movementType' => 'receipt',
+			'itemId' => 'TARWEBLOEM-25',
+			'destinationLocationId' => 'WH-1',
+			'sourceLocationId' => null,
+			'quantity' => 40.0,
+			'lifecycleState' => 'posted',
+			'administrationId' => 'adm-1',
+		];
 		$os->seed(schema: 'StockMove', rows: [
 			$base + ['id' => 'mv-1', 'uuid' => 'uuid-mv-1', 'unitCost' => 18.5, 'postedAt' => '2026-09-01T09:00:00Z'],
 			$base + ['id' => 'mv-2', 'uuid' => 'uuid-mv-2', 'unitCost' => 19.25, 'postedAt' => '2026-09-10T09:00:00Z'],
@@ -164,7 +172,8 @@ final class FifoValuationServiceTest extends TestCase {
 
 		self::assertTrue($result['processed']);
 		self::assertSame(93250, $result['cogsCents']);
-		self::assertSame([[18.5, 40.0], [19.25, 10.0]], array_map(static fn (array $layer): array => [$layer['lotCost'], $layer['quantity']], $result['cogsBasis']));
+		$basis = array_map(static fn (array $layer): array => [$layer['lotCost'], $layer['quantity']], $result['cogsBasis']);
+		self::assertSame([[18.5, 40.0], [19.25, 10.0]], $basis);
 		self::assertSame(30.0, (float)$result['valuation']['quantity']);
 		self::assertSame(577.5, (float)$result['valuation']['totalValue']);
 	}//end testFiftyBagsAcrossTwoLayersCostNineHundredThirtyTwoFifty()
