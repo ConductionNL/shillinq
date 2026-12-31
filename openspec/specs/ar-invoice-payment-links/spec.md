@@ -140,6 +140,7 @@ amount, currency, gateway, the opaque `paymentIntentId` /
 data. It MUST NOT hold card data or gateway tokens.
 
 #### Scenario: A payment attempt is recorded
+@e2e exclude covered by tests/Unit/Service/ArPaymentLinksFragmentTest.php::testAPaymentAttemptIsRecordedAsAPendingRequestWithoutCardData (phpunit): the request starts in pending and its schema stores the invoice reference, amount, currency and gateway and no card field. The stored object itself is written by OpenRegister
 
 - GIVEN invoice `INV-2026-0042` of 121.00 EUR
 - WHEN a payment request is raised for it
@@ -171,6 +172,7 @@ payout reference in `settlementReference`, which feeds the bank
 reconciliation's payout matching.
 
 #### Scenario: The invoice was already settled
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testCaptureOnSettledInvoiceBecomesUnapplied (phpunit): a capture on a paid invoice moves the request to captured_unapplied and writes no confirmation. That the request stays in the Payment requests list is the index page, not asserted here
 
 - GIVEN an invoice that cannot take the captured amount
 - WHEN the gateway reports the capture
@@ -184,6 +186,7 @@ reconciliation's payout matching.
 users who may manage the request and to the `shillinq-finance` group.
 
 #### Scenario: Finance hears about a payment
+@e2e exclude covered by tests/Unit/Service/ArPaymentLinksFragmentTest.php::testTheFinanceGroupHearsThatAPaymentWasReceivedForTheInvoice (phpunit): the paymentReceived rule fires on captured, reaches the shillinq-finance group and reads "Payment received for invoice {{invoiceReference}}". Delivery is the OpenRegister notification engine
 
 - GIVEN a pending request for `INV-2026-0042`
 - WHEN it is captured
