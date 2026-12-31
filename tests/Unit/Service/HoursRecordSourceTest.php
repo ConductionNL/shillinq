@@ -49,9 +49,9 @@ class HoursRecordSourceTest extends TestCase {
 	 * @return HoursRecordSource
 	 */
 	private function sourceReading(string $source, ?array $entries): HoursRecordSource {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn($source);
-		$reader = $this->createMock(originalClassName: HumaniqHoursReader::class);
+		$reader = $this->createMock(HumaniqHoursReader::class);
 		$reader->method('entriesInPeriod')->willReturn($entries);
 
 		return new HoursRecordSource(setting: new HoursSourceSetting(appConfig: $config), reader: $reader);
