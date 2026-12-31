@@ -151,6 +151,7 @@ On transition `cancelled`:
 - Release reservation (reverse the draft step).
 
 #### Scenario: Concurrent moves on same source location trigger collision
+@e2e exclude covered in part by tests/Unit/Lifecycle/StockReservationGuardMovesTest.php::testReservingAddsToTheReservation and ::testAConcurrentChangeIsNotOverwritten (phpunit): a reservation on an unchanged row adds to quantityReserved and bumps version by one, and a reservation on a row whose version moved since it was read is refused without writing. Not asserted: the collision message shown to the operator and the retry, which the guard leaves to its caller
 
 - **GIVEN** Location W-01 with InventoryStock quantity=100, reservedQty=0, version=5
 - **WHEN** Operator A drafts Move-A (50 units from W-01) and Operator B drafts Move-B (60 units from W-01)
