@@ -98,6 +98,10 @@ final class InventoryBarcodeReadPathScenarioTest extends TestCase
         $routes  = (string) file_get_contents($root . '/appinfo/routes.php');
         $message = 'A route lists barcodes through shillinq.';
         $this->assertDoesNotMatchRegularExpression(pattern: "/'name'\s*=>\s*'(barcode|barcodes|barcodeList)#/", string: $routes, message: $message);
-        $this->assertDoesNotMatchRegularExpression(pattern: "#'url'\s*=>\s*'/api/(barcodes|inventory-barcodes)['/]#", string: $routes, message: $message);
+        $this->assertDoesNotMatchRegularExpression(
+            pattern: "#'url'\s*=>\s*'/api/(barcodes|inventory-barcodes)['/]#",
+            string: $routes,
+            message: $message
+        );
     }
 }
