@@ -181,6 +181,8 @@ that comprise the balance. Operator can trace any quantity discrepancy to a spec
 - **THEN** the UI MUST display a list of posted, non-cancelled StockMoves: [receipt 80, transfer-in 20, issue -10, etc.]
   with cumulative running total matching the 100.
 
+@e2e exclude covered in part by tests/Unit/Service/StockLedgerServiceTest.php::testTraceLocationGolden (phpunit) and tests/Unit/Controller/StockLedgerTraceGoldenTest.php::testTrace (phpunit): the ledger lists the posted, non-cancelled moves of one location in order, each with its running total, and the controller returns that list; the screen that shows it is not asserted here
+
 ### REQ-SM-006: GL materialisation: receipt increases asset, issue decreases asset + posts COGS
 
 The system SHALL satisfy this requirement: GL materialisation: receipt increases asset, issue decreases asset + posts COGS.
@@ -278,3 +280,5 @@ Reserved stock MUST be visible to operators planning future issues or transfers:
 - **WHEN** operator views the location detail
 - **THEN** the UI MUST show "Available: 65 | Reserved: 35 | Total: 100". A collapsible
   "Reserved by" section lists 2 draft moves (Operator Smith, 3 hours ago; Operator Jones, 1 hour ago).
+
+@e2e exclude covered in part by tests/Unit/Service/StockLedgerServiceTest.php::testReservedForLocationSumsDraftIssues (phpunit): the reserved quantity of a location is the sum of its draft issues; the available figure and the "Reserved by" list on the screen are not asserted here
