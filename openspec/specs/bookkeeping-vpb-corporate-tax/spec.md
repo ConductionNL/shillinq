@@ -30,6 +30,7 @@ postings against the account MUST contribute to the Vpb-balans
 no parallel `VpbAccount` register.
 
 #### Scenario: A Vpb-pligtig account contributes to the Vpb-balans
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingVpbCorporateTaxScenariosTest.php::testTheFlagIsAccountMetadataAndTheAggregationReadsTheLinkedAccounts (phpunit): the vpbPligtig flag is a boolean on Account defaulting to false and the Vpb-balans aggregation reads GLLine through the linked account numbers, grouped per cost center; a booked posting appearing in the result is not asserted, the aggregation runs in OpenRegister
 
 - **GIVEN** an account with `vpbPligtig: true`
 - **WHEN** a posting against the account is booked
@@ -47,6 +48,7 @@ belonging to this ondernemingsactiviteit), `vpbPligtigVanaf`
 Per ADR-031 this is a schema overlay — no Vpb service.
 
 #### Scenario: An ondernemingsactiviteit is linked to Vpb-pligtige accounts
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingVpbCorporateTaxScenariosTest.php::testALinkOfACostCenterToFiveAccountsIsAccepted (phpunit): a link of a cost center to five account numbers passes the VpbBalansLink schema, and a link without account numbers or without a cost center is refused; the grouping per ondernemingsactiviteit is not asserted, the aggregation runs in OpenRegister
 
 - **GIVEN** a cost-center with `ondernemingsActiviteit: true`
 - **WHEN** a `VpbBalansLink` carrying that cost-center + a list
