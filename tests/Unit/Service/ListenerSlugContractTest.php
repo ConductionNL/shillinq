@@ -22,15 +22,16 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\ListenerSlugContract;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The slug contract flag is read from the app config, off by default.
  *
- * @covers \OCA\Shillinq\Service\ListenerSlugContract
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\ListenerSlugContract::class)]
 final class ListenerSlugContractTest extends TestCase {
 
 	/**

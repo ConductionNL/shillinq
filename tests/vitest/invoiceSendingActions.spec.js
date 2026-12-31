@@ -6,7 +6,7 @@
  * invoice can be sent, the endpoint, the line that says how it went out, and
  * what a send's answer means for the page.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 
 import { describe, expect, it } from 'vitest'

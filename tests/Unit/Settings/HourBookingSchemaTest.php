@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,9 +32,8 @@ use PHPUnit\Framework\TestCase;
  * lives in humaniq as a TimeEntry; shillinq keeps one HourBooking per hour
  * with the WBSO tags, the recognised rate and the ledger posting, so the WBSO
  * export can read humaniq hours once the side-by-side proof holds.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class HourBookingSchemaTest extends TestCase {
 
 	/**

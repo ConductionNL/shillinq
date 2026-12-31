@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Pure dual-post logic for AdministrationMigration (REQ-MA-006).
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -90,7 +90,7 @@ class AdministrationMigrationService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
 	 */
 	public function isTransitionAllowed(string $from, string $to): bool {
 		if ($from === $to) {
@@ -111,7 +111,7 @@ class AdministrationMigrationService {
 	 *
 	 * @return string The status to write back.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
 	 */
 	public function statusAfterSidePosted(array $migration): string {
 		$sourcePosted = ((string)($migration['sourceJournalEntryId'] ?? '')) !== '';
@@ -135,7 +135,7 @@ class AdministrationMigrationService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
 	 */
 	public function statusAfterReversal(string $currentStatus): string {
 		if ($currentStatus === 'teruggedraaid') {
@@ -159,7 +159,7 @@ class AdministrationMigrationService {
 	 *
 	 * @return array{bookCents:int,marketCents:int,resultCents:int}
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
 	 */
 	public function computeTransferAmounts(array $migration): array {
 		$bookCents = $this->toCents(amount: ($migration['bookValueTransferred'] ?? 0));
@@ -192,7 +192,7 @@ class AdministrationMigrationService {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
 	 */
 	public function buildSourceJournalDraft(array $migration): array {
 		$amounts = $this->computeTransferAmounts(migration: $migration);
@@ -229,7 +229,7 @@ class AdministrationMigrationService {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
 	 */
 	public function buildDestinationJournalDraft(array $migration): array {
 		$amounts = $this->computeTransferAmounts(migration: $migration);
@@ -275,7 +275,7 @@ class AdministrationMigrationService {
 	 *
 	 * @return array{source:array<string,mixed>,destination:array<string,mixed>}
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
 	 */
 	public function buildJournalDrafts(array $migration): array {
 		$status = (string)($migration['status'] ?? 'voorbereid');
@@ -305,7 +305,7 @@ class AdministrationMigrationService {
 	 *
 	 * @return array{source:array<string,mixed>,destination:array<string,mixed>}
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
 	 */
 	public function buildReversalEntries(array $migration): array {
 		$drafts = $this->buildJournalDrafts(migration: $migration);
@@ -341,7 +341,7 @@ class AdministrationMigrationService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-20
 	 */
 	public function isEditable(string $status): bool {
 		return in_array(needle: $status, haystack: ['voorbereid', 'uitgevoerd'], strict: true);

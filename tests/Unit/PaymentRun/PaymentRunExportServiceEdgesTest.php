@@ -38,6 +38,8 @@ use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,22 +48,21 @@ use RuntimeException;
 
 /**
  * Tests for the export paths outside the happy flow.
- *
- * @covers \OCA\Shillinq\PaymentRun\PaymentRunExportService
- * @uses   \OCA\Shillinq\PaymentRun\Generator\Pain001Document
- * @uses   \OCA\Shillinq\PaymentRun\Generator\PaymentRunCsvGenerator
- * @uses   \OCA\Shillinq\PaymentRun\Generator\SepaPain001Generator
- * @uses   \OCA\Shillinq\PaymentRun\PaymentBlockChecker
- * @uses   \OCA\Shillinq\PaymentRun\PaymentRunExportRun
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
- * @uses   \OCA\Shillinq\Reporting\SystemTagAssigner
- * @uses   \OCA\Shillinq\Reporting\TaggedFileStore
- * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreLog
- * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreMessages
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\PaymentRun\PaymentRunApprovalLock
- * @uses \OCA\Shillinq\PaymentRun\PaymentRunReadiness
  */
+#[CoversClass(\OCA\Shillinq\PaymentRun\PaymentRunExportService::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\Generator\Pain001Document::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\Generator\PaymentRunCsvGenerator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\Generator\SepaPain001Generator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\PaymentBlockChecker::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\PaymentRunExportRun::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\SystemTagAssigner::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStore::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreMessages::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\PaymentRunApprovalLock::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\PaymentRunReadiness::class)]
 class PaymentRunExportServiceEdgesTest extends TestCase {
 
 	/**

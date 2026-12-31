@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for SlotService.
  *
- * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-14
  */
 class SlotServiceTest extends TestCase {
 

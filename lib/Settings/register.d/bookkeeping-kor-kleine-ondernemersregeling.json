@@ -334,7 +334,7 @@
         },
         "x-openregister-aggregations": {
           "korTurnoverByYear": {
-            "description": "Declaratieve vorm van de KOR-drempel-benutting die KorMonitorService berekent. Somt KOR-eligible AR-omzet (vrijstellingsGrondslag = KOR_ART25_OB, status != draft, leveringsDatum in jaar) per administratie + jaar, exclusief uitgeslotenPosten; drempelBenutting = lopendeOmzet / drempel; prognoseEindeJaar via lineaire trend op maandgemiddelde. Wanneer de aggregatie-engine de maand-trend + uitsluitingen niet native kan uitdrukken, berekent KorMonitorService hetzelfde resultaat in PHP via de echte ObjectService API.",
+            "description": "Declaratieve vorm van de KOR-drempel-benutting die KorMonitorService berekent. Somt KOR-eligible AR-omzet (vrijstellingsGrondslag = KOR_ART25_OB, status != draft, leveringsDatum in jaar) per administratie + jaar, exclusief uitgeslotenPosten; drempelBenutting = lopendeOmzet / drempel; prognoseEindeJaar via lineaire trend op maandgemiddelde. Wanneer de aggregatie-engine de maand-trend + uitsluitingen niet native kan uitdrukken, berekent KorMonitorService hetzelfde resultaat in PHP via de echte ObjectService API. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "ARInvoice",
             "filter": {
               "vrijstellingsGrondslag": "KOR_ART25_OB",

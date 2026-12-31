@@ -18,8 +18,6 @@
  *
  * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-3.1
  *
- * @covers \OCA\Shillinq\Controller\PortalPaymentInitiationController
- * @uses   \OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult
  */
 
 declare(strict_types=1);
@@ -32,6 +30,8 @@ use OCA\Shillinq\Kernel\Contracts\PortalPaymentSessionServiceInterface;
 use OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,6 +39,8 @@ use RuntimeException;
 /**
  * Tests for the pay token path of the initiation receiver.
  */
+#[CoversClass(\OCA\Shillinq\Controller\PortalPaymentInitiationController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult::class)]
 final class PortalPaymentInitiationPayTokenTest extends TestCase {
 
 	/**

@@ -45,6 +45,7 @@ The detailed sub-requirements are REQ-EINV-001 … REQ-EINV-008 below.
 - WHEN the operator triggers Send e-invoice
 - THEN the system MUST generate the NLCIUS UBL, validate the identifiers, and queue
   the document for Peppol transmission, advancing the invoice `deliveryStatus`
+@e2e exclude covered in part by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testSendHandsOneOutboundRequestToIntegriqAndQueues and ::testTheQueuedEnvelopeAndTheHandOff (phpunit: an issued invoice with a known participant stores its UBL, hands one outbound request to integriq and is saved with deliveryStatus queued). Not asserted: the Send e-invoice action on the page; the UBL content is covered by ArInvoiceUblMapperTest
 
 The normative requirements below (REQ-EINV-001 … REQ-EINV-008) cover: NLCIUS
 UBL 2.1 generation, hybrid PDF embedding (NL/Peppol UBL — explicitly not
@@ -120,6 +121,7 @@ The artefact MUST NOT claim conformance it does not meet:
 @e2e exclude covered by tests/Unit/Service/InvoicePdfGeneratorTest.php::testHybridExportEmbedsXmlAsAlternativeAssociatedFile (phpunit)
 
 #### Scenario: Plain PDF path is unaffected
+@e2e exclude partly covered by tests/Unit/Service/InvoicePdfGeneratorTest.php::testTheHtmlPathKeepsItsShape (phpunit): `generateHtml` returns the `{filename, html, mimeType}` shape. Spec drift: the scenario names `generatePdf`, which now renders through docudesk (sales-invoice-document task 2.2), so the shape moved to `generateHtml` and the scenario's own call is not asserted
 
 - GIVEN the existing `generatePdf(invoice, lines, creditor, recipient)` call
 - WHEN invoked without requesting the hybrid path
@@ -180,6 +182,7 @@ identically (no behavioural regression).
 - GIVEN the Log adapter is the active binding and a valid participant id
 - WHEN `submit(participantId, 'ubl-invoice-2.1', payloadFileUri)` is called
 - THEN it MUST return a `urn:uuid:...` message id and log a single redacted line
+@e2e exclude covered by tests/Unit/Service/Peppol/LogPeppolTransmissionAdapterTest.php::testSubmitFabricatesUrn and tests/Unit/Service/Peppol/LogPeppolTransmissionAdapterBehaviourTest.php::testSubmitLogsTheTransmission (phpunit: submit returns a urn:uuid: message id and logs exactly one info line). Spec drift: the line carries the participant id, document type and payload uri as given, so nothing in it is redacted
 
 #### Scenario: PO transmission path is unchanged
 
@@ -187,6 +190,7 @@ identically (no behavioural regression).
 - WHEN a PO is transmitted after the port generalisation
 - THEN it MUST resolve the participant and submit the UBL Order exactly as before,
   with no change to its persisted `peppolMessageId` behaviour
+@e2e exclude covered in part by tests/Unit/Service/Peppol/LogPeppolTransmissionAdapterTest.php::testSubmitOrderStillWorks (phpunit: submitOrder still returns a urn:uuid: id after the port generalisation, and tests/Unit/Service/Peppol/LogPeppolTransmissionAdapterBehaviourTest.php::testSubmitOrderLogsOnlyTheLength logs only the document length). Not asserted: the purchase-order flow resolving the participant and persisting peppolMessageId
 
 ### Requirement: REQ-EINV-005 — Sending SHALL emit and consume the canonical Peppol transport events
 
@@ -244,6 +248,7 @@ FK, not inline XML, consistent with the app's document-attachment pattern.
 - WHEN it is transmitted
 - THEN the `ARInvoice` MUST persist `transmissionId` and `payloadFileUri`
   referencing the stored artefact
+@e2e exclude covered in part by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testSendRecordsTheStoredPayload (phpunit: the send saves the stored payload file uri on the invoice). Spec drift: the send saves no transmissionId and the test asserts it stays absent until integriq reports one, while the scenario says it persists transmissionId when transmitted. Not asserted: a government debtor's participant
 
 ### Requirement: REQ-EINV-007 — The AR invoice detail surface SHALL expose a Send e-invoice action and delivery-status indicator
 
@@ -316,6 +321,7 @@ description, quantity x price = amount with the currency code, VAT rate), up to
 - AND the HTML row for the same line shows 1, Consulting, 2, € 100,00, € 200,00 and 21%
 
 #### Scenario: A time-and-expense PDF is unchanged
+@e2e exclude covered by tests/Unit/Service/InvoicePdfGeneratorTest.php::testTheHtmlRowReadsEitherLineShape (phpunit): a BillableInvoiceLine with `description`, `billableUnits` and `costAmount` prints its row with the quantity, the rate, the cost amount and the VAT rate. It asserts the HTML the PDF is made from, not the PDF file
 
 - GIVEN a BillableInvoiceLine with `description`, `billableUnits` and `costAmount`
 - WHEN the PDF is generated
@@ -365,6 +371,7 @@ and the invoice path MUST NOT call the log-only local transmission port.
 - WHEN they choose Send e-invoice
 - THEN integriq's event register holds one outbound request naming invoice 2026-0420 and its UBL file
 - AND the page shows delivery status queued
+@e2e exclude covered in part by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testTheQueuedEnvelopeAndTheHandOff (phpunit: one nl.conduction.peppol.outbound.requested event with the invoice object, the recipient participant and the stored UBL file uri is published and the invoice is saved as queued). Not asserted: the AR invoice page showing queued
 
 #### Scenario: Without integriq nothing pretends to be queued
 
@@ -372,6 +379,7 @@ and the invoice path MUST NOT call the log-only local transmission port.
 - WHEN the bookkeeper chooses Send e-invoice on issued invoice 2026-0420
 - THEN the page says Peppol sending is not available on this instance and offers Send by email
 - AND the invoice stays at delivery status not-sent
+@e2e exclude covered in part by tests/Unit/Service/EInvoice/EInvoiceServiceFailureTest.php::testWithoutIntegriqNothingIsStoredHandedOverOrQueued (phpunit: without integriq nothing is stored, published or saved, the result is not-sent with the fallback flag and the warning Peppol sending is not available on this instance). Not asserted: the page text and the Send by email offer
 
 ### Requirement: The payload named in the hand-off is a stored file (REQ-SEIX-002)
 

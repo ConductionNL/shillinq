@@ -11,6 +11,7 @@ namespace OCA\Shillinq\Tests\Unit\Util;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
@@ -21,9 +22,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * that behaves like OpenRegister's: scoped only by its arguments, searching
  * every schema by uuid or slug without them, and retrying a uuid miss without
  * the schema.
- *
- * @covers \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ObjectIdentifierScopedFindTest extends TestCase {
 
 	private const OWN = '11111111-1111-4111-8111-111111111111';

@@ -138,7 +138,7 @@ trait PublicSectorFixture {
 	}//end get()
 
 	private function all(string $schema): array {
-		return $this->store->setSchema($schema)->findAll();
+		return $this->store->setSchema($schema)->findAllRows();
 
 	}//end all()
 

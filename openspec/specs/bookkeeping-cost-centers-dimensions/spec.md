@@ -401,6 +401,7 @@ as a warning without blocking the upgrade.
 - GIVEN an instance already migrated
 - WHEN the repair step runs again
 - THEN no dimension is created or changed
+- @e2e exclude covered by UnifyAnalyticalDimensionsTest::testAnExistingDimensionIsSkippedAndAMissingCodeIsLogged (phpunit): with every cost centre and cost object already present as a dimension nothing is saved and the run reports 0 created, 1 skipped for each family
 
 ### Requirement: REQ-ADIM-007 — FK references to dimensions by `code` SHALL remain stable across the migration
 

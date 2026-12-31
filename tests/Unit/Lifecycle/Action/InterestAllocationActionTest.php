@@ -23,15 +23,17 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\InterestAllocationAction;
 use OCA\Shillinq\Service\PublicSector\InterestAllocationService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `step` parameter picks post; anything else calculates.
  *
- * @covers \OCA\Shillinq\Lifecycle\Action\InterestAllocationAction
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\InterestAllocationAction::class)]
 final class InterestAllocationActionTest extends TestCase {
 
 	private const RUN = ['id' => 'run-1', 'year' => 2026];
@@ -79,10 +81,10 @@ final class InterestAllocationActionTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $parameters The action parameters.
 	 *
-	 * @dataProvider calculatingParameters
 	 *
 	 * @return void
 	 */
+	#[DataProvider('calculatingParameters')]
 	public function testAnyOtherStepCalculates(array $parameters): void {
 		$service = $this->createMock(InterestAllocationService::class);
 		$service->expects($this->never())->method('post');

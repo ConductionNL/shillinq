@@ -17,7 +17,7 @@
  *     selectHistoryState() classifies the four envelope states and
  *     nextPageParams() advances offset by limit.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-06-profile-card-ui/tasks.md
  */
 
 import assert from 'node:assert/strict'

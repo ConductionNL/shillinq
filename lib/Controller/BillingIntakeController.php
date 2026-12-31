@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
  * HTTP API for the pipelinq time-billing handoff ingress.
  *
  * @spec openspec/specs/time-expense-invoice-intake/spec.md
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class BillingIntakeController extends Controller {
 	/**
@@ -85,7 +85,7 @@ class BillingIntakeController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/time-expense-invoice-intake/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

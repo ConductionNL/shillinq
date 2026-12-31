@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-14
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Tests\Support\NewClientService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Service\BookingNotificationService;
@@ -45,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Drives the full trigger pipeline: load triggers, recipients, opt-out,
  * rate-limit, dedup, template lookup, dispatch and audit.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-14
  */
 #[CoversClass(BookingNotificationService::class)]
 #[UsesClass(NotificationDispatch::class)]
@@ -208,8 +209,7 @@ final class BookingNotificationServiceTriggersTest extends TestCase {
 				};
 			}//end post()
 		};
-		$clientService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['newClient'])->getMock();
-		$clientService->method('newClient')->willReturn($client);
+		$clientService = new NewClientService(static fn (): object => $client);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCP\Http\Client\IClientService')->willReturn($clientService);
 
@@ -435,7 +435,14 @@ final class BookingNotificationServiceTriggersTest extends TestCase {
 		$service->evaluateEventTrigger(eventType: 'created', booking: $this->booking());
 
 		self::assertSame([], $this->posts);
-		self::assertSame([], $this->saves);
+		self::assertCount(1, $this->saves, 'the held notification is queued for admin review, not dropped');
+		[, $schema, $row] = $this->saves[0];
+		self::assertSame('NotificationDelivery', $schema);
+		self::assertSame(
+			['queued', 'rate limit reached, queued for admin review', 'b-1', 'created'],
+			[$row['status'], $row['failureReason'], $row['bookingId'], $row['triggerType']]
+		);
+		self::assertContains($row['channel'], ['email', 'sms', 'chat', 'teams', 'slack'], 'the register requires a channel from its enum');
 		self::assertSame([], $this->findIds);
 
 	}//end testBookingHourLimitSuppressesSend()
@@ -458,6 +465,8 @@ final class BookingNotificationServiceTriggersTest extends TestCase {
 
 		self::assertSame('org-legacy', $this->queriesFor(schema: 'NotificationDelivery')[1]['filters']['organizerId']);
 		self::assertSame([], $this->posts);
+		self::assertSame(['queued'], array_column(array_column($this->saves, 2), 'status'));
+		self::assertSame(['email'], array_column(array_column($this->saves, 2), 'channel'));
 
 	}//end testOrganizerDayLimitSuppressesSend()
 

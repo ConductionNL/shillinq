@@ -27,12 +27,11 @@ use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagNotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Shillinq\Reporting\SystemTagAssigner
- */
+#[CoversClass(\OCA\Shillinq\Reporting\SystemTagAssigner::class)]
 final class SystemTagAssignerTest extends TestCase {
 
 	private function tag(string $id): ISystemTag {

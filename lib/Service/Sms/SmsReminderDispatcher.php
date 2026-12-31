@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-31
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-31
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ namespace OCA\Shillinq\Service\Sms;
  * Composes the opt-out gate, phone normalizer, template renderer and provider
  * adapter into a single reminder dispatch.
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-31
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-31
  */
 final class SmsReminderDispatcher {
 	/**
@@ -72,7 +72,7 @@ final class SmsReminderDispatcher {
 	 *
 	 * @return SmsSendResult The dispatch outcome (PII-free).
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-31
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-31
 	 */
 	public function dispatch(array $channel, array $recipient, array $variables): SmsSendResult {
 		// 1. Eligibility gate.
@@ -159,7 +159,7 @@ final class SmsReminderDispatcher {
 	 *
 	 * @return string The raw (un-normalized) number, or '' when none is available.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-4
 	 */
 	private function resolveRawNumber(array $channel, array $recipient): string {
 		if (isset($recipient['phone']) === true && (string)$recipient['phone'] !== '') {
@@ -180,7 +180,7 @@ final class SmsReminderDispatcher {
 	 *
 	 * @return string|null The sender id, or null when not set.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-15
 	 */
 	private function resolveSenderId(array $channel): ?string {
 		if (isset($channel['senderId']) === true && (string)$channel['senderId'] !== '') {

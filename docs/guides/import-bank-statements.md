@@ -16,7 +16,7 @@ to **Bookkeeping → Bank reconciliation**.
 
 ![Bank reconciliation index showing import and statement history](\screenshots/bank-reconciliation.png)
 
-## Step 1 — Import your bank statement
+## Step 1: Import your bank statement
 
 Dutch banks export statements in **CAMT.053** (ISO 20022) XML format. Download
 this file from your bank's online portal and upload it into Shillinq.
@@ -36,22 +36,22 @@ those too. Use **Import → MT940** instead. CAMT.053 is preferred because it
 carries more structured data that improves automatic matching.
 :::
 
-## Step 2 — Automatic matching
+## Step 2: Automatic matching
 
 Shillinq tries to match each bank transaction to an open bill or invoice by:
 
-1. **Invoice number in the reference** — if the payment description contains
+1. **Invoice number in the reference**: if the payment description contains
    your invoice number (e.g. `F2026-042`), Shillinq matches it automatically.
-2. **IBAN of the counterparty** — known supplier/customer IBANs narrow the
+2. **IBAN of the counterparty**: known supplier/customer IBANs narrow the
    candidate list.
-3. **Amount** — exact match wins; partial matches are flagged for manual
+3. **Amount**: exact match wins; partial matches are flagged for manual
    review.
-4. **Due date proximity** — payments close to the invoice due date rank higher.
+4. **Due date proximity**: payments close to the invoice due date rank higher.
 
 Automatically matched transactions show a green tick. Review them quickly;
 unmatched transactions are yellow and require your attention.
 
-## Step 3 — Manual matching
+## Step 3: Manual matching
 
 For unmatched transactions:
 
@@ -64,7 +64,7 @@ For unmatched transactions:
    directly (e.g. `83100` for bank charges).
 5. Click **Confirm match**.
 
-## Step 4 — Post the reconciliation
+## Step 4: Post the reconciliation
 
 Once all transactions on the statement are either matched or assigned to a GL
 account, click **Post reconciliation**. Shillinq:
@@ -92,7 +92,7 @@ the **Unmatched** tab and resolve it before the period can be closed.
 ## Bank connections (automatic import)
 
 If you have a bank connection configured (Bunq, ING, Rabobank via PSD2, or
-Mollie), Shillinq can pull transactions automatically — no manual file download
+Mollie), Shillinq can pull transactions automatically. No manual file download
 needed. Configure connections in **Settings → Bank connections**.
 
 Once a connection is active, Shillinq fetches the latest transactions every

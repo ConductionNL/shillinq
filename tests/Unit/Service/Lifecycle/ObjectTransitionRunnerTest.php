@@ -25,14 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\Lifecycle;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 
-/**
- * @covers \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
- */
+#[CoversClass(\OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner::class)]
 class ObjectTransitionRunnerTest extends TestCase {
 
 	/**
@@ -124,11 +123,11 @@ class ObjectTransitionRunnerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testRunOnBehalfOfHandsTheEngineTheActor(): void {
 		$engine = self::engine();
-		$actor = $this->createMock(originalClassName: IUser::class);
+		$actor = $this->createMock(type: IUser::class);
 
 		$saved = (new ObjectTransitionRunner($this->container($engine)))->runOnBehalfOf($actor, 'apt-1', 'confirmViaToken', ['confirmedAt' => 'now']);
 
@@ -143,7 +142,7 @@ class ObjectTransitionRunnerTest extends TestCase {
 	 */
 	public function testRunOnBehalfOfWithoutTheEngineIsRefused(): void {
 		$this->expectException(\RuntimeException::class);
-		(new ObjectTransitionRunner($this->container(null)))->runOnBehalfOf($this->createMock(originalClassName: IUser::class), 'apt-1', 'confirmViaToken');
+		(new ObjectTransitionRunner($this->container(null)))->runOnBehalfOf($this->createMock(type: IUser::class), 'apt-1', 'confirmViaToken');
 	}//end testRunOnBehalfOfWithoutTheEngineIsRefused()
 
 	/**

@@ -38,7 +38,7 @@
  * (200 OK + manifest envelope shape) live in
  * `waterschappen-bbv-routes-smoke.spec.ts`.
  *
- * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-11-testing/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-11-testing/tasks.md
  */
 
 import type { Page } from '@playwright/test'

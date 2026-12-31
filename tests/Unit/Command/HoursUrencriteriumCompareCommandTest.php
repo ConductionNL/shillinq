@@ -28,6 +28,8 @@ use OCA\Shillinq\Command\HoursUrencriteriumCompareCommand;
 use OCA\Shillinq\Guard\UrencriteriumGuard;
 use OCA\Shillinq\Service\HumaniqHoursReader;
 use OCA\Shillinq\Service\UrencriteriumCutoverComparison;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -36,13 +38,12 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The side-by-side proof printed per administration and person.
- *
- * @covers \OCA\Shillinq\Command\HoursUrencriteriumCompareCommand
- * @uses   \OCA\Shillinq\Command\HoursCutoverCompareCommand
- * @uses   \OCA\Shillinq\Service\UrencriteriumCutoverComparison
- * @uses   \OCA\Shillinq\Guard\UrencriteriumGuard
- * @uses   \OCA\Shillinq\Service\HumaniqGuardRecords
  */
+#[CoversClass(\OCA\Shillinq\Command\HoursUrencriteriumCompareCommand::class)]
+#[UsesClass(\OCA\Shillinq\Command\HoursCutoverCompareCommand::class)]
+#[UsesClass(\OCA\Shillinq\Service\UrencriteriumCutoverComparison::class)]
+#[UsesClass(\OCA\Shillinq\Guard\UrencriteriumGuard::class)]
+#[UsesClass(\OCA\Shillinq\Service\HumaniqGuardRecords::class)]
 final class HoursUrencriteriumCompareCommandTest extends TestCase {
 
 	/**

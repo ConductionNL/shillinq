@@ -37,7 +37,7 @@ final class StoredSecretTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadReturnsTheStoredSecret(): void {
-		$manager = $this->createMock(originalClassName: ICredentialsManager::class);
+		$manager = $this->createMock(type: ICredentialsManager::class);
 		$manager->expects($this->once())->method('retrieve')->with('', 'shillinq/api-key')->willReturn('s3cret');
 
 		self::assertSame(expected: 's3cret', actual: (new StoredSecret(credentialsManager: $manager, identifier: 'shillinq/api-key'))->read());
@@ -49,7 +49,7 @@ final class StoredSecretTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadReturnsEmptyForMissingOrNonString(): void {
-		$manager = $this->createMock(originalClassName: ICredentialsManager::class);
+		$manager = $this->createMock(type: ICredentialsManager::class);
 		$manager->method('retrieve')->willReturnOnConsecutiveCalls(null, ['key' => 'x'], '');
 		$secret = new StoredSecret(credentialsManager: $manager, identifier: 'id');
 
@@ -64,7 +64,7 @@ final class StoredSecretTest extends TestCase {
 	 * @return void
 	 */
 	public function testWriteStoresTheTrimmedValue(): void {
-		$manager = $this->createMock(originalClassName: ICredentialsManager::class);
+		$manager = $this->createMock(type: ICredentialsManager::class);
 		$manager->expects($this->once())->method('store')->with('', 'id', 'abc');
 		$manager->expects($this->never())->method('delete');
 
@@ -77,7 +77,7 @@ final class StoredSecretTest extends TestCase {
 	 * @return void
 	 */
 	public function testWriteBlankDeletesTheSecret(): void {
-		$manager = $this->createMock(originalClassName: ICredentialsManager::class);
+		$manager = $this->createMock(type: ICredentialsManager::class);
 		$manager->expects($this->once())->method('delete')->with('', 'id');
 		$manager->expects($this->never())->method('store');
 

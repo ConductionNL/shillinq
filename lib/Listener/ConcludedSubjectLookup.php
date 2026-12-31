@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+ * @spec openspec/specs/shillinq-delegate-signing/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Shillinq\Listener;
 /**
  * The subject lookup shared by the concluded-outcome listeners.
  *
- * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+ * @spec openspec/specs/shillinq-delegate-signing/spec.md
  */
 final class ConcludedSubjectLookup {
 
@@ -56,7 +56,7 @@ final class ConcludedSubjectLookup {
 	 *
 	 * @return FoundSubject|null The finance object, or null.
 	 *
-	 * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
 	 */
 	public function find(array $payload): FoundSubject|null {
 		$subjectId = $this->store->subjectId(payload: $payload);

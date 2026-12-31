@@ -48,7 +48,7 @@ The system MUST enforce Projected Unit Credit (PUC) method for all
 `pension-plan` records with `planType=DB`, per IAS 19 §67 + RJ 271 §6.
 
 #### Scenario: DB regeling actuariële waardering 2026
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Lifecycle/PensionIas19GuardTest.php::testNonPucMethodologyRejected and ::testCompletePucValuationCanApprove (phpunit) — the guard refuses to approve a DB valuation with a methodology other than PUC and lets a complete PUC valuation through. Not asserted: the per-medewerker DBO calculation and the actieve, slapers and gepensioneerden breakdown
 
 - **GIVEN** a defined-benefit pension plan (`planType=DB`) with 1.875%
   accrual rate, pensioengrondslag EUR 80,000, 20 years to retirement age
@@ -71,7 +71,7 @@ market yield of high-grade (AA-rating) corporate bonds in the relevant
 currency and matching the DBO duration per IAS 19 §83 + RJ 271 guidance.
 
 #### Scenario: Discount rate source validation 2026
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Lifecycle/PensionIas19GuardTest.php::testValuationWithoutDiscountRateSourceCannotApprove (phpunit) — a valuation without a `discountRateSource` cannot be approved. Not asserted: that the source names an AA corporate-bond index of 15 to 20 years, which the guard does not check
 
 - **GIVEN** a DBO with average duration 18 years in EUR
 - **WHEN** an `actuarial-valuation` is recorded with `discountRate=2.0%` for 31-12-2026
@@ -255,6 +255,7 @@ disclosure to contribution amount + brief plan description per IAS 19 §53,
 WITHOUT any DBO measurement, PUC calculation, or sensitivity analysis.
 
 #### Scenario: DC-regeling met EUR 480K werkgeversbijdrage 2026
+@e2e exclude partly covered by tests/Unit/Lifecycle/PensionIas19GuardTest.php::testDcValuationWithDboRejected and ::testDcValuationWithoutDboCanApprove (phpunit) — a DC valuation that carries a DBO is refused and one with a zero DBO may be approved. Not asserted: the EUR 480,000 employer contribution (EUR 6M at 8%), the DC-only disclosure table and the enum enforcement on `planType`
 
 - **GIVEN** a DC-regeling with 50 employees, 8% employer contribution rate
   (standard Dutch market rate), total gross payroll EUR 6,000,000
@@ -507,6 +508,7 @@ start). Differences reported to HR controller before actuarial-valuation lock.
 Approving an actuarial valuation SHALL compute the service cost and the net interest for the profit and loss and the remeasurement for other comprehensive income, and SHALL post one balanced journal entry for them.
 
 #### Scenario: A valuation is booked
+@e2e exclude covered by tests/Unit/Service/PensionValuationPostingServiceTest.php::testApprovingTheValuationPostsOneBalancedEntry (phpunit) — approving a valuation with EUR 80,000 service cost, EUR 12,000 net interest and a EUR 30,000 actuarial loss posts one balanced entry with EUR 92,000 to the profit and loss and EUR 30,000 to other comprehensive income; booking it twice is covered by ::testAValuationIsBookedOnce
 
 - **GIVEN** a plan with service cost EUR 80,000, net interest EUR 12,000 and an actuarial loss of EUR 30,000 in the approved valuation
 - **WHEN** the valuation is approved

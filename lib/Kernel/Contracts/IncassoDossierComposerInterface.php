@@ -46,7 +46,7 @@ interface IncassoDossierComposerInterface {
 	 *
 	 * @return array{invoiceId:string,content:array<string,mixed>}
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-20
 	 */
 	public function compose(string $administrationId, string $invoiceId, string $customerId): array;
 }//end interface

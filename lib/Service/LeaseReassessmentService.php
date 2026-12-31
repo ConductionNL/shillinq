@@ -390,9 +390,32 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 
 		$run->rouDeltaCents = $this->rouDeltaFor(approach: $run->approach, liabilityDeltaCents: $liabilityDeltaCents);
 		$run->plImpact = 0.0;
-		$run->glLines = $this->buildGlLines(liabilityDeltaCents: $liabilityDeltaCents, rouDeltaCents: $run->rouDeltaCents);
+		$run->glLines = $this->withRouSubtype(
+			lines: $this->buildGlLines(liabilityDeltaCents: $liabilityDeltaCents, rouDeltaCents: $run->rouDeltaCents),
+			lease: $run->lease
+		);
 	}//end measureRemeasurement()
 
+	/**
+	 * Name the lease's own right-of-use subtype on every generic rou-asset line.
+	 *
+	 * @param array<int,array<string,mixed>> $lines The GL lines.
+	 * @param array<string,mixed>            $lease The LeaseContract array.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function withRouSubtype(array $lines, array $lease): array {
+		$rouSubtype = LeaseRouSubtype::forAssetClass(assetClass: (string)($lease['assetClass'] ?? 'other'));
+
+		foreach ($lines as $index => $line) {
+			if (($line['leaseAccountSubtype'] ?? '') === 'rou-asset') {
+				$lines[$index]['rouSubtype'] = $rouSubtype;
+			}
+		}
+
+		return $lines;
+
+	}//end withRouSubtype()
 	/**
 	 * The RoU adjustment of a remeasurement.
 	 *
@@ -434,7 +457,7 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 		$run->rouDeltaCents = ($this->calculator->toCents(amount: $recoverableValue) - $preEventRouCents);
 
 		$run->plImpact = $this->calculator->fromCents(cents: -$run->rouDeltaCents);
-		$run->glLines = $this->buildImpairmentGlLines(rouDeltaCents: $run->rouDeltaCents);
+		$run->glLines = $this->withRouSubtype(lines: $this->buildImpairmentGlLines(rouDeltaCents: $run->rouDeltaCents), lease: $run->lease);
 	}//end measureImpairment()
 
 	/**

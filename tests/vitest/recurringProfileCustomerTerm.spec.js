@@ -7,7 +7,7 @@
  * is matched to a customer of the active administration, and that customer's
  * paymentTermDays becomes the profile's default term.
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

@@ -26,16 +26,17 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Guard\UrencriteriumGuard;
 use OCA\Shillinq\Service\UrencriteriumCutoverComparison;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Both counts go through the same guard; only the source of the hours differs.
- *
- * @covers \OCA\Shillinq\Service\UrencriteriumCutoverComparison
- * @uses   \OCA\Shillinq\Guard\UrencriteriumGuard
- * @uses   \OCA\Shillinq\Service\HumaniqGuardRecords
  */
+#[CoversClass(\OCA\Shillinq\Service\UrencriteriumCutoverComparison::class)]
+#[UsesClass(\OCA\Shillinq\Guard\UrencriteriumGuard::class)]
+#[UsesClass(\OCA\Shillinq\Service\HumaniqGuardRecords::class)]
 final class UrencriteriumCutoverComparisonTest extends TestCase {
 
 	/**

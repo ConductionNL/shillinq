@@ -169,7 +169,7 @@ capability it does not have.
 - **GIVEN** `agedPayablesDetail` / `agedPayablesSummary` in `bookkeeping-accounts-payable-core.json` declaring a multi-field `groupBy`
 - **WHEN** their declaration is read
 - **THEN** each SHALL state that the multi-field groupBy is inert engine-side and blocked on openregister#432
-- @e2e exclude Declaration-hygiene / orphaned-capability discipline; verified by inspection of the register fragment, no browser flow.
+- @e2e exclude Declaration-hygiene / orphaned-capability discipline; covered by tests/Unit/Settings/AgedPayablesBlockedAggregationsTest.php::testNamedAggregationsAreDocumentedAsBlocked (phpunit), no browser flow.
 
 ### Requirement: REQ-SPA-006 — The spend views SHALL have a frontend consumer, reachable without spending a top-level menu slot
 
@@ -203,6 +203,8 @@ cluster.
 - **GIVEN** the effective manifest built by the shared `buildManifest` pipeline
 - **WHEN** this change is applied
 - **THEN** `manifest.menu.length` SHALL be unchanged and the new page SHALL appear as a child of `ReportingCompliance`
+
+@e2e exclude covered by tests/vitest/spendAnalyticsMenuEntry.spec.js (vitest)
 
 ### Requirement: REQ-SPA-007 — A spend view that did not answer SHALL be rendered as unavailable, never as a zero
 
@@ -250,3 +252,5 @@ caller belongs to no administration rather than rendering four empty views.
 - **GIVEN** the context endpoint returns no administrations
 - **WHEN** the page loads
 - **THEN** it SHALL say the caller is a member of no administration, and SHALL NOT issue a spend request or render any figure
+
+@e2e exclude covered by tests/vitest/spendAnalyticsPanel.spec.js::no administration leaves the panel in its "none" state and dispatches no spend request (vitest); the sentence itself is rendered text with no browser-only behaviour

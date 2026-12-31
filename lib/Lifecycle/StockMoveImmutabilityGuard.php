@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-10
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
  * StockMove.x-openregister-lifecycle.validations.onUpdate.lockedRejectsEdits and
  * .transitions.cancel.requires.
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-10
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -106,7 +106,7 @@ class StockMoveImmutabilityGuard {
 	 *
 	 * @return bool True when the edit is permitted (move is not locked, or no load-bearing field changed); false otherwise.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-10
 	 */
 	public function rejectLockedEdit(array $current, array $proposed): bool {
 		try {
@@ -178,7 +178,7 @@ class StockMoveImmutabilityGuard {
 	 *
 	 * @return bool True when cancellation is permitted.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-10
 	 */
 	public function canCancel(array $move): bool {
 		try {

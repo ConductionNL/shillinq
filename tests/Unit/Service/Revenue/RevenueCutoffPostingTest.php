@@ -33,24 +33,24 @@ use OCA\Shillinq\Service\Revenue\RevenueCutoffBooking;
 use OCA\Shillinq\Service\RevenueRecognitionService;
 use OCA\Shillinq\Service\SoftCloseExecutor;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Shillinq\Service\Revenue\RevenueCutoffBooking
- * @covers \OCA\Shillinq\Service\Revenue\RevenueCutoff
- * @covers \OCA\Shillinq\Service\RevenueRecognitionService
- * @covers \OCA\Shillinq\Service\SoftCloseExecutor
- * @uses   \OCA\Shillinq\Service\SoftCloseRun
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses   \OCA\Shillinq\Service\RecognitionRun
- * @uses   \OCA\Shillinq\Service\RecognitionLine
- * @uses   \OCA\Shillinq\Service\RecognitionTerm
- */
+#[CoversClass(\OCA\Shillinq\Service\Revenue\RevenueCutoffBooking::class)]
+#[CoversClass(\OCA\Shillinq\Service\Revenue\RevenueCutoff::class)]
+#[CoversClass(\OCA\Shillinq\Service\RevenueRecognitionService::class)]
+#[CoversClass(\OCA\Shillinq\Service\SoftCloseExecutor::class)]
+#[UsesClass(\OCA\Shillinq\Service\SoftCloseRun::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecognitionRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecognitionLine::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecognitionTerm::class)]
 final class RevenueCutoffPostingTest extends TestCase {
 
 	/**

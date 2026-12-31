@@ -217,6 +217,8 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 	 * @param string $alg The header algorithm.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-an-invalid-assertion-is-rejected-before-any-work
 	 */
 	#[DataProvider('invalidAssertions')]
 	public function testAnInvalidAssertionIsRejectedBeforeAnyWork(array $overrides, string $secret, string $alg): void {
@@ -375,7 +377,7 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-010)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-010)
 	 */
 	public function testAParentAssertionPassesTheAudienceGate(): void {
 		$this->wireRequest(
@@ -435,7 +437,7 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testAPaymentRequestIdTakesTheRequestPath(): void {
 		$this->wireParams(header: $this->mintAssertion(secret: self::SECRET), params: ['paymentRequestId' => 'pr-own']);
@@ -484,7 +486,7 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testAnInvoiceIdWinsOverAPaymentRequestId(): void {
 		$this->wireParams(header: $this->mintAssertion(secret: self::SECRET), params: ['invoiceId' => self::INVOICE_ID, 'paymentRequestId' => 'pr-own']);

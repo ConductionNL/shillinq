@@ -44,7 +44,7 @@ final class StockReservationActionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testPostingCommitsTheStock(): void {
-		$guard = $this->createMock(originalClassName: StockReservationGuard::class);
+		$guard = $this->createMock(type: StockReservationGuard::class);
 		$guard->expects(self::once())->method('commitReservation')->with(self::MOVE)->willReturn(true);
 		$action = new CommitStockReservationAction(reservations: $guard);
 
@@ -59,7 +59,7 @@ final class StockReservationActionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedCommitRefusesThePost(): void {
-		$guard = $this->createMock(originalClassName: StockReservationGuard::class);
+		$guard = $this->createMock(type: StockReservationGuard::class);
 		$guard->method('commitReservation')->willReturn(false);
 
 		$this->expectException(exception: RuntimeException::class);
@@ -74,7 +74,7 @@ final class StockReservationActionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCancellingReleasesTheReservation(): void {
-		$guard = $this->createMock(originalClassName: StockReservationGuard::class);
+		$guard = $this->createMock(type: StockReservationGuard::class);
 		$guard->expects(self::exactly(count: 2))->method('releaseReservation')->with(self::MOVE)->willReturnOnConsecutiveCalls(true, false);
 		$action = new ReleaseStockReservationAction(reservations: $guard);
 

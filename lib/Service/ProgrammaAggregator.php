@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-24
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-24
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Pure calculator that rolls up a Programma's totals from its Taakvelden.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-24
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-24
  */
 class ProgrammaAggregator {
 	/**
@@ -51,7 +51,7 @@ class ProgrammaAggregator {
 	 *
 	 * @return array{revenueTotal:float,expensesTotal:float,balanceBeforeMovements:float,balanceAfterMovements:float}
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-24
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-24
 	 */
 	public function aggregate(array $taskFields, float $movementsReserves = 0.0): array {
 		$revenueCents = 0;

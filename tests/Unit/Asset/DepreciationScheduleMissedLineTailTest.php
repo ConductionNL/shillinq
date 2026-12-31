@@ -23,16 +23,17 @@ namespace OCA\Shillinq\Tests\Unit\Asset;
 use OCA\Shillinq\Service\Asset\AssetRecords;
 use OCA\Shillinq\Service\Asset\DepreciationPlanner;
 use OCA\Shillinq\Service\Asset\DepreciationScheduleService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missed line that can no longer be read back when it is about to be
  * posted is skipped: no journal is posted and no line is patched, but it is
  * still reported as missed.
- *
- * @covers \OCA\Shillinq\Service\Asset\DepreciationScheduleService
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Asset\DepreciationScheduleService::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class DepreciationScheduleMissedLineTailTest extends TestCase {
 
 	/**

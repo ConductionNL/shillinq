@@ -32,6 +32,9 @@ use OCA\Shillinq\Service\OssReturnFormatter;
 use OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -40,15 +43,15 @@ require_once __DIR__ . '/../Service/InMemoryObjectService.php';
 /**
  * Tests the `OssReturn.submit` precondition.
  *
- * @covers \OCA\Shillinq\Guard\OssReturnGuard
- * @covers \OCA\Shillinq\Service\OssRecordResolver::findRegistrationForReturn
- * @uses \OCA\Shillinq\Service\OssRecordResolver
- * @uses \OCA\Shillinq\Service\OssReturnFormatter
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Guard\OssReturnGuard::class)]
+#[CoversMethod(\OCA\Shillinq\Service\OssRecordResolver::class, 'findRegistrationForReturn')]
+#[UsesClass(\OCA\Shillinq\Service\OssRecordResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\OssReturnFormatter::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 class OssReturnGuardTest extends TestCase {
 
 	/**

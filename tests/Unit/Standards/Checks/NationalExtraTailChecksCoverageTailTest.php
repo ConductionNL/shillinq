@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\NationalExtraTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Blank needle and blank date guards.
- *
- * @covers \OCA\Shillinq\Standards\Checks\NationalExtraTailChecks
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\NationalExtraTailChecks::class)]
 final class NationalExtraTailChecksCoverageTailTest extends TestCase {
 
 	/**

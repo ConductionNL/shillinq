@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\Uwv;
 
 use OCA\Shillinq\Service\External\Uwv\UwvStatusResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The result value-object carries what it was built with.
- *
- * @covers \OCA\Shillinq\Service\External\Uwv\UwvStatusResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Uwv\UwvStatusResult::class)]
 final class UwvStatusResultTest extends TestCase {
 
 	/**

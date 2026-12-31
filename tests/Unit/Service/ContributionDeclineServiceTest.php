@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -171,7 +171,7 @@ final class DeclineObjectServiceFake {
 /**
  * A guardian closes their own open voluntary contribution, and nothing else.
  *
- * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
  */
 final class ContributionDeclineServiceTest extends TestCase {
 	private const SUBJECT = '10000000-0000-4000-8000-000000000001';
@@ -254,7 +254,8 @@ final class ContributionDeclineServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-declines-the-ouderbijdrage
 	 */
 	public function testAGuardianDeclinesTheirOwnVoluntaryContribution(): void {
 		$now = new DateTimeImmutable('2026-11-12T09:30:00+00:00');
@@ -289,7 +290,8 @@ final class ContributionDeclineServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-compulsory-foreign-or-paid-invoice-cannot-be-declined
 	 */
 	public function testEverythingButAnOpenOwnVoluntaryContributionIsForbidden(): void {
 		$this->os->data['shillinq']['ARInvoice']['inv-compulsory'] = $this->invoice(['contribution' => ['voluntary' => false]]);
@@ -328,7 +330,7 @@ final class ContributionDeclineServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function testAnIssuedContributionDeclinesForACustomerToo(): void {
 		$this->os->data['portaliq']['portalAccount']['acc-1']['audience'] = 'customer';
@@ -346,7 +348,7 @@ final class ContributionDeclineServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
 	 */
 	public function testAnOutageIsADownstreamError(): void {
 		$this->os->down = true;

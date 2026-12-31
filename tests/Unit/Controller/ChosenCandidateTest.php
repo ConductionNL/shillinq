@@ -38,7 +38,7 @@ final class ChosenCandidateTest extends TestCase {
 	 */
 	public function testReadsAndTrimsBothIds(): void {
 		$params = ['chosenPoLineId' => ' po-1 ', 'chosenGrnLineId' => ' grn-1 '];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -58,7 +58,7 @@ final class ChosenCandidateTest extends TestCase {
 	 */
 	public function testMissingIdsAreEmpty(): void {
 		$params = [];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -77,7 +77,7 @@ final class ChosenCandidateTest extends TestCase {
 	 */
 	public function testMalformedIdsAreRefused(): void {
 		$params = ['chosenPoLineId' => 'po 1;', 'chosenGrnLineId' => 'grn/1'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

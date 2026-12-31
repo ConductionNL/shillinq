@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\PaymentRun;
 
 use OCA\Shillinq\PaymentRun\PaymentRunProviderSubmission;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A payment run whose paymentLines is not a list has no lines.
- *
- * @covers \OCA\Shillinq\PaymentRun\PaymentRunProviderSubmission
  */
+#[CoversClass(\OCA\Shillinq\PaymentRun\PaymentRunProviderSubmission::class)]
 final class PaymentRunProviderSubmissionCoverageTailTest extends TestCase {
 
 	/**

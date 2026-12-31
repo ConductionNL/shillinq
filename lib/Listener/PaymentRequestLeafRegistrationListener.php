@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
  */
 final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	/**
@@ -117,7 +117,7 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof RegisterLeafProvidersEvent === false) {
@@ -140,7 +140,7 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
 	 */
 	private function registerPaymentRequestLeaves(RegisterLeafProvidersEvent $event): void {
 		$paymentData = new LeafDescriptor(
@@ -177,7 +177,7 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
 	 */
 	private function registerContractAndDocumentProviders(RegisterLeafProvidersEvent $event): void {
 		$contractData = new LeafDescriptor(
@@ -204,7 +204,7 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
 	 */
 	private function registerDocumentAndContractPanels(RegisterLeafProvidersEvent $event): void {
 		$documentPanel = new LeafDescriptor(

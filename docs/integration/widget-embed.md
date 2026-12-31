@@ -1,5 +1,5 @@
 ---
-title: Booking Self-service Widget — embedding
+title: Booking Self-service Widget. Embedding
 ---
 
 The Booking Self-service Widget can be embedded in any partner website without
@@ -15,7 +15,7 @@ same configuration surface (REQ-WSW-004).
 3. The partner has chosen the Shillinq instance API base URL, for example
    `https://shillinq.example.com/index.php/apps/shillinq`.
 
-## 1. Iframe — maximum isolation
+## 1. Iframe: maximum isolation
 
 ```html
 <iframe src="https://shillinq.example.com/index.php/apps/shillinq/widget/iframe?businessId=salon-001&apiKey=bk_live_xxx&lang=nl"
@@ -99,12 +99,12 @@ See [`widget/src/widget.css`](../../widget/src/widget.css) for the full token li
 The widget renders user-friendly recovery flows for the documented error
 conditions (REQ-WSW-008):
 
-- 409 Conflict — "This slot was just booked. Please select another time."
+- 409 Conflict: "This slot was just booked. Please select another time."
   followed by a refreshed slot list.
-- 404 Not Found — "This service is no longer available. Please refresh the page."
-- 401/403 — "Configuration error. Please contact the website owner."
-- 500 — "Something went wrong. Our team has been notified. Please try again later."
-- Network failure — "Network error. Please check your connection and try again."
+- 404 Not Found: "This service is no longer available. Please refresh the page."
+- 401/403: "Configuration error. Please contact the website owner."
+- 500: "Something went wrong. Our team has been notified. Please try again later."
+- Network failure: "Network error. Please check your connection and try again."
   with a retry button.
 
 ## Security notes

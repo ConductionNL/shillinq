@@ -54,7 +54,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+ * @spec openspec/specs/contracts-single-home/spec.md
  */
 
 declare(strict_types=1);
@@ -104,7 +104,7 @@ final class RevenueContractRenameMigrator implements RevenueContractRenameMigrat
 	 *
 	 * @return array{from: string, to: string}
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function revenueContractRename(): array {
 		return ['from' => self::REVENUE_CONTRACT_FROM, 'to' => self::REVENUE_CONTRACT_TO];
@@ -124,7 +124,7 @@ final class RevenueContractRenameMigrator implements RevenueContractRenameMigrat
 	 *
 	 * @return bool True when the object is IFRS-15-shaped and should be renamed.
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function isIfrs15Shaped(array $object): bool {
 		foreach (self::CLM_DISCRIMINATOR_FIELDS as $clmField) {
@@ -158,7 +158,7 @@ final class RevenueContractRenameMigrator implements RevenueContractRenameMigrat
 	 *
 	 * @return array<string, mixed> The migrated (or unchanged) object.
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function mapObjectToRenamedSchema(array $object, string $from, string $to): array {
 		$self = ($object['@self'] ?? null);
@@ -190,7 +190,7 @@ final class RevenueContractRenameMigrator implements RevenueContractRenameMigrat
 	 *
 	 * @throws RuntimeException When the migrated count does not match the source count.
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function migrateBatch(array $sourceObjects, string $from, string $to): array {
 		$migrated = [];
@@ -213,7 +213,7 @@ final class RevenueContractRenameMigrator implements RevenueContractRenameMigrat
 	 *
 	 * @throws RuntimeException When the counts differ (no-row-loss guard).
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function assertCountsMatch(int $sourceCount, int $migratedCount): void {
 		if ($sourceCount !== $migratedCount) {

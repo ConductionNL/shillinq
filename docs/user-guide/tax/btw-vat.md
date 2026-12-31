@@ -69,8 +69,8 @@ The **KOR** pages are relevant if your annual turnover is below €20,000 and yo
 ### Urenregistratie (hour tracking for ZZP deductions)
 
 For sole traders (*ZZP-ers*), Shillinq tracks billable and non-billable hours. The accumulated hours feed into:
-- **ZZP-aftrek** — the self-employed deduction (*zelfstandigenaftrek*)
-- **IB-aangifte** — pre-populated income tax return (*inkomstenbelasting*)
+- **ZZP-aftrek**: the self-employed deduction (*zelfstandigenaftrek*)
+- **IB-aangifte**: pre-populated income tax return (*inkomstenbelasting*)
 
 ## BTW rates in the Netherlands
 
@@ -79,10 +79,10 @@ For sole traders (*ZZP-ers*), Shillinq tracks billable and non-billable hours. T
 | 21 % | Hoog tarief | Most goods and services |
 | 9 % | Laag tarief | Food, medicine, books, accommodation |
 | 0 % | Nultarief | Exports, intra-EU sales, certain financial services |
-| Exempt | Vrijgesteld | Medical, education, insurance — no VAT recovery on input costs |
+| Exempt | Vrijgesteld | Medical, education, insurance. No VAT recovery on input costs |
 
 ## Related
 
-- [Chart of accounts](../bookkeeping/chart-of-accounts.md) — configure BTW control accounts
-- [Import a bill](../../guides/import-bills.md) — how input VAT is recorded
-- [Create an invoice](../../guides/create-invoices.md) — how output VAT is recorded
+- [Chart of accounts](../bookkeeping/chart-of-accounts.md): configure BTW control accounts
+- [Import a bill](../../guides/import-bills.md): how input VAT is recorded
+- [Create an invoice](../../guides/create-invoices.md): how output VAT is recorded
