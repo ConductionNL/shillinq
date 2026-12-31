@@ -211,6 +211,54 @@ describe('SelfServiceWidget labels', () => {
 		vm.notes = ''
 		expect(vm.detailsValid).toBe(true)
 	})
+
+	it('refuses an email without a domain suffix until a valid one is entered', () => {
+		const vm = widget({ customerName: 'Alice', email: 'alice@invalid' })
+
+		expect(vm.detailsValid).toBe(false)
+		expect(vm.errors.email).toBe('Please enter a valid email address')
+
+		vm.email = 'alice@example.org'
+		expect(vm.detailsValid).toBe(true)
+		expect(vm.errors.email).toBe('')
+	})
+
+	it('offers no date before today', async () => {
+		vi.useFakeTimers({ toFake: ['Date'] })
+		vi.setSystemTime(new Date('2026-05-21T09:30:00Z'))
+		try {
+			expect(widget().todayIso).toBe('2026-05-21')
+			expect(await render({ step: 'datetime' })).toContain('min="2026-05-21"')
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('shows the email error in the language of the supplied translations', () => {
+		const vm = widget({
+			customerName: 'Alice',
+			email: 'alice@invalid',
+			translations: {
+				'Please enter a valid email address': 'Voer een geldig e-mailadres in',
+			},
+		})
+
+		expect(vm.detailsValid).toBe(false)
+		expect(vm.errors.email).toBe('Voer een geldig e-mailadres in')
+		expect(vm.errors.name).toBe('')
+	})
+
+	it('accepts a Dutch number in international format and keeps it as typed', () => {
+		const vm = widget({
+			customerName: 'Alice',
+			email: 'alice@example.org',
+			phone: '+31612345678',
+		})
+
+		expect(vm.detailsValid).toBe(true)
+		expect(vm.errors.phone).toBe('')
+		expect(vm.phone).toBe('+31612345678')
+	})
 })
 
 describe('SelfServiceWidget loadServices', () => {

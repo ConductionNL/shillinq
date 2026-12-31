@@ -153,6 +153,7 @@ Schema.org annotation: `schema:Thing`.
 - **WHEN** a mapping is created with `targetXBRLConcept: "http://xbrl.gl/concept/CurrentAssets"` and `taxonomyVersion: "2026-01"`
 - **THEN** validation MUST pass; the mapping MUST persist for GL
   validation checks.
+<!-- @e2e exclude covered by tests/Unit/Service/XbrlMappingRegisterSchemaTest.php::testAccount1000MapsToCurrentAssets and ::testAMappingWithoutItsTaxonomyVersionIsRefused (phpunit) — a mapping of account 1000 to http://xbrl.gl/concept/CurrentAssets for taxonomy 2026-01 passes the merged XBRLMapping schema; one without its taxonomy version is refused -->
 
 #### Scenario: Mapping version tracks taxonomy updates
 

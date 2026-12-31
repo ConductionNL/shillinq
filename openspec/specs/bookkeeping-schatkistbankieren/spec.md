@@ -392,6 +392,7 @@ default `false`), added to the T1 Account schema by deep-merge. Only postings on
 `isTreasuryAccount: true` count toward the daily position.
 
 #### Scenario: An unflagged account stays out of the position
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testOnlyTreasuryFlaggedAccountsCountTowardThePosition (phpunit; the Account flag defaults to false and the aggregation filters on it; the engine's summing is not run here)
 
 - **GIVEN** account 1100 with `isTreasuryAccount: true` and account 1110 without the flag
 - **WHEN** both receive a posting on the same business day
@@ -421,6 +422,7 @@ groups.
 position.
 
 #### Scenario: The day's postings make the position
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testThePositionSumsDebitAndCreditOfThatBusinessDayOnly (phpunit; the aggregation sums debit and credit of GLLine on the record's business date; the engine's arithmetic is not run here)
 
 - **GIVEN** treasury-account postings on 2026-06-03 of 100,000 debit and 40,000 credit
 - **WHEN** the `SchatkistPosition` for 2026-06-03 is read
@@ -451,6 +453,7 @@ fires when a position is updated with `aboveThreshold: true`, sends a Nextcloud 
 "Schatkist-drempel overschreden: ...").
 
 #### Scenario: A position above the drempelbedrag alerts the treasurer
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testAPositionAboveTheThresholdNotifiesTheTreasuryOfficersWithTheDate (phpunit; the notification is declared on update with aboveThreshold true, to the treasury-officer group, naming position and date; delivery is OpenRegister's)
 
 - **GIVEN** a treasury officer in the `treasury-officer` group
 - **WHEN** the position of 2026-06-03 is saved with `aboveThreshold: true`
@@ -463,6 +466,7 @@ fires when a position is updated with `aboveThreshold: true`, sends a Nextcloud 
 `administrationType` is `municipality`.
 
 #### Scenario: Only a gemeente sees the treasury position
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testTheTreasuryPositionPageIsOfferedToMunicipalitiesOnly (phpunit; the page and its one menu entry are visible for administrationType municipality only)
 
 - **GIVEN** one municipality and one zzp administration
 - **WHEN** a user opens the app in each
