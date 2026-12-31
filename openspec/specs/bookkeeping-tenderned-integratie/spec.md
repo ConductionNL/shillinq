@@ -79,6 +79,7 @@ The system SHALL satisfy this requirement: Milestone-planning generation.
 - Audit-trail entry recorded (action: milestone-plan-generated, template-id: <id>, interval-count: <N>)
 
 #### Scenario: Generate a milestone plan on activation
+@e2e exclude partly covered by tests/Unit/Service/MilestoneTemplateServiceTest.php::testGeneratePhasedPlan and tests/Unit/Service/MilestoneTemplateServiceTest.php::testMilestonesAreDatedAtTheirFractionOfTheTerm (phpunit; the plan holds planned milestones dated inside the contract term, at their fraction of it, with percentages summing to 100). Not asserted: editing the plan before confirmation, which has its own screen
 
 - **GIVEN** a newly activated Verplichting with `bron: tenderned`, `looptijdStart`, `looptijdEind`, and an opdrachttype
 - **WHEN** the contractmanager activates the obligation (or REQ-002 auto-promotes it)
@@ -155,6 +156,7 @@ The system SHALL satisfy this requirement: Status-sync back to TenderNed.
 - Audit-trail entry recorded (action: status-sync-to-tenderned, status: afgerond, success: true/false)
 
 #### Scenario: Sync final status back to TenderNed as the buyer
+@e2e exclude partly covered by tests/Unit/Integration/TenderNedStatusSyncTest.php::testGatewayPresentSendsCompletionPayload, tests/Unit/Integration/TenderNedStatusSyncTest.php::testNonAanbestedendeDienstIsDenied and tests/Unit/Integration/TenderNedStatusSyncTest.php::testGatewayExceptionIsSwallowed (phpunit; the final milestone sends status `afgerond` through the openconnector gateway for the buyer only, and an unreachable gateway does not fail the completion). Not asserted: the HTTP path `POST /api/dossiers/{aanbestedingId}/status`, which the openconnector source owns
 
 - **GIVEN** a Verplichting with `bron: tenderned` whose final `eindoplevering` milestone is completed and whose organization is the aanbestedende dienst
 - **WHEN** an `inkoper` marks the final milestone complete

@@ -47,6 +47,8 @@ The `Invoice` register (from `obligation-financial-administration`) MUST be exte
 - **AND** service generates Invoice with billingModel=t_and_m, rateCardId=rate-consulting, timeEntryIds populated
 - **AND** invoice is persisted with status=draft
 
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationBillableRateTest.php::testATimeAndMaterialInvoiceIsSavedAsADraftOfItsPricedHours (phpunit)
+
 #### Scenario: Create Invoice for Fixed-Fee Project
 
 - **GIVEN** a fixed-fee engagement for €50,000
@@ -377,6 +379,8 @@ ids. The page MUST NOT offer a free-text id field for hours.
 
 #### Scenario: Billed hours are not offered again
 
+@e2e exclude covered by tests/Unit/Service/Billing/BillableWorkServiceTest.php::testBilledHoursAndItemsAreLeftOut (phpunit: hours on a draft or posted invoice are left out and the hours stay available as an empty list) and tests/vitest/invoiceGeneratorTickLists.spec.js::says every hour is already invoiced when the project has none left (vitest: the page says so) (phpunit, vitest)
+
 - GIVEN the October hours already sit on draft invoice 2026-T-0031
 - WHEN the project manager opens the Generate invoice page for the same project and month
 - THEN the hours list is empty and says every hour in the period is already on an invoice
@@ -396,6 +400,8 @@ markup and amount, and SHALL let the user tick items. Items MAY come from
 several claims and one claim's items MAY be billed on different invoices.
 
 #### Scenario: A consultant's travel and parking are recharged
+
+@e2e exclude covered by tests/Unit/Service/Billing/BillableWorkServiceTest.php::testOnlyTheCustomersPassThroughItemsOfBillableClaimsAreListed (phpunit: the train and parking receipts are listed with cost, markup and amount, a reimbursable receipt is not) and tests/vitest/invoiceGeneratorTickLists.spec.js::lists hours with their rate and amount and expenses with cost, markup and amount (vitest) (phpunit, vitest)
 
 - GIVEN a posted claim of S. de Vries with a pass-through train receipt of EUR 42.80 and a parking receipt of EUR 12.50 for Woningcorporatie Het Anker
 - WHEN the project manager chooses that customer on the Generate invoice page
