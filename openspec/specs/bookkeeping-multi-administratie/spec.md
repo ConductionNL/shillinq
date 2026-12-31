@@ -24,6 +24,7 @@ Geen enkele financiële entiteit mag zonder `administratie`-veld bestaan; querie
 respecteren altijd de actieve administratie-context.
 
 #### Scenario: User in context WERK-001 queries journaalposten
+@e2e exclude covered in part by tests/Unit/Service/AdministrationContextServiceTest.php::testTheAccessibleSetHoldsOnlyTheMembershipsOfTheUser (phpunit: the set a query is scoped to holds the user's own administrations and not another user's). Not asserted: the journal query itself, which an OpenRegister filter answers
 
 - **GIVEN** een gebruiker met toegang tot administraties WERK-001 en BEHEER-001
 - **WHEN** deze in context WERK-001 een journaalpost-query doet (filter by
