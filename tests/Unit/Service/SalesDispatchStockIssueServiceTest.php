@@ -532,6 +532,60 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	}//end testReverseForDeliveryCancelsIssuedMoves()
 
 	/**
+	 * A cancelled delivery is reversed once: a second cancel finds no posted move left to reverse.
+	 *
+	 * @return void
+	 */
+	public function testReversingTheSameDeliveryTwiceReversesNothingTheSecondTime(): void {
+		$this->setUpService(
+			inventoryStock: [
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-1', 'quantityOnHand' => 20, 'quantityReserved' => 0],
+			]
+		);
+
+		$delivery = [
+			'id' => 'dn-1',
+			'administrationId' => 'adm-1',
+			'lines' => [
+				['orderLineReference' => 'sol-1', 'productReference' => 'sku-a', 'quantityShipped' => 5],
+			],
+		];
+
+		$this->service->issueForDelivery(delivery: $delivery);
+
+		self::assertSame(['reversed' => 1, 'failed' => 0], $this->service->reverseForDelivery(delivery: $delivery));
+		self::assertSame(['reversed' => 0, 'failed' => 0], $this->service->reverseForDelivery(delivery: $delivery));
+
+	}//end testReversingTheSameDeliveryTwiceReversesNothingTheSecondTime()
+
+	/**
+	 * Without the lifecycle engine a posted issue cannot be cancelled: the reversal is reported as failed, never written directly.
+	 *
+	 * @return void
+	 */
+	public function testReversalWithoutTheLifecycleEngineIsReportedAsFailed(): void {
+		$this->setUpService(
+			inventoryStock: [
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-1', 'quantityOnHand' => 20, 'quantityReserved' => 0],
+			],
+			withEngine: false
+		);
+
+		$delivery = [
+			'id' => 'dn-1',
+			'administrationId' => 'adm-1',
+			'lines' => [
+				['orderLineReference' => 'sol-1', 'productReference' => 'sku-a', 'quantityShipped' => 5],
+			],
+		];
+
+		$this->service->issueForDelivery(delivery: $delivery);
+
+		self::assertSame(['reversed' => 0, 'failed' => 1], $this->service->reverseForDelivery(delivery: $delivery));
+
+	}//end testReversalWithoutTheLifecycleEngineIsReportedAsFailed()
+
+	/**
 	 * A confirmed delivery line whose only lot is QUARANTINED MUST NOT be
 	 * issued — fail closed, no StockMove, no COGS (REQ-BLK-001).
 	 *
