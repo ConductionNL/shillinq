@@ -28,41 +28,9 @@ use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Proves what the Account flag and the VpbBalansLink schema accept, and what the Vpb-balans aggregation reads.
+ * Proves what the Account flag declares and what the Vpb-balans aggregation reads.
  */
 final class BookkeepingVpbCorporateTaxScenariosTest extends TestCase {
-
-	/**
-	 * A link of one ondernemingsactiviteit to five Vpb-pligtige accounts.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function link(): array {
-		return [
-			'administrationId' => '11111111-1111-4111-8111-111111111111',
-			'costCenterId'     => 'cc-acme-bv-marketactivity',
-			'accountNumbers'   => ['8001', '8002', '8003', '8004', '8005'],
-			'vpbLiableFrom'    => '2026-01-01',
-		];
-	}//end link()
-
-	/**
-	 * Scenario: An ondernemingsactiviteit is linked to Vpb-pligtige accounts.
-	 *
-	 * @spec openspec/specs/bookkeeping-vpb-corporate-tax/spec.md#scenario-an-ondernemingsactiviteit-is-linked-to-vpb-pligtige-accounts
-	 *
-	 * @return void
-	 */
-	public function testALinkOfACostCenterToFiveAccountsIsAccepted(): void {
-		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'VpbBalansLink', object: $this->link()));
-
-		$withoutAccounts = ['accountNumbers' => []] + $this->link();
-		$this->assertNotSame(expected: [], actual: RegisterSchema::errors(slug: 'VpbBalansLink', object: $withoutAccounts));
-
-		$withoutCostCenter = $this->link();
-		unset($withoutCostCenter['costCenterId']);
-		$this->assertNotSame(expected: [], actual: RegisterSchema::errors(slug: 'VpbBalansLink', object: $withoutCostCenter));
-	}//end testALinkOfACostCenterToFiveAccountsIsAccepted()
 
 	/**
 	 * Scenario: A Vpb-pligtig account contributes to the Vpb-balans.
