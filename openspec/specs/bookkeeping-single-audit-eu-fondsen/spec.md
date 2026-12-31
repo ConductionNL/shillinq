@@ -228,7 +228,7 @@ refused unless `eligibilityConfirmed` is true and an active rule for the project
 lists the expenditure's cost category. Any error in the check refuses the transition.
 
 #### Scenario: A cost category no ESF+ rule lists
-@e2e exclude covered by tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testNonEligibleCostCategoryCannotDeclare and tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testEligibleConfirmedExpenditureCanDeclare (phpunit; with an ESF+ rule listing personnel and external services, a capital expenditure cannot be declared and an eligible confirmed one can)
+@e2e exclude covered by tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testNonEligibleCostCategoryCannotDeclare and tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testEligibleConfirmedExpenditureCanDeclare (phpunit; with an ESF+ rule listing personnel and external services, a capital expenditure cannot be declared; the positive case is tested on an ERDF rule listing external services, where a confirmed expenditure of that category can be declared)
 
 - GIVEN an ESF+ project whose only active rule lists personnel and external services
 - AND a confirmed travel expenditure on it
