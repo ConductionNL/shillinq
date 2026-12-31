@@ -113,7 +113,6 @@ action on fiscal-year close.
   **AND** the TrialBalance MUST also transition to `final`.
 
 #### Scenario: Published balance sheet is immutable
-@e2e exclude spec drift, not covered by a test: the shipped `BalanceSheet` schema has only the statuses `draft` and `final`, so there is no `published` state to make immutable and no "immutable published statement" refusal. The `published` state with its lock exists on `TrialBalance` only, where it is a lifecycle description
 
 - **GIVEN** a `published` BalanceSheet
 - **WHEN** an operator attempts to modify any field
