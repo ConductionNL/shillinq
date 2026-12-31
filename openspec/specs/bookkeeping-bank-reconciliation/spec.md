@@ -73,6 +73,7 @@ balance polling) are **explicitly deferred to T4**. T2 declares
 the registers + import flow only.
 
 #### Scenario: CAMT.053 import produces a BankStatement + lines
+<!-- @e2e exclude covered in part by tests/Unit/Scenario/BookkeepingBankReconciliationStatementFormatsScenariosTest.php::testCamt053ProducesOneSignedLinePerTransaction (phpunit) — a CAMT.053 file of 25 transactions parses to 25 lines with their value dates and signed amounts. Not asserted here: the stored BankStatement with its header fields and the archived XML in sourceDocumentUri -->
 
 - **GIVEN** a valid CAMT.053 XML file containing 25 transactions
 - **WHEN** an operator uploads it via the manifest's "Import
