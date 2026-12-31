@@ -189,6 +189,7 @@ The customer details form MUST:
 Validation errors MUST be shown inline with user-friendly messages (e.g., "Please enter a valid email address").
 
 #### Scenario: Widget rejects invalid email
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::refuses an email without a domain suffix until a valid one is entered (vitest): "alice@invalid" gives the inline error and an invalid details step, and a valid address clears both; that the submit button is disabled is not rendered here, it is bound to the same `detailsValid` value
 
 - **GIVEN** customer form with email field
 - **WHEN** customer enters "alice@invalid" (no domain TLD)
@@ -196,6 +197,7 @@ Validation errors MUST be shown inline with user-friendly messages (e.g., "Pleas
 - **AND** the submit button MUST remain disabled until valid email is entered
 
 #### Scenario: Widget accepts international phone numbers
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::accepts a Dutch number in international format and keeps it as typed (vitest): "+31612345678" validates and stays as typed; that the appointment is then created with that phone is not asserted
 
 - **GIVEN** customer form with phone field
 - **WHEN** customer enters "+31612345678" (Dutch phone)
