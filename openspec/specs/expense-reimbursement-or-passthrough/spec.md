@@ -143,7 +143,7 @@ Schema.org annotation: `schema:Thing`.
   `approvalState: not-required`.
 
 #### Scenario: Markup approval threshold triggers extra gate
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Lifecycle/ExpenseReimbursementGuardTest.php::testTheWeightedMarkupDecides (phpunit): markup under the policy threshold passes, markup above it is denied until a markup approver signs off, and the markup is the cost-weighted rate of the claim's items
 
 - **GIVEN** policy "requiresMarkupApprovalThreshold: 100.00" and claim with
   pass-through markup of €150
@@ -206,7 +206,7 @@ Per ADR-022, no app-local approval table. Markup approval is optional and
 configured through OR UI.
 
 #### Scenario: Below-threshold pass-through auto-approves
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Lifecycle/ExpenseReimbursementGuardTest.php::testTheWeightedMarkupDecides (phpunit): markup under the policy threshold passes the guard and the claim goes on to the standard approval gate
 
 - **GIVEN** policy "requiresMarkupApprovalThreshold: 500.00" and claim with
   total pass-through markup €200
@@ -215,7 +215,7 @@ configured through OR UI.
   gate.
 
 #### Scenario: Above-threshold pass-through requires markup approver
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Lifecycle/ExpenseReimbursementGuardTest.php::testTheWeightedMarkupDecides (phpunit): markup above the policy threshold is denied until a markup approver signs off
 
 - **GIVEN** policy "requiresMarkupApprovalThreshold: 500.00" and claim with
   total pass-through markup €600
@@ -364,6 +364,7 @@ submitted, the existing GL entry MUST be reversed per T1 REQ-GL-004 before a new
 GL entry is created with the updated mode.
 
 #### Scenario: Reversing GL entry on settlement-mode change
+@e2e exclude covered in part by tests/Unit/Lifecycle/ExpenseReimbursementGuardGapsTest.php::testAModeChangeNeedsTheGlTransactionReversed (phpunit): a mode change is denied until the claim's GL transaction is reversed or voided. Not asserted: that the new pass-through entry is created after the re-post
 
 - **GIVEN** a posted reimbursable claim with GL entry GL-123
 - **WHEN** operator changes settlement mode to pass-through and re-posts
