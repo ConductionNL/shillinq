@@ -12,6 +12,7 @@ namespace OCA\Shillinq\Tests\Unit\Security;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Shillinq\Kernel\Contracts\SupplierInvoiceChecksInterface;
 use OCA\Shillinq\Lifecycle\SupplierInvoiceExceptionApprovalGuard;
 use OCA\Shillinq\Lifecycle\SupplierInvoicePayGuard;
 use OCA\Shillinq\Listener\PurchaseOrderDecisionLockListener;
@@ -36,7 +37,7 @@ final class PurchasingGuardsTest extends TestCase {
 
 	public function testInvoiceLeavesExceptionOnlyUnderTheAcceptanceGrant(): void {
 		$authority = new ServerWriteAuthority();
-		$guard = new SupplierInvoiceExceptionApprovalGuard($authority);
+		$guard = new SupplierInvoiceExceptionApprovalGuard($authority, $this->createStub(SupplierInvoiceChecksInterface::class));
 		self::assertFalse($guard->check(['id' => 'inv-1'], 'approveException', 'mallory')->isAllowed());
 		self::assertTrue($authority->during(
 			SupplierInvoiceExceptionApprovalGuard::PURPOSE,
