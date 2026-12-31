@@ -341,6 +341,7 @@ receipts added.
 - GIVEN layers of 40 bags at EUR 18.50 and 40 bags at EUR 19.25
 - WHEN a delivery of 50 bags is dispatched
 - THEN the posted cost of goods sold is EUR 932.50
+- @e2e exclude covered by `tests/Unit/Service/FifoValuationServiceTest.php::testFiftyBagsAcrossTwoLayersCostNineHundredThirtyTwoFifty` (phpunit); backend behaviour with no browser surface. An issue of 50 over layers of 40 at 18.50 and 40 at 19.25 costs 932.50 and leaves 30 bags worth 577.50
 
 ### Requirement: Past receipts get their layers once (REQ-IRCL-003)
 
