@@ -18688,8 +18688,8 @@
                             "templateId": "cash-flow-forecast",
                             "format": "pdf",
                             "parameters": {
-                                "horizonId": "@self.horizonId",
-                                "administrationId": "@self.administrationId"
+                                "horizonId": "@object.horizonId",
+                                "administrationId": "@object.administrationId"
                             }
                         },
                         "download": true,

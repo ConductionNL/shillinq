@@ -214,7 +214,7 @@ final class CashFlowForecastTemplateTest extends TestCase {
 			[
 				'templateId' => 'cash-flow-forecast',
 				'format' => 'pdf',
-				'parameters' => ['horizonId' => '@self.horizonId', 'administrationId' => '@self.administrationId'],
+				'parameters' => ['horizonId' => '@object.horizonId', 'administrationId' => '@object.administrationId'],
 			],
 			$action['payload']
 		);
