@@ -126,6 +126,7 @@ doesn't include (e.g. new EU-imposed rates).
 - **WHEN** a BTW return for Q1 2027 is computed
 - **THEN** the rate MUST be available for selection on GL postings;
   re-running the repair step MUST NOT delete the operator-added record.
+<!-- @e2e exclude covered by tests/Unit/Service/Tax/OperatorVatTariffTest.php::testAnOperatorAddedTariffCoexistsWithTheSeededOnes (phpunit) — re-running the BTW seed over a store with an operator 12pct tariff from 2027-01-01 seeds nothing and keeps it, and the resolver gives 12 % for 12pct and 21 % for high on 2027-02-15 -->
 
 ### Requirement: REQ-VBTW-004 — The BTW journal SHALL be derived from period-filtered GL aggregations
 
