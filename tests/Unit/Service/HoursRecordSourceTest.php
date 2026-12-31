@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Guard\UrencriteriumGuard;
+use OCA\Shillinq\Service\HoursQuery;
 use OCA\Shillinq\Service\HoursRecordSource;
 use OCA\Shillinq\Service\HoursSourceSetting;
 use OCA\Shillinq\Service\HumaniqGuardRecords;
@@ -36,6 +37,7 @@ use RuntimeException;
 
 #[CoversClass(HoursRecordSource::class)]
 #[UsesClass(HoursSourceSetting::class)]
+#[UsesClass(HoursQuery::class)]
 #[UsesClass(HumaniqGuardRecords::class)]
 #[UsesClass(UrencriteriumGuard::class)]
 class HoursRecordSourceTest extends TestCase {
@@ -87,7 +89,9 @@ class HoursRecordSourceTest extends TestCase {
 		$registered = [['personId' => 'daan', 'workDate' => '2026-02-03', 'hours' => 8.0]];
 		$source     = $this->sourceReading(source: 'UrenRegistratie', entries: []);
 
-		self::assertSame(expected: $registered, actual: $source->recordsFor(administrationId: 'adm-1', year: 2026, registered: $registered));
+		$query = new HoursQuery(administrationId: 'adm-1', personId: 'daan', year: 2026);
+
+		self::assertSame(expected: $registered, actual: $source->recordsFor(query: $query, registered: $registered));
 	}
 
 	/**
@@ -98,7 +102,7 @@ class HoursRecordSourceTest extends TestCase {
 	public function testHumaniqRecordsReplaceTheHandedOnes(): void {
 		$source     = $this->sourceReading(source: 'humaniq', entries: $this->twoEntries());
 		$registered = [['personId' => 'daan', 'workDate' => '2026-02-03', 'hours' => 99.0]];
-		$records    = $source->recordsFor(administrationId: 'adm-1', year: 2026, registered: $registered);
+		$records    = $source->recordsFor(query: new HoursQuery(administrationId: 'adm-1', personId: 'daan', year: 2026), registered: $registered);
 
 		self::assertCount(expectedCount: 2, haystack: $records);
 		self::assertSame(expected: 'daan', actual: $records[0]['personId']);
@@ -115,7 +119,7 @@ class HoursRecordSourceTest extends TestCase {
 		$source = $this->sourceReading(source: 'humaniq', entries: null);
 
 		$this->expectException(exception: RuntimeException::class);
-		$source->recordsFor(administrationId: 'adm-1', year: 2026, registered: []);
+		$source->recordsFor(query: new HoursQuery(administrationId: 'adm-1', personId: 'daan', year: 2026), registered: []);
 	}
 
 	/**
@@ -130,7 +134,10 @@ class HoursRecordSourceTest extends TestCase {
 		);
 		$registered = [['personId' => 'daan', 'workDate' => '2026-02-03', 'hours' => 99.0]];
 
-		self::assertSame(expected: 6.0, actual: $guard->currentYtdHours(hourRecords: $registered, personId: 'daan', year: 2026, administrationId: 'adm-1'));
-		self::assertSame(expected: 99.0, actual: $guard->currentYtdHours(hourRecords: $registered, personId: 'daan', year: 2026));
+		$switched = new HoursQuery(administrationId: 'adm-1', personId: 'daan', year: 2026);
+		$unnamed  = new HoursQuery(administrationId: '', personId: 'daan', year: 2026);
+
+		self::assertSame(expected: 6.0, actual: $guard->currentYtdHoursFor(query: $switched, hourRecords: $registered));
+		self::assertSame(expected: 99.0, actual: $guard->currentYtdHoursFor(query: $unnamed, hourRecords: $registered));
 	}
 }

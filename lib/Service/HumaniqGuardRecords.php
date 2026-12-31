@@ -56,25 +56,29 @@ class HumaniqGuardRecords {
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
 	public function fromEntries(array $entries): array {
-		$records = [];
-		foreach ($entries as $entry) {
-			$hours = ($entry['hours'] ?? null);
-			$counts = (is_float($hours) === true || is_int($hours) === true) && ($entry['approvalState'] ?? '') !== self::REJECTED;
-			$category = '';
-			if ($counts === false) {
-				$category = self::EXCLUDED;
-			}
-
-			$records[] = [
-				'personId' => $this->accountOf(entry: $entry),
-				'workDate' => substr((string)($entry['date'] ?? ''), 0, 10),
-				'hours' => (float)$hours,
-				'category' => $category,
-			];
-		}
-
-		return $records;
+		return array_map(fn (array $entry): array => $this->recordOf(entry: $entry), array_values($entries));
 	}//end fromEntries()
+
+	/**
+	 * One humaniq entry as the record the guard reads.
+	 *
+	 * @param array<string, mixed> $entry The normalised humaniq entry.
+	 *
+	 * @return array{personId: string, workDate: string, hours: float, category: string}
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
+	 */
+	private function recordOf(array $entry): array {
+		$hours = ($entry['hours'] ?? null);
+		$counts = (is_float($hours) === true || is_int($hours) === true) && ($entry['approvalState'] ?? '') !== self::REJECTED;
+
+		return [
+			'personId' => $this->accountOf(entry: $entry),
+			'workDate' => substr((string)($entry['date'] ?? ''), 0, 10),
+			'hours' => (float)$hours,
+			'category' => ($counts === false) ? self::EXCLUDED : '',
+		];
+	}//end recordOf()
 
 	/**
 	 * The person of a humaniq entry as UrenRegistratie names them: their Nextcloud account.

@@ -41,23 +41,20 @@ class HoursRecordSource {
 	 *
 	 * @param HoursSourceSetting $setting Which source an administration reads.
 	 * @param HumaniqHoursReader $reader  Humaniq's hours.
-	 * @param HumaniqGuardRecords $mapping Maps humaniq entries to the records the guard reads.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly HoursSourceSetting $setting,
 		private readonly HumaniqHoursReader $reader,
-		private readonly HumaniqGuardRecords $mapping = new HumaniqGuardRecords(),
 	) {
 	}//end __construct()
 
 	/**
 	 * The records a guard counts for one administration and calendar year.
 	 *
-	 * @param string                                  $administrationId The administration, empty when unknown.
-	 * @param int                                     $year             The calendar year.
-	 * @param array<int|string, array<string, mixed>> $registered       The UrenRegistratie records the caller holds.
+	 * @param HoursQuery                              $query      The administration, person and calendar year.
+	 * @param array<int|string, array<string, mixed>> $registered The UrenRegistratie records the caller holds.
 	 *
 	 * @return array<int|string, array<string, mixed>> The records to count.
 	 *
@@ -65,20 +62,21 @@ class HoursRecordSource {
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
-	public function recordsFor(string $administrationId, int $year, array $registered): array {
+	public function recordsFor(HoursQuery $query, array $registered): array {
+		$administrationId = $query->administrationId;
 		if ($this->setting->sourceFor(administrationId: $administrationId) !== HoursSourceSetting::HUMANIQ) {
 			return $registered;
 		}
 
 		$entries = $this->reader->entriesInPeriod(
 			administrationId: $administrationId,
-			from: sprintf('%04d-01-01', $year),
-			until: sprintf('%04d-12-31', $year)
+			from: sprintf('%04d-01-01', $query->year),
+			until: sprintf('%04d-12-31', $query->year)
 		);
 		if ($entries === null) {
 			throw new RuntimeException('Humaniq does not answer, so the hours of administration ' . $administrationId . ' cannot be counted.');
 		}
 
-		return $this->mapping->fromEntries(entries: $entries);
+		return (new HumaniqGuardRecords())->fromEntries(entries: $entries);
 	}//end recordsFor()
 }//end class

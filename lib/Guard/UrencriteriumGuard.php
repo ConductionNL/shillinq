@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
+use OCA\Shillinq\Service\HoursQuery;
 use OCA\Shillinq\Service\HoursRecordSource;
 use Psr\Log\LoggerInterface;
 
@@ -64,17 +65,12 @@ class UrencriteriumGuard {
 	 * @param array<int,array<string,mixed>> $hourRecords Pre-fetched UrenRegistratie records.
 	 * @param string $personId The freelancer whose hours are summed.
 	 * @param int $year The calendar year to bound the sum.
-	 * @param string $administrationId The administration whose hours source decides the records; empty counts the records as handed.
 	 *
 	 * @return float Sum of qualifying hours (category != 'excluded') for personId in year.
 	 *
 	 * @spec openspec/specs/bookkeeping-zzp-tax-regime/spec.md
 	 */
-	public function currentYtdHours(array $hourRecords, string $personId, int $year, string $administrationId = ''): float {
-		if ($administrationId !== '' && $this->source !== null) {
-			$hourRecords = $this->source->recordsFor(administrationId: $administrationId, year: $year, registered: $hourRecords);
-		}
-
+	public function currentYtdHours(array $hourRecords, string $personId, int $year): float {
 		$this->logger->debug(
 			'UrencriteriumGuard: currentYtdHours',
 			['personId' => $personId, 'year' => $year, 'records' => count($hourRecords)]
@@ -89,6 +85,26 @@ class UrencriteriumGuard {
 
 		return $total;
 	}//end currentYtdHours()
+
+	/**
+	 * Compute YTD qualifying hours, with the records chosen by the administration's hours source.
+	 *
+	 * An empty administration, or a guard without a record source, counts the records as handed.
+	 *
+	 * @param HoursQuery                     $query       The administration, person and year.
+	 * @param array<int,array<string,mixed>> $hourRecords Pre-fetched UrenRegistratie records.
+	 *
+	 * @return float Sum of qualifying hours for the person in the year.
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
+	 */
+	public function currentYtdHoursFor(HoursQuery $query, array $hourRecords): float {
+		if ($query->administrationId !== '' && $this->source !== null) {
+			$hourRecords = $this->source->recordsFor(query: $query, registered: $hourRecords);
+		}
+
+		return $this->currentYtdHours(hourRecords: $hourRecords, personId: $query->personId, year: $query->year);
+	}//end currentYtdHoursFor()
 
 	/**
 	 * Whether the record's work date falls in the year and its category is not excluded.
