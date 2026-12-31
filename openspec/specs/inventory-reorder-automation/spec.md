@@ -42,6 +42,7 @@ velocity.
 @e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
 
 #### Scenario: Reorder rule references existing inventory stock location
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryReorderRuleStockReferenceScenarioTest.php::testAReorderRuleCarriesTheIdOfItsStockRecord (phpunit): the real register schema requires inventoryStockId as a string and refuses a rule without it; that the id resolves to an existing stock record is OpenRegister's relation engine
 
 - **GIVEN** an `InventoryStock` record with sku="SKU-001" location="Amsterdam"
 - **WHEN** an `InventoryReorderRule` is created for that stock
