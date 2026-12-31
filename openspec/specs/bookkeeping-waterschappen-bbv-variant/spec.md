@@ -89,14 +89,14 @@ repair-step re-run per the T1 pattern (REQ-CoA-007).
   register; **AND** re-running the repair step MUST NOT duplicate
   records or overwrite operator edits.
 
-### REQ-WSB-004: The system SHALL declare a `WaterschapHeffingPosting` register for the three sector-specific belastingen
+### REQ-WSB-004: The system SHALL declare a `WaterBoardLevyPosting` register for the three sector-specific belastingen
 
-The system SHALL satisfy this requirement: The system SHALL declare a `WaterschapHeffingPosting` register for the three sector-specific belastingen.
+The system SHALL satisfy this requirement: The system SHALL declare a `WaterBoardLevyPosting` register for the three sector-specific belastingen.
 
 Waterschapsbelastingen consist of three distinct heffingen:
 `watersysteemheffing`, `zuiveringsheffing`, and
 `verontreinigingsheffing`. Each MUST be expressible as a posting
-type via a `WaterschapHeffingPosting` register with fields:
+type via a `WaterBoardLevyPosting` register with fields:
 `heffingType` (enum), `aanslagJaar` (integer),
 `tariefGrondslag` (string — the canonical grondslag e.g.
 "vervuilingseenheden"), `tarief` (number ≥ 0), `aanslagBedrag`
@@ -109,7 +109,7 @@ REQ-GL-001.
 
 - **GIVEN** the waterschap administration with the heffing-posting
   schema declared
-- **WHEN** a `WaterschapHeffingPosting` with
+- **WHEN** a `WaterBoardLevyPosting` with
   `heffingType: 'zuiveringsheffing'`, `aanslagBedrag: 1500.00` is
   saved with `state: 'posted'`
 - **THEN** a `JournalEntry` of subtype `manual` MUST be
@@ -117,7 +117,7 @@ REQ-GL-001.
   journal MUST reference the heffing-posting via
   `sourceReference`.
 
-<!-- @e2e exclude no passing test: nothing in lib/ creates a journal entry from a `WaterschapHeffingPosting`, so the scenario describes behaviour the app does not have yet (spec drift). The schema exists in the register; the posting service and its test are open work -->
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/Action/LevyPostingTest.php::testPurificationLevyBecomesTwoBalancedManualLines (phpunit: a purification levy of 1500.00 maps to a manual journal entry with one debit and one credit line of 150000 cents), ::testTheRegisterBooksTheLevyOnPost (the post transition runs MaterialiseGlTransactionAction with the levy source) and ::testTheLedgerActionSupportsTheLevyPostingSource. The schema is now WaterBoardLevyPosting with English property names. Not asserted: the `sourceReference` WaterBoardLevyPosting:<id> on the written transaction, which the action stamps in its posting header -->
 
 ### REQ-WSB-005: The system SHALL apply the BBVW-specific EMU-saldo exclusion rules in the EMU computation
 
@@ -128,14 +128,14 @@ and reserveringen are **excluded** from the waterschap EMU-saldo
 (e.g. de verontreinigingsheffing aanslag-vorming wordt op andere
 wijze meegenomen). The EMU calculation declared in
 `bookkeeping-emu-reporting` MUST honour an
-`emuExclusionRule` field on `WaterschapHeffingPosting` that excludes
+`emuExclusionRule` field on `WaterBoardLevyPosting` that excludes
 or includes specific heffingen from the EMU rollup. Default values
 MUST match the 2026 BBVW handleiding.
 
 #### Scenario: Excluded heffing does not contribute to EMU-saldo
 
 - **GIVEN** a waterschap administration with
-  `WaterschapHeffingPosting` records carrying
+  `WaterBoardLevyPosting` records carrying
   `emuExclusionRule: 'excluded'` on the verontreinigingsheffing
   records per the BBVW handleiding
 - **WHEN** the EMU-saldo aggregation runs for the period
@@ -150,7 +150,7 @@ MUST match the 2026 BBVW handleiding.
 `src/manifest.json` MUST declare a feature-flag-controlled menu
 entry (`featureFlags.gov-waterschap`) under
 `Bookkeeping > Waterschapsbelastingen` with a `type: index` page
-binding to the `WaterschapHeffingPosting` register and a
+binding to the `WaterBoardLevyPosting` register and a
 `type: detail` page rendering the heffing fields + the materialised
 journal-entry link. Per ADR-024 Tier-4, no bespoke Vue files —
 rendering uses generic `CnIndexPage` / `CnDetailPage`.
@@ -185,6 +185,7 @@ required: one record per programme per fiscal year and administration.
 - GIVEN administration `ws-1`
 - WHEN programme `1.1` "Watersysteem" is saved for fiscal year 2026
 - THEN it is stored as an active `BBVProgramme` of `ws-1`
+<!-- @e2e exclude covered by tests/Unit/Service/BbvProgrammeRegisterSchemaTest.php::testAProgrammeIsRegisteredAsAnActiveProgrammeOfItsAdministration and ::testAProgrammeWithoutItsAdministrationIsRefused (phpunit) — programme 1.1 Watersysteem for 2026 of ws-1 passes the merged BBVProgramme schema and starts active; without its administration it is refused -->
 
 ### Requirement: The system SHALL declare a BudgetBBVMapping register
 
@@ -293,8 +294,7 @@ most 100% (0.1% rounding room), checked on save by
 The manifest MUST declare the "BBV" menu entry with the page
 `BBVComplianceDashboard` (`/bbv-dashboard`), the Budget Mapping index
 `BudgetBBVMappings` (`/budget-mappings`) and the detail
-`BudgetBBVMappingDetail` (`/budget-mappings/:id`, plus
-`/budget-mappings/by-programme/:id`).
+`BudgetBBVMappingDetail` (`/budget-mappings/:id`).
 
 #### Scenario: Opening the dashboard from the menu
 
@@ -386,6 +386,7 @@ aggregation and never recompute the formulas.
 - GIVEN a programme whose aggregation reports `non-compliant`
 - WHEN the service is asked for its status
 - THEN it returns `non-compliant` with the same utilization
+<!-- @e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testNonCompliantSpendLevel (phpunit) — a programme whose aggregation reports non-compliant at 0.96 comes back from the service as non-compliant at 0.96 -->
 
 ### Requirement: The dashboard controller SHALL return the widget-data envelope
 

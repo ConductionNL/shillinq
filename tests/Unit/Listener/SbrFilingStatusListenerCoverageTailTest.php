@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Listener;
 
 use OCA\Shillinq\Listener\SbrFilingStatusListener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * When the source VAT return is not found nothing is mirrored or saved.
- *
- * @covers \OCA\Shillinq\Listener\SbrFilingStatusListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\SbrFilingStatusListener::class)]
 final class SbrFilingStatusListenerCoverageTailTest extends TestCase {
 
 	/**

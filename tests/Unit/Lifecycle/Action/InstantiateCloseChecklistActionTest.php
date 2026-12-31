@@ -28,12 +28,12 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\InstantiateCloseChecklistAction;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Lifecycle\Action\InstantiateCloseChecklistAction
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\InstantiateCloseChecklistAction::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class InstantiateCloseChecklistActionTest extends TestCase {
 
 	/**

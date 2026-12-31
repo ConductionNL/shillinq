@@ -36,6 +36,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -139,8 +140,8 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->time = $this->createMock(ITimeFactory::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->transitions = $this->createMock(ObjectTransitionRunner::class);
-		$this->users = $this->createMock(originalClassName: IUserManager::class);
-		$this->jobs = $this->createMock(originalClassName: IJobList::class);
+		$this->users = $this->createMock(type: IUserManager::class);
+		$this->jobs = $this->createMock(type: IJobList::class);
 
 		// OR is always available unless a specific test overrides it.
 		$this->settings->method('isOpenRegisterAvailable')->willReturn(true);
@@ -283,7 +284,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->tokens->method('validate')->willReturn(
 			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1', 'createdBy' => 'scheduler']]
 		);
-		$issuer = $this->createMock(originalClassName: IUser::class);
+		$issuer = $this->createMock(type: IUser::class);
 		$this->users->method('get')->with('scheduler')->willReturn($issuer);
 		$this->jobs->expects($this->never())->method('add');
 
@@ -346,7 +347,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->tokens->method('validate')->willReturn(
 			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1', 'createdBy' => 'scheduler']]
 		);
-		$this->users->method('get')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->users->method('get')->willReturn($this->createMock(type: IUser::class));
 
 		$objectService = $this->makeObjectService(
 			[['@self' => ['id' => 'uuid-apt-1'], 'appointmentId' => 'APT-1', 'status' => 'cancelled']]
@@ -457,9 +458,8 @@ final class ConfirmationApiControllerTest extends TestCase {
 	 * @param string $message  The expected error message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider failedTokenProvider
 	 */
+	#[DataProvider('failedTokenProvider')]
 	public function testConfirmAnswersEachFailedTokenWithItsStatusAndMessage(string $reason, int $status, string $message): void {
 		$this->request->method('getParam')->willReturn('rawtoken');
 		$this->tokens->method('validate')->willReturn(['ok' => false, 'reason' => $reason]);
@@ -515,6 +515,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 		self::assertTrue($data['ok']);
 		self::assertSame('tok-2', $data['tokenId']);
 		self::assertTrue($data['sent']);
+		self::assertSame('Confirmation email resent', $data['message']);
 	}//end testResendSuccess()
 
 	/**

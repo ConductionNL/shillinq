@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\FinancialStatementsChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,14 +19,14 @@ use PHPUnit\Framework\TestCase;
  * object, on the seed defaults and on each seeded sample (T true, F false,
  * E threw), and the seed data itself.
  *
- * @covers \OCA\Shillinq\Standards\Checks\FinancialStatementsChecks
- * @uses \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses \OCA\Shillinq\Standards\Checks\FinancialStatementsConditions
- * @uses \OCA\Shillinq\Standards\Checks\StatementFields
- * @uses \OCA\Shillinq\Standards\Checks\PublicSectorRows
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\FinancialStatementsChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\FinancialStatementsConditions::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\StatementFields::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\PublicSectorRows::class)]
 final class FinancialStatementsChecksRegistryTest extends TestCase {
 
 	private const VERDICTS = [

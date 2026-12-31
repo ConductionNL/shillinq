@@ -1128,6 +1128,39 @@ final class DunningRunServiceTest extends TestCase {
 	}//end testWriteOffMaterialisesBalancedGlPosting()
 
 	/**
+	 * A write-off of EUR 500 without VAT debits the bad-debt account and credits the AR control account by 500 each.
+	 *
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#scenario-written-off-invoice-posts-a-compensating-gl-entry
+	 *
+	 * @return void
+	 */
+	public function testAWriteOffOfFiveHundredDebitsBadDebtAndCreditsReceivables(): void {
+		$os      = new OpenRegisterFaithfulObjectService();
+		$service = $this->makeService(os: $os);
+
+		$service->writeOff(administrationId: 'adm-1', params: [
+			'invoiceId' => 'inv-500',
+			'principalDepreciated' => 500.00,
+			'art29OBDeclaration' => 'Faillissement vonnis 2026-04-12',
+			'vatTaxReturnPeriod' => '2026-Q2',
+		]);
+
+		$journal  = $os->dump(schema: 'GLTransaction')[0];
+		$postings = (array)$journal['postings'];
+
+		self::assertSame('inv-500', $journal['sourceReference']);
+		self::assertCount(2, $postings);
+		self::assertSame(
+			['accountNumber' => '7220', 'debitCents' => 50000, 'creditCents' => 0],
+			array_intersect_key($postings[0], array_flip(['accountNumber', 'debitCents', 'creditCents']))
+		);
+		self::assertSame(
+			['accountNumber' => '1300', 'debitCents' => 0, 'creditCents' => 50000],
+			array_intersect_key($postings[1], array_flip(['accountNumber', 'debitCents', 'creditCents']))
+		);
+	}//end testAWriteOffOfFiveHundredDebitsBadDebtAndCreditsReceivables()
+
+	/**
 	 * REQ-CCD-010 / task-27: writeOff queues a `VATLine` correction line keyed
 	 * to the next aangifte period with the FK back to the OninbaarAfschrijving.
 	 *
@@ -1188,6 +1221,8 @@ final class DunningRunServiceTest extends TestCase {
 	 * REQ-CCD-011: detectAdminError flags good customers + admin-error trigger.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md#scenario-admin-error-detector-halts-escalation-on-good-customer
 	 */
 	public function testAdminErrorDetectorFlagsGoodCustomers(): void {
 		$os = new OpenRegisterFaithfulObjectService();

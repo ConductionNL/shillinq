@@ -37,17 +37,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The IB47 controller's guards.
  *
- * @covers \OCA\Shillinq\Controller\Ib47Controller
- * @uses   \OCA\Shillinq\Kernel\Exception\Ib47RefusedException
  *
  * @spec openspec/changes/archive/2026-11-24-people-ib47-statement/specs/bookkeeping-detachering-payroll-administratie/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Controller\Ib47Controller::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\Ib47RefusedException::class)]
 final class Ib47ControllerTest extends TestCase {
 
 	/**
@@ -91,13 +93,13 @@ final class Ib47ControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->batches = $this->createMock(originalClassName: Ib47BatchServiceInterface::class);
-		$this->context = $this->createMock(originalClassName: AdministrationContextServiceInterface::class);
-		$this->groups  = $this->createMock(originalClassName: IGroupManager::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->batches = $this->createMock(type: Ib47BatchServiceInterface::class);
+		$this->context = $this->createMock(type: AdministrationContextServiceInterface::class);
+		$this->groups  = $this->createMock(type: IGroupManager::class);
+		$this->session = $this->createMock(type: IUserSession::class);
+		$this->request = $this->createMock(type: IRequest::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('officer');
 		$this->session->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturnCallback(
@@ -238,7 +240,7 @@ final class Ib47ControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedOutIsUnauthorised(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->session = $session;
 		$this->batches->expects($this->never())->method('prepare');

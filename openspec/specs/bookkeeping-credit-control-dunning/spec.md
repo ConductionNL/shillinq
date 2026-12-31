@@ -327,6 +327,7 @@ Upon invoice-creation (if credit-score integration is enabled), the app:
 Periodic updates (e.g., monthly) refresh scores; dunning-run does NOT re-fetch.
 
 #### Scenario: UI warns on low credit score at invoice-creation
+@e2e exclude partly covered by tests/Unit/Service/Dunning/CreditScoreServiceTest.php::testLowScoreOnAFifteenThousandInvoiceWarnsAndAdvisesTheLimit (phpunit: score 2.4 and a EUR 15,000 invoice against a EUR 10,000 limit warns with the klant and score, advises deelfacturatie and returns the limit EUR 10,000). Not asserted: the screen that shows it. The shipped message reads "(2.4 op 1-10)" and carries no "Recommended credit limit" sentence, so the wording differs from this scenario.
 
 - **GIVEN** invoice for klant with CreditScore (provider=GRAYDON, score=2.4 on 1–10 scale)
 - **WHEN** operator creates a new invoice € 15.000
@@ -436,6 +437,7 @@ the system MUST:
 4. Resume only after: customer confirms payment details OR 7-day timeout elapses.
 
 #### Scenario: Admin-error detector halts escalation on good customer
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testAdminErrorDetectorFlagsGoodCustomers (phpunit: with a prior delivered run and an invalid IBAN, `detectAdminError()` flags the customer, and without a trigger it does not). Not asserted: the failed run at stage 1 with its message, the `DunningPauseDispute` and its 7-day pause
 
 - **GIVEN** customer ACME BV paid 5 invoices successfully in prior 90 days; new invoice
   has wrong IBAN entered (detected via address-parsing error during stage 1 e-mail send)

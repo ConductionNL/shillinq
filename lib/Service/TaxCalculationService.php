@@ -872,18 +872,13 @@ class TaxCalculationService {
 	 * @return array<string,mixed>
 	 */
 	private function findMovementRecord(DeferredTaxRun $run, string|int $category): array {
-		$results = ObjectRows::all(
-			rows: $this->store(schema: 'DeferredTaxMovement')->findAll(
-				[
-					'filters' => [
-						'periodId' => $run->periodId,
-						'jurisdiction' => $run->jurisdiction,
-						'category' => $category,
-						'administrationId' => $run->administrationId,
-					],
-				]
-			)
-		);
+		$filters = [
+			'periodId' => $run->periodId,
+			'jurisdiction' => $run->jurisdiction,
+			'category' => $category,
+			'administrationId' => $run->administrationId,
+		];
+		$results = ObjectRows::all(rows: $this->store(schema: 'DeferredTaxMovement')->findAll(['filters' => $filters]));
 
 		if (empty($results) === false) {
 			return $results[0];

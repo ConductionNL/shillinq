@@ -22,6 +22,9 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -30,13 +33,10 @@ use ReflectionProperty;
  * errors, the title of every mapped status, which member becomes `detail`,
  * bodies that cannot take the shape, the app the version is read for, and the
  * successor link when the request URI does not carry the path info.
- *
- * @spec openspec/specs/api-contract/spec.md
- *
- * @covers \OCA\Shillinq\Middleware\ApiContractMiddleware
- * @uses   \OCA\Shillinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Shillinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Shillinq\Middleware\ApiContractMiddleware::class)]
+#[UsesClass(\OCA\Shillinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Shillinq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiContractMiddlewareEdgeCasesTest extends TestCase {
 
 	/**
@@ -56,14 +56,14 @@ class ApiContractMiddlewareEdgeCasesTest extends TestCase {
 	 * @return Response The decorated response.
 	 */
 	private function decorate(string $path, Response $response, string $uri=''): Response {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		if ($uri === '') {
 			$uri = '/index.php'.$path;
 		}
 
 		$request->method('getRequestUri')->willReturn($uri);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->expects($this->once())->method('getAppVersion')->with('shillinq')->willReturn('4.5.6');
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))
@@ -111,9 +111,8 @@ class ApiContractMiddlewareEdgeCasesTest extends TestCase {
 	 * @param string $title  The expected title.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider titledStatuses
 	 */
+	#[DataProvider('titledStatuses')]
 	public function testEachErrorStatusIsTitled(int $status, string $title): void {
 		$response = $this->decorate(path: self::VERSIONED, response: new JSONResponse(data: ['error' => 'x'], statusCode: $status));
 

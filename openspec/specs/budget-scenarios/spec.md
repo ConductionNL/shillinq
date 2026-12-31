@@ -44,7 +44,7 @@ overlay MUST be applied by any consumer — the real `AnnualBudget`/
   `false`, and exactly one `BudgetScenario` for `adm-1` has `isDefault:
   true` afterward
 
-@e2e budget-scenarios::promote-to-default-demotes-previous-default
+@e2e budget-scenarios::promoting-a-new-default-demotes-the-previous-one-in-the-same-action
 
 #### Scenario: Zero default scenarios means no overlay is applied
 
@@ -77,7 +77,7 @@ change MUST NOT declare a second dated-cost primitive.
 - **THEN** it saves successfully and references that exact row — no new
   `CashflowRecurring` row is created by this modifier
 
-@e2e budget-scenarios::modifier-crud-reachable
+@e2e exclude backend save precondition, no browser-visible surface — covered by tests/Unit/Guard/BudgetScenarioModifierGuardTest.php::testAcceptsRecurringEndTargetingAnExistingRecurId (phpunit)
 
 #### Scenario: A `LEDGER_AMOUNT_DELTA` modifier applies to exactly one month
 
@@ -147,7 +147,7 @@ evaluated by constructing an in-memory, hypothetical copy of the targeted
 
 @e2e exclude covered by tests/Unit/Service/BudgetScenarioEvaluatorTest.php::testEvaluationLeavesInputsByteIdentical and ::testRecurringAmountChangeAppliesFromEffectiveDateForward (phpunit)
 
-@e2e budget-scenarios::scenario-comparison-renders-base-and-scenario
+@e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
 
 #### Scenario: A scenario with zero modifiers evaluates to exactly the base
 @e2e exclude covered by tests/Unit/Service/BudgetScenarioEvaluatorTest.php::testZeroModifiersEqualsBase (phpunit)
@@ -218,7 +218,7 @@ reachable from the `Budgets` top-level navigation group, and MUST pass
 - **THEN** the comparison page renders base, scenario, and delta values for
   the affected `LedgerGroup`/month
 
-@e2e budget-scenarios::modifier-crud-reachable
+@e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
 
 ### Requirement: REQ-BSC-009 — A minimal balance-sheet `LedgerGroup` MUST be seeded so `LEDGER_AMOUNT_DELTA` has a valid target, without reversing `budget-core-schema`'s P&L-only default seed
 
@@ -232,6 +232,8 @@ with no field added or reinterpreted. This change MUST NOT seed any other
 `budget-core-schema`'s own fragment or its P&L-only default-seed decision.
 
 #### Scenario: A fresh import gives `LEDGER_AMOUNT_DELTA` a real target out of the box
+@e2e exclude covered by BudgetScenarioLiquidityTargetTest::testTheFragmentSeedsTheLiquidAssetsLedgerGroup and ::testALedgerAmountDeltaTargetsALedgerGroup (phpunit): the register fragment seeds the "Liquide middelen" LedgerGroup (VLA-LIQ, accounts 1000 to 1099) and a LEDGER_AMOUNT_DELTA modifier points at a LedgerGroup; the pick in the form is also exercised in tests/e2e/budget-scenarios.spec.ts
+
 
 - **GIVEN** a fresh OpenRegister import of this change's register fragment,
   on top of `budget-core-schema`'s own P&L-only `LedgerGroup` seed
@@ -241,7 +243,7 @@ with no field added or reinterpreted. This change MUST NOT seed any other
   `targetLedgerGroupId` — the task brief's own worked example is
   expressible without the operator first creating a `LedgerGroup` by hand
 
-@e2e budget-scenarios::modifier-crud-reachable
+@e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
 
 #### Scenario: No other balance-sheet section is seeded, and `budget-core-schema`'s own P&L-only default seed is unchanged
 
@@ -290,7 +292,7 @@ scenario that is not in the requested administration MUST answer 404.
 
 @e2e exclude covered by tests/Unit/Controller/BudgetGridControllerTest.php::testIndexWithoutScenarioNamesNone (phpunit)
 
-@e2e budget-scenarios::grid-scenario-selector
+@e2e budget-scenarios::choosing-a-scenario-swaps-the-budget-column
 
 ### Requirement: REQ-BSC-010 — Non-goals
 

@@ -24,13 +24,13 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Lifecycle\CancellationReasonGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Staff say why a subscription ends; a customer and the generator need not.
- *
- * @covers \OCA\Shillinq\Lifecycle\CancellationReasonGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\CancellationReasonGuard::class)]
 class CancellationReasonGuardTest extends TestCase {
 
 	/**

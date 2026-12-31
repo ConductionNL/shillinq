@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Register;
 
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -105,11 +106,8 @@ final class SalesOrderLineMonthValueTest extends TestCase {
 	 * @param float  $expected  The monthly value.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/recurring-revenue-recognition/spec.md#scenario-an-annual-recurring-line-normalizes-to-one-twelfth
-	 *
-	 * @dataProvider frequencies
 	 */
+	#[DataProvider('frequencies')]
 	public function testARecurringLineIsNormalisedToAMonth(string $frequency, float $amount, float $expected): void {
 		$line = ['nature' => 'RECURRING', 'frequency' => $frequency, 'amount' => $amount];
 

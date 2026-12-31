@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\ImportBatchAction;
 use OCA\Shillinq\Service\Import\ImportBatchSteps;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -30,10 +32,10 @@ use RuntimeException;
  * The `step` parameter names the ImportBatchSteps method to run; an unknown
  * step is refused before any step runs.
  *
- * @covers \OCA\Shillinq\Lifecycle\Action\ImportBatchAction
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\ImportBatchAction::class)]
 final class ImportBatchActionTest extends TestCase {
 
 	private const STEPS = ['parse', 'startMapping', 'validate', 'dryRun', 'post', 'reverse'];
@@ -60,10 +62,10 @@ final class ImportBatchActionTest extends TestCase {
 	 *
 	 * @param string $step The step.
 	 *
-	 * @dataProvider steps
 	 *
 	 * @return void
 	 */
+	#[DataProvider('steps')]
 	public function testAKnownStepRunsThatMethodOnly(string $step): void {
 		$steps = $this->createMock(ImportBatchSteps::class);
 		foreach (self::STEPS as $other) {
@@ -110,10 +112,10 @@ final class ImportBatchActionTest extends TestCase {
 	 * @param array<string, mixed> $parameters The action parameters.
 	 * @param string               $named      The step the message names.
 	 *
-	 * @dataProvider refusedParameters
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedParameters')]
 	public function testAStepOutsideTheListIsRefused(array $parameters, string $named): void {
 		$steps = $this->createMock(ImportBatchSteps::class);
 		foreach (self::STEPS as $step) {

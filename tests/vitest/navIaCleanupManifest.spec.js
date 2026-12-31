@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandPageTemplates } from '../../node_modules/@conduction/nextcloud-vue/src/utils/expandPageTemplates.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
@@ -21,11 +22,12 @@ const fragments = fs
 	.filter((name) => name.endsWith('.json'))
 	.sort()
 	.map((name) => readJson(`src/manifest.d/${name}`))
-const pages = [...base.pages, ...fragments.flatMap((f) => f.pages ?? [])]
+// Detail pages written as template instances count as pages, as they do at boot.
+const pages = [...expandPageTemplates(base, { throwOnError: true }).pages, ...fragments.flatMap((f) => f.pages ?? [])]
 const page = (id) => pages.filter((p) => p.id === id)
 
 const menuEntries = []
-const collect = (nodes) => {
+function collect(nodes) {
 	for (const node of nodes ?? []) {
 		menuEntries.push(node)
 		collect(node.children)

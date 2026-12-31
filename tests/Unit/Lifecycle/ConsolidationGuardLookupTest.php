@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\ConsolidationGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,13 +36,12 @@ use RuntimeException;
  * the register; a missing one denies), the period close (every elimination
  * entry approved, and at least one), the method/ownership boundaries, and
  * that every check fails closed when the read throws.
- *
- * @covers \OCA\Shillinq\Lifecycle\ConsolidationGuard
- * @uses \OCA\Shillinq\Lifecycle\GuardObjectLookup
- * @uses \OCA\Shillinq\Lifecycle\GuardSubject
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\ConsolidationGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\GuardObjectLookup::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\GuardSubject::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class ConsolidationGuardLookupTest extends TestCase {
 
 	/**

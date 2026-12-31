@@ -30,15 +30,15 @@ use DateTimeImmutable;
 use OCA\Shillinq\BackgroundJob\DBAFlagGenerationJob;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Each detector fires on its threshold and not one step before it.
- *
- * @covers \OCA\Shillinq\BackgroundJob\DBAFlagGenerationJob
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\DBAFlagGenerationJob::class)]
 final class DBAFlagDetectorsTest extends TestCase {
 
 	/**

@@ -84,6 +84,20 @@ Schema.org annotation: `schema:Place` (location is a physical/virtual place).
 - **WHEN** `{id: "loc-z01", name: "Receiving Zone", code: "Z-01", locationType: "zone", administrationId: "adm-1"}` is saved without parentLocationId
 - **THEN** validation MUST fail with message "Zone location requires parentLocationId".
 
+#### Scenario: A warehouse with a parent is refused
+@e2e exclude covered by tests/Unit/Register/LocationParentRequiredTest.php::testWarehouseOrInTransitWithAParentIsRefused (phpunit)
+
+- **GIVEN** the Location schema
+- **WHEN** a Location with locationType `warehouse` or `in-transit` and a parentLocationId is saved
+- **THEN** the save is refused with a message that says these types take no parent.
+
+#### Scenario: A zone with a parent still saves
+@e2e exclude covered by tests/Unit/Register/LocationParentRequiredTest.php::testAZoneWithAParentAndAParentlessWarehouseSave (phpunit)
+
+- **GIVEN** the Location schema
+- **WHEN** a zone with a parentLocationId is saved
+- **THEN** the save succeeds.
+
 #### Scenario: Location code is unique per administration
 @e2e exclude partly covered by tests/Unit/Settings/LocationSchemaTest.php::testALocationCodeIsDeclaredUniquePerAdministration (phpunit): the register declares administrationId plus locationCode unique. That the second create is refused with the quoted message is OpenRegister's behaviour and is not asserted here.
 

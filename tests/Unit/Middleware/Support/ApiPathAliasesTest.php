@@ -18,18 +18,17 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Middleware\Support;
 
 use OCA\Shillinq\Middleware\Support\ApiPathAliases;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every unversioned API route is also served under `/api/v1/`, the old paths
  * keep working, and no alias takes a request meant for another route.
- *
- * @spec openspec/specs/api-contract/spec.md
- *
- * @covers \OCA\Shillinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Shillinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Shillinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Shillinq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiPathAliasesTest extends TestCase {
 
 	/**
@@ -160,7 +159,7 @@ class ApiPathAliasesTest extends TestCase {
 			$twins++;
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $twins);
+		$this->assertGreaterThan(minimum: 0, actual: $twins);
 		$this->assertSame(expected: count($names), actual: count(array_unique($names)), message: 'a route name is registered twice');
 	}//end testEveryDeprecatedRouteHasAReachableTwin()
 

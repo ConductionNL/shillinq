@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,9 +62,8 @@ use PHPUnit\Framework\TestCase;
  * `beStrictAboutCoverageMetadata="true"` it raised one warning per test method
  * (9 in total) and took the whole PHPUnit job to exit 1 in CI while the local
  * run reported OK.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class BbvTaakveldTranslationTest extends TestCase {
 	/**
 	 * The seed catalogues, and the Dutch => English field pairs each uses.
@@ -120,9 +121,8 @@ class BbvTaakveldTranslationTest extends TestCase {
 	 * @param array<string, string> $pairs Dutch field => English field.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider catalogueProvider
 	 */
+	#[DataProvider('catalogueProvider')]
 	public function testEveryDutchFieldIsPairedWithAnEnglishOne(string $file, array $pairs): void {
 		foreach ($this->taskFields($file) as $taskField) {
 			$code = $taskField['code'] ?? '(no code)';
@@ -161,9 +161,8 @@ class BbvTaakveldTranslationTest extends TestCase {
 	 * @param array<string, string> $pairs Dutch field => English field.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider catalogueProvider
 	 */
+	#[DataProvider('catalogueProvider')]
 	public function testEveryTaakveldHasBothANameAndAnEnglishName(string $file, array $pairs): void {
 		$dutchName = isset($pairs['name']) ? 'name' : 'name';
 		$englishName = $pairs[$dutchName];

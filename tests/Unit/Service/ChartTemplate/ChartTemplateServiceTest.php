@@ -32,17 +32,18 @@ use OCA\Shillinq\Service\ChartTemplate\ChartTemplateService;
 use OCA\Shillinq\Service\RegisterBinding;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The office De Boer's template, its clients and a second version.
- *
- * @covers \OCA\Shillinq\Service\ChartTemplate\ChartTemplateService
- * @uses   \OCA\Shillinq\Service\RegisterBinding
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Service\ChartTemplate\ChartTemplateService::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException::class)]
 class ChartTemplateServiceTest extends TestCase {
 
 	/**

@@ -31,21 +31,23 @@ use OCA\Shillinq\Service\Sales\SalesOrderRefusedException;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OutOfBoundsException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * REQ-QTI-001, REQ-QTI-002, REQ-QTI-003: Bakkerij De Korenaar's oven trays.
  *
- * @covers \OCA\Shillinq\Service\Sales\SalesOrderInvoicingService
- * @covers \OCA\Shillinq\Service\Sales\SalesOrderRefusedException
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\SettingsService
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Sales\SalesOrderInvoicingService::class)]
+#[CoversClass(\OCA\Shillinq\Service\Sales\SalesOrderRefusedException::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class SalesOrderInvoicingServiceTest extends TestCase {
 	/**
 	 * The accepted quote's uuid.

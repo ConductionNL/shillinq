@@ -29,14 +29,15 @@ use OCA\Shillinq\Lifecycle\Action\RecordCancellationAction;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Ending a profile writes its cancellation record.
- *
- * @covers \OCA\Shillinq\Lifecycle\Action\RecordCancellationAction
- * @uses   \OCA\Shillinq\Lifecycle\CancellationReasonGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\RecordCancellationAction::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\CancellationReasonGuard::class)]
 class RecordCancellationActionTest extends TestCase {
 
 	/**

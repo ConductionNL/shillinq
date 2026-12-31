@@ -11,6 +11,7 @@ namespace OCA\Shillinq\Tests\Unit\Util;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -25,9 +26,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *   the register kept and the schema dropped; slug and numeric id lookups; the
  *   ObjectEntity carries the schema as its numeric id string.
  * - findAll(): scoped by the service's current schema (OR uses currentSchema).
- *
- * @covers \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class Rw124FindOneProbeTest extends TestCase {
 
 	public const OWN = '11111111-1111-4111-8111-111111111111';

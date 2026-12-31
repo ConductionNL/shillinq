@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\KnownCostScheduleExpander;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Out-of-range month numbers fall back to the first month key.
- *
- * @covers \OCA\Shillinq\Service\KnownCostScheduleExpander
  */
+#[CoversClass(\OCA\Shillinq\Service\KnownCostScheduleExpander::class)]
 final class KnownCostScheduleExpanderCoverageTailTest extends TestCase {
 
 	/**

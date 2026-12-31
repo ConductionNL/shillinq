@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Payment;
 
 use OCA\Shillinq\Service\Payment\PaymentRecords;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -59,9 +60,7 @@ final class PaymentRecordsTest extends TestCase {
 		$this->assertSame(3.0, $this->records->chargeableAmount(['amount' => 3]));
 	}
 
-	/**
-	 * @dataProvider unchargeableAmounts
-	 */
+	#[DataProvider('unchargeableAmounts')]
 	public function testARequestWithoutAChargeableAmountIsRefused(mixed $amount): void {
 		$this->expectException(RuntimeException::class);
 

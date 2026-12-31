@@ -15,17 +15,18 @@ use OCA\Shillinq\Service\Billing\BillableHoursSource;
 use OCA\Shillinq\Service\Billing\HumaniqBillableHours;
 use OCA\Shillinq\Service\HumaniqHoursReader;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The invoice generator's hours come from humaniq; absent is not zero.
  *
- * @covers \OCA\Shillinq\Service\Billing\HumaniqBillableHours
  *
  * @spec openspec/changes/archive/2026-11-25-sales-time-and-expense-billing/tasks.md#task-2.3
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Billing\HumaniqBillableHours::class)]
 class HumaniqBillableHoursTest extends TestCase {
 
 	/**

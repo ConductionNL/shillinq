@@ -13,7 +13,7 @@
 			"period": "2026-Q1",
 			"calculatedOn": "2026-04-05T03:00:00Z",
 			"status": "voorlopig",
-			"componenten": {
+			"components": {
 				"directPayrollCost": 41250.00,
 				"directMaterials": 8730.00,
 				"directDepreciations": 6900.00,
@@ -31,8 +31,8 @@
 			"unitLabel": "dagdeel-zaalhuur",
 			"costPricePerUnit": 280.10,
 			"appliedRate": 295.00,
-			"marge": 14.90,
-			"margePercentage": 5.32,
+			"margin": 14.90,
+			"marginPercentage": 5.32,
 			"compliant": true,
 			"notes": "BBV taakveld 0.4 overhead via personele-fte sleutel; WACC 4.5% op €40,4k inventaris; winstopslag 3% van directe kosten."
 		}

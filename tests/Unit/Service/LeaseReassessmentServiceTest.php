@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
 use OCA\Shillinq\Service\LeaseDecideskWebhookService;
 use OCA\Shillinq\Service\LeaseReassessmentService;
+use OCA\Shillinq\Service\LeaseRouSubtype;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -356,6 +357,48 @@ final class LeaseReassessmentServiceTest extends TestCase {
 	}//end testPaymentModificationEventType()
 
 	/**
+	 * An added floor with a higher payment is a catch-up scope modification that raises liability and RoU.
+	 *
+	 * Dr. RoU asset and Cr. lease liability carry the same amount (REQ-LR-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-reassessment/spec.md
+	 */
+	public function testAddedFloorIsACatchUpScopeModificationRaisingLiabilityAndRou(): void {
+		[$service, ] = $this->buildService([$this->leaseFixture()]);
+
+		$event = $service->recordModification(
+			leaseContractId: 'lease-v',
+			administrationId: 'adm-1',
+			newTerms: ['basePaymentAmount' => 1500.0, 'leasedFloors' => 6],
+			trigger: ['approach' => 'catch-up-adjustment', 'description' => 'One extra floor'],
+		);
+
+		self::assertIsArray($event);
+		self::assertSame('scope-modification', $event['eventType']);
+		self::assertSame('catch-up-adjustment', $event['remeasurementApproach']);
+		self::assertGreaterThan($event['preEventLeaseLiability'], $event['postEventLeaseLiability']);
+		self::assertGreaterThan(0.0, $event['rouAssetAdjustment']);
+
+		$debitRou = 0.0;
+		$creditLiability = 0.0;
+		foreach ($event['glLines'] as $line) {
+			if ($line['side'] === 'debit' && $line['leaseAccountSubtype'] === 'rou-asset' && $line['rouSubtype'] === 'rou-vehicles') {
+				$debitRou += (float)$line['amount'];
+			}
+
+			if ($line['side'] === 'credit' && $line['leaseAccountSubtype'] === 'lease-liability-noncurrent') {
+				$creditLiability += (float)$line['amount'];
+			}
+		}
+
+		self::assertGreaterThan(0.0, $debitRou);
+		self::assertEqualsWithDelta($debitRou, $creditLiability, 0.01);
+
+	}//end testAddedFloorIsACatchUpScopeModificationRaisingLiabilityAndRou()
+
+	/**
 	 * Modification with term change routes to term-modification (REQ-LR-003).
 	 *
 	 * @return void
@@ -429,6 +472,45 @@ final class LeaseReassessmentServiceTest extends TestCase {
 		self::assertSame('rou-asset', $creditSubtype);
 
 	}//end testImpairmentEmitsPlLoss()
+
+	/**
+	 * Every generic rou-asset line of a remeasurement names the lease's own right-of-use subtype.
+	 *
+	 * A vehicle lease posts to rou-vehicles; an asset class recognition does not know falls back
+	 * to rou-other, as recognition gives the same lease (REQ-DGAAP-012).
+	 *
+	 * @return void
+	 */
+	public function testRemeasurementLinesNameTheLeasesRightOfUseSubtype(): void {
+		$cases = ['vehicle' => 'rou-vehicles', 'real-estate' => 'rou-real-estate', 'IT-hardware' => 'rou-IT', 'unheard-of' => 'rou-other'];
+		foreach ($cases as $assetClass => $expected) {
+			[$service, ] = $this->buildService([$this->leaseFixture(['assetClass' => $assetClass])]);
+			$indexation = $service->recordIndexationEvent(
+				leaseContractId: 'lease-v',
+				administrationId: 'adm-1',
+				newPaymentAmount: 1021.0,
+				trigger: ['description' => 'CPI +2.1%', 'approver' => 'person-1'],
+			);
+			$rouLines = array_values(array_filter($indexation['glLines'], static fn (array $line): bool => $line['leaseAccountSubtype'] === 'rou-asset'));
+			self::assertCount(1, $rouLines, $assetClass);
+			self::assertSame($expected, $rouLines[0]['rouSubtype'], $assetClass);
+		}
+
+		[$service, ] = $this->buildService([$this->leaseFixture()]);
+		$impairment = $service->recordImpairment(
+			leaseContractId: 'lease-v',
+			administrationId: 'adm-1',
+			recoverableValue: 5000.0,
+			trigger: ['description' => 'Vehicle damage', 'approver' => 'person-3'],
+		);
+		$rouLines = array_values(array_filter($impairment['glLines'], static fn (array $line): bool => $line['leaseAccountSubtype'] === 'rou-asset'));
+		self::assertSame('rou-vehicles', $rouLines[0]['rouSubtype']);
+
+		foreach (LeaseRouSubtype::BY_ASSET_CLASS as $assetClass => $subtype) {
+			self::assertSame($subtype, LeaseRouSubtype::forAssetClass(assetClass: $assetClass));
+		}
+
+	}//end testRemeasurementLinesNameTheLeasesRightOfUseSubtype()
 
 	/**
 	 * Material events (> EUR 100K RoU delta) are flagged pending-approval (REQ-LR-007).
@@ -585,7 +667,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 
 		$golden = json_encode($rows, JSON_THROW_ON_ERROR);
 		self::assertSame(
-			'6f2e7dc7',
+			'4a6d6184',
 			substr(hash('sha256', $golden), 0, 8),
 			'Saved event rows changed: ' . $golden
 		);

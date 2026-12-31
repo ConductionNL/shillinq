@@ -64,7 +64,7 @@ class LocationHierarchyGuardTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->guard = new LocationHierarchyGuard(logger: $this->logger);
 
 		$this->locations = [

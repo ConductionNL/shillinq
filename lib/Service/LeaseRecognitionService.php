@@ -44,19 +44,6 @@ namespace OCA\Shillinq\Service;
  */
 class LeaseRecognitionService {
 	/**
-	 * Map an asset class onto its RoU GL account subtype (REQ-LA-001).
-	 *
-	 * @var array<string,string>
-	 */
-	private const ROU_SUBTYPE = [
-		'vehicle' => 'rou-vehicles',
-		'real-estate' => 'rou-real-estate',
-		'IT-hardware' => 'rou-IT',
-		'machinery' => 'rou-other',
-		'other' => 'rou-other',
-	];
-
-	/**
 	 * Construct the service.
 	 *
 	 * @param LeaseAmortizationCalculator $calculator Pure-logic IFRS 16 arithmetic helper.
@@ -88,7 +75,7 @@ class LeaseRecognitionService {
 	public function recognise(array $lease): array {
 		$opening    = $this->calculator->openingBalances(lease: $lease);
 		$assetClass = (string)($lease['assetClass'] ?? 'other');
-		$rouSubtype = (self::ROU_SUBTYPE[$assetClass] ?? 'rou-other');
+		$rouSubtype = LeaseRouSubtype::forAssetClass(assetClass: $assetClass);
 
 		$journalLines = $this->recognitionLines(opening: $opening, rouSubtype: $rouSubtype);
 		$fixedAsset   = $this->rouFixedAsset(lease: $lease, opening: $opening, assetClass: $assetClass);

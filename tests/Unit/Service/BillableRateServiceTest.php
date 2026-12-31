@@ -27,16 +27,17 @@ use OCA\Shillinq\Service\BillableRateService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-BRPH-001 and REQ-BRPH-002 on the rate card Standaard 2026 of Het Anker:
  * each tier, a mid-month rate change, each "no rate" reason, a card of
  * another administration, and the RateRecord each resolution writes.
- *
- * @covers \OCA\Shillinq\Service\BillableRateService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\BillableRateService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class BillableRateServiceTest extends TestCase {
 	/**
 	 * Objects the service saved.

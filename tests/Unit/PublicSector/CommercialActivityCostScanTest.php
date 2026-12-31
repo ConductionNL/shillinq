@@ -18,6 +18,8 @@ use OCA\Shillinq\Service\PublicSector\PublicSectorRecords;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -25,14 +27,13 @@ use Psr\Container\ContainerInterface;
  * REQ-WMO-014: the daily cross-subsidy check over the active commercial
  * activities with the real detector, one AlertLog per signal that validates
  * against the merged register schema, and no repeat while an alert is open.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\CommercialActivityCostScan
- * @uses   \OCA\Shillinq\Service\CrossSubsidyDetector
- * @uses   \OCA\Shillinq\Service\PublicSector\PublicSectorRecords
- * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\SettingsService
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\CommercialActivityCostScan::class)]
+#[UsesClass(\OCA\Shillinq\Service\CrossSubsidyDetector::class)]
+#[UsesClass(\OCA\Shillinq\Service\PublicSector\PublicSectorRecords::class)]
+#[UsesClass(\OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
 final class CommercialActivityCostScanTest extends TestCase {
 
 	private const TODAY = '2026-11-14';
@@ -65,8 +66,8 @@ final class CommercialActivityCostScanTest extends TestCase {
 	private static function price(string $code, string $period, float $marge, array $changes = []): array {
 		return array_merge(
 			[
-				'commercialActivityId' => $code, 'period' => $period, 'status' => 'voorlopig', 'administrationId' => 'adm-gov-1', 'marge' => $marge, 'totalCost' => 10000.0,
-				'componenten' => ['directPayrollCost' => 4000.0, 'directMaterials' => 2000.0, 'directDepreciations' => 1000.0, 'indirecteOverhead' => ['huisvesting' => 2500.0], 'capitalCost' => 300.0, 'profitMarkup' => 200.0],
+				'commercialActivityId' => $code, 'period' => $period, 'status' => 'voorlopig', 'administrationId' => 'adm-gov-1', 'margin' => $marge, 'totalCost' => 10000.0,
+				'components' => ['directPayrollCost' => 4000.0, 'directMaterials' => 2000.0, 'directDepreciations' => 1000.0, 'indirecteOverhead' => ['huisvesting' => 2500.0], 'capitalCost' => 300.0, 'profitMarkup' => 200.0],
 			],
 			$changes
 		);
@@ -173,8 +174,8 @@ final class CommercialActivityCostScanTest extends TestCase {
 	 * manual allocations, and a rate far below the market.
 	 */
 	public function testTheOtherChecksEachLogTheirAlert(): void {
-		$latest = self::price('MIX-1', '2026-YTD', 50.0, ['totalCost' => 100000.0, 'appliedRate' => 60.0, 'costPricePerUnit' => 55.0, 'componenten' => ['directPayrollCost' => 50000.0, 'directMaterials' => 20000.0, 'directDepreciations' => 10000.0, 'indirecteOverhead' => ['ict' => 500.0], 'capitalCost' => 0.0, 'profitMarkup' => 0.0]]);
-		$prior = self::price('MIX-1', '2025-YTD', 50.0, ['componenten' => ['directPayrollCost' => 30000.0, 'directMaterials' => 10000.0, 'directDepreciations' => 10000.0, 'indirecteOverhead' => ['ict' => 500.0]]]);
+		$latest = self::price('MIX-1', '2026-YTD', 50.0, ['totalCost' => 100000.0, 'appliedRate' => 60.0, 'costPricePerUnit' => 55.0, 'components' => ['directPayrollCost' => 50000.0, 'directMaterials' => 20000.0, 'directDepreciations' => 10000.0, 'indirecteOverhead' => ['ict' => 500.0], 'capitalCost' => 0.0, 'profitMarkup' => 0.0]]);
+		$prior = self::price('MIX-1', '2025-YTD', 50.0, ['components' => ['directPayrollCost' => 30000.0, 'directMaterials' => 10000.0, 'directDepreciations' => 10000.0, 'indirecteOverhead' => ['ict' => 500.0]]]);
 		$allocation = static fn (bool $automatic): array => ['commercialActivityId' => 'MIX-1', 'automaticApplied' => $automatic];
 		$scan = $this->scan(
 			[

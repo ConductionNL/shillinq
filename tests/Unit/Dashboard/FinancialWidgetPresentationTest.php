@@ -35,18 +35,18 @@ use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\FinancialDashboardService;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Widget presentation over fixed figures.
- *
- * @covers \OCA\Shillinq\Dashboard\FinancialWidget
- * @covers \OCA\Shillinq\Dashboard\CashPositionWidget
- * @covers \OCA\Shillinq\Dashboard\OpenReceivablesWidget
- * @covers \OCA\Shillinq\Dashboard\ResultByMonthWidget
- * @covers \OCA\Shillinq\Dashboard\RevenueThisMonthWidget
- * @covers \OCA\Shillinq\Dashboard\TopCustomersWidget
  */
+#[CoversClass(\OCA\Shillinq\Dashboard\FinancialWidget::class)]
+#[CoversClass(\OCA\Shillinq\Dashboard\CashPositionWidget::class)]
+#[CoversClass(\OCA\Shillinq\Dashboard\OpenReceivablesWidget::class)]
+#[CoversClass(\OCA\Shillinq\Dashboard\ResultByMonthWidget::class)]
+#[CoversClass(\OCA\Shillinq\Dashboard\RevenueThisMonthWidget::class)]
+#[CoversClass(\OCA\Shillinq\Dashboard\TopCustomersWidget::class)]
 class FinancialWidgetPresentationTest extends TestCase {
 
 	/**

@@ -38,6 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -260,9 +261,8 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testAnonymousCallerIsRefused(string $action): void {
 		$this->context->method('currentUserId')->willReturn(null);
 		$this->context->expects(self::never())->method('canAccess');
@@ -304,9 +304,8 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 	 * @param string $message The expected error.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badAdministrations
 	 */
+	#[DataProvider('badAdministrations')]
 	public function testBadAdministrationIsRefused(string $action, string $administrationId, string $message): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->expects(self::never())->method('canAccess');
@@ -325,9 +324,8 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testFailingAccessCheckIsA500(string $action): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->method('canAccess')->willThrowException(new \RuntimeException('boom'));
@@ -348,9 +346,8 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testForeignAdministrationIsRefused(string $action): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->expects(self::once())->method('canAccess')->with('adm-1')->willReturn(false);
@@ -388,9 +385,8 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 	 * @param array<string,string> $data The expected body.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider allowedWithoutInput
 	 */
+	#[DataProvider('allowedWithoutInput')]
 	public function testAllowedCallerReachesTheAction(string $action, int $status, array $data): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->method('canAccess')->willReturn(true);
@@ -501,9 +497,8 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 	 * @param array<mixed>|null $passed The evidence refs passed on.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider pauses
 	 */
+	#[DataProvider('pauses')]
 	public function testPauseIsCreated(string $reason, mixed $refs, ?array $passed): void {
 		$this->allowed(['invoiceId' => 'inv-1', 'reason' => $reason, 'details' => 'why', 'evidenceRefs' => $refs]);
 		$this->runs->expects(self::once())->method('pause')
@@ -566,9 +561,8 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 	 * @param array<string,mixed> $params The parameters.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badWriteOffs
 	 */
+	#[DataProvider('badWriteOffs')]
 	public function testIncompleteWriteOffIsRefused(array $params): void {
 		$this->allowed($params);
 		$this->runs->expects(self::never())->method('writeOff');

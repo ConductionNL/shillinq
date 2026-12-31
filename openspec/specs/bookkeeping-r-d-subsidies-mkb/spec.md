@@ -137,6 +137,7 @@ voortgangsrapportage, audit-pack). Per ADR-024 Tier-4, no
 bespoke Vue files.
 
 #### Scenario: R&D subsidies menu toggles with the feature flag
+@e2e exclude covered in part by tests/Unit/Scenario/RdSubsidiesMenuScenariosTest.php::testTheRdGrantsMenuEntryIsDeclaredAndRoutesToItsPage (phpunit): the manifest declares no `featureFlags.mkb-r-d-subsidies` flag, so the OFF half (menu not rendered) is spec drift and has no behaviour to assert
 
 - **GIVEN** the manifest declares `featureFlags.mkb-r-d-subsidies`
 - **WHEN** the flag is ON

@@ -25,16 +25,18 @@ namespace OCA\Shillinq\Tests\Unit\Asset;
 use DomainException;
 use OCA\Shillinq\Service\Asset\DepreciationScheduleService;
 use OCA\Shillinq\Service\Asset\FixedAssetDepreciation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Revisions and extra depreciation hand their inputs to the schedule and
  * read the asset's figures back from it.
- *
- * @covers \OCA\Shillinq\Service\Asset\FixedAssetDepreciation
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Asset\FixedAssetDepreciation::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class FixedAssetDepreciationTest extends TestCase {
 
 	/**
@@ -81,10 +83,10 @@ final class FixedAssetDepreciationTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $asset The asset.
 	 *
-	 * @dataProvider incompleteRevisions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('incompleteRevisions')]
 	public function testAnIncompleteRevisionIsRefused(array $asset): void {
 		$this->schedules->expects($this->never())->method('revise');
 

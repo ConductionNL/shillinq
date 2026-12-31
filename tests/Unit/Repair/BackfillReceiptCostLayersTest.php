@@ -27,6 +27,7 @@ use OCA\Shillinq\Kernel\Contracts\ReceiptCostLayerBackfillInterface;
 use OCA\Shillinq\Repair\BackfillReceiptCostLayers;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,9 +35,8 @@ use RuntimeException;
 /**
  * The repair runs the backfill once, logs each miscosted issue, and is not
  * marked done when the backfill fails.
- *
- * @covers \OCA\Shillinq\Repair\BackfillReceiptCostLayers
  */
+#[CoversClass(\OCA\Shillinq\Repair\BackfillReceiptCostLayers::class)]
 final class BackfillReceiptCostLayersTest extends TestCase {
 
 	/**

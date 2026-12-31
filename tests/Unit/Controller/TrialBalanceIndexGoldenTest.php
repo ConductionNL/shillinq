@@ -24,6 +24,7 @@ use OCA\Shillinq\Controller\TrialBalanceController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\TrialBalanceService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -109,9 +110,8 @@ final class TrialBalanceIndexGoldenTest extends TestCase {
 	 * @param string $error The expected error.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badInputs
 	 */
+	#[DataProvider('badInputs')]
 	public function testBadInputIsRefused(array $params, string $error): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->expects(self::never())->method('canAccess');
@@ -167,9 +167,8 @@ final class TrialBalanceIndexGoldenTest extends TestCase {
 	 * @param array<string,string> $filters The filters passed on.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider priorPeriods
 	 */
+	#[DataProvider('priorPeriods')]
 	public function testCompute(string $prior, array $filters): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->method('canAccess')->willReturn(true);

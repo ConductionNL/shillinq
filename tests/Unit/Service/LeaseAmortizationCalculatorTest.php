@@ -21,14 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The periodic rate prorates the annual IBR and never divides by zero periods.
- *
- * @covers \OCA\Shillinq\Service\LeaseAmortizationCalculator
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\LeaseAmortizationCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class LeaseAmortizationCalculatorTest extends TestCase {
 
 	/**
@@ -212,5 +213,56 @@ final class LeaseAmortizationCalculatorTest extends TestCase {
 		self::assertSame(0.0, (float)$rows[35]['closingLeaseLiability']);
 
 	}//end testThirtySixMonthScheduleOfTheScenarioLease()
+
+	/**
+	 * A restoration obligation is discounted over the lease term and added to the opening right-of-use asset.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-accounting/spec.md
+	 */
+	public function testTheRestorationObligationIsDiscountedAndAddedToTheOpeningAsset(): void {
+		$calculator = new LeaseAmortizationCalculator();
+		$lease = [
+			'nonCancellableTermMonths' => 60,
+			'basePaymentAmount' => 1000,
+			'ibrPercent' => 4.0,
+			'paymentFrequency' => 'monthly',
+			'restorationObligation' => ['estimatedCost' => 75000, 'discountRate' => 0.045],
+		];
+
+		$plain = $calculator->openingBalances(array_diff_key($lease, ['restorationObligation' => true]));
+		$opening = $calculator->openingBalances($lease);
+
+		$expectedPv = 75000 / (1.045 ** 5);
+		self::assertEqualsWithDelta($expectedPv, $opening['restorationPv'], 0.01);
+		self::assertEqualsWithDelta($plain['rouAsset'] + $expectedPv, $opening['rouAsset'], 0.02);
+		self::assertSame($plain['liability'], $opening['liability']);
+
+	}//end testTheRestorationObligationIsDiscountedAndAddedToTheOpeningAsset()
+
+	/**
+	 * Prepaid rent is taken off the opening right-of-use asset and leaves the liability alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-accounting/spec.md
+	 */
+	public function testPrepaidRentReducesTheOpeningAssetButNotTheLiability(): void {
+		$calculator = new LeaseAmortizationCalculator();
+		$lease = [
+			'nonCancellableTermMonths' => 36,
+			'basePaymentAmount' => 1000,
+			'ibrPercent' => 4.0,
+			'paymentFrequency' => 'monthly',
+		];
+
+		$plain = $calculator->openingBalances($lease);
+		$prepaid = $calculator->openingBalances($lease + ['prepaidRentBalance' => 3000]);
+
+		self::assertEqualsWithDelta($plain['rouAsset'] - 3000, $prepaid['rouAsset'], 0.01);
+		self::assertSame($plain['liability'], $prepaid['liability']);
+
+	}//end testPrepaidRentReducesTheOpeningAssetButNotTheLiability()
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

@@ -90,7 +90,7 @@ december-dip), bekende vakantieperioden, en ingeplande opdrachten.
 - **WHEN** prognose wordt berekend
 - **THEN** moet die periode op 0 uren staan
 - **AND** moet kansBehaaldNorm dienovereenkomstig dalen
-@e2e exclude partly covered by tests/Unit/Service/UrenPrognoseServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). tests/Unit/Service/UrenPrognosePlannedHolidayTest.php::testPlannedHolidayLowersForecastAndChanceOfNorm (phpunit) runs this scenario's own range, 15 July to 9 August: July and August are halved, September is untouched, the year falls under 1225 hours and kansBehaaldNorm drops with it. That a partial month is cut down to the exact days that remain, rather than halved, is not built, so it is not asserted.
+@e2e exclude partly covered by tests/Unit/Service/HoursForecastServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). tests/Unit/Service/UrenPrognosePlannedHolidayTest.php::testPlannedHolidayLowersForecastAndChanceOfNorm (phpunit) runs this scenario's own range, 15 July to 9 August: July and August are halved, September is untouched, the year falls under 1225 hours and kansBehaaldNorm drops with it. That a partial month is cut down to the exact days that remain, rather than halved, is not built, so it is not asserted.
 
 #### Scenario: Prognose past seizoenscorrectie toe
 
@@ -116,7 +116,7 @@ handelingsperspectieven.
 - **AND** moet handelingsperspectief minimaal 3 concrete acties bevatten
 @e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testQ3EndWithForecastShortfallRaisesAlertWithActions (phpunit: 30 September is a quarter end, and 916 hours with a 1180 forecast build a `QUARTER_END` alert with its deficit and at least three actions). The alert type is `QUARTER_END`, not the `PROGNOSE_RISICO_DROP` of this scenario, and the batch that runs at quarter end is not driven.
 
-@e2e exclude a quarter-end batch rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testQuarterBatchRaisesForecastRiskDropWhenUnderNorm) (phpunit)
+@e2e exclude a quarter-end batch rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testQuarterBatchRaisesForecastRiskDropWhenUnderNorm), tests/Unit/Service/HoursQuarterAlertRunTest.php (testAQuarterEndUnderTheNormSavesBothAlertsOnce: the daily job's run saves both alerts on 30 September and no duplicates on a second run; testAQuarterEndAtTheNormSavesOnlyTheQuarterEndAlert; testADayThatIsNotAQuarterEndSavesNothing) and tests/Unit/BackgroundJob/HoursQuarterAlertJobTest.php (phpunit)
 
 #### Scenario: Omslagalert bij ziekte
 
@@ -126,7 +126,9 @@ handelingsperspectieven.
 - **AND** moet de alert verwijzen naar de ziekteperiode als oorzaak
 @e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testOmslagToKritiek (phpunit: a switch to a higher severity builds an alert of urgency `CRITICAL` whose cause names the old and the new status and which carries at least three actions). That the cause names the sick period, and the switch to RISICO that the scenario describes, are not asserted.
 
-@e2e exclude an alert rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testSwitchAlertNamesTheSickPeriod) (phpunit)
+A sick day is a day registration with category `SICK`: it adds no hours, and saving it recalculates the forecast of its year.
+
+@e2e exclude an alert rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testSwitchAlertNamesTheSickPeriod), tests/Unit/Service/HoursForecastRecalculationTest.php and tests/Unit/Listener/SickDayForecastListenerTest.php (phpunit)
 
 ### Requirement: REQ-URC-004 Categorisatie en wegingsregels
 
@@ -167,6 +169,8 @@ in het urencriterium, zonder dat ze tweemaal handmatig moeten worden geregistree
 - **THEN** moeten die 320 uur automatisch meetellen in de BILLABLE_KLANTWERK + R_AND_D categorie
 - **AND** mag geen dubbele telling plaatsvinden met time-tracking
 @e2e exclude not built: only the category R_AND_D_WBSO exists (register.d/20-zzp-urencriterium-tracker.json, its code list pinned by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testInitialisatieReguliereOndernemerSets1225AndStandardCategories); nothing reads the WBSO administration into the tally, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-006 Verlaagd urencriterium bij arbeidsongeschiktheid
 
@@ -214,6 +218,8 @@ geacht wordt te hebben doorgewerkt tijdens 16 weken zwangerschapsverlof (Wet ZEZ
 - **WHEN** urencriterium-tally draait
 - **THEN** moeten 16 weken * gemiddeld weekuren (op basis voorgaand jaar) worden toegevoegd als "FICTIE_ZEZ"
 @e2e exclude not built: only the category FICTION_ZEZ exists (pinned by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testInitialisatieReguliereOndernemerSets1225AndStandardCategories); no code adds the 16 weeks of average hours, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-009 Agenda-import met categorie-AI
 
@@ -331,6 +337,8 @@ conform fiscale regel dat uren-criterium per onderneming geldt.
 - **THEN** moet per onderneming worden getoetst — beide individueel onder 1225
 - **AND** moet het systeem waarschuwen "Geen onderneming voldoet aan 1225-norm; zelfstandigenaftrek niet toegestaan"
 @e2e exclude not built: the tally and the Loondienst check work on one purposeNorm per year, and no code tests several businesses individually or writes this warning, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-015 Real-time tracking via Toggl/Harvest-integratie (Future T3)
 

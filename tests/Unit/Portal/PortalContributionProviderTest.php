@@ -29,7 +29,7 @@
  * type, instance-local relative endpoint, method, minTrust), that both
  * `salesInvoices` and `paymentRequests` reference it as a `rowAction`, that
  * `confirmationSummary` joins the `paymentRequests` field whitelist, and that
- * the `supplier` / `accountant` manifests keep empty `actions`.
+ * the `accountant` manifest keeps empty `actions` and the `supplier` manifest carries only the acknowledge action.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Portal
@@ -664,8 +664,17 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertIsArray($manifest);
 		$this->assertNotSame('Shillinq', $manifest['label']);
-		$this->assertSame([], $manifest['actions']);
+		$this->assertSame(['acknowledge-order'], array_column($manifest['actions'], 'id'));
 		$this->assertSame([], $manifest['notifications']);
+
+		$acknowledge = $manifest['actions'][0];
+		$this->assertSame(
+			['endpoint-forward', '/apps/shillinq/api/portal/purchase-orders/acknowledge', 'POST', 'orderId', ['field' => 'statusCode', 'in' => ['sent']]],
+			[$acknowledge['type'], $acknowledge['endpoint'], $acknowledge['method'], $acknowledge['rowField'], $acknowledge['rowWhen']]
+		);
+		$byId = array_column($manifest['collections'], null, 'id');
+		$this->assertSame('acknowledge-order', $byId['purchaseOrders']['rowAction']);
+		$this->assertArrayNotHasKey('rowAction', $byId['supplierInvoices']);
 
 		$this->assertSame(
 			['purchaseOrders', 'supplierInvoices'],
@@ -1443,6 +1452,32 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertArrayNotHasKey(key: 'via', array: $customer);
 		self::assertTrue(condition: $customer['listable']);
 	}//end testTheClientManifestReadsItsOwnSubscriptionLimits()
+
+	/**
+	 * A client's contract block reads its subscription's purchase number and data
+	 * location on the same scoped, read-only collection, never the lines with
+	 * their revenue account and cost centre. The customer's own subscriptions keep
+	 * their fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-subscription-contract-facts/specs/portal-contribution/spec.md
+	 */
+	public function testTheClientSubscriptionCarriesItsContractFacts(): void {
+		$client   = array_column($this->provider->getContribution(subject: ['audience' => 'client'])['collections'], null, 'id')['subscriptions'];
+		$customer = array_column($this->provider->getContribution(subject: ['audience' => 'customer'])['collections'], null, 'id')['subscriptions'];
+
+		foreach (['purchaseOrderNumber', 'dataLocation', 'perPeriodNetAmount', 'contractedSeats', 'startDate'] as $field) {
+			self::assertContains(needle: $field, haystack: $client['fields'], message: $field);
+		}
+
+		// The lines carry revenueAccount and costCenter, internal bookkeeping a client must not read.
+		self::assertNotContains(needle: 'lines', haystack: $client['fields']);
+
+		self::assertSame(expected: 'pipelinq.clientId', actual: $client['scopeClaim']);
+		self::assertFalse(condition: $client['listable']);
+		self::assertSame(expected: [], actual: array_values(array_intersect(['purchaseOrderNumber', 'dataLocation', 'perPeriodNetAmount'], $customer['fields'])));
+	}//end testTheClientSubscriptionCarriesItsContractFacts()
 
 	/**
 	 * A parent can answer the voluntary reminder with "I will not pay": the

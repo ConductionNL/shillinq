@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\PurchaseOrderApprovalTiers;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The roles an amount needs, read from the schema's chain declaration.
- *
- * @covers \OCA\Shillinq\Service\PurchaseOrderApprovalTiers
  */
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrderApprovalTiers::class)]
 final class PurchaseOrderApprovalTiersTest extends TestCase {
 
 	/**

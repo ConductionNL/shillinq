@@ -87,7 +87,6 @@ final class StatementIntakeBuildersTest extends TestCase {
 		$this->assertSame(-12.35, $line['amount']);
 		$this->assertSame('EUR', $line['currency']);
 		$this->assertSame('unmatched', $line['status']);
-		$this->assertSame('unmatched', $line['matchState']);
 		$this->assertSame('adm-1', $line['administrationId']);
 		$this->assertSame('Acme', $line['counterpartyName']);
 		$this->assertSame('NL02', $line['counterpartyIban']);

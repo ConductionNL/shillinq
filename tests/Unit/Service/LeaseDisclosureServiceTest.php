@@ -676,4 +676,78 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertSame(0.0, $figures['weightedAverageIbrByClass']['vehicle']);
 
 	}//end testUnknownClassFallsBackToOtherAndUnclassifiedLeasesAreIgnored()
+
+	/**
+	 * A 48-month lease paying 1,000 a month lands 12,000 undiscounted in each of its first four year buckets.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 */
+	public function testMaturityAnalysisSpreadsTheUndiscountedPaymentsOverYearBuckets(): void {
+		$lease = [
+			'status' => 'active',
+			'assetClass' => 'vehicle',
+			'classification' => 'IFRS16-capitalised',
+			'nonCancellableTermMonths' => 48,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 1000.0,
+			'ibrPercent' => 5.0,
+			'extensionOptions' => [],
+		];
+
+		$figures = $this->buildService([])->aggregateFromLeases([$lease]);
+		$maturity = $figures['maturityAnalysis'];
+
+		self::assertEqualsWithDelta(12000.0, $maturity['lt1y'], 0.05);
+		self::assertEqualsWithDelta(12000.0, $maturity['y1to2'], 0.05);
+		self::assertEqualsWithDelta(12000.0, $maturity['y2to3'], 0.05);
+		self::assertEqualsWithDelta(12000.0, $maturity['y3to4'], 0.05);
+		self::assertEqualsWithDelta(0.0, $maturity['y4to5'], 0.05);
+		self::assertEqualsWithDelta(0.0, $maturity['gt5y'], 0.05);
+		self::assertEqualsWithDelta(48000.0, array_sum($maturity), 0.05);
+
+	}//end testMaturityAnalysisSpreadsTheUndiscountedPaymentsOverYearBuckets()
+
+	/**
+	 * Leases of the four asset classes each get their own weighted-average IBR, and the RoU asset is listed for every class.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 */
+	public function testEveryAssetClassCarriesItsOwnWeightedAverageIbr(): void {
+		$base = [
+			'status' => 'active',
+			'classification' => 'IFRS16-capitalised',
+			'nonCancellableTermMonths' => 36,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 1000.0,
+			'extensionOptions' => [],
+		];
+
+		$figures = $this->buildService([])->aggregateFromLeases(
+			[
+				$base + ['assetClass' => 'vehicle', 'ibrPercent' => 4.2],
+				$base + ['assetClass' => 'real-estate', 'ibrPercent' => 3.8],
+				$base + ['assetClass' => 'IT-hardware', 'ibrPercent' => 4.5],
+				$base + ['assetClass' => 'machinery', 'ibrPercent' => 4.0],
+			]
+		);
+
+		$ibr = $figures['weightedAverageIbrByClass'];
+		self::assertEqualsWithDelta(4.2, $ibr['vehicle'], 0.01);
+		self::assertEqualsWithDelta(3.8, $ibr['real-estate'], 0.01);
+		self::assertEqualsWithDelta(4.5, $ibr['IT-hardware'], 0.01);
+		self::assertEqualsWithDelta(4.0, $ibr['machinery'], 0.01);
+		self::assertSame(0.0, $ibr['other']);
+		self::assertSame(
+			['vehicle', 'real-estate', 'IT-hardware', 'machinery', 'other'],
+			array_keys($figures['totalRouAssetByClass'])
+		);
+		self::assertEqualsWithDelta(144000.0, array_sum($figures['maturityAnalysis']), 1.0);
+
+	}//end testEveryAssetClassCarriesItsOwnWeightedAverageIbr()
 }//end class

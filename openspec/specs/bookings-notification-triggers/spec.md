@@ -60,10 +60,14 @@ Each trigger type MUST carry an event payload containing:
 @e2e exclude covered in part by tests/Unit/Listener/BookingEventListenerRoutingTest.php::testARemovedBookingFiresTheCancelledTrigger (phpunit): a deleted booking object is routed as `cancelled`; cancellation by status change is not mapped by the listener
 
 #### Scenario: booking.reminder event fires on schedule
+@e2e exclude covered in part by tests/Unit/BackgroundJob/BookingReminderJobGoldenTest.php::testWindowsQueriesAndEvents (phpunit): the job queries the 24 hour window and fires `reminder` with `hoursUntilEvent` 24.0; the 09:00 to 10:00 times in the scenario are 25 hours apart, so only the 24 hour window itself is proven
 
-- **GIVEN** a booking scheduled for 2026-06-01 10:00
-- **WHEN** the background job runs at 2026-05-31 09:00 (24 hours before)
+- **GIVEN** a confirmed booking scheduled for 2026-06-01 10:00
+- **WHEN** the background job runs at 2026-05-31 10:00 (24 hours before)
 - **THEN** the `booking.reminder` event MUST be emitted with `hoursUntilEvent: 24`
+- **AND** a run at 2026-05-31 09:00 (25 hours before) MUST NOT emit a reminder for it, because the 24-hour window reads bookings 23.5 to 24.5 hours ahead
+
+@e2e exclude covered by tests/Unit/BackgroundJob/BookingReminderJobGoldenTest.php::testWindowsQueriesAndEvents (phpunit)
 
 ### REQ-BNT-002: Notification templates SHALL support variable substitution for booking context
 
@@ -223,12 +227,16 @@ The audit record MUST be tamper-evident (hash-chained per OR standard).
 - **WHEN** the send completes successfully
 - **THEN** an audit event MUST be recorded with status "sent", channel "email", sentAt timestamp
 
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (the sent row carries its status, channel and a sentAt timestamp) (phpunit)
+
 #### Scenario: Audit record logs failure reason
 @e2e exclude covered in part by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (phpunit): when every channel fails the row has status failed, failureReason and retryCount; the reason is the fixed text 'all channels exhausted', not the SMTP error, and the count is the number of channels tried
 
 - **GIVEN** a notification send fails (e.g., SMTP error)
 - **WHEN** all retry attempts are exhausted
 - **THEN** the audit event MUST record status "failed", failureReason: "SMTP connection timeout", retryCount: 3
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testADispatchFallsBackPerChannelAndAuditsTheOutcome (failureReason is the error the last channel returned) and tests/Unit/Service/BookingNotificationMailTest.php::testARefusedMailIsAuditedAsFailedAndNotRecorded (the mail server refusal is named) (phpunit)
 
 ### REQ-BNT-006: Rate-limiting SHALL prevent notification storms
 
@@ -249,6 +257,8 @@ queued for manual review.
 - **GIVEN** 10 notifications have been sent for booking X in the current hour
 - **WHEN** a new trigger fires for booking X
 - **THEN** the notification MUST be queued (not sent immediately) and flagged for admin review
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTriggersTest.php::testBookingHourLimitSuppressesSend (nothing is sent, a "queued" NotificationDelivery row is written and the warning names the booking and the trigger type) (phpunit)
 
 #### Scenario: Deduplication prevents double-sends
 

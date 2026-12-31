@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\HrmqCostRateAdapter;
 use OCA\Shillinq\Service\SubjectCostAggregator;
 use OCA\Shillinq\Service\SubjectCostService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -47,11 +49,11 @@ use RuntimeException;
  * so the bare word in a sentence parses as an annotation carrying no value and
  * warns once per test method in the class.
  *
- * @covers \OCA\Shillinq\Service\SubjectCostService
- * @uses \OCA\Shillinq\Service\SubjectCostAggregator
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\SubjectCostService::class)]
+#[UsesClass(\OCA\Shillinq\Service\SubjectCostAggregator::class)]
 class SubjectCostServiceTest extends TestCase {
 	/**
 	 * The filters the last findAll() received, for asserting the read is

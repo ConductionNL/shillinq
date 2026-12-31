@@ -225,6 +225,7 @@ Schema.org annotation: `schema:Invoice`.
 
 
 #### Scenario: Empty claim is rejected
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/ExpenseClaimGuardTest.php::testRequireCostCentresAndItemsDeniesEmptyClaim (phpunit) — the submit precondition requireCostCentresAndItems refuses a claim with no receipt, mileage or per-diem and permits one with a single item (testRequireCostCentresAndItemsPermitsAClaimWithOneItem) -->
 
 - **GIVEN** a claim with no receipts, mileage, or per-diem
 - **WHEN** the operator attempts to submit
@@ -353,6 +354,7 @@ Receipt capture in foreign currency MUST:
    submission date prevents rate retroactive changes).
 
 #### Scenario: Receipt in USD auto-converts to EUR
+@e2e exclude covered in part by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAUsdReceiptConvertsToTheEuroValueOfTheDay (phpunit: 108.00 USD at the day's rate of 1/1.08 gives 100.00 EUR, and a EUR receipt keeps its amount). Not asserted: that `exchangeRate` is recorded as 1.08
 
 - **GIVEN** multi-currency rates: 2026-06-01: EUR 1.00 = USD 1.08
 - **WHEN** a receipt with `amount: 108.00 USD` and `receiptDate: "2026-06-01"` is captured
@@ -396,6 +398,8 @@ not through app-local tables.
 - **WHEN** scanned for `lib/Db/` or `src/` code defining approval
   thresholds or escalation routing
 - **THEN** no such code SHALL exist outside `openregister` configuration.
+
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoExpenseCodeDefinesApprovalThresholdsOrEscalationRouting (phpunit)
 
 ### REQ-EC-011: Expense report aggregation SHALL group by category, cost centre, and date range
 
@@ -456,6 +460,8 @@ transition, not by imperative code.
   - Debit 4100 (Travel expense) CC100: €50
   - Debit 4300 (Mileage) CC200: €30
   - Credit 2100 (Expense payable): €80
+
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseExpenseClaimTest.php::testATwoLineClaimPostsTwoDebitLinesAndOneCredit (phpunit)
 
 ### REQ-EC-013: Manifest navigation SHALL include Receipts, Expense Claims, and Mileage Log
 

@@ -620,6 +620,25 @@ final class SettingsServiceSeedingTest extends TestCase {
 	}//end testLoadConfigurationLogsWarnings()
 
 	/**
+	 * A forced re-import imports with force set and reports success with the imported version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-administration/spec.md#scenario-operator-forces-a-configuration-re-import
+	 */
+	public function testForcedLoadImportsWithForceAndReportsTheImportedVersion(): void {
+		$config = $this->configService(result: ['version' => '2.0.0']);
+
+		$result = $this->makeService(configService: $config)->loadConfigurationForced();
+
+		self::assertTrue($result['success']);
+		self::assertSame('2.0.0', $result['version']);
+		self::assertTrue($config->lastCall['force']);
+		self::assertSame('shillinq', $config->lastCall['appId']);
+
+	}//end testForcedLoadImportsWithForceAndReportsTheImportedVersion()
+
+	/**
 	 * An empty import result is the version-unchanged skip, not a failure.
 	 *
 	 * @return void

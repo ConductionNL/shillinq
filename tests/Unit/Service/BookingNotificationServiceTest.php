@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Tests\Support\NewClientService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\BookingNotificationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
@@ -75,9 +76,9 @@ class BookingNotificationServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig
 			->method('getValueString')
@@ -510,10 +511,11 @@ class BookingNotificationServiceTest extends TestCase {
 	 */
 	public function testSendViaOpenconnectorReturnsFalseOnException(): void {
 		// phpcs:disable CustomSn.Functions.NamedParameters
-		$clientService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['newClient'])->getMock();
+		$clientService = new NewClientService(static function (): never {
+			throw new \RuntimeException('timeout');
+		});
 		$this->container->method('get')->willReturn($clientService);
 		// phpcs:enable CustomSn.Functions.NamedParameters
-		$clientService->method('newClient')->willThrowException(new \RuntimeException('timeout'));
 
 		$this->logger->expects(static::once())->method('warning');
 
@@ -525,7 +527,7 @@ class BookingNotificationServiceTest extends TestCase {
 			templateId: 'tmpl-1'
 		);
 
-		static::assertFalse(condition: $result);
+		static::assertSame(expected: 'timeout', actual: $result);
 	}//end testSendViaOpenconnectorReturnsFalseOnException()
 
 	/**
@@ -759,11 +761,11 @@ class BookingNotificationServiceTest extends TestCase {
 					return $this->client;
 				}//end newClient()
 			};
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->with('OCP\Http\Client\IClientService')->willReturn($clientService);
 			$service = new BookingNotificationService(container: $container, appConfig: $this->appConfig, logger: $this->logger, objectService: $this->createMock(ObjectServiceInterface::class));
 
-			self::assertSame($sent, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
+			self::assertSame($sent === true ? null : 'The sms adapter answered HTTP ' . $status, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
 			self::assertSame(
 				[
 					[
@@ -833,11 +835,10 @@ class BookingNotificationServiceTest extends TestCase {
 					};
 				}//end post()
 			};
-			$clientService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['newClient'])->getMock();
-			$clientService->method('newClient')->willReturn($client);
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$clientService = new NewClientService(static fn (): object => $client);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->willReturn($clientService);
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(type: LoggerInterface::class);
 			$logger->expects($outcome === 'failed' ? static::once() : static::never())->method('error')->with(
 				'Shillinq: all notification channels failed',
 				['bookingId' => 'b-1', 'recipient' => 'a@example.com']
@@ -857,6 +858,8 @@ class BookingNotificationServiceTest extends TestCase {
 			self::assertCount(1, $store->saves);
 			[$register, $schema, $row] = $store->saves[0];
 			self::assertSame(['shillinq', 'NotificationDelivery'], [$register, $schema]);
+			self::assertNotSame('', (string)$row['sentAt'], 'the audit row carries its sentAt timestamp');
+			self::assertNotFalse(\DateTimeImmutable::createFromFormat(\DATE_ATOM, (string)$row['sentAt']));
 			unset($row['sentAt']);
 			$expected = [
 				'triggerName' => 'Bevestiging',
@@ -870,7 +873,7 @@ class BookingNotificationServiceTest extends TestCase {
 				'retryCount' => 1,
 			];
 			if ($outcome === 'failed') {
-				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'all channels exhausted', 'retryCount' => 2]);
+				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'The sms adapter answered HTTP 503', 'retryCount' => 2]);
 			}
 
 			self::assertSame($expected, $row);

@@ -43,16 +43,10 @@ final class LegacyRegisterDuplicateDefinitionTest extends TestCase {
 	private const WAITING = [
 		'IbAangifteExport',
 		'IcpStatement',
-		'MatchingRule',
-		'Paragraaf',
-		'ReconciliationMatch',
-		'RepaymentInstallment',
-		'Reserve',
 		'SalesOrder',
 		'SalesOrderLine',
 		'VatCorrection',
 		'VatReturn',
-		'Voorziening',
 		'ZzpDeduction',
 	];
 

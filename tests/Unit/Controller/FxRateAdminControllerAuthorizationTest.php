@@ -14,15 +14,15 @@ use OCA\Shillinq\Settings\AdminSettings;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\Settings\IDelegatedSettings;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Nextcloud grants a delegated admin access by comparing the attribute's value
  * with the settings classes delegated to them, so it must name such a class.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class FxRateAdminControllerAuthorizationTest extends TestCase {
 
 	public function testTheImportStatusNamesTheDelegatableSettingsClass(): void {

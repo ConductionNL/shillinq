@@ -340,12 +340,12 @@ class RechtmatigheidWorkflowTest extends TestCase {
 		$deltaDeviation = (abs(($invoiceDeviation - $poAmount)) / $poAmount);
 
 		self::assertLessThanOrEqual(
-			expected: 0.10,
+			maximum: 0.10,
 			actual: $deltaClose,
 			message: 'Factuur within 10% must short-circuit re-toetsing per REQ-RV-008.'
 		);
 		self::assertGreaterThan(
-			expected: 0.10,
+			minimum: 0.10,
 			actual: $deltaDeviation,
 			message: 'Factuur > 10% delta must trigger re-toetsing per REQ-RV-008.'
 		);

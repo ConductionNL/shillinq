@@ -260,6 +260,8 @@ same register. The service and its read endpoint SHALL be delivered by the chain
 @e2e exclude a statement about the state of the head change when it merged, not a behaviour a test can drive today: the engine it waited for has since shipped as lib/Service/RevenueRecognitionService.php, so its second half no longer holds. What stays true, that SalesOrder and SalesOrderLine objects validate against the declared schemas the way OpenRegister validates a save, is asserted by tests/Unit/Register/SalesOrderRecognitionSchemaTest.php (phpunit).
 
 
+@e2e exclude a statement about the order the head change and the engine change shipped in, not behaviour a test can drive: the engine has shipped since, so "the figure is unavailable" no longer holds; the schema half (`SalesOrder` and `SalesOrderLine` stored through OpenRegister with no shillinq PHP) is checked by tests/Unit/Register/SalesOrderRecognitionSchemaTest.php (phpunit), the figure by tests/Unit/Recognition/RevenueRecognitionServiceTest.php (phpunit)
+
 - **WHEN** the head change is merged
 - **THEN** `SalesOrder` and `SalesOrderLine` objects can be created, read, and audit-trailed
   through OpenRegister with zero shillinq PHP, AND the recognized-recurring-revenue figure is
@@ -434,6 +436,8 @@ existing `EmuCalculator` guard precedent in the same register.
 #### Scenario: Schemas stay declarative; only recognition is code
 @e2e exclude an architecture constraint on the merged change (ADR-031), not user-visible behaviour. The recognition arithmetic and its endpoint are asserted by tests/Unit/Service/RevenueRecognitionCalculatorTest.php and tests/Unit/Controller/RecognitionControllerTest.php (phpunit); that no reducer was added to OpenRegister's aggregation core is a review matter in openregister, not a shillinq test. The spec names the service as OCA\Shillinq\Recognition\RevenueRecognitionService; it lives at OCA\Shillinq\Service\RevenueRecognitionService.
 
+
+@e2e exclude an architecture boundary (ADR-031 exception path) judged in review of the change, with no screen or request to drive; the schemas' declarative shape is read by tests/Unit/Register/SalesOrderRecognitionSchemaTest.php and the arithmetic by tests/Unit/Recognition/RevenueRecognitionServiceTest.php (phpunit); that OpenRegister's aggregation core gains no overlap reducer lives in the openregister repository and is not asserted here
 
 - **WHEN** this engine change is merged
 - **THEN** `SalesOrder` / `SalesOrderLine` storage, enums, lifecycle, audit and RBAC MUST remain

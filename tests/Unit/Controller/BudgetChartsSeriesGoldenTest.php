@@ -27,6 +27,7 @@ use OCA\Shillinq\Controller\BudgetChartsController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\BudgetChartSeriesService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -108,7 +109,6 @@ final class BudgetChartsSeriesGoldenTest extends TestCase {
 	/**
 	 * Each refusal answers its exact body.
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @param string|null          $user      Current user.
 	 * @param bool                 $canAccess Access result.
@@ -119,6 +119,7 @@ final class BudgetChartsSeriesGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusals(?string $user, bool $canAccess, array $params, int $status, string $error, array $calls): void {
 		$this->user = $user;
 		$this->canAccess = $canAccess;
