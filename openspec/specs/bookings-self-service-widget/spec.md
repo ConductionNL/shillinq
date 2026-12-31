@@ -104,6 +104,7 @@ All fields MUST use i18n strings (English and Dutch). The component MUST be acce
 - **THEN** the widget MUST POST appointment with startTime: "2026-05-22T09:45:00Z", endTime: "2026-05-22T10:30:00Z"
 
 #### Scenario: Widget prevents booking in the past
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::offers no date before today (vitest): on 2026-05-21 the date field the date step renders has `min="2026-05-21"`, so the browser's picker greys out 2026-05-20; the greyed-out look itself is the browser's and is not asserted
 
 - **GIVEN** today is 2026-05-21
 - **WHEN** customer attempts to select a past date (e.g., 2026-05-20)

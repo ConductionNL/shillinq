@@ -223,6 +223,17 @@ describe('SelfServiceWidget labels', () => {
 		expect(vm.errors.email).toBe('')
 	})
 
+	it('offers no date before today', async () => {
+		vi.useFakeTimers({ toFake: ['Date'] })
+		vi.setSystemTime(new Date('2026-05-21T09:30:00Z'))
+		try {
+			expect(widget().todayIso).toBe('2026-05-21')
+			expect(await render({ step: 'datetime' })).toContain('min="2026-05-21"')
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
 	it('shows the email error in the language of the supplied translations', () => {
 		const vm = widget({
 			customerName: 'Alice',
