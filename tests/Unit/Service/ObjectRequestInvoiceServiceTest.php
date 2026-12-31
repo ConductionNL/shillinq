@@ -410,6 +410,6 @@ final class ObjectRequestInvoiceServiceTest extends TestCase {
 			today: '2026-12-01'
 		);
 
-		self::assertSame($cases, $invoice['linkedObjects']);
+		self::assertSame(expected: $cases, actual: $invoice['linkedObjects']);
 	}//end testAnInvoiceNamesBothCasesOfItsRequest()
 }//end class
