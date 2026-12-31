@@ -26,6 +26,7 @@ values `reimbursable | pass-through`. The field is immutable after claim
 submission. Per ADR-031, the enum is purely declarative; no PHP service logic.
 
 #### Scenario: Expense is marked reimbursable
+@e2e exclude covered by tests/Unit/Service/ExpenseReimbursementOrPassthroughFragmentTest.php::testEveryExpenseLineTypeAcceptsBothSettlementModes (phpunit): the enum on every expense line type offers both values and a pass-through line can name its customer
 
 - **GIVEN** an `Expense` for travel mileage €50.00
 - **WHEN** the operator selects `settlementMode: reimbursable`
@@ -33,6 +34,7 @@ submission. Per ADR-031, the enum is purely declarative; no PHP service logic.
   SEPA notification.
 
 #### Scenario: Expense is marked pass-through
+@e2e exclude covered by tests/Unit/Service/ExpenseReimbursementOrPassthroughFragmentTest.php::testEveryExpenseLineTypeAcceptsBothSettlementModes (phpunit): the enum on every expense line type offers both values and a pass-through line can name its customer
 
 - **GIVEN** an `Expense` for a meal €35.00 for a client project
 - **WHEN** the operator selects `settlementMode: pass-through` and links to
