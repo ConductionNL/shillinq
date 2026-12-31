@@ -44,6 +44,7 @@ SHALL refuse new declarations on the projects it concerns.
 - **AND** a new declaration on either project is refused until the correction is booked
 
 #### Scenario: A small irregularity escalates without a reference
+@e2e exclude covered by tests/Unit/Lifecycle/EuFondsenGuardsTest.php::testIrregularityBelowThresholdEscalatesUnconditionally (phpunit; an irregularity below the threshold escalates with no external report reference; the test uses EUR 4,200, the scenario's EUR 2,000 sits under the same threshold)
 
 - **GIVEN** an irregularity of EUR 2,000
 - **WHEN** the controller escalates it
@@ -83,6 +84,7 @@ cent, or, when no variance is stored, the regular GL balance equals the EU
 administration balance to the cent. Any error in the check refuses the close.
 
 #### Scenario: A ledger with a variance stays open
+@e2e exclude covered by tests/Unit/Lifecycle/EuFondsenGuardsTest.php::testUnreconciledLedgerCannotClose and tests/Unit/Lifecycle/EuFondsenGuardsTest.php::testReconciledLedgerCanClose (phpunit; a ledger with a variance of 12.50 cannot close, one at 0.00 can). Not asserted: the ledger staying `active`, which is the engine's refusal
 
 - GIVEN a segregated ledger with a reconciliation variance of 0.01
 - WHEN a controller closes it
@@ -226,6 +228,7 @@ refused unless `eligibilityConfirmed` is true and an active rule for the project
 lists the expenditure's cost category. Any error in the check refuses the transition.
 
 #### Scenario: A cost category no ESF+ rule lists
+@e2e exclude covered by tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testNonEligibleCostCategoryCannotDeclare and tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testEligibleConfirmedExpenditureCanDeclare (phpunit; with an ESF+ rule listing personnel and external services, a capital expenditure cannot be declared; the positive case is tested on an ERDF rule listing external services, where a confirmed expenditure of that category can be declared)
 
 - GIVEN an ESF+ project whose only active rule lists personnel and external services
 - AND a confirmed travel expenditure on it

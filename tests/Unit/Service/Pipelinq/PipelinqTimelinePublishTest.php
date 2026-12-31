@@ -45,6 +45,7 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use Psr\Log\LogLevel;
 
 /**
  * Adapter publishTimelineEvent semantics: success / retry / breaker /
@@ -377,5 +378,40 @@ final class PipelinqTimelinePublishTest extends TestCase {
 		self::assertStringNotContainsString('NEVER-LOG-ME-1234567890', $haystack);
 
 	}//end testBearerTokenIsNeverLogged()
+
+	/**
+	 * Scenario: A failure is traceable without the token.
+	 *
+	 * A publish that fails on every attempt leaves a warning or error line, and no line holds the bearer token.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-pipelinq-integration/spec.md#scenario-a-failure-is-traceable-without-the-token
+	 */
+	public function testAFailedPublishIsLoggedAndNoLineHoldsTheToken(): void {
+		$dispatchLog = [];
+		$sleepCalls  = [];
+		$script      = [
+			$this->response(502),
+			$this->response(502),
+			$this->response(502),
+		];
+
+		$logger  = $this->recordingLogger();
+		$adapter = $this->buildAdapter($script, $dispatchLog, $sleepCalls, logger: $logger);
+
+		self::assertFalse($adapter->publishTimelineEvent(event: $this->sampleEvent()));
+
+		$failures = array_filter(
+			$logger->records,
+			static fn (array $record): bool => in_array($record['level'], [LogLevel::WARNING, LogLevel::ERROR], true)
+		);
+		self::assertNotEmpty($failures, 'the failed publish is logged');
+
+		foreach ($logger->records as $record) {
+			self::assertStringNotContainsString('NEVER-LOG-ME-1234567890', (string)json_encode($record));
+		}
+
+	}//end testAFailedPublishIsLoggedAndNoLineHoldsTheToken()
 
 }//end class

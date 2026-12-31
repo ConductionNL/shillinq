@@ -24,6 +24,7 @@ Geen enkele financiële entiteit mag zonder `administratie`-veld bestaan; querie
 respecteren altijd de actieve administratie-context.
 
 #### Scenario: User in context WERK-001 queries journaalposten
+@e2e exclude covered in part by tests/Unit/Service/AdministrationContextServiceTest.php::testTheAccessibleSetHoldsOnlyTheMembershipsOfTheUser (phpunit: the set a query is scoped to holds the user's own administrations and not another user's). Not asserted: the journal query itself, which an OpenRegister filter answers
 
 - **GIVEN** een gebruiker met toegang tot administraties WERK-001 en BEHEER-001
 - **WHEN** deze in context WERK-001 een journaalpost-query doet (filter by
@@ -31,6 +32,8 @@ respecteren altijd de actieve administratie-context.
 - **THEN** ziet deze uitsluitend journaalposten van WERK-001 en geen enkele van
   BEHEER-001; query result set is empty if administrationId is not in the active
   user's accessible administraties.
+
+@e2e exclude covered in part by tests/Unit/Service/AdministrationContextServiceTest.php::testTheAccessibleSetIsExactlyTheUsersOwnMemberships (phpunit: the accessible set is the user's own valid memberships, and an administration outside it, or another user's, is not accessible). Not asserted: the journal query itself, which OpenRegister filters; no shillinq code runs it
 
 #### Scenario: Masked 404 on unauthorized administratie access
 @e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
