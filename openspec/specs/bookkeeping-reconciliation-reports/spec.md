@@ -53,6 +53,7 @@ financial control artifact).
   statement line (UUID `line-bank-0042`)
 - **THEN** a `ReconciliationMatch` MUST record both UUIDs with
   `matchAlgorithm: "exact"` and `confidenceScore: 1.0`.
+- @e2e exclude covered in part by tests/Unit/Listener/ReconciliationMatchOutcomeTest.php::testAnAutomaticMatchIsRecordedAsExactWithBothIds (phpunit: a confirmed automatic match is stamped `matchAlgorithm: "exact"` with score 1.0 and carries the GL transaction id and the bank line id; with the algorithm changed it fails). Not covered: the open `BankReconciliation` session for the account and date, which needs OpenRegister
 
 ### REQ-REC-002: Statement balance verification SHALL be a precondition on `draft → in-progress` transition
 
@@ -188,6 +189,7 @@ Each classification MUST include an audit-trailed reason text (operator-supplied
 - **WHEN** the match event is received by T4
 - **THEN** a `ReconciliationMatch` MUST be recorded with `matchAlgorithm: "exact"`,
   `confidenceScore: 1.0`, and `manualOverride: false`.
+- @e2e exclude covered by tests/Unit/Listener/ReconciliationMatchOutcomeTest.php::testAnAutomaticMatchIsRecordedAsExactWithBothIds (phpunit: the stamp is `exact`, score 1.0 and `manualOverride: false`; the manual counterpart is testAManualConfirmationIsRecordedAsAManualOverride)
 
 ### REQ-REC-006: Reconciliation closure SHALL require operator verification of all unmatched items
 
