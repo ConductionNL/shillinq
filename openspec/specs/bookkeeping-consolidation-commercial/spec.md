@@ -220,6 +220,7 @@ On first consolidation of a newly acquired subsidiary, the system MUST compare t
 - The system computes goodwill €500,000, capitalises it under immateriële vaste activa, and starts a 10-year linear amortisation (`amortizationMethod=RJ-linear-10yr`).
 
 #### Scenario: Badwill is booked to the P&L
+@e2e exclude covered in part by tests/Unit/Scenario/ConsolidationGoodwillScenarioTest.php::testAPriceBelowFairValueGivesANegativeAmount (phpunit): a purchase price of 800k against a fair value of 1,000k gives a goodwill amount of -200k, the badwill figure. Not asserted here: booking it as a bate in the year of acquisition
 
 **GIVEN:**
 - The same acquisition but purchase price €800k and fair value €1,000k.

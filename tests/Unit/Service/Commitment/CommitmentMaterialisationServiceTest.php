@@ -28,6 +28,7 @@ use OCA\Shillinq\Service\Commitment\CommitmentMaterialisationService;
 use OCA\Shillinq\Kernel\Exception\InsufficientCommitmentBudgetException;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCA\Shillinq\Tests\Support\BacksObjectService;
+use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -341,6 +342,51 @@ class CommitmentMaterialisationServiceTest extends TestCase {
 		self::assertSame(7500000, $ruleSaves[0][1]['amount_excl_vat']);
 
 	}//end testPurchaseOrderApprovalMaterialisesCommitment()
+
+	/**
+	 * A commitment materialised from an approved order triggers the rechtmatigheid
+	 * toetsing at once, for the same source reference as the order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md#scenario-toetsing-fires-on-a-system-materialised-commitment
+	 */
+	public function testMaterialisationTriggersTheToetsingForTheOrdersSourceReference(): void {
+		$service = $this->buildService(
+			[
+				'Commitment' => [],
+				'CommitmentLine' => [],
+				'CommitmentBudget' => [$this->budget()],
+				'SpendingMandate' => [
+					[
+						'administrationId' => 'adm-1',
+						'mandateCode' => 'M-INKOOP-50K',
+						'maximumAmount' => 10000000,
+						'kind_commitment' => ['purchase_order'],
+						'is_override' => false,
+						'valid_from' => '2020-01-01',
+						'valid_to' => '2999-12-31',
+					],
+				],
+				'PurchaseOrderLine' => [$this->purchaseOrderLine()],
+			]
+		);
+
+		$dispatched = [];
+		$this->dispatcher->method('dispatch')->willReturnCallback(
+			static function (string $name, GenericEvent $event) use (&$dispatched): void {
+				$dispatched[] = [$name, $event->getArguments()];
+			}
+		);
+
+		$service->materialiseFromPurchaseOrder(purchaseOrder: $this->purchaseOrder());
+
+		self::assertCount(expectedCount: 1, haystack: $dispatched);
+		self::assertSame(expected: CommitmentMaterialisationService::EVENT_COMMITMENT_CREATED, actual: $dispatched[0][0]);
+		self::assertSame(expected: 'PO-2026-0207', actual: $dispatched[0][1]['sourceReference']);
+		self::assertSame(expected: 'adm-1', actual: $dispatched[0][1]['administrationId']);
+
+	}//end testMaterialisationTriggersTheToetsingForTheOrdersSourceReference()
 
 	/**
 	 * REQ-VPL-010: materialisation is idempotent — a repeated approval for
