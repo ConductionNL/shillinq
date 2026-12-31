@@ -202,6 +202,7 @@ REQ-RV-005 aggregation). This requirement adds only the linkage; it does not
 modify the toetsing engine.
 
 #### Scenario: Toetsing fires on a system-materialised commitment
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testMaterialisationTriggersTheToetsingForTheOrdersSourceReference (phpunit): materialising a commitment from approved order PO-2026-0207 dispatches the rechtmatigheid commitment-created trigger once, with that order as its source reference
 
 - GIVEN a PO approval that materialises a `Verplichting` of EUR 75.000
 - WHEN the commitment is created
