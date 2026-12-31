@@ -307,6 +307,7 @@ last valid result.
 - THEN the page shows the VIES result and the date it was checked
 
 #### Scenario: VIES is down
+@e2e exclude proven in part by tests/Unit/Service/ViesServiceTest.php::testValidateReusesPriorValidOnOutage and ::testValidateOutageWithoutPriorIsNotValid (phpunit): on an outage the result is flagged `outage` and carries the last valid check or none. Not asserted: the page text "not reachable" and the date shown, which are on the customer and supplier pages
 
 - GIVEN a supplier whose number was valid ten days ago and VIES is unreachable
 - WHEN the bookkeeper presses Check VAT number
@@ -344,6 +345,7 @@ for an EU supply or AE for a domestic reverse charge in its UBL, and the app
 SHALL refuse to issue such an invoice without the buyer's VAT number.
 
 #### Scenario: A bookkeeper issues an invoice to a Belgian business
+@e2e exclude covered by tests/Unit/Service/Tax/ReverseChargeNoticeTest.php::testThePdfPrintsTheNoticeAndTheBuyerNumber and ::testTheUblCarriesCategoryKTheReasonAndTheBuyerNumber (phpunit; the invoice HTML prints "Btw verlegd" with BE0123456749 and the UBL carries tax category K at 0% with the buyer's number; the PDF download is not clicked here)
 
 - GIVEN a draft invoice to Brouwerij Het Anker BV with VAT number BE0123456749 and a line with the tariff "levering binnen de EU, btw verlegd"
 - WHEN the bookkeeper issues it and downloads the PDF
@@ -351,6 +353,7 @@ SHALL refuse to issue such an invoice without the buyer's VAT number.
 - AND the UBL line carries tax category K at 0%
 
 #### Scenario: A missing VAT number is refused
+@e2e exclude proven in part by tests/Unit/Service/ArInvoiceIcpPdfRendererTest.php::testRenderIcpInvoiceWithoutBuyerVatIdThrows (phpunit): rendering an ICP invoice without the buyer's VAT number throws the `icp.invoice.vatid.missing` error. Not asserted: the refusal on issuing from the page or its wording "the buyer's VAT number is required for reverse charge"
 
 - GIVEN the same invoice for a customer without a VAT number
 - WHEN the bookkeeper issues it

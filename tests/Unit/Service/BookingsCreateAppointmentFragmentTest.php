@@ -186,4 +186,27 @@ final class BookingsCreateAppointmentFragmentTest extends TestCase {
 		self::assertCount($objectCountBefore + 2, $merged['objects'], 'Two seed objects must be appended');
 
 	}//end testFragmentMergesAdditivelyOntoMonolith()
+	/**
+	 * Scenario: Admin retrieves existing appointments via the OpenRegister API.
+	 *
+	 * The Appointment schema is declared in the register fragment, and no GET route of the app lists appointments,
+	 * so a listing goes through OpenRegister's object API with no bookings controller in the call path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-create-appointment/spec.md#scenario-admin-retrieves-existing-appointments-via-the-openregister-api
+	 */
+	public function testAppointmentsAreListedThroughTheRegisterAndNoLocalRouteListsThem(): void {
+		$fragment = json_decode((string)file_get_contents($this->fragmentPath), true);
+		self::assertArrayHasKey('Appointment', $fragment['components']['schemas']);
+		self::assertSame('object', $fragment['components']['schemas']['Appointment']['type']);
+
+		$routes = (string)file_get_contents(__DIR__ . '/../../../appinfo/routes.php');
+		preg_match_all('/\[[^\[\]]*\'url\'\s*=>\s*\'([^\']*)\'[^\[\]]*\'verb\'\s*=>\s*\'GET\'[^\[\]]*\]/', $routes, $matches);
+		self::assertNotEmpty($matches[1], 'the GET routes are read');
+		foreach ($matches[1] as $url) {
+			self::assertDoesNotMatchRegularExpression('#/appointments/?$#i', $url, "$url lists appointments next to the register");
+		}
+	}//end testAppointmentsAreListedThroughTheRegisterAndNoLocalRouteListsThem()
+
 }//end class
