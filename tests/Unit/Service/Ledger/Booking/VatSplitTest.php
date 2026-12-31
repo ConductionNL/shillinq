@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * A line amount splits into net and VAT in whole cents, rounded half away from zero.
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(VatSplit::class)]
 final class VatSplitTest extends TestCase {
