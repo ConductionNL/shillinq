@@ -288,6 +288,42 @@ final class InvoiceGenerationRechargeTest extends TestCase {
 	}//end testATimeEntryOfAPostedInvoiceIsNotBilledAgain()
 
 	/**
+	 * Scenario "Validate Prevents Double-Invoicing" of invoice-from-time-and-expense: only the time
+	 * entry a posted invoice already bills is named in the refusal, the new one is not, and no
+	 * invoice is created.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheOverlappingTimeEntryIsNamedInTheRefusal(): void {
+		$this->store->saveObject(
+			object: ['id' => 'inv-2026-001', 'administrationId' => 'adm-kade', 'status' => 'posted', 'timeEntryIds' => ['te-0', 'te-1']],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'BillableInvoice'))
+		);
+		$request = InvoiceGenerationRequest::fromArray(
+			'adm-kade',
+			[
+				'billingModel' => 't_and_m',
+				'customerId' => 'anker',
+				'fromDate' => '2026-10-01',
+				'toDate' => '2026-10-31',
+				'timeEntryIds' => ['te-1', 'te-3'],
+				'rateCardId' => 'rc-standaard',
+			]
+		);
+
+		try {
+			$this->service->draftInvoice($request);
+			self::fail('An overlapping time entry must be refused.');
+		} catch (RuntimeException $refusal) {
+			self::assertStringContainsString('inv-2026-001', $refusal->getMessage());
+			self::assertStringContainsString('te-1', $refusal->getMessage());
+			self::assertStringNotContainsString('te-3', $refusal->getMessage());
+		}
+
+		self::assertSame(['BillableInvoice'], array_column($this->store->saved, 'schema'));
+	}//end testOnlyTheOverlappingTimeEntryIsNamedInTheRefusal()
+
+	/**
 	 * Posting the invoice that holds every pass-through item closes the claim.
 	 *
 	 * @return void
