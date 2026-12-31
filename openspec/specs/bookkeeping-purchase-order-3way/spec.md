@@ -494,6 +494,8 @@ MUST be refused for an invoice with a line linked to a purchase order.
 
 #### Scenario: An order-backed invoice keeps the three-way match
 
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceBookingGuardTest.php::testAnOrderLinkedLineIsRefused (phpunit)
+
 - GIVEN a received invoice whose line links to purchase order PO-2026-031
 - WHEN the bookkeeper presses Book without order
 - THEN the transition is refused with a message naming PO-2026-031 and the three-way match
