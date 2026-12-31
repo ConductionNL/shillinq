@@ -99,7 +99,7 @@ interface BankLine {
 	statementId: string
 	amount: number
 	remittanceInfo?: string
-	matchState?: string
+	status?: string
 	'@self'?: { id?: string }
 }
 
@@ -465,8 +465,8 @@ test.describe('receivables-object-request-settlement: bank match', () => {
 		expect(cents(transfers[0].amount)).toBe(8500)
 		expect(
 			(await getObject<BankLine>(request, 'BankStatementLine', idOf(line)))
-				.matchState,
-		).toBe('confirmed')
+				.status,
+		).toBe('matched')
 	})
 
 	test('a partial amount waits for the bookkeeper @spec REQ-ORS-003', async ({

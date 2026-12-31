@@ -184,6 +184,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-a-non-https-address-is-refused
+	 * @spec openspec/specs/portal-payment-initiation/spec.md#scenario-an-operator-points-the-checkout-back-at-the-portal
 	 */
 	public function testThePortalReturnAddressIsStoredOnlyWhenHttps(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);

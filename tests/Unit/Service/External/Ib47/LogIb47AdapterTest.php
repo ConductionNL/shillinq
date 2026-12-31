@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\Ib47;
 
 use OCA\Shillinq\Service\External\Ib47\LogIb47Adapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Service\External\Ib47\LogIb47Adapter
- * @uses \OCA\Shillinq\Service\External\Ib47\Ib47SubmissionResult
- */
+#[CoversClass(\OCA\Shillinq\Service\External\Ib47\LogIb47Adapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Ib47\Ib47SubmissionResult::class)]
 final class LogIb47AdapterTest extends TestCase {
 
 	/**

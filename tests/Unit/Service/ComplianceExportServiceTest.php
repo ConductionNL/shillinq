@@ -290,13 +290,13 @@ final class ComplianceExportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExportRequestIsRecordedAsARegisterEvent(): void {
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(type: RegisterMapper::class);
 		$register = new Register();
 		$register->setId(7);
 		$registerMapper->expects(self::once())->method('find')->with('shillinq')->willReturn($register);
 
 		$recorded = null;
-		$auditTrailMapper = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$auditTrailMapper = $this->createMock(type: AuditTrailMapper::class);
 		$auditTrailMapper->expects(self::once())->method('recordRegisterEvent')->willReturnCallback(
 			static function (RegisterAuditEvent $event) use (&$recorded): object {
 				$recorded = $event;
@@ -304,7 +304,7 @@ final class ComplianceExportServiceTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[RegisterMapper::class, $registerMapper],
@@ -312,14 +312,14 @@ final class ComplianceExportServiceTest extends TestCase {
 			]
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 
 		$service = new ComplianceExportService(
 			container: $container,
 			appConfig: $appConfig,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			userSession: $this->createMock(type: IUserSession::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$service->recordExportRequest(scope: 'all', format: 'csv', uid: 'auditor-alice');

@@ -32,11 +32,10 @@ use OCA\Shillinq\PaymentRun\PaymentRunProviderSubmission;
 use OCA\Shillinq\PaymentRun\PaymentRunReconciliationService;
 use OCA\Shillinq\PaymentRun\PaymentRunContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\PaymentRun\PaymentRunContractRegistrar
- */
+#[CoversClass(\OCA\Shillinq\PaymentRun\PaymentRunContractRegistrar::class)]
 final class PaymentRunContractRegistrarTest extends TestCase {
 	/**
 	 * Every PaymentRun contract is aliased to exactly its implementation.

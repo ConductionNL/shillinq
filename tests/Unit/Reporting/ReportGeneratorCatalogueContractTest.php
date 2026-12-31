@@ -47,32 +47,34 @@ use OCA\Shillinq\Reporting\Generator\VatReturnReportGenerator;
 use OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator;
 use OCA\Shillinq\Reporting\ReportCatalogue;
 use OCA\Shillinq\Reporting\ReportGeneratorInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every concrete generator answers one catalogue entry, in formats it offers.
- *
- * @covers \OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\GirXmlGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\IcpReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\Iv3ReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\RuleAuditReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\SaftReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\SbrXbrlReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\SubjectCostsPerTypeReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\VatReturnReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
- * @uses   \OCA\Shillinq\Reporting\ReportCatalogue
- * @uses \OCA\Shillinq\Reporting\Generator\CbcXmlGenerator
- * @uses \OCA\Shillinq\Reporting\Generator\Ib47StatementReportGenerator
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\GirXmlGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\IcpReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\Iv3ReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\RuleAuditReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\SaftReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\SbrXbrlReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\SubjectCostsPerTypeReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\VatReturnReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportCatalogue::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\CbcXmlGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\Ib47StatementReportGenerator::class)]
 class ReportGeneratorCatalogueContractTest extends TestCase {
 
 	/**
@@ -142,10 +144,10 @@ class ReportGeneratorCatalogueContractTest extends TestCase {
 	 *
 	 * @param class-string<ReportGeneratorInterface> $class The generator.
 	 *
-	 * @dataProvider generators
 	 *
 	 * @return void
 	 */
+	#[DataProvider('generators')]
 	public function testTheGeneratorAnswersACatalogueEntryInItsFormats(string $class): void {
 		$entry = ReportCatalogue::byId($class::reportType());
 		self::assertNotNull($entry, $class::reportType() . ' is not in the catalogue');

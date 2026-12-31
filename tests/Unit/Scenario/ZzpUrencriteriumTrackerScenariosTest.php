@@ -30,7 +30,7 @@ use OCA\Shillinq\Guard\UrenDagregistratieGuard;
 use OCA\Shillinq\Guard\UrencriteriumYearGuard;
 use OCA\Shillinq\Service\GrotendeelsCriteriumService;
 use OCA\Shillinq\Service\UrenNormDeterminationService;
-use OCA\Shillinq\Service\UrenPrognoseService;
+use OCA\Shillinq\Service\HoursForecastService;
 use OCA\Shillinq\Service\UrenTallyService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -154,6 +154,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * and the recalculated forecast carries them.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#tally-na-dagregistratie
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-tally-na-dagregistratie
 	 *
 	 * @return void
 	 */
@@ -168,10 +170,10 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 
 		self::assertSame(8.5, ($after['currentHours'] - $before['currentHours']));
 
-		$forecast = new UrenPrognoseService(logger: $logger);
+		$forecast = new HoursForecastService(logger: $logger);
 		$input = ['asOf' => '2026-05-21', 'calendarYear' => 2026, 'dailyTallies' => $this->steadyTallies('2026-05-21', 5.0), 'purposeNorm' => 1225];
-		$old = $forecast->bouwPrognose(input: ($input + ['currentHours' => $before['currentHours']]));
-		$new = $forecast->bouwPrognose(input: ($input + ['currentHours' => $after['currentHours']]));
+		$old = $forecast->buildForecast(input: ($input + ['currentHours' => $before['currentHours']]));
+		$new = $forecast->buildForecast(input: ($input + ['currentHours' => $after['currentHours']]));
 
 		self::assertEqualsWithDelta(8.5, ($new['totalForecast'] - $old['totalForecast']), 0.001);
 
@@ -185,7 +187,7 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * @return void
 	 */
 	public function testAugustPrognoseIs25PercentUnderAverage(): void {
-		$result = (new UrenPrognoseService(logger: $this->createMock(LoggerInterface::class)))->bouwPrognose(
+		$result = (new HoursForecastService(logger: $this->createMock(LoggerInterface::class)))->buildForecast(
 			input: [
 				'asOf' => '2026-06-30',
 				'calendarYear' => 2026,
@@ -277,6 +279,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * applicable, and the standard category set ships with the register.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#initialisatie-reguliere-ib-ondernemer
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-initialisatie-reguliere-ib-ondernemer
 	 *
 	 * @return void
 	 */
@@ -303,6 +307,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * category carries the HR 1996 grondslag.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#acquisitietijd-zonder-cap
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-acquisitietijd-zonder-cap
 	 *
 	 * @return void
 	 */
@@ -323,6 +329,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * evidence is attached, and the category is marked evidence-required.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scholing-met-bewijsvereiste
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-scholing-met-bewijsvereiste
 	 *
 	 * @return void
 	 */
@@ -346,6 +354,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * "Backfill T+5 dagen".
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#backfill-5-dagen-geleden
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-backfill-5-dagen-geleden
 	 *
 	 * @return void
 	 */
@@ -371,6 +381,8 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * the entry carries its own backfill label.
 	 *
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#backfill-6-weken-geleden
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-backfill-6-weken-geleden
 	 *
 	 * @return void
 	 */

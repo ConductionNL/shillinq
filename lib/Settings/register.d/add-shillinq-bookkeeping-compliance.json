@@ -498,6 +498,12 @@
                         "description": "Docudesk FK URI (PDF invoice) per bookkeeping-document-attachment-integration.",
                         "title": "Source Document URI"
                     },
+                    "legacySourceDocumentUri": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Earlier source document link",
+                        "description": "A docudesk://files/... link this record held before sourceDocumentUri took the attachment form, kept here by the upgrade when it could not map the link to an attachment."
+                    },
                     "sourceDocumentApp": {
                         "type": "string",
                         "enum": ["docudesk", "external"],
@@ -654,7 +660,7 @@
                 "x-openregister-aggregations": {
                     "arAging": {
                         "label": "AR Aging",
-                        "description": "Groups open AR invoices by customer and aging bucket. Excludes paid and written-off invoices.",
+                        "description": "Groups open AR invoices by customer and aging bucket. Excludes paid and written-off invoices. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
                         "register": "shillinq",
                         "schema": "ARInvoice",
                         "filter": {
@@ -943,6 +949,12 @@
                         "description": "Docudesk FK URI for the original bank-statement file (consume bookkeeping-document-attachment-integration).",
                         "title": "Source Document URI"
                     },
+                    "legacySourceDocumentUri": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Earlier source document link",
+                        "description": "A docudesk://files/... link this record held before sourceDocumentUri took the attachment form, kept here by the upgrade when it could not map the link to an attachment."
+                    },
                     "sourceDocumentApp": {
                         "type": "string",
                         "enum": ["docudesk", "external"],
@@ -1043,7 +1055,7 @@
                         }
                     }
                 },
-                "version": "0.3.0"
+                "version": "0.3.1"
             },
             "BankStatementLine": {
                 "slug": "BankStatementLine",
@@ -1064,7 +1076,8 @@
                     "valueDate",
                     "amount",
                     "currency",
-                    "status"
+                    "status",
+                    "administrationId"
                 ],
                 "properties": {
                     "lineId": {
@@ -1163,7 +1176,33 @@
                         "nullable": true,
                         "description": "FK to ReconciliationMatch.matchId once matched.",
                         "title": "Reconciliation Match ID"
+                    },
+                    "administrationId": {
+                        "type": "string",
+                        "description": "FK to the Administration owning this line (inherited from the statement).",
+                        "title": "Administration ID"
+                    },
+                    "reference": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Payment reference (invoice number, kenmerk) as the bank reported it.",
+                        "title": "Reference"
                     }
+                },
+                "authorization": {
+                    "create": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer"
+                    ],
+                    "read": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer",
+                        "shillinq_auditor"
+                    ],
+                    "update": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer"
+                    ]
                 },
                 "x-openregister-lifecycle": {
                     "field": "status",
@@ -1285,6 +1324,19 @@
                         "description": "Per-rule confidence score in [0,1] surfaced on emitted ReconciliationMatch candidates. Used by the UI to rank suggestions.",
                         "title": "Confidence Score"
                     },
+                    "description": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Optional operator-authored description of the rule's purpose.",
+                        "title": "Description"
+                    },
+                    "targetGlAccount": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Optional GL account code that matched bank lines are categorised to (used with targetType gl-transaction). This is the target a history-based rule suggestion proposes.",
+                        "example": "4000",
+                        "title": "Target GL Account"
+                    },
                     "predicates": {
                         "type": "array",
                         "description": "Ordered array of predicate objects. Predicates in the same rule MUST be combined with logical AND; cross-rule combinations are handled by priority ordering.",
@@ -1301,6 +1353,7 @@
                                         "amount-range",
                                         "reference-match",
                                         "counterparty-fuzzy",
+                                        "counterparty-iban",
                                         "date-window",
                                         "exact",
                                         "contains",
@@ -1314,6 +1367,12 @@
                                     "nullable": true,
                                     "description": "Which BankStatementLine field to match on (e.g. remittanceInfo, amount, counterpartyIban, counterpartyName). Optional when op carries an implicit field (e.g. exact-amount → amount).",
                                     "title": "Field"
+                                },
+                                "iban": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "For counterparty-iban: the counterparty IBAN matched case-insensitively against the bank line's counterpartyIban.",
+                                    "title": "IBAN"
                                 },
                                 "amount": {
                                     "type": "number",
@@ -1380,12 +1439,42 @@
                         },
                         "title": "Predicates"
                     }
+                },
+                "x-openregister-lifecycle": {
+                    "stateField": "lifecycleState",
+                    "states": ["active", "disabled", "archived"],
+                    "transitions": {
+                        "disable": {
+                            "from": "active",
+                            "to": "disabled",
+                            "trigger": "operator-action",
+                            "description": "Temporarily suspend rule evaluation."
+                        },
+                        "reactivate": {
+                            "from": "disabled",
+                            "to": "active",
+                            "trigger": "operator-action",
+                            "description": "Reactivate a disabled rule."
+                        },
+                        "archive": {
+                            "from": ["active", "disabled"],
+                            "to": "archived",
+                            "trigger": "operator-action",
+                            "description": "Permanently retire the rule."
+                        }
+                    }
+                },
+                "authorization": {
+                    "create": ["shillinq_bookkeeper", "shillinq_treasurer"],
+                    "read": ["shillinq_bookkeeper", "shillinq_treasurer", "shillinq_auditor"],
+                    "update": ["shillinq_bookkeeper", "shillinq_treasurer"],
+                    "delete": ["shillinq_bookkeeper"]
                 }
             },
             "ReconciliationMatch": {
                 "slug": "ReconciliationMatch",
                 "icon": "LinkVariant",
-                "version": "0.3.0",
+                "version": "0.3.1",
                 "title": "Reconciliation Match",
                 "description": "A candidate or confirmed match between a bank statement line and an AR/AP invoice, journal, or suspense routing. Emitted by the matching aggregation (confidence=auto) or operator-created (confidence=manual); the operator confirms or rejects. Confirmed matches emit a `reconciliation-match-confirmed` event consumed by AR/AP invoice lifecycles. V0.2.0 (receivables-object-request-settlement) adds matchType payment-request: a line that quotes an object payment request's paymentReference.",
                 "x-schema-org": "schema:Action",
@@ -1520,6 +1609,25 @@
                         "nullable": true,
                         "title": "Payment posting finding",
                         "description": "Why the payment of this match was not posted, for example an account without a ledger. The match stays confirmed."
+                    },
+                    "isPartial": {
+                        "type": "boolean",
+                        "default": false,
+                        "title": "Is Partial",
+                        "description": "Same as partial: true when the bank line pays less than the target total. The settlement code reads either name."
+                    },
+                    "matchingRuleId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true,
+                        "title": "Matching Rule ID",
+                        "description": "The MatchingRule that produced this candidate."
+                    },
+                    "administrationId": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Administration ID",
+                        "description": "The Administration that owns this match."
                     }
                 },
                 "x-openregister-lifecycle": {
@@ -1635,6 +1743,21 @@
                             "description": "When autoConfirm is true the emitted ReconciliationMatch is created with status=confirmed directly, triggering the reconciliation-match-confirmed event consumed by AR/AP invoice lifecycles."
                         }
                     }
+                },
+                "authorization": {
+                    "create": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer"
+                    ],
+                    "read": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer",
+                        "shillinq_auditor"
+                    ],
+                    "update": [
+                        "shillinq_bookkeeper",
+                        "shillinq_treasurer"
+                    ]
                 }
             }
         }

@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting\Generator;
 
 use OCA\Shillinq\Reporting\Generator\SbrXbrlReportGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Without a named statement and without a period there is no statement to export.
- *
- * @covers \OCA\Shillinq\Reporting\Generator\SbrXbrlReportGenerator
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\SbrXbrlReportGenerator::class)]
 final class SbrXbrlReportGeneratorCoverageTailTest extends TestCase {
 
 	/**

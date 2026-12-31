@@ -250,6 +250,9 @@ class PaymentRunExportServiceTest extends TestCase {
 	 * exportedFileRef / exportedAt and requests approved → exported.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-a-run-with-no-blocked-line-exports-as-before
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-paymentrun-transitions-to-exported
 	 */
 	public function testApprovedRunExportsAndTransitions(): void {
 		$captured = [];
@@ -277,6 +280,8 @@ class PaymentRunExportServiceTest extends TestCase {
 	 * ERROR: a non-approved (draft) run is rejected without rendering a file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-export-rejected-before-approval
 	 */
 	public function testDraftRunIsRejected(): void {
 		$captured = [];
@@ -452,6 +457,8 @@ class PaymentRunExportServiceTest extends TestCase {
 	 * bank file of the refused run is removed again so nobody uploads it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-control-guards/spec.md#scenario-an-invoice-already-queued-in-another-batch-is-blocked-at-export
 	 */
 	public function testARefusedSaveIsReportedAndTheBankFileRemoved(): void {
 		// The shape MagicMapper throws after LifecycleValidationListener::reject().

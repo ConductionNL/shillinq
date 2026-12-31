@@ -28,15 +28,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\Import;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Import\SourceRefLedger;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The references, hashes and classification of SourceRefLedger.
- *
- * @covers \OCA\Shillinq\Service\Import\SourceRefLedger
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\SourceRefLedger::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub::class)]
 final class SourceRefLedgerTest extends TestCase {
 
 	/**

@@ -31,7 +31,9 @@ use OCA\Shillinq\Reporting\Generator\SaftReportGenerator;
 use OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator;
 use OCA\Shillinq\Reporting\ReportSection;
 use OCA\Shillinq\Service\RuleAuditService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -42,16 +44,16 @@ use Stringable;
 /**
  * Audit file and management letter golden tests.
  *
- * @covers \OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\SaftReportGenerator
- * @covers \OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
- * @uses   \OCA\Shillinq\Reporting\ReportSection
- * @uses   \OCA\Shillinq\Reporting\ReportTable
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\SaftReportGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportSection::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportTable::class)]
 final class AuditFileReportGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/audit-file-report-golden.json';

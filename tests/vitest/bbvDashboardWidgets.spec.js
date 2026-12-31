@@ -250,7 +250,7 @@ describe('BBVProgrammeTable', () => {
 			programmeCode: 'P1',
 		})
 		expect(table.$router.push).toHaveBeenCalledWith({
-			name: 'BudgetMappingDetail',
+			name: 'BudgetBBVMappingDetail',
 			params: { id: 'P1' },
 		})
 	})

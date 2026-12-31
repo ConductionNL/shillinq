@@ -18,6 +18,7 @@ Dutch name: Consolidatiegroep-definitie.
 The system MUST allow a user (typically accountant or controller) to create a consolidation group by selecting the parent administration, adding one or more subsidiary administrations with eigendomspercentage and consolidatiemethode, and recording reporting parameters (reporting currency, reporting framework RJ217/IFRS10, uniform fiscal-year end). The consolidation method per entity MUST be consistent with the ownership percentage (integral for controlling >50%, proportional for a ~50% joint venture, equity for a <50% associate; RJ 217 §4-7 / IFRS 10 §19). Divergent fiscal years between entities MUST be flagged for harmonisation.
 
 #### Scenario: Create a 100%-subsidiary group
+@e2e exclude covered in part by tests/Unit/Lifecycle/ConsolidationGuardTest.php::testGroupWithParentCanActivate and ::testGroupWithoutParentCannotActivate and ::testIntegralMethodConsistentWithControl (phpunit: a group activates only with a parent, and the integral method fits a controlling stake). Not covered: the group overview with its three entity blocks.
 
 **GIVEN:**
 - Three administrations exist in Shillinq (Holding BV, Werk BV, Vastgoed BV).
@@ -29,6 +30,7 @@ The system MUST allow a user (typically accountant or controller) to create a co
 - The group is created (`state=active` after activation), all three entities are linked with consolidationMethod `integral`, and the group overview shows three entity blocks under the parent.
 
 #### Scenario: Joint-venture entity uses the equity method
+@e2e exclude covered in part by tests/Unit/Lifecycle/ConsolidationGuardTest.php::testEquityMethodConsistentWithAssociate and ::testProportionalMethodConsistentWithJointVenture (phpunit: ConsolidationGuard::canActivateEntity accepts the method that fits the ownership percentage). Not covered: that consolidation then includes only the proportional result and the equity boekwaarde.
 
 **GIVEN:**
 - The user defines a group with a joint-venture subsidiary (50% belang).
@@ -40,6 +42,8 @@ The system MUST allow a user (typically accountant or controller) to create a co
 - The system registers it as a geassocieerde deelneming; consolidation includes only the proportional result and the equity-method boekwaarde, not the individual balansposten. `ConsolidationGuard::canActivateEntity` enforces method/ownership consistency.
 
 #### Scenario: Divergent fiscal year is flagged
+@e2e exclude spec drift, found by reading the code: `fiscalYearEnd` is a field of the group, but nothing compares an entity's boekjaar with it or warns when they differ. Needs a story of its own
+
 
 **GIVEN:**
 - The user adds a subsidiary whose boekjaar diverges from the moeder (gebroken vs kalender).
@@ -57,6 +61,8 @@ Dutch name: Aggregatie per-administratie balans + V&W.
 For a chosen consolidation period the system MUST fetch the individual balances and winst-en-verliesrekeningen of all active group entities (`firstConsolidationDate ≤ periodEnd`), harmonise to the reporting currency and the group RGS chart, and aggregate to a pre-elimination total (a classic consolidation werkpapier with a column per entity plus a subtotal). The `ConsolidationPeriod.totalEliminationCount` and `totalEliminationAmount` are declarative aggregations over `EliminationEntry`. The consolidated balance MUST satisfy `totalAssets = totalLiabilities + totalEquity`.
 
 #### Scenario: Three EUR entities aggregate to a subtotal
+@e2e exclude covered in part by tests/Unit/Service/ConsolidationRunServiceTest.php::testAGroupOfTwoAdministrationsIsConsolidated (phpunit: the run sums the entities' balances into the group totals, here for two administrations). Not covered: the four-column werkpapier view, which is a screen
+
 
 **GIVEN:**
 - "Acme Group" with three entities, all in EUR; consolidation requested for 2025.
@@ -68,6 +74,8 @@ For a chosen consolidation period the system MUST fetch the individual balances 
 - A werkpapier with four columns (Holding BV, Werk BV, Vastgoed BV, Subtotaal-pre-eliminatie) is shown; each row is an RGS-rapportageregel; the subtotal equals the sum of the three entity columns.
 
 #### Scenario: Divergent chart of accounts is mapped
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingConsolidationCommercialScenariosTest.php::testALocalAccountIsMappedToTheGroupAccount and ::testAnUnknownAccountIsReportedAsUnmapped (phpunit: 4310 maps to 6210 and an account without a rule is reported as unmapped). Not covered: the exception queue; the mapping service only returns the unmapped list, nothing stores it as a queue
+
 
 **GIVEN:**
 - A subsidiary uses local account 4310 (telefoonkosten) vs group account 6210.
@@ -98,6 +106,7 @@ The system MUST detect intercompany trade transactions per `IntercompanyRelation
 @e2e exclude covered by tests/Unit/Service/IntercompanyMatchingServiceTest.php::testMatchedIntercompanySalesEliminateCleanly (phpunit)
 
 #### Scenario: Out-of-tolerance mismatch queues for review
+@e2e exclude covered in part by tests/Unit/Service/IntercompanyMatchingServiceTest.php::testFifteenEuroDifferenceIsOutsideToleranceAndQueuesAMismatch and tests/Unit/Lifecycle/ConsolidationGuardTest.php::testSubmitForReviewRequiresEliminationsAndNoPendingMismatch (phpunit: a difference over the tolerance queues a mismatch, and the period cannot go to review while one is pending). Not covered: the EUR 500 on 100,000 case with its percentage tolerance.
 
 **GIVEN:**
 - Werk BV booked €100,000 but Holding BV booked €99,500 (€500 difference).
@@ -199,6 +208,7 @@ Dutch name: Acquisitie-accounting (goodwill, badwill).
 On first consolidation of a newly acquired subsidiary, the system MUST compare the purchase price with the fair value of the acquired net assets and recognise the difference as goodwill (positive) or badwill (negative) per RJ 216 / IFRS 3. `Goodwill.goodwillAmount = purchasePrice − fairValueNetAssetsAcquired` is a declarative calculation. The amortisation treatment is gated by `ConsolidationGroup.reportingFramework`: RJ linear (default 10 years, max 20 with onderbouwing) vs IFRS annual impairment (IAS 36).
 
 #### Scenario: Goodwill on a RJ acquisition
+@e2e exclude covered in part by tests/Unit/Scenario/ConsolidationGoodwillScenarioTest.php::testAnRjAcquisitionRecordValidatesAndYieldsFiveHundredThousandOfGoodwill and testTheTenYearLinearMethodIsDeclaredAndAnUnknownOneIsRefused (phpunit), which prove the declared calculation gives goodwill of 500,000 for a 1.5 million price over 1 million of net assets and that `RJ-linear-10yr` is a declared amortisation method; the capitalisation under intangible fixed assets and the amortisation postings are not built here and are not asserted
 
 **GIVEN:**
 - Holding BV buys 100% of Target BV for €1,500,000 on 2025-07-01; fair value of identifiable net assets is €1,000,000; reportingFramework RJ217.
@@ -238,6 +248,7 @@ The system MUST keep a full audit trail per generated or manual `EliminationEntr
 - Each elimination shows type, clickable source-transactions, debit/credit lines, generatedBy, generatedAt (timestamp), reviewStatus and reviewComment.
 
 #### Scenario: Rejected elimination is backed out
+@e2e exclude covered in part by tests/Unit/Lifecycle/ConsolidationGuardTest.php::testRejectEliminationRequiresReviewerAndComment (phpunit: a rejection needs a reviewer and a comment). Not covered: the move to rejected, the back-out from the consolidation and the log line.
 
 **GIVEN:**
 - The accountant finds an elimination suspect.

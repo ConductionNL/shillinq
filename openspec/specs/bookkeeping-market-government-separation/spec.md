@@ -59,6 +59,8 @@ The register SHALL enforce: (a) non-empty verplichte velden on save; (b) auditee
 - **WHEN** the system runs the daily review-task generator
 - **THEN** a task SHALL be created and assigned to the concerncontroller: "Annual review due: <activity code> <name>"
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/CommercialActivityReviewServiceTest.php::testStaleActivityIsOverdue and ::testComposeReviewTaskEnvelope (phpunit) — a review last done 2024-12-31 is overdue on 2026-01-15, and the task is `Annual review due: MO-SP-014 Dansschool`, assigned to the concerncontroller. Not asserted: that the daily job calls both and saves the task -->
+
 ### REQ-WMO-002: The system SHALL calculate Integral Cost Price per commercial activity per period with time-versioned records
 
 The system SHALL compute the **integrale kostprijs (IKP)** per commercial activity on a configurable monthly cadence (default: monthly, with definitief lock on 31 March of following year). Each period's IKP is stored as an immutable `IntegralCostPrice` record with:
@@ -107,11 +109,15 @@ IKP calculation draws direct costs from GL accounts (tagged with the activity's 
 - **WHEN** the system calculates IKP-2026-Q1 on 2026-04-05 and applies the BBV overhead-sleutel (personele-fte basis, 7.2% of corporate €365.8k = €26.14k), vermogenskosten €1.82k (4.5% on €40.4k equipment), winstopslag 3% of total costs (€2.55k)
 - **THEN** the `IntegralCostPrice` record is saved with status=`voorlopig`, totaleKosten=€87.39k, and if 312 dagdelen sold, kostprijsPerEenheid=€280/unit; if gehanteerdTarief=€295, then compliant=true, marge=€15, margePercentage=5.4%
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/IntegralCostPriceCalculatorTest.php::testComposeMonthlyVoorlopig (phpunit) — the record is `voorlopig`, with the same direct costs, vermogenskosten and 3% markup, a compliant rate of EUR 295 over 312 units, and a positive margin. Spec drift: the test computes overhead as 7.2% of EUR 365.8k (EUR 26,337.60), so it totals EUR 87,586.67 and EUR 280.73 per unit, not the EUR 87.39k and EUR 280 the scenario names; the margin is not asserted as EUR 15 or 5.4% -->
+
 #### Scenario: Year-end definitief lock with audit signature
 
 - **GIVEN** 12 monthly `voorlopig` IKP records for FY2025 (Jan–Dec), now 31 Mar 2026
 - **WHEN** the system runs the year-end-close job and the accountant/concerncontroller signs off on the FY2025 IKP
 - **THEN** a new `IntegralCostPrice` record IKP-2025-YTD is created with status=`definitief`, berekendOp=<accountant-sign-timestamp>, and the prior 12 `voorlopig` records remain immutable for audit trail
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/IntegralCostPriceRecordTest.php::testLockedRecord and ::testLockRefusals (phpunit) — the year-end record is `2025-YTD`, sums the voorlopig records, carries the signer, and its calculation time is the sign-off time; a lock without records, signer or a valid year is refused. Spec drift: the status is `final`, not `definitief`. Not asserted: that the twelve voorlopig records stay unchanged -->
 
 ### REQ-WMO-003: The system SHALL automatically split transactions touching commercial activities per OverheadDistributionRule
 
@@ -150,6 +156,8 @@ The split MUST:
 - **GIVEN** Waterschap Vechtstromen's sludge-processing activity with OverheadDistributionRule ratio 64% publiek / 36% commercieel
 - **WHEN** an Eneco energy invoice for €18,400 is posted with GL account `443100 Energie` and linked to kostenplaats `K-SBV-001`
 - **THEN** an `ActivityCostAllocation` record is created with splits: [{ kostendrager: D-PUBL-AWZI-01, ratio: 0.64, amount: €11,776 }, { kostendrager: D-MO-SVS-04, ratio: 0.36, amount: €6,624 }], and reporting queries show the energy cost split across the two sub-administraties
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/WmoComplianceCalculatorTest.php::testSplitTransactionConservesTotal (phpunit) — EUR 18,400 over 64% and 36% gives EUR 11,776 to D-PUBL-AWZI-01 and EUR 6,624 to D-MO-SVS-04, and the splits add up to the invoice. Not asserted: that posting the invoice creates the `ActivityCostAllocation` record, or the reporting queries -->
 
 #### Scenario: Handmatige override with 2-eyes sign-off
 
@@ -219,11 +227,15 @@ Automatic workflow:
 - **WHEN** ACM notification is submitted with kenmerk "ACM/IN/710022" on "2026-02-17" and status transitions to acm-notified
 - **THEN** the bezwaarschrift period counter starts; 42 days later (2026-03-31), an evaluation task is auto-generated for the 2-year review cadence (volgendeEvaluatie="2028-01-20")
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/AbbLifecycleServiceTest.php::testTransitionToRaadsbesluitGeneratesPublishTask, ::testTransitionToPublicatieGeneratesNotifyAcmTask and ::testGeldigCalculatesNextEvaluation (phpunit) — each step produces its task (publish, notify ACM) and the final step sets the next evaluation from the determination date and the cadence (the test uses its own dates: 2025-11-15 gives 2027-11-15). Not asserted: that publishing triggers the DROP-API lookup and logs an alert on failure (the lookup is tested alone in DropApiVerificationServiceTest), the 42-day objection counter, or the evaluation task for 2028-01-20 -->
+
 #### Scenario: ABB stale detection (not evaluated for >2 years)
 
 - **GIVEN** an ABB with evaluatieRitme=tweejaarlijks and volgendeEvaluatie="2024-01-15" (now past as of 2026-01-15)
 - **WHEN** the system runs the monthly ABB-review scanner
 - **THEN** a high-priority alert is logged: "ABB [kenmerk] due for evaluation [date]" and assigned to juridisch-beleidsmedewerker
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/CrossSubsidyDetectorTest.php::testDetectAbbStale (phpunit) — an exempted activity whose ABB evaluation date is long past is flagged stale on 2026-01-15, a future one is not, and an activity without an exemption never is. Not asserted: the exact boundary of the scenario (volgendeEvaluatie 2024-01-15 on 2026-01-15), the monthly scanner run, or the alert text and its assignee juridisch-beleidsmedewerker -->
 
 ### REQ-WMO-006: The system SHALL generate ACM-rapportages in the ACM-standaardformulier 2024 format
 
@@ -246,6 +258,8 @@ The rapportage MUST:
 - **GIVEN** Gemeente Utrecht with 5 commercial activities, 12 transaction splits overridden, 3 ABB-besluiten active in Q1 2026
 - **WHEN** the ACMReport record is generated for periode="2026-Q1" and the concerncontroller clicks "Sign & Submit"
 - **THEN** the report is serialized to JSON/XML; a digital signature is attached (timestamp, user-id, cert hash); the record status becomes verzonden; a copy is auto-archived to a write-once store; the UI shows "Submitted to ACM on [date] — kenmerk pending from ACM"
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/AcmReportGeneratorTest.php::testComposeAggregatesActivities, ::testJsonAndXmlSerialize, ::testSubmitFlipsToVerzonden and ::testSubmitRefusesAnUnsignedReport (phpunit) — the report for 2026-Q1 holds each activity with its cost price, turnover and compliance, serialises to JSON and XML, and a report that is ready for submission becomes `verzonden` (a draft is refused). Not asserted: the digital signature (timestamp, user id, certificate hash), the write-once archive copy, or the UI message -->
 
 ### REQ-WMO-007: The system SHALL detect and alert on cross-subsidy risks monthly
 
@@ -276,6 +290,8 @@ All alerts MUST be logged to an `AlertLog` register with:
 - **GIVEN** zaalverhuur activity with gehanteerdTarief=€280/unit, IKP-2026-01=€295/unit (loss), IKP-2026-02=€298/unit (loss)
 - **WHEN** the CrossSubsidyDetector runs on 2026-03-01
 - **THEN** an AlertLog record is created with alertType=loss-financing, severity=HIGH, assigned to concerncontroller, status=open; 4 weeks later (2026-03-29), if still open, status transitions to escalation-due
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/CrossSubsidyDetectorTest.php::testDetectLossFinancingFiresAfterTwoConsecutiveNegativeMonths, ::testComposeAlert, ::testShouldEscalate and ::testEscalate (phpunit) — two loss months in a row fire the detector (a gap does not), the alert is HIGH, `loss-financing` and assigned to the concerncontroller, an open alert older than four weeks escalates to `escalation-due`. Not asserted: the scenario's own figures (EUR 295 and EUR 298 against EUR 280), the 2026-03-29 boundary, or that the detector run saves the alert -->
 
 ### REQ-WMO-008: The system SHALL support activity transitions (public ↔ commercial) with openingsbalans and marktwaarde transfer
 
@@ -309,6 +325,8 @@ This ensures IKP-tarieven and ABB-exemptions carry formal bestuurlijke legitimat
 - **GIVEN** the Phase 3 governance coupling is available and an ABB has no linked raadsvoorstel-id
 - **WHEN** an operator attempts to transition the ABB to status=raadsbesluit
 - **THEN** the system SHALL refuse the transition and require a linked raadsvoorstel-id, with the raad-decision's signature, timestamp and griffier-handtekening inherited into the WMO audit trail
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/AbbLifecycleServiceTest.php::testRaadsbesluitRequiresKenmerk (phpunit) — the move to the council resolution is refused with an error naming the missing `reference`. Spec drift: the guard asks for the ABB's own reference, not a linked raadsvoorstel id, and the signature, timestamp and griffier signature are not inherited into the audit trail -->
 
 ### REQ-WMO-010: The system SHALL provide an immutable audit trail meeting ACM-onderzoek standards
 
@@ -387,6 +405,8 @@ When IKP is calculated, the system SHALL:
 - **WHEN** the system calculates IKP and compares tarief to benchmarks: €180 < €242.50 × 0.85 (€206.13) — spreads to €180
 - **THEN** a bevoordeling-risk alert is logged: "Tariff €180 is 26% below market median €242.50. Rationale required (different service level, no catering, smaller capacity, etc.); if not justified, recommend tariff increase." The Den Haag controller can mark the alert "reviewed and justified: smaller capacity, no catering, lower service level" and log rationale to audit trail.
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/CrossSubsidyDetectorTest.php::testDetectBevoordelingRisk (phpunit) — a tariff below 85% of the benchmark median is flagged, one above is not, and one below cost price is left to the non-compliance check. The test uses its own benchmarks (median EUR 240), not Den Haag's EUR 242.50 and EUR 180. Not asserted: the alert text with the 26% gap or the reviewed-and-justified flow -->
+
 ### Requirement: A cost price is calculated from the books (REQ-WMO-013)
 
 The app SHALL calculate the integral cost price of a commercial activity for a period from its posted direct costs, its share of overhead, the cost of capital and the profit markup, and SHALL store the result with its components.
@@ -398,6 +418,8 @@ The app SHALL calculate the integral cost price of a commercial activity for a p
 - THEN an integral cost price for 2026 is stored with direct costs, overhead, cost of capital and markup
 - AND it says whether the applied rate covers the cost price
 
+<!-- @e2e exclude covered by tests/Unit/PublicSector/ActivityCostPriceCalculationTest.php::testTheCostPriceIsCalculatedFromTheBooks and ::testRecalculatingReplacesTheProvisionalRecord (phpunit) — calculating 2026 stores a record with direct costs, overhead, cost of capital and markup, and says the applied rate does not cover the cost price (EUR 280 against EUR 379.65) -->
+
 ### Requirement: Cross subsidy signals are logged (REQ-WMO-014)
 
 The app SHALL check every active commercial activity daily for the cross subsidy signals and SHALL write one alert per signal, without repeating an alert that is still open.
@@ -407,3 +429,6 @@ The app SHALL check every active commercial activity daily for the cross subsidy
 - GIVEN an activity whose cost prices show a loss for twelve months in a row
 - WHEN the daily check runs twice
 - THEN one open loss financing alert exists for that activity
+
+<!-- @e2e exclude covered by tests/Unit/PublicSector/CommercialActivityCostScanTest.php::testALossForAYearLogsOneAlertOverTwoRuns and ::testOnlyAnUnresolvedAlertHoldsBackANewOne (phpunit) — two runs of the daily check leave one open loss-financing alert -->
+

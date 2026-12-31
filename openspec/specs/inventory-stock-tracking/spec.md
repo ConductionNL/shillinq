@@ -159,6 +159,8 @@ FIFO, weighted-average, or other costing variance calculations are performed dow
 - **WHEN** an accountant calculates inventory asset value
 - **THEN** the calculation MUST use: inventory value = 100 × 45.00 = 4500.00 EUR.
 
+@e2e exclude covered by tests/Unit/Service/InventoryValuationReportServiceTest.php::testAStockIsValuedAtItsQuantityTimesItsUnitCost (phpunit)
+
 ### REQ-IST-007: Stock records SHALL support multi-tenancy via organizationId
 
 Every `InventoryStock` record MUST carry an `organizationId` FK linking to the owning organization. Queries MUST be scoped by organization: an operator in organization A SHALL NOT see stock from organization B without explicit cross-org permission.

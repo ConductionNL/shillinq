@@ -23,15 +23,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Template selection never guesses.
  *
- * @covers \OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection::class)]
 final class DocudeskTemplateSelectionTest extends TestCase {
 
 	/**

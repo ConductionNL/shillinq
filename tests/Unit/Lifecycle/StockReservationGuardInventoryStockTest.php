@@ -144,6 +144,8 @@ class StockReservationGuardInventoryStockTest extends TestCase {
 	 * rewire, is still refused when its reservation exceeds on-hand.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md#scenario-reservation-guard-still-enforced-after-rewire
 	 */
 	public function testRewiredRowReferencingAPipelinqProductIsStillRefused(): void {
 		$stock = [

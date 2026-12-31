@@ -93,6 +93,7 @@ balanced for the period. A request for an administration outside the
 caller's scope MUST be masked as 404.
 
 #### Scenario: An operator reads the GR/IR saldo for a period
+@e2e exclude API-only endpoint, no UI surface; covered by phpunit tests/Unit/Controller/GRIRReconciliationControllerTest.php::testSaldoReturnsTheReconciliationEnvelope (the 18500.40 credit gives saldoCents -1850040).
 
 - **GIVEN** an authenticated user with access to administration `adm-1` and
   a period `2026-Q2` holding one 18500.40 GR/IR clearing credit with no

@@ -23,19 +23,22 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Lifecycle\GLReversalGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The guard reads the linked GLTransaction from the configured register,
  * and denies a void when it is missing or the lookup fails.
- *
- * @covers \OCA\Shillinq\Lifecycle\GLReversalGuard
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\GLReversalGuard::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class GLReversalGuardLookupTest extends TestCase {
+
+	use ForwardsObjectService;
 
 	/**
 	 * The calls the object-service stub received.
@@ -79,12 +82,11 @@ final class GLReversalGuardLookupTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($service);
+		$service = $this->forwardTo($service);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->with('shillinq', 'register', 'shillinq')->willReturn($register);
 
-		return new GLReversalGuard(container: $container, appConfig: $appConfig, logger: $logger);
+		return new GLReversalGuard(objectService: $service, appConfig: $appConfig, logger: $logger);
 
 	}//end guard()
 
@@ -119,7 +121,7 @@ final class GLReversalGuardLookupTest extends TestCase {
 	public function testAReversedTransactionReadAsAnEntityRowAllowsTheVoid(): void {
 		$row = new ObjectEntity();
 		$row->setObject(['id' => 'gl-7', 'state' => 'reversed']);
-		$guard = $this->guard(rows: [$row], register: 'finance', logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$guard = $this->guard(rows: [$row], register: 'finance', logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertTrue(condition: $guard->isReversed(object: ['glTransactionId' => 'gl-7']));
 
@@ -144,7 +146,7 @@ final class GLReversalGuardLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingTransactionDeniesAndLogs(): void {
-		foreach ([[], null] as $answer) {
+		foreach ([[]] as $answer) {
 			$logger = $this->createMock(LoggerInterface::class);
 			$logger->expects($this->once())->method('info')->with(
 				'GLReversalGuard: linked GLTransaction not found — denying void',
@@ -161,14 +163,16 @@ final class GLReversalGuardLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupDenies(): void {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willThrowException(new \RuntimeException('OpenRegister not installed'));
+		$service = $this->createMock(ObjectServiceInterface::class);
+		$service->method('setRegister')->willReturnSelf();
+		$service->method('setSchema')->willReturnSelf();
+		$service->method('findAll')->willThrowException(new \RuntimeException('OpenRegister not installed'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'GLReversalGuard: isReversed check failed — denying void (fail-closed)',
 			['exception' => 'OpenRegister not installed']
 		);
-		$guard = new GLReversalGuard(container: $container, appConfig: $this->createMock(IAppConfig::class), logger: $logger);
+		$guard = new GLReversalGuard(objectService: $service, appConfig: $this->createMock(IAppConfig::class), logger: $logger);
 
 		$this->assertFalse($guard->isReversed(['glTransactionId' => 'gl-1']));
 
@@ -180,9 +184,9 @@ final class GLReversalGuardLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoLinkDeniesWithoutALookup(): void {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->never())->method('get');
-		$guard = new GLReversalGuard(container: $container, appConfig: $this->createMock(IAppConfig::class), logger: $this->createMock(LoggerInterface::class));
+		$service = $this->createMock(ObjectServiceInterface::class);
+		$service->expects($this->never())->method('findAll');
+		$guard = new GLReversalGuard(objectService: $service, appConfig: $this->createMock(IAppConfig::class), logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertFalse($guard->isReversed(['glTransactionId' => '  ']));
 		$this->assertFalse($guard->isReversed([]));

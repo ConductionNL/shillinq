@@ -989,7 +989,7 @@ class PosStockDecrementListenerTest extends TestCase {
 			cogs: $cogs,
 			logger: $logger,
 			objectService: new DuckObjectServiceAdapter($fakeObjectService),
-			schemas: $this->createStub(originalClassName: SchemaDefinitionsInterface::class),
+			schemas: $this->createStub(type: SchemaDefinitionsInterface::class),
 		);
 
 		$dispatchService = new SalesDispatchStockIssueService(

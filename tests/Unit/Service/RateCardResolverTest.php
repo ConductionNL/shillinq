@@ -489,4 +489,63 @@ final class RateCardResolverTest extends TestCase {
 
 	}//end testEmptyAdministrationScopeFailsClosed()
 
+	/**
+	 * A date before the first record's effective date gets no record rate.
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-rate-card-version-is-effective-dated
+	 *
+	 * @return void
+	 */
+	public function testALookupBeforeTheEffectiveDateGetsNoRate(): void {
+		$rows = [
+			'RateRecord' => [
+				['rateCardId' => 'rc', 'administrationId' => self::ADMIN_A, 'resourceType' => 't', 'effectiveDate' => '2026-02-01', 'hourlyRate' => 120.00],
+			],
+		];
+
+		self::assertNull(actual: $this->svc(rows: $rows)->resolveRate('rc', 't', '2026-01-31', self::ADMIN_A));
+		self::assertSame(expected: 12000, actual: $this->svc(rows: $rows)->resolveRate('rc', 't', '2026-02-01', self::ADMIN_A)['rateCents']);
+
+	}//end testALookupBeforeTheEffectiveDateGetsNoRate()
+
+	/**
+	 * Two versions that meet at a month end each answer their own side of it, and the last day of the first still belongs to it.
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-non-overlapping-effective-date-windows-per-template
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-version-expiry-is-inclusive
+	 *
+	 * @return void
+	 */
+	public function testAdjoiningVersionsEachOwnTheirWindowAndExpiryIsInclusive(): void {
+		$rows = [
+			'RateRecord' => [
+				[
+					'rateCardId' => 'rc',
+					'administrationId' => self::ADMIN_A,
+					'resourceType' => 't',
+					'effectiveDate' => '2026-01-01',
+					'expiresAt' => '2026-03-31',
+					'hourlyRate' => 100.00,
+					'rateCardVersion' => 'V1',
+				],
+				[
+					'rateCardId' => 'rc',
+					'administrationId' => self::ADMIN_A,
+					'resourceType' => 't',
+					'effectiveDate' => '2026-04-01',
+					'hourlyRate' => 110.00,
+					'rateCardVersion' => 'V2',
+				],
+			],
+		];
+		$service = $this->svc(rows: $rows);
+
+		self::assertSame(expected: 'V1', actual: $service->resolveRate('rc', 't', '2026-03-15', self::ADMIN_A)['rateCardVersion']);
+		$lastDay = $service->resolveRate('rc', 't', '2026-03-31', self::ADMIN_A);
+		self::assertSame(expected: 'V1', actual: $lastDay['rateCardVersion'], message: 'The expiry day still belongs to V1.');
+		self::assertSame(expected: 'V2', actual: $service->resolveRate('rc', 't', '2026-04-01', self::ADMIN_A)['rateCardVersion']);
+		self::assertSame(expected: 'V2', actual: $service->resolveRate('rc', 't', '2026-04-15', self::ADMIN_A)['rateCardVersion']);
+
+	}//end testAdjoiningVersionsEachOwnTheirWindowAndExpiryIsInclusive()
+
 }//end class

@@ -35,6 +35,7 @@ use OCA\Shillinq\Service\ConflictDetectionService;
 use OCA\Shillinq\Service\IcsService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,12 +49,12 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * Conflict detection and ICS golden tests.
  *
- * @covers \OCA\Shillinq\Service\ConflictDetectionService
- * @covers \OCA\Shillinq\Service\IcsService
- * @uses   \OCA\Shillinq\Service\Booking\TimezoneResolver
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\ConflictDetectionService::class)]
+#[CoversClass(\OCA\Shillinq\Service\IcsService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Booking\TimezoneResolver::class)]
 #[UsesClass(ObjectRows::class)]
 final class BookingConflictIcsGoldenTest extends TestCase {
 

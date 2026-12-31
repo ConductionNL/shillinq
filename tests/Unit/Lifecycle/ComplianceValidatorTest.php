@@ -83,9 +83,9 @@ class ComplianceValidatorTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig
 			->method('getValueString')
@@ -382,6 +382,141 @@ class ComplianceValidatorTest extends TestCase {
 	}//end testAllRulesPassReturnsTrue()
 
 	/**
+	 * OpenRegister's findAll() answers entities, not arrays: rules that arrive as
+	 * entities are read by their payload, and a passing set still permits activation.
+	 *
+	 * @return void
+	 */
+	public function testRulesAnsweredAsEntitiesAreEvaluated(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$'],
+			]),
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertTrue(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+
+	}//end testRulesAnsweredAsEntitiesAreEvaluated()
+
+	/**
+	 * A blocking rule that arrives as an entity still blocks activation when it fails.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRuleAnsweredAsAnEntityStillBlocks(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^DE[0-9]{20}$'],
+			]),
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertFalse(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+
+	}//end testAFailingRuleAnsweredAsAnEntityStillBlocks()
+
+	/**
+	 * The compliance report lists every active rule with its own pass or fail, whether the
+	 * rules arrive as entities or arrays, and a missing severity reads as blocking.
+	 *
+	 * @return void
+	 */
+	public function testCriteriaResultsNameEveryActiveRuleWithItsOutcome(): void {
+		$rules = [
+			$this->asEntity(payload: [
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'advisory',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$'],
+			]),
+			[
+				'ruleNumber' => 'rule-foreign-iban',
+				'ruleType' => 'iban-format',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^DE[0-9]{20}$'],
+			],
+		];
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$results = $this->validator->criteriaResults(account: $this->buildAccount(), evaluatedAt: '2026-12-28T10:00:00+00:00');
+
+		$this->assertSame(
+			expected: [
+				[
+					'ruleNumber' => 'rule-iban-format',
+					'ruleType' => 'iban-format',
+					'severity' => 'advisory',
+					'status' => 'pass',
+					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+				],
+				[
+					'ruleNumber' => 'rule-foreign-iban',
+					'ruleType' => 'iban-format',
+					'severity' => 'blocking',
+					'status' => 'fail',
+					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+				],
+			],
+			actual: $results
+		);
+
+	}//end testCriteriaResultsNameEveryActiveRuleWithItsOutcome()
+
+	/**
+	 * An administration without active rules has nothing to report.
+	 *
+	 * @return void
+	 */
+	public function testCriteriaResultsAreEmptyWithoutRules(): void {
+		$this->assertSame(
+			expected: [],
+			actual: $this->validator->criteriaResults(account: $this->buildAccount(), evaluatedAt: '2026-12-28T10:00:00+00:00')
+		);
+
+	}//end testCriteriaResultsAreEmptyWithoutRules()
+
+	/**
+	 * Wrap a payload the way an OpenRegister entity answers it: through jsonSerialize().
+	 *
+	 * @param array<string, mixed> $payload The object's data.
+	 *
+	 * @return \JsonSerializable The entity stand-in.
+	 */
+	private function asEntity(array $payload): \JsonSerializable {
+		return new class($payload) implements \JsonSerializable {
+
+			/**
+			 * @param array<string, mixed> $payload The object's data.
+			 */
+			public function __construct(private readonly array $payload) {
+			}//end __construct()
+
+			/**
+			 * @return array<string, mixed> The payload.
+			 */
+			public function jsonSerialize(): array {
+				return $this->payload;
+			}//end jsonSerialize()
+		};
+	}//end asEntity()
+
+	/**
 	 * IBAN format rule fails with blocking severity → isCompliant returns false.
 	 *
 	 * @return void
@@ -515,7 +650,7 @@ class ComplianceValidatorTest extends TestCase {
 	public function testABlockingRuleTypeWithoutACheckBlocksActivation(): void {
 		foreach (['transaction-limit', 'reporting-period'] as $ruleType) {
 			$named  = false;
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(type: LoggerInterface::class);
 			$logger->method('warning')
 				->willReturnCallback(
 					static function (string $message, array $context = []) use (&$named, $ruleType): void {
@@ -560,7 +695,7 @@ class ComplianceValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWarningRuleTypeWithoutACheckDoesNotBlock(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('info')
 			->with(
@@ -684,6 +819,8 @@ class ComplianceValidatorTest extends TestCase {
 	 * the segregation rule passes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-no-duplicate-iban-passes
 	 */
 	public function testSegregationRulePassesWhenNoDuplicateIban(): void {
 		$rules = [
@@ -726,6 +863,7 @@ class ComplianceValidatorTest extends TestCase {
 	 * rule fails → the control MUST report indeterminate (fail-closed, false), NOT
 	 * a fabricated pass.
 	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-missing-data-or-a-lookup-failure-is-indeterminate-not-a-pass
 	 * @return void
 	 */
 	public function testSegregationRuleIndeterminateOnLookupFailureDoesNotPass(): void {
@@ -757,6 +895,7 @@ class ComplianceValidatorTest extends TestCase {
 	 * NO-DATA PATH: missing IBAN on the account under evaluation → segregation
 	 * check cannot run → indeterminate, fail-closed (false), not a pass.
 	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-missing-data-or-a-lookup-failure-is-indeterminate-not-a-pass
 	 * @return void
 	 */
 	public function testSegregationRuleIndeterminateOnMissingIbanDoesNotPass(): void {
@@ -861,6 +1000,8 @@ class ComplianceValidatorTest extends TestCase {
 	 * denial is logged with both account references, the IBAN and the administration.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-duplicate-iban-within-the-same-administration-is-rejected
 	 */
 	public function testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration(): void {
 		$rules = [
@@ -960,4 +1101,67 @@ class ComplianceValidatorTest extends TestCase {
 		$this->assertTrue(condition: $cited, message: 'the segregation failure is cited');
 
 	}//end testMultiCriteriaCheckFailsOnSegregationOnly()
+
+	/**
+	 * The segregation arm of evaluateRule() calls a real evaluation method and is
+	 * not a literal true (source inspection of the shipped validator).
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-the-segregation-arm-no-longer-hardcodes-true
+	 *
+	 * @return void
+	 */
+	public function testTheSegregationArmCallsARealEvaluationMethodAndIsNotALiteralTrue(): void {
+		$source = file_get_contents(filename: __DIR__.'/../../../lib/Lifecycle/ComplianceValidator.php');
+		$this->assertIsString(actual: $source);
+		$this->assertSame(
+			expected: 1,
+			actual: preg_match(pattern: "/'segregation'\\s*=>\\s*\\\$this->evaluateSegregation\\(/", subject: $source),
+			message: 'the segregation arm calls evaluateSegregation()'
+		);
+		$this->assertSame(
+			expected: 0,
+			actual: preg_match(pattern: "/'segregation'\\s*=>\\s*true\\b/", subject: $source),
+			message: 'the segregation arm is not a literal true'
+		);
+
+	}//end testTheSegregationArmCallsARealEvaluationMethodAndIsNotALiteralTrue()
+
+	/**
+	 * Scenario "The default arm no longer fabricates a pass": a rule type with no
+	 * check yet fails closed and says so in the log.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-the-default-arm-fabrication-for-unimplemented-ruletypes-is-filed-not-fixed-here
+	 */
+	public function testARuleTypeWithoutACheckFailsClosedAndIsLogged(): void {
+		$rules = [
+			[
+				'ruleNumber' => 'rule-transaction-limit',
+				'ruleType' => 'transaction-limit',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => [],
+			],
+		];
+
+		$context = null;
+		$this->logger
+			->method('warning')
+			->willReturnCallback(
+				function (string $message, array $ctx = []) use (&$context): void {
+					if (str_contains(haystack: $message, needle: 'has no check yet') === true) {
+						$context = $ctx;
+					}
+				}
+			);
+
+		$this->validator = $this->buildValidator(store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertFalse(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+		$this->assertNotNull(actual: $context, message: 'the unchecked rule type is logged');
+		$this->assertSame(expected: 'transaction-limit', actual: $context['ruleType']);
+		$this->assertSame(expected: 'rule-transaction-limit', actual: $context['ruleNumber']);
+
+	}//end testARuleTypeWithoutACheckFailsClosedAndIsLogged()
 }//end class

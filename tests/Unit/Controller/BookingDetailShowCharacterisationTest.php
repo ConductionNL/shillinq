@@ -31,6 +31,7 @@ use OCA\Shillinq\Service\Pipelinq\PipelinqContactAdapter;
 use OCA\Shillinq\Kernel\Exception\PipelinqTransportException;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -263,9 +264,8 @@ final class BookingDetailShowCharacterisationTest extends TestCase {
 	 * @param int $offset The offset asked.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider paging
 	 */
+	#[DataProvider('paging')]
 	public function testHistoryPaging(array $params, int $limit, int $offset): void {
 		$this->allow();
 		$this->params = $params;

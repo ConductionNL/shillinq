@@ -139,6 +139,40 @@ class PortalContributionProvider {
 	}//end invoiceDocuments()
 
 	/**
+	 * The public index items shillinq offers every portal: its catalogue
+	 * products that are public and valid today, as items of type `plans`.
+	 * portaliq probes for this method by name.
+	 *
+	 * @param string $portal The portal asking; every portal reads the same catalogue.
+	 *
+	 * @return array<int, array<string, mixed>> The `plans` items, empty when the catalogue cannot be read.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The portal is part of portaliq's call.
+	 *
+	 * @spec openspec/changes/package-catalogue-plans/specs/package-catalogue/spec.md#requirement-a-public-catalogue-product-is-served-to-the-portal-as-a-plan-or-an-option-req-pcp-001
+	 */
+	public function getPublicIndex(string $portal=''): array {
+		$rows = (new CatalogueProducts(container: $this->container))->publicRows();
+
+		return (new PublicPlans())->items(rows: $rows, today: gmdate('Y-m-d'));
+	}//end getPublicIndex()
+
+	/**
+	 * The public index kinds shillinq declares: `plans`.
+	 *
+	 * @param string $portal The portal asking.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The portal is part of portaliq's call.
+	 *
+	 * @spec openspec/changes/package-catalogue-plans/specs/package-catalogue/spec.md#requirement-the-plans-kind-is-declared-req-pcp-002
+	 */
+	public function getPublicIndexKinds(string $portal=''): array {
+		return [(new PublicPlans())->kind()];
+	}//end getPublicIndexKinds()
+
+	/**
 	 * The audiences this provider contributes to (contract v2, preferred).
 	 *
 	 * The registry probes for this method first; the audience vocabulary is
@@ -233,13 +267,19 @@ class PortalContributionProvider {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-its-own-strip-cards
 	 * @spec openspec/changes/client-subscription-limits/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/client-support-hours/specs/portal-contribution/spec.md
 	 */
 	private static function siteRows(string $audience): array {
 		if ($audience !== 'client') {
 			return [];
 		}
 
-		return [self::CLIENT_BILLING_COLLECTION, self::CLIENT_STRIP_CARDS_COLLECTION, self::CLIENT_SUBSCRIPTIONS_COLLECTION];
+		return [
+			self::CLIENT_BILLING_COLLECTION,
+			self::CLIENT_STRIP_CARDS_COLLECTION,
+			self::CLIENT_SUPPORT_HOURS_COLLECTION,
+			self::CLIENT_SUBSCRIPTIONS_COLLECTION,
+		];
 	}//end siteRows()
 
 	/**

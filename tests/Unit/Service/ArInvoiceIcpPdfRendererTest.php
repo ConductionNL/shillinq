@@ -98,6 +98,8 @@ final class ArInvoiceIcpPdfRendererTest extends TestCase {
 	 * Rendering an ICP-treated invoice (goods) MUST include the reverse-charge
 	 * notice, buyer VAT-ID, seller VAT-ID, and supply-type label (REQ-ICP-007).
 	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#scenario-pdf-render-succeeds-with-complete-icp-metadata
+	 *
 	 * @return void
 	 */
 	public function testRenderIcpGoodsInvoiceIncludesReverseChargeNotice(): void {

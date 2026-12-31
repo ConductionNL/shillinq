@@ -28,14 +28,15 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIIC-003: above the threshold an invoice is approved by a second person first.
- *
- * @covers \OCA\Shillinq\Lifecycle\SalesInvoiceApprovalGuard
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\SalesInvoiceApprovalGuard::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class SalesInvoiceApprovalGuardTest extends TestCase {
 	/**
 	 * The guard as a user, over the seed scenario's administration and invoices.

@@ -89,11 +89,11 @@ class BookingReminderJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->time = $this->createMock(originalClassName: ITimeFactory::class);
-		$this->notificationService = $this->createMock(originalClassName: BookingNotificationService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->time = $this->createMock(type: ITimeFactory::class);
+		$this->notificationService = $this->createMock(type: BookingNotificationService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->time->method('getTime')->willReturn(time());
 		$this->appConfig->method('getValueString')->willReturn('shillinq');

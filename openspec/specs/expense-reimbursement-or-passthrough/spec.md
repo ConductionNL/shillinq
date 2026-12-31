@@ -338,6 +338,7 @@ Once a claim is submitted (or posted), the `markupRateApplied` and
 Future changes to `PassThroughMarkupRule` do NOT affect historical claims.
 
 #### Scenario: Markup rule change applies only to new claims
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/LockPassThroughMarkupActionTest.php::testALaterRuleChangeLeavesTheLockedItems (phpunit: the items keep the 10 percent rate and amount locked at submit after the rule moves to 25 percent; a claim submitted later reads the rules afresh in rulesFor, which the same test class covers in testEntityRulesAreReadForTheItemsYearAndAFailedItemIsLoggedAndSkipped)
 
 - **GIVEN** existing rule: customer CUST-123, markup 15%
 - **WHEN** operator submits claim with CUST-123 expense

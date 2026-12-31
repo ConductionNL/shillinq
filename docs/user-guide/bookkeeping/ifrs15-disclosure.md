@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: IFRS 15 disclosure pack
-description: Structure of the IFRS 15.110-129 disclosure pack — revenue disaggregation, contract balance reconciliation, remaining performance obligations, significant judgements — exportable to PDF, XBRL, and JSON.
+description: Structure of the IFRS 15.110-129 disclosure pack, revenue disaggregation, contract balance reconciliation, remaining performance obligations, significant judgements, exportable to PDF, XBRL, and JSON.
 ---
 
 # IFRS 15 disclosure pack
@@ -49,9 +49,9 @@ A narrative section covering:
 
 - The timing of satisfaction of performance obligations (over time vs. point
   in time).
-- The transaction-price determination — variable consideration with
+- The transaction-price determination: variable consideration with
   constraints, significant financing components, non-cash consideration.
-- The allocation of the transaction price — method (relative SSP vs.
+- The allocation of the transaction price: method (relative SSP vs.
   residual) and the basis for estimating SSP.
 
 Sourced from `Contract.modificationHistory`, `TransactionPrice.constraintReason`,
@@ -70,9 +70,9 @@ The disclosure-pack viewer in **Bookkeeping → Revenue Recognition (IFRS 15)
 
 - Toggle sections on/off for the annual-accounts copy.
 - Edit the significant-judgement narrative.
-- **Export PDF** — formatted per the Dutch annual-accounts template.
-- **Export XBRL** — tagged per the IFRS Taxonomy (delivery in T4).
-- **Export JSON** — the structured data for downstream auditor-tooling.
+- **Export PDF**: formatted per the Dutch annual-accounts template.
+- **Export XBRL**: tagged per the IFRS Taxonomy (delivery in T4).
+- **Export JSON**: the structured data for downstream auditor-tooling.
 
 The PDF / XBRL exporters live in the T4 disclosure-export module; this T2
 capability declares the schema fields and aggregation rules they consume.

@@ -111,6 +111,8 @@ final class PortalContributionDeclineControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-013)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-the-receiver-refuses-a-request-without-a-verified-parent-assertion
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-declines-the-ouderbijdrage
 	 */
 	public function testTheReceiverGatesTheAssertionAndTheAudience(): void {
 		$this->service->expects(self::once())

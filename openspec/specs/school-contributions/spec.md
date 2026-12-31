@@ -93,6 +93,7 @@ beneficiary SHALL use its debtor's `CustomerMaster` as the beneficiary.
 - THEN no new invoice or request is written for child A and the result says `skipped`, `already-raised`, with the existing request id
 
 #### Scenario: Two children on one fee item are both pending
+@e2e exclude no screen of its own; covered by phpunit tests/Unit/Service/ObjectPaymentRequestValidatorTest.php::testTheBeneficiaryJoinsTheUniquenessKey.
 
 - GIVEN a pending contribution request for child A on a `FeeItem`
 - WHEN a pending request for child B on the same `FeeItem` is validated
@@ -111,6 +112,7 @@ first 200, with `beneficiary`, `invoiceReference`, `voluntary`, `settledAt` and
 `settledVia`.
 
 #### Scenario: Learniq finds the payment state of its fee item
+@e2e exclude no screen of its own; covered by phpunit tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testListReadsEveryPageOfRequests.
 
 - GIVEN 250 contribution requests raised on one `FeeItem`
 - WHEN learniq lists the leaf on that `FeeItem`
@@ -230,6 +232,7 @@ SHALL NOT call the owning app.
 @e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testACaptureStampsTheSettledEdgeOnce (phpunit)
 
 #### Scenario: Cash at the school desk settles it too
+@e2e exclude no screen of its own; covered by phpunit tests/Unit/Controller/PaymentRequestActionControllerTest.php::testSettleStampsTheSettledEdge.
 
 - GIVEN a pending contribution request of 60 euro
 - WHEN an administrator records 60 euro cash against it

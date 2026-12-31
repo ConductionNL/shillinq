@@ -24,6 +24,8 @@ use OCA\Shillinq\Service\Seed\SeedImport;
 use OCA\Shillinq\Service\Seed\SeedImporter;
 use OCA\Shillinq\Service\Seed\SeedMessages;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,12 +34,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for reading seed files and leaving out rows without a match.
  *
- * @covers \OCA\Shillinq\Service\Seed\SeedImporter
- * @uses   \OCA\Shillinq\Service\Seed\SeedImport
- * @uses   \OCA\Shillinq\Service\Seed\SeedMessages
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Seed\SeedImporter::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedImport::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedMessages::class)]
 final class SeedImporterTest extends TestCase {
 
 	private const FIXTURES = '../../../tests/Unit/Service/Seed/fixtures/';

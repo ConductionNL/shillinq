@@ -29,16 +29,17 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Relation\RelationRecords;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\RetentionDueService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-RET-015: a record is due when its reference date plus its rule's
  * period lies before today, and never while it is under a legal hold.
  *
- * @covers \OCA\Shillinq\Service\RetentionDueService
  *
  * @spec openspec/changes/archive/2026-11-24-ledger-retention-due-records/specs/bookkeeping-archiefwet-retention/spec.md#requirement-a-list-shows-the-records-whose-retention-period-has-ended-req-ret-015
  */
+#[CoversClass(\OCA\Shillinq\Service\RetentionDueService::class)]
 final class RetentionDueServiceTest extends TestCase {
 
 	/**

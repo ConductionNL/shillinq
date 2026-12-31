@@ -31,6 +31,7 @@ never running OCR itself (ADR-022). Detailed sub-requirements (REQ-RXC-001 …
 REQ-RXC-006) are authored in the in-progress change delta and synced here on archive.
 
 #### Scenario: An extraction event prefills a draft that a human confirms
+@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testBuildDraftCreatesSupplierInvoice and ::testRecordCorrectionTracksChangedFieldsAndPreservesSnapshot (phpunit: an extraction builds an uncommitted draft with the extracted values and per-field confidence in pending-review, and a human correction is what moves it to confirmed)
 
 - GIVEN a `nl.conduction.docudesk.extraction.completed` event for an uploaded PDF
 - WHEN shillinq processes it
@@ -105,6 +106,7 @@ fabricating fields.
   and `glAccount` MUST be flagged for review
 
 #### Scenario: PDF with no extraction keeps the honest deferral
+@e2e exclude covered in part by tests/Unit/Controller/SupplierInvoiceImportControllerTest.php::testPdfImportIsDeferred422 (phpunit): a PDF upload answers 422 with `deferred: pdf-ocr` and its message, and the answer holds no other key, so no extracted field. Not asserted: the modal showing the message
 
 - GIVEN a PDF upload for which no docudesk extraction is available
 - WHEN the operator submits it
@@ -120,6 +122,7 @@ of expense-capture-core REQ-EC-002) MUST be populated from the extraction, and
 `Receipt.photoUri` / `sourceDocumentUri` MUST reference the docudesk document.
 
 #### Scenario: Photographed receipt is prefilled with confidence
+@e2e exclude partly covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testBuildDraftCreatesReceipt (phpunit: the receipt draft takes `amount`, `currency`, `receiptDate` and `extractedText` from the event and `photoUri` from the docudesk document) and tests/vitest/receiptCaptureView.spec.js 'renders a draft with its badges, review hint, source document and re-request' (vitest: the confidence badges show). The `sourceDocumentUri` key is not asserted by name.
 
 - GIVEN an extraction event `docType: 'receipt'` with `fields.totalIncl: 45.00`,
   `fields.issueDate: "2026-02-10"`, `fields.currency: "EUR"`
@@ -135,6 +138,7 @@ the field was human-corrected (for audit/provenance), never silently discarding 
 original extracted value or its confidence.
 
 #### Scenario: Operator corrects a low-confidence field
+@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testRecordCorrectionTracksChangedFieldsAndPreservesSnapshot (phpunit: a changed `glAccount` takes the operator's value, is recorded in `humanCorrected`, and the original extracted fields and confidence stay in the snapshot)
 
 - GIVEN a draft where `glAccount` was extracted at confidence 0.55
 - WHEN the operator changes `glAccount` and commits
@@ -150,6 +154,7 @@ event MUST flow back through REQ-RXC-001. The request is the only outbound coupl
 to docudesk; shillinq MUST NOT call docudesk's internal extraction logic directly.
 
 #### Scenario: Re-request produces a fresh extraction draft
+@e2e exclude partly covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testRequestProxiesToDocudesk (phpunit: the re-request is passed to the docudesk client with its document and type and answers 202) and tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testBuildDraftRefreshDoesNotResetCreateOnlyFields (phpunit: a later extraction of the same document updates the existing draft). The controller test does not assert `callbackEvent: true`; that is set inside `DocudeskExtractionClient`.
 
 - GIVEN a document whose first extraction was low confidence
 - WHEN the operator triggers re-request (`POST /api/extraction/financial` with
@@ -165,6 +170,7 @@ review-threshold/one-click-gate MUST only affect how much review the UI demands,
 whether a human confirms.
 
 #### Scenario: Even a fully-confident extraction requires confirmation
+@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionPrefillServiceTest.php::testAFullyConfidentExtractionStillWaitsForConfirmation (phpunit: a 0.99 extraction is saved as `pending-review`, not advanced past receipt, and becomes `confirmed` only through the separate correction step)
 
 - GIVEN a supplier-invoice draft with `overallConfidence: 0.99`
 - WHEN the operator opens it

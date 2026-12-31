@@ -57,6 +57,8 @@ null/zero for that signal alone, without failing the rest of the card.
   `vatFiling.statusCode = "draft"` with `vatFiling.overdue = true` (the
   one-month statutory term has passed).
 
+@e2e exclude covered by tests/Unit/Service/AccountantDashboardServiceTest.php::testPeriodCloseAndOverdueVatFilingSurfaced (phpunit)
+
 #### Scenario: A client with no fiscal period recorded yet degrades gracefully
 
 - **GIVEN** client `NIEUW-001` has no `FiscalPeriod` records

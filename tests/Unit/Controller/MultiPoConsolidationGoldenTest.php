@@ -31,6 +31,7 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -211,9 +212,8 @@ final class MultiPoConsolidationGoldenTest extends TestCase {
 	 * @param array<int,string>   $calls   Expected calls.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusals(string $action, bool $user, bool $access, array $changes, int $status, string $error, array $calls): void {
 		$this->loggedIn = $user;
 		$this->canAccess = $access;

@@ -45,7 +45,7 @@ final class PdfDocumentTest extends TestCase {
 		$second = strpos($pdf, "2 0 obj\n<< /Type /Pages >>\nendobj\n");
 		self::assertNotFalse(condition: $first);
 		self::assertNotFalse(condition: $second);
-		self::assertLessThan(expected: $second, actual: $first);
+		self::assertLessThan(maximum: $second, actual: $first);
 
 		$xref = strpos($pdf, "xref\n");
 		self::assertStringContainsString(

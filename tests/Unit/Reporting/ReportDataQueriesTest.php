@@ -27,6 +27,8 @@ use JsonSerializable;
 use OCA\Shillinq\Kernel\Model\GeneratedFile;
 use OCA\Shillinq\Reporting\Generator\ReportDataTrait;
 use OCA\Shillinq\Reporting\ReportGeneratorInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,12 +37,11 @@ use RuntimeException;
 /**
  * Shared report data access, seen through a trial-balance-shaped probe.
  *
- * @covers \OCA\Shillinq\Reporting\Generator\ReportDataTrait
- * @uses   \OCA\Shillinq\Reporting\Generator\ReportDataTrait
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
- *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversTrait(\OCA\Shillinq\Reporting\Generator\ReportDataTrait::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\ReportDataTrait::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
 final class ReportDataQueriesTest extends TestCase {
 
 	/**

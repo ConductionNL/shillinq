@@ -342,6 +342,7 @@ The former CostProject fields (`projectNumber`, `startDate`, `endDate`,
 carried by `project`.
 
 #### Scenario: A custom dimension with a reference list
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testACustomDimensionWithAReferenceListNamesItsSchema (phpunit)
 
 - GIVEN an operator who adds dimension "Region" with `dataType` reference
 - WHEN it is saved
@@ -353,6 +354,7 @@ carried by `project`.
 with the same `dimensionType` and `administrationId`, for every type.
 
 #### Scenario: A sub cost center
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testASubCostCenterIsSavedWithItsParentCode (phpunit)
 
 - GIVEN cost center `100` "Operations"
 - WHEN cost center `110` is saved with `parentCode: 100`
@@ -381,6 +383,7 @@ A cost-center dimension MUST carry the ondernemingsactiviteit flag (now
 dimension.
 
 #### Scenario: A Vpb-liable activity
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testTheEnterpriseActivityFlagDefaultsToFalseAndAcceptsTrue (phpunit)
 
 - GIVEN cost center `200` with the enterprise-activity flag set
 - WHEN a `VpbBalansLink` names `200`
@@ -397,10 +400,12 @@ log and continue on a failing record, and report a missing OpenRegister
 as a warning without blocking the upgrade.
 
 #### Scenario: Running the migration twice
+@e2e exclude covered by tests/Unit/Repair/UnifyAnalyticalDimensionsTest.php::testAnExistingDimensionIsSkippedAndAMissingCodeIsLogged (phpunit)
 
 - GIVEN an instance already migrated
 - WHEN the repair step runs again
 - THEN no dimension is created or changed
+- @e2e exclude covered by UnifyAnalyticalDimensionsTest::testAnExistingDimensionIsSkippedAndAMissingCodeIsLogged (phpunit): with every cost centre and cost object already present as a dimension nothing is saved and the run reports 0 created, 1 skipped for each family
 
 ### Requirement: REQ-ADIM-007 — FK references to dimensions by `code` SHALL remain stable across the migration
 

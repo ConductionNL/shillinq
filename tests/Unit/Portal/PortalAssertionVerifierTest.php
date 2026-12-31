@@ -412,7 +412,7 @@ class PortalAssertionVerifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedNonObjectClaimsAreRejectedAndLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('debug')
 			->with('Shillinq: portal assertion rejected', ['reason' => 'malformed claims']);
@@ -433,7 +433,7 @@ class PortalAssertionVerifierTest extends TestCase {
 	 */
 	public function testRejectionReasonIsLoggedAndSuccessIsSilent(): void {
 		$reasons = [];
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(type: LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(
 			static function (string $message, array $context) use (&$reasons): void {
 				$reasons[] = $context['reason'];

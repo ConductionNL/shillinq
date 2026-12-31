@@ -6,7 +6,7 @@ description: Connect Shillinq to your bank via PSD2 (Open Banking) to automatica
 
 # Bank connections
 
-**Bank connections** let Shillinq fetch transactions directly from your bank using the PSD2 Open Banking API. Once connected, new transactions appear automatically in the bank reconciliation queue every night — no manual CAMT.053 file downloads needed.
+**Bank connections** let Shillinq fetch transactions directly from your bank using the PSD2 Open Banking API. Once connected, new transactions appear automatically in the bank reconciliation queue every night. No manual CAMT.053 file downloads needed.
 
 ![Bank connections index showing empty state with Add Bank Connection button](/screenshots/bank-connections.png)
 
@@ -31,7 +31,7 @@ For banks not in this list, use the manual [CAMT.053 or MT940 import](../../guid
 2. Click **+ Add bank connection**.
 3. Select your bank from the list.
 4. Click **Connect**. Shillinq redirects you to your bank's secure authorisation page.
-5. Log in to your bank and authorise Shillinq to read your transactions (read-only access — Shillinq never initiates payments through this connection).
+5. Log in to your bank and authorise Shillinq to read your transactions (read-only access. Shillinq never initiates payments through this connection).
 6. After authorisation, you are returned to Shillinq. The connection appears as **Active**.
 
 PSD2 authorisations expire every 90 days. Shillinq notifies you when renewal is needed.
@@ -60,5 +60,5 @@ See [Import your bank statement](../../guides/import-bank-statements.md) for the
 
 ## Related
 
-- [Bank Reconciliation](../../guides/import-bank-statements.md) — match transactions to open items
-- [Import bank statement manually](../../guides/import-bank-statements.md) — CAMT.053 / MT940 import for banks without PSD2
+- [Bank Reconciliation](../../guides/import-bank-statements.md): match transactions to open items
+- [Import bank statement manually](../../guides/import-bank-statements.md): CAMT.053 / MT940 import for banks without PSD2

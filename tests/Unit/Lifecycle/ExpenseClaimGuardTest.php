@@ -231,6 +231,8 @@ class ExpenseClaimGuardTest extends TestCase {
 	/**
 	 * Claim with a receipt missing costCentreCode is denied on submit.
 	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-missing-cost-centre-blocks-submission
+	 *
 	 * @return void
 	 */
 	public function testRequireCostCentresAndItemsDeniesItemMissingCostCentre(): void {
@@ -270,6 +272,38 @@ class ExpenseClaimGuardTest extends TestCase {
 		self::assertTrue(condition: $result, message: 'All items with costCentreCode must permit submit');
 
 	}//end testRequireCostCentresAndItemsPermitsWhenAllHaveCostCentre()
+
+	/**
+	 * A claim with exactly one expense item, of any kind, may be submitted.
+	 *
+	 * @return void
+	 */
+	public function testRequireCostCentresAndItemsPermitsAClaimWithOneItem(): void {
+		$objectService = $this->buildObjectServiceStub(
+			itemsBySchema: [
+				'PerDiem' => [['id' => 'pd-1', 'costCentreCode' => 'CC300']],
+			]
+		);
+		$this->guard = $this->buildGuard(store: $objectService);
+
+		$claim = ['id' => 'claim-1', 'receiptIds' => [], 'mileageIds' => [], 'perDiemIds' => ['pd-1']];
+
+		self::assertTrue(condition: $this->guard->requireCostCentresAndItems(claim: $claim), message: 'One per-diem item is enough to submit');
+
+	}//end testRequireCostCentresAndItemsPermitsAClaimWithOneItem()
+
+	/**
+	 * A claim that carries no item lists at all is refused like an empty one.
+	 *
+	 * @return void
+	 */
+	public function testRequireCostCentresAndItemsDeniesAClaimWithoutItemLists(): void {
+		self::assertFalse(
+			condition: $this->guard->requireCostCentresAndItems(claim: ['id' => 'claim-2']),
+			message: 'A claim with no item keys must be denied'
+		);
+
+	}//end testRequireCostCentresAndItemsDeniesAClaimWithoutItemLists()
 
 	/**
 	 * Exception from ObjectService is fail-closed — submit is denied.

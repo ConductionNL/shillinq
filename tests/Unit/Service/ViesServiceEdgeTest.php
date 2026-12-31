@@ -27,16 +27,17 @@ use OCA\Shillinq\Service\ViesService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the ViesService paths that never reach VIES or never reach the store.
- *
- * @covers \OCA\Shillinq\Service\ViesService
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\ViesService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class ViesServiceEdgeTest extends TestCase {
 
