@@ -39,43 +39,37 @@ use Psr\Log\NullLogger;
 final class ReconciliationMatchT4StampTest extends TestCase {
 
 	/**
-	 * Confirm a match through the listener and return the one object it saved.
+	 * Hand a match to the listener and return what it saved.
 	 *
-	 * @param array<string,mixed> $match The confirmed T2 match.
+	 * @param array<string,mixed> $match The T2 match.
 	 *
-	 * @return array<string,mixed> The saved match.
+	 * @return array<int,array<string,mixed>> The saved objects.
 	 */
-	private function confirm(array $match): array {
+	private function handle(array $match): array {
 		$saved = [];
 		$store = new InMemoryObjectServiceStub(
-			[
-				'BankStatementLine' => [['id' => 'line-042', 'statementId' => 'st-1']],
-				'BankStatement' => [['id' => 'st-1', 'bankAccountIban' => 'NL01BANK0123456789', 'periodEnd' => '2026-05-31']],
-				'BankReconciliation' => [['id' => 'rec-1', 'bankAccountId' => 'NL01BANK0123456789', 'statementPeriodEnd' => '2026-05-31', 'reconciliationStatus' => 'in-progress']],
+			data: [
+				'BankStatementLine'  => [['id' => 'line-042', 'statementId' => 'st-1']],
+				'BankStatement'      => [['id' => 'st-1', 'bankAccountIban' => 'NL01BANK0123456789', 'periodEnd' => '2026-05-31']],
+				'BankReconciliation' => [
+					[
+						'id'                 => 'rec-1',
+						'bankAccountId'      => 'NL01BANK0123456789',
+						'statementPeriodEnd' => '2026-05-31',
+						'reconciliationStatus' => 'in-progress',
+					],
+				],
 			],
-			$saved
+			saveSink: $saved
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
-		$event = new class($match) extends Event {
-			public function __construct(private array $match) {
-				parent::__construct();
-			}
+		$event = new MatchConfirmedEvent(match: $match);
 
-			public function getObject(): mixed {
-				return $this->match;
-			}
+		(new ReconciliationMatchToReportListener(appConfig: $appConfig, logger: new NullLogger(), objectService: $store))->handle(event: $event);
 
-			public function getSchema(): mixed {
-				return 'ReconciliationMatch';
-			}
-		};
-
-		(new ReconciliationMatchToReportListener($appConfig, new NullLogger(), $store))->handle($event);
-
-		self::assertCount(1, $saved);
-		return $saved[0]['object'];
-	}//end confirm()
+		return $saved;
+	}//end handle()
 
 	/**
 	 * An automatic T2 match is stamped as an exact match with its score and its open session.
@@ -85,8 +79,8 @@ final class ReconciliationMatchT4StampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAutomaticMatchIsStampedExactWithItsScoreAndSession(): void {
-		$stored = $this->confirm(
-			[
+		$saved = $this->handle(
+			match: [
 				'id'                  => 'm-1',
 				'status'              => 'confirmed',
 				'matchType'           => 'gl-transaction',
@@ -97,11 +91,13 @@ final class ReconciliationMatchT4StampTest extends TestCase {
 			]
 		);
 
-		self::assertSame('exact', $stored['matchAlgorithm']);
-		self::assertSame(1.0, $stored['confidenceScoreT4']);
-		self::assertSame('rec-1', $stored['reconId']);
-		self::assertSame('tx-001', $stored['glTransactionId']);
-		self::assertSame('line-042', $stored['bankLineId']);
+		self::assertCount(expectedCount: 1, haystack: $saved);
+		$stored = $saved[0]['object'];
+		self::assertSame(expected: 'exact', actual: $stored['matchAlgorithm']);
+		self::assertSame(expected: 1.0, actual: $stored['confidenceScoreT4']);
+		self::assertSame(expected: 'rec-1', actual: $stored['reconId']);
+		self::assertSame(expected: 'tx-001', actual: $stored['glTransactionId']);
+		self::assertSame(expected: 'line-042', actual: $stored['bankLineId']);
 	}//end testAnAutomaticMatchIsStampedExactWithItsScoreAndSession()
 
 	/**
@@ -112,8 +108,8 @@ final class ReconciliationMatchT4StampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAManualMatchIsStampedManual(): void {
-		$stored = $this->confirm(
-			[
+		$saved = $this->handle(
+			match: [
 				'id'                  => 'm-2',
 				'status'              => 'confirmed',
 				'matchType'           => 'gl-transaction',
@@ -123,7 +119,8 @@ final class ReconciliationMatchT4StampTest extends TestCase {
 			]
 		);
 
-		self::assertSame('manual', $stored['matchAlgorithm']);
+		self::assertCount(expectedCount: 1, haystack: $saved);
+		self::assertSame(expected: 'manual', actual: $saved[0]['object']['matchAlgorithm']);
 	}//end testAManualMatchIsStampedManual()
 
 	/**
@@ -132,22 +129,43 @@ final class ReconciliationMatchT4StampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAProposedMatchIsNotStamped(): void {
-		$saved = [];
-		$store = new InMemoryObjectServiceStub([], $saved);
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
-		$event = new class extends Event {
-			public function getObject(): mixed {
-				return ['id' => 'm-3', 'status' => 'proposed', 'matchType' => 'gl-transaction', 'matchedObjectId' => 'tx-001'];
-			}
+		$saved = $this->handle(
+			match: ['id' => 'm-3', 'status' => 'proposed', 'matchType' => 'gl-transaction', 'matchedObjectId' => 'tx-001']
+		);
 
-			public function getSchema(): mixed {
-				return 'ReconciliationMatch';
-			}
-		};
-
-		(new ReconciliationMatchToReportListener($appConfig, new NullLogger(), $store))->handle($event);
-
-		self::assertSame([], $saved);
+		self::assertSame(expected: [], actual: $saved);
 	}//end testAProposedMatchIsNotStamped()
+}//end class
+
+/**
+ * An OpenRegister object event for a ReconciliationMatch.
+ */
+final class MatchConfirmedEvent extends Event {
+
+	/**
+	 * Build the event.
+	 *
+	 * @param array<string,mixed> $match The match the event carries.
+	 */
+	public function __construct(private readonly array $match) {
+		parent::__construct();
+	}//end __construct()
+
+	/**
+	 * The match.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function getObject(): array {
+		return $this->match;
+	}//end getObject()
+
+	/**
+	 * The schema slug of the match.
+	 *
+	 * @return string
+	 */
+	public function getSchema(): string {
+		return 'ReconciliationMatch';
+	}//end getSchema()
 }//end class
