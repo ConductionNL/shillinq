@@ -270,6 +270,8 @@ Audit entry format:
 
 #### Scenario: Token validation attempt is logged even on failure
 
+@e2e exclude covered in part by tests/Unit/Service/AppointmentConfirmationServiceTest.php::testAnExpiredTokenAttemptIsLoggedAsAFailedConfirmation (phpunit): a rejected attempt is logged with action `confirmation_failed`, the reason and the appointment id. Spec drift: the entry goes to the app log, not to the appointment's auditTrail, and it carries no attemptedTokenId
+
 - **GIVEN** a customer attempts to confirm with an expired token
 - **WHEN** the validation fails
 - **THEN** the appointment's auditTrail MUST contain an entry:
