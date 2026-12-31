@@ -185,6 +185,8 @@ precondition if OR cannot express cross-field uniqueness declaratively).
 - **THEN** the save MUST fail with a "duplicate active valuation"
   error.
 
+@e2e exclude covered in part by tests/Unit/Lifecycle/InventoryValuationMethodGuardTest.php::testUniqueActiveSnapshotBlocksDuplicate (phpunit: with an active record for product GT-10-2026 in Magazijn Noord, the guard the register names on create refuses a second active record for the same product and warehouse, and permits the first in ::testUniqueActiveSnapshotPermitsFirst). Not asserted: OpenRegister calling the guard on a real save and showing the message
+
 ### Requirement: REQ-INV-006: Valuation method change SHALL be blocked when on-hand quantity is non-zero
 
 The system SHALL satisfy this requirement: Valuation method change SHALL be blocked when on-hand quantity is non-zero.
@@ -208,6 +210,8 @@ legitimate seam".
 - **THEN** the lifecycle engine MUST reject the transition with a
   "non-zero stock" error and the `valuationMethod` MUST remain `FIFO`.
 
+@e2e exclude covered in part by tests/Unit/Lifecycle/InventoryValuationMethodGuardTest.php::testNonZeroQuantityDeniesTransition (phpunit: the guard the register names on the methodChange transition refuses a valuation with a quantity of 50). Not asserted: the lifecycle engine rejecting the transition and keeping `valuationMethod` at FIFO
+
 #### Scenario: Method change on zero-stock item succeeds
 
 @e2e exclude covered by tests/Unit/Scenario/InventoryValuationMethodScenariosTest.php::testAMethodChangeOnAZeroStockItemIsPermitted (phpunit): the same guard lets a method change through with nothing on hand; the engine that applies the guard is OpenRegister's
@@ -217,6 +221,8 @@ legitimate seam".
 - **WHEN** the operator changes `valuationMethod` to `average`
 - **THEN** the transition MUST succeed and `valuationMethod` MUST be
   `average` on the updated record.
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/InventoryValuationMethodGuardTest.php::testZeroQuantityPermitsTransition (phpunit: the guard permits a valuation with a quantity of 0). Not asserted: the transition itself and the stored `valuationMethod`
 
 ### Requirement: REQ-INV-007: On each outbound stock movement, the system SHALL post a COGS JournalEntry to the shillinq GL
 
