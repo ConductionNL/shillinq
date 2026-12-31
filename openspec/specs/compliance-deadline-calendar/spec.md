@@ -29,7 +29,7 @@ detailed sub-requirements (REQ-CDC-001 … REQ-CDC-007) below are normative —
 synced from the archived `compliance-deadline-calendar` change.
 
 #### Scenario: A filing deadline appears on the calendar and reminds the user
-@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testVatReturnDeadlineIsPublishedAndLinkedToTheReturn and tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testReminderFiresExactlyOnceWithinLeadTime (phpunit: the filing deadline is published as a VEVENT, and a reminder is raised once within the lead time)
+@e2e exclude covered in part by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testVatReturnDeadlineIsPublishedAndLinkedToTheReturn and tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testReminderFiresExactlyOnceWithinLeadTime (phpunit): a VAT return's filing deadline is published as a VEVENT, and a deadline inside the lead time raises exactly one notification. The two halves run in separate tests, not in one run of the calendar and reminder jobs
 
 - GIVEN a BTW-aangifte for period 2026-Q1 with a derivable filing due date and the
   filing category enabled
@@ -82,7 +82,7 @@ name the obligation and period (e.g. "BTW-aangifte 2026-Q1") and MUST be removed
 once the corresponding filing reaches a submitted/closed state.
 
 #### Scenario: BTW filing deadline appears on the calendar
-@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testVatReturnDeadlineIsPublishedAndLinkedToTheReturn (phpunit: a VEVENT named BTW-aangifte with the period and its due date is published)
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testVatReturnDeadlineIsPublishedAndLinkedToTheReturn (phpunit): a VAT return of a quarter is published as the VEVENT `BTW-aangifte <year>-Q<n>` on the derived due date (the test uses 2026-Q2 and 2026-07-31), linked to the return
 
 - GIVEN a VatReturn for period 2026-Q1 with a derivable filing due date
 - WHEN the calendar service runs
@@ -143,7 +143,7 @@ rows or re-implements backend resolution. The existing VTODO task creation MUST
 continue to work; the VEVENT publication is additive alongside it.
 
 #### Scenario: Opzegtermijn deadline is published via the extended bridge
-@e2e exclude covered by tests/Unit/Service/ObligationTaskBridgeTest.php::testCreateTaskAlsoPublishesDeadlineVevent (phpunit: the bridge writes the deadline VEVENT for 2026-06-01 next to the VTODO)
+@e2e exclude covered in part by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testContractDeadlinesAreDelegatedToTheBridge (phpunit): a contract deadline listed by the ObligationTaskBridge is published as a VEVENT and the service never reads ContractObligation itself. Not asserted: the bridge listing the deadline on create or update of an obligation, and the existing VTODO
 
 - GIVEN a `ContractObligation` with an opzegtermijn deadline of 2026-06-01
 - WHEN the obligation is created/updated
