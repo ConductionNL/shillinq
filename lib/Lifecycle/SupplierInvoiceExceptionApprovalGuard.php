@@ -34,6 +34,7 @@ namespace OCA\Shillinq\Lifecycle;
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\Shillinq\Kernel\Contracts\SupplierInvoiceChecksInterface;
 use OCA\Shillinq\Service\ServerWriteAuthority;
+use Override;
 use Throwable;
 
 /**
@@ -84,7 +85,7 @@ final class SupplierInvoiceExceptionApprovalGuard extends ServerWriteGrantGuard 
 	 *
 	 * @spec openspec/specs/bookkeeping-accounts-payable-core/spec.md#req-ap-002
 	 */
-	#[\Override]
+	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		try {
 			$payee = $this->checks->payee(supplierId: (string)($object['supplierId'] ?? ''));
