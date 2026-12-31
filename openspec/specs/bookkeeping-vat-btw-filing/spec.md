@@ -344,6 +344,7 @@ art. 24c.
   Q1 return with `correctionAmount: -1500`
 - **THEN** the save MUST succeed AND the `VatCorrection` lifecycle
   MUST be reachable for `submit` like a regular `VatReturn`.
+<!-- @e2e exclude covered by tests/Unit/Service/VatCorrectionRegisterSchemaTest.php::testACorrectionOfTheQ1ReturnIsSaved, ::testACorrectionWithoutItsReturnIsRefused and ::testACorrectionIsSubmittedLikeAReturn (phpunit) — a -1500 correction of the Q1 return passes the merged VatCorrection schema, one without its return is refused, and it starts in draft with the same submit transition as a VatReturn -->
 
 #### Scenario: Sub-threshold correction warning
 @e2e exclude covered in part by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioBelowGrensCorrectionOfThreeHundredTwenty (phpunit: a correction under the threshold is not flagged as exceeding it and has no filing deadline, shown with EUR 320). Not covered: the warning text that suggests amending in the next return
