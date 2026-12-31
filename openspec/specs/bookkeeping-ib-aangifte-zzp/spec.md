@@ -306,6 +306,7 @@ Every P-formulier rubriek value MUST be herleidbaar to underlying GL journaalpos
   - Provides export option: "Download journaalposten CSV for audit verification"
 
 #### Scenario: Freeze post-filing prevents GL change backfill
+@e2e exclude proven in part by tests/Unit/Scenario/IbAangifteFilingFreezeScenariosTest.php::testAFiledReturnOnlyLeavesTheCorrectionRouteAndItsAuditTrailRecordsTheFreeze (phpunit): INGEDIEND leaves only the correctie-starten transition to CORRECTIE_SUPPLETIE and the audit trail declares freezeMoment and frozenBy. Spec drift: nothing detects a GL posting on an account of a filed return, shows the correctieaangifte warning or logs a 'toch posten' override, so the scenario's Then is not built
 
 - **GIVEN** an IBAangifte (status = INGEDIEND, ingediendOp = 2026-03-15)
 - **AND** a GLLine record on account 8000 (omzet) is later created on 2026-03-20
