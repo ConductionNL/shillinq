@@ -58,6 +58,24 @@ class FeeScheduleMatcherTest extends TestCase {
 	}//end testTheChannelEntryFallsBackToTheDefault()
 
 	/**
+	 * A schedule with 245.00 for the web and a default of 265.00 charges the counter the default, the web its own.
+	 *
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#scenario-the-counter-charges-more-than-the-website
+	 *
+	 * @return void
+	 */
+	public function testTheCounterIsChargedTheDefaultAndTheWebItsOwnAmount(): void {
+		$matcher = new FeeScheduleMatcher();
+		$entries = [
+			['id' => 'web', 'intakeChannel' => 'web', 'amount' => 245.0],
+			['id' => 'default', 'amount' => 265.0],
+		];
+
+		$this->assertSame(265.0, $matcher->channelEntry(entries: $entries, intakeChannel: 'counter')['amount']);
+		$this->assertSame(245.0, $matcher->channelEntry(entries: $entries, intakeChannel: 'web')['amount']);
+	}//end testTheCounterIsChargedTheDefaultAndTheWebItsOwnAmount()
+
+	/**
 	 * Without a matching or default entry there is none.
 	 *
 	 * @return void

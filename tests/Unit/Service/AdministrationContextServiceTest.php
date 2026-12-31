@@ -378,6 +378,32 @@ final class AdministrationContextServiceTest extends TestCase {
 	}//end testNoMembershipDeniesAccessAndSwitch()
 
 	/**
+	 * The accessible set is the user's own memberships and nothing else, so a
+	 * journal query scoped to it never reaches another administration.
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-administratie/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheAccessibleSetHoldsOnlyTheMembershipsOfTheUser(): void {
+		$this->authenticateAs('controller');
+		$memberships = [
+			['userId' => 'controller', 'administrationId' => 'adm-werk-001', 'role' => 'controller'],
+			['userId' => 'controller', 'administrationId' => 'adm-beheer-001', 'role' => 'inkijker'],
+			['userId' => 'someone-else', 'administrationId' => 'adm-privaat-001', 'role' => 'eigenaar'],
+		];
+		$service = $this->buildService($memberships, $this->sampleAdministrations());
+
+		$accessible = $service->accessibleAdministrationIds();
+		sort($accessible);
+
+		self::assertSame(['adm-beheer-001', 'adm-werk-001'], $accessible);
+		self::assertNotContains('adm-privaat-001', $accessible);
+		self::assertFalse($service->canAccess('adm-privaat-001'));
+
+	}//end testTheAccessibleSetHoldsOnlyTheMembershipsOfTheUser()
+
+	/**
 	 * An expired membership is excluded from the accessible set (REQ-MA-003).
 	 *
 	 * @return void
@@ -702,4 +728,33 @@ final class AdministrationContextServiceTest extends TestCase {
 	}//end testEntityMembershipRowsAreNormalised()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	/**
+	 * The set a journal query may be scoped to is exactly the user's own valid memberships.
+	 *
+	 * Another user's membership and an unknown administration add nothing, so a query filtered on
+	 * an administration outside the set has no accessible scope to run in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-administratie/spec.md
+	 */
+	public function testTheAccessibleSetIsExactlyTheUsersOwnMemberships(): void {
+		$this->authenticateAs(uid: 'controller');
+		$memberships = [
+			['userId' => 'controller', 'administrationId' => 'adm-werk-001', 'role' => 'controller', 'mayPostJournalEntries' => true],
+			['userId' => 'controller', 'administrationId' => 'adm-beheer-001', 'role' => 'inkijker', 'mayPostJournalEntries' => false],
+			['userId' => 'someone-else', 'administrationId' => 'adm-privaat-001', 'role' => 'eigenaar', 'mayPostJournalEntries' => true],
+		];
+		$service = $this->buildService(memberships: $memberships, administrations: $this->sampleAdministrations());
+
+		$accessible = $service->accessibleAdministrationIds();
+		sort($accessible);
+
+		self::assertSame(expected: ['adm-beheer-001', 'adm-werk-001'], actual: $accessible);
+		self::assertTrue(condition: $service->canAccess(administrationId: 'adm-werk-001'));
+		self::assertFalse(condition: $service->canAccess(administrationId: 'adm-privaat-001'));
+		self::assertFalse(condition: $service->canUserAccess(userId: 'controller', administrationId: 'adm-privaat-001'));
+
+	}//end testTheAccessibleSetIsExactlyTheUsersOwnMemberships()
 }//end class

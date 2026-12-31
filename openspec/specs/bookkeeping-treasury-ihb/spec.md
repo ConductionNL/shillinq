@@ -122,6 +122,7 @@ System MUST:
 3. Enforce OECD arm's-length principle: rate MUST be documented and <= market-comparable rate (warning if rate > EURIBOR + 3%)
 
 #### Scenario: Floating-rate loan accrues daily, reference rate snapshot at month-start
+@e2e exclude covered in part by tests/Unit/Service/Treasury/TreasuryRateServiceTest.php::testGetReferenceRateReturnsLiveSnapshot (phpunit: the reference rate for a code and a date, here EURIBOR-3M, is fetched as a live snapshot carrying its value). Not built: no code in lib/ accrues the daily interest on an IntercompanyLoan (principal x rate / 365) or posts it monthly to both ledgers, so the EUR 177.05 a day and the EUR 5,311.44 for 31 days have nothing to assert against.
 
 - **GIVEN** IntercompanyLoan (principal EUR 250000, rate EURIBOR-3M + 2.0%, lender: adm-001, borrower: adm-002)
 - **WHEN** month runs with EURIBOR-3M snapshot 4.50% on month-1st

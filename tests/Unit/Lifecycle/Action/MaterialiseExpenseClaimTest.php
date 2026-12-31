@@ -417,4 +417,37 @@ final class MaterialiseExpenseClaimTest extends TestCase {
 
 		return $out;
 	}//end savedOf()
+
+	/**
+	 * A claim of one 50.00 receipt (CC100) and 30.00 of mileage (CC200) posts one debit line per cost centre and one 80.00 credit to the payable.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-two-line-claim-materialises-two-debit-lines
+	 */
+	public function testATwoLineClaimPostsTwoDebitLinesAndOneCredit(): void {
+		$claim = ['receiptIds' => ['r-travel'], 'mileageIds' => ['m-1']] + $this->claim();
+		$action = $this->action(extra: [
+			'Receipt' => [
+				[
+					'id' => 'r-travel', 'receiptNumber' => 'R-9', 'description' => 'Trein', 'amount' => 50.0, 'amountInBaseCurrency' => 50.0,
+					'vatAmount' => 0.0, 'category' => 'travel-public', 'costCentreCode' => 'CC100', 'administrationId' => 'adm-1',
+				],
+			],
+			'MileageEntry' => [
+				['id' => 'm-1', 'distance' => 100, 'ratePerKm' => 0.3, 'totalAmount' => 30.0, 'costCentreCode' => 'CC200', 'administrationId' => 'adm-1'],
+			],
+		]);
+
+		$action->execute(new LifecycleActionContext($claim, [], self::POST, MaterialiseGlTransactionAction::class));
+
+		$lines = array_map(
+			static fn (array $line): array => [$line['accountNumber'], $line['side'], $line['amount'], ($line['costCenterCode'] ?? '')],
+			$this->savedOf(schema: 'GLLine')
+		);
+		$this->assertSame(
+			[['4510', 'debit', 50.0, 'CC100'], ['4530', 'debit', 30.0, 'CC200'], ['2200', 'credit', 80.0, '']],
+			$lines
+		);
+	}//end testATwoLineClaimPostsTwoDebitLinesAndOneCredit()
 }//end class

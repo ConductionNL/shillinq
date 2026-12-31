@@ -104,6 +104,8 @@ final class LeaseLineAccountsTest extends TestCase {
 	 * Without any role mark the RGS 3.5 MKB default applies.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-ifrs-rj-dual-gaap/spec.md#scenario-without-a-mapping-the-mkb-default-applies
 	 */
 	public function testWithoutAMappingTheMkbDefaultApplies(): void {
 		$resolver = $this->resolver(['adm-2' => [['accountNumber' => '1000']]]);
@@ -119,6 +121,8 @@ final class LeaseLineAccountsTest extends TestCase {
 	 * The transition's catch-up line names the opening retained-earnings account of the chart.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-ifrs-rj-dual-gaap/spec.md#scenario-opening-retained-earnings-has-a-role
 	 */
 	public function testOpeningRetainedEarningsHasARole(): void {
 		$resolver = $this->resolver(

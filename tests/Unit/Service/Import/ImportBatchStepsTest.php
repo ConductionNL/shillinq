@@ -672,6 +672,8 @@ final class ImportBatchStepsTest extends TestCase {
 	 * Reversing posts the reversing entry and removes the customers the import wrote (REQ-AIW-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md#scenario-an-administrator-reverses-a-wrong-import
 	 */
 	public function testReversingPostsTheReversingEntryAndRemovesTheImportedCustomer(): void {
 		$this->store->setSchema('FiscalYear')->saveObject(
