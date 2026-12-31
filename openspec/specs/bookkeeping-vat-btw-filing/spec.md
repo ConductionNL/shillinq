@@ -243,6 +243,8 @@ computed, the submission and the approval MUST be refused.
 
 #### Scenario: A lowered amount does not skip the approval
 
+@e2e exclude covered by tests/Unit/Guard/VatSubmissionGuardTest.php::testALoweredWrittenAmountDoesNotSkipTheApproval (phpunit): a draft written at 4000 over a ledger of 8000 with threshold 5000 is refused, and testAReturnApprovedForTheComputedAmountSubmits shows the approval for 8000 lets it through
+
 - **GIVEN** a VatReturn whose ledger lines total 8000, with `approvalThreshold` 5000
 - **AND** the operator wrote `amount` 4000
 - **WHEN** the operator submits it
