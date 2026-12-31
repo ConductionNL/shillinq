@@ -29,7 +29,7 @@ detailed sub-requirements (REQ-CDC-001 … REQ-CDC-007) below are normative —
 synced from the archived `compliance-deadline-calendar` change.
 
 #### Scenario: A filing deadline appears on the calendar and reminds the user
-@e2e exclude covered in part by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testVatReturnDeadlineIsPublishedAndLinkedToTheReturn and tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testReminderFiresExactlyOnceWithinLeadTime (phpunit): a VAT return's filing deadline is published as a VEVENT, and a deadline inside the lead time raises exactly one notification. The two halves run in separate tests, not in one run of the calendar and reminder jobs
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testAFilingDeadlineAppearsOnTheCalendarAndRemindsTheUser (phpunit): one service runs the calendar job and the reminder job over a 2026-Q1 BTW-aangifte; the deadline is published as a VEVENT on 2026-04-30 and exactly one notification is raised on 2026-04-23, inside the 10-day filing lead time
 
 - GIVEN a BTW-aangifte for period 2026-Q1 with a derivable filing due date and the
   filing category enabled
