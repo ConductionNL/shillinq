@@ -33,12 +33,24 @@
           "description": "Every switch is recorded: when a customer turned a consent on or off is evidence of what she allowed at that moment."
         },
         "type": "object",
+        "authorization": {
+          "read": [
+            "shillinq_admin",
+            "shillinq_controller",
+            "shillinq_auditor"
+          ]
+        },
         "required": [
           "customerId",
           "title",
           "kind",
           "state"
         ],
+        "authorization": {
+          "create": ["shillinq_admin", "shillinq_controller"],
+          "read": ["shillinq_admin", "shillinq_auditor", "shillinq_controller"],
+          "update": ["shillinq_admin", "shillinq_controller"]
+        },
         "properties": {
           "customerId": {
             "type": "string",

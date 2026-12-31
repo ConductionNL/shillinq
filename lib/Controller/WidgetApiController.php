@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -64,7 +64,7 @@ use Psr\Log\LoggerInterface;
  * Pre-existing debt (issue #506): inherent branch complexity in this
  * domain logic; variable renames deferred pending a dedicated pass.
  *
- * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001
+ * @spec openspec/specs/platform-properties/spec.md
  */
 class WidgetApiController extends Controller {
 	/**
@@ -136,7 +136,7 @@ class WidgetApiController extends Controller {
 	 * services and slots are read repeatedly as someone picks a date, so the
 	 * ceiling is generous. No credential is in play, so no brute-force counter.
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-4
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -264,7 +264,7 @@ class WidgetApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-4
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -390,7 +390,7 @@ class WidgetApiController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-self-service-widget/tasks.md#task-4
 	 * Rate limit: tighter than its siblings, because this one BOOKS.
 	 * `services` / `slots` are reads a visitor repeats while choosing; a
 	 * booking is a write and a commitment.

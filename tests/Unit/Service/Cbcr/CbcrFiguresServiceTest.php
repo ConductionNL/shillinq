@@ -30,6 +30,7 @@ use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\HrmqCostRateAdapterInterface;
 use OCA\Shillinq\Service\Cbcr\CbcrFiguresService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use OCA\Shillinq\Service\Cbcr\EntityResidence;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The figures service over an in-memory register holding the Voorbeeld group.
@@ -45,6 +47,8 @@ use RuntimeException;
 #[CoversClass(CbcrFiguresService::class)]
 #[UsesClass(EntityResidence::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrFiguresServiceTest extends TestCase {
 	/**
 	 * The in-memory register.
@@ -254,7 +258,7 @@ final class CbcrFiguresServiceTest extends TestCase {
 		$this->assertSame($first['id'], $second['id']);
 		$this->assertSame([0.0, 340000000.0], [$second['unrelatedPartyRevenue'], $second['relatedPartyRevenue']]);
 		$this->store->setSchema('CbcrEntityFigures');
-		$this->assertCount(1, $this->store->findAll());
+		$this->assertCount(1, $this->store->findAllRows());
 	}//end testARereadUpdatesInPlaceAndAnIntercompanyEntryIsRelated()
 
 	/**
@@ -286,7 +290,7 @@ final class CbcrFiguresServiceTest extends TestCase {
 		$this->assertSame(8000000.0, $figures['statedCapital']);
 		$this->assertSame('EUR', $figures['currency']);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class);
 		$this->expectExceptionMessage('Enter the average and closing USD to EUR rate for the year on the scope assessment first.');
 		$this->service('USD')->readFromBooks('ge-productie', 2026);
 	}//end testAForeignCurrencyConvertsAtTheAverageAndClosingRate()
@@ -333,7 +337,7 @@ final class CbcrFiguresServiceTest extends TestCase {
 		$this->assertSame(['CBC504', 'CBC511'], $nl['mainBusinessActivities']);
 		$this->assertSame('Headcount at year end from humaniq: Voorbeeld Productie B.V.', $nl['employeeMethodologyNote']);
 		$this->store->setSchema('CbcrJurisdictionSummary');
-		$this->assertSame(1.0, $this->store->findAll(['filters' => ['jurisdiction' => 'DE']])[0]['unrelatedPartyRevenue']);
+		$this->assertSame(1.0, $this->store->findAllRows(['filters' => ['jurisdiction' => 'DE']])[0]['unrelatedPartyRevenue']);
 	}//end testSummariseSkipsAReconciledSummaryAndSumsTheRest()
 
 	/**
@@ -342,6 +346,8 @@ final class CbcrFiguresServiceTest extends TestCase {
 	 * an entity with no residency goes under the stateless code.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-cbcr-aggregatie-voor-jurisdictie-de-fy2026
 	 */
 	public function testThreeGermanEntitiesSumIntoOneSummary(): void {
 		$service = $this->service();
@@ -375,5 +381,19 @@ final class CbcrFiguresServiceTest extends TestCase {
 			$de['numberOfEmployees'],
 		]);
 		$this->assertSame(['CBC501', 'CBC505', 'CBC506'], $de['mainBusinessActivities']);
+		$this->assertSame(215000000.0, ($de['unrelatedPartyRevenue'] + $de['relatedPartyRevenue']));
 	}//end testThreeGermanEntitiesSumIntoOneSummary()
+	/**
+	 * The summary's total revenue is derived on save as the unrelated plus the related party revenue,
+	 * which for the German summary of the scenario (173M and 42M) is EUR 215M.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-cbcr-aggregatie-voor-jurisdictie-de-fy2026
+	 */
+	public function testTheTotalRevenueIsDeclaredAsTheSumOfBothRevenues(): void {
+		$calc = RegisterSchema::schema('CbcrJurisdictionSummary')['x-openregister-calculations']['totalRevenue'];
+
+		$this->assertSame('@self.unrelatedPartyRevenue + @self.relatedPartyRevenue', $calc['expr']);
+	}//end testTheTotalRevenueIsDeclaredAsTheSumOfBothRevenues()
 }//end class

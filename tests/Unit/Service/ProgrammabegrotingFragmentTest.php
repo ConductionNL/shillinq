@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md
+ * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -95,15 +95,15 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 		$schemas = $this->fragment()['components']['schemas'];
 		$expected = [
 			'Programmabegroting',
-			'Programma',
-			'Taakveld',
+			'BudgetProgramme',
+			'BudgetTaskField',
 			'Indicator',
 			'Investering',
-			'Reserve',
-			'Voorziening',
-			'Paragraaf',
+			'BudgetReserve',
+			'BudgetProvision',
+			'BudgetParagraph',
 			'Meerjarenraming',
-			'Begrotingswijziging',
+			'BudgetAmendment',
 		];
 		foreach ($expected as $name) {
 			self::assertArrayHasKey($name, $schemas, "Fragment must declare $name");
@@ -141,7 +141,7 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 	 * @return void
 	 */
 	public function testBegrotingswijzigingLifecycleWiredToGuard(): void {
-		$schema = $this->fragment()['components']['schemas']['Begrotingswijziging'];
+		$schema = $this->fragment()['components']['schemas']['BudgetAmendment'];
 		$lifecycle = $schema['x-openregister-lifecycle'];
 		self::assertSame(
 			'OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard::canVaststellen',
@@ -164,15 +164,13 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 		$schemas = $merged['components']['schemas'];
 
 		self::assertArrayHasKey('Programmabegroting', $schemas);
-		self::assertArrayHasKey('Taakveld', $schemas);
+		self::assertArrayHasKey('BudgetTaskField', $schemas);
 
 		// The merge is additive and non-destructive: every fragment schema is
 		// present in the merged set, no base schema is dropped, and the count
 		// grows by exactly the number of fragment schemas not already in the
-		// base. Some BBV schemas the fragment declares (Taakveld, Reserve,
-		// Voorziening, Programma, Paragraaf, Begrotingswijziging) are now also
-		// shipped by the consolidated monolith, so the net delta is computed
-		// from the fragment rather than hard-coded to ten.
+		// base. The net delta is computed from the fragment rather than
+		// hard-coded to ten.
 		$fragSchemaKeys = array_keys($this->fragment()['components']['schemas']);
 		$netNew = count(array_diff($fragSchemaKeys, array_keys($base['components']['schemas'])));
 		self::assertSame($baseSchemaCount + $netNew, count($schemas));
@@ -215,18 +213,18 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 		$taskFieldByProgramma = [];
 		foreach ($objects as $object) {
 			$schema = $object['@self']['schema'];
-			if ($schema === 'Reserve') {
+			if ($schema === 'BudgetReserve') {
 				$expected = (int)round((($object['openingBalance'] + ($object['toevoegingen'] ?? 0)) - ($object['onttrekkingen'] ?? 0)) * 100);
-				self::assertSame($expected, (int)round($object['closingBalance'] * 100), 'Reserve eindsaldo must balance');
+				self::assertSame($expected, (int)round($object['closingBalance'] * 100), 'BudgetReserve eindsaldo must balance');
 			}
 
-			if ($schema === 'Voorziening') {
+			if ($schema === 'BudgetProvision') {
 				$movements = (($object['additions'] ?? 0) - ($object['release'] ?? 0) - ($object['utilisations'] ?? 0));
 				$expected = (int)round(($object['openingBalance'] + $movements) * 100);
-				self::assertSame($expected, (int)round($object['closingBalance'] * 100), 'Voorziening eindsaldo must balance');
+				self::assertSame($expected, (int)round($object['closingBalance'] * 100), 'BudgetProvision eindsaldo must balance');
 			}
 
-			if ($schema === 'Taakveld') {
+			if ($schema === 'BudgetTaskField') {
 				$pid = $object['programmeId'];
 				$taskFieldByProgramma[$pid][] = $object;
 			}
@@ -234,7 +232,7 @@ final class ProgrammabegrotingFragmentTest extends TestCase {
 
 		// Verify Programma roll-up equals the sum of its child Taakvelden.
 		foreach ($objects as $object) {
-			if ($object['@self']['schema'] !== 'Programma') {
+			if ($object['@self']['schema'] !== 'BudgetProgramme') {
 				continue;
 			}
 

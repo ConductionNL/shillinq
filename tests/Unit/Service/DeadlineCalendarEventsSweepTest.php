@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\DeadlineCalendarEvents;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * The stale sweep over a searchable calendar.
- *
- * @covers \OCA\Shillinq\Service\DeadlineCalendarEvents
  */
+#[CoversClass(\OCA\Shillinq\Service\DeadlineCalendarEvents::class)]
 final class DeadlineCalendarEventsSweepTest extends TestCase {
 
 	/**

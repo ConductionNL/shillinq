@@ -79,6 +79,8 @@ Schema.org annotation: `schema:DateRange` (per shillinq config.yaml
 - **WHEN** `{periodId: "2026-Q1", name: "Q1 2026", startDate: "2026-01-01", endDate: "2026-03-31", fiscalYear: "FY2026", administrationId: "adm-1", state: "open"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered in part by tests/Unit/Service/PeriodCloseFragmentTest.php::testAValidQuarterlyPeriodSatisfiesTheSchema (phpunit: OpenRegister's own validator accepts the quarterly period and refuses a state outside the enum). Not asserted: the example's `fiscalYear: "FY2026"`, which the schema (an integer) does not accept
+
 #### Scenario: Overlapping periods within one administration are rejected
 
 - **GIVEN** period `2026-Q1` exists with `startDate: 2026-01-01`, `endDate: 2026-03-31`
@@ -127,6 +129,7 @@ transition with actor, before/after, hash chain.
 - **WHEN** the operator attempts to transition to `closed`
 - **THEN** the transition MUST be rejected with a "trial balance
   is not balanced" error reporting the delta per REQ-TB-003.
+@e2e exclude covered in part by tests/Unit/Lifecycle/PeriodCloseGuardTrialBalanceTest.php::testBeginCloseDeniedWhenTrialBalanceDoesNotBalance (phpunit: debits of 20,000.00 against credits of 18,500.40 make the guard deny the close). Not asserted: the error text or the reported delta, and the transition itself
 
 #### Scenario: Audit-locked period is irreversible
 
@@ -135,6 +138,8 @@ transition with actor, before/after, hash chain.
   transition it back to `closed` or `open`
 - **THEN** the transition MUST be rejected with an "audit-locked
   period is immutable" error.
+
+@e2e exclude covered by tests/Unit/Service/PeriodCloseServiceTest.php::testAnAuditLockedPeriodCannotBeReopenedOrClosed (phpunit)
 
 ### REQ-PC-004: Closed periods SHALL reject new postings via a precondition added to `GLTransaction.post`
 
@@ -200,6 +205,7 @@ on the resolved period.
 - **THEN** the engine MUST resolve `periodId` to `2026-Q1`, **AND**
   the post MUST fail with a "backdated posting into closed period"
   error referencing both the resolved period and the close date.
+@e2e exclude covered in part by tests/Unit/Lifecycle/PeriodCloseGuardTest.php::testPostingRejectedAgainstClosedPeriod (phpunit: a posting whose period is closed is rejected, and the same for an audit-locked period). Not asserted: resolving the period from postingDate when periodId is not set
 
 #### Scenario: Same posting in current open period succeeds
 
@@ -208,6 +214,7 @@ on the resolved period.
   (within Q2)
 - **THEN** `periodId` resolves to `2026-Q2`, the period is `open`,
   and the post MUST succeed.
+@e2e exclude covered in part by tests/Unit/Lifecycle/PeriodCloseGuardTest.php::testPostingAllowedAgainstOpenPeriod (phpunit: a posting whose period is open is allowed). Not asserted: resolving periodId from the posting date
 
 ### REQ-PC-006: Reopening a closed period SHALL require elevated role + audit-trailed reason
 
@@ -249,6 +256,7 @@ in state `audit-locked` MUST NOT be reopenable.
   transition with a valid reason
 - **THEN** the transition MUST fail with an "insufficient
   privilege" error referencing the required roles.
+@e2e exclude covered in part by tests/Unit/Service/PeriodCloseServiceTest.php::testReopenIsForbiddenWithoutTheCloserRoleAndSavesNothing (phpunit: a user without the period-closer role who reopens a closed period gets the forbidden refusal and nothing is saved). Not asserted: the message text naming the required roles
 
 #### Scenario: Successful reopen appends history and notifies auditors
 
@@ -258,6 +266,7 @@ in state `audit-locked` MUST NOT be reopenable.
 - **THEN** the period MUST return to `open`; **AND** a new
   `reopenedHistory` record MUST be appended; **AND** every
   administration `auditor` MUST receive a notification.
+@e2e exclude covered in part by tests/Unit/Service/PeriodCloseServiceTest.php::testReopenAppendsHistoryAndReason (phpunit: a reopen with a reason returns the period to open and appends a reopenedHistory entry with the earlier close, the reason and the reopen time). Not asserted: the notification to the auditors
 
 #### Scenario: Reopen of audit-locked period fails
 
@@ -326,6 +335,8 @@ but the year-rollover automation does not ship in T2.
   manually per T1 REQ-GL-008 until the year-end-close capability
   ships (T3).
 
+@e2e exclude covered by tests/Unit/Service/PeriodCloseServiceTest.php::testClosingAYearEndPeriodWritesNoOpeningBalanceJournal (phpunit)
+
 ### Requirement: A period that starts closing copies the checklist template (REQ-LPE-001)
 
 When `FiscalPeriod.startClose` runs and `taskChecklistItems` is empty,
@@ -350,12 +361,14 @@ MUST NOT change once the period is closed or locked for audit.
 - GIVEN an open item "bankmutaties volledig verwerkt"
 - WHEN the bookkeeper presses Resolve on it
 - THEN the row shows resolved with their name and the time
+@e2e exclude covered in part by tests/Unit/Service/PeriodChecklistServiceTest.php::testResolvingRecordsTheUserAndTheTimeAndStoresThePeriod (phpunit: resolving the bank item marks it resolved with the user and the time, leaves the other item untouched and stores the period). Not asserted: the Resolve button and the row on the page
 
 #### Scenario: A closed period's items are read-only
 
 - GIVEN a closed period
 - WHEN a bookkeeper opens its close page
 - THEN no Resolve, Reopen or Add item action is offered
+@e2e exclude covered in part by tests/Unit/Service/PeriodChecklistServiceTest.php::testItemsOfAClosedOrLockedPeriodCannotChange (phpunit: for a closed and an audit-locked period, resolve, reopen and add are each refused as invalid-state and nothing is saved). Not asserted: that the page offers no Resolve, Reopen or Add item action
 
 ### Requirement: Close checklist templates have a page (REQ-LPE-003)
 

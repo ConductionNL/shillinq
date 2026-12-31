@@ -71,6 +71,7 @@ OpenRegister built-in fields (`id`, `uuid`, `version`, `createdAt`,
 per `adr-000-data-model.md` preamble.
 
 #### Scenario: Schema validator accepts a minimal valuation record
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationAcceptanceScenariosTest.php::testInventoryValuationAcceptsAMinimalValuationRecord (phpunit): the real register schema accepts a record with quantity, unitCost, totalValue, valuationMethod, date, status and administrationId; the schema also requires administrationId, which this scenario does not list
 
 - **GIVEN** the `InventoryValuation` schema is loaded
 - **WHEN** an object `{quantity: 50, unitCost: 12.5, totalValue: 625, valuationMethod: "FIFO", date: "2026-05-01T00:00:00Z", status: "active"}` is validated
@@ -124,6 +125,8 @@ The `InventoryValuation` snapshot MUST be updated after every movement:
 - **THEN** the `InventoryValuation` record and COGS posting MUST NOT be
   duplicated; the engine MUST detect prior processing and skip.
 
+@e2e exclude covered by tests/Unit/Service/FifoValuationServiceTest.php::testAProcessedIssueTriggeredAgainIsNotDuplicated (phpunit)
+
 ### Requirement: REQ-INV-004: The system SHALL compute moving-average valuation on each inbound receipt
 
 The system SHALL satisfy this requirement: The system SHALL compute moving-average valuation on each inbound receipt.
@@ -146,6 +149,7 @@ On each outbound movement for an `average` item, COGS is posted at
 the current `unitCost` (no lot traversal required).
 
 #### Scenario: Moving-average recalculates correctly on receipt
+@e2e exclude covered by tests/Unit/Service/MovingAverageValuationServiceTest.php::testMovingAverageRecalculatesOnReceipt (phpunit)
 
 - **GIVEN** item `KP-A4-500` in `Centraal Depot` with
   `InventoryValuation`: qty 100, unitCost EUR 3,50, totalValue EUR 350,00
@@ -153,7 +157,7 @@ the current `unitCost` (no lot traversal required).
   arrives
 - **THEN** the new `unitCost` MUST be `(100 × 3.50 + 200 × 4.00) / 300`
   = EUR 3,8333 (4 dp)
-- **AND** `totalValue` MUST be 300 × 3,8333 = EUR 1.150,00 (2 dp).
+- **AND** `totalValue` MUST be 300 × 3,8333 = EUR 1.149,99 (2 dp; the unit cost is rounded to 4 dp before it is multiplied back).
 
 #### Scenario: Moving-average outbound uses current average cost
 @e2e exclude covered by tests/Unit/Service/MovingAverageValuationServiceTest.php::testMovingAverageOutboundUsesCurrentAverage (phpunit)
@@ -226,6 +230,8 @@ If the GL account numbers are not configured, the service MUST set
 silently skip the posting without marking the record.
 
 #### Scenario: COGS entry is posted on outbound movement
+@e2e exclude covered in part by tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured (phpunit: an outbound move of 5 at EUR 89.00 posts one balanced transaction of EUR 445.00, one debit line and one credit line, referencing the move). Spec drift: the posting is a `GLTransaction`, not a `JournalEntry` with `journalCode: "COGS"`, and its accounts come from the configuration (the test uses 5100), not the 7000 and 3000 of the example
+
 
 - **GIVEN** item `HP-200-B` (FIFO) in `Magazijn Zuid` with current
   FIFO lot cost EUR 89,00

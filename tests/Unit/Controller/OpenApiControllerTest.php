@@ -21,14 +21,16 @@ use OCA\Shillinq\Controller\OpenApiController;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCP\AppFramework\Http\Attribute\PublicPage;
+use ReflectionMethod;
 use ReflectionProperty;
 
 /**
  * Pins what GET /api/openapi.json serves.
- *
- * @covers \OCA\Shillinq\Controller\OpenApiController
  */
+#[CoversClass(\OCA\Shillinq\Controller\OpenApiController::class)]
 class OpenApiControllerTest extends TestCase {
 
 	/**
@@ -39,12 +41,12 @@ class OpenApiControllerTest extends TestCase {
 	 * @return OpenApiController The controller.
 	 */
 	private function controller(string $appPath): OpenApiController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 		$appManager->method('getAppVersion')->willReturn('9.8.7');
 
 		return new OpenApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			appManager: $appManager
 		);
 	}//end controller()
@@ -63,6 +65,17 @@ class OpenApiControllerTest extends TestCase {
 		$this->assertSame(expected: '9.8.7', actual: $document['info']['version']);
 		$this->assertArrayHasKey(key: '/openapi.json', array: $document['paths']);
 	}//end testServesTheShippedDocument()
+
+	/**
+	 * The description is readable without a login: the action is a public page.
+	 *
+	 * @return void
+	 */
+	public function testTheDescriptionIsReadableWithoutALogin(): void {
+		$attributes = (new ReflectionMethod(objectOrMethod: OpenApiController::class, method: 'show'))->getAttributes(name: PublicPage::class);
+
+		$this->assertCount(expectedCount: 1, haystack: $attributes);
+	}//end testTheDescriptionIsReadableWithoutALogin()
 
 	/**
 	 * Empty JSON objects in the document stay objects when served.

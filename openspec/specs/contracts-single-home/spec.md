@@ -30,6 +30,7 @@ only adds partial augmentation (e.g. `configuration`, additional
 overlay pattern used by `semantic-invoice-consume.json`.
 
 #### Scenario: Two full definitions for the same slug fail validation
+@e2e exclude covered by tests/Unit/Scenario/ContractsSingleHomeGateScenariosTest.php::testTwoFullDefinitionsForTheSameSlugFailValidation (phpunit)
 
 - **GIVEN** two `register.d` files each declare
   `components.schemas.SameSlug` with both a `type` and a `required` array
@@ -39,6 +40,7 @@ overlay pattern used by `semantic-invoice-consume.json`.
   output
 
 #### Scenario: A partial augmentation fragment does not trigger the check
+@e2e exclude covered by tests/Unit/Scenario/ContractsSingleHomeGateScenariosTest.php::testAPartialAugmentationFragmentDoesNotTriggerTheCheck (phpunit)
 
 - **GIVEN** one `register.d` file declares a full `Contract` definition and
   a second declares only `configuration.implements` +
@@ -48,6 +50,7 @@ overlay pattern used by `semantic-invoice-consume.json`.
 - **THEN** it MUST NOT flag this as a same-slug collision
 
 #### Scenario: The fixed register passes with exactly one Contract and one RevenueContract
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testEachContractSlugHasExactlyOneFullDefinition (phpunit)
 
 - **GIVEN** the post-rename register (`Contract` declared only by
   `contract-lifecycle-management.json` plus the `semantic-invoice-consume.

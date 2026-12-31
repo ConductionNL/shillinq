@@ -19,6 +19,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedBaseManifest } from './helpers/expandedManifest.js'
 import PENDING from './pageFieldsPending.json'
 
 const ROOT = path.resolve(__dirname, '../..')
@@ -114,7 +115,7 @@ const fragmentPages = fs
 	.flatMap((file) => read(`src/manifest.d/${file}`).pages || [])
 const overlaid = new Set(fragmentPages.map((page) => page.id))
 const pages = [
-	...read('src/manifest.json').pages.filter((page) => !overlaid.has(page.id)),
+	...expandedBaseManifest.pages.filter((page) => !overlaid.has(page.id)),
 	...fragmentPages,
 ].filter((page) => schemas.has(page.config?.schema))
 

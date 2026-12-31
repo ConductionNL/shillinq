@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 
 declare(strict_types=1);
@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 
 use OCA\Shillinq\BackgroundJob\CashflowHorizonRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A field is read off the row OpenRegister's ObjectService::findAll() actually answers.
- *
- * @covers \OCA\Shillinq\BackgroundJob\CashflowHorizonRun
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\CashflowHorizonRun::class)]
 final class CashflowHorizonRunTest extends TestCase {
 
 	/**
@@ -38,7 +38,7 @@ final class CashflowHorizonRunTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function testAFieldIsReadFromTheObjectEntityPayload(): void {
 		$run = new CashflowHorizonRun(objectService: new \stdClass(), register: 'shillinq');
@@ -55,7 +55,7 @@ final class CashflowHorizonRunTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function testArraysAndGettersStillRead(): void {
 		$run    = new CashflowHorizonRun(objectService: new \stdClass(), register: 'shillinq');

@@ -14,6 +14,7 @@ OR-shaped object data need MUST route through `createObjectStore` from
 `@conduction/nextcloud-vue` (ADR-015, ADR-026).
 
 #### Scenario: `src/store/modules/object.js` no longer exists
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testTheRetiredObjectStoreFileIsGone (phpunit)
 
 - **GIVEN** the shillinq frontend source tree
 - **WHEN** `src/store/modules/object.js` is looked up
@@ -93,6 +94,8 @@ This change MUST NOT modify `src/store/modules/budgetBBVMappingStore.js`
 raw-`fetch()` finding — recorded in `proposal.md` Non-goals, not fixed here).
 
 #### Scenario: The sanctioned `createObjectStore` consumer is untouched
+@e2e exclude a source-level check, not a browser flow; proven by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testTheBudgetBbvMappingStoreStillBuildsOnCreateObjectStore (phpunit)
+
 
 - **WHEN** this change's diff is inspected
 - **THEN** `src/store/modules/budgetBBVMappingStore.js` has zero lines
@@ -100,6 +103,8 @@ raw-`fetch()` finding — recorded in `proposal.md` Non-goals, not fixed here).
   showing no changes — a diff-inspection check, not a browser flow.
 
 #### Scenario: `settings.js`'s raw fetch is left as a recorded, separate finding
+@e2e exclude a diff-inspection of the retirement change itself, which no later test can repeat; the finding is prose in proposal.md and settings.js is covered by its own store tests
+
 
 - **WHEN** this change's diff is inspected
 - **THEN** `src/store/modules/settings.js` has zero lines changed

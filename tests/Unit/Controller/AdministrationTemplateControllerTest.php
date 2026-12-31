@@ -22,20 +22,21 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Controller\AdministrationTemplateController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\ChartTemplate\ChartTemplateService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Templates are saved and seeded only within administrations the user may use.
- *
- * @covers \OCA\Shillinq\Controller\AdministrationTemplateController
  */
+#[CoversClass(\OCA\Shillinq\Controller\AdministrationTemplateController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException::class)]
 class AdministrationTemplateControllerTest extends TestCase {
 
 	private AdministrationContextService&MockObject $context;
@@ -94,8 +95,8 @@ class AdministrationTemplateControllerTest extends TestCase {
 		self::assertSame(401, $anonymous->saveAs(id: 'adm-1')->getStatus());
 
 		$invalid = $this->controller();
-		$this->templates->method('saveAsTemplate')->willThrowException(new InvalidArgumentException('A template needs a name.'));
-		self::assertSame([400, ['error' => 'A template needs a name.']], [$invalid->saveAs(id: 'adm-1')->getStatus(), $invalid->saveAs(id: 'adm-1')->getData()]);
+		$this->templates->method('saveAsTemplate')->willThrowException(new \OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException(slug: 'chart-template-incomplete', message: 'A template needs a name.'));
+		self::assertSame([400, ['message' => 'A template needs a name.', 'error' => 'chart-template-incomplete']], [$invalid->saveAs(id: 'adm-1')->getStatus(), $invalid->saveAs(id: 'adm-1')->getData()]);
 	}//end testSavingIsRefusedOutsideTheUsersAdministrations()
 
 	/**
@@ -113,8 +114,8 @@ class AdministrationTemplateControllerTest extends TestCase {
 		self::assertSame([200, ['added' => ['Account:8050'], 'updated' => [], 'skipped' => []]], [$response->getStatus(), $response->getData()]);
 
 		$unknown = $this->controller();
-		$this->templates->method('seedFromTemplate')->willThrowException(new InvalidArgumentException('Template not found.'));
-		self::assertSame([404, ['error' => 'Template not found.']], [$unknown->seed(id: 'adm-1')->getStatus(), $unknown->seed(id: 'adm-1')->getData()]);
+		$this->templates->method('seedFromTemplate')->willThrowException(new \OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException(slug: 'chart-template-not-found', message: 'Template not found.'));
+		self::assertSame([404, ['message' => 'Template not found.', 'error' => 'chart-template-not-found']], [$unknown->seed(id: 'adm-1')->getStatus(), $unknown->seed(id: 'adm-1')->getData()]);
 	}//end testSeedingNeedsTheRightToPost()
 
 	/**

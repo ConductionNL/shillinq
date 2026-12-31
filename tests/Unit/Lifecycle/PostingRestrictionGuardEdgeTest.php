@@ -25,18 +25,22 @@ use OCA\Shillinq\Lifecycle\PostingRefusedException;
 use OCA\Shillinq\Lifecycle\PostingRestrictionGuard;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Duplicate and blank lines, unfiltered retired rows, undated postings and
  * entity-shaped rows.
  *
- * @covers \OCA\Shillinq\Lifecycle\PostingRestrictionGuard
- * @uses   \OCA\Shillinq\Lifecycle\PostingRefusedException
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\PostingRestrictionGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\PostingRefusedException::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class PostingRestrictionGuardEdgeTest extends TestCase {
 
 	/**

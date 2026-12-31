@@ -16,7 +16,7 @@
     - @scan="(value)": emitted when a barcode is decoded or manually entered.
     - @cancel: emitted when the operator dismisses the scanner.
 
-  @spec openspec/changes/inventory-mobile-scanner/tasks.md#T2.6
+  @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 -->
 <template>
 	<div class="barcode-scanner" aria-live="polite">
@@ -185,7 +185,7 @@ export default {
 }
 
 .barcode-scanner__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .barcode-scanner__actions {

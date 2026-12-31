@@ -47,7 +47,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/spec.md
  */
 
 declare(strict_types=1);
@@ -71,7 +71,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * 14-dagen-brief fragment and the B2C day-44 threshold are read from app config so
  * they can be tuned without a code change (ADR-005 — secrets/config from app config).
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/spec.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/spec.md
  */
 class DunningGuard {
 	/**
@@ -116,7 +116,7 @@ class DunningGuard {
 	 *
 	 * @return bool True when the override may be activated.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/spec.md
 	 */
 	public function canActivateOverride(string $overrideId, ?array $object = null): bool {
 		try {
@@ -151,7 +151,7 @@ class DunningGuard {
 	 *
 	 * @return bool True when the run may be executed.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/spec.md
 	 */
 	public function canExecuteRun(string $runId, ?array $object = null): bool {
 		try {
@@ -160,20 +160,7 @@ class DunningGuard {
 				return false;
 			}
 
-			// REQ-CCD-002: an executed/locked run is immutable.
-			$state = (string)($run['state'] ?? 'draft');
-			if ($state === 'executed' || $state === 'locked') {
-				return false;
-			}
-
-			// REQ-CCD-006: B2C stage 3 must carry the 14-dagen-brief text.
-			if ($this->requiresFourteenDayLetter(run: $run) === true
-				&& $this->bodyContainsFourteenDayLetter(run: $run) === false
-			) {
-				return false;
-			}
-
-			return true;
+			return $this->isExecutable(run: $run);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'DunningGuard: run execute check failed — denying transition (fail-closed)',
@@ -182,6 +169,26 @@ class DunningGuard {
 			return false;
 		}//end try
 	}//end canExecuteRun()
+
+	/**
+	 * Whether a resolved run may be executed.
+	 *
+	 * REQ-CCD-002: an executed/locked run is immutable. REQ-CCD-006: B2C
+	 * stage 3 must carry the 14-dagen-brief text.
+	 *
+	 * @param array<string,mixed> $run The run being transitioned.
+	 *
+	 * @return bool True when execution is allowed.
+	 */
+	private function isExecutable(array $run): bool {
+		$state = (string)($run['state'] ?? 'draft');
+		if ($state === 'executed' || $state === 'locked') {
+			return false;
+		}
+
+		return $this->requiresFourteenDayLetter(run: $run) === false
+			|| $this->bodyContainsFourteenDayLetter(run: $run) === true;
+	}//end isExecutable()
 
 	/**
 	 * Returns true iff a DunningPauseDispute may resolve.
@@ -194,7 +201,7 @@ class DunningGuard {
 	 *
 	 * @return bool True when the pause may be resolved.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/spec.md
 	 */
 	public function canResolvePause(string $pauseId, ?array $object = null): bool {
 		try {
@@ -224,7 +231,7 @@ class DunningGuard {
 	 *
 	 * @return bool True when the write-off may post.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/spec.md
 	 */
 	public function canPostWriteOff(string $writeOffId, ?array $object = null): bool {
 		try {
@@ -259,7 +266,7 @@ class DunningGuard {
 	 *
 	 * @return bool True when the calculation must be blocked.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/spec.md
 	 */
 	public function blocksB2cIncassokosten(string $partyType, int $daysAfterExpiryDate): bool {
 		if (strtoupper($partyType) !== 'B2C') {

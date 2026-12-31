@@ -34,7 +34,9 @@ namespace OCA\Shillinq\Service\Asset;
 use DomainException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\ReinvestmentReservesInterface;
+use OCA\Shillinq\Service\Ledger\ChartRoleAccounts;
 use OCP\IAppConfig;
+use RuntimeException;
 use OCA\Shillinq\Support\Cents;
 
 /**
@@ -64,24 +66,36 @@ class ReinvestmentReserves implements ReinvestmentReservesInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param AssetRecords $records   The register.
-	 * @param IAppConfig   $appConfig The account settings.
+	 * @param AssetRecords           $records      The register.
+	 * @param IAppConfig             $appConfig    The account settings.
+	 * @param ChartRoleAccounts|null $roleAccounts The reserve account of the administration's chart; without it the default applies.
 	 */
 	public function __construct(
 		private readonly AssetRecords $records,
 		private readonly IAppConfig $appConfig,
+		private readonly ?ChartRoleAccounts $roleAccounts = null,
 	) {
 	}//end __construct()
 
 	/**
-	 * The account the reserve is kept on.
+	 * The account the reserve is kept on: the configured account, else the
+	 * administration's own chart account for the reserve, else the default.
+	 *
+	 * @param string $administrationId The administration; '' for the configured or default account.
 	 *
 	 * @return string The account number.
 	 *
+	 * @throws RuntimeException When the administration's chart has no reinvestment reserve account.
+	 *
 	 * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
 	 */
-	public function reserveAccount(): string {
+	public function reserveAccount(string $administrationId = ''): string {
+		if ($this->roleAccounts !== null) {
+			return $this->roleAccounts->accountFor(role: 'reinvestment-reserve', administrationId: $administrationId);
+		}
+
 		$account = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::CFG_RESERVE_ACCOUNT, ''));
+
 		if ($account === '') {
 			return self::DEFAULT_RESERVE_ACCOUNT;
 		}
@@ -128,7 +142,7 @@ class ReinvestmentReserves implements ReinvestmentReservesInterface {
 				'appliedAmount'        => 0,
 				'remainder'            => round($gain, 2),
 				'applications'         => [],
-				'reserveAccountNumber' => $this->reserveAccount(),
+				'reserveAccountNumber' => $this->reserveAccount(administrationId: (string)($asset['administrationId'] ?? '')),
 				'lifecycleState'       => 'open',
 			]
 		);

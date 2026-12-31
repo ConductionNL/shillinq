@@ -21,20 +21,22 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The orderly-books, immutability, audit-trail, FEC and retention rules
  * accept a complete posted entry and refuse each specific defect.
  *
- * @covers \OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks
- * @uses   \OCA\Shillinq\Standards\Checks\GlTransactionLines
- * @uses   \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\GlTransactionLines::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class LedgerIntegrityChecksBehaviourTest extends TestCase {
 
 	private const COMPLETE = ['de-hgb239-2-timely-orderly', 'de-ao146-1-timely-complete', 'de-gobd-vollstaendigkeit'];

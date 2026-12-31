@@ -252,7 +252,7 @@ class ObjectRequestInvoiceService implements ObjectRequestInvoiceServiceInterfac
 			return $due;
 		}
 
-		return gmdate('Y-m-d', ((int)strtotime($today . ' 00:00:00 UTC') + (PaymentTerm::DEFAULT_DAYS * 86400)));
+		return gmdate('Y-m-d', ((int)strtotime($today . ' 00:00:00 UTC') + ((new PaymentTerm(appConfig: $this->appConfig))->defaultDays() * 86400)));
 	}//end dueDate()
 
 	/**

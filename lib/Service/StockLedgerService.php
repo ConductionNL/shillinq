@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
  */
 
 declare(strict_types=1);
@@ -51,6 +51,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * REQ-SM-005 + REQ-SM-009 read-side aggregation for the Stock Ledger
@@ -58,7 +59,7 @@ use OCA\Shillinq\Support\Cents;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
  */
 class StockLedgerService implements StockLedgerServiceInterface {
 	/**
@@ -87,7 +88,7 @@ class StockLedgerService implements StockLedgerServiceInterface {
 	 *
 	 * @return float Recomputed on-hand quantity (rounded to 2 decimals).
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function quantityForLocation(
 		string $administrationId,
@@ -117,7 +118,7 @@ class StockLedgerService implements StockLedgerServiceInterface {
 	 *
 	 * @return float Reserved quantity (rounded to 2 decimals).
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function reservedForLocation(string $administrationId, string $locationId, string $sku): float {
 		$key = new StockLocationKey(administrationId: $administrationId, locationId: $locationId);
@@ -149,7 +150,7 @@ class StockLedgerService implements StockLedgerServiceInterface {
 	 *
 	 * @return array<int,array<string,mixed>> Trace rows: {movementNumber, postedAt, movementType, sign, quantity, runningTotal}.
 	 *
-	 * @spec openspec/changes/inventory-stock-movement-ledger/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-movement-ledger/tasks.md#task-9
 	 */
 	public function traceLocation(string $administrationId, string $locationId, string $sku): array {
 		$key = new StockLocationKey(administrationId: $administrationId, locationId: $locationId);
@@ -324,10 +325,10 @@ class StockLedgerService implements StockLedgerServiceInterface {
 		];
 
 		// ADR-084: findAll() is declared `: array` — never null, always an array.
-		return $this->objectService
+		return ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('StockMove')
-			->findAll(['filters' => array_merge($base, [$sideField => $key->locationId])]);
+			->findAll(['filters' => array_merge($base, [$sideField => $key->locationId])]));
 
 	}//end postedMovesOnSide()
 
@@ -368,19 +369,15 @@ class StockLedgerService implements StockLedgerServiceInterface {
 		}
 
 		// ADR-084: findAll() is declared `: array` — never null, always an array.
-		return $this->objectService
-			->setRegister($this->register())
-			->setSchema('StockMove')
-			->findAll(
-				[
-					'filters' => [
-						'administrationId' => $key->administrationId,
-						'sourceLocationId' => $key->locationId,
-						'itemId' => $key->sku,
-						'lifecycleState' => 'draft',
-					],
-				]
-			);
+		$filters = [
+			'administrationId' => $key->administrationId,
+			'sourceLocationId' => $key->locationId,
+			'itemId' => $key->sku,
+			'lifecycleState' => 'draft',
+		];
+		$rows = $this->objectService->setRegister($this->register())->setSchema('StockMove')->findAll(['filters' => $filters]);
+
+		return ObjectRows::all(rows: $rows);
 	}//end draftMovesForSource()
 
 	/**

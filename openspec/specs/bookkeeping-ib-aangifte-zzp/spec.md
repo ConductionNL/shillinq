@@ -71,6 +71,8 @@ The system MUST aggregate GL account balances, apply RGS-to-rubriek mapping (via
   - Logs the adjustment in `IBWinstOpgave.fiscaleAfwijkingenLog` for accountant review
 - **AND** the XBRL instance includes the adjustment line with correct rubriek code
 
+<!-- @e2e exclude partly covered by tests/Unit/Guard/IbFiscalAdjustmentGuardTest.php::testExcessOverCapIsCorrected and ::testCostsWithinCapAreNotCorrected (phpunit) — the scenario's own figures: EUR 4.200 of representation costs on EUR 47.820 profit is capped at EUR 2.391 (5%) and the correction is EUR 1.809; costs within the cap give none. Not asserted: that the aggregation retrieves the costs from account 6100, creates the `REPRESENTATIE_DREMPEL` adjustment record, sets `IBWinstOpgave.representatieCorrectie`, lowers `winstVoorOndernemersaftrek` to EUR 46.011, logs the adjustment in `fiscaleAfwijkingenLog`, or adds the adjustment line to the XBRL instance (the guard is pure arithmetic; the calculation that calls it lives in the register and is checked for its declaration only, in IbAangifteZzpFragmentTest) -->
+
 ### Requirement: REQ-IB-002 Zelfstandigenaftrek validation against urencriterium
 
 The system MUST NOT allow zelfstandigenaftrek (EUR 2.470 in 2026) unless the ondernemer has met the urencriterium (≥1225 hours in the fiscal year), verified via the `zzp-urencriterium-tracker` API. If urencriterium is not met, the system blocks zelfstandigenaftrek with a blokkende waarschuwing and a direct link to the urentracker for repair.
@@ -88,6 +90,8 @@ The system MUST NOT allow zelfstandigenaftrek (EUR 2.470 in 2026) unless the ond
   - Sets `IBOndernemersaftrek.urencriterium.evidenceRef = "uren-tracker-2025-ond-001234"` for audit trail
   - Includes `zelfstandigenaftrek: 2.470` in the final belastbare-winst berekening
 
+@e2e exclude proven in part by tests/Unit/Guard/UrencriteriumGuardTest.php (testExcludedHoursDoNotQualify, testFiltersByPersonAndYear: the hours that count toward the 1225-hour criterion leave out excluded categories, other people and other years) and tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist (the hoursCriterion calculation of IBOndernemersaftrek points at UrencriteriumGuard::currentYtdHours) (phpunit); spec drift: the schema holds `hoursCriterion` and `selfEmployedDeduction`, not the nested `urencriterium.behaald` and `zelfstandigenaftrek.toegestaan` fields named here, and no test asserts the amount of 2470 or the evidence reference
+
 #### Scenario: Aftrek geblokkeerd bij onvoldoende uren
 
 - **GIVEN** the urencriterium-tracker rapporteert 1180 uren voor 2025 (45 uren tekort)
@@ -102,11 +106,15 @@ The system MUST NOT allow zelfstandigenaftrek (EUR 2.470 in 2026) unless the ond
   - Provides a clickable link to the urentracker module for repair
   - Does NOT allow filing (status = INGEDIEND) until uren are corrected OR accounted-skipped
 
+@e2e exclude proven in part by tests/Unit/Guard/UrencriteriumGuardTest.php (testExcludedHoursDoNotQualify, testFiltersByPersonAndYear) and tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist (phpunit): the hours counted toward the 1225-hour criterion and the schema wiring of that guard; no test asserts the blocking message with its shortfall and link, the GEVALIDEERD_MET_WAARSCHUWING status being set, the zero deduction or that filing is refused, and the schema names `hoursCriterion` and `selfEmployedDeduction` where the scenario names `urencriterium.behaald` and `zelfstandigenaftrek.toegestaan`
+
 ### Requirement: REQ-IB-003 MKB-winsvrijstelling automatic application
 
 After ondernemersaftrek is calculated, the system MUST automatically compute the MKB-exemption (2026: 12,7% per Belastingplan 2024, subject to annual parameter update) on the profit after aftrek. If the result is a loss (after aftrek), the exemption is not applied (user choice); the system logs this decision.
 
 #### Scenario: MKB-exemption correctly applied
+
+@e2e exclude spec drift, found by reading the register and lib/: `mkbProfitExemption` declares a description and the parameter source `IBTaxParameterYear.mkbExemptionRate` (asserted by tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist) but no expression, and no code computes the MKB profit exemption, so the figures of this scenario are not calculated anywhere. Needs a story of its own
 
 - **GIVEN** winst na ondernemersaftrek = EUR 41.947
 - **WHEN** MKB-winsvrijstelling is calculated
@@ -118,6 +126,8 @@ After ondernemersaftrek is calculated, the system MUST automatically compute the
   - Logs the exemption calculation with tariff reference ("2026: 12,7% per Belastingplan 2024")
 
 #### Scenario: MKB-exemption skipped when loss
+
+@e2e exclude spec drift, found by reading the register and lib/: `mkbProfitExemption` declares a description and the parameter source `IBTaxParameterYear.mkbExemptionRate` (asserted by tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist) but no expression, and no code computes the MKB profit exemption or its loss rule, so the figures of this scenario are not calculated anywhere. Needs a story of its own
 
 - **GIVEN** winst na ondernemersaftrek = EUR −3.200 (loss)
 - **WHEN** MKB-exemption calculation is attempted
@@ -132,6 +142,8 @@ After ondernemersaftrek is calculated, the system MUST automatically compute the
 The spec MUST automatically pull KIA, EIA, MIA, and VAMIL deduction amounts from the `bookkeeping-investeringsaftrek` spec, validate the linkage, and include them in IBOndernemersaftrek with full evidence trails.
 
 #### Scenario: KIA included from investeringsaftrek spec
+
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the `getDeductionsForYear` query of the investment deduction module from the IB return; the register declares only the entities, fields and states. Needs a story of its own
 
 - **GIVEN** the investeringsaftrek module has calculated EUR 2.490 KIA-recht for fiscal year 2025
 - **WHEN** the IB-aangifte aggregation runs
@@ -149,6 +161,8 @@ The system MUST calculate jaarruimte (13,3% × (premiegrondslag − franchise 20
 
 #### Scenario: Jaarruimte 2026 correctly calculated
 
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the jaarruimte calculation; the register declares only the entities, fields and states. Needs a story of its own
+
 - **GIVEN** winst 2025 = EUR 41.947, ondernemer age 47 (AOW eligible per normal schedule)
 - **AND** franchise 2026 = EUR 17.546 (indexed annually per law)
 - **WHEN** jaarruimte 2026 is calculated
@@ -161,6 +175,8 @@ The system MUST calculate jaarruimte (13,3% × (premiegrondslag − franchise 20
   - Displays in UI: "Jaarruimte 2026: EUR 3.245,33. (U kunt EUR 3.245,33 sparen in lijfrente- of pensioenpolissen.)"
 
 #### Scenario: Reserveringsruimte from prior 10-year history
+
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the reserveringsruimte calculation; the register declares only the entities, fields and states. Needs a story of its own
 
 - **GIVEN** the ondernemer has not fully utilized jaarruimte in 2016–2024
   - 2016: jaarruimte EUR 2.800, benut EUR 1.500, carryover EUR 1.300
@@ -179,6 +195,8 @@ Algemene heffingskorting (AHK), arbeidskorting (AK), IACK (alleenstaande ouders)
 
 #### Scenario: Algemene heffingskorting with phase-out
 
+@e2e exclude spec drift, found by reading the register and lib/: `generalTaxCredit` declares a description and the parameter source `IBTaxParameterYear.ahkMax,ahkPhaseoutRate,ahkPhaseoutThreshold` (asserted by tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist) but no expression, and no code computes the general tax credit, so the figures of this scenario are not calculated anywhere. Needs a story of its own
+
 - **GIVEN** box-1-inkomen EUR 56.000 in 2026
 - **AND** ondernemer is single (geen partner) with no eligible children (IACK criteria not met)
 - **WHEN** heffingskortingen are calculated
@@ -191,6 +209,8 @@ Algemene heffingskorting (AHK), arbeidskorting (AK), IACK (alleenstaande ouders)
   - Displays in UI: "Heffingskortingen: Algemene heffingskorting EUR 1.612 + Arbeidskorting EUR X = EUR Y"
 
 #### Scenario: IACK for single parent
+
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the IACK calculation; the register declares only the entities, fields and states. Needs a story of its own
 
 - **GIVEN** ondernemer is alleenstaande ouder with:
   - 1 child, age 6 (< 12, IACK-eligible)
@@ -209,6 +229,8 @@ The system MUST generate a valid XBRL instance per Dutch Taxonomy (NT17 for bela
 
 #### Scenario: XBRL instance valid and submittable
 
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the NT17 XBRL instance of an IB return; the register declares only the entities, fields and states. Needs a story of its own
+
 - **GIVEN** a completed IBAangifte with all entities filled (winstopgave, aftrekken, heffingskortingen, box3)
 - **WHEN** "Genereer XBRL-instance" is clicked
 - **THEN** the system:
@@ -226,6 +248,8 @@ The system MUST generate a valid XBRL instance per Dutch Taxonomy (NT17 for bela
 
 #### Scenario: XBRL validation fails due to missing mandatory field
 
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the NT17 mandatory-rubriek validation of an IB return; the register declares only the entities, fields and states. Needs a story of its own
+
 - **GIVEN** an IBAangifte with a fiscaal partner (2 partners filed jointly), but `IBOndernemersaftrek` does not include partner's BSN
 - **WHEN** XBRL generation runs
 - **THEN** the system:
@@ -240,6 +264,8 @@ The system MUST generate a valid XBRL instance per Dutch Taxonomy (NT17 for bela
 The system MUST support the Becon-route (fiscal intermediary with Beconnummer and PKIoverheid-services-certificaat) for tax professionals to file on behalf of ZZP'ers. The intermediary signs the XBRL with their certificate and submits to Digipoort.
 
 #### Scenario: Fiscalist approves and digitally signs
+
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the fiscalist role or filing on behalf of a client; the register declares only the entities, fields and states. Needs a story of its own
 
 - **GIVEN** a fiscalist (status = ROLE_FISCALIST, Beconnummer = B12345) is linked to a ZZP'er-client's aangifte (status = GEVALIDEERD)
 - **WHEN** the fiscalist clicks "Indienen namens cliënt"
@@ -264,6 +290,8 @@ The system MUST support the Becon-route (fiscal intermediary with Beconnummer an
 Every P-formulier rubriek value MUST be herleidbaar to underlying GL journaalposten, external API responses, or brontabellen. Upon filing (status = INGEDIEND), the aangifte MUST be "gefreezed" so that post-filing GL changes do NOT retroactively alter the filed return.
 
 #### Scenario: Drill-down from rubriek to journaalposten
+
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the `IBAuditTrail` drill-down; the register declares only the entities, fields and states. Needs a story of its own
 
 - **GIVEN** an filed IBAangifte 2025 (status = INGEDIEND)
 - **WHEN** the user (accountant or ZZP'er) clicks on "omzet excl btw EUR 82.400" in the aangifte summary
@@ -296,6 +324,8 @@ For married/partnered ZZP'ers, the system MUST calculate the optimal distributio
 
 #### Scenario: Optimal partner income distribution
 
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the "Verdeel optimaal" action; the register declares only the entities, fields and states. Needs a story of its own
+
 - **GIVEN** ondernemer and fiscale partner have combined hypotheekrente-aftrek EUR 8.200
 - **AND** ondernemer: box-1-inkomen EUR 45.000 (marginal rate 37,35%)
 - **AND** partner: box-1-inkomen EUR 25.000 (marginal rate 49,50%)
@@ -314,6 +344,8 @@ The system MUST monitor the voorlopige aanslag (VA) vs. actual profit projection
 
 #### Scenario: VA too low; system recommends increase
 
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the "Controle VA" monitor; the register declares only the entities, fields and states. Needs a story of its own
+
 - **GIVEN** voorlopige aanslag 2026 is EUR 5.000 (estimated on 2025 profit EUR 30.000)
 - **AND** at 30 June 2026, the actuals show cumulative 6-month profit EUR 32.000, projected full-year EUR 55.000
 - **WHEN** the "Controle VA" monitor runs (monthly or on-demand)
@@ -328,6 +360,8 @@ The system MUST monitor the voorlopige aanslag (VA) vs. actual profit projection
 If a post-filing error is discovered (e.g., forgotten lijfrentepremie, uren-tracker correction, late KIA-claim), the system MUST support a correctieaangifte (amendment return) with full diff-tracking and delta teruggave/aanvullende-betaling calculation.
 
 #### Scenario: Forgotten lijfrentepremie corrected
+
+@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the correction return (`CORRECTIE_SUPPLETIE`); the register declares only the entities, fields and states. Needs a story of its own
 
 - **GIVEN** IBAangifte 2025 (status = INGEDIEND, filed 2026-03-14)
 - **AND** on 2026-03-22, a overlooked lijfrentepremie EUR 2.400 is discovered
@@ -360,6 +394,7 @@ If a post-filing error is discovered (e.g., forgotten lijfrentepremie, uren-trac
 Per art. 3.20 Wet IB, the system MUST calculate fiscal bijtelling (private-use taxation) for each company vehicle based on cataloguswaarde, bijtellingspercentage (22% standard, 17% for zero-emission up to EUR 30K per staffel), and ownership duration.
 
 #### Scenario: Regular company car with 22% bijtelling
+@e2e exclude covered by tests/Unit/Guard/IbBijtellingGuardTest.php::testRegularCarFlatRate (phpunit)
 
 - **GIVEN** ondernemer operates a zakelijke auto with:
   - Cataloguswaarde nieuw: EUR 38.000
@@ -376,6 +411,7 @@ Per art. 3.20 Wet IB, the system MUST calculate fiscal bijtelling (private-use t
   - Logs grondslag: "art. 3.20 Wet IB 2001, 22% standaardtarief"
 
 #### Scenario: Electric vehicle with tiered bijtelling
+@e2e exclude covered by tests/Unit/Guard/IbBijtellingGuardTest.php::testEvTieredStaffel (phpunit)
 
 - **GIVEN** ondernemer operates a zero-emission auto with:
   - Cataloguswaarde: EUR 52.000
@@ -415,6 +451,8 @@ Per art. 3.16 lid 2 Wet IB, home-office deduction is subject to strict qualifica
 The system MUST aggregate box-3 vermogen (bank/spaartegoeden, overige bezittingen, schulden) from the balans as of 1 January (peildatum), apply heffingvrijVermogen cap per overbruggingswet, and calculate rendement per werkelijk (reported interest + dividend) or forfait (% per law), whichever is lower.
 
 #### Scenario: Box 3 with savings and investments
+
+@e2e exclude spec drift, found by reading the register and lib/: `taxableBasis` declares a description and the parameter source `IBTaxParameterYear.box3HeffingvrijVermogen` (asserted by tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist) but no expression, and no code computes the box 3 basis, so the figures of this scenario are not calculated anywhere. Needs a story of its own
 
 - **GIVEN** ondernemer's 1 January 2026 balans shows:
   - Bank & spaartegoeden: EUR 28.000

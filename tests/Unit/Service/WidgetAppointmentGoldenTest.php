@@ -30,6 +30,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\SlotService;
 use OCA\Shillinq\Service\WidgetService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,15 +38,19 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Widget appointment golden tests.
  *
- * @covers \OCA\Shillinq\Service\WidgetService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\WidgetService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\CancellationPolicySnapshot::class)]
 final class WidgetAppointmentGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/widget-appointment-golden.json';
@@ -287,6 +292,10 @@ final class GoldenWidgetObjects {
 	 */
 	public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 		$this->reads[] = $this->current + ['config' => $config, 'rbac' => $_rbac];
+		if (($this->current['schema'] ?? '') === 'CancellationPolicy') {
+			return [['policyId' => 'pol-1', 'minNoticeDays' => 2, 'lateFeeBrackets' => [['daysBeforeStart' => 2, 'percentage' => 50]], 'noShowFee' => 100, 'refundPolicy' => 'original_method', 'lifecycleState' => 'active', 'administrationId' => 'adm-1']];
+		}
+
 		$row = ['serviceId' => 'svc-1', 'isPublic' => true, 'status' => 'active', 'administrationId' => 'adm-1'];
 		return match ($this->service) {
 			'throws' => throw new RuntimeException('catalogue down'),

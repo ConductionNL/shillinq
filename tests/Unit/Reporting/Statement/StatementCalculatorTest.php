@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting\Statement;
 
 use OCA\Shillinq\Reporting\StatementCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Statement figures from posted lines (REQ-RFS-001, REQ-RFS-002).
- *
- * @covers \OCA\Shillinq\Reporting\StatementCalculator
- * @uses   \OCA\Shillinq\Service\FiscalYearContextService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Reporting\StatementCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\FiscalYearContextService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class StatementCalculatorTest extends TestCase {
 
 	/**

@@ -33,25 +33,28 @@ use OCP\IURLGenerator;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Issuing, validating, redeeming, revoking and sending appointment
  * confirmation tokens over a fake OpenRegister store. Only a bcrypt hash is
  * stored; the plaintext goes out in the link alone. "Now" comes from the
  * mocked time factory.
- *
- * @covers \OCA\Shillinq\Service\Booking\ConfirmationTokenService
- * @uses   \OCA\Shillinq\Util\TokenValidator
- * @uses   \OCA\Shillinq\Service\IcsService
- * @uses   \OCA\Shillinq\Service\Booking\TimezoneResolver
- * @uses   \OCA\Shillinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Shillinq\Service\Booking\ConfirmationTokenService::class)]
+#[UsesClass(\OCA\Shillinq\Util\TokenValidator::class)]
+#[UsesClass(\OCA\Shillinq\Service\IcsService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Booking\TimezoneResolver::class)]
+#[UsesClass(\OCA\Shillinq\Support\FleetAppId::class)]
+#[UsesClass(ObjectRows::class)]
 class ConfirmationTokenServiceTest extends TestCase {
 
 	/**
@@ -522,7 +525,7 @@ class ConfirmationTokenServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function testTheTokenRecordsItsIssuer(): void {
 		$appointment = ['appointmentId' => 'a-1', 'serviceName' => 'Paspoort'];

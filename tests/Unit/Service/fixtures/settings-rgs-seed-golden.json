@@ -28,7 +28,7 @@
         },
         "calls": {
             "count": 392,
-            "sha256": "c2b913cb023ea6ce94fcbf0cdead9b24742ca6769fcd1c0a81d9bfdb96ab6845",
+            "sha256": "d4a89d72d2c8c7ff64b257c613e9783a290482d37f2737f5c01aefffead97bf8",
             "head": [
                 {
                     "setRegister": "shillinq"
@@ -120,7 +120,7 @@
         },
         "calls": {
             "count": 448,
-            "sha256": "fa3bb884983f4b94304d3fc8881d3e9578905dee87ee5a228ef0a90cbe3a4b4c",
+            "sha256": "a6ef3a15e56ff3912670c418c81979890f537b6748ddd41d0c1f6b867a90424e",
             "head": [
                 {
                     "setRegister": "books"
@@ -358,12 +358,12 @@
         "result": {
             "success": true,
             "message": "RGS template seeded successfully.",
-            "seeded": 71,
-            "skipped": 72
+            "seeded": 76,
+            "skipped": 76
         },
         "calls": {
-            "count": 500,
-            "sha256": "78827b0dbd45735aba4bd78499abee4719210c2d44385b67293df58f02c46f7b",
+            "count": 532,
+            "sha256": "56104c5267377adfb77d1c83556090e62bb50c5a5280361b314803e929420e17",
             "head": [
                 {
                     "setRegister": "shillinq"
@@ -440,8 +440,8 @@
                 "message": "Shillinq: RGS template seeded",
                 "context": {
                     "variant": "mkb",
-                    "seeded": 71,
-                    "skipped": 72
+                    "seeded": 76,
+                    "skipped": 76
                 }
             }
         ]
@@ -450,12 +450,12 @@
         "result": {
             "success": true,
             "message": "RGS template seeded successfully.",
-            "seeded": 143,
+            "seeded": 152,
             "skipped": 0
         },
         "calls": {
-            "count": 572,
-            "sha256": "0aab3fc891072803678be5757494d659c116e19c4674b55ff685111c9e8b96aa",
+            "count": 608,
+            "sha256": "f29ecf6e237853f5a6d6d8dfe0ad8ab02f3fe9c4fc0100072767d328f59d26bd",
             "head": [
                 {
                     "setRegister": "books"
@@ -543,7 +543,8 @@
                             "parentAccountNumber": "1000",
                             "administrationId": "adm-7",
                             "lifecycleState": "active",
-                            "description": "Bankrekening zakelijk."
+                            "description": "Bankrekening zakelijk.",
+                            "postingRole": "bank"
                         },
                         "register": "books",
                         "schema": "Account"
@@ -557,7 +558,7 @@
                 "message": "Shillinq: RGS template seeded",
                 "context": {
                     "variant": "mkb",
-                    "seeded": 143,
+                    "seeded": 152,
                     "skipped": 0
                 }
             }
@@ -765,12 +766,12 @@
         "result": {
             "success": true,
             "message": "RGS template seeded successfully.",
-            "seeded": 29,
-            "skipped": 30
+            "seeded": 35,
+            "skipped": 35
         },
         "calls": {
-            "count": 206,
-            "sha256": "4d184ac626e2d44f5e44ef1669169e766f523cac2dbc74f435450d23721e4be9",
+            "count": 245,
+            "sha256": "338ccb2d4e33c5253152dfbccfc1c62216c378589c962ee7bfab955c086bdba4",
             "head": [
                 {
                     "setRegister": "shillinq"
@@ -847,8 +848,8 @@
                 "message": "Shillinq: RGS template seeded",
                 "context": {
                     "variant": "zzp",
-                    "seeded": 29,
-                    "skipped": 30
+                    "seeded": 35,
+                    "skipped": 35
                 }
             }
         ]
@@ -857,12 +858,12 @@
         "result": {
             "success": true,
             "message": "RGS template seeded successfully.",
-            "seeded": 59,
+            "seeded": 70,
             "skipped": 0
         },
         "calls": {
-            "count": 236,
-            "sha256": "2729c3f6a62cb14f6169fa99f6edc09883157b04c969131962ab2f16729b689d",
+            "count": 280,
+            "sha256": "12eabc2525fc40f0f1772b211e87fce5698d716c4773ac32c38907857f47a016",
             "head": [
                 {
                     "setRegister": "books"
@@ -950,7 +951,8 @@
                             "parentAccountNumber": "1000",
                             "administrationId": "adm-7",
                             "lifecycleState": "active",
-                            "description": "Zakelijke betaalrekening."
+                            "description": "Zakelijke betaalrekening.",
+                            "postingRole": "bank"
                         },
                         "register": "books",
                         "schema": "Account"
@@ -964,7 +966,7 @@
                 "message": "Shillinq: RGS template seeded",
                 "context": {
                     "variant": "zzp",
-                    "seeded": 59,
+                    "seeded": 70,
                     "skipped": 0
                 }
             }

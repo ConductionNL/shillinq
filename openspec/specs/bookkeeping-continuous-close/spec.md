@@ -53,6 +53,7 @@ override privilege.
 - **AND** if a controller overrides and posts to March, the posting MUST be flagged as a "post-close exception" for audit trail
 
 #### Scenario: Locked period allows no posting
+@e2e exclude covered by PeriodStatusPostingMatrixTest::testThePostingMatrix (phpunit): a locked period refuses a posting even with controllerOverride and exceptionJournal, with the line 'posting rejected: period is locked'.
 
 - **GIVEN** period March is locked (year-end sign-off)
 - **WHEN** any user attempts to post any transaction
@@ -407,6 +408,7 @@ creation it SHALL post one journal entry moving the full amount from the
 result account to the balance account.
 
 #### Scenario: A bookkeeper spreads an annual licence
+@e2e exclude covered by tests/Unit/Service/Deferral/DeferralServiceTest.php::testSpreadingTheLicenceStoresTwelveReleasesAndPostsTheOpeningEntry (phpunit): a EUR 1,200 licence stores twelve releases of EUR 100 and posts the opening entry that moves EUR 1,200 from 4300 to 1900; the schedule preview on screen is covered by testPreviewWritesNothing
 
 - GIVEN a posted purchase invoice line of EUR 1,200 on 4300 for service period 2026-01-01 to 2026-12-31
 - WHEN the bookkeeper chooses Spread over periods on that line with balance account 1900
@@ -421,6 +423,7 @@ the schedule to completed when the last release posts. The releases MUST
 add up to the schedule total exactly.
 
 #### Scenario: January's share is released after January ends
+@e2e exclude covered by tests/Unit/Service/Deferral/DeferralServiceTest.php::testJanuarysShareIsReleasedAfterJanuaryEndsAndASecondRunWritesNothing (phpunit): the run of 2026-02-01 posts EUR 100 from 1900 to 4300 dated in period 2026-01, and a second run the same night writes nothing
 
 - GIVEN the licence schedule and the nightly run of 2026-02-01
 - WHEN the run completes
@@ -435,6 +438,7 @@ at the start of the next period when the rule's `reversalPattern` asks for
 one.
 
 #### Scenario: The energy accrual reaches the ledger
+@e2e exclude covered by tests/Unit/Service/Accrual/AccrualBookingTest.php::testTheEnergyAccrualReachesTheLedgerOncePerPeriodAndOctobersFirstRunReversesIt (phpunit): the September run posts EUR 350 debit on 4010 and credit on 1920 once across two runs, and October's first run posts the reversal
 
 - GIVEN the active rule Energie of EUR 350 per month
 - WHEN the nightly run closes September
@@ -453,3 +457,37 @@ After the nightly soft close the system SHALL run the swing check for the closed
 - **THEN** the flux analysis page lists account 4000 as a swing to explain
 
 @e2e exclude covered by tests/Unit/Service/SoftCloseSwingCheckTest.php::testALargeSwingOnOneAccountIsFlagged (phpunit)
+
+### Requirement: A soft-close step that does no work SHALL be reported as skipped
+
+The nightly soft close MUST list every step that did no work in the run report's `skippedSteps`, with the step name and the reason, and MUST log it once at warning level. A skipped step MUST NOT be counted as done: it adds nothing to the posting counts, and `trialBalanceComplete` is true only when `TrialBalanceService::compute()` returned a trial balance. The executor MUST reference each service it delegates to by class constant, never by a class-name string.
+
+#### Scenario: The trial balance is generated
+@e2e exclude covered by tests/Unit/Service/SoftCloseExecutorTest.php (phpunit)
+
+- **GIVEN** an administration with postings in the period
+- **WHEN** `SoftCloseJob` runs the soft close
+- **THEN** the trial-balance step calls `TrialBalanceService::compute()` for the administration and period
+- **AND** `trialBalanceComplete` is true only when that call returned a trial balance
+
+#### Scenario: A step without a service is reported as skipped
+@e2e exclude covered by tests/Unit/Service/SoftCloseExecutorTest.php (phpunit)
+
+- **GIVEN** no lease posting service exists
+- **WHEN** the soft close runs
+- **THEN** the run report lists the lease-postings step as skipped with the reason "no lease posting service"
+- **AND** it is logged once at warning level and not counted as done
+
+#### Scenario: Revenue cut-off without its service is reported as skipped
+@e2e exclude covered by tests/Unit/Service/SoftCloseExecutorTest.php (phpunit)
+
+- **GIVEN** no `RevenueRecognitionService` is available
+- **WHEN** the soft close runs
+- **THEN** the revenue-cutoff step is listed as skipped with the reason "no revenue recognition service" and adds no postings
+
+#### Scenario: No step hides behind a class-name string
+@e2e exclude covered by tests/Unit/Service/SoftCloseExecutorTest.php (phpunit)
+
+- **GIVEN** `SoftCloseExecutor`
+- **WHEN** it is searched for `container->has('` with a class name in a string
+- **THEN** there is none: each delegate is referenced by `::class`

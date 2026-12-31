@@ -253,6 +253,8 @@ final class RequisitionControllerTest extends TestCase {
 	 * Approving inside another tenant's administration is masked as 404 (ADR-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/purchase-requisition/spec.md#scenario-cross-tenant-access-is-masked-as-not-found
 	 */
 	public function testApproveForeignAdministrationReturns404(): void {
 		$this->withParams(['administrationId' => 'adm-other']);
@@ -464,7 +466,7 @@ final class RequisitionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testCreateForForeignAdministrationIsForbidden(): void {
+	public function testCreateForForeignAdministrationReturns404(): void {
 		$this->withParams(['administrationId' => 'adm-other']);
 		$this->administrationContext->method('canAccess')->willReturn(false);
 		$this->requisitionService->expects($this->never())->method('createRequisition');
@@ -472,8 +474,9 @@ final class RequisitionControllerTest extends TestCase {
 		$response = $this->controller->create();
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['error' => 'Administration not found'], $response->getData());
 
-	}//end testCreateForForeignAdministrationIsForbidden()
+	}//end testCreateForForeignAdministrationReturns404()
 
 	/**
 	 * A validation refusal from the service layer (missing/invalid field) never
@@ -525,7 +528,7 @@ final class RequisitionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testSubmitForForeignAdministrationIsForbidden(): void {
+	public function testSubmitForForeignAdministrationReturns404(): void {
 		$this->withParams(['administrationId' => 'adm-other']);
 		$this->administrationContext->method('canAccess')->willReturn(false);
 		$this->requisitionService->expects($this->never())->method('submitRequisition');
@@ -534,7 +537,7 @@ final class RequisitionControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 
-	}//end testSubmitForForeignAdministrationIsForbidden()
+	}//end testSubmitForForeignAdministrationReturns404()
 
 	/**
 	 * Converting an approved requisition succeeds for a member of its
@@ -570,7 +573,7 @@ final class RequisitionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testConvertForForeignAdministrationIsForbidden(): void {
+	public function testConvertForForeignAdministrationReturns404(): void {
 		$this->withParams(['administrationId' => 'adm-other']);
 		$this->administrationContext->method('canAccess')->willReturn(false);
 		$this->conversionService->expects($this->never())->method('convertToPurchaseOrder');
@@ -579,7 +582,7 @@ final class RequisitionControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 
-	}//end testConvertForForeignAdministrationIsForbidden()
+	}//end testConvertForForeignAdministrationReturns404()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

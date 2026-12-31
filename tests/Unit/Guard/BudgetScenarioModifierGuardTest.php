@@ -121,6 +121,29 @@ final class BudgetScenarioModifierGuardTest extends TestCase {
 	}//end testAcceptsDifferentRecurIdsInSameScenario()
 
 	/**
+	 * A RECURRING_END modifier that names an existing recurId saves, and the
+	 * guard only reads: it holds no write path, so no CashflowRecurring row can
+	 * be created by it.
+	 *
+	 * @spec openspec/specs/budget-scenarios/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAcceptsRecurringEndTargetingAnExistingRecurId(): void {
+		$guard = $this->buildGuard([]);
+
+		$candidate = [
+			'id' => 'mod-1',
+			'scenarioId' => 'scn-1',
+			'modifierType' => 'RECURRING_END',
+			'targetRecurId' => 'rec-hosting',
+			'effectiveDate' => '2027-09-01',
+		];
+
+		$this->assertTrue($guard->validateOnSave($candidate));
+	}//end testAcceptsRecurringEndTargetingAnExistingRecurId()
+
+	/**
 	 * The same recurId in a DIFFERENT scenario does not conflict — the rule
 	 * is scoped per scenario.
 	 *

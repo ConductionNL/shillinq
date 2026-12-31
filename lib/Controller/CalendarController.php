@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,6 +44,7 @@ use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Kernel\Contracts\TransactionalGuardInterface;
 use OCA\Shillinq\Service\Booking\CalendarRows;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -110,7 +111,7 @@ class CalendarController extends Controller {
 	 *                      403 for an administration the caller is not in;
 	 *                      503 when OpenRegister is unavailable.
 	 *
-	 * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -152,7 +153,7 @@ class CalendarController extends Controller {
 	private function calendarRows(array $records): array {
 		$calendars = [];
 		foreach ($records as $record) {
-			$calendars[] = (new CalendarRows())->calendar(row: $this->toArray(object: $record));
+			$calendars[] = (new CalendarRows())->calendar(row: ObjectRows::flat(object: $record));
 		}
 
 		return $calendars;
@@ -249,7 +250,7 @@ class CalendarController extends Controller {
 	 * @return JSONResponse 200 with the calendar; 401 when anonymous; 404 when
 	 *                      missing or outside the caller's administrations.
 	 *
-	 * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $calendarId = ''): JSONResponse {
@@ -268,7 +269,7 @@ class CalendarController extends Controller {
 			return new JSONResponse(['error' => 'Calendar not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse((new CalendarRows())->calendar(row: $this->toArray(object: $record)));
+		return new JSONResponse((new CalendarRows())->calendar(row: ObjectRows::flat(object: $record)));
 	}//end show()
 
 	/**
@@ -285,7 +286,7 @@ class CalendarController extends Controller {
 	 * @return JSONResponse 200 with `{bookings: [...]}`; 404 when the calendar is
 	 *                      missing or outside the caller's administrations.
 	 *
-	 * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function listBookings(string $calendarId = ''): JSONResponse {
@@ -367,7 +368,7 @@ class CalendarController extends Controller {
 			return new JSONResponse(['error' => 'Booking lookup failed'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		$rows = array_map($this->toArray(...), $records);
+		$rows = array_map(ObjectRows::flat(...), $records);
 		return new JSONResponse(['bookings' => (new CalendarRows())->inRange(rows: $rows, range: $range)]);
 	}//end bookingsInRangeResponse()
 
@@ -397,8 +398,8 @@ class CalendarController extends Controller {
 	 *                      missing; 409 on conflict; 422 when the calendar
 	 *                      has no administration; 503 when OR unavailable.
 	 *
-	 * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	#[NoAdminRequired]
 	public function createBooking(string $calendarId = ''): JSONResponse {
@@ -438,7 +439,7 @@ class CalendarController extends Controller {
 			return new JSONResponse(['error' => 'Calendar not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return ['id' => $calendarId, 'row' => $this->toArray(object: $calendar)];
+		return ['id' => $calendarId, 'row' => ObjectRows::flat(object: $calendar)];
 	}//end bookableCalendar()
 
 	/**
@@ -557,7 +558,7 @@ class CalendarController extends Controller {
 			->saveObject(object: $payload, options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $this->settings->getRegisterSlug(), schema: 'Booking')
 			));
-		$row     = array_merge($payload, $this->toArray(object: $saved));
+		$row     = array_merge($payload, ObjectRows::flat(object: $saved));
 
 		if ($booking['confirm'] === true) {
 			$this->transitions->run(objectId: (string)($row['@self']['id'] ?? ($row['id'] ?? '')), action: 'confirm');
@@ -585,7 +586,7 @@ class CalendarController extends Controller {
 	 * @return JSONResponse|null 403 response when not authorized to book
 	 *                           this calendar, null when the caller may.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function authorizeBookingCreation(array $calendarRow): ?JSONResponse {
 		if ($this->callerMayUseAdministration(administrationId: (string)($calendarRow['administrationId'] ?? '')) === false) {
@@ -629,7 +630,7 @@ class CalendarController extends Controller {
 			return null;
 		}
 
-		$row = $this->toArray(object: $record);
+		$row = ObjectRows::flat(object: $record);
 		if ($this->callerMayUseAdministration(administrationId: (string)($row['administrationId'] ?? '')) === false) {
 			return null;
 		}
@@ -791,37 +792,4 @@ class CalendarController extends Controller {
 
 		return null;
 	}//end loadCalendar()
-
-	/**
-	 * Normalise an OR record (Entity, array, or JSON-serialisable) into a flat array.
-	 *
-	 * @param mixed $object OR ObjectService payload.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function toArray(mixed $object): array {
-		if (is_array($object) === true) {
-			return $object;
-		}
-
-		if (is_object($object) === true) {
-			if (method_exists($object, 'jsonSerialize') === true) {
-				$serialised = $object->jsonSerialize();
-				if (is_array($serialised) === true) {
-					return $serialised;
-				}
-			}
-
-			if (method_exists($object, 'getObject') === true) {
-				$inner = $object->getObject();
-				if (is_array($inner) === true) {
-					return $inner;
-				}
-			}
-
-			return (array)$object;
-		}
-
-		return [];
-	}//end toArray()
 }//end class

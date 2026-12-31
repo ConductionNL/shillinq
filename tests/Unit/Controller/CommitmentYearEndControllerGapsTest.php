@@ -30,6 +30,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,10 +41,10 @@ use RuntimeException;
  * endpoints with access and posting rights, and maps a domain refusal to 422
  * and any other failure to a logged 500.
  *
- * @covers \OCA\Shillinq\Controller\CommitmentYearEndController
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\CommitmentYearEndController::class)]
 final class CommitmentYearEndControllerGapsTest extends TestCase {
 
 	/**

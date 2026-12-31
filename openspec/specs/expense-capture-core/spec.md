@@ -83,6 +83,7 @@ Schema.org annotation: `schema:DigitalDocument` (per shillinq
 config.yaml `rules.specs`).
 
 #### Scenario: Schema validator accepts a foreign-currency receipt
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAForeignCurrencyReceiptValidatesAndConvertsAtTheRate (phpunit) — the test validates a 45.00 USD receipt carrying exchangeRate 0.92 against the Receipt schema and evaluates the declared conversion to 41.40, both currencies kept on the object; mutation-checked -->
 
 - **GIVEN** the schema
 - **WHEN** a receipt with `{amount: 45.00, currency: "USD", exchangeRate: 0.92}` is saved
@@ -95,6 +96,7 @@ config.yaml `rules.specs`).
 - **GIVEN** the schema
 - **WHEN** a receipt with `amount: -25.00` is saved
 - **THEN** validation MUST fail with a "non-negative amount" error.
+
 
 #### Scenario: Photo URI is required before claim submission
 
@@ -129,11 +131,13 @@ Schema.org annotation: `schema:Thing` (per shillinq config.yaml).
 - **WHEN** a `MileageEntry` with `{distance: 150, vehicleType: "car", ratePerKm: 0.21}` is saved
 - **THEN** `totalAmount` MUST be auto-set to `150 × 0.21 = 31.50` EUR.
 
+
 #### Scenario: Zero or negative distance is rejected
 
 - **GIVEN** the schema
 - **WHEN** a journey with `distance: 0` is saved
 - **THEN** validation MUST fail with a "positive distance required" error.
+
 
 ### REQ-EC-004: The `PerDiem` schema SHALL capture country, nights, and auto-looked-up daily rate
 
@@ -157,22 +161,28 @@ Schema.org annotation: `schema:Offer` per existing `PerDiem`
 definition in ADR-000.
 
 #### Scenario: Per-diem auto-calculates allowance
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testThePerDiemAllowanceIsTheNightsTimesTheMasterRate (phpunit) — the allowance is a calculation declared on the PerDiem schema; the test evaluates it for 2 nights at the 125.00 master rate and asserts 250.00; mutation-checked -->
 
 - **GIVEN** the schema and master rate: 2026 NL = €125/day
 - **WHEN** a `PerDiem` with `{travelStartDate: "2026-06-01", travelEndDate: "2026-06-03", nightCount: 2, country: "NL", dailyRate: 125.00}` is saved
 - **THEN** `allowanceAmount` MUST be auto-set to `2 × 125.00 = 250.00` EUR.
 
 #### Scenario: Night count mismatch is warned but not rejected
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testANightCountThatDoesNotMatchTheDatesIsWarnedAboutNotRejected (phpunit) — the warning is a calculation of severity warning on the PerDiem schema; the test asserts the warning text for an off-by-one night count, null for a matching one, and that the object still passes schema validation; mutation-checked -->
 
 - **GIVEN** a `PerDiem` with `travelStartDate` and `travelEndDate` spanning 3 calendar days
 - **WHEN** `nightCount: 2` is entered (off by 1 night)
 - **THEN** validation MUST issue a warning (not an error); operator may override.
 
 #### Scenario: Invalid country code is rejected
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAnUnknownCountryCodeIsRejectedAndAValidOneStillPasses (phpunit) — the country is an enum of the ISO 3166-1 alpha-2 codes on the PerDiem schema; the test validates country XX and asserts the error, and asserts NL, DE, US and ZW pass -->
 
 - **GIVEN** the schema
 - **WHEN** a `PerDiem` with `country: "XX"` is saved
 - **THEN** validation MUST fail with an "invalid country" error.
+
+<!-- @e2e exclude spec drift, no test can hold: the PerDiem schema only requires a two-character country and nothing checks that it is a real code (a per-diem with country "XX" validates); the schema needs the rule (story ConductionNL/shillinq#4536) -->
+
 
 ### REQ-EC-005: The `ExpenseClaimEntry` schema SHALL group N receipts, mileage, and per-diem into one claim
 
@@ -200,6 +210,9 @@ The system SHALL satisfy this requirement: The `ExpenseClaimEntry` schema SHALL 
 Schema.org annotation: `schema:Invoice`.
 
 #### Scenario: Claim auto-sums line totals
+<!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAClaimTotalIsTheSumOfItsReceiptsMileageAndPerDiem (phpunit) — the total is the claimTotalAmount aggregation declared on ExpenseClaimEntry; the test applies its sources to a receipt of 50.00, mileage of 31.50 and a per-diem of 250.00 and asserts 331.50, with another claim's receipt left out -->
+
+@e2e exclude covered in part by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testTheClaimTotalIsDeclaredAsTheSumOfItsThreeKindsOfLine (phpunit: the claimTotalAmount aggregation sums receipt, mileage and per-diem amounts into totalAmount; OpenRegister runs it, so the 331.50 total is not asserted)
 
 - **GIVEN** a claim with:
   - Receipt €50.00
@@ -208,11 +221,16 @@ Schema.org annotation: `schema:Invoice`.
 - **WHEN** the claim is created
 - **THEN** `totalAmount` MUST be auto-set to €331.50.
 
+<!-- @e2e exclude spec drift, no test can hold: the ExpenseClaimEntry schema declares no calculation, so its totalAmount is only described in text and nothing sums the linked items; the schema needs the rule (story ConductionNL/shillinq#4536) -->
+
+
 #### Scenario: Empty claim is rejected
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/ExpenseClaimGuardTest.php::testRequireCostCentresAndItemsDeniesEmptyClaim (phpunit) — the submit precondition requireCostCentresAndItems refuses a claim with no receipt, mileage or per-diem and permits one with a single item (testRequireCostCentresAndItemsPermitsAClaimWithOneItem) -->
 
 - **GIVEN** a claim with no receipts, mileage, or per-diem
 - **WHEN** the operator attempts to submit
 - **THEN** validation MUST fail with a "claim must have at least one expense item" error.
+
 
 ### REQ-EC-006: `ExpenseClaimEntry` approval SHALL consume OR's approval-workflow; no app-local approval table
 
@@ -285,6 +303,7 @@ pattern, the lifecycle is declared in the schema.
 - **GIVEN** a draft claim with a receipt lacking `costCentreCode`
 - **WHEN** the operator attempts to submit
 - **THEN** the transition MUST fail with a "all lines must have a cost centre" error.
+
 
 ### REQ-EC-008: Photo upload SHALL accept JPEG, PNG, and PDF file types with size limit
 
@@ -378,6 +397,8 @@ not through app-local tables.
 - **WHEN** scanned for `lib/Db/` or `src/` code defining approval
   thresholds or escalation routing
 - **THEN** no such code SHALL exist outside `openregister` configuration.
+
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoExpenseCodeDefinesApprovalThresholdsOrEscalationRouting (phpunit)
 
 ### REQ-EC-011: Expense report aggregation SHALL group by category, cost centre, and date range
 

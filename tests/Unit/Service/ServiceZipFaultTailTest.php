@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 require_once __DIR__ . '/Support/ServiceFunctionShadow.php';
+require_once __DIR__ . '/SepaAuditServiceTest.php';
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\AccountantsdossierExportService;
@@ -37,6 +38,8 @@ use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,18 +54,18 @@ use RuntimeException;
  * A temp "file" that is a symlink to a directory makes ZipArchive::open()
  * fail while unlink() still removes it without a warning.
  *
- * @covers \OCA\Shillinq\Service\SepaAuditService
- * @covers \OCA\Shillinq\Service\ENSIAVerklaringGenerator
- * @covers \OCA\Shillinq\Service\AuditExportService
- * @covers \OCA\Shillinq\Service\AccountantsdossierExportService
- * @covers \OCA\Shillinq\Service\IcpFilingService
- * @uses   \OCA\Shillinq\Service\IcpCalculator
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\SepaAuditService::class)]
+#[CoversClass(\OCA\Shillinq\Service\ENSIAVerklaringGenerator::class)]
+#[CoversClass(\OCA\Shillinq\Service\AuditExportService::class)]
+#[CoversClass(\OCA\Shillinq\Service\AccountantsdossierExportService::class)]
+#[CoversClass(\OCA\Shillinq\Service\IcpFilingService::class)]
+#[UsesClass(\OCA\Shillinq\Service\IcpCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter::class)]
 final class ServiceZipFaultTailTest extends TestCase {
 
 	/**

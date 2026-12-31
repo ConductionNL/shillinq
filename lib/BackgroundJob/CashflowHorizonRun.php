@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Shillinq\BackgroundJob;
  * The object service and register of one run over the active cashflow
  * horizons, and how many horizons the run acted on.
  *
- * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
  */
 final class CashflowHorizonRun {
 	/**
@@ -57,7 +57,7 @@ final class CashflowHorizonRun {
 	 *
 	 * @return object
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function scoped(string $schema): object {
 		return $this->objectService
@@ -71,7 +71,7 @@ final class CashflowHorizonRun {
 	 *
 	 * @return iterable<mixed>
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function activeHorizons(): iterable {
 		return $this->scoped(schema: 'CashflowForecastHorizon')
@@ -91,7 +91,7 @@ final class CashflowHorizonRun {
 	 *
 	 * @return mixed The value, null when absent.
 	 *
-	 * @spec openspec/changes/zzp-cashflow-13wk/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-zzp-cashflow-13wk/tasks.md
 	 */
 	public function field(mixed $entity, string $field): mixed {
 		if (is_array($entity) === true) {
@@ -104,11 +104,9 @@ final class CashflowHorizonRun {
 
 		// ObjectService::findAll() answers ObjectEntity rows: the schema's fields
 		// live in getObject(), and no getX() exists for them (Entity::__call throws).
-		if (method_exists($entity, 'getObject') === true) {
-			$data = $entity->getObject();
-			if (is_array($data) === true && array_key_exists($field, $data) === true) {
-				return $data[$field];
-			}
+		$data = $this->objectData(entity: $entity);
+		if (array_key_exists($field, $data) === true) {
+			return $data[$field];
 		}
 
 		$getter = 'get' . ucfirst($field);
@@ -123,4 +121,24 @@ final class CashflowHorizonRun {
 		}
 
 	}//end field()
+
+	/**
+	 * The schema fields an ObjectEntity row carries in getObject(), empty when it has none.
+	 *
+	 * @param object $entity The row.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function objectData(object $entity): array {
+		if (method_exists($entity, 'getObject') === false) {
+			return [];
+		}
+
+		$data = $entity->getObject();
+		if (is_array($data) === true) {
+			return $data;
+		}
+
+		return [];
+	}//end objectData()
 }//end class

@@ -34,7 +34,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\DateComparison;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -50,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  */
 class BbvComplianceGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * BBV-applicable administration types. Only these tenants are subject to the
 	 * BBV preconditions; all other administrations bypass them.
@@ -78,18 +80,6 @@ class BbvComplianceGuard {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq' if unset.
-	 *
-	 * Mirrors AccountBalanceGuard / SettingsService::getRegisterSlug() so all
-	 * reads use the same register even when the admin reconfigures the slug.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Resolve whether the owning administration is a BBV-tenant.
@@ -526,32 +516,33 @@ class BbvComplianceGuard {
 	}//end hasDepreciationTerm()
 
 	/**
-	 * The seven mandatory BBV paragrafen per BBV art. 9.
+	 * The seven mandatory BBV paragrafen per BBV art. 9, as the `type` enum of the
+	 * Paragraaf schema lists them (a test reads the enum from the register).
 	 *
 	 * Used by `requireParagrafenCompleet` (REQ-BBV-007).
 	 *
 	 * @var array<int, string>
 	 */
 	private const REQUIRED_PARAGRAFEN = [
-		'lokale-heffingen',
-		'weerstandsvermogen',
-		'onderhoud-kapitaalgoederen',
-		'financiering',
-		'bedrijfsvoering',
-		'verbonden-partijen',
-		'grondbeleid',
+		'local_levies',
+		'Resilience',
+		'maintenance_capital_goods',
+		'Financing',
+		'Operations',
+		'affiliated_parties',
+		'LandPolicy',
 	];
 
 	/**
 	 * Precondition for Jaarrekening.publish (REQ-BBV-007 paragraaf-completeness).
 	 *
-	 * Loads every `Paragraaf` row for the administration + boekjaar with
-	 * `status = vastgesteld` and checks that all seven mandatory types are
+	 * Loads every `Paragraaf` row for the administration + boekjaar marked
+	 * `complete` and checks that all seven mandatory types are
 	 * present. Non-BBV tenants bypass.
 	 *
 	 * @param array<string, mixed> $annualAccounts Jaarrekening record (administrationId + boekjaar).
 	 *
-	 * @return bool True when all seven paragrafen are vastgesteld, false otherwise.
+	 * @return bool True when all seven paragrafen are complete, false otherwise.
 	 *
 	 * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md (REQ-BBV-007)
 	 */
@@ -566,7 +557,7 @@ class BbvComplianceGuard {
 			return false;
 		}
 
-		$rows = $this->determinedParagrafen(year: $year);
+		$rows = $this->completeParagrafen(year: $year);
 		if ($rows === null) {
 			return false;
 		}
@@ -575,15 +566,15 @@ class BbvComplianceGuard {
 	}//end requireParagrafenCompleet()
 
 	/**
-	 * Load the vastgestelde Paragraaf rows for an administration + boekjaar.
+	 * Load the complete Paragraaf rows for an administration + boekjaar.
 	 *
 	 * @param array{administrationId: string, financialYear: int} $year Owning administration and boekjaar.
 	 *
 	 * @return array<int, array<string, mixed>>|null Rows, or null on lookup failure.
 	 */
-	private function determinedParagrafen(array $year): ?array {
+	private function completeParagrafen(array $year): ?array {
 		try {
-			return $this->findRows(schema: 'Paragraaf', query: ['filters' => $year + ['status' => 'determined']]);
+			return $this->findRows(schema: 'Paragraaf', query: ['filters' => $year + ['complete' => true]]);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'BbvComplianceGuard: paragraaf lookup failed — denying publish (fail-closed)',
@@ -591,7 +582,7 @@ class BbvComplianceGuard {
 			);
 			return null;
 		}
-	}//end determinedParagrafen()
+	}//end completeParagrafen()
 
 	/**
 	 * The mandatory paragraaf types absent from the rows, in mandatory order.

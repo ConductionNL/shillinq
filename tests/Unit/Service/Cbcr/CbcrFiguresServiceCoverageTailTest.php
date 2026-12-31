@@ -29,17 +29,20 @@ use OCA\Shillinq\Kernel\Contracts\HrmqCostRateAdapterInterface;
 use OCA\Shillinq\Service\Cbcr\CbcrFiguresService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The figures service over a standalone entity, with a store that can refuse
  * the Administration schema and slip a non-record into the employee list.
- *
- * @covers \OCA\Shillinq\Service\Cbcr\CbcrFiguresService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Cbcr\CbcrFiguresService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
 final class CbcrFiguresServiceCoverageTailTest extends TestCase {
 
 	/**

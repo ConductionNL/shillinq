@@ -28,15 +28,15 @@ use OCA\Shillinq\Listener\InnovatieboxAuditTrailListener;
 use OCA\Shillinq\Service\InnovatieboxAuditEventLogger;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\VsoLockingValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The prior state can arrive as an array, a JsonSerializable object, or an
  * object exposing neither; each lands in the profit-update decision.
- *
- * @covers \OCA\Shillinq\Listener\InnovatieboxAuditTrailListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\InnovatieboxAuditTrailListener::class)]
 final class InnovatieboxAuditTrailListenerCoverageTailTest extends TestCase {
 
 	/**

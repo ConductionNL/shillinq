@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -54,9 +54,11 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the transition (CWE-863).
  *
- * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
  */
 class TenderNedProcurementGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
@@ -72,15 +74,6 @@ class TenderNedProcurementGuard {
 	}//end __construct()
 
 	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
-
-	/**
 	 * Precondition for the gunnen (open → gegund) transition.
 	 *
 	 * REQ-002: the award is only recorded when the dossier carries the data
@@ -93,7 +86,7 @@ class TenderNedProcurementGuard {
 	 *
 	 * @return bool True when the award may be recorded.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
 	 */
 	public function canGunnen(array $tender): bool {
 		try {
@@ -145,7 +138,7 @@ class TenderNedProcurementGuard {
 	 *
 	 * @return bool True when the tender may be completed.
 	 *
-	 * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-tenderned-integratie/tasks.md
 	 */
 	public function canAfronden(array $tender): bool {
 		try {

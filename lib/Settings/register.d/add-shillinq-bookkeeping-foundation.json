@@ -4,7 +4,7 @@
       "JournalEntry": {
         "slug": "JournalEntry",
         "icon": "BookEditOutline",
-        "version": "0.4.0",
+        "version": "0.4.1",
         "title": "Journal Entry",
         "description": "A human-authored bookkeeping construct (memoriaalboeking / recurring template / reversing accrual). Posting one materialises exactly one balanced GLTransaction with its GLLine children. Distinct from the GLTransaction it produces.",
         "x-schema-org": "schema:AccountingTransaction",
@@ -204,14 +204,20 @@
                 "title": "Anchor"
               },
               "endsOn": {
-                "type": "string",
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "format": "date",
                 "description": "Optional end date; null for open-ended.",
                 "nullable": true,
                 "title": "Ends On"
               },
               "count": {
-                "type": "integer",
+                "type": [
+                  "integer",
+                  "null"
+                ],
                 "minimum": 1,
                 "description": "Optional bounded number of materialisations; null for unbounded.",
                 "nullable": true,
@@ -280,6 +286,37 @@
             "title": "State"
           }
         },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "journalType": {
+                  "const": "recurring"
+                }
+              },
+              "required": [
+                "journalType"
+              ]
+            },
+            "then": {
+              "required": [
+                "cadence"
+              ],
+              "properties": {
+                "cadence": {
+                  "type": "object"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "cadence": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ],
         "x-openregister-lifecycle": {
           "field": "state",
           "initialState": "draft",
@@ -318,7 +355,7 @@
                 {
                   "trigger": "x-openregister-lifecycle-action",
                   "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                  "description": "Materialise exactly one balanced GLTransaction (with GLLine children derived 1:1 from `lines`) and set glTransactionId. Declarative outcome / design D3: no PHP orchestration.",
+                  "description": "Book the entry through the booking journal (booking: journal) as a type 7 memorial: materialise exactly one balanced GLTransaction (with GLLine children derived 1:1 from `lines`, each on its own ledger and side) and set glTransactionId. An entry whose debits and credits differ, or a line whose account number no ledger account carries, is refused. Declarative outcome / design D3: no PHP orchestration.",
                   "actionParameters": {
                     "sourceSchema": "JournalEntry",
                     "register": "shillinq",
@@ -326,7 +363,8 @@
                     "linesSchema": "GLLine",
                     "keepBalanced": true,
                     "backReferenceField": "journalEntryId",
-                    "idempotencyKey": "journalNumber"
+                    "idempotencyKey": "journalNumber",
+                    "booking": "journal"
                   }
                 }
               ]
@@ -341,7 +379,7 @@
                 {
                   "trigger": "x-openregister-lifecycle-action",
                   "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
-                  "description": "Materialise exactly one balanced GLTransaction (with GLLine children derived 1:1 from `lines`) and set glTransactionId.",
+                  "description": "Book the entry through the booking journal (booking: journal) as a type 7 memorial, as the approved `post` does: materialise exactly one balanced GLTransaction (with GLLine children derived 1:1 from `lines`, each on its own ledger and side) and set glTransactionId. The entries other services create (imports, accruals, payment matches, payouts) book the same way. An entry whose debits and credits differ, or a line whose account number no ledger account carries or two share, is refused.",
                   "actionParameters": {
                     "sourceSchema": "JournalEntry",
                     "register": "shillinq",
@@ -349,7 +387,8 @@
                     "linesSchema": "GLLine",
                     "keepBalanced": true,
                     "backReferenceField": "journalEntryId",
-                    "idempotencyKey": "journalNumber"
+                    "idempotencyKey": "journalNumber",
+                    "booking": "journal"
                   }
                 }
               ]

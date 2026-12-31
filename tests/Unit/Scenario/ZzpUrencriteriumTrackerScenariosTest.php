@@ -30,7 +30,7 @@ use OCA\Shillinq\Guard\UrenDagregistratieGuard;
 use OCA\Shillinq\Guard\UrencriteriumYearGuard;
 use OCA\Shillinq\Service\GrotendeelsCriteriumService;
 use OCA\Shillinq\Service\UrenNormDeterminationService;
-use OCA\Shillinq\Service\UrenPrognoseService;
+use OCA\Shillinq\Service\HoursForecastService;
 use OCA\Shillinq\Service\UrenTallyService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -74,7 +74,7 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	/**
 	 * Initialisatie met AO: UWV-AO 80-100% sets the 800 norm on lid 5.
 	 *
-	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#initialisatie-met-ao
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 *
 	 * @return void
 	 */
@@ -96,7 +96,7 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	/**
 	 * 800-uren-norm bij WIA: a 2026 year for an AO-configured ondernemer.
 	 *
-	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#800-uren-norm-bij-wia
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 *
 	 * @return void
 	 */
@@ -124,7 +124,7 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	/**
 	 * Reistijd-cap toegepast: 6 hours of travel count as 4, with the cap note.
 	 *
-	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#reistijd-cap-toegepast
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 *
 	 * @return void
 	 */
@@ -150,14 +150,44 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	}//end testReistijdCapCountsFourAndLogsNote()
 
 	/**
+	 * Tally na dagregistratie: 8.5 hours raise the year-to-date hours by 8.5
+	 * and the recalculated forecast carries them.
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#tally-na-dagregistratie
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-tally-na-dagregistratie
+	 *
+	 * @return void
+	 */
+	public function testDagregistratieRaisesCurrentHoursAndForecast(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$tally = new UrenTallyService(guard: new UrenDagregistratieGuard(logger: $logger), logger: $logger);
+		$before = $tally->tallyYearToDate(entries: [['category' => 'BILLABLE_CLIENT_WORK', 'hours' => 100]], now: '2026-05-20T23:00:00+00:00');
+		$after = $tally->tallyYearToDate(
+			entries: [['category' => 'BILLABLE_CLIENT_WORK', 'hours' => 100], ['category' => 'BILLABLE_CLIENT_WORK', 'hours' => 8.5]],
+			now: '2026-05-21T23:00:00+00:00'
+		);
+
+		self::assertSame(8.5, ($after['currentHours'] - $before['currentHours']));
+
+		$forecast = new HoursForecastService(logger: $logger);
+		$input = ['asOf' => '2026-05-21', 'calendarYear' => 2026, 'dailyTallies' => $this->steadyTallies('2026-05-21', 5.0), 'purposeNorm' => 1225];
+		$old = $forecast->buildForecast(input: ($input + ['currentHours' => $before['currentHours']]));
+		$new = $forecast->buildForecast(input: ($input + ['currentHours' => $after['currentHours']]));
+
+		self::assertEqualsWithDelta(8.5, ($new['totalForecast'] - $old['totalForecast']), 0.001);
+
+	}//end testDagregistratieRaisesCurrentHoursAndForecast()
+
+	/**
 	 * Prognose past seizoenscorrectie toe: August sits 25% under the average.
 	 *
-	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#prognose-past-seizoenscorrectie-toe
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 *
 	 * @return void
 	 */
 	public function testAugustPrognoseIs25PercentUnderAverage(): void {
-		$result = (new UrenPrognoseService(logger: $this->createMock(LoggerInterface::class)))->bouwPrognose(
+		$result = (new HoursForecastService(logger: $this->createMock(LoggerInterface::class)))->buildForecast(
 			input: [
 				'asOf' => '2026-06-30',
 				'calendarYear' => 2026,
@@ -183,7 +213,7 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * The NIET_GROTENDEELS_ONDERNEMING marking is stored as its English enum
 	 * value NON_LARGELY_ENTERPRISE (RenameDutchColumnsMap).
 	 *
-	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#loondienst-onderneming
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 *
 	 * @return void
 	 */
@@ -248,7 +278,9 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * Initialisatie reguliere IB-ondernemer: the 1.225 norm, grotendeels not
 	 * applicable, and the standard category set ships with the register.
 	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#initialisatie-reguliere-ib-ondernemer
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-initialisatie-reguliere-ib-ondernemer
 	 *
 	 * @return void
 	 */
@@ -274,7 +306,9 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * Acquisitietijd zonder cap: 3 hours of acquisition all count, and the
 	 * category carries the HR 1996 grondslag.
 	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#acquisitietijd-zonder-cap
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-acquisitietijd-zonder-cap
 	 *
 	 * @return void
 	 */
@@ -294,7 +328,9 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * Scholing met bewijsvereiste: 8 hours of training are refused until
 	 * evidence is attached, and the category is marked evidence-required.
 	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scholing-met-bewijsvereiste
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-scholing-met-bewijsvereiste
 	 *
 	 * @return void
 	 */
@@ -317,7 +353,9 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * Backfill 5 dagen geleden: accepted without reason or evidence, labelled
 	 * "Backfill T+5 dagen".
 	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#backfill-5-dagen-geleden
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-backfill-5-dagen-geleden
 	 *
 	 * @return void
 	 */
@@ -342,7 +380,9 @@ final class ZzpUrencriteriumTrackerScenariosTest extends TestCase {
 	 * Backfill 6 weken geleden: a reason and evidence are both required, and
 	 * the entry carries its own backfill label.
 	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md
 	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#backfill-6-weken-geleden
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-backfill-6-weken-geleden
 	 *
 	 * @return void
 	 */

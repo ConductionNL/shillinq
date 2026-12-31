@@ -17,27 +17,23 @@ This specification defines the requirements for bookkeeping btw oss eu in the Sh
 
 ## Requirements
 
-
-
 ### REQ-OSS-001: Destination-country VAT rate resolution at invoice creation
 
 When an invoice is being created for a counterparty whose `country` is an EU member state other than NL and whose `customerType` is `b2c`, the system MUST resolve the applicable VAT rate from the `EuVatRate` table for that country, effective on the invoice date, and the rate category determined by the invoice line's product/service category.
 
 #### Scenario: Standard rate resolved for German B2C line
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testStandardRateResolvedForGermanB2cLine (phpunit) — a German standard line on 2026-06-15 resolves to 19.0, category `standard`, with the German rate version `rate-de-std` and not the Dutch one -->
 
 - **GIVEN** a B2C counterparty in Germany and a product line categorised as `standard`
 - **WHEN** the bookkeeper saves the invoice with date 2026-06-15
 - **THEN** the line MUST be persisted with `appliedVatRate: 19.00`, `appliedRateCategory: standard`, and `tedbRateVersion` set to the EuVatRate row id that supplied the rate.
 
-@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testStandardRateResolvedForGermanB2cLine (phpunit)
-
 #### Scenario: Irish reduced rate resolved instead of Dutch rate
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testIrishReducedRateResolvedInsteadOfDutchRate (phpunit) — an Irish `reduced1` line resolves to the Irish rate version `rate-ie-red` at 9.0 and not to the Dutch `rate-nl-red` -->
 
 - **GIVEN** a B2C counterparty in Ireland and a line categorised as `reduced1` (e.g. books)
 - **WHEN** the invoice is saved with date 2026-06-15
 - **THEN** the line MUST be persisted with `appliedVatRate: 9.00` (Irish reduced) and NOT the Dutch 9%.
-
-@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testIrishReducedRateResolvedInsteadOfDutchRate (phpunit)
 
 #### Scenario: Save blocked when no rate covers the date
 @e2e exclude covered by tests/Unit/Controller/OssControllerGoldenTest.php::testResolveRate (phpunit)
@@ -51,6 +47,8 @@ When an invoice is being created for a counterparty whose `country` is an EU mem
 The system MUST maintain a per-tenant running counter of calendar-year B2C-to-EU turnover (excluding NL domestic and excluding B2B intra-community supplies) and MUST warn the bookkeeper as the threshold is approached and breached.
 
 #### Scenario: Non-blocking warning as threshold approaches
+<!-- @e2e exclude spec drift, partly covered by tests/Unit/Guard/OssThresholdGuardTest.php::testEvaluateWarnsAndBlocks (phpunit): the guard answers `warning` for a counter of EUR 9,920 and an invoice of EUR 50 (total 9,970, inside the 9,900 band) and never blocks it. The figures in this scenario (9,200 and 900) total 10,100, which the same test asserts is `block`, so the scenario as written does not match the code and its Then is not asserted -->
+
 
 - **GIVEN** the tenant has no OssRegistration and the running counter is EUR 9,200
 - **WHEN** an invoice of EUR 900 to a French consumer is being saved
@@ -64,12 +62,11 @@ The system MUST maintain a per-tenant running counter of calendar-year B2C-to-EU
 - **THEN** the system MUST block the save with error `oss.threshold.crossed` until the bookkeeper either registers for OSS, marks the registration as `voluntaryBelowThreshold`, or splits the invoice.
 
 #### Scenario: No warning when OSS already active
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testNoWarningWhenOssAlreadyActive (phpunit) — with a registration the threshold guard answers `registered` at EUR 9,800 and at EUR 50,000, never `warning` or `block` -->
 
 - **GIVEN** the tenant has an active OssRegistration
 - **WHEN** the threshold is crossed
 - **THEN** no warning or block fires because OSS is already in effect.
-
-@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testNoWarningWhenOssAlreadyActive (phpunit)
 
 ### REQ-OSS-003: Ledger segregation for OSS turnover and VAT
 
@@ -92,12 +89,14 @@ OSS turnover and OSS VAT-payable MUST be booked to dedicated per-country grootbo
 The system MUST be able to produce a draft `OssReturn` for any closed quarter within 5 seconds, aggregating all OSS-eligible invoices and credit notes from that quarter by destination country and rate category.
 
 #### Scenario: Draft return aggregates closed quarter
+<!-- @e2e exclude partly covered by tests/Unit/Service/OssReturnGeneratorTest.php::testAggregateGroupsByCountryAndRate and ::testGenerateDraftAggregatesInvoicesOfThePeriod (phpunit) — invoices of a period aggregate to one line per country and rate category, and a draft return is generated from them. The OSS-aangifte screen is not tested -->
 
 - **GIVEN** Q2 2026 is closed and contains 47 OSS invoices across 6 countries
 - **WHEN** the bookkeeper opens the OSS-aangifte screen for 2026-Q2
 - **THEN** a draft `OssReturn` MUST be generated showing one line per (country, rateCategory) with taxable base, VAT rate, and VAT amount, and the totals MUST equal the sum of `appliedVatRate * lineAmountExclVat` from the underlying invoices.
 
 #### Scenario: Credit note nets against original in same period
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testCreditNoteNetsAgainstOriginalInSamePeriod (phpunit) — an invoice of EUR 1,000 net and a credit note of EUR 200 for the same country and rate aggregate to one line with a taxable base of 800 and VAT of 152 -->
 
 - **GIVEN** a credit note dated 2026-05-10 that refers to an invoice dated 2026-04-03
 - **WHEN** the Q2 2026 OSS return is generated
@@ -108,6 +107,7 @@ The system MUST be able to produce a draft `OssReturn` for any closed quarter wi
 The generated payload MUST conform to the Belastingdienst OSS upload specification (XSD `OSS_VAT_Return_v1.x` or the current CSV template), including the seller OSS-identifier, period in YYYY-Qn format, ISO 3166-1 alpha-2 country codes, amounts in euros with two decimals, and the seller's IBAN for refund routing.
 
 #### Scenario: Finalised file validates against XSD
+<!-- @e2e exclude partly covered by tests/Unit/Service/OssReturnFormatterTest.php::testCanFinalize and ::testToXmlIsWellFormedAndComplete (phpunit) — finalising needs an active registration with an OSS identifier, and the XML is well-formed with the identifier, the period, the country codes and the amounts. Spec drift, found by reading the code: the formatter writes an XSD-shaped document but nothing validates it against the Belastingdienst OSS XSD -->
 
 - **GIVEN** a draft `OssReturn` is being finalised
 - **WHEN** the bookkeeper clicks "Genereer aangifte-bestand"
@@ -124,12 +124,14 @@ The generated payload MUST conform to the Belastingdienst OSS upload specificati
 B2B intra-community supplies MUST NOT enter the OSS pipeline; they MUST continue to flow through the ICP / reverse-charge path of `bookkeeping-icp-opgaaf`.
 
 #### Scenario: Validated B2B routes to ICP not OSS
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testValidatedB2bRoutesToIcpNotOss and ::testValidatedB2bRoutedToReverseCharge (phpunit) — a validated B2B counterparty routes to `icp` with the reason `oss.route.reverse_charge` and no warning. The 0% line, the reverse-charge text and the unchanged threshold counter are not asserted -->
 
 - **GIVEN** a counterparty in Belgium with `customerType: b2b` and a validated BE VAT-ID
 - **WHEN** an invoice is saved
 - **THEN** the invoice MUST carry 0% VAT with reverse-charge text, MUST NOT increment the OSS threshold counter, and MUST appear on the ICP-opgaaf rather than the OSS return.
 
 #### Scenario: Missing VAT-ID forces B2C reclassification
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testMissingVatIdForcesB2cReclassification (phpunit) — a B2B counterparty without a VAT-ID routes to `oss` with the reason `oss.route.b2b_reclassified` and the warning `oss.vatid.missing_reclassified_b2c` -->
 
 - **GIVEN** a counterparty in Belgium with `customerType: b2b` but no validated VAT-ID
 - **WHEN** an invoice is saved
@@ -157,12 +159,14 @@ Every OSS invoice line MUST preserve a complete audit trail of the rate that was
 When the bookkeeper records the consolidated euro payment to the Belastingdienst for an OSS return, the system MUST reconcile that payment against the OssReturn and update its status to `paid`, and MUST allow registration of the per-country distribution confirmation that comes back from the OSS portal.
 
 #### Scenario: Matched payment moves return to paid
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testMatchedPaymentMovesReturnToPaid (phpunit) — a bank transaction of exactly EUR 4,732.18 to the Belastingdienst IBAN matches the return (spaces in the IBAN ignored), and the return may be marked paid only with a bank transaction id. The bank line's reconciled flag is not asserted -->
 
 - **GIVEN** a submitted OSS return for 2026-Q2 with total VAT payable of EUR 4,732.18
 - **WHEN** the bookkeeper matches a bank transaction of exactly EUR 4,732.18 to the Belastingdienst IBAN against the return
 - **THEN** the OssReturn status MUST move to `paid` and the bank line MUST be flagged as reconciled.
 
 #### Scenario: Per-country distribution confirmation stored
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testPerCountryDistributionConfirmationStored (phpunit) — a confirmation of DE 1,802, FR 1,440 and IT 1,490.18 against the declared 1,500 for Italy gives the status `discrepancy` with a difference of -9.82 for IT only. Storing the upload on the return is not asserted -->
 
 - **GIVEN** the Belastingdienst returns a per-country distribution confirmation showing DE EUR 1,802, FR EUR 1,440, IT EUR 1,490.18
 - **WHEN** the bookkeeper uploads the confirmation
@@ -179,18 +183,18 @@ A tenant MUST be able to register for OSS voluntarily before crossing EUR 10,000
 - **THEN** every B2C-to-EU invoice from 2026-07-01 onwards MUST apply destination-country VAT and feed the OSS return.
 
 #### Scenario: Voluntary registration cannot be disabled mid-binding
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testVoluntaryRegistrationCannotBeDisabledMidBinding (phpunit) — the guard refuses to deregister a voluntary registration on 2026-08-15, allows it after the lock-in end date 2028-12-31, and allows a non-voluntary one at any time. The explanation shown to the bookkeeper is not asserted -->
 
 - **GIVEN** voluntary registration is active
 - **WHEN** the bookkeeper attempts to disable OSS mid-quarter
 - **THEN** the system MUST block the action and explain that voluntary OSS registration binds the seller for at least the current and following two calendar years (Article 369a paragraph 3).
-
-@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testVoluntaryRegistrationCannotBeDisabledMidBinding (phpunit)
 
 ### REQ-OSS-010: Correction-return workflow
 
 The system MUST support OSS corrections by creating a new `OssReturn` of type `correction` linked to the original period, never by amending a submitted return in place.
 
 #### Scenario: Correction created as new linked return
+<!-- @e2e exclude partly covered by tests/Unit/Service/OssReturnGeneratorTest.php::testBuildCorrection (phpunit) — a correction return has type `correction`, `correctsPeriod` 2026-Q1, the status `draft` and the period of the return it is filed in. The Q1 amounts of the missed invoice are not asserted -->
 
 - **GIVEN** an accepted Q1 2026 OSS return and a newly discovered EUR 200 invoice that should have been in Q1
 - **WHEN** the bookkeeper triggers a correction
@@ -246,6 +250,7 @@ The `OssReturn` lifecycle MUST enforce valid state transitions and preserve audi
 - **THEN** the state MUST transition to `rejected` and the bookkeeper MUST be able to trigger a correction return.
 
 #### Scenario: Accepted return becomes paid on match
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testMatchedPaymentMovesReturnToPaid (phpunit)
 
 - **GIVEN** an OssReturn in state `accepted`
 - **WHEN** a payment is recorded and matched
@@ -273,18 +278,21 @@ Every OSS-eligible invoice MUST have its `ossContext` populated with all require
 The system MUST fork invoice processing on the `customerType` field to route B2B to reverse-charge and B2C to OSS.
 
 #### Scenario: B2C routed to OSS
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testB2cRoutedToOss and tests/Unit/Service/OssInvoiceRouterTest.php::testB2cEuRoutesToOss (phpunit) — a B2C sale to another EU country routes to `oss` with the reason `oss.route.b2c` and no warning. That `ossContext` is populated is not asserted -->
 
 - **GIVEN** a counterparty with `customerType: b2c` in Spain
 - **WHEN** an invoice is created
 - **THEN** the system MUST attempt OSS-rate resolution and populate `ossContext`.
 
 #### Scenario: Validated B2B routed to reverse-charge
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testValidatedB2bRoutedToReverseCharge (phpunit) — a validated B2B counterparty (any letter case, padded) routes to `icp` with the reason `oss.route.reverse_charge`. That no `ossContext` is written is not asserted -->
 
 - **GIVEN** a counterparty with `customerType: b2b` in Spain and a validated ES VAT-ID
 - **WHEN** an invoice is created
 - **THEN** the system MUST NOT populate `ossContext`, MUST apply 0% reverse-charge VAT, and MUST route to ICP-opgaaf (not OSS).
 
 #### Scenario: Invalid B2B VAT-ID falls back to OSS
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php::testInvalidB2bVatIdFallsBackToOss (phpunit) — a B2B counterparty with an invalid VAT-ID routes to `oss` with the warning `oss.vatid.missing_reclassified_b2c`. That `ossContext` is then populated is not asserted -->
 
 - **GIVEN** a counterparty with `customerType: b2b` in Spain but `vatValidationStatus: invalid`
 - **WHEN** an invoice is created
@@ -295,6 +303,7 @@ The system MUST fork invoice processing on the `customerType` field to route B2B
 The system MUST archive every filed OSS return (XML/CSV payload) and preserve it for the 10-year record retention (bewaarplicht) period.
 
 #### Scenario: Payloads retained for ten years
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testPayloadsAreKeptOnTheReturnForTenYears (phpunit) — the `OssReturn` schema holds the XML and CSV payloads and declares the ten year `bewaarplicht` retention, which from 2026-06-30 runs to 2036-06-30. Not asserted: that OpenRegister refuses a delete before then, nor the filing step that stores the payloads -->
 
 - **GIVEN** an OssReturn submitted on 2026-06-30
 - **WHEN** the filing is completed

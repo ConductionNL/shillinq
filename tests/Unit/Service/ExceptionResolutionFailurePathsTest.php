@@ -37,6 +37,8 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,16 +48,16 @@ use RuntimeException;
  * Tests the service's fail-soft wrappers around OpenRegister and the adapter.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\ExceptionResolutionService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Service\ExceptionAlert
- * @uses   \OCA\Shillinq\Service\ExceptionAlertNotifier
- * @uses   \OCA\Shillinq\Service\DisputeFiling
- * @uses   \OCA\Shillinq\Service\ServerWriteAuthority
- * @uses   \OCA\Shillinq\Service\PurchaseOrder\LogCreditNoteRequestAdapter
  */
+#[CoversClass(\OCA\Shillinq\Service\ExceptionResolutionService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Service\ExceptionAlert::class)]
+#[UsesClass(\OCA\Shillinq\Service\ExceptionAlertNotifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\DisputeFiling::class)]
+#[UsesClass(\OCA\Shillinq\Service\ServerWriteAuthority::class)]
+#[UsesClass(\OCA\Shillinq\Service\PurchaseOrder\LogCreditNoteRequestAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\MatchResolutionRefusedException::class)]
 final class ExceptionResolutionFailurePathsTest extends TestCase {
 
 	/**

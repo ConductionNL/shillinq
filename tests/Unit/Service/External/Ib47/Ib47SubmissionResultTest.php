@@ -25,13 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\Ib47;
 
 use Error;
 use OCA\Shillinq\Service\External\Ib47\Ib47SubmissionResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for Ib47SubmissionResult.
- *
- * @covers \OCA\Shillinq\Service\External\Ib47\Ib47SubmissionResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Ib47\Ib47SubmissionResult::class)]
 class Ib47SubmissionResultTest extends TestCase {
 
 	/**

@@ -19,6 +19,7 @@ use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,9 +30,8 @@ use RuntimeException;
  * Pins every OpenRegister read the BBV listener makes (register, schema,
  * filters, limit and the RBAC and multitenancy flags) and the refusal it sets,
  * over a grid of programmes and mappings.
- *
- * @covers \OCA\Shillinq\Listener\BbvAllocationValidationListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\BbvAllocationValidationListener::class)]
 final class BbvAllocationValidationListenerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../../fixtures/golden/bbv-allocation-listener.json';

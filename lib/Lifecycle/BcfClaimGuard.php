@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bcf-vat-compensation/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bcf-vat-compensation/specs.md
  */
 
 declare(strict_types=1);
@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Guard\ApprovalThreshold;
 use OCA\Shillinq\Kernel\Contracts\BcfClaimServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BcfCompensationCalculatorInterface;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -57,7 +58,7 @@ use Psr\Log\LoggerInterface;
  * x-openregister-lifecycle transitions.submit.requires as
  * OCA\Shillinq\Lifecycle\BcfClaimGuard::canSubmit.
  *
- * @spec openspec/changes/bookkeeping-bcf-vat-compensation/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bcf-vat-compensation/specs.md
  */
 class BcfClaimGuard {
 	/**
@@ -79,7 +80,9 @@ class BcfClaimGuard {
 	}//end __construct()
 
 	/**
-	 * Returns true iff the claim is non-empty and its quarter is closed (REQ-BCF-003).
+	 * Returns true iff the claim is non-empty and its quarter is closed (REQ-BCF-003),
+	 * and, above its approvalThreshold, approved for exactly the recomputed total
+	 * (REQ-BCF-009).
 	 *
 	 * The compensable total is recomputed from the GL for the claim's
 	 * administration + quarter (never trusted from the client object), and the
@@ -92,7 +95,7 @@ class BcfClaimGuard {
 	 *
 	 * @return bool True when the claim may transition to submitted.
 	 *
-	 * @spec openspec/changes/bookkeeping-bcf-vat-compensation/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-bcf-vat-compensation/specs.md
 	 */
 	public function canSubmit(string $bcfClaimId, ?array $object = null): bool {
 		try {
@@ -136,9 +139,27 @@ class BcfClaimGuard {
 		return $this->calculator->canSubmit(
 			compensableTotal: $computed['totalCompensableAmount'],
 			quarterClosed: $this->isQuarterClosed(administrationId: $administrationId, claimQuarter: $claimQuarter)
-		);
+		) && $this->approvedFor(claim: $claim, total: (float)$computed['totalCompensableAmount']);
 
 	}//end claimSubmittable()
+
+	/**
+	 * Above approvalThreshold, whether the claim is approved for exactly the
+	 * recomputed total; below it always (REQ-BCF-009).
+	 *
+	 * @param array<string,mixed> $claim The BcfClaim.
+	 * @param float               $total The total recomputed from the ledger.
+	 *
+	 * @return bool True when the threshold allows the submission.
+	 *
+	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
+	 */
+	private function approvedFor(array $claim, float $total): bool {
+		return (new ApprovalThreshold())->allows(
+			subject: array_merge($claim, ['totalClaimAmount' => $total]),
+			amountField: 'totalClaimAmount'
+		);
+	}//end approvedFor()
 
 	/**
 	 * Resolve the BcfClaim object by id when it was not supplied to the guard.

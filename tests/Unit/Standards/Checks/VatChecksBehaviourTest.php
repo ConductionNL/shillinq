@@ -11,6 +11,8 @@ namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks;
 use OCA\Shillinq\Standards\Checks\VatChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,14 +21,14 @@ use PHPUnit\Framework\TestCase;
  * reverse-charge and exemption mentions, the intra-Community VAT id and
  * Member State tests, untaxed exempt categories and the VAT rounding.
  *
- * @covers \OCA\Shillinq\Standards\Checks\VatChecks
- * @covers \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
- * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\VatChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\VatBreakdown::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Support\VatIdShape::class)]
 final class VatChecksBehaviourTest extends TestCase {
 
 	/**

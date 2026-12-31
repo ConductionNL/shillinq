@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\CashflowPdfRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * No lines still render one empty page.
- *
- * @covers \OCA\Shillinq\Service\CashflowPdfRenderer
  */
+#[CoversClass(\OCA\Shillinq\Service\CashflowPdfRenderer::class)]
 final class CashflowPdfRendererCoverageTailTest extends TestCase {
 
 	/**

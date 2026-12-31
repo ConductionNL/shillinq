@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-15
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -65,7 +65,7 @@ final class ImportPipelineServiceTest extends TestCase {
 
 		$settings = $this->createMock(RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
-		$this->store = new InMemoryObjectServiceStub(findAllRendersEntities: true);
+		$this->store = new InMemoryObjectServiceStub();
 		$posting     = new ImportPosting(
 			objectService: $this->store,
 			transitions: new ObjectTransitionRunner(container: $container),
@@ -367,4 +367,29 @@ final class ImportPipelineServiceTest extends TestCase {
 		self::assertSame('issued', $pipeline->openItemStateForDueDate(''));
 	}//end testOpenItemStateForDueDate()
 
+	/**
+	 * The dry-run's opening journal carries the target ledger identity a mapping names.
+	 *
+	 * @return void
+	 */
+	public function testTheDryRunOpeningJournalCarriesTheMappedLedgerIdentity(): void {
+		$batch = $this->validBatch();
+		$batch['stagingPayload']['openingBalances'] = [
+			['accountCode' => 'crediteuren', 'debit' => 0.0, 'credit' => 80.0],
+			['accountCode' => 'voorbelasting', 'debit' => 80.0, 'credit' => 0.0],
+			['accountCode' => 'kas', 'debit' => 5.0, 'credit' => 5.0],
+		];
+		$batch['mappings'] = [
+			['sourceCode' => 'crediteuren', 'targetAccount' => '1600', 'targetLedgerId' => 'acc-1600-a'],
+			['sourceCode' => 'voorbelasting', 'targetAccount' => '1600', 'targetLedgerId' => 'acc-1600-b'],
+			['sourceCode' => 'kas', 'targetAccount' => '1000'],
+		];
+
+		$lines = $this->pipeline()->dryRun($batch)['openingJournal']['lines'];
+
+		self::assertSame('acc-1600-a', $lines[0]['targetLedgerId']);
+		self::assertSame('acc-1600-b', $lines[1]['targetLedgerId']);
+		self::assertArrayNotHasKey('targetLedgerId', $lines[2]);
+
+	}//end testTheDryRunOpeningJournalCarriesTheMappedLedgerIdentity()
 }//end class

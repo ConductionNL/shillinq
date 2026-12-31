@@ -18,17 +18,17 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\InvoiceBatchServiceInterface;
+use OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -43,7 +43,7 @@ use Throwable;
  * The batch writes invoices in the administration, so the administration is
  * checked before anything is read (ADR-005): another administration is 404.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 class InvoiceBatchController extends Controller {
 
@@ -89,8 +89,8 @@ class InvoiceBatchController extends Controller {
 	 * @return JSONResponse 201 with the InvoiceBatch and its outcomes; 400 for
 	 *                      a bad request; 404 for an administration the user may not see.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-batch-creates-one-invoice-per-customer-req-sis-004
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `issue` and `send` are fields of the request body, bound by the framework.
 	 */
@@ -117,8 +117,9 @@ class InvoiceBatchController extends Controller {
 			);
 		} catch (OutOfBoundsException $e) {
 			return new JSONResponse(['error' => 'Administration not found'], Http::STATUS_NOT_FOUND);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (InvoiceBatchRefusedException $refusal) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('InvoiceBatchController: batch not created', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'The batch could not be created.'], Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -135,7 +136,7 @@ class InvoiceBatchController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private function administrationRefusal(string $administrationId, string $notFound): ?JSONResponse {
 		if (preg_match(self::ID_PATTERN, $administrationId) !== 1) {

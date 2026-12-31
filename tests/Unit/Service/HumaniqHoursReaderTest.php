@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\HrmqCostRateAdapter;
 use OCA\Shillinq\Service\HumaniqHoursReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -30,12 +31,12 @@ use RuntimeException;
 /**
  * The ledger's read of humaniq hours: one scoped read per run, absent is not zero.
  *
- * @covers \OCA\Shillinq\Service\HumaniqHoursReader
  *
  * @spec openspec/changes/hours-to-humaniq/tasks.md#3-move-the-hour
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\HumaniqHoursReader::class)]
 class HumaniqHoursReaderTest extends TestCase {
 	/**
 	 * The query the last findAll() received.
@@ -168,6 +169,29 @@ class HumaniqHoursReaderTest extends TestCase {
 		self::assertTrue($entries['te-2']['billable']);
 		self::assertSame('dossiq:case', $entries['te-2']['domainObjectType']);
 		self::assertSame('case-9', $entries['te-2']['domainObjectRef']);
+	}
+
+	/**
+	 * The WBSO tag is read from humaniq's time entry; a row without it, or with anything but true, is not tagged.
+	 *
+	 * @return void
+	 */
+	public function testTheWbsoTagComesFromTheHumaniqTimeEntry(): void {
+		$reader = $this->reader(
+			[
+				['uuid' => 'te-1', 'date' => '2026-03-01', 'hours' => 2, 'administrationId' => 'adm-1', 'wbso' => true],
+				['uuid' => 'te-2', 'date' => '2026-03-02', 'hours' => 2, 'administrationId' => 'adm-1', 'wbso' => false],
+				['uuid' => 'te-3', 'date' => '2026-03-03', 'hours' => 2, 'administrationId' => 'adm-1'],
+				['uuid' => 'te-4', 'date' => '2026-03-04', 'hours' => 2, 'administrationId' => 'adm-1', 'wbso' => 'true'],
+			]
+		);
+
+		$entries = $reader->entriesInPeriod('adm-1', '2026-03-01', '2026-03-31');
+
+		self::assertTrue($entries['te-1']['wbso']);
+		self::assertFalse($entries['te-2']['wbso']);
+		self::assertFalse($entries['te-3']['wbso']);
+		self::assertFalse($entries['te-4']['wbso']);
 	}
 
 	/**

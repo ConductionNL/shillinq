@@ -26,15 +26,16 @@ use InvalidArgumentException;
 use OCA\Shillinq\Service\InvoiceNumberAuditService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIIC-004: missing and duplicate numbers in a year of issued sales
  * invoices, per administration.
- *
- * @covers \OCA\Shillinq\Service\InvoiceNumberAuditService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\InvoiceNumberAuditService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class InvoiceNumberAuditServiceTest extends TestCase {
 	/**
 	 * A service over the given invoices.

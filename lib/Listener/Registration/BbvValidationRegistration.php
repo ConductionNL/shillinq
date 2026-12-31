@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.7
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers the BBV validation listener.
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.7
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.7
  */
 final class BbvValidationRegistration {
 
@@ -45,7 +45,7 @@ final class BbvValidationRegistration {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.7
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.7
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {

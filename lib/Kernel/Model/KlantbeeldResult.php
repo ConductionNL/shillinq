@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCA\Shillinq\Kernel\Model\KlantbeeldTransaction;
 /**
  * Immutable envelope: page of {@see KlantbeeldTransaction} + meta.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Pre-existing debt (issue
  *     #506): changing this constructor signature would ripple to callers;
@@ -78,7 +78,7 @@ final class KlantbeeldResult implements \JsonSerializable, KlantbeeldResultInter
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public static function available(array $transactions, int $limit, int $offset): self {
 		return new self(
@@ -102,7 +102,7 @@ final class KlantbeeldResult implements \JsonSerializable, KlantbeeldResultInter
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public static function unavailable(int $limit, int $offset): self {
 		return new self(
@@ -119,7 +119,7 @@ final class KlantbeeldResult implements \JsonSerializable, KlantbeeldResultInter
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function isUnavailable(): bool {
 		return $this->unavailable;
@@ -130,7 +130,7 @@ final class KlantbeeldResult implements \JsonSerializable, KlantbeeldResultInter
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function isEmpty(): bool {
 		return $this->unavailable === false && $this->transactions === [];
@@ -141,7 +141,7 @@ final class KlantbeeldResult implements \JsonSerializable, KlantbeeldResultInter
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function jsonSerialize(): array {
 		return [

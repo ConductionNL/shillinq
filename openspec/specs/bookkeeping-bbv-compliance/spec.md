@@ -37,6 +37,7 @@ Tenants met `bbv_compliance=true` mogen geen grootboekrekening aanmaken of muter
 - **THEN** faalt de import met `ValidationError("REQ-BBV-001: rgs_decentraal_code 'D.OnbekendeCode' bestaat niet in versie 2025-v1.0")` en wordt de rij naar de error-bin geschreven
 
 #### Scenario: Massa-mapping via referentienummer
+@e2e exclude covered by tests/Unit/Service/BbvMigration/RgsAccountMapperTest.php::testExactReferentienummerScores100 (phpunit)
 
 - **GIVEN** een tenant migreert een legacy decade-grootboekschema
 - **WHEN** de admin de auto-map functie start met optie `match-on=referentienummer`

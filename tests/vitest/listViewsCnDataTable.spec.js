@@ -19,7 +19,7 @@
  *   (1) each view registers CnDataTable as a component (the list renderer),
  *   (2) each view's `columns` computed exposes the spec-required column keys.
  *
- * @spec openspec/changes/migrate-list-views-to-cndatatable/specs/list-views-cndatatable/spec.md
+ * @spec openspec/specs/list-views-cndatatable/spec.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

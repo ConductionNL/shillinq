@@ -36,10 +36,10 @@
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no
  * live instance).
  *
- * @spec openspec/changes/public-sector-council-and-auditor-statements/specs/bookkeeping-rechtmatigheidsverantwoording/spec.md
- * @spec openspec/changes/public-sector-council-and-auditor-statements/specs/bookkeeping-bado-controleprotocol/spec.md
- * @spec openspec/changes/public-sector-council-and-auditor-statements/specs/bookkeeping-ensia-zelfevaluatie/spec.md
- * @spec openspec/changes/public-sector-council-and-auditor-statements/tasks.md
+ * @spec openspec/specs/bookkeeping-rechtmatigheidsverantwoording/spec.md
+ * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md
+ * @spec openspec/specs/bookkeeping-ensia-zelfevaluatie/spec.md
+ * @spec openspec/changes/archive/2026-11-24-public-sector-council-and-auditor-statements/tasks.md
  *
  * @e2e bookkeeping-rechtmatigheidsverantwoording::a-controller-computes-the-paragraph
  * @e2e bookkeeping-bado-controleprotocol::an-auditor-draws-a-sample-of-purchase-invoices

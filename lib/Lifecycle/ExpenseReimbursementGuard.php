@@ -32,17 +32,17 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-11
- * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-16
- * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-17
- * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-17
+ * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-22
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -71,6 +71,8 @@ use OCA\Shillinq\Util\ObjectRows;
  *     a dedicated rename pass.
  */
 class ExpenseReimbursementGuard {
+
+	use ReadsRegisterSlug;
 	/**
 	 * The claim's line-item kinds, in the order they are read: the claim
 	 * field listing their ids and the item field holding their cost.
@@ -98,15 +100,6 @@ class ExpenseReimbursementGuard {
 	}//end __construct()
 
 	/**
-	 * Resolve the configured register slug; falls back to 'shillinq'.
-	 *
-	 * @return string The non-empty register slug.
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
-
-	/**
 	 * Precondition for the submit transition (REQ-ERP-001, REQ-ERP-002, REQ-ERP-003).
 	 *
 	 * Validates:
@@ -122,7 +115,7 @@ class ExpenseReimbursementGuard {
 	 *
 	 * @return bool True when the claim may be submitted.
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-11
 	 */
 	public function requireSettlementModeConsistency(array $claim): bool {
 		try {
@@ -205,7 +198,7 @@ class ExpenseReimbursementGuard {
 	 *
 	 * @return bool True when the claim may be approved via the standard gate.
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-17
 	 */
 	public function requireMarkupApprovalIfThreshold(array $claim): bool {
 		try {
@@ -286,7 +279,7 @@ class ExpenseReimbursementGuard {
 	 *
 	 * @return bool True when the pass-through claim may transition to invoiced.
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-11
 	 */
 	public function requirePassThroughMode(array $claim): bool {
 		try {
@@ -337,7 +330,7 @@ class ExpenseReimbursementGuard {
 	 *
 	 * @return bool True when the GL transaction is reversed and the mode-change is permitted.
 	 *
-	 * @spec openspec/changes/expense-reimbursement-or-passthrough/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-expense-reimbursement-or-passthrough/tasks.md#task-16
 	 */
 	public function requireGlReversalForModeChange(array $claim): bool {
 		try {

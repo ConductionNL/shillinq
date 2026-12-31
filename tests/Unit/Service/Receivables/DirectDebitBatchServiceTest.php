@@ -28,15 +28,16 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SDD-011: a draft batch from the open invoices with a mandate.
- *
- * @covers \OCA\Shillinq\Service\Receivables\DirectDebitBatchService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\SettingsService
  */
+#[CoversClass(\OCA\Shillinq\Service\Receivables\DirectDebitBatchService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
 class DirectDebitBatchServiceTest extends TestCase {
 
 	private const ADMIN = 'adm-1';
@@ -155,9 +156,9 @@ class DirectDebitBatchServiceTest extends TestCase {
 	 */
 	private function service(?array $records=null): DirectDebitBatchService {
 		$this->saved = [];
-		$store = new InMemoryObjectServiceStub(data: ($records ?? self::records()), saveSink: $this->saved, findAllRendersEntities: true);
-		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$store = new InMemoryObjectServiceStub(data: ($records ?? self::records()), saveSink: $this->saved);
+		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-10-01T09:30:00+00:00'));
 
 		return new DirectDebitBatchService(objectService: $store, registerLocation: $location, time: $time);
@@ -293,6 +294,31 @@ class DirectDebitBatchServiceTest extends TestCase {
 		$this->assertSame(expected: 'DD-20261001093000-CORE-RCUR', actual: $byType['RCUR']['messageId']);
 
 	}//end testAMandateUsedByAnEarlierCollectionIsCollectedAsRecurring()
+
+	/**
+	 * A recurring mandate with no collection at all and no last use is collected as FRST.
+	 *
+	 * @spec openspec/specs/bookkeeping-sepa-direct-debit/spec.md#scenario-first-recurring-collection-defaults-to-frst
+	 *
+	 * @return void
+	 */
+	public function testARecurringMandateWithoutAnyCollectionIsCollectedAsFirst(): void {
+		$records = [
+			'SepaMandate' => [self::mandate(id: 'm-fresh')],
+			'CustomerMaster' => [],
+			'ARInvoice' => [self::invoice(id: '301', fields: ['directDebitMandateId' => 'm-fresh', 'grossAmount' => 89.0])],
+			'DirectDebitCollection' => [],
+		];
+
+		$result = $this->service(records: $records)->propose(administrationId: self::ADMIN, collectionDate: '2026-07-15');
+
+		$this->assertCount(expectedCount: 1, haystack: $result['batches']);
+		$batch = $result['batches'][0];
+		$this->assertSame(expected: 'FRST', actual: $batch['sequenceType']);
+		$this->assertSame(expected: '2026-07-15', actual: $batch['requestedCollectionDate']);
+		$this->assertSame(expected: ['FRST'], actual: array_unique(array: array_column(array: $batch['collections'], column_key: 'sequenceType')));
+
+	}//end testARecurringMandateWithoutAnyCollectionIsCollectedAsFirst()
 
 	/**
 	 * Nothing to collect writes nothing and answers no batch.

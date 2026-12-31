@@ -28,11 +28,10 @@ use OCA\Shillinq\PaymentPlan\PaymentPlanSchedule;
 use OCA\Shillinq\PaymentPlan\PaymentPlanService;
 use OCA\Shillinq\PaymentPlan\PaymentPlanContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\PaymentPlan\PaymentPlanContractRegistrar
- */
+#[CoversClass(\OCA\Shillinq\PaymentPlan\PaymentPlanContractRegistrar::class)]
 final class PaymentPlanContractRegistrarTest extends TestCase {
 	/**
 	 * Every PaymentPlan contract is aliased to exactly its implementation.

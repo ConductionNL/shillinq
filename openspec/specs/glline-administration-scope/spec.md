@@ -35,6 +35,7 @@ and the migrator MUST exit non-zero while any remain, so a partial result cannot
 be read as success.
 
 #### Scenario: A missing parent aborts rather than guesses
+@e2e exclude covered by tests/Unit/Service/Migration/GlLineAdministrationBackfillMigratorTest.php::testOneMissingParentAbortsTheWholeBatch (phpunit)
 
 - **GIVEN** a `GLLine` whose `transactionId` matches no `GLTransaction`
 - **WHEN** the backfill runs
@@ -63,6 +64,7 @@ total — a wrong number that looks like a real one, which is worse than the
 cross-administration read it is meant to close.
 
 #### Scenario: Each scoped view can still return rows
+@e2e exclude covered by tests/Unit/Service/SpendAnalyticsServiceTest.php::testScopedViewsStillReturnRowsAndRealTotals (phpunit): the precondition, a register whose backfill is proven complete, cannot be set up in the e2e environment (see the reason further down)
 
 - **GIVEN** a backfilled register with GL activity in administration `adm-A`
 - **WHEN** an `adm-A` member opens the category, cost-centre and period views

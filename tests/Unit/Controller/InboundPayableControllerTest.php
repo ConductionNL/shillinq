@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Controller\InboundPayableController;
+use OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException;
 use OCA\Shillinq\Service\InboundPayableService;
 use OCA\Shillinq\Service\PaymentActionAuthorizer;
 use OCP\AppFramework\Http;
@@ -30,6 +31,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,11 +42,12 @@ use RuntimeException;
  * Tests the three payout steps: the administer gate, the service hand-off,
  * and the mapping of a refusal (400) and a failure (500, logged).
  *
- * @covers \OCA\Shillinq\Controller\InboundPayableController
- * @uses \OCA\Shillinq\Service\PaymentActionAuthorizer
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\InboundPayableController::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentActionAuthorizer::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException::class)]
 final class InboundPayableControllerTest extends TestCase {
 
 	/**
@@ -151,19 +155,37 @@ final class InboundPayableControllerTest extends TestCase {
 	}//end testMarkPaidPassesTheBankDetails()
 
 	/**
-	 * A refusal from the service is a 400 carrying its message.
+	 * A refusal from the service is a 400 carrying its message and its slug.
 	 *
 	 * @return void
 	 */
 	public function testARefusedStepIsABadRequest(): void {
-		$this->payables->method('reject')->with('p-1', '')->willThrowException(new InvalidArgumentException('Payable is already paid.'));
+		$this->payables->method('reject')->with('p-1', '')->willThrowException(
+			new InboundPayableRefusedException(slug: 'payout-wrong-state', message: 'Payable is already paid.')
+		);
 		$this->logger->expects($this->never())->method('error');
 
 		$response = $this->controller(true)->reject('p-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertSame(['error' => 'Payable is already paid.'], $response->getData());
+		$this->assertSame(['message' => 'Payable is already paid.', 'error' => 'payout-wrong-state'], $response->getData());
 	}//end testARefusedStepIsABadRequest()
+
+	/**
+	 * An InvalidArgumentException that is not the service's own refusal, for
+	 * example from a library deeper down, is a logged 500 without its text.
+	 *
+	 * @return void
+	 */
+	public function testAForeignInvalidArgumentIsALoggedServerError(): void {
+		$this->payables->method('approve')->willThrowException(new InvalidArgumentException('column "x" of relation "oc_y" does not exist'));
+		$this->logger->expects($this->once())->method('error');
+
+		$response = $this->controller(true)->approve('p-1');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'The payout step could not be carried out.'], $response->getData());
+	}//end testAForeignInvalidArgumentIsALoggedServerError()
 
 	/**
 	 * Any other failure is a logged 500 that does not leak its message.

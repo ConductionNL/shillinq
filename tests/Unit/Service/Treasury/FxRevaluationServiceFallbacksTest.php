@@ -40,6 +40,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 
@@ -49,6 +50,7 @@ use RuntimeException;
 #[UsesClass(TreasuryRateSnapshot::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class FxRevaluationServiceFallbacksTest extends TestCase {
 	/**
 	 * What the store saved: schema and object, in order.
@@ -278,8 +280,7 @@ final class FxRevaluationServiceFallbacksTest extends TestCase {
 		$bare     = self::position(['id' => '', 'foreignCurrency' => 'CHF', 'administrationId' => 'adm-1']);
 		$store    = new InMemoryObjectServiceStub(
 			['Administration' => [['id' => 'adm-1', 'functionalCurrency' => 'EUR']], 'FXPosition' => [$withSlug, $bare]],
-			$this->saved,
-			findAllRendersEntities: true
+			$this->saved
 		);
 		$this->rates->method('getFxSpot')->willReturn(
 			new TreasuryRateSnapshot(value: '0.95', source: 'ECB', asOf: '2026-03-31', rateCode: 'X/EUR', dormant: false, rateId: 'tr_1')

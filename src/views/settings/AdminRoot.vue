@@ -162,7 +162,7 @@ export default {
 		 * Where the app's own settings are read and saved.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 		 */
 		settingsUrl() {
 			return generateUrl('/apps/shillinq/api/settings')
@@ -174,10 +174,10 @@ export default {
 		 * folder the OECD XML schemas are read from.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 		 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
-		 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
-		 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
+		 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+		 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 		 */
 		configurationFields() {
 			return [
@@ -209,22 +209,77 @@ export default {
 
 					hint: 'The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.',
 				},
-				{
-					key: 'sandbox_payments',
-					label: 'Sandbox payments',
-					type: 'switch',
-					trueValue: 'true',
-					falseValue: 'false',
-					hint: "For test instances only. When on, a payment through Integriq's log provider gets its sandbox checkout, which marks the payment paid without charging anyone. Leave it off on a live instance.",
-				},
+				...this.generalFields,
 			]
+		},
+
+		/**
+		 * The reporting year, the default payment term and the sandbox switch.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
+		 */
+		generalFields() {
+			return [this.reportingYearField, this.paymentTermField, this.sandboxPaymentsField]
+		},
+
+		/**
+		 * The year the app reports on; the Iv3 dashboard's "this year" figures count it.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/reporting-year-from-config/specs/iv3-export/spec.md
+		 */
+		reportingYearField() {
+			return {
+				key: 'fiscalYear',
+				label: 'Reporting year',
+				type: 'text',
+				pattern: '^[0-9]{4}$',
+				patternMessage: 'Use four digits, such as 2026',
+				hint: 'The year the Iv3 dashboard counts as this year. In January set it to the year you are still closing. Leave it empty to use the current calendar year.',
+			}
+		},
+
+		/**
+		 * The default payment term, in days, an invoice is due after its date
+		 * when the customer has no term of its own.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
+		 */
+		paymentTermField() {
+			return {
+				key: 'default_payment_term_days',
+				label: 'Default payment term (days)',
+				type: 'number',
+				min: 0,
+				max: 365,
+				hint: 'How many days after the invoice date an invoice is due when the customer has no term of its own. Leave it empty for 30 days.',
+			}
+		},
+
+		/**
+		 * The switch that hands out sandbox checkouts on test instances.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
+		 */
+		sandboxPaymentsField() {
+			return {
+				key: 'sandbox_payments',
+				label: 'Sandbox payments',
+				type: 'switch',
+				trueValue: 'true',
+				falseValue: 'false',
+				hint: "For test instances only. When on, a payment through Integriq's log provider gets its sandbox checkout, which marks the payment paid without charging anyone. Leave it off on a live instance.",
+			}
 		},
 
 		/**
 		 * Where the request-type to revenue-account mapping is read and saved.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 		 */
 		revenueAccountsUrl() {
 			return generateUrl(
@@ -239,7 +294,7 @@ export default {
 		 * guessed account.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 		 */
 		revenueAccountFields() {
 			const accountPattern = '^[A-Za-z0-9._-]{1,32}$'
@@ -303,7 +358,7 @@ export default {
 		 * Where the Pipelinq connection is read and saved.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+		 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 		 */
 		pipelinqSettingsUrl() {
 			return generateUrl('/apps/shillinq/api/pipelinq/settings')
@@ -314,7 +369,7 @@ export default {
 		 * replaced) and a connection test.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+		 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 		 */
 		pipelinqFields() {
 			return [
@@ -370,7 +425,7 @@ export default {
 		 * The daily exchange-rate import's state, read by the Exchange rates tab.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-14
+		 * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-14
 		 */
 		fxImportStatusUrl() {
 			return generateUrl('/apps/shillinq/api/admin/fx-rate-import-status')
@@ -380,7 +435,7 @@ export default {
 		 * The Exchange rates tab: two read-only notes over the import state.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-14
+		 * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-14
 		 */
 		fxImportStatusFields() {
 			return [
@@ -523,7 +578,7 @@ export default {
 	 * Bring up the Pinia stores (settings) so the embedded Settings form can
 	 * read register data, then reveal it.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-5
 	 */
 	async created() {
 		this.loadRequiredFieldCount()

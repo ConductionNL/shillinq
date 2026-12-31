@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/billing-inherited-defects/specs/recurring-invoicing/spec.md (REQ-RIN-010)
+ * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-010)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -68,6 +68,8 @@ final class BillingPayloadDeclaredFieldsTest extends TestCase {
 	 * guard's two filter fields are among them (REQ-RIN-010, REQ-RIN-004).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-the-payload-writes-only-declared-fields
 	 */
 	public function testTheRecurringPayloadWritesOnlyDeclaredFields(): void {
 		$payload = $this->recurringPayload();
@@ -88,6 +90,8 @@ final class BillingPayloadDeclaredFieldsTest extends TestCase {
 	 * line its revenue account (REQ-RIN-010).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-the-payload-writes-only-declared-fields
 	 */
 	public function testTheRecurringPayloadCarriesNumberPeriodAndLineAccount(): void {
 		$payload = $this->recurringPayload();

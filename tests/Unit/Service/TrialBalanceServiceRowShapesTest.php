@@ -27,18 +27,21 @@ use OCA\Shillinq\Service\TrialBalanceCalculator;
 use OCA\Shillinq\Service\TrialBalanceService;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Entity, legacy and unusable rows; consolidation elimination lines are left out.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\TrialBalanceService
- * @uses   \OCA\Shillinq\Service\TrialBalanceCalculator
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\TrialBalanceService::class)]
+#[UsesClass(\OCA\Shillinq\Service\TrialBalanceCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(ObjectRows::class)]
 final class TrialBalanceServiceRowShapesTest extends TestCase {
 
 	/**

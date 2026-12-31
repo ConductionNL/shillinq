@@ -108,6 +108,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** Invoice and DepositPayment MUST be bidirectionally linked; the audit trail MUST preserve full traceability from Order → DepositPayment → DepositInvoice and Order → FinalInvoice → DepositPayment.
 
 #### Scenario: Bidirectional linkage on completion
+@e2e exclude partly covered by tests/Unit/Settings/BookingInvoiceLifecycleDeclarationTest.php::testCompleteMaterialisesOneInvoiceLinkedBack (phpunit: the complete transition materialises the Invoice and sets `invoiceId` back on the order) and tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testSourceDocumentUri (the `urn:nextcloud:booking:order:<id>` form). Not asserted: the action running against OpenRegister, `Invoice.depositPaymentId` and the audit log entry.
 
 - **GIVEN** a booking with Order.orderId=ord-123, DepositPayment.depositPaymentId=dp-456
 - **WHEN** the booking completes and an Invoice is created with Invoice.invoiceId=inv-789
@@ -122,6 +123,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** When an Order transitions to `completed` state, an `Invoice` MUST be automatically created in Shillinq with correct line items and deposit credit applied.
 
 #### Scenario: Invoice auto-created on completion
+@e2e exclude partly covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testCanCompleteHappyPath, ::testBuildLineItemsWithDepositCredit and ::testComputeTotalsWithDepositCredit (phpunit: the guard, the lines and the totals) and tests/Unit/Settings/BookingInvoiceLifecycleDeclarationTest.php::testCompleteMaterialisesOneInvoiceLinkedBack (the declared action). Not asserted: the generated invoice number and the invoice being stored, which need OpenRegister.
 
 - **GIVEN** a booking with Order.orderId = ord-1001, Order.state = confirmed, Order.estimatedTotal = 15000 EUR cents (€150.00), DepositPayment.amount = 7500 EUR cents (€75.00), DepositPayment.state = authorized, Booking type: "Studio Portrait Session"
 - **WHEN** Order transitions to completed (operator confirms fulfillment)
@@ -134,6 +136,8 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** The DepositPayment amount MUST appear on the invoice as a negative `InvoiceLine` (credit), reducing the gross amount due.
 
 #### Scenario: Deposit credit reduces gross amount
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testBuildLineItemsWithDepositCredit (phpunit)
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testComputeTotalsWithDepositCredit (phpunit)
 
 - **GIVEN** an Invoice with Line 1: Studio Portrait Session (2h), €150.00, 21% VAT → €178.50 gross, and Line 2: Deposit Credit Applied, -€75.00, 0% VAT → -€75.00 gross
 - **THEN** Invoice.netAmount = €150.00 (service net only)
@@ -146,6 +150,8 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** VAT MUST be calculated on the service amount only; the deposit credit is applied with 0% tax (deposit was already taxed at collection time).
 
 #### Scenario: VAT only on service amount
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testBuildLineItemsWithDepositCredit (phpunit)
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testComputeTotalsWithDepositCredit (phpunit)
 
 - **GIVEN** Service gross (with 21% VAT): €178.50, Deposit collected and taxed: €75.00 (included €15.75 VAT), Due date for final invoice: event completion date
 - **WHEN** invoice is created
@@ -159,6 +165,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** Invoice due date MUST be calculated from the invoice date plus configured payment terms (default: 14 days for bookings).
 
 #### Scenario: Due date from payment terms
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testComputeDueDateDefault (phpunit)
 
 - **GIVEN** a completed booking with Invoice.invoiceDate = 2026-06-15 (completion date) and Payment terms = "Net 14 days"
 - **THEN** Invoice.dueDate = 2026-06-29 (14 days later)
@@ -168,6 +175,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** If a booking is cancelled AFTER a final invoice is issued, a `CreditNote` MUST be created in Shillinq to reverse the invoice. The original invoice remains in AR for audit.
 
 #### Scenario: Credit note on cancellation after invoicing
+@e2e exclude partly covered by tests/Unit/Settings/BookingInvoiceLifecycleDeclarationTest.php::testCancelAfterInvoiceMaterialisesOneCreditNote and ::testCancelBeforeInvoiceCreatesNoCreditNote (phpunit: the cancel-after-invoice transition declares one reversing CreditNote keyed on the linked invoice, and the unguarded cancel has no action). Not asserted: the CreditNote's amounts and reason, or the deposit refund, which no test computes.
 
 - **GIVEN** Order.state = completed, Invoice.invoiceId = inv-2001 (issued), Invoice.grossAmount = €103.50, and the Order is cancelled by customer
 - **WHEN** Order state transitions to cancelled
@@ -180,6 +188,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** Invoice MUST provide links back to the Order and DepositPayment for traceability in Shillinq and booking modules.
 
 #### Scenario: Invoice links back to source records
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testSourceDocumentUri (phpunit)
 
 - **GIVEN** an Invoice in Shillinq with Invoice.invoiceNumber = INV-2026-0567, Invoice.sourceDocumentUri = "urn:nextcloud:booking:order:ord-1001", Invoice.depositPaymentId = "dp-5001"
 - **THEN** Shillinq can navigate to the source Order
@@ -191,6 +200,8 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** If a booking has no deposit rule, a final invoice MUST still be created with the full service amount (no credit line).
 
 #### Scenario: Invoice without deposit credit
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testBuildLineItemsWithoutDeposit (phpunit)
+@e2e exclude covered by tests/Unit/Lifecycle/InvoiceFromBookingGuardTest.php::testComputeTotalsWithoutDeposit (phpunit)
 
 - **GIVEN** a booking-type with no depositRule, Order.estimatedTotal = 15000 EUR cents, DepositRequired = false
 - **WHEN** Order completes
@@ -201,6 +212,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** The created invoice MUST be integrated into Shillinq's AR aging, payment matching, and reporting workflows with no special handling required.
 
 #### Scenario: Invoice flows through standard AR workflows
+@e2e exclude not covered: the scenario asserts the existing AR aging, payment matching and partial payment of an issued invoice, which is other specs' behaviour and has no test tied to a booking invoice.
 
 - **GIVEN** an issued Invoice from a completed booking with Invoice.state = issued, Invoice.grossAmount = €103.50, Invoice.dueDate = 2026-06-29
 - **THEN** Invoice appears in Shillinq's AR aging report (outstanding > 0 days)
@@ -213,6 +225,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** The created invoice MUST be visible to the operator in the booking module (as a link) and to the customer in their booking confirmation/receipt.
 
 #### Scenario: Invoice visible to operator and customer
+@e2e exclude not covered: no booking detail widget or customer confirmation text shows the invoice number, amount and deposit credit in this app; both surfaces live in the bookings module.
 
 - **GIVEN** a completed booking with Invoice.invoiceId = inv-2001
 - **WHEN** operator views the booking detail page

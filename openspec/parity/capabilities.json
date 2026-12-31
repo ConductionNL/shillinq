@@ -1753,7 +1753,7 @@
 				"reachedOn": "PaymentRequests /bookkeeping/payment-requests (via menu Sales > Payment requests)",
 				"owner": "ConductionNL/shillinq",
 				"change": "receivables-payment-links",
-				"requirement": "openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links :: The invoice carries a pay link that works until it is paid (REQ-RPL-004)"
+				"requirement": "openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links :: The invoice carries a pay link that works until it is paid (REQ-RPL-004)"
 			},
 			"screen": {
 				"canvas": "design-system",
@@ -1771,7 +1771,7 @@
 			"feature": "online-payments",
 			"featureConfidence": "high",
 			"source": "competitor",
-			"note": "A payment request can be kept and a link mailed if one is filled in, but no provider creates the iDEAL/card link and it is not printed on the invoice. Specified 2026-09-27 in openspec/changes/receivables-payment-links (OpenSpec pass)."
+			"note": "A payment request can be kept and a link mailed if one is filled in, but no provider creates the iDEAL/card link and it is not printed on the invoice. Specified 2026-09-27 in openspec/changes/archive/2026-12-26-receivables-payment-links (OpenSpec pass)."
 		},
 		{
 			"id": "sal-qr",
@@ -2492,8 +2492,8 @@
 				"owner": "ConductionNL/shillinq",
 				"change": "receivables-payment-links",
 				"requirement": [
-					"openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links :: A payment request gets a live link from the provider through integriq (REQ-RPL-001)",
-					"openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links :: A payment reported by integriq is recorded automatically (REQ-RPL-003)"
+					"openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links :: A payment request gets a live link from the provider through integriq (REQ-RPL-001)",
+					"openspec/changes/archive/2026-12-26-receivables-payment-links/specs/ar-invoice-payment-links :: A payment reported by integriq is recorded automatically (REQ-RPL-003)"
 				],
 				"plan": [
 					"case-payment-requests",
@@ -2519,7 +2519,7 @@
 			"feature": "online-payments",
 			"featureConfidence": "high",
 			"source": "own-code",
-			"note": "The request, its mail and a manual 'paid' record work; online payment and automatic paid status need a real provider adapter that is not bound. Specified 2026-09-27 in openspec/changes/receivables-payment-links (OpenSpec pass)."
+			"note": "The request, its mail and a manual 'paid' record work; online payment and automatic paid status need a real provider adapter that is not bound. Specified 2026-09-27 in openspec/changes/archive/2026-12-26-receivables-payment-links (OpenSpec pass)."
 		},
 		{
 			"id": "rec-ai-debtor",
@@ -3975,7 +3975,7 @@
 			"odoo": "partial",
 			"built": {
 				"state": "decided-no",
-				"evidence": "Decided no on 2026-09-29 by the build-all rule for a building row with no change for its missing half: one competitor rates it yes (moneybird), no tender, feature request or roadmap names it, and tax is outside the core area (ledger, sales). Reversible: rerun the rule when a tender or customer names it. Built half kept: lib/Service/UrenTallyService.php, UrenAlertService.php and UrenPrognoseService.php count hours against the criterion, but nothing outside them calls them (grep of lib/ finds only UrenPrognoseService calling UrenTallyService)",
+				"evidence": "Decided no on 2026-09-29 by the build-all rule for a building row with no change for its missing half: one competitor rates it yes (moneybird), no tender, feature request or roadmap names it, and tax is outside the core area (ledger, sales). Reversible: rerun the rule when a tender or customer names it. Built half kept: lib/Service/UrenTallyService.php, HoursAlertService.php and UrenPrognoseService.php count hours against the criterion, but nothing outside them calls them (grep of lib/ finds only UrenPrognoseService calling UrenTallyService)",
 				"reachedOn": "Urenregistratie /belastingen/urenregistratie (menu Taxes) lists UrenRegistratie records; nothing shows the tally",
 				"owner": "ConductionNL/shillinq"
 			},

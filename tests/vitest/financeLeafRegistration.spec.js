@@ -13,7 +13,7 @@
  * missing: calling the registration puts the panel's own id on the shared
  * registry, with the complete mount pair the host needs to render it.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
  * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
  */
 

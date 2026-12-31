@@ -87,6 +87,7 @@ THEN the totalClaimAmount = SUM of (GLLine.amount × BbvAccountMapping.compensab
 Each `BbvAccountMapping` SHALL carry a `compensablePercentage` field (0-100), allowing per-account granularity for partial-recovery scenarios.
 
 #### Scenario: Apply a partial compensable percentage
+@e2e exclude covered by tests/Unit/Service/BcfCompensationCalculatorTest.php::testComputeCompensationWorkedExample (phpunit)
 
 - **GIVEN** a `BbvAccountMapping` for an account that is only partially recoverable
 - **WHEN** an operator sets its `compensablePercentage` to a value between 0 and 100 (e.g. 50)
@@ -140,6 +141,8 @@ Visibility: gemeente only.
 The `draft → submitted` transition MUST require approval via `x-openregister-lifecycle.requires.approval-workflow` if the claim amount exceeds an operator-configurable threshold.
 
 #### Scenario: Require approval for a high-value claim
+
+<!-- @e2e exclude covered by BcfClaimGuardTest::testCannotSubmitAboveThresholdWithoutApproval, BcfClaimGuardTest::testCanSubmitAboveThresholdWhenApprovedForTheLedgerTotal (phpunit: the submit transition is gated by BcfClaimGuard::canSubmit, which refuses above approvalThreshold until the claim is approved for the ledger total) -->
 
 - **GIVEN** a `BcfClaim` in `draft` whose `totalClaimAmount` exceeds the operator-configurable threshold
 - **WHEN** a user attempts the `draft → submitted` transition

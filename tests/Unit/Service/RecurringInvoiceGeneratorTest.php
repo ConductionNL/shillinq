@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/recurring-invoicing/specs/recurring-invoicing/spec.md
+ * @spec openspec/specs/recurring-invoicing/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -134,6 +134,9 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * The invoiceDay 31 clamps to the last day of short months and does not stick.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-invoice-day-31-clamps-in-short-months
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-clamped-month-does-not-stick
 	 */
 	public function testNextRunDateClampsAndDoesNotStick(): void {
 		// Last generated Jan 2027 → next monthly run clamps invoiceDay 31 to
@@ -189,6 +192,8 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * and standard inclusive BTW, and advances nextRunDate one month.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-due-profile-generates-one-ordinary-invoice
 	 */
 	public function testDueProfileGeneratesOrdinaryInvoice(): void {
 		$os = new InMemoryObjectService();
@@ -252,7 +257,7 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
+	 * @spec openspec/specs/recurring-invoicing/spec.md#requirement-req-rin-009-a-generated-invoice-shall-carry-its-lines-as-invoicelines
 	 */
 	public function testTheGeneratedInvoiceCarriesItsLinesAsInvoiceLines(): void {
 		$payload = RecurringInvoiceGenerator::buildArInvoicePayload(
@@ -302,6 +307,8 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * Scenario "A monthly retainer invoice keeps its line": one retainer line in Dutch for 2026-10.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-a-monthly-retainer-invoice-keeps-its-line
 	 */
 	public function testAMonthlyRetainerInvoiceKeepsItsLine(): void {
 		$payload = RecurringInvoiceGenerator::buildArInvoicePayload(
@@ -356,6 +363,8 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * Regeneration for the same (profile, period) is a no-op (idempotent).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-double-fired-job-generates-nothing-twice
 	 */
 	public function testRegenerationIsIdempotent(): void {
 		$os = new InMemoryObjectService();
@@ -378,6 +387,9 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 	 * A cancelled invoice for the period unblocks regeneration.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-cancelled-invoice-allows-regeneration
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-a-regenerated-invoice-after-a-cancellation-gets-its-own-number
 	 */
 	public function testCancelledInvoiceUnblocksRegeneration(): void {
 		$os = new InMemoryObjectService();
@@ -474,6 +486,7 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 			$this->profile(['id' => 'future', 'nextRunDate' => '2027-02-01']),
 			$this->profile(['id' => 'unscheduled']),
 			$this->profile(['id' => 'paused', 'status' => 'paused', 'nextRunDate' => '2027-01-01']),
+			$this->profile(['id' => 'ended', 'status' => 'ended', 'nextRunDate' => '2027-01-01']),
 		]);
 		$os->seed('RecurringInvoiceProfile', [
 			$this->profile(['id' => 'boom', 'nextRunDate' => '2027-01-01']),
@@ -488,6 +501,55 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 		$this->assertCount(1, $os->dump('ARInvoice'));
 
 	}//end testRunScheduledGeneratesDueProfilesOnly()
+
+	/**
+	 * Three missed periods after an outage: one scheduled run issues exactly one
+	 * of them (REQ-RIN-004, "Auto-issue catch-up is bounded"). The later periods
+	 * wait for the following runs and are never mass-issued in one go.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-auto-issue-catch-up-is-bounded
+	 */
+	public function testAutoIssueCatchUpIsBoundedToOnePeriodPerRun(): void {
+		$os = new InMemoryObjectService();
+		$os->seed('RecurringInvoiceProfile', [
+			$this->profile(['id' => 'late', 'issueMode' => 'auto-issue', 'nextRunDate' => '2027-01-01']),
+		]);
+		$generator = $this->makeGenerator($os);
+
+		$first = $generator->runScheduled('2027-04-15');
+
+		$this->assertCount(1, $first);
+		$this->assertSame('2027-01', $first[0]['billingPeriod']);
+		$this->assertSame('issued', $first[0]['invoice']['lifecycleState']);
+		$this->assertCount(1, $os->dump('ARInvoice'));
+		$this->assertSame('2027-02-01', $first[0]['profile']['nextRunDate']);
+
+	}//end testAutoIssueCatchUpIsBoundedToOnePeriodPerRun()
+
+	/**
+	 * A paused profile generates nothing however many runs pass, and its
+	 * nextRunDate stays frozen (REQ-RIN-005, "Pause stops generation").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/recurring-invoicing/spec.md#scenario-pause-stops-generation
+	 */
+	public function testAPausedProfileGeneratesNothingAndKeepsItsNextRunDate(): void {
+		$os = new InMemoryObjectService();
+		$os->seed('RecurringInvoiceProfile', [
+			$this->profile(['id' => 'resting', 'status' => 'paused', 'nextRunDate' => '2027-02-01']),
+		]);
+		$generator = $this->makeGenerator($os);
+
+		$this->assertSame([], $generator->runScheduled('2027-02-01'));
+		$this->assertSame([], $generator->runScheduled('2027-03-01'));
+		$this->assertSame([], $os->dump('ARInvoice'));
+		$kept = $os->dump('RecurringInvoiceProfile');
+		$this->assertSame('2027-02-01', array_values($kept)[0]['nextRunDate']);
+
+	}//end testAPausedProfileGeneratesNothingAndKeepsItsNextRunDate()
 
 	/**
 	 * A failing ObjectService lookup yields an empty run, not an exception.

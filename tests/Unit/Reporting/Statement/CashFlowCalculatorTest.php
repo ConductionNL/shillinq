@@ -23,17 +23,19 @@ namespace OCA\Shillinq\Tests\Unit\Reporting\Statement;
 use OCA\Shillinq\Reporting\CashFlowCalculator;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The cash flow statement by the indirect method (REQ-RCF-002), over the
  * design's seed: Adviesbureau Van Dijk, 1 January to 30 September 2026.
- *
- * @covers \OCA\Shillinq\Reporting\CashFlowCalculator
- * @uses   \OCA\Shillinq\Reporting\StatementCalculator
- * @uses   \OCA\Shillinq\Reporting\StatementPeriods
- * @uses   \OCA\Shillinq\Service\FiscalYearContextService
  */
+#[CoversClass(\OCA\Shillinq\Reporting\CashFlowCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
+#[UsesClass(\OCA\Shillinq\Service\FiscalYearContextService::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\StatementRefusedException::class)]
 class CashFlowCalculatorTest extends TestCase {
 
 	private const ADM = 'adm-adviesbureau-van-dijk';
@@ -447,7 +449,7 @@ class CashFlowCalculatorTest extends TestCase {
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 		$entities = new CashFlowCalculator(
 			VanDijkLedger::calculator($this, $rows),
-			new InMemoryObjectServiceStub($rows, findAllRendersEntities: true),
+			new InMemoryObjectServiceStub($rows),
 			$location
 		);
 

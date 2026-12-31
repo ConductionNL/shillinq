@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
  */
 class WebshopOrderListener implements IEventListener {
 
@@ -69,7 +69,7 @@ class WebshopOrderListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false && ($event instanceof ObjectUpdatedEvent) === false) {

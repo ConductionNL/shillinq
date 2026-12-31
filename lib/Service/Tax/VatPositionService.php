@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Service\Tax;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\VatPositionServiceInterface;
+use OCA\Shillinq\Kernel\Exception\VatPositionRefusedException;
 use OCA\Shillinq\Service\VATReturnService;
 
 /**
@@ -60,7 +61,7 @@ class VatPositionService implements VatPositionServiceInterface {
 	 * @return array<string,mixed> The period, its bounds, the boxes with their lines, the totals,
 	 *                             the amount payable (negative: refundable) and which of the two it is.
 	 *
-	 * @throws InvalidArgumentException When the period is not one of the three forms.
+	 * @throws VatPositionRefusedException When the period is not one of the three forms.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-1.1
 	 */
@@ -88,13 +89,57 @@ class VatPositionService implements VatPositionServiceInterface {
 	}//end positionFor()
 
 	/**
+	 * The amount payable on a return, recomputed from the booked ledger lines.
+	 *
+	 * Reads the return's administration and period, never its written `amount`,
+	 * so a submission threshold judges what the books say (REQ-VBTW-006).
+	 *
+	 * @param array<string,mixed> $return The VatReturn object.
+	 *
+	 * @return float|null VAT collected minus VAT paid, or null when the return names no administration or no resolvable period.
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function payableOf(array $return): ?float {
+		$administrationId = (string)($return['administrationId'] ?? '');
+		$period = $this->periodNameOf(return: $return);
+		if ($administrationId === '' || $period === '') {
+			return null;
+		}
+
+		try {
+			return $this->positionFor(administrationId: $administrationId, period: $period)['payable'];
+		} catch (InvalidArgumentException) {
+			return null;
+		}
+	}//end payableOf()
+
+	/**
+	 * The period a return covers, named the way positionFor() reads it.
+	 *
+	 * @param array<string,mixed> $return The VatReturn object.
+	 *
+	 * @return string `YYYY-Qn`, `YYYY-MM` or `YYYY`, or an empty string when the return names no known period type.
+	 */
+	private function periodNameOf(array $return): string {
+		$year = (int)($return['periodYear'] ?? 0);
+
+		return match ((string)($return['periodType'] ?? '')) {
+			'quarter' => sprintf('%04d-Q%d', $year, (int)($return['periodQuarter'] ?? 0)),
+			'month' => sprintf('%04d-%02d', $year, (int)($return['periodMonth'] ?? 0)),
+			'year' => sprintf('%04d', $year),
+			default => '',
+		};
+	}//end periodNameOf()
+
+	/**
 	 * The first and last day of a period.
 	 *
 	 * @param string $period `YYYY-Qn`, `YYYY-MM` or `YYYY`.
 	 *
 	 * @return array{0:string,1:string} Start and end, Y-m-d, both inclusive.
 	 *
-	 * @throws InvalidArgumentException When the period is not one of the three forms.
+	 * @throws VatPositionRefusedException When the period is not one of the three forms.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-1.1
 	 */
@@ -114,7 +159,7 @@ class VatPositionService implements VatPositionServiceInterface {
 			return [$match[1] . '-01-01', $match[1] . '-12-31'];
 		}
 
-		throw new InvalidArgumentException('The period must read YYYY-Qn, YYYY-MM or YYYY; got "' . $period . '".');
+		throw new VatPositionRefusedException(slug: 'vat-period-invalid', message: 'The period must read YYYY-Qn, YYYY-MM or YYYY.');
 	}//end periodBounds()
 
 	/**

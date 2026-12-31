@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-27
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -278,11 +278,11 @@ final class BudgetOverrunGuardTest extends TestCase {
 			 * @return array<int,array<string,mixed>>
 			 */
 			public function findAll(array $params = []): array {
-				if ($this->schema === 'Taakveld') {
+				if ($this->schema === 'BudgetTaskField') {
 					return $this->taskFields;
 				}
 
-				if ($this->schema === 'Begrotingswijziging') {
+				if ($this->schema === 'BudgetAmendment') {
 					return $this->wijzigingen;
 				}
 

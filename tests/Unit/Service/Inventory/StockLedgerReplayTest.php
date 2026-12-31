@@ -23,14 +23,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Inventory;
 
 use OCA\Shillinq\Service\Inventory\StockLedgerReplay;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The replay of one product at one location, at FIFO and at moving average.
- *
- * @covers \OCA\Shillinq\Service\Inventory\StockLedgerReplay
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Inventory\StockLedgerReplay::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class StockLedgerReplayTest extends TestCase {
 
 	/**

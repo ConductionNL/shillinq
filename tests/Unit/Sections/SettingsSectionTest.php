@@ -26,17 +26,19 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The admin section hosts the admin form, is named through IL10N and shows
  * the app's dark icon.
  *
- * @covers \OCA\Shillinq\Sections\SettingsSection
- * @uses \OCA\Shillinq\Settings\AdminSettings
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Sections\SettingsSection::class)]
+#[UsesClass(\OCA\Shillinq\Settings\AdminSettings::class)]
 final class SettingsSectionTest extends TestCase {
 
 	/**

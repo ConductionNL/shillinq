@@ -21,8 +21,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
- * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Creates payments through integriq's payment command event.
  *
- * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
  */
 class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 
@@ -84,7 +84,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 * @param string           $commandEvent    The command class; integriq's unless a test names an absent one.
 	 * @param IAppConfig|null  $appConfig       The Sandbox payments switch; null reads as off.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $eventDispatcher,
@@ -102,7 +102,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return MolliePaymentResult The checkout, or a dormant result naming why there is none.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
 	 */
 	public function createPayment(array $payload): MolliePaymentResult {
 		if ($this->commandAvailable() === false) {
@@ -128,7 +128,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return bool True when integriq or its command is absent.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
 	 */
 	public function isDormant(): bool {
 		return $this->commandAvailable() === false;
@@ -150,7 +150,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return Event The command.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
 	 */
 	private function commandFor(array $payload): Event {
 		$amount = [];
@@ -211,7 +211,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return MolliePaymentResult The result.
 	 *
-	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-26-receivables-payment-links/tasks.md#task-1.2
 	 */
 	private function resultOf(Event $event): MolliePaymentResult {
 		if (method_exists($event, 'isHandled') === false || $event->isHandled() !== true) {
@@ -271,7 +271,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return MolliePaymentResult
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	private function paymentResultFrom(array $result): MolliePaymentResult {
 		$sandbox = ((bool)($result['dormant'] ?? false) === true);
@@ -296,7 +296,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md
 	 */
 	private function sandboxPaymentsOn(): bool {
 		return $this->appConfig?->getValueString(AppIdentity::APP_ID, SettingsService::SANDBOX_PAYMENTS_KEY, 'false') === 'true';

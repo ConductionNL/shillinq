@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\BbvMigration;
 
 use OCA\Shillinq\Kernel\AppIdentity;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 
@@ -59,6 +59,8 @@ use Psr\Container\ContainerInterface;
  *     pending a dedicated refactor.
  */
 class RgsAccountMapper {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Default confidence threshold (percentage) below which a suggestion is
 	 * dropped from the operator-review queue.
@@ -78,15 +80,6 @@ class RgsAccountMapper {
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
-
-	/**
-	 * Resolve the configured register slug (falls back to 'shillinq').
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Resolve the confidence threshold for surfacing a suggestion.
@@ -125,6 +118,7 @@ class RgsAccountMapper {
 	 *         confidence: int,
 	 *         scoringReason: string,
 	 *     }>,
+	 *     unmatched?: list<string>,
 	 *     skipped: int,
 	 *     message?: string,
 	 * }
@@ -153,32 +147,55 @@ class RgsAccountMapper {
 
 	/**
 	 * One suggestion per unmapped Account whose best candidate reaches the
-	 * threshold; already-mapped Accounts are counted as skipped.
+	 * threshold; already-mapped Accounts are counted as skipped, and an unmapped
+	 * Account without a candidate is listed under `unmatched` by its number.
 	 *
 	 * @param array<int, mixed>   $accounts The Account rows.
 	 * @param RgsCandidateMatcher $matcher  The candidate matcher.
 	 *
-	 * @return array{success: bool, suggestions: array<int, array<string, mixed>>, skipped: int} The result.
+	 * @return array{success: bool, suggestions: array<int, array<string, mixed>>, unmatched: list<string>, skipped: int} The result.
 	 */
 	private function suggest(array $accounts, RgsCandidateMatcher $matcher): array {
 		$suggestions = [];
-		$skipped = 0;
+		$unmatched = [];
+		$rows = array_map(fn ($account) => $this->toArray(object: $account), $accounts);
+		$unmapped = array_filter($rows, static fn (array $row): bool => empty($row['rgsDecentraalCode']) === true);
 
-		foreach ($accounts as $account) {
-			$accountRow = $this->toArray(object: $account);
-			if (empty($accountRow['rgsDecentraalCode']) === false) {
-				$skipped++;
+		foreach ($unmapped as $accountRow) {
+
+			$candidate = $matcher->best(accountRow: $accountRow);
+			if ($candidate === null) {
+				$unmatched[] = self::accountNumber(accountRow: $accountRow);
 				continue;
 			}
 
-			$candidate = $matcher->best(accountRow: $accountRow);
-			if ($candidate !== null) {
-				$suggestions[] = $this->suggestion(accountRow: $accountRow, candidate: $candidate);
-			}
+			$suggestions[] = $this->suggestion(accountRow: $accountRow, candidate: $candidate);
 		}
 
-		return ['success' => true, 'suggestions' => $suggestions, 'skipped' => $skipped];
+		return ['success' => true, 'suggestions' => $suggestions, 'unmatched' => $unmatched, 'skipped' => (count($rows) - count($unmapped))];
 	}//end suggest()
+
+	/**
+	 * The register the Account and RGS-decentraal rows are read from.
+	 *
+	 * @return string The register slug.
+	 *
+	 * @spec openspec/changes/bbv-rgs-mapping-wired/specs/bookkeeping-bbv-compliance/spec.md
+	 */
+	public function registerSlug(): string {
+		return $this->getRegisterSlug();
+	}//end registerSlug()
+
+	/**
+	 * The number an Account is known by: its account number, else its code or id.
+	 *
+	 * @param array<string, mixed> $accountRow The Account.
+	 *
+	 * @return string The number.
+	 */
+	private static function accountNumber(array $accountRow): string {
+		return (string)($accountRow['accountNumber'] ?? $accountRow['code'] ?? $accountRow['id'] ?? '');
+	}//end accountNumber()
 
 	/**
 	 * Project one Account and its candidate to a suggestion row.
@@ -204,10 +221,10 @@ class RgsAccountMapper {
 	 *
 	 * @param \Throwable $error The failure.
 	 *
-	 * @return array{success: bool, suggestions: array<int, mixed>, skipped: int, message: string} The failure result.
+	 * @return array{success: bool, suggestions: array<int, mixed>, unmatched: list<string>, skipped: int, message: string} The failure result.
 	 */
 	private static function failure(\Throwable $error): array {
-		return ['success' => false, 'suggestions' => [], 'skipped' => 0, 'message' => $error->getMessage()];
+		return ['success' => false, 'suggestions' => [], 'unmatched' => [], 'skipped' => 0, 'message' => $error->getMessage()];
 	}//end failure()
 
 	/**

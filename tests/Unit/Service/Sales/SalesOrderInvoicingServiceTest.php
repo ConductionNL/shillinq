@@ -31,21 +31,23 @@ use OCA\Shillinq\Service\Sales\SalesOrderRefusedException;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OutOfBoundsException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * REQ-QTI-001, REQ-QTI-002, REQ-QTI-003: Bakkerij De Korenaar's oven trays.
  *
- * @covers \OCA\Shillinq\Service\Sales\SalesOrderInvoicingService
- * @covers \OCA\Shillinq\Service\Sales\SalesOrderRefusedException
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\SettingsService
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Sales\SalesOrderInvoicingService::class)]
+#[CoversClass(\OCA\Shillinq\Service\Sales\SalesOrderRefusedException::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class SalesOrderInvoicingServiceTest extends TestCase {
 	/**
 	 * The accepted quote's uuid.
@@ -172,6 +174,8 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 	 * An accepted quote becomes a draft sales order with both lines at the same quantities and prices.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#scenario-a-salesperson-orders-an-accepted-quote
 	 */
 	public function testAnAcceptedQuoteBecomesADraftSalesOrderWithItsLines(): void {
 		$order = $this->service()->orderFromQuote('Q-2026-031', 'adm-korenaar');
@@ -245,6 +249,8 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 	 * A quote that is still being negotiated is refused, and nothing is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#scenario-a-quote-that-is-still-being-negotiated-is-refused
 	 */
 	public function testAQuoteThatIsNotAcceptedIsRefused(): void {
 		$this->store->saveObject(
@@ -325,6 +331,8 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 	 * Of 10 oven trays with 4 invoiced, the draft invoice takes the other 6 at the order price, and the order is invoiced.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#scenario-a-bookkeeper-invoices-an-order-in-two-parts
 	 */
 	public function testAConfirmedOrderIsInvoicedForWhatIsLeft(): void {
 		$invoice = $this->service()->invoiceFromOrder('SO-Q-2026-020', 'adm-korenaar');
@@ -451,6 +459,8 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 	 * A fully invoiced order is refused, and nothing is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#scenario-a-fully-invoiced-order-is-refused
 	 */
 	public function testAnInvoicedOrderIsRefused(): void {
 		$this->service()->invoiceFromOrder(self::ORDER_ID, 'adm-korenaar');

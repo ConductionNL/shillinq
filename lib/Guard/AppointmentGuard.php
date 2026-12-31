@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-create-appointment/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookings-create-appointment/tasks.md#task-12
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -57,9 +57,11 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  *
- * @spec openspec/changes/bookings-create-appointment/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookings-create-appointment/tasks.md#task-12
  */
 class AppointmentGuard {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Tolerance, in minutes, allowed between the requested appointment duration
@@ -82,15 +84,6 @@ class AppointmentGuard {
 	}//end __construct()
 
 	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
-
-	/**
 	 * Save precondition for the Appointment schema.
 	 *
 	 * Runs the full create-time validation chain. Returns true only when every
@@ -103,7 +96,7 @@ class AppointmentGuard {
 	 *
 	 * @return bool True when the appointment may be saved.
 	 *
-	 * @spec openspec/changes/bookings-create-appointment/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookings-create-appointment/tasks.md#task-12
 	 */
 	public function validateOnSave(array $appointment): bool {
 		try {

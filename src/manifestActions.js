@@ -14,6 +14,7 @@
 // So every handler is registered in both, from this one list.
 
 import { openSaveAdministrationTemplate } from './utils/administrationTemplateActions.js'
+import { openCancelAppointment } from './utils/appointmentCancelActions.js'
 import { openRepeatAppointment } from './utils/appointmentSeriesActions.js'
 import { openMissedDepreciation } from './utils/assetActions.js'
 import { openAuditSampleDraw } from './utils/auditSampleApi.js'
@@ -47,6 +48,7 @@ import {
 } from './utils/invoiceBatchActions.js'
 import { openInvoiceGenerateWizard } from './utils/invoiceGenerateWizard.js'
 import { openRegenerateKnownCosts } from './utils/knownCostActions.js'
+import { exportLeaseAuditPack } from './utils/leaseAuditPack.js'
 import { openLedgerSealCheck } from './utils/ledgerSealApi.js'
 import {
 	clearOpenItemSuggestion,
@@ -124,6 +126,8 @@ export const manifestActions = Object.freeze({
 	openCarryOverCommitments,
 	// ledger-sealed-entries: Check ledger seal on the general ledger page.
 	openLedgerSealCheck,
+	// lease-audit-pack-export: Export audit pack on the lease contract page.
+	exportLeaseAuditPack,
 	// assets-method-change-and-reserve: the fixed asset page's missed depreciation.
 	openMissedDepreciation,
 	// tax-vat-number-check: Check VAT number on the customer and supplier pages.
@@ -180,6 +184,8 @@ export const manifestActions = Object.freeze({
 	// bookings-messages-and-embedding 1.4: New repeating appointment on
 	// Appointments.
 	openRepeatAppointment,
+	// bookings-cancellation-rules: Cancel appointment on Appointments.
+	openCancelAppointment,
 	// tax-investment-deduction-claims 2.1: Recalculate on Investment deductions.
 	openRecalculateInvestmentDeductions,
 	// budget-known-costs design.md §12: "Regenerate known costs" on

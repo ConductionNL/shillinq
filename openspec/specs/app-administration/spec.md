@@ -45,6 +45,7 @@ fails with a 500 (`ReflectionException`) rather than a 404.
 
 #### Scenario: Operator reads current settings
 
+@e2e exclude a JSON settings read, not browser behaviour; covered by PHPUnit SettingsServiceTest (testUnsetManagedKeysReadAsEmptyStringsNextToTheFlags).
 
 - **GIVEN** shillinq is installed
 - **WHEN** an authenticated user calls `GET /apps/shillinq/api/settings`
@@ -53,6 +54,7 @@ fails with a 500 (`ReflectionException`) rather than a 404.
 
 #### Scenario: Operator updates a managed key
 
+@e2e exclude a JSON settings write, not browser behaviour; covered by PHPUnit SettingsServiceTest (testAManagedKeyIsStoredAsAStringAndTheConfigIsRefreshed) and SettingsControllerWriteTest (testUpdatePersistsTheRequestParametersAndReturnsTheStoredConfig).
 
 - **GIVEN** an authenticated request to `POST /apps/shillinq/api/settings`
   with `{ "register": "shillinq" }`
@@ -85,6 +87,7 @@ action MUST fail gracefully with `success: false` and a human-readable
 message rather than throwing.
 
 #### Scenario: Operator forces a configuration re-import
+@e2e exclude covered by tests/Unit/Service/SettingsServiceLoadActionTest.php::testTheLoadActionForcesTheImportAndReportsTheVersion (phpunit): the `load` action hands OpenRegister the import with `force` true and answers `success: true` with the imported version
 
 
 - **GIVEN** OpenRegister is installed and `shillinq_register.json` is present
@@ -93,6 +96,7 @@ message rather than throwing.
   response MUST report `success: true` with the imported `version`.
 
 #### Scenario: Re-import attempted without OpenRegister
+@e2e exclude covered by tests/Unit/Service/SettingsServiceLoadActionTest.php::testTheLoadActionAnswersAFailureWithoutOpenRegister (phpunit): the `load` action answers `success: false` with "OpenRegister is not installed or enabled.", imports nothing and does not throw
 
 
 - **GIVEN** OpenRegister is not installed
@@ -185,6 +189,7 @@ exercises. `max-version` is unchanged (`34`).
   `agpl`)
 
 #### Scenario: Declared minimum Nextcloud version matches the tested floor
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/AppMetadataScenariosTest.php::testTheMinimumNextcloudVersionIsNotBelowTheTestedFloor (phpunit) — `min-version` is not below the lowest tested Nextcloud major and the PHP floor is 8.4. Spec drift: the scenario says `min-version` is 31, `appinfo/info.xml` declares 32 on purpose (Nextcloud 31 ships PHP 8.3, the app needs 8.4) while CI still tests stable31 -->
 
 - **WHEN** `<nextcloud min-version>` in `appinfo/info.xml` is compared with the
   CI `nextcloud-test-refs` and `openspec/app-config.json` `cicd.nextcloudRefs`

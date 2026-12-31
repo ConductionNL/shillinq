@@ -25,19 +25,21 @@ use OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../Service/InMemoryObjectService.php';
 
 /**
  * Tests for EuDeclarationBuilder and the declaration's submit action.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\EuDeclarationBuilder
- * @covers \OCA\Shillinq\Lifecycle\Action\SubmitEuDeclarationAction
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\EuDeclarationBuilder::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\SubmitEuDeclarationAction::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class EuDeclarationBuilderTest extends TestCase {
 
 	/**

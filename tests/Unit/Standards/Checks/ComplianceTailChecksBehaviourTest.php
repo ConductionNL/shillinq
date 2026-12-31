@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\ComplianceTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,15 +31,15 @@ use PHPUnit\Framework\TestCase;
  * payment, margin scheme) and a complete SAF-T file pass every rule; each
  * defect fails exactly the rules that name it.
  *
- * @covers \OCA\Shillinq\Standards\Checks\ComplianceTailChecks
- * @uses   \OCA\Shillinq\Standards\Checks\InvoiceParts
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses \OCA\Shillinq\Standards\Checks\SaftFileGroups
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\ComplianceTailChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\SaftFileGroups::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceParts::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
 final class ComplianceTailChecksBehaviourTest extends TestCase {
 
 	/**

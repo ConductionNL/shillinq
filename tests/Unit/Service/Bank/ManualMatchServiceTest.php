@@ -85,7 +85,7 @@ final class ManualMatchServiceTest extends TestCase {
 		$line = static fn (string $id, float $amount, string $remittance): array => [
 			'id' => $id, 'lineId' => 'L-' . $id, 'statementId' => 'stmt-1', 'lineNumber' => 1, 'valueDate' => '2026-09-15',
 			'amount' => $amount, 'currency' => 'EUR', 'remittanceInfo' => $remittance, 'counterpartyName' => 'Tegenpartij',
-			'status' => 'unmatched', 'matchState' => 'unmatched', 'administrationId' => 'adm-gv',
+			'status' => 'unmatched', 'administrationId' => 'adm-gv',
 		];
 		$this->store = new InMemoryObjectServiceStub(
 			[
@@ -101,6 +101,15 @@ final class ManualMatchServiceTest extends TestCase {
 				],
 				'BankAccount' => [
 					['id' => 'ba-1', 'iban' => 'NL91BANK0417164300', 'ledgerAccountNumber' => '1100', 'administrationId' => 'adm-gv'],
+				],
+				'Account' => [
+					['id' => 'acc-1100', 'accountNumber' => '1100', 'administrationId' => 'adm-gv'],
+					['id' => 'acc-1520', 'accountNumber' => '1520', 'administrationId' => 'adm-gv'],
+					['id' => 'acc-4500', 'accountNumber' => '4500', 'administrationId' => 'adm-gv'],
+				],
+				'VatCode' => [
+					['code' => 'high-in', 'rate' => 21, 'direction' => 'input', 'ledgerId' => 'acc-1520'],
+					['code' => 'low-in', 'rate' => 9, 'direction' => 'input'],
 				],
 				'APTransaction' => [
 					['id' => 'ap-dv7781', 'invoiceNumber' => 'DV-7781', 'state' => 'issued', 'totalAmount' => 2420.00, 'administrationId' => 'adm-gv'],
@@ -237,7 +246,7 @@ final class ManualMatchServiceTest extends TestCase {
 
 		$line = $this->stored(schema: 'BankStatementLine', id: 'line-devries');
 		self::assertSame("amount: -2420\nremittanceInfo: factuur sept", $line['rawPayload']);
-		self::assertSame('confirmed', $line['matchState']);
+		self::assertNotSame('', (string)($line['reconciliationMatchId'] ?? ''), 'the line points at its confirmed match');
 		self::assertIsString($line['rawPayload'], 'rawPayload is the string the schema declares');
 
 	}//end testALineSourceReadAsAnArrayIsStoredAsTextAgain()
@@ -256,7 +265,7 @@ final class ManualMatchServiceTest extends TestCase {
 
 		$line = $this->stored(schema: 'BankStatementLine', id: 'line-devries');
 		self::assertSame('amount: -2420', $line['rawPayload']);
-		self::assertSame('confirmed', $line['matchState']);
+		self::assertNotSame('', (string)($line['reconciliationMatchId'] ?? ''), 'the line points at its confirmed match');
 
 	}//end testALineSourceThatIsTextIsLeftAlone()
 
@@ -391,6 +400,51 @@ final class ManualMatchServiceTest extends TestCase {
 	}//end testVatIsSplitOut()
 
 	/**
+	 * A choice naming a VAT code books type 6: the VAT line generated from the code, every line on its ledger.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function testAVatCodeGeneratesTheVatLineOnItsLedger(): void {
+		$journal = $this->service()->buildJournalEntry(
+			line: ['id' => 'x', 'amount' => -121.00, 'administrationId' => 'adm-gv', 'valueDate' => '2026-09-15'],
+			bankAccount: '1100',
+			ledger: ['accountNumber' => '4500', 'vatCode' => 'high-in', 'description' => 'Software']
+		);
+
+		self::assertSame(
+			[['4500', 'debit', 100.0, 'acc-4500'], ['1520', 'debit', 21.0, 'acc-1520'], ['1100', 'credit', 121.0, 'acc-1100']],
+			array_map(static fn (array $l): array => [$l['accountNumber'], $l['side'], $l['amount'], $l['ledgerId']], $journal['lines'])
+		);
+		self::assertSame('Software', $journal['description']);
+		self::assertSame([], RegisterSchema::errors(slug: 'JournalEntry', object: $journal));
+
+	}//end testAVatCodeGeneratesTheVatLineOnItsLedger()
+
+	/**
+	 * A VAT code without a linked ledger, or an account without a ledger, refuses the booking by name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
+	 */
+	public function testAnUnlinkedVatCodeOrAnAccountWithoutLedgerIsRefused(): void {
+		$line = ['id' => 'x', 'amount' => -109.00, 'administrationId' => 'adm-gv'];
+		try {
+			$this->service()->buildJournalEntry(line: $line, bankAccount: '1100', ledger: ['accountNumber' => '4500', 'vatCode' => 'low-in']);
+			self::fail('unlinked code refused');
+		} catch (ManualMatchRefusedException $e) {
+			self::assertStringContainsString('low-in', $e->getMessage());
+		}
+
+		$this->expectException(ManualMatchRefusedException::class);
+		$this->expectExceptionMessage('No account carries number 4910.');
+		$this->service()->buildJournalEntry(line: $line, bankAccount: '1100', ledger: ['accountNumber' => '4910', 'vatCode' => 'high-in']);
+
+	}//end testAnUnlinkedVatCodeOrAnAccountWithoutLedgerIsRefused()
+
+	/**
 	 * A bank account without a ledger account refuses a ledger booking by name.
 	 *
 	 * @return void
@@ -449,4 +503,90 @@ final class ManualMatchServiceTest extends TestCase {
 		self::assertSame('pending', $second['resolutionStatus']);
 
 	}//end testAProposedMatchIsNotProposedTwice()
+
+	/**
+	 * A bank line that quotes a payment request's reference is matched to that request by hand.
+	 *
+	 * @return void
+	 */
+	public function testALineIsMatchedToAPaymentRequestByHand(): void {
+		$service = $this->service();
+		$line    = $this->stored('BankStatementLine', 'line-part');
+
+		$match = $service->matchPaymentRequest($line, ['id' => 'pr-1', 'paymentReference' => 'VF-2026-0901'], 'bookkeeper');
+
+		self::assertSame('payment-request', $match['targetType']);
+		self::assertSame(['pr-1'], $match['targetRefs']);
+		self::assertSame(1000.0, $match['matchedAmount']);
+		self::assertSame('confirmed', $match['state']);
+		self::assertSame('bookkeeper', $match['confirmedBy']);
+		self::assertFalse($match['isPartial']);
+		self::assertSame('Reference VF-2026-0901 quoted on the bank line.', $match['resolutionReason']);
+		self::assertSame('matched', $this->stored('BankStatementLine', 'line-part')['status']);
+
+	}//end testALineIsMatchedToAPaymentRequestByHand()
+
+	/**
+	 * A provider payout is matched as an exact automatic match, not a manual override.
+	 *
+	 * @return void
+	 */
+	public function testALineIsMatchedToAProviderPayoutAsAnExactMatch(): void {
+		$service = $this->service();
+		$line    = $this->stored('BankStatementLine', 'line-part');
+
+		$match = $service->matchProviderPayout($line, ['id' => 'po-1'], 'system');
+
+		self::assertSame('provider-payout', $match['targetType']);
+		self::assertSame(['po-1'], $match['targetRefs']);
+		self::assertSame('auto', $match['confidence']);
+		self::assertSame('exact', $match['matchAlgorithm']);
+		self::assertFalse($match['manualOverride']);
+		self::assertSame('matched', $this->stored('BankStatementLine', 'line-part')['status']);
+
+	}//end testALineIsMatchedToAProviderPayoutAsAnExactMatch()
+
+	/**
+	 * A line that is already matched is refused for a payment request and for a payout.
+	 *
+	 * @return void
+	 */
+	public function testAMatchedLineTakesNeitherAPaymentRequestNorAPayout(): void {
+		$service = $this->service();
+		$service->matchPaymentRequest($this->stored('BankStatementLine', 'line-part'), ['id' => 'pr-1'], 'bookkeeper');
+		$matched = $this->stored('BankStatementLine', 'line-part');
+
+		foreach ([fn () => $service->matchPaymentRequest($matched, ['id' => 'pr-2'], 'bookkeeper'), fn () => $service->matchProviderPayout($matched, ['id' => 'po-1'], 'system')] as $call) {
+			try {
+				$call();
+				self::fail('A matched line must be refused.');
+			} catch (\OCA\Shillinq\Kernel\Exception\ManualMatchRefusedException $refusal) {
+				self::assertStringContainsString('already matched', $refusal->getMessage());
+			}
+		}
+
+	}//end testAMatchedLineTakesNeitherAPaymentRequestNorAPayout()
+
+	/**
+	 * A manual match records both sides, the manual algorithm and the manual override flag.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
+	 */
+	public function testAManualMatchRecordsBothSidesAsAManualOverride(): void {
+		$match = ManualMatchService::buildMatch(
+			['id' => 'line-bank-0042', 'lineId' => 'L-42', 'administrationId' => 'adm-1'],
+			['type' => 'gl-transaction', 'ids' => ['tx-gl-001']],
+			500.0
+		);
+
+		self::assertSame(['line-bank-0042'], $match['bankLineRefs']);
+		self::assertSame(['tx-gl-001'], $match['targetRefs']);
+		self::assertSame('gl-transaction', $match['targetType']);
+		self::assertSame('manual', $match['matchAlgorithm']);
+		self::assertTrue($match['manualOverride']);
+		self::assertSame(500.0, $match['matchedAmount']);
+
+	}//end testAManualMatchRecordsBothSidesAsAManualOverride()
 }//end class

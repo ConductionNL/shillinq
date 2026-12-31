@@ -63,7 +63,8 @@ class PeriodHoursCutoverComparison {
 	 */
 	public function perPerson(array $registered, array $humaniq, string $from, string $until): array {
 		$old = $this->totals(records: $registered, period: ['from' => $from, 'until' => $until]);
-		$new = $this->totals(records: $humaniq, period: ['from' => $from, 'until' => $until], counts: $this->humaniqCounts(...));
+		$byAccount = array_map($this->byAccount(...), $humaniq);
+		$new = $this->totals(records: $byAccount, period: ['from' => $from, 'until' => $until], counts: $this->humaniqCounts(...));
 
 		$people = array_unique(array_merge(array_keys($old), array_keys($new)));
 		sort($people, SORT_STRING);
@@ -72,20 +73,56 @@ class PeriodHoursCutoverComparison {
 		foreach ($people as $personId) {
 			$before = ($old[$personId] ?? ['entries' => 0, 'hours' => 0.0]);
 			$after = ($new[$personId] ?? ['entries' => 0, 'hours' => 0.0]);
-			$rows[] = [
-				'personId' => (string)$personId,
-				'registeredEntries' => $before['entries'],
-				'registeredHours' => $before['hours'],
-				'humaniqEntries' => $after['entries'],
-				'humaniqHours' => $after['hours'],
-				// Compare in hundredths: two sums of the same quarter hours may differ in the last float bit.
-				'equal' => $before['entries'] === $after['entries']
-					&& (int)round($before['hours'] * 100) === (int)round($after['hours'] * 100),
-			];
+			$rows[] = $this->row(personId: (string)$personId, sides: ['before' => $before, 'after' => $after]);
 		}
 
 		return $rows;
 	}//end perPerson()
+
+	/**
+	 * One person's two sides and whether they are equal.
+	 *
+	 * @param string                             $personId The person.
+	 * @param array<string, array<string, mixed>> $sides    UrenRegistratie's (`before`) and humaniq's (`after`) entries and hours.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function row(string $personId, array $sides): array {
+		$before = $sides['before'];
+		$after = $sides['after'];
+
+		return [
+			'personId' => $personId,
+			'registeredEntries' => $before['entries'],
+			'registeredHours' => $before['hours'],
+			'humaniqEntries' => $after['entries'],
+			'humaniqHours' => $after['hours'],
+			// Compare in hundredths: two sums of the same quarter hours may differ in the last float bit.
+			'equal' => $before['entries'] === $after['entries']
+				&& (int)round($before['hours'] * 100) === (int)round($after['hours'] * 100),
+		];
+	}//end row()
+
+	/**
+	 * The humaniq entry keyed by the person's Nextcloud account, as UrenRegistratie keys it.
+	 *
+	 * A humaniq entry names its Employee by uuid and carries the account in `userId`;
+	 * an entry without an account keeps the employee uuid, so it shows up as its own person.
+	 *
+	 * @param array<string, mixed> $entry The normalised humaniq entry.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 */
+	private function byAccount(array $entry): array {
+		$account = trim((string)($entry['userId'] ?? ''));
+		if ($account !== '') {
+			$entry['personId'] = $account;
+		}
+
+		return $entry;
+	}//end byAccount()
 
 	/**
 	 * Whether a humaniq entry is an hour: not rejected, and carrying a number of hours.
@@ -120,7 +157,7 @@ class PeriodHoursCutoverComparison {
 		foreach ($records as $record) {
 			$person = (string)($record['personId'] ?? '');
 			$date = substr((string)($record['date'] ?? ''), 0, 10);
-			if ($person === '' || $date < $from || $date > $until || ($counts !== null && $counts($record) === false)) {
+			if ($person === '' || $date < $from || $date > $until || $this->counted(record: $record, counts: $counts) === false) {
 				continue;
 			}
 
@@ -131,4 +168,16 @@ class PeriodHoursCutoverComparison {
 
 		return $totals;
 	}//end totals()
+
+	/**
+	 * Whether the record counts: always when no predicate is given.
+	 *
+	 * @param array<string, mixed>                        $record The hour record.
+	 * @param (callable(array<string, mixed>): bool)|null $counts The predicate, or null.
+	 *
+	 * @return bool
+	 */
+	private function counted(array $record, ?callable $counts): bool {
+		return $counts === null || $counts($record) !== false;
+	}//end counted()
 }//end class

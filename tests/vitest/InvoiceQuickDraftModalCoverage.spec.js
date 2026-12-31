@@ -263,7 +263,7 @@ describe('InvoiceQuickDraftModal template', () => {
 		})
 
 		fire(view.byTestId('iqd-invoice-date').props.onChange)
-		expect(view.vm.form.dueDate).toBe('2026-04-15')
+		expect(view.vm.form.dueDate).toBe('2026-05-01')
 
 		const again = await show(view)
 		expect(vnodeText(again.byTestId('iqd-totals'))).toMatch(
@@ -355,7 +355,7 @@ describe('InvoiceQuickDraftModal template', () => {
 		expect(body).toMatchObject({
 			customerId: 'C-1',
 			invoiceDate: '2026-03-10',
-			dueDate: '2026-03-24',
+			dueDate: '2026-04-09',
 			reference: 'PO-7',
 		})
 		expect(toast.showSuccess).toHaveBeenCalledWith(

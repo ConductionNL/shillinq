@@ -22,10 +22,11 @@ without manual intervention; otherwise it SHALL set an `exception_*`
 match_status and route to the exception workflow.
 
 #### Scenario: Auto-approve a 0.25% price delta
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineTest.php::testEvaluateMatchAutoApproves025PercentDelta (phpunit)
 
 - **GIVEN** an invoice for €18,547 against a PO of €18,500 with a GRN of 180 units accepted
 - **WHEN** the matching engine evaluates line divergences against the global ToleranceProfile (price_tolerance_amount €10, price_tolerance_percentage 0.5%)
-- **THEN** it calculates price_delta=+€47 (0.25% < 0.5%), quantity_delta=0, vat_delta=0, writes a ThreeWayMatch with match_status="auto_approved", logs divergence_details, and routes the invoice to payment approval
+- **THEN** it calculates price_delta=+€47 (0.25% < 0.5%), quantity_delta=0, vat_delta=0, writes a ThreeWayMatch with match_status="within_tolerance" (the delta is inside the more permissive of the two thresholds; an exact match is "auto_approved"), logs divergence_details, and routes the invoice to payment approval
 
 ### Requirement: Configurable tolerance profiles per supplier, category, or GL account (REQ-TWM-002)
 
@@ -40,6 +41,8 @@ snapshots.
 - **GIVEN** a controller creates a supplier-scoped ToleranceProfile with price_tolerance_amount=0 and quantity_tolerance_percentage=0
 - **WHEN** subsequent invoices from that supplier are matched
 - **THEN** the engine applies the supplier-scoped profile instead of the global one, treats any variance as an exception, routes to crediteuren-administrateur + controller, and logs the profile change with a before/after snapshot
+
+@e2e exclude covered in part by tests/Unit/Service/ToleranceProfileServiceTest.php::testSupplierScopedProfileOverridesGlobal (phpunit: a supplier-scoped profile with price tolerance amount 0 and percentage 0 is the applicable profile for that supplier's invoice instead of the active global one). Not asserted: that a variance then becomes an exception, the routing to crediteuren-administrateur and the controller, and the before/after snapshot of the profile change.
 
 ### Requirement: A delivery outside the date tolerance is an exception (REQ-TWM-003)
 

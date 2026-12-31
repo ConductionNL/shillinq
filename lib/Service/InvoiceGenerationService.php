@@ -106,7 +106,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * @return array<string,mixed> Persisted BillableInvoice (with id).
 	 *
 	 * @spec openspec/specs/usage-metered-billing/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
 	public function draftInvoice(InvoiceGenerationRequest $request, array $humaniqHours = []): array {
@@ -141,20 +141,17 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 *
 	 * @return int Days, 0 to 365.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 	 */
 	private function customerTermDays(InvoiceGenerationRequest $request): int {
+		$terms = new PaymentTerm(appConfig: $this->appConfig);
 		if ($request->customerId === '') {
-			return 30;
+			return $terms->defaultDays();
 		}
 
 		$customer = $this->findScoped(schema: 'CustomerMaster', id: $request->customerId, administrationId: $request->administrationId);
-		$days = filter_var(($customer['paymentTermDays'] ?? null), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 365]]);
-		if ($days === false) {
-			return PaymentTerm::DEFAULT_DAYS;
-		}
 
-		return $days;
+		return $terms->daysFor(own: ($customer['paymentTermDays'] ?? null));
 	}//end customerTermDays()
 
 	/**
@@ -697,7 +694,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 *
 	 * @throws UnratedHoursException When an hour has no rate.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @spec openspec/changes/archive/2026-11-24-sales-invoice-document/tasks.md#task-3.1
 	 * @spec openspec/changes/archive/2026-11-24-sales-billable-rate-per-hour/tasks.md#task-3.1
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
@@ -927,7 +924,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @spec openspec/changes/archive/2026-11-25-sales-time-and-expense-billing/tasks.md#task-3.1
 	 */
 	private function loadExpenses(array $ids, string $administrationId, array $items = ['refs' => [], 'customerId' => '']): array {
@@ -979,7 +976,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 *
 	 * @spec openspec/specs/usage-metered-billing/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function loadMeterReadings(array $ids, ?string $defaultRatePlanId, string $administrationId): array {
 		if (count($ids) === 0) {
@@ -1091,7 +1088,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 *
 	 * @return array{milestoneId:string,milestoneName:string,milestoneCompletedAt:string,milestoneBudgetCents:int}
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function loadMilestone(string $milestoneId, string $administrationId): array {
 		$loaded = $this->findScoped(schema: 'Milestone', id: $milestoneId, administrationId: $administrationId);
@@ -1247,7 +1244,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function findScoped(string $schema, string $id, string $administrationId): ?array {
 		try {

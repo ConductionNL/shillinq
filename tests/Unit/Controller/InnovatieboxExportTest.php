@@ -43,7 +43,7 @@ final class InnovatieboxExportTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

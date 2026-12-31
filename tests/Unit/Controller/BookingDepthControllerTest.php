@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-depth/specs/bookings-recurring-series/spec.md
+ * @spec openspec/specs/bookings-recurring-series/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for the no-show capture + recurring-series operator endpoints.
  *
- * @spec openspec/changes/bookings-depth/specs/bookings-recurring-series/spec.md
+ * @spec openspec/specs/bookings-recurring-series/spec.md
  */
 final class BookingDepthControllerTest extends TestCase {
 
@@ -356,6 +356,15 @@ final class BookingDepthControllerTest extends TestCase {
 		$schemasSaved = array_map(static fn (array $s): string => $s['schema'], $objectService->saved);
 		self::assertContains('AppointmentSeries', $schemasSaved);
 		self::assertSame(4, count(array_filter($schemasSaved, static fn (string $s): bool => $s === 'Appointment')));
+
+		// The series is active and every occurrence is tagged with its series and zero-based index.
+		$series = array_values(array_filter($objectService->saved, static fn (array $s): bool => $s['schema'] === 'AppointmentSeries'));
+		self::assertSame('active', $series[0]['object']['status']);
+		$occurrences = array_values(array_filter($objectService->saved, static fn (array $s): bool => $s['schema'] === 'Appointment'));
+		self::assertSame([0, 1, 2, 3], array_map(static fn (array $s): int => (int)$s['object']['recurrenceIndex'], $occurrences));
+		foreach ($occurrences as $occurrence) {
+			self::assertSame('series-1', $occurrence['object']['seriesId']);
+		}
 
 	}//end testCreateSeriesGeneratesAppointments()
 

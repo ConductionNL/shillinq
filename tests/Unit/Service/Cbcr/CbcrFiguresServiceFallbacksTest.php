@@ -37,12 +37,15 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\RegisterSlug;
 
 /**
  * The figures service over a standalone entity whose books are unstamped.
  */
 #[CoversClass(CbcrFiguresService::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\CbcrFiguresRefusedException::class)]
 final class CbcrFiguresServiceFallbacksTest extends TestCase {
 	/**
 	 * The in-memory register.

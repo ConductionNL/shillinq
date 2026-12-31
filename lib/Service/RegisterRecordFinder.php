@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,12 +29,13 @@ namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
  * Filtered findAll() over the configured register.
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  */
 class RegisterRecordFinder {
 
@@ -51,7 +52,8 @@ class RegisterRecordFinder {
 	}//end __construct()
 
 	/**
-	 * Every record of a schema matching the filters.
+	 * Every record of a schema matching the filters, as payload arrays (an entity
+	 * row is read through its jsonSerialize()).
 	 *
 	 * @param string              $schema  Schema slug.
 	 * @param array<string,mixed> $filters Equality filters.
@@ -60,10 +62,10 @@ class RegisterRecordFinder {
 	 *
 	 * @throws \Throwable When the ObjectService is unavailable or the query fails.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function find(string $schema, array $filters): array {
-		return $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
+		return ObjectRows::all(rows: $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]));
 	}//end find()
 
 	/**

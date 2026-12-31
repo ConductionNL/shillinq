@@ -16,22 +16,26 @@ namespace OCA\Shillinq\Tests\Unit\Service\Treasury;
 
 use OCA\Shillinq\Service\Treasury\RealisedFxSettlementService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins postRealisedFxOnSettlement() before it is split into named steps.
  *
- * @covers \OCA\Shillinq\Service\Treasury\RealisedFxSettlementService
- * @uses   \OCA\Shillinq\Service\Treasury\RealisedFxSettlementRun
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Treasury\RealisedFxSettlementService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Treasury\RealisedFxSettlementRun::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(ObjectRows::class)]
 final class RealisedFxSettlementRecordsTest extends TestCase {
 
 	/**

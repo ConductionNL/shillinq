@@ -8,7 +8,7 @@
  renders the dropdown plus a help blurb. Single-administratie users see a
  short explainer instead of a useless dropdown (REQ-MA-003).
 
- @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-13
+ @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-13
 -->
 <template>
 	<NcAppContent>
@@ -91,6 +91,6 @@ export default {
 
 .administratie-switcher-page__error {
 	margin: calc(var(--default-grid-baseline, 4px) * 2) 0 0;
-	color: var(--color-error, #d40000);
+	color: var(--color-error-text, #d40000);
 }
 </style>

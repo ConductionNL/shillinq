@@ -35,6 +35,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RelationBothSidesServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RelationLinkServiceInterface;
+use OCA\Shillinq\Kernel\Exception\RelationRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -388,11 +389,16 @@ class RelationController extends Controller {
 	 * @return JSONResponse The response.
 	 */
 	private function refusal(DomainException $exception): JSONResponse {
-		if ($exception->getMessage() === 'Not found') {
+		if ($exception instanceof RelationRefusedException === false) {
+			// Not the services' own refusal: its text is never passed on (REQ-003).
+			return new JSONResponse(['error' => 'The link could not be changed.'], Http::STATUS_CONFLICT);
+		}
+
+		if ($exception->slug === 'relation-not-found') {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse(['error' => $exception->getMessage()], Http::STATUS_CONFLICT);
+		return new JSONResponse(['message' => $exception->getMessage(), 'error' => $exception->slug], Http::STATUS_CONFLICT);
 
 	}//end refusal()
 }//end class

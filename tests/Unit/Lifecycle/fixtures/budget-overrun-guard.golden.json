@@ -14,7 +14,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaskField",
             {
                 "findAll": {
                     "filters": {
@@ -23,7 +23,7 @@
                 }
             },
             "register:shillinq",
-            "schema:Begrotingswijziging",
+            "schema:BudgetAmendment",
             {
                 "findAll": {
                     "filters": {
@@ -48,7 +48,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaskField",
             {
                 "findAll": {
                     "filters": {
@@ -57,7 +57,7 @@
                 }
             },
             "register:shillinq",
-            "schema:Begrotingswijziging",
+            "schema:BudgetAmendment",
             {
                 "findAll": {
                     "filters": {
@@ -82,7 +82,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaskField",
             {
                 "findAll": {
                     "filters": {
@@ -91,7 +91,7 @@
                 }
             },
             "register:shillinq",
-            "schema:Begrotingswijziging",
+            "schema:BudgetAmendment",
             {
                 "findAll": {
                     "filters": {
@@ -116,7 +116,7 @@
         "logs": [],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaskField",
             {
                 "findAll": {
                     "filters": {
@@ -125,7 +125,7 @@
                 }
             },
             "register:shillinq",
-            "schema:Begrotingswijziging",
+            "schema:BudgetAmendment",
             {
                 "findAll": {
                     "filters": {
@@ -160,7 +160,7 @@
         ],
         "calls": [
             "register:shillinq",
-            "schema:Taakveld",
+            "schema:BudgetTaskField",
             {
                 "findAll": {
                     "filters": {

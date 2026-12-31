@@ -30,6 +30,7 @@ use OCA\Shillinq\Kernel\Contracts\InvoiceGenerationServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\InvoicePdfGeneratorInterface;
 use OCA\Shillinq\Request\InvoiceGenerationRequest;
 use OCA\Shillinq\Kernel\Contracts\RecurringInvoiceGeneratorInterface;
+use OCA\Shillinq\Service\HeldPeriodDecision;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -236,17 +237,10 @@ class McpInvoiceTools {
 	 */
 	public function generateRecurring(array $args): array {
 		try {
-			$profile = null;
-			$refusal = $this->loadRefusal(args: $args, schema: 'RecurringInvoiceProfile', id: (string)$args['profileId'], record: $profile);
-			if ($refusal !== null) {
-				return $refusal;
-			}
-
-			if ((string)($profile['status'] ?? '') !== 'active') {
-				return McpResult::error(code: 'conflict', message: 'Only an active recurring-invoice profile generates invoices');
-			}
-
-			return $this->recurring->generateForProfile(profile: $profile);
+			return $this->onProfile(
+				args: $args,
+				run: fn (array $profile): array => $this->generateIfActive(profile: $profile)
+			);
 		} catch (RuntimeException $e) {
 			$this->logger->error('Shillinq MCP: recurring invoice refused', ['exception' => $e->getMessage()]);
 			return McpResult::error(code: 'invalid_arguments', message: 'The recurring-invoice profile cannot generate an invoice');
@@ -254,6 +248,63 @@ class McpInvoiceTools {
 			return $this->failed(action: 'generate', exception: $e);
 		}
 	}//end generateRecurring()
+
+	/**
+	 * Issue or skip one held period of a recurring-invoice profile (`RecurringInvoiceGenerator::decideHeldPeriod`).
+	 *
+	 * @param array<string, mixed> $args Validated arguments: administrationId, profileId, billingPeriod and outcome (issue or skip).
+	 *
+	 * @return array<string, mixed> `{invoice, profile, billingPeriod}` or a structured refusal.
+	 *
+	 * @spec openspec/changes/bounded-catch-up-holds-older-periods/proposal.md
+	 */
+	public function decideHeldPeriod(array $args): array {
+		$decision = new HeldPeriodDecision(billingPeriod: (string)$args['billingPeriod'], issue: (string)$args['outcome'] === 'issue');
+		try {
+			return $this->onProfile(
+				args: $args,
+				run: fn (array $profile): array => $this->recurring->decideHeldPeriod(profile: $profile, decision: $decision)
+			);
+		} catch (RuntimeException $e) {
+			$this->logger->error('Shillinq MCP: held period refused', ['exception' => $e->getMessage()]);
+			return McpResult::error(code: 'conflict', message: 'That period is not held on this recurring-invoice profile');
+		} catch (Throwable $e) {
+			return $this->failed(action: 'decide held period', exception: $e);
+		}
+	}//end decideHeldPeriod()
+
+	/**
+	 * Generate the profile's due invoice, or refuse a profile that is not active.
+	 *
+	 * @param array<string, mixed> $profile The loaded profile.
+	 *
+	 * @return array<string, mixed> The generation result or a conflict.
+	 */
+	private function generateIfActive(array $profile): array {
+		if ((string)($profile['status'] ?? '') !== 'active') {
+			return McpResult::error(code: 'conflict', message: 'Only an active recurring-invoice profile generates invoices');
+		}
+
+		return $this->recurring->generateForProfile(profile: $profile);
+	}//end generateIfActive()
+
+	/**
+	 * Load the recurring-invoice profile the call names, refuse it unless the caller may use it, and run the action on it.
+	 *
+	 * @param array<string, mixed> $args The validated arguments: administrationId and profileId.
+	 * @param callable             $run  Takes the loaded profile and answers the result.
+	 *
+	 * @return array<string, mixed> The refusal, or what the action answered.
+	 */
+	private function onProfile(array $args, callable $run): array {
+		$profile = null;
+		$refusal = $this->loadRefusal(args: $args, schema: 'RecurringInvoiceProfile', id: (string)$args['profileId'], record: $profile);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $run($profile);
+	}//end onProfile()
 
 	/**
 	 * Refuse before anything loads, then load the record and refuse it unless it belongs to the named administration.

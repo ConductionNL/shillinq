@@ -88,6 +88,8 @@ class SourceInvariantScenariosTest extends TestCase
      * Scenario: No source file defines defineStore('object').
      *
      * @return void
+     *
+     * @spec openspec/specs/object-store-retirement/spec.md#scenario-no-source-file-defines-definestore-object
      */
     public function testNoSourceFileDefinesTheRetiredObjectStore(): void
     {
@@ -99,9 +101,63 @@ class SourceInvariantScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: The sanctioned createObjectStore consumer is untouched.
+     *
+     * The change diff is gone, so the check is the lasting state: the budget BBV
+     * mapping store still builds on the library's createObjectStore factory.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/object-store-retirement/spec.md#scenario-the-sanctioned-createobjectstore-consumer-is-untouched
+     */
+    public function testTheBudgetBbvMappingStoreStillBuildsOnCreateObjectStore(): void
+    {
+        $source = (string)file_get_contents(filename: $this->root() . '/src/store/modules/budgetBBVMappingStore.js');
+        $this->assertStringContainsString(needle: "createObjectStore('budget-bbv-mapping'", haystack: $source);
+        $this->assertStringNotContainsString(needle: "defineStore('object'", haystack: $source);
+    }
+
+    /**
+     * Scenario: src/store/modules/object.js no longer exists.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/object-store-retirement/spec.md#scenario-src-store-modules-object-js-no-longer-exists
+     */
+    public function testTheRetiredObjectStoreFileIsGone(): void
+    {
+        $this->assertDirectoryExists(directory: $this->root() . '/src/store/modules');
+        $this->assertFileDoesNotExist(filename: $this->root() . '/src/store/modules/object.js');
+    }
+
+    /**
+     * Scenario: The fixed register passes with exactly one Contract and one RevenueContract.
+     *
+     * @return void
+     */
+    public function testEachContractSlugHasExactlyOneFullDefinition(): void
+    {
+        $declared = ['Contract' => [], 'RevenueContract' => []];
+        foreach (glob($this->root() . '/lib/Settings/register.d/*.json') as $path) {
+            $schemas = $this->register(path: substr($path, strlen($this->root()) + 1))['components']['schemas'] ?? [];
+            foreach (array_keys($declared) as $slug) {
+                $schema = $schemas[$slug] ?? null;
+                if (is_array($schema) === true && isset($schema['type'], $schema['required']) === true) {
+                    $declared[$slug][] = basename($path);
+                }
+            }
+        }
+
+        $this->assertSame(expected: ['contract-lifecycle-management.json'], actual: $declared['Contract']);
+        $this->assertSame(expected: ['bookkeeping-ifrs15-revenue.json'], actual: $declared['RevenueContract']);
+    }
+
+    /**
      * Scenario: No raw fetch remains in the object-store code path.
      *
      * @return void
+     *
+     * @spec openspec/specs/object-store-retirement/spec.md#scenario-no-raw-fetch-remains-in-the-object-store-code-path
      */
     public function testTheStoreEntryHasNoRawFetch(): void
     {
@@ -115,6 +171,8 @@ class SourceInvariantScenariosTest extends TestCase
      * Scenario: Zero PhpOffice references in lib.
      *
      * @return void
+     *
+     * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-zero-phpoffice-references-in-lib
      */
     public function testLibHasNoPhpOfficeReference(): void
     {
@@ -122,6 +180,23 @@ class SourceInvariantScenariosTest extends TestCase
         $this->assertNotSame(expected: [], actual: $classes, message: 'the scan reads lib');
 
         $this->assertSame(expected: [], actual: $this->filesContaining(directory: 'lib', needle: 'PhpOffice', extensions: ['php', 'json']));
+    }
+
+    /**
+     * Scenario: composer.json carries no PhpWord dependency.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-composerjson-carries-no-phpword-dependency
+     */
+    public function testComposerJsonCarriesNoPhpWordDependency(): void
+    {
+        $composer = json_decode((string)file_get_contents($this->root() . '/composer.json'), true);
+
+        $this->assertIsArray(actual: $composer);
+        $this->assertNotSame(expected: [], actual: $composer['require'] ?? [], message: 'the require section is read');
+        $names = array_merge(array_keys($composer['require'] ?? []), array_keys($composer['require-dev'] ?? []));
+        $this->assertNotContains(needle: 'phpoffice/phpword', haystack: $names);
     }
 
     /**
@@ -163,25 +238,25 @@ class SourceInvariantScenariosTest extends TestCase
             }
         }
 
-        $this->assertGreaterThan(expected: 1000, actual: $scanned, message: 'the scan reads lib');
+        $this->assertGreaterThan(minimum: 1000, actual: $scanned, message: 'the scan reads lib');
         $this->assertSame(expected: [], actual: array_values(array_unique($found)));
     }
 
     /**
      * Scenario: The dead fallbackGuard/guard keys no longer appear in the register source.
      *
+     * Both aggregations that carried them are gone: the engine runs neither, and
+     * TransactionSampleService and RateCardResolver do the work (shillinq#4343).
+     *
      * @return void
      */
     public function testTheDeadGuardKeysAreGoneFromTheTwoAggregations(): void
     {
         $base = $this->register(path: 'lib/Settings/shillinq_register.json');
-        $resolveRate = $base['components']['schemas']['RateSchedule']['x-openregister-aggregations']['resolveRate'];
-        $this->assertArrayHasKey(key: 'tierPrecedence', array: $resolveRate, message: 'this is the rate-lookup aggregation');
-        $this->assertArrayNotHasKey(key: 'fallbackGuard', array: $resolveRate);
+        $this->assertArrayNotHasKey(key: 'resolveRate', array: $base['components']['schemas']['RateSchedule']['x-openregister-aggregations']);
+        $this->assertArrayNotHasKey(key: 'steekproef', array: $base['components']['schemas']['GLTransaction']['x-openregister-aggregations']);
 
         $pack = $this->register(path: 'lib/Settings/register.d/add-shillinq-rekenkamer-audit-pack.json');
-        $steekproef = $pack['components']['schemas']['GLTransaction']['x-openregister-aggregations']['steekproef'];
-        $this->assertArrayHasKey(key: 'filter', array: $steekproef, message: 'this is the sample aggregation');
-        $this->assertArrayNotHasKey(key: 'guard', array: $steekproef);
+        $this->assertArrayNotHasKey(key: 'steekproef', array: $pack['components']['schemas']['GLTransaction']['x-openregister-aggregations']);
     }
 }

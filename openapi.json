@@ -552,6 +552,10 @@
             "description": "A customer ends their own subscription from the portal."
         },
         {
+            "name": "portal-purchase-order-acknowledge",
+            "description": "A supplier acknowledges a purchase order from the portal."
+        },
+        {
             "name": "portal-withdrawal",
             "description": "A consumer withdraws from an appointment booked online, from the portal or a signed link."
         },
@@ -1943,6 +1947,72 @@
                                 "schema": {}
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/appointments/{appointmentId}": {
+            "delete": {
+                "operationId": "appointment-cancel",
+                "summary": "DELETE /api/v1/appointments/{appointmentId}",
+                "description": "DELETE /api/v1/appointments/{appointmentId}. Cancel an appointment under the cancellation terms recorded on it. The refund is calculated from those terms and paid from the appointment's deposit when a payment provider is connected; its status is `pending`, `processed` or `failed`. The caller is recorded as `cancelledBy`. A second cancellation answers 409. Needs a signed-in Nextcloud user with access to the appointment's administration.",
+                "tags": [
+                    "booking-depth"
+                ],
+                "parameters": [
+                    {
+                        "name": "appointmentId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Appointment id (path parameter).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reason",
+                        "in": "query",
+                        "required": false,
+                        "description": "Why the appointment is cancelled: customer_request (default), double_booked, schedule_conflict, payment_issue, no_show or other.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The appointment is cancelled: `{appointmentId, cancelledAt, cancelledReason, refundAmount, refundStatus, cancelledBy}`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
                     }
                 }
             }
@@ -7773,6 +7843,116 @@
                 }
             }
         },
+        "/icp/periodicity/status": {
+            "get": {
+                "operationId": "icp-periodicity-status",
+                "summary": "Return the ICP filing periodicity in force on a date (REQ-ICP-002)",
+                "description": "Return the ICP filing periodicity in force on a date, with the active switch and whether going back to quarterly filing is offered (REQ-ICP-002). Query parameters: - administration_id (required) administration scope. - date (optional) Y-m-d, today when absent. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "icp"
+                ],
+                "parameters": [
+                    {
+                        "name": "administration_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "The administration id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "description": "The date (Y-m-d), today when absent.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/icp/periodicity/revert": {
+            "post": {
+                "operationId": "icp-revert-periodicity",
+                "summary": "Go back to quarterly ICP filing from 1 January of a year (REQ-ICP-002)",
+                "description": "Go back to quarterly ICP filing from 1 January of a year, after the bookkeeper confirms (REQ-ICP-002). Refused (409) when going back is not offered for that year. Body parameters: - administration_id (required) administration scope. - year (required) the year quarterly filing starts again. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "icp"
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "administration_id": {
+                                        "description": "The administration id."
+                                    },
+                                    "year": {
+                                        "description": "The year quarterly filing starts again."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/icp/reconcile": {
             "get": {
                 "operationId": "icp-reconcile",
@@ -8763,6 +8943,61 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/leases/audit-pack": {
+            "get": {
+                "operationId": "lease-audit-pack-export",
+                "summary": "Export the audit pack of a lease",
+                "description": "Export the audit pack of a lease as a JSON download. Query parameters: lease_id and administration_id, both required. An administration the caller is not a member of, and a lease outside it, are both answered \"not found\" (ADR-005). The export is recorded on the audit trail before it is handed over; when it cannot be recorded nothing is exported. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "lease"
+                ],
+                "parameters": [
+                    {
+                        "name": "lease_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "administration_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The audit pack index as a JSON download.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }
@@ -10860,6 +11095,49 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/portal/purchase-orders/acknowledge": {
+            "post": {
+                "operationId": "portal-purchase-order-acknowledge-acknowledge",
+                "summary": "Acknowledge a purchase order sent to the supplier",
+                "description": "Acknowledge a purchase order sent to the supplier. Portaliq forwards `POST /apps/shillinq/api/portal/purchase-orders/acknowledge` with `{\"orderId\": \"<uuid>\"}` and the signed assertion header. Response contract: 200 `{status: acknowledged}`; 401 missing or invalid assertion; 403 the assertion does not allow acknowledging this order (one body for every reason, no existence oracle); 409 the order cannot be acknowledged in its current state; 502 on a downstream failure, never with internals. Rate limit: 20 calls a minute per address. Public: it needs no login.",
+                "tags": [
+                    "portal-purchase-order-acknowledge"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "502": {
+                        "description": "A downstream service failed; the body names no internals.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     }
                 }
             }
@@ -17063,6 +17341,163 @@
                     },
                     "502": {
                         "description": "The accounting source could not be read."
+                    }
+                }
+            }
+        },
+        "/recurring-invoice-profiles/{profileId}/held-periods/{billingPeriod}": {
+            "post": {
+                "operationId": "held-period-decide",
+                "summary": "Issue or skip one held period of a recurring-invoice profile",
+                "description": "Issue or skip one missed period a scheduled run held on the profile. POST /api/recurring-invoice-profiles/{profileId}/held-periods/{billingPeriod}. Body: { decision }. Needs a signed-in Nextcloud user with access to the profile's administration.",
+                "tags": [
+                    "held-period"
+                ],
+                "parameters": [
+                    {
+                        "name": "profileId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The RecurringInvoiceProfile id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "billingPeriod",
+                        "in": "path",
+                        "required": true,
+                        "description": "The held period key (YYYY-MM).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "decision"
+                                ],
+                                "properties": {
+                                    "decision": {
+                                        "type": "string",
+                                        "enum": [
+                                            "issue",
+                                            "skip"
+                                        ],
+                                        "description": "Issue the held period's invoice, or skip the period."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/recurring-invoice-profiles/{profileId}/held-periods": {
+            "post": {
+                "operationId": "held-period-decide-named",
+                "summary": "Issue or skip one held period named in the body",
+                "description": "Same as the path form, with the period in the body, for the profile detail's form action. POST /api/recurring-invoice-profiles/{profileId}/held-periods. Body: { billingPeriod, decision }.",
+                "tags": [
+                    "held-period"
+                ],
+                "parameters": [
+                    {
+                        "name": "profileId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The RecurringInvoiceProfile id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "billingPeriod",
+                                    "decision"
+                                ],
+                                "properties": {
+                                    "billingPeriod": {
+                                        "type": "string",
+                                        "pattern": "^\\d{4}-\\d{2}$",
+                                        "description": "The held period key (YYYY-MM)."
+                                    },
+                                    "decision": {
+                                        "type": "string",
+                                        "enum": [
+                                            "issue",
+                                            "skip"
+                                        ],
+                                        "description": "Issue the held period's invoice, or skip the period."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }

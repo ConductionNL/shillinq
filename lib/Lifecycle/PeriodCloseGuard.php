@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -53,6 +53,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Lifecycle precondition guards for the period-close feature.
@@ -60,7 +61,7 @@ use OCA\Shillinq\Support\Cents;
  * Referenced from the bookkeeping-period-close register fragment:
  * GLTransaction.post.preconditions and PeriodClose.{close,reopen}.preconditions.
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-3
  */
 class PeriodCloseGuard {
 	/**
@@ -112,7 +113,7 @@ class PeriodCloseGuard {
 	 *
 	 * @return bool True when the posting may proceed.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-4
 	 */
 	public function periodOpen(array|string $transaction): bool {
 		try {
@@ -164,7 +165,7 @@ class PeriodCloseGuard {
 	 *
 	 * @return bool True when the period's trial balance verifies.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function trialBalanceVerifies(array|string $period): bool {
 		try {
@@ -282,7 +283,7 @@ class PeriodCloseGuard {
 	 *
 	 * @return bool True when the period may transition to closed.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-3
 	 */
 	public function mandatoryChecklistResolved(array|string $period): bool {
 		try {
@@ -394,7 +395,7 @@ class PeriodCloseGuard {
 	 *
 	 * @return bool True when the reopen may proceed.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-3
 	 */
 	public function closeReasonSupplied(array|string $period): bool {
 		try {
@@ -525,18 +526,7 @@ class PeriodCloseGuard {
 	 * @return array<string,mixed> The row's data, or [] when it has none.
 	 */
 	private function asArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$out = $row->jsonSerialize();
-			if (is_array($out) === true) {
-				return $out;
-			}
-		}
-
-		return [];
+		return (ObjectRows::payload($row) ?? []);
 	}//end asArray()
 
 	/**

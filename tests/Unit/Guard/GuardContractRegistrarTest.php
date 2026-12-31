@@ -30,11 +30,10 @@ use OCA\Shillinq\Kernel\Contracts\DBAScoreCalculatorInterface;
 use OCA\Shillinq\Kernel\Contracts\UrencriteriumYearGuardInterface;
 use OCA\Shillinq\Kernel\Contracts\UrenDagregistratieGuardInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Guard\GuardContractRegistrar
- */
+#[CoversClass(\OCA\Shillinq\Guard\GuardContractRegistrar::class)]
 final class GuardContractRegistrarTest extends TestCase {
 	public function testEachGuardContractIsBoundToItsGuard(): void {
 		$aliases = [];

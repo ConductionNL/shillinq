@@ -10,7 +10,7 @@
  universal-list-widget (columns + :rows + #cell-* slots + empty-label);
  the type/status/filed-date filters and the upload action are unchanged.
 
- @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-22
+ @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-22
  @spec openspec/specs/list-views-cndatatable/spec.md
 -->
 <template>
@@ -255,6 +255,6 @@ export default {
 }
 
 .wbso-documents__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

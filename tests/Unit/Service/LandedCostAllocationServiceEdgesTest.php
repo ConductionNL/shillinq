@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * LandedCostAllocationService edge-case tests.
@@ -46,6 +47,7 @@ use RuntimeException;
 #[UsesClass(GlAdjustmentPosting::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(ObjectRows::class)]
 final class LandedCostAllocationServiceEdgesTest extends TestCase {
 
 	/**
@@ -322,8 +324,7 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 	 */
 	public function testConfiguredAccountsAndEntityRows(): void {
 		$os = new InMemoryObjectServiceStub(
-			data: ['StockMove' => [$this->move(id: 'mv-1', itemId: 'IT-1', quantity: 2.0, unitCost: 4.0)]],
-			findAllRendersEntities: true
+			data: ['StockMove' => [$this->move(id: 'mv-1', itemId: 'IT-1', quantity: 2.0, unitCost: 4.0)]]
 		);
 		$service = $this->makeService(
 			objectService: $os,

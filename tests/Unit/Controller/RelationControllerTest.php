@@ -129,7 +129,10 @@ class RelationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $linked->getStatus());
 		$this->assertSame('petra', $linked->getData()['payeeLink']['confirmedBy']);
 
-		$this->assertSame(Http::STATUS_CONFLICT, $this->controller('boekhouder', ['customerId' => 'c-oost', 'payeeId' => 'p-zuid'])->link()->getStatus());
+		$refused = $this->controller('boekhouder', ['customerId' => 'c-oost', 'payeeId' => 'p-zuid'])->link();
+		$this->assertSame(Http::STATUS_CONFLICT, $refused->getStatus());
+		$this->assertSame(['message', 'error'], array_keys($refused->getData()));
+		$this->assertStringStartsWith('relation-', $refused->getData()['error']);
 		$this->assertSame(['dismissed' => true], $this->controller('boekhouder', ['customerId' => 'c-noord', 'payeeId' => 'p-noord'])->dismiss()->getData());
 		$this->assertSame(['unlinked' => true], $this->controller('boekhouder')->unlink('c-zuid')->getData());
 	}

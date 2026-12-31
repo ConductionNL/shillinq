@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -47,7 +47,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * x-openregister-lifecycle transitions.vaststellen.requires as
  * OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard::canVaststellen.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
  */
 class BegrotingswijzigingGuard {
 	/**
@@ -76,7 +76,7 @@ class BegrotingswijzigingGuard {
 	 *
 	 * @return bool True when the wijziging may be vastgesteld.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-26
 	 */
 	public function canVaststellen(string $wijzigingId, ?array $object = null): bool {
 		try {
@@ -112,14 +112,11 @@ class BegrotingswijzigingGuard {
 			return null;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			$register = 'shillinq';
-		}
+		$register = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
-			->setSchema('Begrotingswijziging')
+			->setSchema('BudgetAmendment')
 			->findAll(['filters' => ['id' => $wijzigingId]]));
 
 		foreach ($rows as $row) {

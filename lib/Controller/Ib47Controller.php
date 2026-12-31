@@ -23,10 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\Ib47BatchServiceInterface;
+use OCA\Shillinq\Kernel\Exception\Ib47RefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -141,8 +141,9 @@ class Ib47Controller extends Controller {
 
 		try {
 			$batch = $this->batches->prepare(administrationId: $administrationId, taxYear: $taxYear);
-		} catch (InvalidArgumentException $exception) {
-			return new JSONResponse(['error' => $exception->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (Ib47RefusedException $exception) {
+			// Only the service's own refusals, worded for the caller, reach the response (REQ-003).
+			return new JSONResponse(['message' => $exception->getMessage(), 'error' => $exception->slug], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse($batch);

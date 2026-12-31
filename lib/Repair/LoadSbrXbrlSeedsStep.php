@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-sbr-xbrl-reporting/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-sbr-xbrl-reporting/tasks.md#task-13
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Idempotently seeds XBRLTaxonomy / SBRDocumentType / XBRLMapping fixtures from the change fragment.
  *
- * @spec openspec/changes/bookkeeping-sbr-xbrl-reporting/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-sbr-xbrl-reporting/tasks.md#task-13
  *
  * @SuppressWarnings(PHPMD.CyclomaticComplexity) Pre-existing debt (issue
  *     #506): inherent branch complexity in this domain logic; deferred
@@ -98,7 +98,7 @@ class LoadSbrXbrlSeedsStep implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-sbr-xbrl-reporting/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-sbr-xbrl-reporting/tasks.md#task-13
 	 */
 	public function getName(): string {
 		return 'Seed SBR / XBRL example records (bookkeeping-sbr-xbrl-reporting)';
@@ -117,7 +117,7 @@ class LoadSbrXbrlSeedsStep implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-sbr-xbrl-reporting/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-sbr-xbrl-reporting/tasks.md#task-13
 	 */
 	public function run(IOutput $output): void {
 		$output->info('Seeding XBRLTaxonomy / SBRDocumentType / XBRLMapping example records...');

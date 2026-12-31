@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -109,7 +109,7 @@ class VatLineStamper {
 	 *
 	 * @return string The tariff code, empty when the line names none.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function saleTariff(array $line): string {
 		$category = strtoupper(trim((string)($line['vatCategory'] ?? '')));
@@ -133,7 +133,7 @@ class VatLineStamper {
 	 *
 	 * @return string The tariff code, empty when the line names none.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function purchaseTariff(array $line): string {
 		$code = trim((string)($line['taxCode'] ?? ''));
@@ -149,7 +149,7 @@ class VatLineStamper {
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function stamp(string $code, string $kind, bool $purchase): array {
 		if ($code === '') {
@@ -180,7 +180,7 @@ class VatLineStamper {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	private function boxFor(array $tariff, string $kind, bool $purchase, string $code): string {
 		$section = (string)($tariff['section'] ?? '');
@@ -207,7 +207,7 @@ class VatLineStamper {
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function stampOwed(string $code): array {
 		$stamp = ['vatTariffCode' => $code, 'vatAmountKind' => 'vat'];
@@ -225,7 +225,7 @@ class VatLineStamper {
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function reverseChargeRate(): ?float {
 		return $this->ratePercentage(code: self::REVERSE_CHARGE_RATE_TARIFF);
@@ -239,7 +239,7 @@ class VatLineStamper {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function isReverseCharge(string $code): bool {
 		return (($this->tariff(code: $code)['reverseCharge'] ?? false) === true);
@@ -257,7 +257,7 @@ class VatLineStamper {
 	 *
 	 * @return float|null The percentage, null when the line is not reverse-charged or no rate is known.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function selfAssessedRate(array $line): ?float {
 		if ($this->isReverseCharge(code: $this->purchaseTariff(line: $line)) === false) {
@@ -278,13 +278,32 @@ class VatLineStamper {
 	}//end selfAssessedRate()
 
 	/**
+	 * The VAT, in cents, the buyer self-assesses on a reverse-charged line (design D1).
+	 *
+	 * @param array<string,mixed> $line      The APInvoice line.
+	 * @param int                 $baseCents The line's base in cents.
+	 *
+	 * @return float|null The cents, null when the line is not reverse-charged or no rate is known.
+	 *
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
+	 */
+	public function selfAssessedVatCents(array $line, int $baseCents): ?float {
+		$rate = $this->selfAssessedRate(line: $line);
+		if ($rate === null) {
+			return null;
+		}
+
+		return (float)$this->vatCents(baseCents: $baseCents, rate: $rate);
+	}//end selfAssessedVatCents()
+
+	/**
 	 * The statutory percentage of a tariff, null when there is no record.
 	 *
 	 * @param string $code The tariff code.
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function ratePercentage(string $code): ?float {
 		$tariff = $this->tariff(code: $code);
@@ -303,7 +322,7 @@ class VatLineStamper {
 	 *
 	 * @return float|null Null when the rate is not a number.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function vatCents(int $baseCents, mixed $rate): ?float {
 		$percentage = $this->percentage(rate: $rate);
@@ -327,7 +346,7 @@ class VatLineStamper {
 	 *
 	 * @return array<string, int> VAT cents per tariff code.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function splitVat(array $groups, int $totalCents): array {
 		if ($groups === [] && $totalCents === 0) {

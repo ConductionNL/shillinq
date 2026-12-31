@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-provincies-bbv-variant/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-provincies-bbv-variant/tasks.md#task-15
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ namespace OCA\Shillinq\Guard;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -55,9 +55,11 @@ use OCA\Shillinq\Util\ObjectIdentifier;
  * conflicting re-assignment denies the save. Lines without a programmaStructure
  * always pass (ordinary GL postings are never affected).
  *
- * @spec openspec/changes/bookkeeping-provincies-bbv-variant/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-provincies-bbv-variant/tasks.md#task-15
  */
 class ProgrammaLinkGuard {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * The seven canonical BBV provincie programmes (design D3 / REQ-BBL-002).
@@ -89,15 +91,6 @@ class ProgrammaLinkGuard {
 	}//end __construct()
 
 	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
-
-	/**
 	 * Save precondition for the GLLine schema (BBV provincie programme rules).
 	 *
 	 * Returns true when the line may be saved. Lines whose programmaStructure is
@@ -110,7 +103,7 @@ class ProgrammaLinkGuard {
 	 *
 	 * @return bool True when the GL line may be saved.
 	 *
-	 * @spec openspec/changes/bookkeeping-provincies-bbv-variant/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-provincies-bbv-variant/tasks.md#task-15
 	 */
 	public function validateOnSave(array $glLine): bool {
 		try {

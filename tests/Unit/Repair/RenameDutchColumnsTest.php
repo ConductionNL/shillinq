@@ -26,6 +26,7 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,8 @@ use Psr\Log\LoggerInterface;
  * English column when both exist, and refuses when two Dutch columns would
  * land in one English column. A statement that fails leaves its column as
  * it was; a lookup that fails skips the run.
- *
- * @covers \OCA\Shillinq\Repair\RenameDutchColumns
  */
+#[CoversClass(\OCA\Shillinq\Repair\RenameDutchColumns::class)]
 final class RenameDutchColumnsTest extends TestCase {
 
 	/**

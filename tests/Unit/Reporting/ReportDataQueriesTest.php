@@ -25,6 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use JsonSerializable;
 use OCA\Shillinq\Reporting\Generator\TrialBalanceReportGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,12 +35,12 @@ use RuntimeException;
 /**
  * Shared report data access, seen through TrialBalanceReportGenerator.
  *
- * @covers \OCA\Shillinq\Reporting\Generator\TrialBalanceReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\ReportDataTrait
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\TrialBalanceReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\ReportDataTrait::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
 final class ReportDataQueriesTest extends TestCase {
 
 	/**

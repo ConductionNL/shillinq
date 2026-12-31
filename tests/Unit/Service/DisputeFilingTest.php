@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\DisputeFiling;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The resolution notes of a filed dispute.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\DisputeFiling
  */
+#[CoversClass(\OCA\Shillinq\Service\DisputeFiling::class)]
 final class DisputeFilingTest extends TestCase {
 
 	/**

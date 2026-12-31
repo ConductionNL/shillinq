@@ -30,28 +30,31 @@ use OCA\Shillinq\Service\VATReturnService;
 use OCA\Shillinq\Tests\Unit\Service\Support\CallbackTransitionRunner;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The Dutch VAT return, its SBR submission and the ICP return refuse a Belgian administration.
  *
- * @covers \OCA\Shillinq\Service\VATReturnService
- * @covers \OCA\Shillinq\Service\IcpService
- * @uses   \OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction
- * @uses   \OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException
- * @uses   \OCA\Shillinq\Service\IcpCalculator
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\Vat\VatLineStamper
- * @uses   \OCA\Shillinq\Service\Vat\VatReturnBox
- * @uses   \OCA\Shillinq\Service\VatReturnScope
  *
  * @spec openspec/changes/archive/2026-11-24-ledger-foreign-legislation/specs/bookkeeping-multi-administratie/spec.md
- * @uses \OCA\Shillinq\Service\Icp\IcpInvoiceSupplies
- * @uses \OCA\Shillinq\Service\Vat\VatFiscalUnityResolver
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Service\VATReturnService::class)]
+#[CoversClass(\OCA\Shillinq\Service\IcpService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException::class)]
+#[UsesClass(\OCA\Shillinq\Service\IcpCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatLineStamper::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatReturnBox::class)]
+#[UsesClass(\OCA\Shillinq\Service\VatReturnScope::class)]
+#[UsesClass(\OCA\Shillinq\Service\Icp\IcpInvoiceSupplies::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatFiscalUnityResolver::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatReturnScan::class)]
 final class DutchOutputsRefuseOtherJurisdictionsTest extends TestCase {
 
 	/**

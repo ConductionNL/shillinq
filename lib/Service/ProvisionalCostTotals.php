@@ -69,7 +69,7 @@ final class ProvisionalCostTotals {
 	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md#req-wmo-002
 	 */
 	public function add(array $record): void {
-		$componenten = (array)($record['componenten'] ?? []);
+		$componenten = (array)($record['components'] ?? []);
 		foreach (array_keys($this->components) as $component) {
 			$this->components[$component] += (float)($componenten[$component] ?? 0);
 		}

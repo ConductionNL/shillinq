@@ -25,15 +25,21 @@ namespace OCA\Shillinq\Tests\Unit\Service\Payout;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Payout\PayoutMatchingService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each payout line is matched to the request, deposit or web shop invoice it paid.
  *
- * @covers \OCA\Shillinq\Service\Payout\PayoutMatchingService
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.2
  */
+#[CoversClass(\OCA\Shillinq\Service\Payout\PayoutMatchingService::class)]
+#[UsesClass(RegisterSlug::class)]
+#[UsesClass(ObjectRows::class)]
 final class PayoutMatchingServiceTest extends TestCase {
 
 	/**

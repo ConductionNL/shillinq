@@ -80,6 +80,7 @@ construction (line aggregation, totals, rate snapshot) to the existing
 @e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testNonTAndMBillingModelIs422, tests/Unit/Controller/BillingIntakeControllerTest.php::testOtherRuntimeExceptionMapsTo422 (phpunit)
 
 #### Scenario: Empty or malformed batch is rejected
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testEmptyEntriesIs400 (phpunit)
 - GIVEN a batch with an empty `entries` array or a missing `batchId`
 - WHEN the batch is ingested
 - THEN the endpoint MUST respond `400`

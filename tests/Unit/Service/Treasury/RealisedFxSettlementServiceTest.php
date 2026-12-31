@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ar-billing-completeness/specs/bookkeeping-multi-currency/spec.md
+ * @spec openspec/specs/bookkeeping-multi-currency/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -326,6 +326,8 @@ final class RealisedFxSettlementServiceTest extends TestCase {
 	 * A functional-currency (EUR) invoice has no FX exposure — nothing posts.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-currency/spec.md#scenario-missing-rate-or-same-currency-settlement-posts-nothing-and-never-blocks-the-payment
 	 */
 	public function testFunctionalCurrencyInvoicePostsNothing(): void {
 		$report = $this->service->postRealisedFxOnSettlement(

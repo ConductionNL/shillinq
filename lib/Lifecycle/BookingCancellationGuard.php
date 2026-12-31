@@ -36,14 +36,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-16
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -53,9 +53,11 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the cancellation (CWE-863).
  *
- * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-16
  */
 class BookingCancellationGuard {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * Invoice states from which a reversing credit note may still be issued.
@@ -96,7 +98,7 @@ class BookingCancellationGuard {
 	 *
 	 * @return bool True when the cancellation may proceed and a CreditNote materialise.
 	 *
-	 * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-27
+	 * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-27
 	 */
 	public function canCancel(string $orderId, ?array $object = null): bool {
 		try {
@@ -220,7 +222,7 @@ class BookingCancellationGuard {
 	 *
 	 * @return array<string,mixed> The CreditNote field map.
 	 *
-	 * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-16
 	 */
 	public function buildReversingCreditNote(array $invoice, string $creditDate, string $reason): array {
 		return [
@@ -248,7 +250,7 @@ class BookingCancellationGuard {
 	 *
 	 * @return bool True when an automatic refund must be initiated.
 	 *
-	 * @spec openspec/changes/bookings-deposit-to-invoice/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookings-deposit-to-invoice/tasks.md#task-17
 	 */
 	public function shouldAutoRefundDeposit(?array $deposit): bool {
 		if ($deposit === null) {
@@ -281,15 +283,6 @@ class BookingCancellationGuard {
 
 		return $existing !== null;
 	}//end creditNoteExistsFor()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Find a single record by exact-match filters in the configured register.

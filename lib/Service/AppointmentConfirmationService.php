@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\AppointmentConfirmationServiceInterface;
-use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCA\Shillinq\Util\ObjectRows;
 use OCA\Shillinq\Util\TokenValidator;
@@ -48,6 +48,8 @@ use Throwable;
  * Service implementing the appointment confirmation workflow.
  */
 class AppointmentConfirmationService implements AppointmentConfirmationServiceInterface {
+
+	use ReadsRegisterSlug;
 	/**
 	 * Status of a freshly created, self-booked appointment.
 	 *
@@ -91,15 +93,6 @@ class AppointmentConfirmationService implements AppointmentConfirmationServiceIn
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
 
 	/**
 	 * Resolve OpenRegister's ObjectService, or null when OR is unavailable (T1).

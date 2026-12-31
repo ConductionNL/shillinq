@@ -34,7 +34,9 @@ use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\WidgetServiceInterface;
+use OCA\Shillinq\Support\ReadsRegisterSlug;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -54,6 +56,8 @@ use Psr\Log\LoggerInterface;
  * domain logic; deferred pending a dedicated refactor.
  */
 class WidgetService implements WidgetServiceInterface {
+
+	use ReadsRegisterSlug;
 
 	/**
 	 * The widget payload fields read as trimmed strings.
@@ -76,15 +80,6 @@ class WidgetService implements WidgetServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Return the configured register slug, falling back to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function getRegisterSlug(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end getRegisterSlug()
-
-	/**
 	 * Resolve OR's ObjectService, or null when OpenRegister is unavailable.
 	 *
 	 * @return object|null
@@ -100,25 +95,6 @@ class WidgetService implements WidgetServiceInterface {
 			return null;
 		}
 	}//end getObjectService()
-
-	/**
-	 * Normalise an OR record to an array.
-	 *
-	 * @param mixed $record The record (object or array).
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function toArray(mixed $record): ?array {
-		if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
-			$record = $record->jsonSerialize();
-		}
-
-		if (is_array($record) === false) {
-			return null;
-		}
-
-		return $record;
-	}//end toArray()
 
 	/**
 	 * List public-safe services for a business (REQ-WSW-001).
@@ -145,7 +121,7 @@ class WidgetService implements WidgetServiceInterface {
 
 		$result = [];
 		foreach ($services as $service) {
-			$service = $this->toArray(record: $service);
+			$service = ObjectRows::serialised(record: $service);
 			if ($service === null || (bool)($service['isPublic'] ?? false) === false) {
 				continue;
 			}
@@ -431,24 +407,55 @@ class WidgetService implements WidgetServiceInterface {
 	 * @return array<string,mixed> The response.
 	 */
 	private function storeAppointment(object $objectService, array $request): array {
-		$appointment = $this->appointmentRecord(request: $request);
+		$appointment = $this->stampedAppointment(objectService: $objectService, request: $request);
 		try {
-			$saved = $objectService->saveObject(
-				object: $appointment,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: 'Appointment')),
-				_rbac: false
-			);
+			$saved = ObjectRows::serialised(record: $this->saveAppointment(objectService: $objectService, appointment: $appointment));
 		} catch (\Throwable $e) {
-			$context = ['exception' => $e->getMessage(), 'administrationId' => $request['administrationId']];
-			$this->logger->error('WidgetService: appointment save failed', $context);
+			$this->logger->error(
+				'WidgetService: appointment save failed',
+				['exception' => $e->getMessage(), 'administrationId' => $request['administrationId']]
+			);
 			return ['code' => 500, 'error' => 'create_failed'];
 		}
 
-		$saved = $this->toArray(record: $saved);
 		$this->invalidateSlots(request: $request);
 
 		return $this->createdResponse(saved: $saved, appointment: $appointment);
 	}//end storeAppointment()
+
+	/**
+	 * The appointment record, carrying the active cancellation policy when one is defined.
+	 *
+	 * @param object              $objectService The OpenRegister object service.
+	 * @param array<string,mixed> $request       The validated request.
+	 *
+	 * @return array<string,mixed> The record to save.
+	 */
+	private function stampedAppointment(object $objectService, array $request): array {
+		$policy = $this->policySnapshot(objectService: $objectService, administrationId: $request['administrationId']);
+		$record = $this->appointmentRecord(request: $request);
+		if ($policy === null) {
+			return $record;
+		}
+
+		return $record + ['appliedPolicy' => $policy];
+	}//end stampedAppointment()
+
+	/**
+	 * Save one appointment record in the register.
+	 *
+	 * @param object              $objectService The OpenRegister object service.
+	 * @param array<string,mixed> $appointment   The appointment record.
+	 *
+	 * @return mixed What the object service saved.
+	 */
+	private function saveAppointment(object $objectService, array $appointment): mixed {
+		return $objectService->saveObject(
+			object: $appointment,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: 'Appointment')),
+			_rbac: false
+		);
+	}//end saveAppointment()
 
 	/**
 	 * Invalidate the cached slots of the booked date so the next read updates.
@@ -492,6 +499,22 @@ class WidgetService implements WidgetServiceInterface {
 			'status' => 'pending_confirmation',
 		] + $this->customerFields(request: $request) + ['source' => 'widget'];
 	}//end appointmentRecord()
+
+	/**
+	 * A snapshot of the administration's active global cancellation policy, so a
+	 * later policy change leaves the appointment alone; null when none is defined.
+	 *
+	 * @param object $objectService The OpenRegister object service.
+	 * @param string $administrationId The administration the appointment belongs to.
+	 *
+	 * @return array<string,mixed>|null The snapshot, null without a policy.
+	 */
+	private function policySnapshot(object $objectService, string $administrationId): ?array {
+		return (new CancellationPolicySnapshot(registerSlug: RegisterSlug::fromConfig(config: $this->appConfig)))->forAdministration(
+			objectService: $objectService,
+			administrationId: $administrationId
+		);
+	}//end policySnapshot()
 
 	/**
 	 * The write-only customer fields; an empty phone or note is stored as null.
@@ -666,7 +689,7 @@ class WidgetService implements WidgetServiceInterface {
 	 * @return array<string,mixed>|null The service row, or null when not bookable.
 	 */
 	private function bookableRow(mixed $record, string $administrationId): array|null {
-		$row = $this->toArray(record: $record);
+		$row = ObjectRows::serialised(record: $record);
 		if ($row === null) {
 			return null;
 		}

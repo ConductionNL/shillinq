@@ -23,10 +23,12 @@ namespace OCA\Shillinq\Tests\Unit\Service\Sales;
 use OCA\Shillinq\Service\Sales\InvoiceParties;
 use OCA\Shillinq\Service\Sales\QuickDraftInvoiceService;
 use OCA\Shillinq\Kernel\Exception\QuickDraftRefusedException;
+use OCA\Shillinq\Service\PaymentTerm;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Standards\RuleEngine;
 use OCA\Shillinq\Standards\Violation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 
@@ -49,6 +51,13 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	 * @var list<string>
 	 */
 	private array $suffixes = ['a1b2c3d4'];
+
+	/**
+	 * The default payment term setting the service reads, empty when unset.
+	 *
+	 * @var string
+	 */
+	private string $defaultTerm = '';
 
 	/**
 	 * The service over a store with one customer in each of two administrations.
@@ -95,8 +104,22 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(fn (): string => (string)array_shift($this->suffixes));
 
-		return new QuickDraftInvoiceService(objectService: $this->store, registerLocation: $settings, random: $random, parties: new InvoiceParties());
+		return new QuickDraftInvoiceService(objectService: $this->store, registerLocation: $settings, random: $random, parties: new InvoiceParties(), paymentTerm: $this->paymentTerm());
 	}//end service()
+
+	/**
+	 * The default payment term over an app config holding $this->defaultTerm.
+	 *
+	 * @return PaymentTerm
+	 */
+	private function paymentTerm(): PaymentTerm {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default=''): string => ($key === PaymentTerm::CONFIG_KEY ? $this->defaultTerm : $default)
+		);
+
+		return new PaymentTerm(appConfig: $appConfig);
+	}//end paymentTerm()
 
 	/**
 	 * A valid request.
@@ -124,9 +147,12 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 
 	/**
 	 * The server computes the totals and ignores totals, number, state and
-	 * administration sent by the browser.
+	 * administration sent by the browser. The reference and each line's GL
+	 * account are kept on the draft.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md#scenario-the-reference-and-gl-account-survive-the-save
 	 */
 	public function testTheServerTotalsNumbersAndStampsTheDraft(): void {
 		$invoice = $this->service()->draft(
@@ -249,6 +275,17 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	}//end testTheCustomersPaymentTermDaysSetTheDueDate()
 
 	/**
+	 * A customer's own paymentTermDays wins over the default payment term setting.
+	 *
+	 * @return void
+	 */
+	public function testTheCustomersOwnTermWinsOverTheConfiguredDefault(): void {
+		$this->defaultTerm = '14';
+		$invoice = $this->service(customer: ['paymentTermDays' => 7])->draft(administrationId: 'adm-1', request: self::request());
+		$this->assertSame('2026-10-28', $invoice['dueDate']);
+	}//end testTheCustomersOwnTermWinsOverTheConfiguredDefault()
+
+	/**
 	 * A number already used in the administration is not reused.
 	 *
 	 * @return void
@@ -263,10 +300,46 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	}//end testATakenNumberIsNotReused()
 
 	/**
+	 * Two hours of consulting become one invoice line in `invoiceLines`, and the
+	 * empty line is dropped; the payload has no `lines` key (REQ-IQD-006).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md#scenario-a-consultancy-drafts-two-hours-of-work
+	 */
+	public function testAConsultancyDraftsTwoHoursOfWork(): void {
+		$invoice = $this->service()->draft(
+			administrationId: 'adm-1',
+			request: self::request(
+				['lines' => [
+					['description' => ' Consulting ', 'quantity' => 2, 'unitPrice' => 100, 'vatRate' => 21],
+					['description' => '', 'quantity' => 1, 'unitPrice' => 0, 'vatRate' => 21],
+				]]
+			)
+		);
+
+		$this->assertCount(1, $invoice['invoiceLines']);
+		$line = $invoice['invoiceLines'][0];
+		$this->assertSame('1', $line['lineId']);
+		$this->assertSame('Consulting', $line['itemName']);
+		$this->assertSame(100.0, (float)$line['netPrice']);
+		$this->assertSame(200.0, (float)$line['netAmount']);
+		$this->assertSame(21.0, (float)$line['vatRate']);
+		$this->assertSame('S', $line['vatCategory']);
+		$this->assertSame('C62', $line['unitCode']);
+		$this->assertArrayNotHasKey('lines', $invoice);
+		$this->assertSame(200.0, (float)$invoice['netAmount']);
+		$this->assertSame(42.0, (float)$invoice['vatAmount']);
+		$this->assertSame(242.0, (float)$invoice['grossAmount']);
+	}//end testAConsultancyDraftsTwoHoursOfWork()
+
+	/**
 	 * OpenRegister drops an undeclared property, so every key the draft
 	 * writes, and every key of its lines, is declared on ARInvoice.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md#scenario-the-reference-and-gl-account-survive-the-save
 	 */
 	public function testEveryWrittenKeyIsDeclared(): void {
 		$root = dirname(__DIR__, 4) . '/lib/Settings';
@@ -387,20 +460,27 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	}//end testWhenEveryCandidateNumberIsTakenTheDraftIsRefused()
 
 	/**
-	 * Terms without a number of days fall back to the fourteen-day default, and a line
+	 * Terms without a number of days fall back to the default payment term, and a line
 	 * without any revenue account books none.
 	 *
 	 * @return void
 	 */
-	public function testTermsWithoutDaysFallBackToFourteenAndNoAccountBooksNone(): void {
+	public function testTermsWithoutDaysFallBackToTheDefaultTermAndNoAccountBooksNone(): void {
 		$invoice = $this->service([], [], ['paymentTerms' => 'on receipt'])->draft(
 			administrationId: 'adm-1',
 			request: self::request(['glAccount' => '', 'lines' => [['description' => 'Advies', 'quantity' => 1, 'unitPrice' => 10, 'vatRate' => 21]]])
 		);
 
-		$this->assertSame('2026-11-04', $invoice['dueDate']);
+		$this->assertSame('2026-11-20', $invoice['dueDate']);
 		$this->assertNull($invoice['invoiceLines'][0]['glAccount']);
-	}//end testTermsWithoutDaysFallBackToFourteenAndNoAccountBooksNone()
+
+		$this->defaultTerm = '14';
+		$configured = $this->service([], [], ['paymentTerms' => 'on receipt'])->draft(
+			administrationId: 'adm-1',
+			request: self::request(['glAccount' => '', 'lines' => [['description' => 'Advies', 'quantity' => 1, 'unitPrice' => 10, 'vatRate' => 21]]])
+		);
+		$this->assertSame('2026-11-04', $configured['dueDate']);
+	}//end testTermsWithoutDaysFallBackToTheDefaultTermAndNoAccountBooksNone()
 
 	/**
 	 * No customer, or a customer that cannot be read, is refused.

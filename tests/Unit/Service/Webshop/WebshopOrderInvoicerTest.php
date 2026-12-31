@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * A received web shop order becomes one invoice, once (REQ-SWO-001), on the right debtor (REQ-SWO-002).
@@ -55,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(OssRateResolver::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(ObjectRows::class)]
 final class WebshopOrderInvoicerTest extends TestCase {
 
 	private const CHANNEL = 'c0ffee00-0000-4000-8000-00000000c001';
@@ -430,7 +432,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.2
 	 */
 	public function testABusinessBuyerWithoutAVatIdIsMatchedByKvkNumber(): void {
 		$this->seedChannel();
@@ -452,7 +454,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.2
 	 */
 	public function testABusinessBuyerWithOnlyAnEmailIsMatchedByIt(): void {
 		$this->seedChannel();
@@ -493,7 +495,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.4
 	 */
 	public function testAPaidOrderIsSettledOnTheClearingAccount(): void {
 		$order = $this->invoicedOrder();
@@ -521,7 +523,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.4
 	 */
 	public function testAPendingOrderKeepsItsPaymentIdAndIsNotSettled(): void {
 		$order = ['payment' => ['status' => 'pending', 'method' => 'ideal', 'providerPaymentId' => 'tr_9Xk1']] + $this->invoicedOrder();
@@ -539,7 +541,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.4
 	 */
 	public function testOnlyAnIssuedInvoiceIsSettledAndOnlyOnce(): void {
 		$order = $this->invoicedOrder(invoice: ['lifecycleState' => 'draft']);
@@ -560,7 +562,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.3
 	 */
 	public function testABelgianConsumerIsInvoicedAtTheBelgianRateThroughOss(): void {
 		$this->seedChannel();
@@ -595,7 +597,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.3
 	 */
 	public function testAnEuBusinessWithAValidVatIdIsReverseCharged(): void {
 		$this->seedChannel();
@@ -625,7 +627,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.3
 	 */
 	public function testAnEuBusinessWithoutAValidVatIdPaysTheDestinationRate(): void {
 		$this->seedChannel();
@@ -676,7 +678,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.4
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.4
 	 */
 	public function testTheListenerSettlesAnUpdatedPaidOrder(): void {
 		$entity = new ObjectEntity();
@@ -718,7 +720,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.5
 	 */
 	public function testARefundedOrderIsCreditedInFull(): void {
 		$order = $this->invoicedThrough(order: self::order());
@@ -747,7 +749,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.5
 	 */
 	public function testAPartialRefundCreditsTheNamedLines(): void {
 		$order = $this->invoicedThrough(order: self::order(overrides: [
@@ -780,7 +782,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.5
 	 */
 	public function testOnlyARefundedInvoicedOrderIsCreditedAndOnlyOnce(): void {
 		$order = $this->invoicedThrough(order: self::order());
@@ -808,7 +810,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.5
 	 */
 	public function testACreditOfADraftInvoiceIsADraftAndJunkRefundLinesAreIgnored(): void {
 		$order = $this->invoicedThrough(order: self::order());
@@ -833,7 +835,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.2
 	 */
 	public function testFallbacksForNameShippingAccountAndLegalName(): void {
 		$this->seedChannel(overrides: ['shippingAccount' => '']);
@@ -857,7 +859,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#task-2.5
 	 */
 	public function testTheListenerCreditsARefundedOrder(): void {
 		$order = $this->invoicedThrough(order: self::order());

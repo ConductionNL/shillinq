@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\BadoControleprotocolCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,10 +39,9 @@ use PHPUnit\Framework\TestCase;
  * does not apply to them.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\BadoControleprotocolCalculator
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\BadoControleprotocolCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class BadoControleprotocolCalculatorTest extends TestCase {
 
 	/**
@@ -213,6 +214,29 @@ final class BadoControleprotocolCalculatorTest extends TestCase {
 		self::assertSame('materieel', $this->calc->classifySeverity($finding, $this->defaultRow, 1200000.0));
 
 	}//end testClassifySeverityAboveQualificationIsMaterieel()
+
+	/**
+	 * REQ-006: the scenario's first finding, a EUR 1.4M lawfulness exception on a EUR 120M base, is te-corrigeren.
+	 *
+	 * Ceilings on EUR 120M: approval 1% = EUR 1.2M, qualification 3% = EUR 3.6M; EUR 1.4M sits between them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-bado-controleprotocol/spec.md#scenario-finding-classification-and-aggregation
+	 */
+	public function testAnExceptionBetweenTheCeilingsOfTheScenarioBaseIsTeCorrigeren(): void {
+		$finding = [
+			'amount' => 1400000.0,
+			'lawfulness' => 'exception',
+			'faithfulness' => 'faithful',
+		];
+
+		$ceilings = $this->calc->ceilingCentsForAxis(120000000.0, $this->defaultRow, 'lawfulness');
+		self::assertSame(120000000, $ceilings['approvalCents']);
+		self::assertSame(360000000, $ceilings['qualificationCents']);
+		self::assertSame('te-corrigeren', $this->calc->classifySeverity($finding, $this->defaultRow, 120000000.0));
+
+	}//end testAnExceptionBetweenTheCeilingsOfTheScenarioBaseIsTeCorrigeren()
 
 	/**
 	 * REQ-006: findingType drives the axis when explicit outcomes are absent.

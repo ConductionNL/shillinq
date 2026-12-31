@@ -28,6 +28,8 @@ the one verified adapter.
 - AND it returns the Mollie `checkoutUrl` + `paymentId`
 - AND when the bound adapter is dormant it returns a deferred outcome with no checkout URL and the endpoint responds `503`/`deferred` rather than a fabricated URL
 
+@e2e exclude covered at the provider port by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testHappyPathReturnsCheckoutUrl, ::testACitizenPaysARequestWithoutAnInvoice (method ideal, server amount and currency) and ::testDormantProviderYieldsDeferred (no checkout URL); the Mollie adapter's own createPayment call is the adapter's (phpunit)
+
 ### Requirement: A bearer-subject-scoped initiation endpoint returns a checkout URL for an owned invoice (REQ-SPPI-002)
 
 Shillinq MUST ship a `#[PublicPage]` + `#[NoCSRFRequired]` receiver at an
@@ -60,6 +62,8 @@ downstream/OpenRegister failure without leaking internals.
 - WHEN the receiver processes the `pay` action
 - THEN it mints (or reuses a pending) `PaymentRequest` for that invoice, drives the provider port with `method: 'ideal'`, persists the `paymentIntentId`, and relays `{ checkoutUrl }`
 - AND a downstream/PSP/OpenRegister failure is relayed as `502` with no raw exception text
+
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testHappyPathReturnsCheckoutUrl, ::testReusesExistingPendingPaymentRequest, ::testProviderFailureIsDownstreamError (phpunit)
 
 ### Requirement: Ownership is server-derived and a non-owned invoice is unreachable (REQ-SPPI-003)
 
@@ -117,6 +121,8 @@ by the caller: settlement reconciles the PSP event against the stored
 `paymentRequests` collection field whitelist so the subject can see it.
 
 #### Scenario: Settlement pays the invoice and shows the debtor a confirmation
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testCaptureSettlesLinkedInvoice, ::testCaptureWritesConfirmationSummary, ::testReplayedCaptureIsIdempotent and ::testReplayedCaptureDoesNotOverwriteConfirmationSummary (phpunit: a captured event settles the linked invoice and writes the confirmation summary, and a replay is a no-op that keeps the first summary). That the summary is on the paymentRequests field list is asserted through tests/Unit/Portal/PortalContributionProviderTest.php and its golden fixture; the portal drawing it is portaliq's.
+
 
 - GIVEN a minted `PaymentRequest` for an owned invoice and a captured PSP webhook event with a valid signature
 - WHEN the webhook reconciles the event
@@ -142,6 +148,7 @@ plain, dependency-free class (no portaliq import, no `implements`, no
 constructor); it only adds pure-data action and rowAction declarations.
 
 #### Scenario: The customer manifest carries the pay action and rowAction
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestPayActionAndRowAction and ::testARequestWithoutAnInvoiceIsListedAndPayable (phpunit); the customer manifest now carries seven actions (pay, pay-request, cancel-subscription, withdraw, contactEdit, consentOn, consentOff), so "exactly pay and pay-request" no longer holds
 
 - GIVEN a constructed `PortalContributionProvider` and a subject with `audience: 'customer'`
 - WHEN `getContribution($subject)` is called
@@ -158,6 +165,7 @@ that collection's schema. The customer `salesInvoices` collection SHALL list
 SHALL NOT list `totalAmount`, `taxAmount`, `lines`, `state` or `ublXml`.
 
 #### Scenario: A customer sees the amount and status of an invoice
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryListedFieldIsADeclaredProperty (phpunit)
 
 - GIVEN the merged register and the customer manifest
 - WHEN every listed field of every collection is looked up on its schema
@@ -186,6 +194,8 @@ invoice and is `pending`; every other target SHALL get the same 403.
 - WHEN the subject activates pay on it
 - THEN a checkout opens for exactly 125 euro and the provider's intent id is saved on that request
 
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testACitizenPaysARequestWithoutAnInvoice (125 euro, intent id saved on the request) (phpunit)
+
 #### Scenario: Another citizen's request, an invoice-backed one and a paid one are refused
 
 - GIVEN a request for another customer, a request with an `invoiceReference`, and a captured request
@@ -195,6 +205,7 @@ invoice and is `pending`; every other target SHALL get the same 403.
 @e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable (phpunit)
 
 #### Scenario: The request carries its customer from the moment it is raised
+@e2e exclude covered by tests/Unit/Service/PaymentRequestPortalScopeTest.php::testARequestWithoutAnInvoiceGetsItsCustomer and ::testOtherRequestsAreLeftAlone (phpunit)
 
 - GIVEN a leges request raised on a case with `debtor.customerMasterId`, and a contribution request with an invoice
 - WHEN each is stamped
@@ -240,11 +251,15 @@ the instance root.
 - WHEN they save `https://portaal.gemeente.example/betalen`
 - THEN the pay flow's return address is that value
 
+@e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testThePortalReturnAddressIsStoredOnlyWhenHttps and tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAConfiguredReturnUrlIsSentToThePsp (phpunit)
+
 #### Scenario: A non-https address is refused
 
 - GIVEN an administrator
 - WHEN they save `http://portaal.example` or `javascript:alert(1)`
 - THEN the answer is 400 and the stored value is unchanged
+
+@e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testThePortalReturnAddressIsStoredOnlyWhenHttps (refused, nothing written) (phpunit); the 400 status is the settings controller's mapping of that refusal
 
 ### Requirement: REQ-SPPI-011: The invoice target SHALL be read by its uuid, then by its slug
 
@@ -256,6 +271,7 @@ same forbidden result. A read failure other than a miss SHALL be a downstream
 error.
 
 #### Scenario: A customer pays an invoice addressed by its uuid
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testHappyPathReturnsCheckoutUrl (phpunit), whose object service matches nothing on an id filter, as OpenRegister does
 
 - GIVEN an issued invoice owned by the customer, addressed by its uuid
 - AND an object service that, like OpenRegister, matches nothing on an `id` filter
@@ -268,3 +284,35 @@ error.
 - GIVEN the same invoice carrying slug `inv-2026-0001`
 - WHEN the customer initiates a payment for `inv-2026-0001`
 - THEN a checkout URL is returned
+
+### Requirement: The portal pay action opens a live checkout (REQ-RPL-005)
+
+When portaliq forwards the `pay` action for a customer's or parent's own open
+invoice, shillinq SHALL obtain a checkout through the integriq-backed payment
+adapter, SHALL store the checkout link on the request, and SHALL return the
+checkout URL to the portal. The portal's deferred answer SHALL remain only for
+an instance without a live provider.
+
+#### Scenario: A resident pays a tax assessment in the portal
+@e2e exclude rendered by portaliq, not shillinq; partly covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testHappyPathReturnsCheckoutUrl (phpunit: the pay action opens a checkout for the invoice amount and returns its URL) and the settlement tests of the scenario above (paid state and confirmation summary). The iDEAL page and the portal's paid state are not exercised here.
+
+
+- GIVEN a resident signed in to the portal with an open invoice of EUR 312.00 for afvalstoffenheffing 2026
+- WHEN they press Pay now
+- THEN the portal opens an iDEAL checkout for EUR 312.00
+- AND after payment the portal shows the invoice as paid with the confirmation summary
+
+### Requirement: A signed pay link is accepted from the portal's guest page (REQ-RPL-006)
+
+The initiation endpoint SHALL accept, besides a portal subject, a pay token
+signed for one invoice that portaliq forwards from its guest page, and SHALL
+open the checkout for that invoice only. A token for another administration or
+with a broken signature MUST be refused.
+
+#### Scenario: A customer without a portal account pays from the invoice mail
+@e2e exclude the guest page is portaliq's; covered at the port by tests/Unit/Service/Payment/PortalPaymentPayLinkTest.php::testAValidTokenOpensACheckoutAndStoresTheLink (phpunit: a valid token opens a checkout for that invoice's amount, 302.50 for invoice 2026-0412, and stores the link), with ::testATamperedTokenIsForbidden and ::testATokenOfAnotherAdministrationIsForbidden for the refusals.
+
+
+- GIVEN a customer without a portal account who received invoice 2026-0412 by mail
+- WHEN they follow the pay link and the portal's guest page forwards it
+- THEN an iDEAL checkout for invoice 2026-0412 opens

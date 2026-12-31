@@ -25,6 +25,7 @@ UTC), `durationMinutes`, `recurrenceRule` (RRULE string), `status`
 `seriesId` and `recurrenceIndex` (zero-based ordinal within its series).
 
 #### Scenario: Create a recurring series
+@e2e exclude covered by tests/Unit/Controller/BookingDepthControllerTest.php::testCreateSeriesGeneratesAppointments (phpunit)
 
 - **GIVEN** an authenticated operator with access to the administration
 - **WHEN** they `POST /api/v1/appointment-series` with `serviceId`, `resourceId`,

@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ use Throwable;
  * Repair step that backfills forward-looking FiscalPeriod records for
  * every Administration (current calendar month + next twelve months).
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
  */
 class PeriodCloseBackfill implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -98,7 +98,7 @@ class PeriodCloseBackfill implements IRepairStep {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
 	 */
 	public function getName(): string {
 		return 'Shillinq: backfill open FiscalPeriod records for every Administration (current month + next twelve months)';
@@ -112,7 +112,7 @@ class PeriodCloseBackfill implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
 	 */
 	public function run(IOutput $output): void {
 		try {
@@ -172,7 +172,7 @@ class PeriodCloseBackfill implements IRepairStep {
 	 *
 	 * @return array{0: int, 1: int} The created and skipped counts.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
 	 */
 	private function backfillAdministration(string $registerSlug, array $horizon, string $administrationId): array {
 		$created = 0;

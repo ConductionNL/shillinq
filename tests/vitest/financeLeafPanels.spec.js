@@ -222,6 +222,17 @@ describe('ShillinqPaymentRequestsPanel — the actions', () => {
 		expect(vm.busyId).toBe('')
 	})
 
+	it('shows the words, not the slug, of a refusal that carries both', async () => {
+		axios.post = vi.fn(async () => {
+			throw { response: { data: { message: 'The leges request could not be created.', error: 'leges-create-failed' } } }
+		})
+		const vm = instance()
+
+		await methods.send.call(vm, { id: 'r1' })
+
+		expect(vm.notices.r1).toBe('The leges request could not be created.')
+	})
+
 	it('opens the settle form with a fresh pin settlement, and closes it', () => {
 		const vm = instance()
 		vm.settleForm = { method: 'cash', settlementReference: 'x', reason: 'y' }

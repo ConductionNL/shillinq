@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards;
 
 use OCA\Shillinq\Standards\RuleEngine;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -22,51 +24,51 @@ use ReflectionMethod;
  * tests/Unit/Standards/fixtures/rule-engine-checks.golden.json;
  * SHILLINQ_GOLDEN_RECORD=1 rewrites it.
  *
- * @covers \OCA\Shillinq\Standards\RuleEngine
  *
- * @uses \OCA\Shillinq\Standards\Checks\AmlBankingChecks
- * @uses \OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks
- * @uses \OCA\Shillinq\Standards\Checks\ComplianceTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\FinalTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\FinancialStatementsChecks
- * @uses \OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoicingExtraChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoicingTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks
- * @uses \OCA\Shillinq\Standards\Checks\NationalExtraTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\OssIossChecks
- * @uses \OCA\Shillinq\Standards\Checks\PublicSectorIpsasGasbChecks
- * @uses \OCA\Shillinq\Standards\Checks\RemainingVatChecks
- * @uses \OCA\Shillinq\Standards\Checks\SustainabilityChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
- * @uses \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses \OCA\Shillinq\Standards\Checks\GlTransactionLines
- * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
- * @uses \OCA\Shillinq\Standards\Checks\CbcrChecks
- * @uses \OCA\Shillinq\Standards\Checks\GirChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses \OCA\Shillinq\Standards\Checks\FinancialStatementsConditions
- * @uses \OCA\Shillinq\Standards\Checks\GasbConditions
- * @uses \OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions
- * @uses \OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions
- * @uses \OCA\Shillinq\Standards\Checks\IpsasConditions
- * @uses \OCA\Shillinq\Standards\Checks\NationalReportingConditions
- * @uses \OCA\Shillinq\Standards\Checks\PublicSectorRows
- * @uses \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
- * @uses \OCA\Shillinq\Standards\Checks\SaftFileGroups
- * @uses \OCA\Shillinq\Standards\Checks\StatementFields
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses \OCA\Shillinq\Standards\Checks\UsGaapRules
- * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
- * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  */
+#[CoversClass(\OCA\Shillinq\Standards\RuleEngine::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\AmlBankingChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\ComplianceTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\FinalTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\FinancialStatementsChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoicingExtraChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoicingTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\NationalExtraTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\NationalReportingTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\OssIossChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\PublicSectorIpsasGasbChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\RemainingVatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\SustainabilityChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\GlTransactionLines::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceParts::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CbcrChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\GirChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatReturnChecks::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\FinancialStatementsConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\GasbConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\IpsasConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\NationalReportingConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\PublicSectorRows::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\SaftFileGroups::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\StatementFields::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\UsGaapRules::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\VatBreakdown::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Support\VatIdShape::class)]
 class RuleEngineChecksGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/rule-engine-checks.golden.json';

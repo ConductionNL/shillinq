@@ -26,6 +26,8 @@ use OCA\Shillinq\Reporting\Generator\AccountBucket;
 use OCA\Shillinq\Reporting\Generator\StatementRun;
 use OCA\Shillinq\Reporting\ReportSection;
 use OCA\Shillinq\Reporting\StatementCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -109,14 +111,13 @@ final class FixtureStatementGenerator extends AbstractStatementReportGenerator {
 	}
 }//end class
 
-/**
- * @covers \OCA\Shillinq\Reporting\Generator\AbstractStatementReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AccountBucket
- * @uses   \OCA\Shillinq\Reporting\Generator\StatementRun
- * @uses   \OCA\Shillinq\Reporting\ReportSection
- * @uses   \OCA\Shillinq\Reporting\StatementPeriods
- */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\AbstractStatementReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AccountBucket::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\StatementRun::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportSection::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\StatementRefusedException::class)]
 class StatementGeneratorBaseTest extends TestCase {
 
 	/**

@@ -30,16 +30,18 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\Relation\RelationBothSidesService;
 use OCA\Shillinq\Service\Relation\RelationRecords;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edges of RelationBothSidesService and RelationRecords.
- *
- * @covers \OCA\Shillinq\Service\Relation\RelationBothSidesService
- * @covers \OCA\Shillinq\Service\Relation\RelationRecords
- * @uses   \OCA\Shillinq\Service\Relation\RelationReportQuery
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Relation\RelationBothSidesService::class)]
+#[CoversClass(\OCA\Shillinq\Service\Relation\RelationRecords::class)]
+#[UsesClass(\OCA\Shillinq\Service\Relation\RelationReportQuery::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\RelationRefusedException::class)]
 class RelationReportEdgesTest extends TestCase {
 
 	private const BOTH = ['sent' => true, 'received' => true];

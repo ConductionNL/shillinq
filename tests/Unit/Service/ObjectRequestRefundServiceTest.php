@@ -29,6 +29,7 @@ use OCA\Shillinq\Service\DebtorCreditService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\ObjectRequestCommandService;
 use OCA\Shillinq\Service\ObjectRequestRefundService;
+use OCA\Shillinq\Kernel\Exception\RefundRefusedException;
 use OCA\Shillinq\Kernel\Exception\RefundStepForbiddenException;
 use OCA\Shillinq\Service\PaymentActionAuthorizer;
 use OCA\Shillinq\Service\PaymentRevenueAccountResolver;
@@ -220,7 +221,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 */
 	private function rewriteRequest(callable $change): void {
 		$scoped = $this->store->setRegister('shillinq')->setSchema('PaymentRequest');
-		$request = $scoped->findAll()[0];
+		$request = $scoped->findAllRows()[0];
 		$scoped->saveObject(object: $change($request));
 		$this->store->saved = [];
 	}//end rewriteRequest()
@@ -258,7 +259,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	public function testApproveBooksTheReversal(): void {
 		$refunds = $this->refundRequested();
@@ -290,7 +291,8 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-refunds-and-credit/spec.md#scenario-a-treasurer-pays-milas-refund
 	 */
 	public function testMarkPaidMovesToRefunded(): void {
 		$refunds = $this->refundRequested();
@@ -326,7 +328,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	public function testMarkPaidBeforeApprovalIsRefused(): void {
 		$refunds = $this->refundRequested();
@@ -348,7 +350,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	public function testApproveWithoutARefundAccountIsRefused(): void {
 		$refunds = $this->refundRequested(refundAccount: '');
@@ -368,14 +370,14 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	public function testApprovingTwiceIsRefused(): void {
 		$refunds = $this->refundRequested();
 		$refunds->approve(paymentRequestId: self::REQUEST_ID);
 		$this->store->saved = [];
 
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(RefundRefusedException::class);
 		$refunds->approve(paymentRequestId: self::REQUEST_ID);
 	}//end testApprovingTwiceIsRefused()
 
@@ -385,7 +387,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	public function testAUserOutsideTheAdministrationIsRefused(): void {
 		$refunds = $this->refundRequested();
@@ -418,7 +420,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	public function testTheApproverCannotAlsoPay(): void {
 		$refunds = $this->refundRequested();
@@ -442,7 +444,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	public function testTheControllerAnswersFourEyesAs403(): void {
 		$refunds = $this->refundRequested();
@@ -459,7 +461,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-requests/spec.md (REQ-ORC-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-ORC-002)
 	 */
 	public function testOnlyFinancePaysARefundThroughTheController(): void {
 		$refunds = $this->refundRequested();
@@ -617,7 +619,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 			context: $this->createMock(AdministrationContextService::class),
 		);
 
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(RefundRefusedException::class);
 		$this->expectExceptionMessage('No payment request with that id exists.');
 		$refunds->approve(paymentRequestId: self::REQUEST_ID);
 	}//end testAFailingLookupReadsAsAnUnknownRequest()

@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\InvoicingExtraChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,11 +19,11 @@ use PHPUnit\Framework\TestCase;
  * object, on the seed defaults and on each seeded sample (T true, F false,
  * E threw), and the seed data itself.
  *
- * @covers \OCA\Shillinq\Standards\Checks\InvoicingExtraChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\InvoicingExtraChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceParts::class)]
 final class InvoicingExtraChecksRegistryTest extends TestCase {
 
 	private const VERDICTS = [

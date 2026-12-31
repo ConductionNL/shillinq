@@ -56,6 +56,22 @@ A VAT code SHALL be a configured object with a code, a rate, a direction (output
 - WHEN an invoice sent of 10,000.00 excluding VAT on that code is turned into journal lines
 - THEN the output-VAT ledger is credited 2,100.00 and the receivables ledger debited 12,100.00
 
+#### Scenario: Setup links the seeded sales codes to the administration's VAT ledger
+- GIVEN an administration whose only VAT control account with account number 2110 is its output-VAT ledger, and the seeded "high-sales" and "low-sales" codes
+- WHEN setup runs, twice
+- THEN the administration has its own copy of each, linked to that ledger by identity, created once
+
+#### Scenario: Setup links the seeded purchase codes to the administration's input-VAT ledger
+- GIVEN an administration whose only VAT control account with account number 1230 is its input-VAT ledger, and the seeded "high-purchase", "low-purchase" and "eu-purchase" codes
+- WHEN setup runs, twice
+- THEN the administration has its own copy of "high-purchase" and "low-purchase", linked to that ledger by identity, created once
+- AND "eu-purchase" stays unlinked and is listed with the reason that a reverse-charge code also needs its owed-VAT ledger, which a bookkeeper links
+
+#### Scenario: Setup never overwrites a link and never guesses
+- GIVEN an administration that already has its own "high-sales" code, and an administration with no VAT control account numbered 2110
+- WHEN setup runs
+- THEN the own code is left as it is, and the second administration's sales codes stay unlinked and are listed with the reason
+
 ### Requirement: A ledger code shared by two ledgers is a finding (REQ-LBT-005)
 
 Ledgers SHALL be told apart by their identity. When more than one ledger read from a source carries the same code, every ledger SHALL be kept and the read SHALL report one `ledger-code-not-unique` warning per shared code, naming the ledgers.
@@ -109,3 +125,97 @@ When a batch is posted with transactions in scope, every staged transaction that
 - GIVEN a posted batch that booked one invoice sent
 - WHEN the batch is reversed
 - THEN a reversing entry with every side flipped is posted for that booking entry
+
+### Requirement: Payments booked by hand are listed before a match's payment posts (REQ-LBT-008)
+
+Before the confirm declaration of a bank match is switched to `booking: journal` (design D8d), a read-only check SHALL list, per administration, every posted journal entry that was booked by hand (journal type manual, no source ledger) and moves one of the administration's bank ledger accounts against a receivables or payables control account, dated in a period that is open or closing. A control account is an account marked `receivables` or `payables`, or the configured receivables or payables account a match posts against. An account that is also a bank ledger account counts as the bank. The check SHALL write nothing, and SHALL exit 0 when it lists nothing and 1 when it lists a memorial.
+
+#### Scenario: A receipt booked by hand in an open period is listed
+- GIVEN an open September period and a posted manual entry of 15 September debiting the bank's ledger 1100 and crediting receivables 1310
+- WHEN `occ shillinq:ledger:payment-memorials <administration>` runs
+- THEN the entry is listed with bank account 1100, control account 1310 and its amount, and the command exits 1
+
+#### Scenario: Entries the payment posting would not double are left out
+- GIVEN a posted manual payment in a closed period, an entry posted by the bank, a draft entry and a recurring entry
+- WHEN the check runs
+- THEN none of them is listed and the command exits 0
+
+### Requirement: Lines the journal would refuse are listed before journal entries switch (REQ-LBT-009)
+
+Before the JournalEntry `post` and `postDirect` declarations are switched to `booking: journal` (task 8.6b), a read-only check SHALL list, per administration, every line of a draft or pending journal entry whose account number no account of that administration carries, or that two of its accounts share, with the refusal the journal would give. Before the ExpenseClaimEntry post declarations switch (task 8.4c2), the same check SHALL do this for every approved expense claim, mapped as the post action maps it, and list a claim that cannot be mapped with the mapper's reason. The check SHALL write nothing, and SHALL exit 0 when it lists nothing and 1 when it lists a line.
+
+#### Scenario: A line on a shared account number is listed
+- GIVEN an administration with two accounts numbered 1600 and a draft entry with a line on 1600
+- WHEN `occ shillinq:ledger:journal-switch-check <administration>` runs
+- THEN the line is listed with the entry, account number 1600 and both account identities, and the command exits 1
+
+#### Scenario: Posted entries and other administrations are left out
+- GIVEN a posted entry on an unknown account number, and another administration's draft entry on it
+- WHEN the check runs
+- THEN neither is listed, and the command exits 0
+
+#### Scenario: An approved expense claim on an account without an account object is listed
+- GIVEN an approved expense claim whose meals receipt maps to account 4440, which no account of the administration carries
+- WHEN `occ shillinq:ledger:journal-switch-check <administration> --expense-claims` runs
+- THEN the claim is listed with account number 4440, and the command exits 1
+
+### Requirement: A payment without a clearing account is refused (REQ-LBT-010)
+
+A captured payment, a paid payment request and a provider payout SHALL book against the clearing account set in `paymentRevenueAccounts`. When none is configured, the booking SHALL be refused with a reason that names the clearing account setting, and no journal entry SHALL be saved. A booking SHALL NOT fall back to a placeholder account number.
+
+#### Scenario: A capture without a clearing account is refused
+- GIVEN no clearing account is configured for payments
+- WHEN `CaptureBookingService` books a captured payment
+- THEN no journal entry is saved, and the refusal names the clearing account setting
+
+#### Scenario: A payment reconciliation without a clearing account is refused
+- GIVEN no clearing account is configured for payments
+- WHEN `PaymentReconciliationService` books a paid request
+- THEN no journal entry is saved, and the request waits as captured but unapplied with a reason naming the clearing account setting
+
+#### Scenario: A payout without a clearing account stays matched
+- GIVEN no clearing account is configured for payments
+- WHEN `PayoutPostingRule` builds the payout's lines
+- THEN it refuses naming the clearing account setting, and `PayoutIntakeService` leaves the payout matched with its warning
+
+#### Scenario: A configured clearing account posts as today
+- GIVEN a clearing account 1100 is configured
+- WHEN each of the three services books
+- THEN its lines name 1100
+
+### Requirement: Every journal entry the app posts itself books through the booking journal (REQ-LBT-011)
+
+@e2e exclude backend-only posting declaration with no UI surface, covered by PHPUnit (JournalEntrySchemaTest, PostDirectDefaultAccountsTest, ChartRoleAccountsTest, JournalPostingsTest)
+
+The JournalEntry `postDirect` declaration SHALL say `booking: journal`, as the approved `post` does, so an entry another service saves and posts (an import, an accrual, a deferral, a reserve or interest posting, a payment match, a capture, a payout, a debtor credit, a refund, a webshop invoice) SHALL book as a type 7 memorial with every line on its own ledger and side. A role account a caller resolves SHALL come from the administration's own chart: every role a shipped chart marks SHALL be carried by exactly one account of that chart, and a role the chart does not mark SHALL be refused naming the role and the administration before anything is posted.
+
+#### Scenario: A system posting books as a memorial
+- GIVEN a service that saves a JournalEntry and runs its `postDirect` transition
+- WHEN the declaration says `booking: journal`
+- THEN the entry books as a type 7 memorial, each line on its own ledger and side
+
+#### Scenario: No caller is refused by the switch
+- GIVEN an administration seeded from a shipped chart
+- WHEN a caller of `postDirect` resolves a role account the chart marks
+- THEN exactly one account of that chart carries the number, so the journal refuses none of its entries
+
+#### Scenario: A caller that names an unknown account is found before the switch
+- GIVEN an administration whose chart marks roles but not the role a caller needs
+- WHEN the caller resolves that role
+- THEN it is refused naming the role and the administration, before the posting, and `occ shillinq:ledger:journal-switch-check` lists any draft line whose account number no account carries
+
+### Requirement: The import mapping screen names the target ledger when a number is shared (REQ-LBT-012)
+
+@e2e exclude the screen's pick needs two ledgers that share an account number, which no shipped chart has, so a browser run cannot reach it; the pick, its storage on the mapping and the refusal are covered by Vitest (importMappingTargetLedger.spec.js) and PHPUnit (AccountLedgersTest)
+
+The import wizard's mapping step SHALL offer a ledger to pick on a mapping whose target account number two or more ledgers of the administration carry, and SHALL store the pick as the mapping's `targetLedgerId`. A mapping line whose `ledgerId` names a ledger that carries another account number, or no ledger, SHALL be refused naming the identity.
+
+#### Scenario: The mapping screen sets the target ledger
+- GIVEN a mapping whose target account number two ledgers carry
+- WHEN the bookkeeper picks one of them
+- THEN the mapping stores its `targetLedgerId`
+
+#### Scenario: A ledger that does not carry the number is refused
+- GIVEN a line whose `ledgerId` names a ledger with another account number, or no ledger
+- WHEN the opening entry posts
+- THEN the post is refused naming the identity

@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\NationalReportingTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,14 +32,14 @@ use PHPUnit\Framework\TestCase;
  * reconcile, a size class that does not permit the chosen simplification, a
  * malformed FEC entry or an unanchored ESEF extension.
  *
- * @covers \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses \OCA\Shillinq\Standards\Checks\NationalReportingConditions
- * @uses \OCA\Shillinq\Standards\Checks\StatementFields
- * @uses \OCA\Shillinq\Standards\Checks\PublicSectorRows
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\NationalReportingTailChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\NationalReportingConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\PublicSectorRows::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\StatementFields::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
 final class NationalReportingTailChecksRulesTest extends TestCase {
 
 	/**

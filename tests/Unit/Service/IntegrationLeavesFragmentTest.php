@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -33,10 +34,10 @@ use ReflectionMethod;
  * contacts on CustomerMaster and Payee, and the mail and decidesk-decisions
  * leaves of Invoice and Contract unchanged.
  *
- * @covers \OCA\Shillinq\Service\SettingsService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\SettingsService::class)]
 final class IntegrationLeavesFragmentTest extends TestCase {
 
 	/**

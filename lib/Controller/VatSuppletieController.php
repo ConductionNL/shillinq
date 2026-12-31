@@ -37,6 +37,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\VATReturnServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\VatSuppletieDetectionServiceInterface;
+use OCA\Shillinq\Service\VatSuppletieRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -44,7 +45,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Detect drift on a filed return and prepare its supplementary return.
@@ -106,8 +106,9 @@ class VatSuppletieController extends Controller {
 			}
 
 			$correction = $this->suppletie->detect(vatReturnId: $returnId);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_CONFLICT);
+		} catch (VatSuppletieRefusedException $refusal) {
+			// Only the service's own refusals are written for the caller (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_CONFLICT);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'VatSuppletieController: drift check failed',
@@ -149,8 +150,9 @@ class VatSuppletieController extends Controller {
 			}
 
 			$prepared = $this->suppletie->prepare(vatCorrectionId: $correctionId);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_CONFLICT);
+		} catch (VatSuppletieRefusedException $refusal) {
+			// Only the service's own refusals are written for the caller (REQ-003).
+			return new JSONResponse(['message' => $refusal->getMessage(), 'error' => $refusal->slug], Http::STATUS_CONFLICT);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'VatSuppletieController: preparing the supplementary return failed',
