@@ -32,7 +32,7 @@ use OCA\Shillinq\Repair\UnifyAnalyticalDimensions;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,8 +44,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Tests for UnifyAnalyticalDimensions.
  */
 #[CoversClass(\OCA\Shillinq\Repair\UnifyAnalyticalDimensions::class)]
-#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
-#[UsesClass(\OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity::class)]
+#[UsesTrait(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
+#[UsesTrait(\OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity::class)]
 class UnifyAnalyticalDimensionsTest extends TestCase {
 
 	/**
