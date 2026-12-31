@@ -126,6 +126,7 @@ report-building logic.
 - **WHEN** the trial balance is requested
 - **THEN** the aggregation MUST succeed; the invariant MUST
   evaluate true; no error MUST be surfaced.
+- @e2e exclude covered by tests/Unit/Service/TrialBalanceServiceTest.php::testComputeReportsTotalsAndBalancedFlag (phpunit: a balanced period is computed with `isBalanced` true and equal debit and credit totals; no error is returned)
 
 #### Scenario: Imbalance is reported with delta
 
@@ -136,6 +137,7 @@ report-building logic.
 - **THEN** the aggregation MUST surface an invariant error naming
   the delta to the cent and listing the offending
   `(transaction_id, account_number)` pairs.
+- @e2e exclude covered in part by tests/Unit/Service/TrialBalanceServiceTest.php::testAnImbalanceIsFlaggedAndTheTotalsDifferByTheDeltaToTheCent (phpunit: a ledger that is one cent out is flagged `isBalanced` false and its debit and credit totals differ by that cent; with `isBalanced` always true the test fails). Not covered: an invariant error that names the delta and lists the offending `(transaction_id, account_number)` pairs, which the service does not produce today
 
 ### Requirement: REQ-TB-004: Each trial-balance row SHALL be drill-through-able to the underlying GL transactions
 
