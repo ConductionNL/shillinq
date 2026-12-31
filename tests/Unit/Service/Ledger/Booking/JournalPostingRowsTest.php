@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(JournalPostingRows::class)]
 #[UsesClass(AccountLedgers::class)]
+#[UsesClass(VatLineStamper::class)]
 final class JournalPostingRowsTest extends TestCase {
 
 	/**
