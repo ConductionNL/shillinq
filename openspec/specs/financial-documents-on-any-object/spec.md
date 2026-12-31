@@ -19,6 +19,7 @@ object SHALL carry that object in `linkedObjects` beside `subject`. A repair ste
 request with a `subject` and no `linkedObjects` a one-item list holding that subject.
 
 #### Scenario: An invoice names two cases
+@e2e exclude covered by ObjectRequestInvoiceServiceTest::testAnInvoiceNamesBothCasesOfItsRequest (phpunit): the invoice built for a request about cases c-1 and c-2 carries both references in order
 
 - GIVEN cases `c-1` and `c-2` in register `dossiq`, schema `case`
 - WHEN an invoice is written with both in `linkedObjects`
