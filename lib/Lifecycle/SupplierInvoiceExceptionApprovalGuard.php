@@ -73,31 +73,23 @@ final class SupplierInvoiceExceptionApprovalGuard extends ServerWriteGrantGuard 
 	}//end __construct()
 
 	/**
-	 * Refuse a blocked payee first, then require the acceptance grant.
+	 * Refuse a blocked payee before the acceptance grant is considered.
 	 *
 	 * @param array<string, mixed> $object The invoice.
-	 * @param string               $action The transition being applied.
-	 * @param string               $userId The caller.
 	 *
-	 * @return GuardResult Allow only for an unblocked payee under the grant.
+	 * @return string|null The refusal, or null when the payee is not blocked.
 	 *
 	 * @spec openspec/specs/bookkeeping-accounts-payable-core/spec.md#req-ap-002
 	 */
 	#[Override]
-	public function check(array $object, string $action, string $userId): GuardResult {
+	protected function refusalBeforeGrant(array $object): string|null {
 		try {
-			$refusal = $this->payeeRefusal(invoice: $object);
+			return $this->payeeRefusal(invoice: $object);
 		} catch (Throwable) {
-			return GuardResult::deny('The invoice cannot be approved: its checks could not be completed.');
+			return 'The invoice cannot be approved: its checks could not be completed.';
 		}
 
-		if ($refusal !== null) {
-			return GuardResult::deny($refusal);
-		}
-
-		return parent::check(object: $object, action: $action, userId: $userId);
-
-	}//end check()
+	}//end refusalBeforeGrant()
 
 	/**
 	 * The blocked-payee refusal for the invoice's payee, or null when there is none.
