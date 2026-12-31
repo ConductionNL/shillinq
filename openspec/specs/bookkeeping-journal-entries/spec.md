@@ -37,6 +37,7 @@ abstraction per ADR-022; no app-local audit table.
   appending to an app-local events log
 - **THEN** no such code SHALL exist; the audit trail comes from OR
   per ADR-022.
+- @e2e exclude covered by NoAppLocalAuditOrVarianceCodeTest::testNoCodeDuplicatesTheAuditTrail (phpunit): no file of lib/ names a journal_audit table or keeps its own events log
 
 ### REQ-JE-002: The `JournalEntry` schema SHALL declare a fixed minimum field set
 
@@ -247,6 +248,8 @@ or per-shillinq approval service. Per ADR-022 anti-pattern list.
 - **AND WHEN** an approver in the required role approves
 - **THEN** the journal MUST transition `pending → posted` with
   `approvalState: approved` and the GL transaction MUST materialise.
+
+@e2e exclude covered in part by tests/Unit/Scenario/JournalApprovalLifecycleScenariosTest.php::testAJournalWaitsInPendingWithoutAGlTransactionUntilItIsPosted (phpunit: the register submits `draft → pending` with no action, and only the approving `post` runs the action that materialises the GL transaction). Not asserted: the €5 000 threshold, the approver role and `approvalState`, which no shillinq code reads
 
 #### Scenario: Reviewer confirms no parallel approval table
 @e2e exclude covered by tests/Unit/Scenario/CodebaseScanScenariosTest.php::testNoParallelJournalApprovalTableOrMapperExists (phpunit)
