@@ -325,6 +325,44 @@ final class LeaseDisclosureServiceTest extends TestCase {
 	}//end testWeightedAverageIbrAcrossTwoLeases()
 
 	/**
+	 * Leases of different asset classes land in their own class lines of one table.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 *
+	 * @return void
+	 */
+	public function testLeasesOfDifferentClassesGetTheirOwnLinesInOneTable(): void {
+		$vehicle = [
+			'@self' => ['slug' => 'lease-v'],
+			'assetClass' => 'vehicle',
+			'status' => 'active',
+			'classification' => 'IFRS16-capitalised',
+			'nonCancellableTermMonths' => 60,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 1000.0,
+			'ibrPercent' => 4.2,
+			'administrationId' => 'adm-3',
+			'extensionOptions' => [],
+		];
+		$hardware = $vehicle;
+		$hardware['@self'] = ['slug' => 'lease-it'];
+		$hardware['assetClass'] = 'IT-hardware';
+		$hardware['ibrPercent'] = 4.5;
+
+		$table = $this->buildService([$vehicle, $hardware])->generateForPeriod('adm-3', '2026');
+
+		self::assertArrayHasKey('IT-hardware', $table['totalRouAssetByClass']);
+		self::assertSame(0.0, $table['totalRouAssetByClass']['other']);
+		self::assertGreaterThan(0.0, $table['totalLeaseLiabilityCurrent']);
+		self::assertEqualsWithDelta(4.2, $table['weightedAverageIbrByClass']['vehicle'], 0.01);
+		self::assertEqualsWithDelta(4.5, $table['weightedAverageIbrByClass']['IT-hardware'], 0.01);
+		// Two 60-month leases at 1,000 a month: 120,000 undiscounted across the buckets.
+		self::assertEqualsWithDelta(120000.0, array_sum($table['maturityAnalysis']), 1.0);
+
+	}//end testLeasesOfDifferentClassesGetTheirOwnLinesInOneTable()
+
+	/**
 	 * Only active / modified leases are aggregated; drafts are excluded (REQ-LD-001).
 	 *
 	 * @return void
