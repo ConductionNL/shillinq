@@ -112,6 +112,8 @@ All fields MUST use i18n strings (English and Dutch). The component MUST be acce
 - **AND** user MUST NOT be able to select past dates
 
 #### Scenario: Widget displays error when slot becomes unavailable during selection
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testConflictIsMappedToSlotUnavailable (phpunit: a 409 from the write path answers 409 with the message "This slot was just booked. Please select another time."). Not covered: the widget showing it and refreshing the slots
+
 
 - **GIVEN** customer is selecting appointment details for slot 10:00–10:45 on 2026-05-22
 - **WHEN** another customer books the same slot (race condition)
@@ -191,6 +193,7 @@ Validation errors MUST be shown inline with user-friendly messages (e.g., "Pleas
 
 #### Scenario: Widget rejects invalid email
 @e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::refuses an email without a domain suffix until a valid one is entered (vitest): "alice@invalid" gives the inline error and an invalid details step, and a valid address clears both; that the submit button is disabled is not rendered here, it is bound to the same `detailsValid` value
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testInvalidPayloadIsRefusedWithItsMessage (phpunit: the booking action refuses "anna@" with the message "Please enter a valid email address." before any write). Not covered: the inline error and the disabled submit button in the widget
 
 - **GIVEN** customer form with email field
 - **WHEN** customer enters "alice@invalid" (no domain TLD)
@@ -199,6 +202,7 @@ Validation errors MUST be shown inline with user-friendly messages (e.g., "Pleas
 
 #### Scenario: Widget accepts international phone numbers
 @e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::accepts a Dutch number in international format and keeps it as typed (vitest): "+31612345678" validates and stays as typed; that the appointment is then created with that phone is not asserted
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testAcceptedPayloadIsForwarded and ::testInvalidPayloadIsRefusedWithItsMessage (phpunit: the booking action accepts the E.164 digits 31612345678 and refuses 0612 with "Phone number must be E.164"). Not covered: the widget, and the number with its leading plus sign as the spec writes it
 
 - **GIVEN** customer form with phone field
 - **WHEN** customer enters "+31612345678" (Dutch phone)
@@ -233,6 +237,8 @@ The widget MUST handle these error conditions gracefully:
 All errors MUST be user-friendly (no stack traces or technical jargon). The widget MUST log errors server-side for debugging.
 
 #### Scenario: Slot booking fails due to race condition
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testConflictIsMappedToSlotUnavailable (phpunit: a 409 from the write path answers 409 with the message "This slot was just booked. Please select another time."). Not covered: the widget showing it and refreshing the slots
+
 
 - **GIVEN** customer submits appointment for slot 10:00–10:45
 - **WHEN** another customer just booked the same slot (409 Conflict response)
