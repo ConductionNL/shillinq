@@ -40,6 +40,7 @@ generic object surface (ADR-022).
 | `tags` | array | No | Free-form repository facets |
 
 #### Scenario: Operator lists contracts via the OpenRegister API
+@e2e exclude covered in part by tests/Unit/Scenario/ContractListingThroughRegisterScenariosTest.php::testContractsAreListedThroughTheRegisterWithNoLocalEndpoint (phpunit): the merged register declares the Contract schema and routes.php has no contract list or CRUD route. Not asserted: the paginated response itself, which OpenRegister serves
 
 - **GIVEN** shillinq is installed with the contract-lifecycle-management fragment
 - **WHEN** an authenticated operator with access lists objects of the `Contract` schema through OpenRegister's standard object API
