@@ -366,6 +366,8 @@ unreachable.
 
 #### Scenario: A member cancels without a reason
 
+@e2e exclude covered by tests/Unit/Service/SubscriptionCancellationServiceTest.php::testAMemberCancelsWithoutAReason (phpunit): the subscription ends through endFromActive with reason code not-given
+
 - GIVEN the same portal user
 - WHEN they cancel and skip the reason question
 - THEN the subscription is cancelled with reason not given
