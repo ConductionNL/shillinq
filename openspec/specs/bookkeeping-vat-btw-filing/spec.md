@@ -252,6 +252,7 @@ computed, the submission and the approval MUST be refused.
 
 - **GIVEN** a controller approves that return
 - **THEN** `approvedAmount` MUST be the computed 8000, not the written amount
+<!-- @e2e exclude covered by tests/Unit/Guard/SubmissionApprovalListenerTest.php::testApprovingRecordsTheLedgerAmountNotTheWrittenOne (phpunit) — approving a return written as 4000 whose ledger computes 8000 stamps approvedAmount 8000 -->
 
 ### Requirement: REQ-VBTW-007 — The system SHALL provide ICP-opgaaf for intracommunautaire prestaties as a separate `IcpStatement` register
 
