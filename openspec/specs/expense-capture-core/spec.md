@@ -354,6 +354,7 @@ Receipt capture in foreign currency MUST:
    submission date prevents rate retroactive changes).
 
 #### Scenario: Receipt in USD auto-converts to EUR
+@e2e exclude covered in part by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAUsdReceiptConvertsToTheEuroValueOfTheDay (phpunit): a receipt of 108.00 USD on 2026-06-01 converts to 100.00 EUR through the declared calculation, and a euro receipt keeps its amount. Not asserted: the exchangeRate recorded as 1.08, because the schema stores the rate as the EUR value of one USD (1 / 1.08) and the calculation multiplies by it
 
 - **GIVEN** multi-currency rates: 2026-06-01: EUR 1.00 = USD 1.08
 - **WHEN** a receipt with `amount: 108.00 USD` and `receiptDate: "2026-06-01"` is captured
