@@ -305,6 +305,7 @@ the administration tracks until resolved.
   marked `routed-to-suspense`.
 
 #### Scenario: Suspense balance is visible in trial balance
+<!-- @e2e exclude covered in part by tests/Unit/Scenario/BankReconciliationSuspenseScenarioTest.php::testFiveLinesRoutedToSuspenseCloseTheSuspenseAccountAtTwoHundredFifty (phpunit) — the register designates the suspense account with isSuspenseAccount, and five routed lines totalling 250 close it at 250 in the trial balance arithmetic. Not asserted here: the outstanding-suspense indicator in the bank-rec screen -->
 
 - **GIVEN** five unmatched lines totalling €250 routed to the
   suspense account over a period
