@@ -26,7 +26,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Ledger\Booking;
 
 use OCA\Shillinq\Service\Ledger\Booking\AccountLedgers;
+use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use OCA\Shillinq\Service\Ledger\Booking\InvoicePostingFrame;
+use OCA\Shillinq\Service\Ledger\Booking\VatCodeTable;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(InvoicePostingFrame::class)]
 #[UsesClass(AccountLedgers::class)]
+#[UsesClass(BookingConfiguration::class)]
+#[UsesClass(VatCodeTable::class)]
 #[UsesClass(VatLineStamper::class)]
 final class InvoicePostingFrameTest extends TestCase {
 
