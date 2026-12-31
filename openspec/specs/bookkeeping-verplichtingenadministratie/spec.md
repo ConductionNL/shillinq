@@ -210,6 +210,8 @@ modify the toetsing engine.
 
 #### Scenario: Mandaat override is recorded as an afwijking
 
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testOverrideMandateMaterialisesAndRecordsAfwijking (phpunit): a purchase order over the free budget room under an override mandate is committed with an override reason and one Rechtmatigheidsbevinding is saved for the aggregation
+
 - GIVEN a commitment materialised under an override mandaat because `vrije_ruimte`
   was insufficient
 - WHEN the `Verplichting` is created
