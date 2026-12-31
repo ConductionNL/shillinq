@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Scenario;
 
 use OCA\Shillinq\Guard\OssThresholdGuard;
+use OCA\Shillinq\Service\OssInvoiceRouter;
 use OCA\Shillinq\Service\OssRateResolver;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -197,6 +198,36 @@ final class BookkeepingBtwOssEuScenariosTest extends TestCase {
 		self::assertSame('registered', $this->guard()->evaluate(currentTurnover: 9800.0, incrementAmount: 500.0, hasRegistration: true));
 		self::assertSame('registered', $this->guard()->evaluate(currentTurnover: 50000.0, incrementAmount: 900.0, hasRegistration: true));
 	}//end testNoWarningWhenOssAlreadyActive()
+
+	/**
+	 * Scenario: Voluntary opt-in routes sales through OSS. Below the threshold and without a registration nothing
+	 * forces OSS; the opt-in needs an OSS-identifier and an effective date, and a B2C sale to another member state
+	 * then goes to OSS at the destination country's rate.
+	 *
+	 * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md#scenario-voluntary-opt-in-routes-sales-through-oss
+	 *
+	 * @return void
+	 */
+	public function testAVoluntaryOptInRoutesAB2cSaleToAnotherMemberStateThroughOss(): void {
+		$guard = $this->guard();
+		self::assertSame('ok', $guard->evaluate(currentTurnover: 2000.0, incrementAmount: 150.0, hasRegistration: false));
+
+		self::assertTrue($guard->canEnableVoluntary(['ossIdentifier' => 'NL123456789B01', 'effectiveDate' => '2026-07-01']));
+		self::assertFalse($guard->canEnableVoluntary(['ossIdentifier' => 'NL123456789B01']), 'an opt-in needs its effective date');
+		self::assertFalse($guard->canEnableVoluntary(['effectiveDate' => '2026-07-01']), 'an opt-in needs its OSS-identifier');
+
+		$resolver = $this->resolver(
+			[
+				$this->rate('rate-de-std', 'DE', 'standard', 19.0, '2021-01-01'),
+				$this->rate('rate-nl-std', 'NL', 'standard', 21.0, '2012-10-01'),
+			]
+		);
+		$router   = new OssInvoiceRouter(rateResolver: $resolver);
+
+		self::assertSame('oss', $router->route(customerType: 'b2c', destinationCountry: 'DE')['route']);
+		self::assertSame('domestic', $router->route(customerType: 'b2c', destinationCountry: 'NL')['route']);
+		self::assertSame(19.0, $resolver->resolve(countryCode: 'DE', rateCategory: 'standard', invoiceDate: '2026-07-01')['appliedVatRate']);
+	}//end testAVoluntaryOptInRoutesAB2cSaleToAnotherMemberStateThroughOss()
 
 	/**
 	 * Scenario: Voluntary registration cannot be disabled mid-binding.

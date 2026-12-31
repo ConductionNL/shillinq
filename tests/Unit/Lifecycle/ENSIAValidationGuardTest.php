@@ -308,6 +308,8 @@ class ENSIAValidationGuardTest extends TestCase {
 	 * REQ-ENSIA-004: cyclus with at least one unresolved wijziging — block.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-ensia-zelfevaluatie/spec.md#scenario-unresolved-wijziging-blocks-college-akkoord-transition
 	 */
 	public function testCollegeAkkoordBlockedWhenUnresolvedWijzigingExists(): void {
 		$objectService = new class {

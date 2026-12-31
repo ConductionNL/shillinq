@@ -265,7 +265,7 @@ If the Belastingdienst WBA-webmodule result is available, Shillinq SHALL allow u
 and storage of the WBA-assessment as a formal beoordelingsresultaat per opdracht.
 
 #### Scenario: WBA "indicatie buiten dienstbetrekking"
-@e2e exclude covered by tests/Unit/Controller/DBAControllerTest.php::testUploadWbaStampsServerComputedValidity (phpunit)
+@e2e exclude covered by tests/Unit/Controller/DBAControllerTest.php::testUploadWbaStampsServerComputedValidity (phpunit): uploading a WBA result for an opdracht stores it on the DBAOpdracht (field `wbaAssessmentResult`) and stamps `wbaValidTo` 365 days ahead, ignoring a date the client sends; the field is named in English in the schema, and testUploadWbaRejectsMissingOutcome refuses an upload without an outcome
 - **GIVEN** ondernemer has completed WBA for opdracht
 - **WHEN** WBA result "indicatie buiten dienstbetrekking" is uploaded
 - **THEN** result MUST be stored as formal `wbaBeoordelingResultaat` on DBAOpdracht
