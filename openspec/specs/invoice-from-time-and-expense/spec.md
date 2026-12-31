@@ -47,6 +47,8 @@ The `Invoice` register (from `obligation-financial-administration`) MUST be exte
 - **AND** service generates Invoice with billingModel=t_and_m, rateCardId=rate-consulting, timeEntryIds populated
 - **AND** invoice is persisted with status=draft
 
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationBillableRateTest.php::testATimeAndMaterialInvoiceIsSavedAsADraftOfItsPricedHours (phpunit)
+
 #### Scenario: Create Invoice for Fixed-Fee Project
 
 - **GIVEN** a fixed-fee engagement for €50,000
