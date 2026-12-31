@@ -130,6 +130,25 @@ final class StockLedgerServiceTest extends TestCase {
 	}
 
 	/**
+	 * The scenario "Different locations have independent stock for the same product": each location answers its own quantity.
+	 *
+	 * @return void
+	 */
+	public function testTheSameProductHasIndependentStockPerLocation(): void {
+		$ledger = $this->ledger(
+			[
+				self::move('a1', '2026-01-01', '', 'AMS', 12),
+				self::move('r1', '2026-01-02', '', 'RTM', 30),
+				self::move('a2', '2026-01-03', 'AMS', '', 2),
+			]
+		);
+
+		self::assertSame(10.0, $ledger->quantityForLocation('adm-1', 'AMS', 'SKU-1'));
+		self::assertSame(30.0, $ledger->quantityForLocation('adm-1', 'RTM', 'SKU-1'));
+		self::assertSame(0.0, $ledger->quantityForLocation('adm-1', 'UTR', 'SKU-1'));
+	}
+
+	/**
 	 * Reserved sums the draft moves out of the location.
 	 */
 	public function testReservedForLocationSumsDraftIssues(): void {
