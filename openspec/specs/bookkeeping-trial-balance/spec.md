@@ -100,6 +100,7 @@ canonical four-column shape: opening Dr / opening Cr / movement Dr
 - **THEN** account `4100`'s movement MUST reflect only `T2`
   (`T1` is excluded because it is `reversed`); the net effect on
   account `4100` MUST be `-€100` credit.
+- @e2e exclude covered by tests/Unit/Service/TrialBalanceServiceTest.php::testComputeExcludesAReversedTransaction and ::testComputeOfAPeriodWithOnlyReversedTransactionsHasNoMovement (phpunit: the reversed T1 adds no movement and only T2's €100 credit counts; a period holding only a reversed transaction reports no movement)
 
 ### Requirement: REQ-TB-003: The trial balance output SHALL satisfy the debit-credit balance invariant as a schema-declared assertion
 

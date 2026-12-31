@@ -32,6 +32,8 @@ respecteren altijd de actieve administratie-context.
   BEHEER-001; query result set is empty if administrationId is not in the active
   user's accessible administraties.
 
+@e2e exclude covered in part by tests/Unit/Service/AdministrationContextServiceTest.php::testTheAccessibleSetIsExactlyTheUsersOwnMemberships (phpunit: the accessible set is the user's own valid memberships, and an administration outside it, or another user's, is not accessible). Not asserted: the journal query itself, which OpenRegister filters; no shillinq code runs it
+
 #### Scenario: Masked 404 on unauthorized administratie access
 @e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 

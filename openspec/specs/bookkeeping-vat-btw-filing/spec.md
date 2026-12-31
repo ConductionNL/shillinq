@@ -126,6 +126,7 @@ doesn't include (e.g. new EU-imposed rates).
 - **WHEN** a BTW return for Q1 2027 is computed
 - **THEN** the rate MUST be available for selection on GL postings;
   re-running the repair step MUST NOT delete the operator-added record.
+<!-- @e2e exclude covered by tests/Unit/Service/Tax/OperatorVatTariffTest.php::testAnOperatorAddedTariffCoexistsWithTheSeededOnes (phpunit) — re-running the BTW seed over a store with an operator 12pct tariff from 2027-01-01 seeds nothing and keeps it, and the resolver gives 12 % for 12pct and 21 % for high on 2027-02-15 -->
 
 ### Requirement: REQ-VBTW-004 — The BTW journal SHALL be derived from period-filtered GL aggregations
 
@@ -251,6 +252,7 @@ computed, the submission and the approval MUST be refused.
 
 - **GIVEN** a controller approves that return
 - **THEN** `approvedAmount` MUST be the computed 8000, not the written amount
+<!-- @e2e exclude covered by tests/Unit/Guard/SubmissionApprovalListenerTest.php::testApprovingRecordsTheLedgerAmountNotTheWrittenOne (phpunit) — approving a return written as 4000 whose ledger computes 8000 stamps approvedAmount 8000 -->
 
 ### Requirement: REQ-VBTW-007 — The system SHALL provide ICP-opgaaf for intracommunautaire prestaties as a separate `IcpStatement` register
 
@@ -344,6 +346,7 @@ art. 24c.
   Q1 return with `correctionAmount: -1500`
 - **THEN** the save MUST succeed AND the `VatCorrection` lifecycle
   MUST be reachable for `submit` like a regular `VatReturn`.
+<!-- @e2e exclude covered by tests/Unit/Service/VatCorrectionRegisterSchemaTest.php::testACorrectionOfTheQ1ReturnIsSaved, ::testACorrectionWithoutItsReturnIsRefused and ::testACorrectionIsSubmittedLikeAReturn (phpunit) — a -1500 correction of the Q1 return passes the merged VatCorrection schema, one without its return is refused, and it starts in draft with the same submit transition as a VatReturn -->
 
 #### Scenario: Sub-threshold correction warning
 @e2e exclude covered in part by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioBelowGrensCorrectionOfThreeHundredTwenty (phpunit: a correction under the threshold is not flagged as exceeding it and has no filing deadline, shown with EUR 320). Not covered: the warning text that suggests amending in the next return
