@@ -271,7 +271,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
 	 */
 	public function testAStageWithoutATemplateGetsTheRegistryDefault(): void {
 		self::assertSame('tpl-stage2-herinnering-nl', $this->runWithTemplate(stageNr: 2, templateId: null)['templateId']);
@@ -283,7 +283,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
 	 */
 	public function testTheRegistryDefaultHonoursTheAppConfigOverride(): void {
 		self::assertSame('tpl-deployment-stage3', $this->runWithTemplate(stageNr: 3, templateId: null)['templateId']);
@@ -294,7 +294,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-inherited-defects/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
 	 */
 	public function testANamedTemplateWinsOverTheRegistry(): void {
 		self::assertSame('tpl-custom', $this->runWithTemplate(stageNr: 2, templateId: 'tpl-custom')['templateId']);
@@ -1128,6 +1128,39 @@ final class DunningRunServiceTest extends TestCase {
 	}//end testWriteOffMaterialisesBalancedGlPosting()
 
 	/**
+	 * A write-off of EUR 500 without VAT debits the bad-debt account and credits the AR control account by 500 each.
+	 *
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#scenario-written-off-invoice-posts-a-compensating-gl-entry
+	 *
+	 * @return void
+	 */
+	public function testAWriteOffOfFiveHundredDebitsBadDebtAndCreditsReceivables(): void {
+		$os      = new OpenRegisterFaithfulObjectService();
+		$service = $this->makeService(os: $os);
+
+		$service->writeOff(administrationId: 'adm-1', params: [
+			'invoiceId' => 'inv-500',
+			'principalDepreciated' => 500.00,
+			'art29OBDeclaration' => 'Faillissement vonnis 2026-04-12',
+			'vatTaxReturnPeriod' => '2026-Q2',
+		]);
+
+		$journal  = $os->dump(schema: 'GLTransaction')[0];
+		$postings = (array)$journal['postings'];
+
+		self::assertSame('inv-500', $journal['sourceReference']);
+		self::assertCount(2, $postings);
+		self::assertSame(
+			['accountNumber' => '7220', 'debitCents' => 50000, 'creditCents' => 0],
+			array_intersect_key($postings[0], array_flip(['accountNumber', 'debitCents', 'creditCents']))
+		);
+		self::assertSame(
+			['accountNumber' => '1300', 'debitCents' => 0, 'creditCents' => 50000],
+			array_intersect_key($postings[1], array_flip(['accountNumber', 'debitCents', 'creditCents']))
+		);
+	}//end testAWriteOffOfFiveHundredDebitsBadDebtAndCreditsReceivables()
+
+	/**
 	 * REQ-CCD-010 / task-27: writeOff queues a `VATLine` correction line keyed
 	 * to the next aangifte period with the FK back to the OninbaarAfschrijving.
 	 *
@@ -1587,8 +1620,8 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
 	 */
 	public function testAVoluntaryContributionGetsOneReminderAtMost(): void {
 		$os = $this->voluntaryStore();
@@ -1655,7 +1688,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
 	 */
 	public function testExecuteStageRefusesASecondReminderForAVoluntaryContribution(): void {
 		$service = $this->makeService(os: $this->voluntaryStore());
@@ -1677,7 +1710,8 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-008)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-voluntary-contribution-is-never-handed-to-a-collection-agency
 	 */
 	public function testAVoluntaryContributionIsNeverHandedToACollectionAgency(): void {
 		$os = $this->voluntaryStore();
@@ -1726,7 +1760,8 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-an-operator-cannot-send-the-generic-letter-by-hand
 	 */
 	public function testExecuteStageAlwaysUsesTheVoluntaryTemplate(): void {
 		$os = $this->voluntaryStore();
@@ -1766,7 +1801,7 @@ final class DunningRunServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-014)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 */
 	public function testADeclinedContributionIsNeverReminded(): void {
 		$declined = $this->voluntaryInvoice();

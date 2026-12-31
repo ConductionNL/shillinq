@@ -29,6 +29,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -38,11 +40,11 @@ use RuntimeException;
  * The supplier is looked up at integriq; the UBL Order is stored and integriq
  * is asked to transmit it; without integriq the adapter refuses.
  *
- * @covers \OCA\Shillinq\Service\PurchaseOrder\IntegriqPeppolOrderAdapter
- * @uses \OCA\Shillinq\Support\FleetAppId
  *
  * @spec openspec/changes/archive/2026-11-24-purchasing-order-dispatch-and-receipt/tasks.md#task-2.2
  */
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\IntegriqPeppolOrderAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Support\FleetAppId::class)]
 final class IntegriqPeppolOrderAdapterTest extends TestCase {
 
 	/**

@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use RuntimeException;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Three small idempotent passes over one seed.
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
  */
 final class MapExpenseCategories implements IRepairStep {
 	/**
@@ -95,7 +95,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
 	 */
 	public function getName(): string {
 		return 'Shillinq: seed expense categories and map receipt categories to them';
@@ -108,7 +108,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
 	 */
 	public function run(IOutput $output): void {
 		if ($this->registerLocation->isOpenRegisterAvailable() === false) {
@@ -137,7 +137,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
 	 */
 	private function runInner(array $seed, IOutput $output): void {
 		$seeding = $this->seedAdministrations(seed: $seed);
@@ -283,7 +283,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return string|null The code.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
 	 */
 	public function codeFor(string $text, array $categories, array $aliases): ?string {
 		$needle = mb_strtolower(trim($text));
@@ -315,7 +315,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return int How many were created.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
 	 */
 	private function seedCategories(string $administrationId, array $chart, array $categories): int {
 		$existing = [];
@@ -358,7 +358,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return int 1 when the administration was changed, else 0.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
 	 */
 	private function seedSettings(array $administration, array $chart, array $defaults): int {
 		$changed = false;
@@ -385,7 +385,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
 	 */
 	private function chartId(array $administration): string {
 		foreach ([(string)($administration['id'] ?? ''), (string)($administration['administrationCode'] ?? '')] as $candidate) {
@@ -404,7 +404,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
 	 */
 	private function chart(string $administrationId): array {
 		$chart = [];
@@ -422,7 +422,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
 	 */
 	private function aliases(array $categories): array {
 		$aliases = [];
@@ -442,7 +442,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @throws RuntimeException When it cannot be read.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-1.1
 	 */
 	private function seed(): array {
 		$content = file_get_contents(self::SEED_FILE);
@@ -462,7 +462,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
 	 */
 	private function rows(string $schema, array $filters = []): array {
 		$records = [];
@@ -491,7 +491,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
 	 */
 	private function save(array $object, string $schema): void {
 		$uuid = (string)($object['id'] ?? '');
@@ -517,7 +517,7 @@ final class MapExpenseCategories implements IRepairStep {
 	 *
 	 * @return ObjectServiceInterface
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.2
 	 */
 	private function scoped(string $schema): ObjectServiceInterface {
 		return $this->objectService->setRegister($this->registerLocation->getRegisterSlug())->setSchema($schema);

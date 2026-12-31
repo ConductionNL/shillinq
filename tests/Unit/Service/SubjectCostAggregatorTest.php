@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SubjectCostAggregator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -32,9 +33,8 @@ use Psr\Log\NullLogger;
  * always LOWER than the truth, and nothing about it looks wrong on a case
  * detail page. So a partial rate set must yield `complete: false` and a null
  * cost, not a smaller number.
- *
- * @covers \OCA\Shillinq\Service\SubjectCostAggregator
  */
+#[CoversClass(\OCA\Shillinq\Service\SubjectCostAggregator::class)]
 class SubjectCostAggregatorTest extends TestCase {
 
 	/**
@@ -162,6 +162,8 @@ class SubjectCostAggregatorTest extends TestCase {
 	 * drops a row into the breakdown as a person who worked no hours.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-junk-rows-neither-count-nor-invent-people
 	 */
 	public function testNonNumericHoursAreRejectedNotCastToZero(): void {
 		// The junk rows belong to DIFFERENT people on purpose. An earlier
@@ -197,6 +199,8 @@ class SubjectCostAggregatorTest extends TestCase {
 	 * per person. Rounding each ROW instead would give 333+333+333 = 999.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-per-row-rounding-does-not-leak-into-the-total
 	 */
 	public function testRoundingIsPerPersonNotPerRow(): void {
 		$third = (1 / 3);

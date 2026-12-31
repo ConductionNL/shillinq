@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-detachering-payroll-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-detachering-payroll-administratie/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Validation;
 
 use OCA\Shillinq\Validation\BsnValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Whitespace handling, the zero-sum rule, the -1 weight and mask lengths.
- *
- * @covers \OCA\Shillinq\Validation\BsnValidator
  */
+#[CoversClass(\OCA\Shillinq\Validation\BsnValidator::class)]
 final class BsnValidatorEdgeCasesTest extends TestCase {
 
 	/**

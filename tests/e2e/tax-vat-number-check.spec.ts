@@ -11,7 +11,7 @@
  * written onto the record is proven by VatNumberCheckTest and
  * SupplierInvoiceServiceTest.
  *
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-3.2
  */
 
 import type { Page } from '@playwright/test'

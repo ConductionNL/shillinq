@@ -29,6 +29,8 @@ use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\SupplierQualificationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,12 +39,12 @@ use RuntimeException;
 /**
  * Refusals of qualify() and the logged OpenRegister failures.
  *
- * @covers \OCA\Shillinq\Service\SupplierQualificationService
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectRows
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\SupplierQualificationService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class SupplierQualificationServiceFailureTest extends TestCase {
 
 	/**

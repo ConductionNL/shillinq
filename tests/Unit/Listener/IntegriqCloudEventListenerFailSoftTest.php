@@ -31,6 +31,7 @@ use OCA\Shillinq\Service\EInvoice\SelfBilledInvoiceIntake;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\PaymentReconciliationService;
 use OCA\Shillinq\Service\Payout\PayoutIntakeService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use Psr\Log\LoggerInterface;
  * A payment-status CloudEvent without data is skipped with an info log, a
  * failing schema check or reconciliation is logged as a warning and
  * swallowed, and an event in another register and schema is not reconciled.
- *
- * @covers \OCA\Shillinq\Listener\IntegriqCloudEventListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\IntegriqCloudEventListener::class)]
 final class IntegriqCloudEventListenerFailSoftTest extends TestCase {
 	/**
 	 * The schema resolver.
@@ -77,15 +77,15 @@ final class IntegriqCloudEventListenerFailSoftTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
-		$this->reconciliation = $this->createMock(originalClassName: PaymentReconciliationService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->resolver = $this->createMock(type: ListenerSchemaResolver::class);
+		$this->reconciliation = $this->createMock(type: PaymentReconciliationService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new IntegriqCloudEventListener(
 			schemaResolver: $this->resolver,
 			reconciliation: $this->reconciliation,
 			logger: $this->logger,
-			inboundInvoices: $this->createMock(originalClassName: SelfBilledInvoiceIntake::class),
-			payoutIntake: $this->createMock(originalClassName: PayoutIntakeService::class),
+			inboundInvoices: $this->createMock(type: SelfBilledInvoiceIntake::class),
+			payoutIntake: $this->createMock(type: PayoutIntakeService::class),
 		);
 	}//end setUp()
 

@@ -88,8 +88,8 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->runs       = $this->createMock(originalClassName: PaymentRunStore::class);
+		$this->dispatcher = $this->createMock(type: IEventDispatcher::class);
+		$this->runs       = $this->createMock(type: PaymentRunStore::class);
 	}//end setUp()
 
 	/**
@@ -100,7 +100,7 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 	 * @return PaymentRunProviderSubmission
 	 */
 	private function subject(bool $sandbox=false): PaymentRunProviderSubmission {
-		$location = $this->createMock(originalClassName: RegisterLocation::class);
+		$location = $this->createMock(type: RegisterLocation::class);
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 		$blocks = new PaymentBlockChecker(
 			objectService: new InMemoryObjectServiceStub(
@@ -170,9 +170,9 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 				return $this->test->recordsOf(schema: $this->schema);
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($store);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$sandboxValue = 'false';
 		if ($sandbox === true) {
 			$sandboxValue = 'true';

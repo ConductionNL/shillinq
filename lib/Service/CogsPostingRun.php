@@ -64,4 +64,22 @@ final class CogsPostingRun {
 		public readonly int $cogsCents,
 	) {
 	}//end __construct()
+
+	/**
+	 * The sub-ledger fields both COGS lines carry: the inventory type and,
+	 * when the valuation has an id, the valuation as reference.
+	 *
+	 * @return array<string,string> subLedgerType and, if known, subLedgerRef.
+	 *
+	 * @spec openspec/specs/inventory-cogs-posting/spec.md
+	 */
+	public function subLedgerFields(): array {
+		$fields = ['subLedgerType' => 'inventory'];
+		$valuationId = (string)($this->valuation['id'] ?? ($this->valuation['@self']['id'] ?? ''));
+		if ($valuationId !== '') {
+			$fields['subLedgerRef'] = $valuationId;
+		}
+
+		return $fields;
+	}//end subLedgerFields()
 }//end class

@@ -53,9 +53,9 @@ interface ContributionRaiseServiceInterface {
 	 * @throws RuntimeException When the caller lacks the payment.request action (message starts with 403).
 	 * @throws InvalidArgumentException When the call cannot be raised as a whole.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function raise(array $payload): array;
 }//end interface

@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Exception\RefundRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refusal carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\RefundRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\RefundRefusedException::class)]
 final class RefundRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and a catch of the parent type still matches.

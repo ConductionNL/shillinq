@@ -27,16 +27,17 @@ use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\Shillinq\Lifecycle\FirstDenyingGuard;
 use OCA\Shillinq\Service\NotificationDispatch;
 use OCA\Shillinq\Standards\Support\VatIdShape;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Three small units: the guard chain, a dispatch's notification and the VAT id shape.
- *
- * @covers \OCA\Shillinq\Lifecycle\FirstDenyingGuard
- * @covers \OCA\Shillinq\Service\NotificationDispatch
- * @covers \OCA\Shillinq\Standards\Support\VatIdShape
- * @uses   \OCA\Shillinq\Service\OpenconnectorNotification
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\FirstDenyingGuard::class)]
+#[CoversClass(\OCA\Shillinq\Service\NotificationDispatch::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Support\VatIdShape::class)]
+#[UsesClass(\OCA\Shillinq\Service\OpenconnectorNotification::class)]
 final class SmallUnitsCoverageTest extends TestCase {
 
 	/**

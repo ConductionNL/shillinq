@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Command;
 
 use OCA\Shillinq\Command\ReferencesAuditCommand;
 use OCA\Shillinq\Service\HrmqCostRateAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -35,9 +36,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * A wrong cross-app link is worse than an empty one: an empty reference is
  * visibly absent, a wrong one silently attributes one person's payroll to
  * another. Every test below exists to pin one refusal.
- *
- * @covers \OCA\Shillinq\Command\ReferencesAuditCommand
  */
+#[CoversClass(\OCA\Shillinq\Command\ReferencesAuditCommand::class)]
 class ReferencesAuditCommandTest extends TestCase {
 	/**
 	 * Writes the fake ObjectService received, so a test can assert that a

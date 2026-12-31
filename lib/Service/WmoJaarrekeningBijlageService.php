@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use DateTimeZone;
 /**
  * Side-effect-free WMO jaarrekening-bijlage composer (REQ-WMO-004).
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  *
  * @SuppressWarnings(PHPMD.ElseExpression)
  * @SuppressWarnings(PHPMD.ShortVariable)

@@ -25,6 +25,7 @@ require_once __DIR__ . '/../Shadow/AppFunctionShadows.php';
 use OCA\Shillinq\Lifecycle\StatementParser;
 use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,10 +34,10 @@ use Psr\Log\LoggerInterface;
  * Anything a format parser throws is logged with the format and turned into
  * "no lines", so no partial import happens.
  *
- * @covers \OCA\Shillinq\Lifecycle\StatementParser
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\StatementParser::class)]
 final class StatementParserFailureTest extends TestCase {
 
 	/**

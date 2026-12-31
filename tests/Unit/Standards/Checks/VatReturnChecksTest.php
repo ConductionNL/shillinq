@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,17 +23,19 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\VatReturnChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A tariff without a known rate is not judged, and a transaction without a
  * number is named by its id.
  *
- * @covers \OCA\Shillinq\Standards\Checks\VatReturnChecks
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\VatReturnChecks::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class VatReturnChecksTest extends TestCase {
 
 	/**

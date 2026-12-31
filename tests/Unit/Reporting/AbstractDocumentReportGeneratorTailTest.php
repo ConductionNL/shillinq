@@ -22,6 +22,8 @@ namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator;
 use OCA\Shillinq\Reporting\ReportSection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -29,10 +31,9 @@ use Psr\Container\ContainerInterface;
  * A single object the store answers as a plain array is returned as that
  * array; a file name whose every part sanitises away falls back to the
  * report type itself.
- *
- * @covers \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class AbstractDocumentReportGeneratorTailTest extends TestCase {
 
 	/**

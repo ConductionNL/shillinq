@@ -24,6 +24,8 @@ use OCA\Shillinq\Service\TaxCalculationHelper;
 use OCA\Shillinq\Service\TaxCalculationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -31,15 +33,15 @@ use Psr\Log\NullLogger;
  * What the deferred-tax steps do when the period has no FiscalPeriod, or one
  * without usable enacted rates.
  *
- * @covers \OCA\Shillinq\Service\TaxCalculationService
- * @uses   \OCA\Shillinq\Service\DeferredTaxRun
- * @uses   \OCA\Shillinq\Service\TaxCalculationHelper
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\TaxCalculationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\DeferredTaxRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\TaxCalculationHelper::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class TaxCalculationServiceTest extends TestCase {
 
 	/**

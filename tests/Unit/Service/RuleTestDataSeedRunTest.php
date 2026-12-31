@@ -51,6 +51,7 @@ use OCA\Shillinq\Support\Cents;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -84,7 +85,7 @@ use RuntimeException;
 #[UsesClass(VatChecks::class)]
 #[UsesClass(VatReturnChecks::class)]
 #[UsesClass(RuleEngine::class)]
-#[UsesClass(SustainabilitySeedRows::class)]
+#[UsesTrait(SustainabilitySeedRows::class)]
 final class RuleTestDataSeedRunTest extends TestCase {
 
 	/**
@@ -210,7 +211,7 @@ final class RuleTestDataSeedRunTest extends TestCase {
 	 * @return array<string, int>
 	 */
 	private function runSeed(object $service, ?IUser $admin=null): array {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
@@ -265,7 +266,7 @@ final class RuleTestDataSeedRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testBackfillsATransaction(): void {
-		$admin   = $this->createMock(originalClassName: IUser::class);
+		$admin   = $this->createMock(type: IUser::class);
 		$service = self::objectService(
 			rows: [
 				'GLTransaction' => [
@@ -332,7 +333,10 @@ final class RuleTestDataSeedRunTest extends TestCase {
 	}//end testTransactionWithoutNumberFallsBackToTheId()
 
 	/**
-	 * A referenced transaction with two lines under its number is already compliant.
+	 * A referenced transaction with two lines under its number is already compliant,
+	 * so a seeder run on compliant data adds nothing and reports it as such.
+	 *
+	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md#scenario-seeder-is-idempotent
 	 *
 	 * @return void
 	 */

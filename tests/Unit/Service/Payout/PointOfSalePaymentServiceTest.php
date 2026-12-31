@@ -31,19 +31,21 @@ use OCA\Shillinq\Service\FinancialDocumentGuard;
 use OCA\Shillinq\Service\Payout\PointOfSalePaymentService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-RPPO-005: take an invoice's payment on the user's phone, else as a QR checkout.
  *
- * @covers \OCA\Shillinq\Service\Payout\PointOfSalePaymentService
- * @uses   \OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException
- * @uses   \OCA\Shillinq\Service\External\Mollie\MolliePaymentResult
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-3.1
  */
+#[CoversClass(\OCA\Shillinq\Service\Payout\PointOfSalePaymentService::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Mollie\MolliePaymentResult::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class PointOfSalePaymentServiceTest extends TestCase {
 
 	/**

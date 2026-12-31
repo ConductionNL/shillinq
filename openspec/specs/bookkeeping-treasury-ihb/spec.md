@@ -43,12 +43,14 @@ Schema.org annotations: `CashPool: schema:FinancialProduct`, `CashPoolMembership
 @e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
 
 #### Scenario: Notional pool records interest calculation without cash movement
+@e2e exclude not built: the CashPool schema holds `type`, the daily rate and `interestAllocationMethod`, but no code or calculation computes the daily interest on the aggregate balance or splits it per member, so there is nothing to assert the EUR 18.49, EUR 12.33 and EUR 6.16 against. Interest allocation is meant to run in the n8n orchestration, outside this repository.
 
 - **GIVEN** CashPool with `type: notional`, daily rate 4.5%, members A (EUR 100K) and B (EUR 50K)
 - **WHEN** daily interest aggregates on the EUR 150K balance (EUR 150000 × 4.5% / 365 = EUR 18.49)
 - **THEN** interest MUST be allocated per `interestAllocationMethod` (proportional: A gets EUR 12.33, B gets EUR 6.16) and posted monthly to GL **without moving cash**.
 
 #### Scenario: Zero-balance pool executes end-of-day sweep
+@e2e exclude not built: the pool and membership schemas declare `sweepDirection`, `sweepTime` and the target balance, and the sweep is meant to run in the n8n orchestration. No PHP or declared calculation here creates the sweep transfers or the intercompany current-account entries, so the A, B, C and master balances cannot be asserted.
 
 - **GIVEN** zero-balance pool with master account M and members A (ending at +EUR 50K), B (at -EUR 30K), C (at +EUR 10K)
 - **WHEN** sweep job runs at 23:30
@@ -69,6 +71,7 @@ For pools with `type: zero-balance`, the system MUST execute nightly sweep job:
 No partial sweeps; all-or-nothing per pool execution.
 
 #### Scenario: Sweep materializes balanced GL entries
+@e2e exclude not built: no code here posts sweep journal entries, so there is no balanced GL posting to assert. It follows the sweep scenario above and waits on the same orchestration.
 
 - **GIVEN** zero-balance pool with master account NL91ABNA0417164300 and member A account NL12INGD1234567890 (EUR 50K balance)
 - **WHEN** sweep job runs and creates IntercompanyTransaction (amount: EUR 50000, direction: upstream, status: draft)
@@ -89,6 +92,7 @@ For pools with `type: notional`, system MUST:
 4. No cash movement; interest accrues as GL entries only
 
 #### Scenario: Interest allocated proportionally, posted monthly
+@e2e exclude not built: nothing allocates the month's notional interest over the members (EUR 368.95 and EUR 184.47) or posts the interest-expense and intercompany-interest-payable entries. `InterestAllocationService` is the public-sector reserves allocation (REQ-PSRI-003), not the cash-pool one.
 
 - **GIVEN** notional pool (daily rate 4.5%, members A: EUR 100K balance, B: EUR 50K balance)
 - **WHEN** month-end close runs with calculated daily interest EUR 553.42
@@ -154,6 +158,7 @@ System MUST:
 - **GIVEN** IntercompanyTransaction (amount EUR 50000, from adm-001 to adm-002, posting date 2026-04-30)
 - **WHEN** adm-002 has closed period April 2026 per REQ-PC-004
 - **THEN** posting MUST be rejected with message "Cannot post to closed period in receiving administratie adm-002. Reopen period or post to May 2026."
+@e2e exclude covered in part by tests/Unit/Lifecycle/IntercompanyTransactionGuardTest.php::testCanPostDeniedWhenReceivingPeriodClosed (phpunit: a posting dated 2026-04-30 from adm-001 to adm-002 is denied when the receiving administration's period is closed, and permitted when both are open in ::testCanPostPermittedWhenBothPeriodsOpen). Spec drift: the guard returns false and carries no message, so the text Cannot post to closed period in receiving administratie adm-002 is not produced there. Not asserted: how the refusal reaches the operator
 
 ### Requirement: REQ-IHB-006: FX contracts MUST be recorded with full lifecycle (trade, confirmation, settlement), revalued at each period close using closing-rate FX, with unrealised gains/losses posted to OCI or P&L depending on hedge designation per IFRS 9
 
@@ -359,6 +364,7 @@ Seed objects MUST include:
 - **GIVEN** fresh Nextcloud instance with shillinq + bookkeeping-treasury-ihb installed
 - **WHEN** repair step runs `ConfigurationService::importFromApp('shillinq', ...)`
 - **THEN** 2 pools, 2 loans, 3 FX contracts MUST be created with realistic Dutch values; re-running MUST NOT create duplicates
+@e2e exclude covered in part by tests/Unit/Service/TreasuryIhbFragmentTest.php::testFragmentShipsSeedObjects and ::testSeedLoansCoverFixedAndFloating (phpunit: the fragment ships 2 cash pools, 5 memberships, 2 intercompany loans and 3 FX contracts, each with a register and slug). Not asserted: the repair step importing them on install and a second run creating no duplicates
 
 ### Requirement: The cash position is shown per bank account and combined (REQ-BCON-004)
 

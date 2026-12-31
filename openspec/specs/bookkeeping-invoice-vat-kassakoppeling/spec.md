@@ -24,6 +24,8 @@ defaulting to `product`. It decides which VAT rates the line may carry under the
 matrix of REQ-VAT-002bis.
 
 #### Scenario: A line without a category is a product line
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testALineWithoutACategoryIsAProductLine (phpunit)
+
 
 - GIVEN an invoice line created without `serviceCategory`
 - WHEN it is read
@@ -41,6 +43,8 @@ bookkeepers and controllers MAY read them; no role is granted update or delete. 
 creation is audit-trailed.
 
 #### Scenario: A controller records an exception with its reason
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testAControllerRecordsAnExceptionWithItsReason (phpunit)
+
 
 - GIVEN administration `adm-1` and a user with the `shillinq_controller` role
 - WHEN the user creates an override with `serviceCategory` `service`, `vatRate` 21 and reason `Special consulting agreement per contract X-2026`
@@ -60,6 +64,8 @@ records; bookkeepers, controllers and auditors MAY read them; no role is granted
 or delete, so a stored record is never changed. The schema is audit-trailed.
 
 #### Scenario: A stored record cannot be changed
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testAStoredRecordCannotBeChanged (phpunit)
+
 
 - GIVEN a `VATAuditRecord` with `lifecycleEvent` `issued` for line 1 of `INV-C-2026-0001`
 - WHEN a bookkeeper tries to update or delete it
@@ -93,6 +99,7 @@ totals), `invoiceCount` (distinct `invoiceNumber`) and `recordCount`. No app-loc
 service computes these totals.
 
 #### Scenario: May 2026 totals
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testMay2026Totals (phpunit): evaluates the declared vatByPeriod aggregation over the scenario's records; it does not run the aggregation inside OpenRegister
 
 - GIVEN administration `adm-1` with three `issued` records in `2026-05`: 100.00 at 21% (VAT 21.00), 200.00 at 9% (VAT 18.00) and 300.00 at 0% (VAT 0.00), each on its own invoice
 - AND one `paid` record in `2026-05` for the first invoice
@@ -113,6 +120,7 @@ Filing" and "Audit Trail". "VAT by Period" SHALL be a menu entry under the Taxes
 not a top-level item, and a card in the Reports overview (category `tax`).
 
 #### Scenario: A bookkeeper opens one period
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingInvoiceVatKassakoppelingScenariosTest.php::testABookkeeperOpensOnePeriod (phpunit): asserts the manifest declares the pages, columns, tabs and menu entry; it does not open the screen
 
 - GIVEN `VATAuditRecord` rows in the settlement periods `2026-05` and `2026-06`
 - WHEN the bookkeeper opens Taxes > VAT by Period

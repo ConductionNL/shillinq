@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-sales-issue-cogs-trigger/specs/inventory-sales-issue-cogs-trigger/spec.md
+ * @spec openspec/specs/inventory-sales-issue-cogs-trigger/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -507,7 +507,7 @@ class DeliveryDispatchListenerTest extends TestCase {
 			cogs: $cogs,
 			logger: $logger,
 			objectService: new DuckObjectServiceAdapter($fakeObjectService),
-			schemas: $this->createStub(originalClassName: SchemaDefinitionsInterface::class),
+			schemas: $this->createStub(type: SchemaDefinitionsInterface::class),
 		);
 
 		$dispatchService = new SalesDispatchStockIssueService(

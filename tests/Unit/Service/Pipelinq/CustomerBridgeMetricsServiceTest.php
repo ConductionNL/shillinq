@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Verifies counter increment, gauge update, snapshot, and Prometheus rendering.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
  */
 final class CustomerBridgeMetricsServiceTest extends TestCase {
 	/**
@@ -277,7 +277,7 @@ final class CustomerBridgeMetricsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/specs/apphost-adoption/spec.md
+	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
 	public function testMetricsProviderContract(): void {
 		$svc = $this->service();

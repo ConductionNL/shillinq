@@ -30,18 +30,19 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\Tax\VatTariffRefusedException;
 use OCA\Shillinq\Service\Tax\VatTariffResolver;
 use OCA\Shillinq\Service\VATCalculationService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The records are the shipped seed, plus one retired tariff.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\Tax\VatTariffResolver
- * @covers \OCA\Shillinq\Service\Tax\VatTariffRefusedException
- * @covers \OCA\Shillinq\Service\VATCalculationService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Tax\VatTariffResolver::class)]
+#[CoversClass(\OCA\Shillinq\Service\Tax\VatTariffRefusedException::class)]
+#[CoversClass(\OCA\Shillinq\Service\VATCalculationService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class VatTariffResolverTest extends TestCase {
 
 	/**

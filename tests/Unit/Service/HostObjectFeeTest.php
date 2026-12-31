@@ -49,7 +49,7 @@ final class HostObjectFeeTest extends TestCase {
 	 * @return ObjectServiceInterface The double.
 	 */
 	private function objectService(?ObjectEntityInterface $found): ObjectServiceInterface {
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 		$service->method('setRegister')->willReturnSelf();
 		$service->method('setSchema')->willReturnSelf();
 		$service->method('find')->willReturn($found);
@@ -65,7 +65,7 @@ final class HostObjectFeeTest extends TestCase {
 	 * @return ObjectEntityInterface The entity.
 	 */
 	private function entity(array $data): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('getObject')->willReturn($data);
 
 		return $entity;
@@ -78,7 +78,7 @@ final class HostObjectFeeTest extends TestCase {
 	 */
 	public function testTheFeeIsResolvedFromTheEntityRowAtTheDesk(): void {
 		$case      = ['title' => 'Dakkapel Kerkstraat 1', 'caseTypeIdentifier' => 'omgevingsvergunning'];
-		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$schedules = $this->createMock(type: FeeScheduleServiceInterface::class);
 		$schedules->expects(self::once())
 			->method('resolveForObject')
 			->with('dossiq', 'case', $case, ['intakeChannel' => 'desk'])
@@ -98,7 +98,7 @@ final class HostObjectFeeTest extends TestCase {
 	 */
 	public function testTheGivenChannelIsPricedInsteadOfTheDesk(): void {
 		$case      = ['caseTypeIdentifier' => 'omgevingsvergunning'];
-		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$schedules = $this->createMock(type: FeeScheduleServiceInterface::class);
 		$schedules->expects(self::once())
 			->method('resolveForObject')
 			->with('dossiq', 'case', $case, ['intakeChannel' => 'portal'])
@@ -115,7 +115,7 @@ final class HostObjectFeeTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoObjectMeansNoFee(): void {
-		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$schedules = $this->createMock(type: FeeScheduleServiceInterface::class);
 		$schedules->expects(self::never())->method('resolveForObject');
 
 		$hostFee = new HostObjectFee(objectService: $this->objectService(found: null), feeSchedules: $schedules);
@@ -130,7 +130,7 @@ final class HostObjectFeeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupIsNoFeeNotAnError(): void {
-		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$schedules = $this->createMock(type: FeeScheduleServiceInterface::class);
 		$schedules->method('resolveForObject')->willThrowException(new \RuntimeException('register down'));
 
 		$service = $this->objectService(found: $this->entity(data: ['caseTypeIdentifier' => 'x']));
@@ -146,8 +146,8 @@ final class HostObjectFeeTest extends TestCase {
 	 */
 	public function testTheFinancialDocumentsFinderReportsThePublishedFee(): void {
 		$service   = $this->objectService(found: $this->entity(data: ['caseTypeIdentifier' => 'omgevingsvergunning']));
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
+		$schedules = $this->createMock(type: FeeScheduleServiceInterface::class);
 		$schedules->method('resolveForObject')->willReturn(self::FEE);
 
 		$withFees    = new FinancialDocumentFinder(objectService: $service, appConfig: $appConfig, feeSchedules: $schedules);
@@ -163,10 +163,10 @@ final class HostObjectFeeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRegisterIsNoFee(): void {
-		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$schedules = $this->createMock(type: FeeScheduleServiceInterface::class);
 		$schedules->expects(self::never())->method('resolveForObject');
 
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 		$service->method('setRegister')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no register'));
 		$service->expects(self::never())->method('find');
 

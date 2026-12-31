@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Exception\VatPositionRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refusal carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\VatPositionRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\VatPositionRefusedException::class)]
 final class VatPositionRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and older InvalidArgumentException catches still match.

@@ -31,7 +31,7 @@
  * aggregation, account-hierarchy grouping, untagged-posting flagging,
  * and net-taxable-income computation).
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-43
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-43
  */
 
 import type { Page } from '@playwright/test'

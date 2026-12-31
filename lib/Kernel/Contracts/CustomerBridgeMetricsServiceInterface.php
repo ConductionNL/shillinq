@@ -42,7 +42,7 @@ interface CustomerBridgeMetricsServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordTimelinePublishDeferred(): void;
 }//end interface

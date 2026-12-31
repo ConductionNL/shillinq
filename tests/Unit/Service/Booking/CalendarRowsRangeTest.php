@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,16 +25,17 @@ namespace OCA\Shillinq\Tests\Unit\Service\Booking;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Service\Booking\CalendarRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Range parsing of the calendar bookings list.
  *
- * @covers \OCA\Shillinq\Service\Booking\CalendarRows
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Booking\CalendarRows::class)]
 final class CalendarRowsRangeTest extends TestCase {
 
 	/**

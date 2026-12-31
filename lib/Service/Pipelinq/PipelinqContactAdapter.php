@@ -57,10 +57,10 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
  */
 
 declare(strict_types=1);
@@ -88,7 +88,7 @@ use OCA\Shillinq\Kernel\Model\KlantbeeldTransaction;
  * Member 02 of 11 in the customer-bridge chain. Provides the shared
  * request loop; concrete read/write methods land in members 03/04/07.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ElseExpression)
@@ -240,7 +240,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 	 *
 	 * @return ICache
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function cache(): ICache {
 		return $this->cache;
@@ -251,7 +251,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 	 *
 	 * @return string One of CircuitBreaker::STATE_CLOSED/OPEN/HALF_OPEN.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function circuitState(): string {
 		return $this->circuitBreaker->state();
@@ -290,7 +290,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 	 *                                    no still-valid cache entry can
 	 *                                    be served.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function getContact(string $externalId): PipelinqContact {
 		$id = $this->requireContactId(externalId: $externalId);
@@ -388,7 +388,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-03-contact-read/tasks.md
 	 */
 	public function clearCache(): void {
 		$this->cache->clear(self::CONTACT_CACHE_KEY_PREFIX);
@@ -719,7 +719,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 	 *
 	 * @return KlantbeeldResult Envelope; never throws.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function fetchKlantbeeld(string $externalId, int $limit = 5, int $offset = 0): KlantbeeldResult {
 		$query         = new KlantbeeldPageQuery(externalId: $externalId);
@@ -845,7 +845,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 	 *
 	 * @return bool TRUE when the publish succeeded (HTTP 201), FALSE otherwise.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-07-timeline-publish-core/tasks.md
 	 */
 	public function publishTimelineEvent(TimelineEventDto $event): bool {
 		return $this->publishWithOutcome(event: $event)->isSuccess();
@@ -875,7 +875,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 	 *
 	 * @return TimelinePublishOutcome Terminal outcome of the publish.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
 	 */
 	public function publishWithOutcome(TimelineEventDto $event): TimelinePublishOutcome {
 		$payload = $event->toPayload();

@@ -48,7 +48,7 @@ interface VarianceGateInterface {
 	 *
 	 * @return array<string,mixed> The line with countedValue, quantityVariance, valueVariance, requiresReason refreshed.
 	 *
-	 * @spec openspec/changes/inventory-cycle-count/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cycle-count/tasks.md#task-9
 	 */
 	public function recalculateLine(
 		array $line,

@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Reporting\CostSource;
 
+use OCA\Shillinq\Tests\Support\TestDoubles;
 use OCA\Shillinq\Reporting\CostSource\ClassifiedSubjectCostSource;
 use OCA\Shillinq\Reporting\CostSource\SubjectCostReport;
 use OCA\Shillinq\Reporting\CostSource\TaskFieldRollup;
@@ -191,7 +192,7 @@ final class CostSourceWorld {
 			}
 		};
 
-		$container = $this->test->getMockBuilder(ContainerInterface::class)->getMock();
+		$container = TestDoubles::builder($this->test, ContainerInterface::class)->getMock();
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objectService): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -202,10 +203,10 @@ final class CostSourceWorld {
 			}
 		);
 
-		$apps = $this->test->getMockBuilder(IAppManager::class)->getMock();
+		$apps = TestDoubles::builder($this->test, IAppManager::class)->getMock();
 		$apps->method('isInstalled')->willReturnCallback(fn (string $app): bool => in_array($app, $this->installed, true));
 
-		$rates = $this->test->getMockBuilder(HrmqCostRateAdapter::class)->disableOriginalConstructor()->getMock();
+		$rates = TestDoubles::builder($this->test, HrmqCostRateAdapter::class)->disableOriginalConstructor()->getMock();
 		$rates->method('registerSlug')->willReturn('humaniq');
 		$rates->method('ratesFor')->willReturnCallback(
 			function (array $personIds, string $period = ''): array {
@@ -231,7 +232,7 @@ final class CostSourceWorld {
 	 * @return SubjectCostReport The report.
 	 */
 	public function report(): SubjectCostReport {
-		$l10n = $this->test->getMockBuilder(IL10N::class)->getMock();
+		$l10n = TestDoubles::builder($this->test, IL10N::class)->getMock();
 		$l10n->method('t')->willReturnCallback(static fn (string $text, mixed $parameters = []): string => $text);
 
 		return new SubjectCostReport($this->source(), new TaskFieldRollup(), $l10n);

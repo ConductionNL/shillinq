@@ -20,7 +20,9 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\SupplierInvoiceService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -28,17 +30,17 @@ use RuntimeException;
 /**
  * Pins linkInvoiceLineToPo() before it is split into named steps.
  *
- * @covers \OCA\Shillinq\Service\SupplierInvoiceService
- * @uses   \OCA\Shillinq\Service\InvoiceLineLink
- * @uses   \OCA\Shillinq\Service\Purchasing\SupplierInvoiceChecks
- * @uses   \OCA\Shillinq\Service\RecordStoreLog
- * @uses   \OCA\Shillinq\Service\RegisterBinding
- * @uses   \OCA\Shillinq\Service\SchemaRecordStore
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Service\SupplierInvoiceService::class)]
+#[UsesClass(\OCA\Shillinq\Service\InvoiceLineLink::class)]
+#[UsesClass(\OCA\Shillinq\Service\Purchasing\SupplierInvoiceChecks::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecordStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
+#[UsesClass(\OCA\Shillinq\Service\SchemaRecordStore::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class SupplierInvoiceLineLinkTest extends TestCase {
 
 	private const ADMIN = 'adm-1';

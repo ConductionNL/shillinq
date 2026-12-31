@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\HrmqCostRateAdapter;
 use OCA\Shillinq\Service\HumaniqHoursReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -30,12 +31,12 @@ use RuntimeException;
 /**
  * The ledger's read of humaniq hours: one scoped read per run, absent is not zero.
  *
- * @covers \OCA\Shillinq\Service\HumaniqHoursReader
  *
  * @spec openspec/changes/hours-to-humaniq/tasks.md#3-move-the-hour
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\HumaniqHoursReader::class)]
 class HumaniqHoursReaderTest extends TestCase {
 	/**
 	 * The query the last findAll() received.

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -106,8 +106,8 @@ final class SubsidieRepaymentGuardTest extends TestCase {
 	public function testCloseAllowedWhenAllInstallmentsPaid(): void {
 		$guard = $this->buildGuard(
 			[
-				['subsidyId' => 'sub-1', 'amount' => 5000, 'state' => 'paid'],
-				['subsidyId' => 'sub-1', 'amount' => 5000, 'state' => 'paid'],
+				['subsidyId' => 'sub-1', 'amount' => 5000, 'status' => 'paid'],
+				['subsidyId' => 'sub-1', 'amount' => 5000, 'status' => 'paid'],
 			]
 		);
 
@@ -137,8 +137,8 @@ final class SubsidieRepaymentGuardTest extends TestCase {
 	public function testCloseDeniedWithOutstandingInstallment(): void {
 		$guard = $this->buildGuard(
 			[
-				['subsidyId' => 'sub-1', 'amount' => 5000, 'state' => 'paid'],
-				['subsidyId' => 'sub-1', 'amount' => 2500, 'state' => 'due'],
+				['subsidyId' => 'sub-1', 'amount' => 5000, 'status' => 'paid'],
+				['subsidyId' => 'sub-1', 'amount' => 2500, 'status' => 'due'],
 			]
 		);
 
