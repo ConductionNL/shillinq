@@ -19,7 +19,7 @@
 			"route": "/reporting-compliance",
 			"type": "links",
 			"title": "Reporting & Compliance",
-			"_note": "declarative-pages-g12 (shillinq#5506): the report VIEW cards are declared here, one per former reportViews.js entry, grouped by the same categories. Work in progress on this branch: each report of ReportCatalogue::all() is a card that opens GeneratedReportsIndex with ?generate=<id>, where GenerateReportDialog offers its formats and posts /api/reporting/generate as before (next commit); a parity test keeps these cards equal to the catalogue.",
+			"_note": "declarative-pages-g12 (shillinq#5506): a links page. The report VIEW cards (formerly reportViews.js) open their page by route name. Each report of ReportCatalogue::all() is a card that opens GeneratedReportsIndex with ?generate=<id>, where GenerateReportDialog offers its formats and posts /api/reporting/generate as before; tests/Unit/Reporting/ReportingOverviewCardsParityTest.php keeps these cards equal to the catalogue.",
 			"config": {
 				"register": "shillinq",
 				"icon": "FileChartOutline",
