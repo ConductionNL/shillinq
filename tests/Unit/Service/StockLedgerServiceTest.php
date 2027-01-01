@@ -170,6 +170,51 @@ final class StockLedgerServiceTest extends TestCase {
 	}
 
 	/**
+	 * A posted transfer takes its quantity off the source and puts it on the destination; a draft one moves nothing.
+	 *
+	 * @spec openspec/specs/inventory-multi-warehouse/spec.md#scenario-transfer-between-warehouses-with-move-ledger
+	 *
+	 * @return void
+	 */
+	public function testAPostedTransferBetweenWarehousesMovesTheQuantityFromSourceToDestination(): void {
+		$draft = self::move('t2', '2026-01-03', 'W-01', 'W-02', 30);
+		$draft['lifecycleState'] = 'draft';
+		$ledger = $this->ledger(
+			[
+				self::move('r1', '2026-01-01', '', 'W-01', 100),
+				self::move('t1', '2026-01-02', 'W-01', 'W-02', 50),
+				$draft,
+			]
+		);
+
+		self::assertSame(50.0, $ledger->quantityForLocation('adm-1', 'W-01', 'SKU-1'));
+		self::assertSame(50.0, $ledger->quantityForLocation('adm-1', 'W-02', 'SKU-1'));
+	}
+
+	/**
+	 * A transfer between two bins changes the bins by the same quantity and leaves the total untouched.
+	 *
+	 * @spec openspec/specs/inventory-multi-warehouse/spec.md#scenario-transfer-between-bins-in-same-warehouse
+	 *
+	 * @return void
+	 */
+	public function testATransferBetweenBinsKeepsTheWarehouseTotalUnchanged(): void {
+		$ledger = $this->ledger(
+			[
+				self::move('r1', '2026-01-01', '', 'W-01-Z-01-B-101', 60),
+				self::move('t1', '2026-01-02', 'W-01-Z-01-B-101', 'W-01-Z-02-B-202', 25),
+			]
+		);
+
+		$source = $ledger->quantityForLocation('adm-1', 'W-01-Z-01-B-101', 'SKU-1');
+		$destination = $ledger->quantityForLocation('adm-1', 'W-01-Z-02-B-202', 'SKU-1');
+
+		self::assertSame(35.0, $source);
+		self::assertSame(25.0, $destination);
+		self::assertSame(60.0, $source + $destination);
+	}
+
+	/**
 	 * Reserved sums the draft moves out of the location.
 	 */
 	public function testReservedForLocationSumsDraftIssues(): void {
