@@ -208,8 +208,8 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import GenerateReportDialog from '../../modals/GenerateReportDialog.vue'
 import {
-	administrationLabel,
 	administrationOptions as administrationChoices,
+	administrationLabel,
 	fetchAdministrationContext,
 } from '../../utils/administrationContext.js'
 import { reportToGenerate } from '../../utils/reportToGenerate.js'
@@ -368,7 +368,7 @@ export default {
 				this.administrationNames = names
 				this.generateAdministrationOptions = administrationChoices(context)
 				this.activeAdministrationId = context?.activeAdministrationId || ''
-			} catch (e) {
+			} catch {
 				this.administrationNames = {}
 				this.generateAdministrationOptions = []
 			}
@@ -386,7 +386,7 @@ export default {
 				this.generateReport = await reportToGenerate(
 					this.$route?.query?.generate,
 				)
-			} catch (e) {
+			} catch {
 				this.generateReport = null
 				showError(this.t('shillinq', 'Failed to load the report catalogue'))
 			}
@@ -441,7 +441,7 @@ export default {
 			}
 			try {
 				return new Date(iso).toLocaleString()
-			} catch (e) {
+			} catch {
 				return iso
 			}
 		},

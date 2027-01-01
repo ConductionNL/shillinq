@@ -108,6 +108,7 @@ import CashRegister from 'vue-material-design-icons/CashRegister.vue'
 import CashSync from 'vue-material-design-icons/CashSync.vue'
 import CellphoneNfc from 'vue-material-design-icons/CellphoneNfc.vue'
 import CertificateOutline from 'vue-material-design-icons/CertificateOutline.vue'
+import ChartArc from 'vue-material-design-icons/ChartArc.vue'
 import ChartBar from 'vue-material-design-icons/ChartBar.vue'
 import ChartBarStacked from 'vue-material-design-icons/ChartBarStacked.vue'
 import ChartBellCurve from 'vue-material-design-icons/ChartBellCurve.vue'
@@ -158,6 +159,7 @@ import DatabaseClock from 'vue-material-design-icons/DatabaseClock.vue'
 import DatabaseExportOutline from 'vue-material-design-icons/DatabaseExportOutline.vue'
 import DatabaseImportOutline from 'vue-material-design-icons/DatabaseImportOutline.vue'
 import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
+import DeleteClockOutline from 'vue-material-design-icons/DeleteClockOutline.vue'
 import DeleteSweepOutline from 'vue-material-design-icons/DeleteSweepOutline.vue'
 import DesktopTowerMonitor from 'vue-material-design-icons/DesktopTowerMonitor.vue'
 import DiamondStone from 'vue-material-design-icons/DiamondStone.vue'
@@ -449,6 +451,7 @@ export default {
 	CashSync,
 	CellphoneNfc,
 	CertificateOutline,
+	ChartArc,
 	ChartBar,
 	ChartBarStacked,
 	ChartBellCurve,
@@ -499,6 +502,7 @@ export default {
 	DatabaseExportOutline,
 	DatabaseImportOutline,
 	DatabaseOutline,
+	DeleteClockOutline,
 	DeleteSweepOutline,
 	DesktopTowerMonitor,
 	DiamondStone,

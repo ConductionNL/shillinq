@@ -85,16 +85,6 @@
       "count": 2
     }
   },
-  "src/components/reporting/GeneratedReportsIndex.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "src/components/reporting/ReportingComplianceOverview.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/components/supplier-invoice/SupplierInvoiceDetail.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 3
