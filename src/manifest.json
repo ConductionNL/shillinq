@@ -11825,7 +11825,9 @@
                                     "label": "Amount (EUR)",
                                     "formatter": "currency"
                                 }
-                            ]
+                            ],
+                            "rowRoute": "AccountLedgerLines",
+                            "rowIdField": "key"
                         }
                     },
                     {
@@ -11861,7 +11863,9 @@
                                     "label": "Amount (EUR)",
                                     "formatter": "currency"
                                 }
-                            ]
+                            ],
+                            "rowRoute": "AccountLedgerLines",
+                            "rowIdField": "key"
                         }
                     },
                     {
@@ -11897,7 +11901,9 @@
                                     "label": "Amount (EUR)",
                                     "formatter": "currency"
                                 }
-                            ]
+                            ],
+                            "rowRoute": "AccountLedgerLines",
+                            "rowIdField": "key"
                         }
                     },
                     {
@@ -11933,7 +11939,9 @@
                                     "label": "Amount (EUR)",
                                     "formatter": "currency"
                                 }
-                            ]
+                            ],
+                            "rowRoute": "AccountLedgerLines",
+                            "rowIdField": "key"
                         }
                     },
                     {
@@ -12069,6 +12077,86 @@
                     }
                 ],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/balance-sheet"
+            }
+        },
+        {
+            "id": "AccountLedgerLines",
+            "route": "/ledger/account/:id",
+            "type": "dashboard",
+            "title": "Ledger lines of an account",
+            "_note": "balance-sheet-on-the-engine task 6 (REQ-RFS-003): a balance sheet row opens the posted ledger lines of its account, read as GLLine objects from OpenRegister with the reader's rights, so the drill-down needs no app endpoint. The row's key is the account number. A parent account of the roll-up lists only the lines booked on it directly.",
+            "config": {
+                "description": "The posted ledger lines booked on one account. Open a line to see its posting.",
+                "headerActions": [
+                    {
+                        "id": "account-ledger-lines-balance-sheet",
+                        "label": "Balance sheet",
+                        "type": "open-page",
+                        "target": "BalanceSheet",
+                        "icon": "ArrowLeft"
+                    }
+                ],
+                "widgets": [
+                    {
+                        "id": "account-ledger-lines",
+                        "type": "object-table",
+                        "title": "Ledger lines",
+                        "content": {
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "GLLine",
+                                "filter": {
+                                    "accountNumber": "@route.id",
+                                    "countsInResult": true
+                                }
+                            },
+                            "emptyText": "No lines are posted on this account.",
+                            "columns": [
+                                {
+                                    "key": "postingDate",
+                                    "label": "Date"
+                                },
+                                {
+                                    "key": "accountNumber",
+                                    "label": "Account"
+                                },
+                                {
+                                    "key": "description",
+                                    "label": "Description"
+                                },
+                                {
+                                    "key": "side",
+                                    "label": "D/C"
+                                },
+                                {
+                                    "key": "amount",
+                                    "label": "Amount (EUR)",
+                                    "formatter": "currency",
+                                    "formatterOptions": {
+                                        "currency": "EUR",
+                                        "decimals": 2
+                                    }
+                                },
+                                {
+                                    "key": "periodId",
+                                    "label": "Period"
+                                }
+                            ],
+                            "rowRoute": "GeneralLedgerDetail",
+                            "rowIdField": "transactionId"
+                        }
+                    }
+                ],
+                "layout": [
+                    {
+                        "id": "1",
+                        "widgetId": "account-ledger-lines",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 8
+                    }
+                ]
             }
         },
         {
