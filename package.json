@@ -52,7 +52,7 @@
         "extends @nextcloud/browserslist-config"
     ],
     "dependencies": {
-        "@conduction/nextcloud-vue": "^2.313.0-dev.18",
+        "@conduction/nextcloud-vue": "^2.313.0-dev.67",
         "@nextcloud/auth": "^2.6.0",
         "@nextcloud/axios": "~2.6.0",
         "@nextcloud/capabilities": "^1.2.1",
@@ -124,7 +124,7 @@
         "postcss-html": "^2.0.1",
         "prettier": "^3.10.3",
         "sass": "^1.108.2",
-        "sass-loader": "^17.1.1",
+        "sass-loader": "^17.2.0",
         "style-loader": "~4.0.0",
         "stylelint": "^18.2.0",
         "stylelint-config-html": "^2.0.0",

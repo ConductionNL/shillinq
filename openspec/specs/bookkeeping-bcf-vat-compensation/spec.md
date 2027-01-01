@@ -142,6 +142,8 @@ The `draft → submitted` transition MUST require approval via `x-openregister-l
 
 #### Scenario: Require approval for a high-value claim
 
+<!-- @e2e exclude covered by BcfClaimGuardTest::testCannotSubmitAboveThresholdWithoutApproval, BcfClaimGuardTest::testCanSubmitAboveThresholdWhenApprovedForTheLedgerTotal (phpunit: the submit transition is gated by BcfClaimGuard::canSubmit, which refuses above approvalThreshold until the claim is approved for the ledger total) -->
+
 - **GIVEN** a `BcfClaim` in `draft` whose `totalClaimAmount` exceeds the operator-configurable threshold
 - **WHEN** a user attempts the `draft → submitted` transition
 - **THEN** the transition is gated by `x-openregister-lifecycle.requires.approval-workflow` and cannot complete until the approval workflow is satisfied.

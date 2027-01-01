@@ -65,9 +65,9 @@ Schema.org annotation: `schema:Invoice` (the filing object — a periodic statem
 | `periodStart` | date | Yes | First day of the BTW period |
 | `periodEnd` | date | Yes | Last day of the BTW period |
 | `rubrieken` | object | Yes | The 7 standard BTW rubrieken (1a, 1b, 1c, 1d, 1e, 2a, 3a, 3b, 3c, 4a, 4b, 5a, 5b, 5c, 5d, 5e, 5f, 5g) per Belastingdienst aangifteformulier — each with `omzet` and (where applicable) `btw` |
-| `verschuldigdeOmzetbelasting` | number | Yes | Calculated total payable; derived via `x-openregister-calculations` from rubrieken |
-| `voorbelasting` | number | Yes | Input VAT deductible; derived from GL postings |
-| `teBetalenOfTeruggave` | number | Yes | Net payable (positive) or refund (negative) |
+| `dueSalesTax` | number | Yes | Calculated total payable; derived via `x-openregister-calculations` from rubrieken |
+| `inputVat` | number | Yes | Input VAT deductible; derived from GL postings |
+| `payableOrRefund` | number | Yes | Net payable (positive) or refund (negative) |
 | `state` | enum | Yes | `draft`, `submitted`, `accepted`, `rejected`, `corrected` |
 | `submittedAt` | datetime | No | Set on transition to `submitted` |
 | `acceptedAt` | datetime | No | Set on receipt of Belastingdienst ack |
@@ -176,7 +176,7 @@ Transitions:
 
 | From | To | Trigger | Guard |
 |---|---|---|---|
-| `draft` | `submitted` | operator action | approval-workflow `requires` (per REQ-VBTW-006) + balance precondition (`teBetalenOfTeruggave` equals the rubriek arithmetic) |
+| `draft` | `submitted` | operator action | approval-workflow `requires` (per REQ-VBTW-006) + balance precondition (`payableOrRefund` equals the rubriek arithmetic) |
 | `submitted` | `accepted` | event from OpenConnector source `digipoort-sbr` | none |
 | `submitted` | `rejected` | event from OpenConnector source `digipoort-sbr` | none |
 | `rejected` | `draft` | operator action | none |
@@ -189,7 +189,7 @@ state machine.
 #### Scenario: A draft transitions to submitted on operator action
 <!-- @e2e exclude partly covered by tests/Unit/Service/VATReturnServiceTest.php::testSubmitReturnRunsTheSubmitTransition and ::testSubmitReturnRejectsNonDraft (phpunit) — the service runs the lifecycle `submit` transition on a draft and refuses any other state. The assertions do not read `submittedAt` or a matching total -->
 
-- **GIVEN** a draft return whose `teBetalenOfTeruggave` matches the
+- **GIVEN** a draft return whose `payableOrRefund` matches the
   rubriek arithmetic and the approval gate has passed
 - **WHEN** the operator triggers `submit`
 - **THEN** the state MUST transition to `submitted`, `submittedAt`
@@ -306,8 +306,8 @@ the standard aggregation. No separate `ReverseChargeService`.
 - **WHEN** the BTW return aggregation runs for that period
 - **THEN** the net amount MUST appear in rubriek 4b (`Leveringen/diensten
   uit landen buiten de EU`) and the same amount MUST appear as
-  `voorbelasting` in rubriek 5b — the net effect on
-  `teBetalenOfTeruggave` is zero per Belastingdienst rules.
+  `inputVat` in rubriek 5b — the net effect on
+  `payableOrRefund` is zero per Belastingdienst rules.
 
 ### Requirement: REQ-VBTW-009 — Suppletie-aangifte SHALL be modelled as `VatCorrection` with mandatory link to the original return
 
@@ -339,13 +339,15 @@ art. 24c.
 #### Scenario: A material correction creates a `VatCorrection`
 
 - **GIVEN** an accepted Q1 return contained an underreported
-  voorbelasting of €1.500
+  input VAT (`inputVat`) of €1.500
 - **WHEN** the operator creates a `VatCorrection` referencing the
   Q1 return with `correctionAmount: -1500`
 - **THEN** the save MUST succeed AND the `VatCorrection` lifecycle
   MUST be reachable for `submit` like a regular `VatReturn`.
 
 #### Scenario: Sub-threshold correction warning
+@e2e exclude covered in part by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioBelowGrensCorrectionOfThreeHundredTwenty (phpunit: a correction under the threshold is not flagged as exceeding it and has no filing deadline, shown with EUR 320). Not covered: the warning text that suggests amending in the next return
+
 
 - **GIVEN** an operator creates a `VatCorrection` with
   `correctionAmount: 500` (below the €1.000 suppletie threshold)
@@ -402,7 +404,7 @@ for `ICP-opgaaf` (binding `IcpStatement`) and `BTW-correcties`
   `/index.php/apps/shillinq/btw-aangiften`
 - **THEN** the page MUST render via `CnIndexPage` showing the
   administration's returns with columns (periodEnd, state,
-  teBetalenOfTeruggave).
+  payableOrRefund).
 
 #### Scenario: Visibility predicate hides BTW for administrations not subject to BTW
 
@@ -612,6 +614,8 @@ SHALL let a user prepare a supplementary return from a detected correction
 with the per-box differences, and SHALL file it or offer it for download.
 
 #### Scenario: A late purchase invoice for a filed quarter
+@e2e exclude covered in part by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testLateInputVatLowersTheCorrection (phpunit: input VAT posted after filing gives a negative correction in box 5b). Not covered: the "Check for corrections" button on the return and the figure of EUR 1,800
+
 
 - GIVEN the Q2 2026 return was filed and a purchase invoice dated June with EUR 1,800 input VAT was posted afterwards
 - WHEN the bookkeeper chooses "Check for corrections" on the Q2 return
@@ -666,6 +670,8 @@ short-circuits it); the reduced rates are tariffs within the `standard`
 regime.
 
 #### Scenario: A KOR return has zero totals
+@e2e exclude covered by tests/Unit/Service/VATReturnServiceTest.php::testAKorDerivationWritesZeroTotalsOntoTheReturn and ::testDeriveVATLinesKorRegimeZeroes (phpunit: a `kor` derivation writes zero totals onto the return and no line)
+
 
 - GIVEN a return with regime `kor`
 - WHEN its lines are derived
@@ -689,6 +695,8 @@ non-negative totals is submitted, and a direct write of
 - THEN the return moves to `verified` and then to `filed`
 
 #### Scenario: Only a draft can be submitted
+@e2e exclude covered in part by tests/Unit/Service/VATReturnServiceTest.php::testSubmitReturnRejectsNonDraft (phpunit: the service refuses to submit a return that is not a draft). Not covered: the HTTP route and its response code
+
 
 - GIVEN a return in `verified`
 - WHEN `POST /api/vat-returns/{returnId}/submit` is called
@@ -748,6 +756,8 @@ Reverse-charge lines MUST be stored as `VATLine` rows of type
 operator-liable sign convention, so they never mix into collected VAT.
 
 #### Scenario: An intra-EU purchase is reverse-charged
+@e2e exclude covered in part by tests/Unit/Service/VATReturnServiceTest.php::testAReverseChargedPurchaseDeclaresItsBaseInTheBoxOfItsTariff (phpunit: an intra-EU acquisition declares its base in box 4b and the same VAT in 5b, and its VAT lines say reverse charge). Not covered: the purchase of services from a German supplier as the spec words it, nor a declaration of type `reverse-charge`
+
 
 - GIVEN a purchase of services from a German supplier booked in the quarter
 - WHEN the return's lines are derived

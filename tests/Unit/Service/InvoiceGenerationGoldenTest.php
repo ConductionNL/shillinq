@@ -465,6 +465,64 @@ final class InvoiceGenerationGoldenTest extends TestCase {
 	}//end testPostMatchesTheSnapshot()
 
 	/**
+	 * A retainer invoice for May 2026 bills that month's retainer of
+	 * EUR 3,000. When the schedule rises to EUR 4,000 from June, posting the
+	 * May invoice keeps its EUR 3,000 line, while a June draft bills the
+	 * new amount.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/invoice-from-time-and-expense/spec.md#requirement-retainer-schedule-integration
+	 */
+	public function testAMonthlyRetainerIsBilledFromTheScheduleAndKeptAfterItChanges(): void {
+		$this->objectService->store['RetainerSchedule'][0]['monthlyAmount'] = 3000.00;
+		$may = [
+			'administrationId' => self::ADMIN_ATTACKER,
+			'customerId' => 'cust-1',
+			'fromDate' => '2026-05-01',
+			'toDate' => '2026-05-31',
+			'billingModel' => 'retainer',
+			'retainerScheduleId' => 'ret-1',
+		];
+
+		$draft = $this->service->draftInvoice(new InvoiceGenerationRequest(...$may));
+		$mayLines = $this->objectService->saved['BillableInvoiceLine'];
+		self::assertCount(1, $mayLines);
+		self::assertSame('retainer_charge', $mayLines[0]['sourceType']);
+		self::assertSame(3000.0, (float)$mayLines[0]['costAmount']);
+		self::assertSame(['retainerMonth' => '2026-05'], $mayLines[0]['modelSpecificFields']);
+
+		$this->objectService->store['RetainerSchedule'][0]['effectiveDate'] = '2026-01-01';
+		$this->objectService->store['RetainerSchedule'][0]['endDate'] = '2026-05-31';
+		$this->objectService->store['RetainerSchedule'][] = [
+			'id' => 'rs-2',
+			'scheduleId' => 'ret-1',
+			'administrationId' => self::ADMIN_ATTACKER,
+			'monthlyAmount' => 4000.00,
+			'includedHours' => 10,
+			'overageRate' => 120,
+			'effectiveDate' => '2026-06-01',
+			'status' => 'active',
+		];
+		$this->objectService->saved = [];
+
+		$posted = $this->service->postInvoice($draft);
+
+		self::assertSame(3000.0, (float)$posted['netAmount']);
+		self::assertArrayNotHasKey('BillableInvoiceLine', $this->objectService->saved);
+		$stored = array_values(array_filter(
+			$this->objectService->store['BillableInvoiceLine'],
+			static fn (array $line): bool => $line['invoiceId'] === $draft['id']
+		));
+		self::assertSame([3000.0], array_map('floatval', array_column($stored, 'costAmount')));
+
+		$june = ['fromDate' => '2026-06-01', 'toDate' => '2026-06-30'] + $may;
+		$this->service->draftInvoice(new InvoiceGenerationRequest(...$june));
+		$juneLines = $this->objectService->saved['BillableInvoiceLine'];
+		self::assertSame(4000.0, (float)$juneLines[0]['costAmount']);
+	}//end testAMonthlyRetainerIsBilledFromTheScheduleAndKeptAfterItChanges()
+
+	/**
 	 * A posted, a cancelled and an invalid invoice are refused before any
 	 * save, each with its message.
 	 *

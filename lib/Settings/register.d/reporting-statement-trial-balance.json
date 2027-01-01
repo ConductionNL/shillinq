@@ -1,0 +1,74 @@
+{
+    "$comment": "openspec/changes/trial-balance-report-template (shillinq#4285). The trial balance as a seed object of OpenRegister's report-templates schema (openregister rapportage-bi-export, POST /api/reports/generate), so the report engine computes, exports and schedules it with the reader's rights. OpenRegister skips an object whose register is missing, so on an OpenRegister without report templates nothing is imported. dateField none (openregister#21551): a GLLine has no date of its own, so periodId alone selects the lines. The figures equal the removed TrialBalanceReportGenerator's debit and credit columns; TrialBalanceReportTemplateTest proves that on a fixture. The change names the differences: the balance column, the period filter, malformed lines and account names.",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "statement-trial-balance"
+                },
+                "name": "Trial balance",
+                "slug": "statement-trial-balance",
+                "app": "shillinq",
+                "description": "Debit and credit per ledger account of one administration in one period, with the totals of both sides. Elimination lines of a consolidation are left out. Counted with the rights of whoever renders the report.",
+                "parameters": [
+                    {
+                        "name": "administrationId",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "periodId",
+                        "type": "string",
+                        "required": true
+                    }
+                ],
+                "dataSource": {
+                    "register": "shillinq",
+                    "schema": "GLLine",
+                    "filters": {
+                        "administrationId": {
+                            "$param": "administrationId"
+                        },
+                        "periodId": {
+                            "$param": "periodId"
+                        },
+                        "eliminationFlag": false
+                    }
+                },
+                "dateField": "none",
+                "sections": [
+                    {
+                        "key": "accounts",
+                        "title": "Debit and credit per account",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "columnBy": "side",
+                        "metric": "sum",
+                        "field": "amount"
+                    },
+                    {
+                        "key": "sides",
+                        "title": "Total per side",
+                        "type": "grouped",
+                        "groupBy": "side",
+                        "rows": [
+                            "debit",
+                            "credit"
+                        ],
+                        "metric": "sum",
+                        "field": "amount"
+                    }
+                ],
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf"
+                ]
+            }
+        ]
+    }
+}

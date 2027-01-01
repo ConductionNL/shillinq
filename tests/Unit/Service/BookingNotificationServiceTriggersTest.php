@@ -442,6 +442,7 @@ final class BookingNotificationServiceTriggersTest extends TestCase {
 			['queued', 'rate limit reached, queued for admin review', 'b-1', 'created'],
 			[$row['status'], $row['failureReason'], $row['bookingId'], $row['triggerType']]
 		);
+		self::assertContains($row['channel'], ['email', 'sms', 'chat', 'teams', 'slack'], 'the register requires a channel from its enum');
 		self::assertSame([], $this->findIds);
 
 	}//end testBookingHourLimitSuppressesSend()
@@ -465,6 +466,7 @@ final class BookingNotificationServiceTriggersTest extends TestCase {
 		self::assertSame('org-legacy', $this->queriesFor(schema: 'NotificationDelivery')[1]['filters']['organizerId']);
 		self::assertSame([], $this->posts);
 		self::assertSame(['queued'], array_column(array_column($this->saves, 2), 'status'));
+		self::assertSame(['email'], array_column(array_column($this->saves, 2), 'channel'));
 
 	}//end testOrganizerDayLimitSuppressesSend()
 

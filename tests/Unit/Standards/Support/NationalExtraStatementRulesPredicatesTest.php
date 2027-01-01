@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Support;
 
 use OCA\Shillinq\Standards\Support\NationalExtraStatementRules;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -189,10 +190,10 @@ final class NationalExtraStatementRulesPredicatesTest extends TestCase {
 	 * @param string $predicate The predicate.
 	 * @param string $helper    The helper it delegates to.
 	 *
-	 * @dataProvider singleHelperProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('singleHelperProvider')]
 	public function testSingleHelperPredicatesFollowTheirHelper(string $predicate, string $helper): void {
 		NationalExtraStatementRulesProbe::$helpers[$helper] = true;
 		$this->assertTrue(NationalExtraStatementRulesProbe::check($predicate, []));
@@ -246,10 +247,10 @@ final class NationalExtraStatementRulesPredicatesTest extends TestCase {
 	 *
 	 * @param string $predicate The predicate.
 	 *
-	 * @dataProvider inventoryPairProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('inventoryPairProvider')]
 	public function testInventoryPredicatesNeedBothHelpers(string $predicate): void {
 		$h = &NationalExtraStatementRulesProbe::$helpers;
 

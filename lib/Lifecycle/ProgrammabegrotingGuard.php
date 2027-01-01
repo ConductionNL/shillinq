@@ -242,7 +242,7 @@ final class ProgrammabegrotingGuard {
 
 		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
-			->setSchema('Paragraaf')
+			->setSchema('BudgetParagraph')
 			->findAll(['filters' => ['budgetId' => $budgetId]]));
 		$result = [];
 		foreach ($rows as $row) {
