@@ -62,8 +62,7 @@ final class GuardRegistrar {
 		$this->bindRateScheduleOverlapGuard(context: $context);
 		$this->bindOssGuards(context: $context);
 		$this->bindIntercompanyEliminationGuard(context: $context);
-		$this->bindBudgetScenarioModifierGuard(context: $context);
-		$this->bindMandateReferenceGuard(context: $context);
+		$this->bindSavePreconditionGuards(context: $context);
 		$this->bindXbrlInstanceValidationGuard(context: $context);
 		$this->bindXbrlDeliveryGuard(context: $context);
 		$this->bindXbrlFilingReferenceGuard(context: $context);
@@ -461,6 +460,20 @@ final class GuardRegistrar {
 			}
 		);
 	}//end bindBudgetScenarioModifierGuard()
+
+	/**
+	 * Bind the guards that run as `preconditions.save` tags.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function bindSavePreconditionGuards(IRegistrationContext $context): void {
+		$this->bindBudgetScenarioModifierGuard(context: $context);
+		$this->bindMandateReferenceGuard(context: $context);
+	}//end bindSavePreconditionGuards()
 
 	/**
 	 * Bind the `OCA\Shillinq\Guard\MandateReferenceGuard::validateOnSave` save precondition.
