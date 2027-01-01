@@ -438,6 +438,48 @@ final class VATReturnServiceTest extends TestCase {
 	}//end testTheKorenbloemQuarterSumsTheBookedLinesPerBox()
 
 	/**
+	 * A return with EUR 2,100 of VAT collected and EUR 600 paid has a balance of -1,500: an amount to pay.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#scenario-collected-vat-exceeds-paid-vat
+	 */
+	public function testCollectedVatAboveVatPaidGivesAnAmountToPay(): void {
+		$documents = [
+			[
+				[
+					'id' => 'ar-cp-1', 'invoiceNumber' => '2026-0401', 'invoiceDate' => '2026-08-14',
+					'administrationId' => 'adm-kb', 'currency' => 'EUR', 'grossAmount' => 12100.0, 'netAmount' => 10000.0, 'vatAmount' => 2100.0,
+					'invoiceLines' => [['itemName' => 'Levering', 'netAmount' => 10000.0, 'vatCategory' => 'S', 'vatRate' => 21]],
+					'lifecycleState' => 'issued',
+				],
+				'ARInvoice',
+			],
+			[
+				[
+					'id' => 'ap-cp-1', 'invoiceNumber' => 'INK-401', 'invoiceDate' => '2026-08-02', 'administrationId' => 'adm-kb',
+					'totalAmount' => 3600.0, 'taxAmount' => 600.0,
+					'lines' => [['accountNumber' => '7000', 'amount' => 3000.0, 'description' => 'Grondstof', 'taxCode' => 'high']],
+					'state' => 'posted',
+				],
+				'APInvoice',
+			],
+		];
+		$stub = $this->fakeObjectService($this->postedByTheMapper($documents));
+
+		$created = $this->buildService($stub)->createReturn(
+			administrationId: 'adm-kb',
+			span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3],
+			regime: 'standard'
+		);
+
+		self::assertSame(
+			[2100.0, 600.0, -1500.0],
+			[(float)$created['totalVATCollected'], (float)$created['totalVATPaid'], (float)$created['vatBalance']]
+		);
+	}//end testCollectedVatAboveVatPaidGivesAnAmountToPay()
+
+	/**
 	 * Pins the declaration rows, the stamped lines and the return totals a
 	 * derivation writes, field for field, so the split of the persistence
 	 * helpers keeps every record as it was.

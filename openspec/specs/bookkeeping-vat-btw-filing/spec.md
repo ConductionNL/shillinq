@@ -718,6 +718,7 @@ to `totalVATPaid`, and `vatBalance = totalVATPaid - totalVATCollected`
 (negative: payment due; positive: refund).
 
 #### Scenario: Collected VAT exceeds paid VAT
+@e2e exclude covered by tests/Unit/Service/VATReturnServiceTest.php::testCollectedVatAboveVatPaidGivesAnAmountToPay (phpunit: EUR 2,100 of VAT collected and EUR 600 paid give a vatBalance of -1,500)
 
 - GIVEN a return with 2,100.00 VAT collected and 600.00 VAT paid
 - WHEN the totals are rolled up
