@@ -249,7 +249,7 @@ The `DirectDebitBatch` schema SHALL declare:
 - **THEN** the resulting pain.008 MUST validate against the published `pain.008.001.02.xsd`, MUST include exactly one `PmtInf` block per unique `(scheme, sequenceType, requestedCollectionDate)` tuple, MUST carry the creditor identifier with `SchmeNm/Prtry: SEPA`, and MUST carry `CtrlSum: 247.50` with `NbOfTxs: 3`.
 
 #### Scenario: Mandate signed after collection date fails generation
-<!-- @e2e exclude spec drift, found by reading the code: nothing in lib/ or tests/ mentions `sdd.mandate.signed.after.collection`, and neither the batch service nor the pain.008 generator compares a mandate's `signedAt` with the collection date. Needs a story of its own -->
+<!-- @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitFileServiceTest.php::testAMandateSignedAfterTheCollectionDateRefusesTheBatch (phpunit) — generating a batch whose collection is dated before its mandate's signedAt throws with `sdd.mandate.signed.after.collection` naming the mandate -->
 
 - **GIVEN** any collection in a batch references a mandate where `signedAt: 2026-07-20`
 - **WHEN** the collection's `requestedCollectionDate: 2026-07-15` (before signing)

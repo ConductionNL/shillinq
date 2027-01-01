@@ -53,6 +53,13 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 	private const READ_LIMIT = 5000;
 
 	/**
+	 * The error code of a collection dated before its mandate was signed.
+	 *
+	 * @var string
+	 */
+	public const SIGNED_AFTER_COLLECTION = 'sdd.mandate.signed.after.collection';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface        $objectService    OpenRegister's object service.
@@ -86,6 +93,11 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 		$collections = $this->collectionsOf(batchId: $batchId, administrationId: $administrationId);
 		$creditor = $this->creditor(administrationId: $administrationId, collections: $collections);
 
+		$signedLate = self::signedAfterCollection(collections: $collections);
+		if ($signedLate !== []) {
+			throw new RuntimeException(self::SIGNED_AFTER_COLLECTION . ': ' . implode(' ', $signedLate));
+		}
+
 		$file = $this->generator->render(batch: $batch, collections: $collections, creditor: $creditor);
 		$errors = $this->validator->errors(xml: $file->content, collections: $collections, creditor: $creditor);
 		if ($errors !== []) {
@@ -99,6 +111,28 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 		return $batch;
 
 	}//end generate()
+
+	/**
+	 * A line for each collection whose mandate was signed after the collection date.
+	 *
+	 * @param list<array<string, mixed>> $collections The collections with their mandates.
+	 *
+	 * @return list<string>
+	 */
+	private static function signedAfterCollection(array $collections): array {
+		$lines = [];
+		foreach ($collections as $collection) {
+			$signedAt = substr((string)($collection['mandate']['signedAt'] ?? ''), 0, 10);
+			$due = substr((string)($collection['requestedCollectionDate'] ?? ''), 0, 10);
+			if ($signedAt !== '' && $due !== '' && $signedAt > $due) {
+				$reference = (string)($collection['mandate']['mandateReference'] ?? '');
+				$lines[] = 'Mandate ' . $reference . ' was signed on ' . $signedAt . ', after the collection date ' . $due . '.';
+			}
+		}
+
+		return $lines;
+
+	}//end signedAfterCollection()
 
 	/**
 	 * The stored file of a generated batch as a download, or null without one.

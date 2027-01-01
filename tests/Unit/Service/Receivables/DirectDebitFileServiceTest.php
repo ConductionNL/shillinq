@@ -261,6 +261,23 @@ class DirectDebitFileServiceTest extends TestCase {
 	}//end testAnInvalidIbanRefusesTheTransitionNamingTheMandate()
 
 	/**
+	 * A mandate signed after a collection's date refuses the batch with the scheme's error code.
+	 *
+	 * @return void
+	 */
+	public function testAMandateSignedAfterTheCollectionDateRefusesTheBatch(): void {
+		$service = $this->service(
+			administration: self::administration(),
+			mandates: [self::mandate(id: 'm-1'), self::mandate(id: 'm-2', fields: ['signedAt' => '2026-10-20'])]
+		);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('sdd.mandate.signed.after.collection: Mandate MR-m-2 was signed on 2026-10-20, after the collection date 2026-10-15.');
+		$service->generate(batch: self::BATCH);
+
+	}//end testAMandateSignedAfterTheCollectionDateRefusesTheBatch()
+
+	/**
 	 * A batch without an id has no collections and is refused.
 	 *
 	 * @return void
