@@ -42,6 +42,23 @@ The last column names the Shillinq story that owns the scenario: the tender reco
 | Reviewer scans for forbidden PDF generation in dossiq | No PDF engine in Shillinq for award documents | later story (as an architecture test) |
 | An evaluator sees only their own drafts | An evaluator sees only their own drafts | later story |
 
+## Slice 3: publication platform
+
+`dossiq-procurement-publication-platform` is adopted as the capability `tender-publication`. All of it is specified ahead of its build: Dossiq marked the code chain as pending, and the build story for it is not written yet.
+
+| Dossiq scenario | Adopted as | Owning build story |
+| --- | --- | --- |
+| One tender carries multiple notices | One tender carries several notices | later story |
+| Reviewer confirms no parallel storage | A notice has no hand-written storage | later story (as an architecture test) |
+| A submitted notice with payload not matching its template is rejected | A payload that does not match its template is rejected | later story |
+| A confirmation event sets externalRef | A confirmation event sets the external reference | later story |
+| A CPV code change after publication recommends rectificatie | A classification code change after publication recommends a corrigendum | later story |
+| A whitespace edit on tender description is not material | A whitespace edit to the description is not material | later story |
+| What counts is the register's | What counts is the register's | later story |
+| Reviewer scans for forbidden HTTP | Publication has no hand-written transport | later story (as an architecture test) |
+| A publication notification dispatch reaches the right slot | A submission reaches the right slot | later story |
+| The publications index filters by platform | The publications page filters by platform | later story |
+
 ## Names
 
 Schema, property and state names are English. Dutch statute and document names (Nota van Inlichtingen, Alcatel-termijn, aanbestedingsdossier) appear as labels only. The statutory minimum terms and standstill lengths are values of a jurisdiction rule set, not constants of the spec; the Dutch figures in the scenarios are examples.
