@@ -8,19 +8,717 @@
 	},
 	"_menu_note": "The 'Reporting & Compliance' top-level group is now a DIRECT LINK to the ReportingComplianceOverview cards page, with no sub-items. The route is set HERE (not in the base manifest) because main.js mergeMenuItems fills the base group's missing 'route' from this fragment, and the base-manifest consistency validator only resolves routes against base pages (the overview page is fragment-declared). The former 'Reports' + 'Generated reports' leaves are gone: the overview IS the reports page (a card per report) and links to the generated-reports index itself. nav-six-clusters (2026-08-20): the base group's id was renamed Compliance -> ReportingCompliance (REQ-NAVC-001 scenario 2 requires the old id not survive as a top-level entry) — this entry's id is updated to match, or mergeMenuItems would silently create an orphan second top-level group with no label.",
 	"menu": [
-		{ "id": "ReportingCompliance", "route": "ReportingComplianceOverview" }
+		{
+			"id": "ReportingCompliance",
+			"route": "ReportingComplianceOverview"
+		}
 	],
 	"pages": [
 		{
 			"id": "ReportingComplianceOverview",
 			"route": "/reporting-compliance",
-			"type": "custom",
+			"type": "links",
 			"title": "Reporting & Compliance",
-			"component": "ReportingComplianceOverview",
-			"_note": "Renders the STATIC ReportCatalogue as category-grouped cards, each with its own output-format picker and a Generate dialog that POSTs /api/reporting/generate. The catalogue is code, not an OpenRegister collection, so `type: index` has no config.register/config.schema to bind; and `type: dashboard` places widgets on a grid, not a per-card format selector plus a generate action. Grouping into 'Compliance' comes from the menu, not from the page.",
+			"_note": "declarative-pages-g12 (shillinq#5506): the report VIEW cards are declared here, one per former reportViews.js entry, grouped by the same categories. Work in progress on this branch: the generate-kind reports of the server catalogue (GET /api/reporting/types, format picker and GenerateReportDialog) become one registered widget in a follow-up commit; until then this branch cannot generate a report from the page.",
 			"config": {
 				"register": "shillinq",
-				"icon": "FileChartOutline"
+				"icon": "FileChartOutline",
+				"description": "Every report, grouped by kind. Open a report view, or see the reports generated earlier.",
+				"categories": {
+					"generated": "Generated reports",
+					"operational": "Operationele overzichten",
+					"compliance": "Compliance, audit & dossiers",
+					"statements": "Jaarrekening & consolidatie",
+					"public-sector": "Overheidsrapportages",
+					"tax": "Belastingrapportages",
+					"sbr": "SBR / XBRL",
+					"sustainability": "Sustainability (CSRD/ESRS)",
+					"frameworks": "Standards & frameworks (IFRS/RJ)"
+				},
+				"cards": [
+					{
+						"id": "GeneratedReports",
+						"label": "View generated reports",
+						"icon": "FileDownloadOutline",
+						"category": "generated",
+						"route": "GeneratedReportsIndex"
+					},
+					{
+						"id": "APAging",
+						"label": "AP Aging",
+						"icon": "CalendarClockOutline",
+						"category": "operational",
+						"route": "APAgingT2"
+					},
+					{
+						"id": "ARAging",
+						"label": "AR Aging",
+						"icon": "CalendarClockOutline",
+						"category": "operational",
+						"route": "ARAging"
+					},
+					{
+						"id": "AuditDocuments",
+						"label": "Auditdocumenten",
+						"icon": "FileSignOutline",
+						"category": "compliance",
+						"route": "AuditDocuments"
+					},
+					{
+						"id": "BalanceSheet",
+						"label": "Balance Sheet",
+						"icon": "TableAccountOutline",
+						"category": "statements",
+						"route": "BalanceSheet"
+					},
+					{
+						"id": "BcfClaims",
+						"label": "BCF-claims",
+						"icon": "CashRefund",
+						"category": "public-sector",
+						"route": "BcfClaims"
+					},
+					{
+						"id": "BtwCorrecties",
+						"label": "BTW-correcties",
+						"icon": "FileDocumentEditOutline",
+						"category": "tax",
+						"route": "BtwCorrecties"
+					},
+					{
+						"id": "CashflowDashboard",
+						"label": "Cashflow Dashboard",
+						"icon": "ChartBarStacked",
+						"category": "compliance",
+						"route": "CashflowDashboard"
+					},
+					{
+						"id": "CashflowScenarios",
+						"label": "Scenarios",
+						"icon": "SourceBranch",
+						"category": "compliance",
+						"route": "CashflowScenarios"
+					},
+					{
+						"id": "ComplianceAuditTrails",
+						"label": "Compliance audittrail",
+						"icon": "ClipboardCheckOutline",
+						"category": "compliance",
+						"route": "ComplianceAuditTrails"
+					},
+					{
+						"id": "ConsolidatedReport",
+						"label": "Consolidated Report",
+						"icon": "FileChartOutline",
+						"category": "statements",
+						"route": "ConsolidatedReport"
+					},
+					{
+						"id": "DeferredTaxMovements",
+						"label": "Mutatieoverzicht",
+						"icon": "ArrowUpDown",
+						"category": "tax",
+						"route": "DeferredTaxMovements"
+					},
+					{
+						"id": "DunningTimeline",
+						"label": "Dunning Timeline",
+						"icon": "EmailAlertOutline",
+						"category": "compliance",
+						"route": "DunningTimeline"
+					},
+					{
+						"id": "ENSIAAuditTrail",
+						"label": "ENSIA Audit Trail",
+						"icon": "ClipboardCheckOutline",
+						"category": "compliance",
+						"route": "ENSIAAuditTrail"
+					},
+					{
+						"id": "ENSIACollegeVerklaring",
+						"label": "ENSIA College Verklaring",
+						"icon": "FileSignOutline",
+						"category": "compliance",
+						"route": "ENSIACollegeVerklaring"
+					},
+					{
+						"id": "ENSIACycles",
+						"label": "ENSIA Cycles",
+						"icon": "CalendarCheckOutline",
+						"category": "compliance",
+						"route": "ENSIACycles"
+					},
+					{
+						"id": "ENSIAEvaluations",
+						"label": "ENSIA Evaluations",
+						"icon": "ClipboardQuestionOutline",
+						"category": "operational",
+						"route": "ENSIAEvaluations"
+					},
+					{
+						"id": "ENSIAFindings",
+						"label": "ENSIA Findings",
+						"icon": "AlertCircleOutline",
+						"category": "compliance",
+						"route": "ENSIAFindings"
+					},
+					{
+						"id": "EmuRapportage",
+						"label": "EMU-rapportage",
+						"icon": "ChartBarOutline",
+						"category": "public-sector",
+						"route": "EmuRapportage"
+					},
+					{
+						"id": "ExpiryAlerts",
+						"label": "Expiry Alerts",
+						"icon": "AlertCircleOutline",
+						"category": "compliance",
+						"route": "ExpiryAlerts"
+					},
+					{
+						"id": "GRConsolidated",
+						"label": "Geconsolideerde view",
+						"icon": "TableMergeCellsOutline",
+						"category": "statements",
+						"route": "GRConsolidated"
+					},
+					{
+						"id": "IbAangifte",
+						"label": "IB-aangifte",
+						"icon": "FileExportOutline",
+						"category": "tax",
+						"route": "IbAangifte"
+					},
+					{
+						"id": "IcpOpgaaf",
+						"label": "ICP-opgaaf",
+						"icon": "EarthArrowRight",
+						"category": "tax",
+						"route": "IcpOpgaaf"
+					},
+					{
+						"id": "InventoryPostingHistory",
+						"label": "Posting Historie",
+						"icon": "BookOpenVariantOutline",
+						"category": "compliance",
+						"route": "GeneralLedger",
+						"query": {
+							"subLedgerType": "inventory"
+						}
+					},
+					{
+						"id": "InventoryValuation",
+						"label": "Valuation",
+						"icon": "ScaleBalance",
+						"category": "operational",
+						"route": "InventoryValuation"
+					},
+					{
+						"id": "Iv3Aanlevering",
+						"label": "Iv3-aanlevering",
+						"icon": "ChartTimelineVariant",
+						"category": "public-sector",
+						"route": "Iv3Aanlevering"
+					},
+					{
+						"id": "Iv3Rapportages",
+						"label": "IV3-rapportages",
+						"icon": "FileChartOutline",
+						"category": "public-sector",
+						"route": "Iv3Rapportages"
+					},
+					{
+						"id": "KorStatus",
+						"label": "KOR-status",
+						"icon": "ShieldCheckOutline",
+						"category": "tax",
+						"route": "KorStatus"
+					},
+					{
+						"id": "LowStockAlerts",
+						"label": "Low Stock Alerts",
+						"icon": "AlertCircleOutline",
+						"category": "operational",
+						"route": "LowStockAlerts"
+					},
+					{
+						"id": "ManagementLetters",
+						"label": "Management letters",
+						"icon": "EmailOutline",
+						"category": "compliance",
+						"route": "ManagementLetters"
+					},
+					{
+						"id": "PensionDisclosureTables",
+						"label": "Disclosure Tables",
+						"icon": "TableLarge",
+						"category": "compliance",
+						"route": "PensionDisclosureTables"
+					},
+					{
+						"id": "SbrXbrlFilings",
+						"label": "SBR/XBRL Filings",
+						"icon": "FileXmlBoxOutline",
+						"category": "sbr",
+						"route": "SbrXbrlFilings"
+					},
+					{
+						"id": "SchatkistPositie",
+						"label": "Schatkist-positie",
+						"icon": "BankOutline",
+						"category": "public-sector",
+						"route": "SchatkistPositie"
+					},
+					{
+						"id": "SisaRapportages",
+						"label": "SiSa-rapportages",
+						"icon": "FileDocumentCheckOutline",
+						"category": "public-sector",
+						"route": "SisaRapportages"
+					},
+					{
+						"id": "StockLevelsDashboard",
+						"label": "Stock Levels Dashboard",
+						"icon": "ChartBarOutline",
+						"category": "operational",
+						"route": "StockLevelsDashboard"
+					},
+					{
+						"id": "TaxEstimates",
+						"label": "Tax Estimates",
+						"icon": "CalculatorOutline",
+						"category": "compliance",
+						"route": "TaxEstimates"
+					},
+					{
+						"id": "TaxFilingPrep",
+						"label": "Tax Filing Prep",
+						"icon": "FileDocumentCheckOutline",
+						"category": "compliance",
+						"route": "TaxFilingPrep"
+					},
+					{
+						"id": "TaxLossCarryForwards",
+						"label": "Compensabele verliezen",
+						"icon": "AccountGroup",
+						"category": "compliance",
+						"route": "TaxLossCarryForwards"
+					},
+					{
+						"id": "TaxProvisions",
+						"label": "Belastinglatentie",
+						"icon": "CurrencyEur",
+						"category": "tax",
+						"route": "TaxProvisions"
+					},
+					{
+						"id": "TaxRateReconciliations",
+						"label": "ETR-aansluiting",
+						"icon": "ChartBar",
+						"category": "tax",
+						"route": "TaxRateReconciliations"
+					},
+					{
+						"id": "TemporaryDifferences",
+						"label": "Tijdelijke verschillen",
+						"icon": "ScaleBalance",
+						"category": "tax",
+						"route": "TemporaryDifferences"
+					},
+					{
+						"id": "TrialBalance",
+						"label": "Trial Balance",
+						"icon": "ScaleBalanceOutline",
+						"category": "statements",
+						"route": "TrialBalance"
+					},
+					{
+						"id": "TrialBalanceLines",
+						"label": "Trial Balance (by account)",
+						"icon": "ScaleBalance",
+						"category": "statements",
+						"route": "TrialBalanceLines"
+					},
+					{
+						"id": "Utilisatie",
+						"label": "Utilisatie",
+						"icon": "ChartLineVariant",
+						"category": "compliance",
+						"route": "Utilisatie"
+					},
+					{
+						"id": "VATByPeriod",
+						"label": "VAT by Period",
+						"icon": "ChartTimelineVariantOutline",
+						"category": "tax",
+						"route": "VATByPeriod"
+					},
+					{
+						"id": "BookkeepingDestructionReport",
+						"label": "Destruction report",
+						"icon": "DeleteClockOutline",
+						"category": "compliance",
+						"route": "BookkeepingDestructionReport"
+					},
+					{
+						"id": "VarianceReport",
+						"label": "Variance Report",
+						"icon": "ChartTimelineVariantShimmer",
+						"category": "operational",
+						"route": "VarianceReport"
+					},
+					{
+						"id": "WBSOExport",
+						"label": "WBSO Export Dashboard",
+						"icon": "FileExportOutline",
+						"category": "compliance",
+						"route": "WBSOExport"
+					},
+					{
+						"id": "YearEndCloseChecklist",
+						"label": "Year-End Close Checklist",
+						"icon": "ClipboardCheckOutline",
+						"category": "compliance",
+						"route": "YearEndCloseChecklist"
+					},
+					{
+						"id": "ZzpAftrek",
+						"label": "ZZP-aftrek",
+						"icon": "AccountCashOutline",
+						"category": "tax",
+						"route": "ZzpAftrek"
+					},
+					{
+						"id": "Jaarrekening",
+						"label": "Annual accounts",
+						"icon": "FileDocumentOutline",
+						"category": "statements",
+						"route": "Jaarrekening"
+					},
+					{
+						"id": "IbAangiftenZzp",
+						"label": "IB returns",
+						"icon": "FileDocumentEditOutline",
+						"category": "tax",
+						"route": "IbAangiftenZzp"
+					},
+					{
+						"id": "VpbBalansAangifte",
+						"label": "Vpb balance + return preparation",
+						"icon": "FileDocumentMultipleOutline",
+						"category": "tax",
+						"route": "VpbBalansAangifte"
+					},
+					{
+						"id": "VpbReports",
+						"label": "Quarterly statement",
+						"icon": "FileChartOutline",
+						"category": "tax",
+						"route": "VpbReports"
+					},
+					{
+						"id": "MaterialityAssessments",
+						"label": "Materiality Assessments",
+						"icon": "ScaleBalance",
+						"category": "sustainability",
+						"route": "MaterialityAssessments"
+					},
+					{
+						"id": "EsrsDataPoints",
+						"label": "ESRS Data Points",
+						"icon": "TableLarge",
+						"category": "sustainability",
+						"route": "EsrsDataPoints"
+					},
+					{
+						"id": "GhgInventories",
+						"label": "GHG Inventory",
+						"icon": "Molecule",
+						"category": "sustainability",
+						"route": "GhgInventories"
+					},
+					{
+						"id": "ValueChainActors",
+						"label": "Value Chain Actors",
+						"icon": "Truck",
+						"category": "sustainability",
+						"route": "ValueChainActors"
+					},
+					{
+						"id": "AssuranceEngagements",
+						"label": "Assurance Engagements",
+						"icon": "ClipboardCheckOutline",
+						"category": "sustainability",
+						"route": "AssuranceEngagements"
+					},
+					{
+						"id": "RevenueContracts",
+						"label": "Revenue contracts (IFRS 15)",
+						"icon": "FileDocumentOutline",
+						"category": "frameworks",
+						"route": "RevenueContracts"
+					},
+					{
+						"id": "PerformanceObligations",
+						"label": "Performance Obligations",
+						"icon": "FormatListChecks",
+						"category": "frameworks",
+						"route": "PerformanceObligations"
+					},
+					{
+						"id": "RevenueWaterfall",
+						"label": "Revenue Waterfall",
+						"icon": "ChartTimelineVariant",
+						"category": "frameworks",
+						"route": "RevenueWaterfall"
+					},
+					{
+						"id": "ContractBalances",
+						"label": "Contract Balances",
+						"icon": "Scale",
+						"category": "frameworks",
+						"route": "ContractBalances"
+					},
+					{
+						"id": "ContractModifications",
+						"label": "Contract Modifications",
+						"icon": "FileDocumentEditOutline",
+						"category": "frameworks",
+						"route": "ContractModifications"
+					},
+					{
+						"id": "ContractCostAssets",
+						"label": "Contract Cost Assets",
+						"icon": "Wallet",
+						"category": "frameworks",
+						"route": "ContractCostAssets"
+					},
+					{
+						"id": "LeaseRegister",
+						"label": "Lease Register (IFRS 16)",
+						"icon": "FileSign",
+						"category": "frameworks",
+						"route": "LeaseRegister"
+					},
+					{
+						"id": "LeaseReassessmentEvents",
+						"label": "Lease Reassessment Events",
+						"icon": "FileDocumentEditOutline",
+						"category": "frameworks",
+						"route": "LeaseReassessmentEvents"
+					},
+					{
+						"id": "LeaseDisclosures",
+						"label": "Lease Annual Disclosures",
+						"icon": "TableLarge",
+						"category": "frameworks",
+						"route": "LeaseDisclosures"
+					},
+					{
+						"id": "LeaseExemptions",
+						"label": "Lease Exemption Policy",
+						"icon": "ShieldCheckOutline",
+						"category": "frameworks",
+						"route": "LeaseExemptions"
+					},
+					{
+						"id": "AccountingFrameworks",
+						"label": "GAAP Framework Configuration",
+						"icon": "Earth",
+						"category": "frameworks",
+						"route": "AccountingFrameworks"
+					},
+					{
+						"id": "ChartOfAccountsMappings",
+						"label": "Dual-GAAP Chart Mapping",
+						"icon": "SwapHorizontal",
+						"category": "frameworks",
+						"route": "ChartOfAccountsMappings"
+					},
+					{
+						"id": "ReconciliationBridges",
+						"label": "GAAP Reconciliation Bridge",
+						"icon": "TransitConnectionVariant",
+						"category": "frameworks",
+						"route": "ReconciliationBridges"
+					},
+					{
+						"id": "DualTransactions",
+						"label": "Dual Ledger Explorer",
+						"icon": "TableLarge",
+						"category": "frameworks",
+						"route": "DualTransactions"
+					},
+					{
+						"id": "FrameworkElections",
+						"label": "Framework Election",
+						"icon": "GavelOutline",
+						"category": "frameworks",
+						"route": "FrameworkElections"
+					},
+					{
+						"id": "ConsolidationGroups",
+						"label": "Consolidation Groups",
+						"icon": "Sitemap",
+						"category": "statements",
+						"route": "ConsolidationGroups"
+					},
+					{
+						"id": "ConsolidationPeriods",
+						"label": "Consolidation Periods",
+						"icon": "CalendarSync",
+						"category": "statements",
+						"route": "ConsolidationPeriods"
+					},
+					{
+						"id": "ConsolidatedReports",
+						"label": "Consolidated Reports",
+						"icon": "FileChartOutline",
+						"category": "statements",
+						"route": "ConsolidatedReports"
+					},
+					{
+						"id": "CcmFindings",
+						"label": "CCM Findings",
+						"icon": "AlertCircleOutline",
+						"category": "compliance",
+						"route": "CcmFindings"
+					},
+					{
+						"id": "CcmRules",
+						"label": "CCM Rule Library",
+						"icon": "ShieldSearch",
+						"category": "compliance",
+						"route": "CcmRules"
+					},
+					{
+						"id": "CcmSegregationMatrix",
+						"label": "Segregation Matrix",
+						"icon": "AccountSwitch",
+						"category": "compliance",
+						"route": "CcmSegregationMatrix"
+					},
+					{
+						"id": "CcmUserFunctionAssignments",
+						"label": "Function Assignments",
+						"icon": "AccountKey",
+						"category": "compliance",
+						"route": "CcmUserFunctionAssignments"
+					},
+					{
+						"id": "CcmBaselines",
+						"label": "CCM Baselines",
+						"icon": "ChartBellCurve",
+						"category": "compliance",
+						"route": "CcmBaselines"
+					},
+					{
+						"id": "CcmAuditCommitteeReports",
+						"label": "Audit Committee Reports",
+						"icon": "FileChartOutline",
+						"category": "compliance",
+						"route": "CcmAuditCommitteeReports"
+					},
+					{
+						"id": "DBAOpdrachten",
+						"label": "DBA assignments",
+						"icon": "BriefcaseAccountOutline",
+						"category": "compliance",
+						"route": "DBAIntakeWizard"
+					},
+					{
+						"id": "DBAIntakes",
+						"label": "DBA Intake Wizard",
+						"icon": "ClipboardListOutline",
+						"category": "compliance",
+						"route": "DBAIntakes"
+					},
+					{
+						"id": "DBAModelovereenkomsten",
+						"label": "Model agreement register",
+						"icon": "FileDocumentCheckOutline",
+						"category": "compliance",
+						"route": "DBAModelovereenkomstRegister"
+					},
+					{
+						"id": "DBAPortfolioRisicos",
+						"label": "DBA Portfolio Dashboard",
+						"icon": "ChartArc",
+						"category": "compliance",
+						"route": "DBAPortfolioDashboard"
+					},
+					{
+						"id": "DBAEvidenceDossiers",
+						"label": "DBA Evidence Browser",
+						"icon": "FolderZipOutline",
+						"category": "compliance",
+						"route": "DBAEvidenceBrowser"
+					},
+					{
+						"id": "DBARisicoflags",
+						"label": "DBA Risk Flags",
+						"icon": "FlagAlertOutline",
+						"category": "compliance",
+						"route": "DBARisicoflags"
+					},
+					{
+						"id": "ComplianceReports",
+						"label": "Schatkist compliance reports",
+						"icon": "FileChartOutline",
+						"category": "public-sector",
+						"route": "ComplianceReports"
+					},
+					{
+						"id": "AcmReports",
+						"label": "ACM Reports",
+						"icon": "FileChartOutline",
+						"category": "public-sector",
+						"route": "AcmReports"
+					},
+					{
+						"id": "RechtmatigheidAuditExport",
+						"label": "Lawfulness audit export",
+						"icon": "FileExportOutline",
+						"category": "public-sector",
+						"route": "RechtmatigheidAuditExport"
+					},
+					{
+						"id": "CBSSubmissions",
+						"label": "CBS Submissions",
+						"icon": "FileDocumentCheckOutline",
+						"category": "public-sector",
+						"route": "CBSSubmissions"
+					},
+					{
+						"id": "AuditVerklaringen",
+						"label": "Audit statements (BADO)",
+						"icon": "FileSignOutline",
+						"category": "public-sector",
+						"route": "AuditVerklaringen"
+					},
+					{
+						"id": "Rechtmatigheidsparagraaf",
+						"label": "Lawfulness paragraph",
+						"icon": "FileDocumentOutline",
+						"category": "public-sector",
+						"route": "Rechtmatigheidsparagraaf"
+					},
+					{
+						"id": "WmoAuditLog",
+						"label": "WMO Audit Log",
+						"icon": "ClipboardListOutline",
+						"category": "public-sector",
+						"route": "WmoAuditLog"
+					},
+					{
+						"id": "QuartaalrapportagesFido",
+						"label": "Quarterly Fido Reports",
+						"icon": "FileChartOutline",
+						"category": "public-sector",
+						"route": "QuartaalrapportagesFido"
+					}
+				]
 			}
 		},
 		{
