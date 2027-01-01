@@ -98,7 +98,7 @@ class DunningStageSelector {
 	 *
 	 * @return array<string,mixed>|null The applicable stage definition or null.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-12
 	 */
 	public function highestReached(array $stages, int $daysInArrears): ?array {
 		if ($daysInArrears < 0) {
@@ -135,7 +135,7 @@ class DunningStageSelector {
 	 *
 	 * @return array<string,mixed>|null Stage definition, null when no such stage exists.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-18
 	 */
 	public function definition(array $stages, int $stageNr): ?array {
 		foreach ($stages as $stage) {

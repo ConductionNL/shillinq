@@ -153,4 +153,69 @@ final class BookkeepingFixedAssetsDepreciationScenariosTest extends TestCase {
 		self::assertEqualsCanonicalizing([30000.0, 1000.0], $sides['credit']);
 		self::assertTrue($emitter->linesBalance($payload['lines']));
 	}//end testRetirementWithSalvageCreatesBalancedGainPosting()
+
+	/**
+	 * Scenario: Annual rate is applied per depreciation method.
+	 *
+	 * The calculator derives the linear rate from the useful life, so a five-year
+	 * asset is the 20% rate of the scenario; the yearly amount must equal the
+	 * depreciable cost times that rate, a longer life lowers it, and an asset
+	 * with no depreciation method depreciates by nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnnualRateIsAppliedPerDepreciationMethod(): void {
+		$calculator = new DepreciationCalculator();
+		$linear     = [
+			'depreciationMethod' => 'linear',
+			'acquisitionCost'    => 200000.0,
+			'residualValue'      => 20000.0,
+			'usefulLifeMonths'   => 60,
+		];
+
+		self::assertSame(36000.0, $calculator->yearlyDepreciation(asset: $linear));
+		self::assertSame(((200000.0 - 20000.0) * 0.20), $calculator->yearlyDepreciation(asset: $linear));
+
+		$longer = ['usefulLifeMonths' => 240] + $linear;
+		self::assertSame(9000.0, $calculator->yearlyDepreciation(asset: $longer));
+
+		self::assertSame(0.0, $calculator->yearlyDepreciation(asset: ['depreciationMethod' => 'none'] + $linear));
+	}//end testAnnualRateIsAppliedPerDepreciationMethod()
+
+	/**
+	 * Scenario: Proportional split creates separate schedule.
+	 *
+	 * Proves the 70/30 allocation and the original's adjusted depreciation. That
+	 * the split creates a new FixedAsset record is not checked here, so the
+	 * scenario carries no coverage marker yet.
+	 *
+	 * @return void
+	 */
+	public function testProportionalSplitCreatesSeparateSchedule(): void {
+		$calculator = new DepreciationCalculator();
+		$asset      = [
+			'id'                 => 'asset-002',
+			'depreciationMethod' => 'linear',
+			'acquisitionCost'    => 10000.0,
+			'residualValue'      => 1000.0,
+			'usefulLifeMonths'   => 60,
+		];
+
+		$allocation = $calculator->splitTransferAllocations(asset: $asset, splitPercentage: 0.30);
+
+		self::assertSame(7000.0, $allocation['original']['purchaseCost']);
+		self::assertSame(3000.0, $allocation['split']['purchaseCost']);
+		self::assertSame(700.0, $allocation['original']['residualValue']);
+		self::assertSame(300.0, $allocation['split']['residualValue']);
+		self::assertSame('asset-002', $allocation['split']['transferSourceAssetRef']);
+
+		$original = ['acquisitionCost' => $allocation['original']['purchaseCost'], 'residualValue' => $allocation['original']['residualValue']] + $asset;
+		$split    = ['acquisitionCost' => $allocation['split']['purchaseCost'], 'residualValue' => $allocation['split']['residualValue']] + $asset;
+		self::assertSame(1260.0, $calculator->yearlyDepreciation(asset: $original));
+		self::assertSame(540.0, $calculator->yearlyDepreciation(asset: $split));
+		self::assertSame(
+			$calculator->yearlyDepreciation(asset: $asset),
+			round($calculator->yearlyDepreciation(asset: $original) + $calculator->yearlyDepreciation(asset: $split), 2)
+		);
+	}//end testProportionalSplitCreatesSeparateSchedule()
 }//end class

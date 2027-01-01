@@ -23,17 +23,18 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
 
 /**
  * A named statement id wins; otherwise the first statement whose period contains the asked period, else the first.
- *
- * @covers \OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class AnnualAccountsStatementResolutionTest extends TestCase {
 
 	/**

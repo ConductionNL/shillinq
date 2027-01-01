@@ -16,8 +16,6 @@
  *
  * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
  *
- * @covers \OCA\Shillinq\Controller\InvoiceLineScope
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -28,8 +26,10 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\InvoiceLineScope;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Controller\InvoiceLineScope::class)]
 final class InvoiceLineScopeTest extends TestCase {
 	private function scope(array $params): InvoiceLineScope {
 		$request = $this->createMock(IRequest::class);

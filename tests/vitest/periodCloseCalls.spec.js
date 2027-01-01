@@ -5,7 +5,7 @@
  * PeriodCloseDetail's server calls: loading the period, the close and lock
  * transitions, and reopening with a reason, with their guards and errors.
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-9
  */
 
 import axios from '@nextcloud/axios'

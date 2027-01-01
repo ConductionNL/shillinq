@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
@@ -63,7 +63,7 @@ use RuntimeException;
 /**
  * Tests for ARInvoiceEInvoiceController's already-enforced membership guard.
  *
- * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+ * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
  */
 final class ARInvoiceEInvoiceControllerTest extends TestCase {
 

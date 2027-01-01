@@ -29,6 +29,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,11 +42,11 @@ use RuntimeException;
  * These tests exist because the capability shipped without one. Every branch
  * below is a branch that had no caller at all before this controller.
  *
- * @covers \OCA\Shillinq\Controller\SubjectCostController
- * @uses   \OCA\Shillinq\Controller\SubjectCostQuery
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\SubjectCostController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\SubjectCostQuery::class)]
 final class SubjectCostControllerTest extends TestCase {
 	/**
 	 * Mock IRequest.
@@ -147,6 +149,8 @@ final class SubjectCostControllerTest extends TestCase {
 	 * An authenticated member gets the aggregate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-the-endpoint-answers-for-a-subject-with-booked-hours
 	 */
 	public function testAMemberGetsTheAggregate(): void {
 		$this->context->method('currentUserId')->willReturn('alice');
@@ -182,6 +186,8 @@ final class SubjectCostControllerTest extends TestCase {
 	 * ledger's entire hour set.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-a-request-without-a-subject-is-refused
 	 */
 	public function testAMissingSubjectIsRefused(): void {
 		$this->context->method('currentUserId')->willReturn('alice');
@@ -232,6 +238,8 @@ final class SubjectCostControllerTest extends TestCase {
 	 * caller may not reach must be indistinguishable from one that is absent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/subject-cost-aggregation/spec.md#scenario-an-administration-the-caller-cannot-reach-is-masked
 	 */
 	public function testAnUnreachableAdministrationIsMaskedNotWidened(): void {
 		$this->context->method('currentUserId')->willReturn('alice');

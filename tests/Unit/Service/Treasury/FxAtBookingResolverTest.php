@@ -103,6 +103,8 @@ final class FxAtBookingResolverTest extends TestCase {
 	 * A Sunday booking takes Friday's rate, and a later rate is not looked ahead to.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-currency/spec.md#scenario-a-bookkeeper-posts-a-usd-supplier-invoice-on-a-sunday
 	 */
 	public function testAWeekendBookingTakesTheNewestEarlierRate(): void {
 		$rates = self::SEED_RATES;

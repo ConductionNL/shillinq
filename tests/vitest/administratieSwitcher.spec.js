@@ -6,7 +6,7 @@
  * labels them, and switches through the administrations API, with a
  * message per refusal.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-13
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

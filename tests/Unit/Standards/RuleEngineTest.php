@@ -11,6 +11,8 @@ namespace OCA\Shillinq\Tests\Unit\Standards;
 
 use OCA\Shillinq\Standards\RuleEngine;
 use OCA\Shillinq\Standards\Violation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,41 +30,39 @@ use PHPUnit\Framework\TestCase;
  * Do not write the annotation name with its leading sigil in this prose:
  * PHPUnit parses docblock text as metadata, so a bare mention becomes a
  * malformed annotation and is reported as "is invalid".
- *
- * @covers \OCA\Shillinq\Standards\RuleEngine
- *
- * @uses \OCA\Shillinq\Standards\RuleCatalogue
- * @uses \OCA\Shillinq\Standards\Violation
- * @uses \OCA\Shillinq\Standards\Checks\AmlBankingChecks
- * @uses \OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks
- * @uses \OCA\Shillinq\Standards\Checks\ComplianceTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\FinalTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\FinancialStatementsChecks
- * @uses \OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoicingExtraChecks
- * @uses \OCA\Shillinq\Standards\Checks\InvoicingTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks
- * @uses \OCA\Shillinq\Standards\Checks\NationalExtraTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\OssIossChecks
- * @uses \OCA\Shillinq\Standards\Checks\PublicSectorIpsasGasbChecks
- * @uses \OCA\Shillinq\Standards\Checks\RemainingVatChecks
- * @uses \OCA\Shillinq\Standards\Checks\SustainabilityChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatChecks
- * @uses \OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks
- * @uses \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses \OCA\Shillinq\Standards\Checks\GlTransactionLines
- * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
- * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
- * @uses \OCA\Shillinq\Standards\Checks\CbcrChecks
- * @uses \OCA\Shillinq\Standards\Checks\GirChecks
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
  */
+#[CoversClass(\OCA\Shillinq\Standards\RuleEngine::class)]
+#[UsesClass(\OCA\Shillinq\Standards\RuleCatalogue::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Violation::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\AmlBankingChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\ComplianceTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\FinalTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\FinancialStatementsChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoicingExtraChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoicingTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\NationalExtraTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\NationalReportingTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\OssIossChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\PublicSectorIpsasGasbChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\RemainingVatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\SustainabilityChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatChargeAndRateChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\GlTransactionLines::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceParts::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatReturnChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CbcrChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\GirChecks::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatBreakdown::class)]
 class RuleEngineTest extends TestCase {
 
 	/**
@@ -249,6 +249,8 @@ class RuleEngineTest extends TestCase {
 
 	/**
 	 * Currency-format and decimal-limit checks flag bad data and pass good data.
+	 *
+	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md#scenario-bad-currency-or-sub-cent-total-is-flagged
 	 *
 	 * @return void
 	 */

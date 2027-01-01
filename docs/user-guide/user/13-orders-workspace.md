@@ -1,14 +1,14 @@
 ---
 sidebar_position: 13
 title: Work with Orders
-description: One Orders workspace for every kind of agreement — sales orders, purchase orders, bookings, grants/subsidies, quotes and engagements — with payments and lines tracked alongside.
+description: One Orders workspace for every kind of agreement, sales orders, purchase orders, bookings, grants/subsidies, quotes and engagements, with payments and lines tracked alongside.
 ---
 
 # Work with Orders
 
 Shillinq treats every commitment between you and another party as an **Order**. A
 purchase order to a supplier, a sales order to a customer, a booking, a **grant /
-subsidie**, a quote and a ZZP engagement are all the *same primitive* — they share a
+subsidie**, a quote and a ZZP engagement are all the *same primitive*. They share a
 counterparty, an amount, dates, a status and lines, and differ only in their **type**.
 
 This replaces the separate Subsidies, Purchase Orders and Quote/Sales pages that used
@@ -47,18 +47,18 @@ columns show the order number, type, counterparty, total amount, date and status
 Click an order to open its detail. The page shows the order's own fields plus two
 related sections:
 
-- **Payments** — every payment against this order: a booking **deposit**, an
+- **Payments**: every payment against this order: a booking **deposit**, an
   installment, a grant **disbursement** (uitbetaald) or **reclaim** (teruggevorderd).
   Amounts are no longer fields *on* the order; they are Payment records, so the same
   payment widget works for every order type.
-- **Lines** — the order lines (the unified successor of quote/sales-order lines).
+- **Lines**: the order lines (the unified successor of quote/sales-order lines).
 
 ## Grants (subsidies)
 
-A grant is an order of type `grant`. Its grant-specific detail — scheme
+A grant is an order of type `grant`. Its grant-specific detail. Scheme
 (`regeling`), article, decision date (`beschikking`), settlement date
 (`vaststelling`), performance report (`prestatieverantwoording`) and the
-auditor-statement threshold — sits on the order alongside the shared fields. The
+auditor-statement threshold. Sits on the order alongside the shared fields. The
 **awarded amount** is the order's total; the **paid out** and **reclaimed** amounts
 are Payment records. The accountability report and auditor statement remain their own
 records, linked to the order.
@@ -75,10 +75,10 @@ beneath it.
 | Purchase Orders | Orders, filter **purchase** |
 | GR Deelnemers | the Customer / Vendor party (a contact) |
 
-The underlying data was migrated automatically — nothing was lost; it is just shown
+The underlying data was migrated automatically. Nothing was lost; it is just shown
 in one place now.
 
 ## Next steps
 
-- [Create a purchase order](04-create-purchase-order.md) — raising a `purchase` order and three-way-matching it.
-- [Manage a contract](06-manage-contract.md) — longer-running agreements.
+- [Create a purchase order](04-create-purchase-order.md): raising a `purchase` order and three-way-matching it.
+- [Manage a contract](06-manage-contract.md): longer-running agreements.

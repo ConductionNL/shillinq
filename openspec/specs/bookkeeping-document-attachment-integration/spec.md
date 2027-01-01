@@ -46,6 +46,8 @@ already establishes the pattern; T2 extends it to the new
 registers above.
 
 #### Scenario: Reviewer confirms no file storage in shillinq
+@e2e exclude spec drift, not covered by a test: there is no `lib/Db/Attachment*` mapper and the register's main file has no `byte`, `binary` or `base64` field, but the scenario as written does not hold. `StatementBodyReader` and `SupplierInvoiceImportController` read a multipart `file` upload (data imports, not attachment storage), and `bookings-email-templates.json` and `bookkeeping-ensia-zelfevaluatie.json` under `lib/Settings/register.d/` mention base64. The scenario needs to say which uploads and fields are allowed before a scan test can assert it
+
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `base64` / `binary` / `byte[]` field types
@@ -78,6 +80,7 @@ validated by a pattern matcher (e.g.
 `sourceDocumentApp = docudesk`.
 
 #### Scenario: Valid docudesk URI is accepted
+@e2e exclude covered by tests/Unit/Settings/SourceDocumentUriPatternTest.php::testAValidDocudeskUriIsAccepted (phpunit)
 
 - **GIVEN** an `APInvoice` is saved with
   `sourceDocumentUri: "docudesk://attachments/0d4e9c7f-1234-4567-89ab-cdef01234567/invoice.pdf"`
@@ -86,6 +89,7 @@ validated by a pattern matcher (e.g.
 - **THEN** validation MUST pass.
 
 #### Scenario: Malformed docudesk URI is rejected
+@e2e exclude covered by tests/Unit/Settings/SourceDocumentUriPatternTest.php::testAMalformedDocudeskUriIsRefused (phpunit)
 
 - **GIVEN** an `APInvoice` is saved with
   `sourceDocumentUri: "docudesk://not-a-uuid"` and

@@ -129,6 +129,8 @@ final class CbcXmlDocumentTest extends TestCase {
 	 * The message header is a first CbC file from the Netherlands for the year.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-cbcr-indiening-2026-naar-belastingdienst
 	 */
 	public function testTheMessageSpecIsAFirstFileForTheYear(): void {
 		$xpath = self::xpath((new CbcXmlDocument())->render(self::file()));
@@ -156,6 +158,8 @@ final class CbcXmlDocumentTest extends TestCase {
 	 * The reporting entity carries its TIN, address, role, period and DocSpec.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-cbcr-indiening-2026-naar-belastingdienst
 	 */
 	public function testTheReportingEntityBlock(): void {
 		$xpath = self::xpath((new CbcXmlDocument())->render(self::file()));
@@ -174,6 +178,8 @@ final class CbcXmlDocumentTest extends TestCase {
 	 * One CbcReports per jurisdiction in code order, amounts in whole euros, residents listed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-cbcr-pillar2/spec.md#scenario-cbcr-indiening-2026-naar-belastingdienst
 	 */
 	public function testOneReportPerJurisdictionWithItsResidents(): void {
 		$xpath = self::xpath((new CbcXmlDocument())->render(self::file()));

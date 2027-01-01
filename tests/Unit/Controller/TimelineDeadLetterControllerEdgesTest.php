@@ -29,6 +29,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,11 +46,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * rows are flattened, and the re-queued entry's id is read from whichever
  * accessor the saved entity has.
  *
- * @covers \OCA\Shillinq\Controller\TimelineDeadLetterController
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
+#[CoversClass(\OCA\Shillinq\Controller\TimelineDeadLetterController::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 #[UsesClass(UtcIso::class)]
 #[UsesClass(SavedObjectId::class)]
 final class TimelineDeadLetterControllerEdgesTest extends TestCase {

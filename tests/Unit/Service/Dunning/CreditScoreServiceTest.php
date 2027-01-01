@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-19
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -261,6 +261,49 @@ final class CreditScoreServiceTest extends TestCase {
 		self::assertFalse($result['deelfacturatieAdvies']);
 
 	}//end testEvaluateForInvoiceQuietForHealthyScore()
+
+	/**
+	 * Scenario: UI warns on low credit score at invoice-creation.
+	 *
+	 * A score of 2.4 on the 1-10 scale and a EUR 15,000 invoice against an advised limit of EUR 10,000
+	 * warns, names the klant and the score, advises deelfacturatie and carries the advised limit.
+	 *
+	 * @return void
+	 */
+	public function testLowScoreOnAFifteenThousandInvoiceWarnsAndAdvisesTheLimit(): void {
+		$service = $this->makeService(os: new InMemoryObjectService(), fetch: $this->makeNeverFetch());
+
+		$result = $service->evaluateForInvoice(
+			score: ['customerId' => 'ACME BV', 'score' => 2.4, 'scoreScale' => '1-10', 'creditLimitAdvice' => 10000.0],
+			invoiceAmount: 15000.0
+		);
+
+		self::assertSame(
+			[
+				'warning' => true,
+				'message' => 'Klant ACME BV heeft lage creditscore (2.4 op 1-10). Overweeg vooruitbetaling of deelfacturatie.',
+				'creditLimitAdvice' => 10000.0,
+				'deelfacturatieAdvies' => true,
+			],
+			$result
+		);
+
+	}//end testLowScoreOnAFifteenThousandInvoiceWarnsAndAdvisesTheLimit()
+
+	/**
+	 * A klant without a stored score gives no warning and no advised limit.
+	 *
+	 * @return void
+	 */
+	public function testNoStoredScoreGivesNoWarning(): void {
+		$service = $this->makeService(os: new InMemoryObjectService(), fetch: $this->makeNeverFetch());
+
+		self::assertSame(
+			['warning' => false, 'message' => '', 'creditLimitAdvice' => null, 'deelfacturatieAdvies' => false],
+			$service->evaluateForInvoice(score: null, invoiceAmount: 15000.0)
+		);
+
+	}//end testNoStoredScoreGivesNoWarning()
 
 	/**
 	 * Build a fetch adapter the tests can assert never gets called.

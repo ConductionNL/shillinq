@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ifrs-16-lease/specs/bookkeeping-lease-reassessment/spec.md
+ * @spec openspec/specs/bookkeeping-lease-reassessment/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,22 +29,24 @@ use OCA\Shillinq\Service\LeaseDecideskWebhookService;
 use OCA\Shillinq\Service\LeaseReassessmentService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the LeaseReassessmentService branches the main suite does not reach.
- *
- * @covers \OCA\Shillinq\Service\LeaseReassessmentService
- * @uses   \OCA\Shillinq\Service\LeaseAmortizationCalculator
- * @uses   \OCA\Shillinq\Service\LeaseEventRequest
- * @uses   \OCA\Shillinq\Service\LeaseRemeasurementRun
- * @uses   \OCA\Shillinq\Service\LeaseRecords
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\LeaseReassessmentService::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseAmortizationCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseEventRequest::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseRouSubtype::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseRemeasurementRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseRecords::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class LeaseReassessmentEdgeCaseTest extends TestCase {
 

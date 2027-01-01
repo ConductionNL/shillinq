@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting\CostSource;
 
 use OCA\Shillinq\Reporting\CostSource\SubjectCostGrouping;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Ordering of two non-empty taakveld codes.
- *
- * @covers \OCA\Shillinq\Reporting\CostSource\SubjectCostGrouping
  */
+#[CoversClass(\OCA\Shillinq\Reporting\CostSource\SubjectCostGrouping::class)]
 final class SubjectCostGroupingCoverageTailTest extends TestCase {
 
 	/**

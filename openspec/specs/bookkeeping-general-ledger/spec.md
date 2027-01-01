@@ -123,6 +123,8 @@ that lets the transition succeed.
   validation error.
 
 #### Scenario: Line currency must match parent (T1 single-currency)
+@e2e exclude spec drift, found by reading the code: nothing in lib/ compares a `GLLine` currency with its parent transaction's, so a USD line on a EUR transaction is not refused with a currency mismatch error. Needs a story of its own
+
 
 - **GIVEN** the multi-currency extension is NOT installed AND a
   parent transaction with `currency: "EUR"`
@@ -141,6 +143,8 @@ that lets the transition succeed.
   `post`-transition time.
 
 #### Scenario: Post transition rejects line whose periodId does not match parent's
+@e2e exclude spec drift, found by reading the code: no guard compares a line's `periodId` with its parent's on the post transition, so the "line periodId does not match parent" error does not exist. Needs a story of its own
+
 
 - **GIVEN** a draft transaction with `periodId: "2026-Q1"` and a
   child `GLLine` whose `periodId` is `"2026-Q2"`
@@ -180,6 +184,9 @@ every transition with actor, before/after, hash chain.
   immutable (subsequent edit attempts MUST fail).
 
 #### Scenario: Reversing requires a compensating posting
+@e2e exclude covered by tests/Unit/Lifecycle/GLReversalGuardCompensatingPostingTest.php::testTheAdapterDeniesAReverseWithoutACompensatingPosting (phpunit)
+
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testTheReverseTransitionDeclaresNoGuardForTheCompensatingPosting (phpunit): reverse is the only transition into reversed, but it declares no guard or precondition that looks for the compensating posting, so a direct reversal is not rejected by the lifecycle; the rule is only in the transition's description
 
 - **GIVEN** a posted transaction `T1`
 - **WHEN** the operator attempts to transition `T1` directly to
@@ -230,6 +237,7 @@ unbalanced postings differing by €0.01 MUST fail.
 - **WHEN** the operator transitions the transaction to `posted`
 - **THEN** the transition MUST fail with an "account is blocked"
   error.
+@e2e exclude no test and no guard found: the account lifecycle has a `blocked` state (`lib/Settings/shillinq_register.json`), but a search of the post-transition guards (`RuleComplianceGuard`, `BalanceGuard`, `JournalEntryGuard`) finds nothing that reads it, and no test posts against a blocked account. If a compliance rule in configuration already refuses it, a test is what is missing; if not, the guard is. Either way the scenario needs a first assertion before it counts.
 
 ### REQ-GL-006: `GLLine.periodId` SHALL be auto-resolved against the active fiscal-period record on the `post` transition, and the resolved value MUST equal the parent's
 
@@ -312,6 +320,8 @@ T2 lands MUST succeed in T1.
 - **THEN** the save MUST succeed; OR MUST NOT attempt to
   resolve the reference.
 
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testASubLedgerReferenceThatResolvesToNothingIsAccepted (phpunit)
+
 ### REQ-GL-009: Posted lines and headers SHALL be immutable; corrections happen through reversing + new postings
 
 The system SHALL satisfy this requirement: Posted lines and headers SHALL be immutable; corrections happen through reversing + new postings.
@@ -328,12 +338,14 @@ write attempt against a posted transaction MUST fail with an
 - **GIVEN** a posted `GLTransaction`
 - **WHEN** an operator attempts to update its `description`
 - **THEN** the save MUST fail with a posted-immutability error.
+@e2e exclude the refusal is OpenRegister's lifecycle engine, as the requirement says, not shillinq code: shillinq only declares `posted` as the immutable state of GLTransaction in `lib/Settings/shillinq_register.json`, and no unit test here can drive a write through the engine. No test in this repository asserts the refusal; it needs a running OpenRegister (a Newman or Playwright test that updates a posted transaction's description).
 
 #### Scenario: Delete on posted line fails
 
 - **GIVEN** a posted `GLLine`
 - **WHEN** any actor attempts to delete it
 - **THEN** the delete MUST fail; the line remains queryable.
+@e2e exclude same as the edit scenario above: the refusal belongs to OpenRegister's lifecycle engine and no test in this repository asserts it. It needs a running OpenRegister (a Newman test that deletes a posted GLLine and reads it back).
 
 ### REQ-GL-010: Asset repair linked GL transactions SHALL use sub-ledger reference and posting date fields
 
@@ -352,6 +364,8 @@ current date, addressing market demand for asset repair reconciliation.
 - **THEN** the posting MUST succeed; **AND** the repair module MAY
   query GL lines by `subLedgerRef` for reconciliation reporting.
 
+@e2e exclude proven in part by tests/Unit/Scenario/GeneralLedgerSchemaScenariosTest.php::testAnAssetRepairPostsOnItsCompletionDateWithAReceivableLink (phpunit): a line with the receivable sub-ledger type and a repair reference, and a transaction with its own posting date, both validate against the schema; the posting itself and querying lines by subLedgerRef are not asserted by any test
+
 ### Requirement: A balanced transaction posts from the general ledger page (REQ-LPP-001)
 
 Shillinq SHALL register a lifecycle action handler under the name
@@ -368,12 +382,14 @@ MUST NOT abort because the declared action has no handler.
 - AND no error about an unresolved lifecycle action appears
 
 #### Scenario: A posted entry is locked, kept and on the audit trail
+@e2e exclude covered by tests/Unit/Lifecycle/Action/StampPostingActionTest.php::testThePostIsStampedWithThePostingUser (phpunit)
 
 - GIVEN the balanced memorial entry of the scenario above, dated 2026-09-20
 - WHEN the bookkeeper presses Post transaction
 - THEN the posted transaction is locked against edits and marked intact
 - AND it is kept until 2036-12-31
 - AND its audit trail names the bookkeeper and the moment of posting
+- @e2e exclude covered by PostingStampsTest::testAStampedBalancedEntryMeetsEveryMandatoryRule (phpunit): the stamped 2026-09-20 entry is locked and marked intact, kept until 2036-12-31, its audit trail names the user and the moment of posting, and it meets every mandatory rule
 
 #### Scenario: An unbalanced transaction is still refused
 
@@ -393,6 +409,8 @@ transaction.
 
 
 #### Scenario: A rent allocation splits a posted cost over two departments
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/EvaluateAllocationRulesActionTest.php::testAMatchingRuleSplitsTheCostAndStaysBalanced (phpunit: a 40/60 rule on account 4000 adds debit lines of EUR 480 on BZ and EUR 720 on SD and the transaction still balances). Not covered: that the rule runs as part of the post transition
+
 
 - GIVEN an active per-posting allocation rule that moves 40 percent of account 4000 to cost centre Burgerzaken and 60 percent to Sociaal Domein
 - WHEN a transaction with EUR 1,200 debit on 4000 posts
@@ -400,6 +418,8 @@ transaction.
 - AND the transaction still balances in total
 
 #### Scenario: A transaction no rule matches posts unchanged
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/EvaluateAllocationRulesActionTest.php::testNoMatchingRuleWritesNothing (phpunit: with no active matching rule the action writes no line). Not covered: that the transaction then posts
+
 
 - GIVEN no active rule matches account 1100
 - WHEN a transaction on 1100 and 1200 posts
@@ -502,6 +522,8 @@ A `JournalEntry` line SHALL accept `costCenterCode`, `costCarrierCode` and `proj
 The journal entry post guard SHALL refuse the post when a line's code names no active `AnalyticalDimension` of the matching type in the entry's administration on the entry date, and SHALL name the line and the code in the refusal. Lines without codes SHALL post as before.
 
 #### Scenario: A cost centre humaniq knows but shillinq does not
+@e2e exclude covered in part by tests/Unit/Lifecycle/LineDimensionCheckTest.php::testACodeThatIsNoActiveDimensionOfItsKindIsRefused (phpunit: cost centre KP-900 is refused with the message that it does not exist or is not active in this administration, naming the line). Not covered: that the entry stays a draft
+
 
 - GIVEN a draft journal entry with a line on cost centre KP-900, which no dimension in the administration carries
 - WHEN a bookkeeper posts it

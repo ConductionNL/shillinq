@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-14
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -117,6 +117,13 @@ final class PeriodCloseServiceTest extends TestCase {
 			public ?array $saved = null;
 
 			/**
+			 * The schema slug of every object persisted via saveObject(), in order.
+			 *
+			 * @var array<int,string>
+			 */
+			public array $writes = [];
+
+			/**
 			 * Active schema slug.
 			 *
 			 * @var string
@@ -195,6 +202,7 @@ final class PeriodCloseServiceTest extends TestCase {
 				$register = $options->target->register ?? '';
 				$schema = $options->target->schema ?? '';
 				$this->saved = $object;
+				$this->writes[] = $schema;
 				return $object;
 			}//end saveObject()
 		};
@@ -265,6 +273,30 @@ final class PeriodCloseServiceTest extends TestCase {
 		self::assertSame('closed', $this->objectService->saved['state']);
 
 	}//end testClosePeriodTransitionsAndStamps()
+
+	/**
+	 * Closing the last period of a fiscal year writes only that period: no opening-balance journal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-period-close/spec.md
+	 */
+	public function testClosingAYearEndPeriodWritesNoOpeningBalanceJournal(): void {
+		$record = array_merge(
+			$this->period('closing', [['category' => 'ap', 'resolved' => true]]),
+			['periodId' => '2025-Q4', 'startDate' => '2025-10-01', 'endDate' => '2025-12-31', 'fiscalYear' => 2025]
+		);
+		$service = $this->buildService($record);
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->groupManager->method('isInGroup')->willReturn(true);
+
+		$result = $service->closePeriod('2025-Q4', 'adm-1', 'alice@org.nl');
+
+		self::assertSame('closed', $result['state']);
+		self::assertSame(['FiscalPeriod'], $this->objectService->writes);
+		self::assertSame('2025-Q4', $this->objectService->saved['periodId']);
+
+	}//end testClosingAYearEndPeriodWritesNoOpeningBalanceJournal()
 
 	/**
 	 * Closing is blocked when a mandatory checklist item is unresolved (REQ-PC-002).
@@ -383,6 +415,27 @@ final class PeriodCloseServiceTest extends TestCase {
 		self::assertNull($result['closedAt']);
 
 	}//end testReopenAppendsHistoryAndReason()
+
+	/**
+	 * A user without the period-closer role cannot reopen a closed period (REQ-PC-006).
+	 *
+	 * @return void
+	 */
+	public function testReopenIsForbiddenWithoutTheCloserRoleAndSavesNothing(): void {
+		$service = $this->buildService($this->period('closed'));
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->groupManager->method('isInGroup')->willReturn(false);
+
+		try {
+			$service->reopenPeriod('2026-01', 'adm-1', 'Correct a misclassified invoice', 'bob@org.nl');
+			self::fail('A user without the role reopened the period');
+		} catch (PeriodCloseException $e) {
+			self::assertSame(PeriodCloseService::ERR_FORBIDDEN, $e->getStatus());
+		}
+
+		self::assertNull($this->objectService->saved, 'A refused reopen saves nothing');
+
+	}//end testReopenIsForbiddenWithoutTheCloserRoleAndSavesNothing()
 
 	/**
 	 * Reopen requires a non-empty close reason (REQ-PC-006).

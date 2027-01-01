@@ -40,7 +40,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-006
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-006
  */
 
 declare(strict_types=1);
@@ -49,6 +49,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -61,7 +62,7 @@ use Throwable;
  * Fail-closed: any lookup exception denies activation (CWE-863 / OWASP
  * A01:2021).
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-006
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-006
  */
 class AnnualBudgetDefaultGuard {
 	/**
@@ -99,7 +100,7 @@ class AnnualBudgetDefaultGuard {
 	 *
 	 * @return bool True when activation may proceed.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-006
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-006
 	 */
 	public function isUniqueDefault(array $budget): bool {
 		$claimsDefault = (($budget['isDefault'] ?? false) === true);
@@ -129,18 +130,12 @@ class AnnualBudgetDefaultGuard {
 	private function noOtherDefault(array $budget): bool {
 		$administrationId = (string)($budget['administrationId'] ?? '');
 		$fiscalYear = (int)($budget['fiscalYear'] ?? 0);
-		$siblings = $this->objectService
+		$filters = ['administrationId' => $administrationId, 'fiscalYear' => $fiscalYear, 'isDefault' => true];
+		$rows = $this->objectService
 			->setRegister($this->register())
 			->setSchema(self::SCHEMA_ANNUAL_BUDGET)
-			->findAll(
-				[
-					'filters' => [
-						'administrationId' => $administrationId,
-						'fiscalYear' => $fiscalYear,
-						'isDefault' => true,
-					],
-				]
-			);
+			->findAll(['filters' => $filters]);
+		$siblings = ObjectRows::all(rows: $rows);
 
 		$conflict = $this->firstOtherSibling(budget: $budget, siblings: $siblings);
 		if ($conflict === null) {

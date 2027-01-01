@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bank-rule-automation-ux/specs/bookkeeping-bank-reconciliation/spec.md
+ * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -61,7 +61,7 @@ final class ThrowingRanker {
  * Proves the learning path SUGGESTS (never auto-applies) after K repeats and
  * degrades gracefully without a working AI provider.
  *
- * @spec openspec/changes/bank-rule-automation-ux/specs/bookkeeping-bank-reconciliation/spec.md (REQ-BR-012)
+ * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md (REQ-BR-012)
  */
 final class BankRuleSuggestionServiceTest extends TestCase {
 

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vat-btw-filing/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vat-btw-filing/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -375,7 +375,7 @@ final class VATReturnControllerGapsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
 	 */
 	public function testCreateForAFiscalUnityMemberIsA409NamingTheUnity(): void {
 		$this->params = ['administrationId' => 'adm-1', 'period' => 'year', 'periodYear' => 2024, 'periodNumber' => 1];

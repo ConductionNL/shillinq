@@ -24,15 +24,15 @@ namespace OCA\Shillinq\Tests\Unit\Settings;
 
 use OCA\Shillinq\Service\CouncilExportService;
 use OCA\Shillinq\Service\TransactionSampleService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The three rekenkamer audit-pack documents (NIVRA-bestand, steekproef,
  * ledenraadpleging) resolve to entries in docudesk-templates.json, and the
  * entries name the data the endpoints behind them return (REQ-REK-004).
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class AuditPackTemplatesTest extends TestCase {
 
 	private const REGISTRY = __DIR__.'/../../../lib/Settings/docudesk-templates.json';
@@ -93,7 +93,7 @@ final class AuditPackTemplatesTest extends TestCase {
 	 */
 	public function testEveryAggregationTemplateResolves(): void {
 		$aggregations = self::aggregations();
-		self::assertSame(['nivraBericht', 'steekproef', 'ledenraadpleging'], array_keys($aggregations));
+		self::assertSame(['nivraBericht', 'ledenraadpleging'], array_keys($aggregations));
 
 		foreach ($aggregations as $name => $aggregation) {
 			self::assertMatchesRegularExpression('#^shillinq/[a-z0-9-]+$#', $aggregation['template'] ?? '', $name);
@@ -130,6 +130,8 @@ final class AuditPackTemplatesTest extends TestCase {
 	public function testSteekproefNamesTheSampleData(): void {
 		$template = self::template('steekproef-werkpapier');
 
+		self::assertArrayNotHasKey('aggregation', $template, 'the sample comes from TransactionSampleService, not an aggregation');
+		self::assertSame('GET /api/audit/sample', $template['dataSource']);
 		self::assertSame(
 			['administrationId', 'periodId', 'sampleSize', 'seed', 'seedHash', 'population', 'results'],
 			$template['dataKeys']

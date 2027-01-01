@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ use RuntimeException;
 /**
  * The send by delivery method, and what it records on the invoice.
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
  */
 class InvoiceSendingServiceTest extends TestCase {
 
@@ -255,7 +255,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	/**
 	 * REQ-SIS-002: a post customer is not mailed and the method is recorded.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.2
 	 */
 	public function testAPostCustomerIsNotMailedAndThePostIsRecorded(): void {
 		$service = $this->service(customer: ['deliveryMethod' => 'post', 'email' => 'linde@example.org']);
@@ -269,7 +269,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	}//end testAPostCustomerIsNotMailedAndThePostIsRecorded()
 
 	/**
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.2
 	 */
 	public function testANoneCustomerIsNotMailedAndAnUnknownMethodReadsAsEmail(): void {
 		$none = $this->service(customer: ['deliveryMethod' => 'none', 'email' => 'x@example.org']);
@@ -284,7 +284,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	 * REQ-SIS-002: a Peppol customer without a participant is offered the mail,
 	 * nothing is recorded, and choosing email mails it.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.2
 	 */
 	public function testAPeppolCustomerWithoutAParticipantIsOfferedTheMailAndEmailSendsIt(): void {
 		$service = $this->service(customer: ['deliveryMethod' => 'peppol', 'email' => 'facturen@voorbeeld.example'], participant: null);
@@ -305,7 +305,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	/**
 	 * A send nobody watches mails at once on the Peppol fallback and says so.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.2
 	 */
 	public function testAnUnwatchedSendMailsOnThePeppolFallbackAndNotesIt(): void {
 		$service = $this->service(customer: ['deliveryMethod' => 'peppol', 'email' => 'facturen@voorbeeld.example'], participant: null);
@@ -321,7 +321,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	/**
 	 * A Peppol customer with a participant goes through Peppol and is not mailed.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.2
 	 */
 	public function testAPeppolCustomerWithAParticipantIsSentThroughPeppol(): void {
 		$service = $this->service(customer: ['deliveryMethod' => 'peppol', 'email' => 'x@example.org'], participant: '0190:00000000000000000000');
@@ -341,7 +341,7 @@ class InvoiceSendingServiceTest extends TestCase {
 	 * A run nobody signed in to sends without a user check, finds the invoice
 	 * by its number, and refuses an invoice of another administration.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-4.1
 	 */
 	public function testAnUnattendedSendNeedsNoUserAndFindsTheInvoiceByNumber(): void {
 		$service = $this->service(customer: ['email' => 'info@dekorenaar.example'], accessible: []);

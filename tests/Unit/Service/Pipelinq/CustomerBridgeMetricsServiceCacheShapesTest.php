@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * for a counter, and a reason tag may be empty or pure punctuation; the
  * service must read and key all of them predictably.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
  */
 #[CoversClass(CustomerBridgeMetricsService::class)]
 final class CustomerBridgeMetricsServiceCacheShapesTest extends TestCase {

@@ -123,7 +123,7 @@ final class SelfBilledInvoiceControllerTest extends TestCase {
 		];
 
 		foreach ($cases as [$thrown, $status, $body]) {
-			$review = $this->createStub(originalClassName: SelfBilledInvoiceReview::class);
+			$review = $this->createStub(type: SelfBilledInvoiceReview::class);
 			$review->method('reject')->willThrowException(exception: $thrown);
 
 			$response = $this->controller(params: ['administrationId' => 'adm-jansen', 'reason' => 'x'], review: $review)->reject(invoiceNumber: 'SB-2026-00042');

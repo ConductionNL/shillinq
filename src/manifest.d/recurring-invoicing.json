@@ -102,6 +102,7 @@
                                 "invoiceDay",
                                 "nextRunDate",
                                 "lastBillingPeriod",
+                                "heldPeriods",
                                 "remainingOccurrences",
                                 "status"
                             ],
@@ -178,6 +179,34 @@
                     { "id": "3", "widgetId": "profile-billing", "gridX": 0, "gridY": 6, "gridWidth": 8, "gridHeight": 5 },
                     { "id": "4", "widgetId": "profile-related", "gridX": 8, "gridY": 6, "gridWidth": 4, "gridHeight": 5 },
                     { "id": "5", "widgetId": "profile-invoices", "gridX": 0, "gridY": 11, "gridWidth": 12, "gridHeight": 5 }
+                ],
+                "headerActions": [
+                    {
+                        "id": "issue-held-period",
+                        "label": "Issue a held period",
+                        "type": "open-form",
+                        "icon": "FileDocumentPlus",
+                        "endpoint": { "url": "/apps/shillinq/api/recurring-invoice-profiles/@object.id/held-periods", "method": "POST" },
+                        "formProperties": {
+                            "billingPeriod": { "type": "string", "title": "Held period", "description": "The period key from the held periods above, for example 2027-01.", "pattern": "^\\d{4}-\\d{2}$" },
+                            "decision": { "type": "string", "title": "Decision", "default": "issue", "enum": ["issue"] }
+                        },
+                        "successMessage": "The invoice for the held period is created.",
+                        "visibleWhen": { "field": "heldPeriods", "op": "notEmpty" }
+                    },
+                    {
+                        "id": "skip-held-period",
+                        "label": "Skip a held period",
+                        "type": "open-form",
+                        "icon": "CloseCircleOutline",
+                        "endpoint": { "url": "/apps/shillinq/api/recurring-invoice-profiles/@object.id/held-periods", "method": "POST" },
+                        "formProperties": {
+                            "billingPeriod": { "type": "string", "title": "Held period", "description": "The period key from the held periods above, for example 2027-01.", "pattern": "^\\d{4}-\\d{2}$" },
+                            "decision": { "type": "string", "title": "Decision", "default": "skip", "enum": ["skip"] }
+                        },
+                        "successMessage": "The held period is skipped.",
+                        "visibleWhen": { "field": "heldPeriods", "op": "notEmpty" }
+                    }
                 ],
                 "lifecycleActions": true,
                 "sidebar": {

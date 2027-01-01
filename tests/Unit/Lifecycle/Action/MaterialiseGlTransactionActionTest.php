@@ -650,7 +650,7 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function testASaleAtTwoRatesBooksVatPerTariffWithItsBox(): void {
 		$action = $this->action();
@@ -696,7 +696,7 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	public function testABackReferenceFieldIsIgnoredOnAnInvoice(): void {
 		$invoice = ['id' => 'ar-12', 'glTransactionId' => 'gl-12', 'lifecycleState' => 'issued'];
@@ -718,7 +718,7 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function testAStrayCentGoesToTheLargestBaseEvenWhenItIsListedLast(): void {
 		$action = $this->action();
@@ -759,7 +759,7 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function testTheInvoicesVatBreakdownWinsAndAStrayCentGoesToTheLargestTariff(): void {
 		$action = $this->action();
@@ -793,7 +793,7 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function testASplitPurchaseBooksInputVatPerTariffInBox5b(): void {
 		$action = $this->action();
@@ -836,7 +836,7 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function testAReverseChargedPurchaseBooksItsVatOwedAndDeducted(): void {
 		$action = $this->action();
@@ -884,7 +884,7 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function testWithoutAHighTariffNoReverseChargePairIsGuessed(): void {
 		$action = $this->action();
@@ -919,7 +919,7 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function testAReverseChargedLineAtItsOwnRateOwesAndDeductsThatRate(): void {
 		$action = $this->action();
@@ -959,7 +959,7 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.2
 	 */
 	public function testWithoutTariffRecordsNoBoxIsGuessed(): void {
 		$this->action()->execute(

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-13
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -63,16 +63,16 @@ final class HoursAlertServiceTest extends TestCase {
 	public function testIsOmslagOnlyOnHigherSeverity(): void {
 		$service = $this->build();
 
-		self::assertTrue($service->isOmslag(oldStatus: 'ON_RATE', newStatus: 'RISK'));
-		self::assertTrue($service->isOmslag(oldStatus: 'RISK', newStatus: 'CRITICAL'));
-		self::assertTrue($service->isOmslag(oldStatus: 'ON_RATE', newStatus: 'CRITICAL'));
+		self::assertTrue($service->isSwitch(oldStatus: 'ON_RATE', newStatus: 'RISK'));
+		self::assertTrue($service->isSwitch(oldStatus: 'RISK', newStatus: 'CRITICAL'));
+		self::assertTrue($service->isSwitch(oldStatus: 'ON_RATE', newStatus: 'CRITICAL'));
 
 		// Going safer is NOT an omslag worth alerting on.
-		self::assertFalse($service->isOmslag(oldStatus: 'CRITICAL', newStatus: 'RISK'));
-		self::assertFalse($service->isOmslag(oldStatus: 'ACHIEVED', newStatus: 'ON_RATE'));
+		self::assertFalse($service->isSwitch(oldStatus: 'CRITICAL', newStatus: 'RISK'));
+		self::assertFalse($service->isSwitch(oldStatus: 'ACHIEVED', newStatus: 'ON_RATE'));
 
 		// Unknown statuses don't alert.
-		self::assertFalse($service->isOmslag(oldStatus: 'UNKNOWN', newStatus: 'CRITICAL'));
+		self::assertFalse($service->isSwitch(oldStatus: 'UNKNOWN', newStatus: 'CRITICAL'));
 
 	}//end testIsOmslagOnlyOnHigherSeverity()
 
@@ -101,6 +101,35 @@ final class HoursAlertServiceTest extends TestCase {
 		self::assertGreaterThanOrEqual(3, count($alert['actionPerspective']));
 
 	}//end testKwartaalAlertShape()
+
+	/**
+	 * Q3 quarter-end with 916 hours and a 1180 forecast raises a quarter alert with a deficit and at least three actions.
+	 *
+	 * @return void
+	 */
+	public function testQ3EndWithForecastShortfallRaisesAlertWithActions(): void {
+		$service = $this->build();
+		self::assertTrue($service->isKwartaalEinde('2026-09-30'));
+
+		$alert = $service->buildQuarterAlert(
+			year: [
+				'administrationId' => 'adm-1',
+				'enterpriseId' => 'ond-1',
+				'purposeNorm' => 1225,
+				'currentHours' => 916.0,
+				'forecastYearEnd' => 1180.0,
+				'thresholdStatus' => 'RISK',
+			],
+			date: '2026-09-30'
+		);
+
+		self::assertSame('QUARTER_END', $alert['type']);
+		self::assertSame('2026-09-30', $alert['triggerDate']);
+		self::assertSame(45.0, $alert['deficit']);
+		self::assertGreaterThanOrEqual(3, count($alert['actionPerspective']));
+		self::assertContainsOnlyString($alert['actionPerspective']);
+
+	}//end testQ3EndWithForecastShortfallRaisesAlertWithActions()
 
 	/**
 	 * Q3 batch with forecast 1180 under norm 1225 adds FORECAST_RISK_DROP with at least three actions.
@@ -139,7 +168,7 @@ final class HoursAlertServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testOmslagToKritiek(): void {
-		$alert = $this->build()->bouwOmslagAlert(
+		$alert = $this->build()->buildSwitchAlert(
 			year: [
 				'administrationId' => 'adm-1',
 				'enterpriseId' => 'ond-1',
@@ -148,8 +177,7 @@ final class HoursAlertServiceTest extends TestCase {
 				'forecastYearEnd' => 900.0,
 				'thresholdStatus' => 'CRITICAL',
 			],
-			oldStatus: 'RISK',
-			newStatus: 'CRITICAL'
+			oldStatus: 'RISK'
 		);
 
 		self::assertSame('APPORTIONMENT_CRITICAL', $alert['type']);
@@ -159,6 +187,57 @@ final class HoursAlertServiceTest extends TestCase {
 		self::assertGreaterThanOrEqual(3, count($alert['actionPerspective']));
 
 	}//end testOmslagToKritiek()
+
+	/**
+	 * Scenario "Omslagalert bij ziekte": two weeks of sickness tip ON_RATE into
+	 * RISK, and the alert's cause names that sick period by its dates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
+	 */
+	public function testSwitchAlertNamesTheSickPeriod(): void {
+		$service = $this->build();
+		$alert   = $service->withSickPeriod(
+			alert: $service->buildSwitchAlert(
+				year: [
+					'administrationId' => 'adm-1',
+					'enterpriseId' => 'ond-1',
+					'purposeNorm' => 1225,
+					'currentHours' => 700.0,
+					'forecastYearEnd' => 1150.0,
+					'thresholdStatus' => 'RISK',
+				],
+				oldStatus: 'ON_RATE'
+			),
+			sickPeriod: ['start' => '2026-09-01', 'end' => '2026-09-14']
+		);
+
+		self::assertSame('APPORTIONMENT_RISK', $alert['type']);
+		self::assertSame(gmdate('Y-m-d'), $alert['triggerDate'], 'the alert is raised at once');
+		self::assertStringContainsString('ON_RATE', $alert['cause']);
+		self::assertStringContainsString('RISK', $alert['cause']);
+		self::assertStringContainsString('ziekteperiode van 2026-09-01 tot en met 2026-09-14', $alert['cause']);
+
+	}//end testSwitchAlertNamesTheSickPeriod()
+
+	/**
+	 * A switch without a sick period, or with half a period, names only the statuses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zzp-urencriterium-tracker/spec.md#scenario-omslagalert-bij-ziekte
+	 */
+	public function testSwitchAlertWithoutACompleteSickPeriodNamesOnlyTheStatuses(): void {
+		$year = ['administrationId' => 'adm-1', 'forecastYearEnd' => 1150.0];
+
+		$plain = $this->build()->buildSwitchAlert(year: ['thresholdStatus' => 'RISK'] + $year, oldStatus: 'ON_RATE');
+		$half  = $this->build()->withSickPeriod(alert: $plain, sickPeriod: ['start' => '2026-09-01']);
+
+		self::assertSame('Prognose-omslag van ON_RATE naar RISK', $plain['cause']);
+		self::assertSame('Prognose-omslag van ON_RATE naar RISK', $half['cause']);
+
+	}//end testSwitchAlertWithoutACompleteSickPeriodNamesOnlyTheStatuses()
 
 	/**
 	 * Handelingsperspectief always returns ≥3 acties even when BEHAALD.

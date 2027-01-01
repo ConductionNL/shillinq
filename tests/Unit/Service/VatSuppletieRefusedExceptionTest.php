@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\VatSuppletieRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A refusal carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Service\VatSuppletieRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Service\VatSuppletieRefusedException::class)]
 final class VatSuppletieRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and a catch of the parent type still matches.

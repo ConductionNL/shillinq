@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use OCA\Shillinq\Kernel\Contracts\ObjectPaymentRequestValidatorInterface;
 /**
  * Reads the payment requests on one subject across every page.
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
  */
 final class PaymentRequestFinder implements PaymentRequestFinderInterface {
 	/**
@@ -92,7 +92,7 @@ final class PaymentRequestFinder implements PaymentRequestFinderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The requests.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whose rights a read runs under
 	 * is data the caller decides, not a mode that changes what the method does.

@@ -23,7 +23,7 @@ export const BATCH_VAT_RATES = Object.freeze([21, 9, 0])
  * The batch-create endpoint.
  *
  * @return {string} The app-relative path.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 export function createBatchEndpoint() {
 	return '/apps/shillinq/api/ar-invoices/batch'
@@ -34,7 +34,7 @@ export function createBatchEndpoint() {
  *
  * @param {function(): number} random A source of numbers in [0, 1).
  * @return {string} The reference.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 export function newBatchId(random = Math.random) {
 	let hex = ''
@@ -48,7 +48,7 @@ export function newBatchId(random = Math.random) {
  * An empty batch line: one unit at the high VAT rate.
  *
  * @return {{description: string, quantity: number, unitPrice: string, vatRate: number}} The line.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 export function emptyBatchLine() {
 	return { description: '', quantity: 1, unitPrice: '', vatRate: 21 }
@@ -75,7 +75,7 @@ function amountOf(value) {
  *
  * @param {Array<object>} lines The lines as typed.
  * @return {Array<{description: string, quantity: number, unitPrice: number, vatRate: number}>} The priced lines.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 export function pricedLines(lines) {
 	const out = []
@@ -109,7 +109,7 @@ export function pricedLines(lines) {
  * @param {boolean} form.issue Whether the invoices are issued.
  * @param {boolean} form.send Whether the issued invoices are sent.
  * @return {object} The body.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 export function buildBatchRequest(form) {
 	const customerIds = (form.customers || [])
@@ -138,7 +138,7 @@ export function buildBatchRequest(form) {
  * @param {object} body The request body from buildBatchRequest().
  * @param {function(string, string): string} t The translator.
  * @return {string} The reason.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 export function batchRequestProblem(body, t) {
 	return customerProblem(body, t) || chargeProblem(body, t)
@@ -186,7 +186,7 @@ function chargeProblem(body, t) {
  *
  * @param {object} batch The InvoiceBatch the server answered.
  * @return {{created: number, existing: number, skipped: number, failed: number}} The counts.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 export function batchOutcomeCounts(batch) {
 	const counts = { created: 0, existing: 0, skipped: 0, failed: 0 }
@@ -203,7 +203,7 @@ export function batchOutcomeCounts(batch) {
  *
  * @param {object} body The request body from buildBatchRequest().
  * @return {Promise<object>} The batch with one outcome per customer.
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.3
  */
 export async function createInvoiceBatch(body) {
 	const response = await axios.post(generateUrl(createBatchEndpoint()), body)

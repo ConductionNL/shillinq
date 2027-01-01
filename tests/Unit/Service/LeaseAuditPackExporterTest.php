@@ -26,14 +26,15 @@ use OCA\Shillinq\Service\LeaseAuditPackExporter;
 use OCA\Shillinq\Service\LeaseAuditPackExportRecorder;
 use OCA\Shillinq\Service\LeaseAuditPackGenerator;
 use OCA\Shillinq\Service\LeaseAuditPackRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Shillinq\Service\LeaseAuditPackExporter
- * @covers \OCA\Shillinq\Service\LeaseAuditPackRequest
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\LeaseAuditPackExporter::class)]
+#[CoversClass(\OCA\Shillinq\Service\LeaseAuditPackRequest::class)]
 final class LeaseAuditPackExporterTest extends TestCase {
 
 	/**

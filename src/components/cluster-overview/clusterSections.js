@@ -10,7 +10,7 @@
  *
  * @param {Array} table The sections, each with an id, a label function and cards.
  * @return {Array} New section objects with the labels translated.
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-002
  */
 export function translateSections(table) {
 	return table.map((section) => ({
@@ -23,7 +23,7 @@ export function translateSections(table) {
 /**
  * @param {object} card A card with a label function.
  * @return {object} A copy of the card with the label translated.
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-002
  */
 function translateCard(card) {
 	return { ...card, label: card.label() }

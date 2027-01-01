@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-words-in-the-readers-language/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,14 +27,13 @@ namespace OCA\Shillinq\Tests\Unit\Portal;
 use OCA\Shillinq\Portal\PortalContributionProvider;
 use OCA\Shillinq\Portal\PortalManifestWords;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/CatalogueFactory.php';
 
-/**
- * @covers \OCA\Shillinq\Portal\PortalManifestWords
- * @covers \OCA\Shillinq\Portal\PortalContributionProvider
- */
+#[CoversClass(\OCA\Shillinq\Portal\PortalManifestWords::class)]
+#[CoversClass(\OCA\Shillinq\Portal\PortalContributionProvider::class)]
 final class PortalManifestWordsTest extends TestCase {
 	use CatalogueFactory;
 

@@ -16,6 +16,9 @@ use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RecursiveDirectoryIterator;
@@ -25,13 +28,12 @@ use RecursiveIteratorIterator;
  * OpenRegister's find() searches every schema without a schema argument and
  * retries a uuid missed in the schema without it. So lib/ reads a stored object
  * through ObjectIdentifier, which checks the schema of the answer.
- *
- * @covers \OCA\Shillinq\Service\ConsolidationGuard
- * @covers \OCA\Shillinq\Lifecycle\ExpenseClaimGuard
- * @covers \OCA\Shillinq\Lifecycle\RuleComplianceGuard
- * @covers \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\ConsolidationGuard::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\ExpenseClaimGuard::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\RuleComplianceGuard::class)]
+#[CoversClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class StoredLookupsStayInTheirSchemaTest extends TestCase {
 
 	private const OTHER = 'c0ffee00-0000-4000-8000-0000000000aa';
@@ -67,9 +69,7 @@ final class StoredLookupsStayInTheirSchemaTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider directFinds
-	 */
+	#[DataProvider('directFinds')]
 	public function testTheScanRecognisesADirectFind(string $code): void {
 		self::assertSame(1, preg_match(self::DIRECT_FIND, $code));
 	}

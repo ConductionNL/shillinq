@@ -129,6 +129,19 @@ final class GRIRClearingRun {
 	}//end __construct()
 
 	/**
+	 * True when the debit and credit accounts came from the active
+	 * InventoryGLConfig, so the lines are inventory sub-ledger lines.
+	 * @var bool
+	 */
+	public bool $inventoryReceipt = false;
+
+	/**
+	 * The InventoryValuation id the receipt line names ('' when it names none).
+	 * @var string
+	 */
+	public string $valuationId = '';
+
+	/**
 	 * The two clearing lines: DR the PO-line account, CR GR/IR clearing.
 	 *
 	 * @return array<int,array<string,mixed>> The clearing lines.
@@ -141,6 +154,10 @@ final class GRIRClearingRun {
 			'costCenter' => $this->costCenter,
 			'projectCode' => $this->projectCode,
 		];
+		if ($this->inventoryReceipt === true) {
+			$dimensions['subLedgerType'] = 'inventory';
+			$dimensions['subLedgerRef'] = $this->valuationId;
+		}
 
 		return [
 			['accountNumber' => $this->debitAccount, 'side' => 'debit', 'amountCents' => $this->amountCents] + $dimensions,

@@ -25,6 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\BbvProgrammeBudgetReader;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -32,14 +34,13 @@ use Psr\Log\LoggerInterface;
  * A posted transaction without a posting date is outside every fiscal-year
  * window, even one without a start date: with no transaction in the window
  * the GL lines are never read.
- *
- * @covers \OCA\Shillinq\Service\BbvProgrammeBudgetReader
- * @uses   \OCA\Shillinq\Service\RegisterQuery
- * @uses   \OCA\Shillinq\Service\ShillinqRegister
- * @uses   \OCA\Shillinq\Service\QueryFailureLog
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Service\BbvProgrammeBudgetReader::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterQuery::class)]
+#[UsesClass(\OCA\Shillinq\Service\ShillinqRegister::class)]
+#[UsesClass(\OCA\Shillinq\Service\QueryFailureLog::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class BbvProgrammeBudgetReaderCoverageTailTest extends TestCase {
 
 	/**

@@ -17,7 +17,7 @@
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @spec openspec/changes/sales-webshop-orders/tasks.md#1-contract
+ * @spec openspec/changes/archive/2026-11-17-sales-webshop-orders/tasks.md#1-contract
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -34,10 +35,10 @@ use ReflectionMethod;
  * and the ARInvoice.webshop group, read from the fragment and from the
  * register as SettingsService merges it.
  *
- * @coversNothing
  *
- * @spec openspec/changes/sales-webshop-orders/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-received-web-shop-order-becomes-one-issued-sales-invoice-req-swo-001
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-received-web-shop-order-becomes-one-issued-sales-invoice-req-swo-001
  */
+#[CoversNothing]
 final class SalesWebshopOrdersFragmentTest extends TestCase {
 
 	/**

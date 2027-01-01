@@ -179,6 +179,8 @@ class OrdersAuditCommandTest extends TestCase {
 
 	/**
 	 * FAIL (exit 1) when a source schema has unmigrated rows.
+	 *
+	 * @spec openspec/specs/order-primitive/spec.md#scenario-the-audit-command-detects-unmigrated-rows
 	 */
 	public function testFailsWhenRowsUnmigrated(): void {
 		$fakeOs = $this->fakeObjectService(

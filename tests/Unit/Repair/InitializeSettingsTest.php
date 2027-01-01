@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/spec/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-spec/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -98,12 +98,12 @@ class InitializeSettingsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->bbvSeedService = $this->createMock(originalClassName: BbvSeedService::class);
-		$this->manifestService = $this->createMock(originalClassName: StatementManifestService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->bbvSeedService = $this->createMock(type: BbvSeedService::class);
+		$this->manifestService = $this->createMock(type: StatementManifestService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->output = $this->createMock(type: IOutput::class);
 
 		$this->repairStep = new InitializeSettings(
 			settingsService: $this->settingsService,
@@ -283,11 +283,17 @@ class InitializeSettingsTest extends TestCase {
 		$this->settingsService->expects($this->never())
 			->method('seedAllocationRules');
 
-		$this->output->expects($this->atLeastOnce())
-			->method('warning')
-			->with($this->stringContains(string: 'administration_id'));
+		// The unconfigured project seeders warn too; one of the warnings must name administration_id.
+		$warnings = [];
+		$this->output->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
 
 		$this->repairStep->run(output: $this->output);
+
+		$this->assertNotEmpty(array_filter($warnings, static fn (string $message): bool => str_contains($message, 'administration_id')));
 
 	}//end testRunSkipsSeedWhenAdministrationIdUnset()
 
@@ -328,7 +334,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	public function testDemoSeedSkippedWhenNotDevelopmentEnv(): void {
 		putenv('APP_ENV=production');
@@ -476,7 +482,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsSkipsWhenObjectServiceUnavailable(): void {
 		$this->container->method('get')
@@ -503,7 +509,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsSkipsWhenRegisterNotYetPresent(): void {
 		$objectService = new class {
@@ -545,7 +551,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsNoOpWhenNoContractObjectsFound(): void {
 		$objectService = new class {
@@ -590,7 +596,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsMigratesIfrs15ShapedAndSkipsClmShaped(): void {
 		$sourceObjects = [
@@ -692,7 +698,7 @@ class InitializeSettingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function testMigrateRevenueContractObjectsWarnsAndContinuesWhenSaveObjectFails(): void {
 		$sourceObjects = [
