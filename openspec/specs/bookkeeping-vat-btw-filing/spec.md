@@ -65,9 +65,9 @@ Schema.org annotation: `schema:Invoice` (the filing object — a periodic statem
 | `periodStart` | date | Yes | First day of the BTW period |
 | `periodEnd` | date | Yes | Last day of the BTW period |
 | `rubrieken` | object | Yes | The 7 standard BTW rubrieken (1a, 1b, 1c, 1d, 1e, 2a, 3a, 3b, 3c, 4a, 4b, 5a, 5b, 5c, 5d, 5e, 5f, 5g) per Belastingdienst aangifteformulier — each with `omzet` and (where applicable) `btw` |
-| `verschuldigdeOmzetbelasting` | number | Yes | Calculated total payable; derived via `x-openregister-calculations` from rubrieken |
-| `voorbelasting` | number | Yes | Input VAT deductible; derived from GL postings |
-| `teBetalenOfTeruggave` | number | Yes | Net payable (positive) or refund (negative) |
+| `dueSalesTax` | number | Yes | Calculated total payable; derived via `x-openregister-calculations` from rubrieken |
+| `inputVat` | number | Yes | Input VAT deductible; derived from GL postings |
+| `payableOrRefund` | number | Yes | Net payable (positive) or refund (negative) |
 | `state` | enum | Yes | `draft`, `submitted`, `accepted`, `rejected`, `corrected` |
 | `submittedAt` | datetime | No | Set on transition to `submitted` |
 | `acceptedAt` | datetime | No | Set on receipt of Belastingdienst ack |
@@ -177,7 +177,7 @@ Transitions:
 
 | From | To | Trigger | Guard |
 |---|---|---|---|
-| `draft` | `submitted` | operator action | approval-workflow `requires` (per REQ-VBTW-006) + balance precondition (`teBetalenOfTeruggave` equals the rubriek arithmetic) |
+| `draft` | `submitted` | operator action | approval-workflow `requires` (per REQ-VBTW-006) + balance precondition (`payableOrRefund` equals the rubriek arithmetic) |
 | `submitted` | `accepted` | event from OpenConnector source `digipoort-sbr` | none |
 | `submitted` | `rejected` | event from OpenConnector source `digipoort-sbr` | none |
 | `rejected` | `draft` | operator action | none |
@@ -190,7 +190,7 @@ state machine.
 #### Scenario: A draft transitions to submitted on operator action
 <!-- @e2e exclude partly covered by tests/Unit/Service/VATReturnServiceTest.php::testSubmitReturnRunsTheSubmitTransition and ::testSubmitReturnRejectsNonDraft (phpunit) — the service runs the lifecycle `submit` transition on a draft and refuses any other state. The assertions do not read `submittedAt` or a matching total -->
 
-- **GIVEN** a draft return whose `teBetalenOfTeruggave` matches the
+- **GIVEN** a draft return whose `payableOrRefund` matches the
   rubriek arithmetic and the approval gate has passed
 - **WHEN** the operator triggers `submit`
 - **THEN** the state MUST transition to `submitted`, `submittedAt`
@@ -312,8 +312,8 @@ the standard aggregation. No separate `ReverseChargeService`.
 - **WHEN** the BTW return aggregation runs for that period
 - **THEN** the net amount MUST appear in rubriek 4b (`Leveringen/diensten
   uit landen buiten de EU`) and the same amount MUST appear as
-  `voorbelasting` in rubriek 5b — the net effect on
-  `teBetalenOfTeruggave` is zero per Belastingdienst rules.
+  `inputVat` in rubriek 5b — the net effect on
+  `payableOrRefund` is zero per Belastingdienst rules.
 
 ### Requirement: REQ-VBTW-009 — Suppletie-aangifte SHALL be modelled as `VatCorrection` with mandatory link to the original return
 
@@ -345,7 +345,7 @@ art. 24c.
 #### Scenario: A material correction creates a `VatCorrection`
 
 - **GIVEN** an accepted Q1 return contained an underreported
-  voorbelasting of €1.500
+  input VAT (`inputVat`) of €1.500
 - **WHEN** the operator creates a `VatCorrection` referencing the
   Q1 return with `correctionAmount: -1500`
 - **THEN** the save MUST succeed AND the `VatCorrection` lifecycle
@@ -411,7 +411,7 @@ for `ICP-opgaaf` (binding `IcpStatement`) and `BTW-correcties`
   `/index.php/apps/shillinq/btw-aangiften`
 - **THEN** the page MUST render via `CnIndexPage` showing the
   administration's returns with columns (periodEnd, state,
-  teBetalenOfTeruggave).
+  payableOrRefund).
 
 #### Scenario: Visibility predicate hides BTW for administrations not subject to BTW
 
