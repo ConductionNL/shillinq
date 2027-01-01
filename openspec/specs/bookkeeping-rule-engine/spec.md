@@ -82,6 +82,7 @@ Overriding the existing `requires` SHALL preserve the transition's allocation-ru
 `actions`.
 
 #### Scenario: incomplete transaction is blocked, complete one allowed
+@e2e exclude covered by tests/Unit/Lifecycle/PostingGuardsThroughAdapterTest.php::testAGlTransactionNeedsTwoCompleteLines (phpunit): through the register guard adapter, RuleComplianceGuard::validateTransaction refuses a GL transaction with one line and one whose second line has no account, and lets the same transaction post with two complete, balanced lines
 
 - **WHEN** a GL transaction with fewer than two valid lines is posted
 - **THEN** `validateTransaction` returns false and the post is denied, whereas a balanced transaction with complete lines is allowed

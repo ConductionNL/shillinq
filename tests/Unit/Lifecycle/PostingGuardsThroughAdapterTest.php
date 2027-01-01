@@ -216,6 +216,50 @@ final class PostingGuardsThroughAdapterTest extends TestCase {
 	}//end testABalancedGlTransactionPassesThroughTheAdapter()
 
 	/**
+	 * Scenario: incomplete transaction is blocked, complete one allowed. A GL transaction with
+	 * one line, or with a second line that has no account, is refused; with two complete lines
+	 * that balance it posts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md#scenario-incomplete-transaction-is-blocked-complete-one-allowed
+	 */
+	public function testAGlTransactionNeedsTwoCompleteLines(): void {
+		$guard   = new RuleComplianceGuard(
+			$this->appConfig(),
+			$this->createMock(LoggerInterface::class),
+			$this->balanceGuard(),
+			$this->store->mock($this),
+			$this->restrictions()
+		);
+		$adapter = $this->adapter('OCA\Shillinq\Lifecycle\RuleComplianceGuard::validateTransaction', $guard);
+
+		$transaction = [
+			'id' => 'gl-3',
+			'transactionNumber' => 'MEM-2026-0003',
+			'postingDate' => '2026-03-14',
+			'sourceReference' => 'bank-statement-8',
+			'administrationId' => 'adm-1',
+			'state' => 'posted',
+			'postingLocked' => true,
+			'integrityVerified' => true,
+			'retentionUntil' => '2036-12-31',
+			'auditTrail' => [['user' => 'alice', 'timestamp' => '2026-03-14T10:00:00+00:00', 'action' => 'post']],
+		];
+		$debit  = ['id' => 'l5', 'transactionId' => 'gl-3', 'accountNumber' => '4000', 'side' => 'debit', 'amount' => 500.0];
+		$credit = ['id' => 'l6', 'transactionId' => 'gl-3', 'accountNumber' => '1100', 'side' => 'credit', 'amount' => 500.0];
+
+		$this->store->rows['GLLine'] = [$debit];
+		self::assertFalse($adapter->check($transaction, 'post', 'alice')->isAllowed(), 'one line is not a transaction');
+
+		$this->store->rows['GLLine'] = [$debit, array_merge($credit, ['accountNumber' => ''])];
+		self::assertFalse($adapter->check($transaction, 'post', 'alice')->isAllowed(), 'a line without an account is incomplete');
+
+		$this->store->rows['GLLine'] = [$debit, $credit];
+		self::assertTrue($adapter->check($transaction, 'post', 'alice')->isAllowed(), 'two complete, balanced lines post');
+	}//end testAGlTransactionNeedsTwoCompleteLines()
+
+	/**
 	 * GLTransaction.post from the general ledger page: the page sends the
 	 * draft with its state moved to posted and nothing else. The lock,
 	 * retention, integrity and audit-trail fields are what the post itself
