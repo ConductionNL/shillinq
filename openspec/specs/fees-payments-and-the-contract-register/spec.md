@@ -56,6 +56,7 @@ Candidate C-intake-44, the channel half.
 - **THEN** the request is raised for 265.00
 
 #### Scenario: A schedule with no default and no channel match is refused
+@e2e exclude covered by tests/Unit/Service/FeeScheduleResolutionTest.php::testAScheduleWithOnlyAWebEntryIsRefusedAndNamesTheMissingDefault and ::testSavingAScheduleWithNoDefaultIsRefusedBeforeItIsStored (phpunit): a schedule whose only entry names channel web is refused by assertAmountsHaveADefault, and by assertNoOverlap, the save-time check, with a message naming web and the missing default
 
 - **GIVEN** a schedule whose only entry names channel `web`
 - **WHEN** an administrator saves it

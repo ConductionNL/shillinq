@@ -325,6 +325,34 @@ class FeeScheduleResolutionTest extends TestCase {
 	}//end testAmountsNeedExactlyOneDefault()
 
 	/**
+	 * A schedule whose only entry names channel `web` is refused at save, and the refusal names the missing default.
+	 *
+	 * @return void
+	 */
+	public function testAScheduleWithOnlyAWebEntryIsRefusedAndNamesTheMissingDefault(): void {
+		$service = $this->service(rows: []);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('This fee names only web and no default');
+
+		$service->assertAmountsHaveADefault(schedule: $this->row(overrides: ['amounts' => [['intakeChannel' => 'web', 'amount' => 9.0, 'currency' => 'EUR']]]));
+	}//end testAScheduleWithOnlyAWebEntryIsRefusedAndNamesTheMissingDefault()
+
+	/**
+	 * assertNoOverlap, the save-time check, refuses that schedule too, so an administrator cannot store it.
+	 *
+	 * @return void
+	 */
+	public function testSavingAScheduleWithNoDefaultIsRefusedBeforeItIsStored(): void {
+		$service = $this->service(rows: []);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('and no default');
+
+		$service->assertNoOverlap(schedule: $this->row(overrides: ['amounts' => [['intakeChannel' => 'web', 'amount' => 9.0, 'currency' => 'EUR']]]), existing: []);
+	}//end testSavingAScheduleWithNoDefaultIsRefusedBeforeItIsStored()
+
+	/**
 	 * A legal basis missing parts names each missing part; the citation reads
 	 * without a date when there is none, and is empty without an article.
 	 *
