@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\BbvComplianceGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A blank administration or account number finds no mapping without any lookup.
- *
- * @covers \OCA\Shillinq\Lifecycle\BbvComplianceGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\BbvComplianceGuard::class)]
 final class BbvComplianceGuardCoverageTailTest extends TestCase {
 
 	/**

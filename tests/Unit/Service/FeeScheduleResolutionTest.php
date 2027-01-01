@@ -245,6 +245,8 @@ class FeeScheduleResolutionTest extends TestCase {
 	 * leaves them out otherwise; the schedule itself is never its own overlap.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-two-overlapping-schedules-for-one-type-are-refused
 	 */
 	public function testOverlapMessages(): void {
 		$service = $this->service(rows: []);

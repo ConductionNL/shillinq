@@ -83,9 +83,9 @@ class ComplianceValidatorTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig
 			->method('getValueString')
@@ -650,7 +650,7 @@ class ComplianceValidatorTest extends TestCase {
 	public function testABlockingRuleTypeWithoutACheckBlocksActivation(): void {
 		foreach (['transaction-limit', 'reporting-period'] as $ruleType) {
 			$named  = false;
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(type: LoggerInterface::class);
 			$logger->method('warning')
 				->willReturnCallback(
 					static function (string $message, array $context = []) use (&$named, $ruleType): void {
@@ -695,7 +695,7 @@ class ComplianceValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWarningRuleTypeWithoutACheckDoesNotBlock(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('info')
 			->with(
@@ -819,6 +819,8 @@ class ComplianceValidatorTest extends TestCase {
 	 * the segregation rule passes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-no-duplicate-iban-passes
 	 */
 	public function testSegregationRulePassesWhenNoDuplicateIban(): void {
 		$rules = [
@@ -861,6 +863,7 @@ class ComplianceValidatorTest extends TestCase {
 	 * rule fails → the control MUST report indeterminate (fail-closed, false), NOT
 	 * a fabricated pass.
 	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-missing-data-or-a-lookup-failure-is-indeterminate-not-a-pass
 	 * @return void
 	 */
 	public function testSegregationRuleIndeterminateOnLookupFailureDoesNotPass(): void {
@@ -892,6 +895,7 @@ class ComplianceValidatorTest extends TestCase {
 	 * NO-DATA PATH: missing IBAN on the account under evaluation → segregation
 	 * check cannot run → indeterminate, fail-closed (false), not a pass.
 	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-missing-data-or-a-lookup-failure-is-indeterminate-not-a-pass
 	 * @return void
 	 */
 	public function testSegregationRuleIndeterminateOnMissingIbanDoesNotPass(): void {
@@ -996,6 +1000,8 @@ class ComplianceValidatorTest extends TestCase {
 	 * denial is logged with both account references, the IBAN and the administration.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-duplicate-iban-within-the-same-administration-is-rejected
 	 */
 	public function testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration(): void {
 		$rules = [
@@ -1095,4 +1101,67 @@ class ComplianceValidatorTest extends TestCase {
 		$this->assertTrue(condition: $cited, message: 'the segregation failure is cited');
 
 	}//end testMultiCriteriaCheckFailsOnSegregationOnly()
+
+	/**
+	 * The segregation arm of evaluateRule() calls a real evaluation method and is
+	 * not a literal true (source inspection of the shipped validator).
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-the-segregation-arm-no-longer-hardcodes-true
+	 *
+	 * @return void
+	 */
+	public function testTheSegregationArmCallsARealEvaluationMethodAndIsNotALiteralTrue(): void {
+		$source = file_get_contents(filename: __DIR__.'/../../../lib/Lifecycle/ComplianceValidator.php');
+		$this->assertIsString(actual: $source);
+		$this->assertSame(
+			expected: 1,
+			actual: preg_match(pattern: "/'segregation'\\s*=>\\s*\\\$this->evaluateSegregation\\(/", subject: $source),
+			message: 'the segregation arm calls evaluateSegregation()'
+		);
+		$this->assertSame(
+			expected: 0,
+			actual: preg_match(pattern: "/'segregation'\\s*=>\\s*true\\b/", subject: $source),
+			message: 'the segregation arm is not a literal true'
+		);
+
+	}//end testTheSegregationArmCallsARealEvaluationMethodAndIsNotALiteralTrue()
+
+	/**
+	 * Scenario "The default arm no longer fabricates a pass": a rule type with no
+	 * check yet fails closed and says so in the log.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/segregation-control-real-check/spec.md#scenario-the-default-arm-fabrication-for-unimplemented-ruletypes-is-filed-not-fixed-here
+	 */
+	public function testARuleTypeWithoutACheckFailsClosedAndIsLogged(): void {
+		$rules = [
+			[
+				'ruleNumber' => 'rule-transaction-limit',
+				'ruleType' => 'transaction-limit',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => [],
+			],
+		];
+
+		$context = null;
+		$this->logger
+			->method('warning')
+			->willReturnCallback(
+				function (string $message, array $ctx = []) use (&$context): void {
+					if (str_contains(haystack: $message, needle: 'has no check yet') === true) {
+						$context = $ctx;
+					}
+				}
+			);
+
+		$this->validator = $this->buildValidator(store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertFalse(condition: $this->validator->isCompliant(account: $this->buildAccount()));
+		$this->assertNotNull(actual: $context, message: 'the unchecked rule type is logged');
+		$this->assertSame(expected: 'transaction-limit', actual: $context['ruleType']);
+		$this->assertSame(expected: 'rule-transaction-limit', actual: $context['ruleNumber']);
+
+	}//end testARuleTypeWithoutACheckFailsClosedAndIsLogged()
 }//end class

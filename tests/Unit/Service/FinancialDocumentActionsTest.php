@@ -342,7 +342,7 @@ final class FinancialDocumentActionsTest extends TestCase {
 
 	public function testAnAppIssuesAnInvoiceOnlyInTheAdministrationItNames(): void {
 		$invoices = $this->createMock(ObjectRequestInvoiceService::class);
-		$invoices->expects(self::once())->method('issue')->with(self::isType('array'), 'adm-7', self::isType('string'))->willReturn('inv-7');
+		$invoices->expects(self::once())->method('issue')->with(self::isArray(), 'adm-7', self::isString())->willReturn('inv-7');
 		$service = $this->actions([], new ActionDocumentStore([]), $invoices, false, ['invoice.issue' => ['dossiq']]);
 		$payload = ['amount' => 10, 'debtor' => ['name' => 'X', 'email' => 'x@example.nl']];
 

@@ -45,6 +45,28 @@ final class LedgerGroupMembersTest extends TestCase {
 	}//end testResolvesRangeMembers()
 
 	/**
+	 * A group over 1000-1099 that excludes 1050 has every account in that
+	 * range as a member except 1050, and nothing outside it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-004
+	 */
+	public function testARangeGroupHonoursAnExplicitExclude(): void {
+		$group = new LedgerGroupMembers(
+			ledgerGroup: [
+				'accountRanges' => [['from' => '1000', 'to' => '1099']],
+				'excludedAccountNumbers' => ['1050'],
+			]
+		);
+
+		self::assertSame(
+			expected: ['1000', '1049', '1051', '1099'],
+			actual: $group->resolve(accountNumbers: ['0999', '1000', '1049', '1050', '1051', '1099', '1100'])
+		);
+	}//end testARangeGroupHonoursAnExplicitExclude()
+
+	/**
 	 * Included accounts are added after range members, excluded ones are dropped, blanks ignored.
 	 *
 	 * @return void
@@ -60,6 +82,36 @@ final class LedgerGroupMembersTest extends TestCase {
 
 		self::assertSame(expected: ['1000', '4000'], actual: $group->resolve(accountNumbers: ['1000', '1050', '']));
 	}//end testIncludesAndExcludes()
+
+	/**
+	 * A range-based group keeps every account in 1000-1099 except the explicitly excluded 1050.
+	 *
+	 * @spec openspec/specs/budget-core-schema/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRangeGroupHonoursExplicitExclude(): void {
+		$accounts = [];
+		for ($number = 990; $number <= 1110; $number++) {
+			$accounts[] = (string) $number;
+		}
+
+		$group = new LedgerGroupMembers(
+			ledgerGroup: [
+				'accountRanges' => [['from' => '1000', 'to' => '1099']],
+				'excludedAccountNumbers' => ['1050'],
+			]
+		);
+
+		$members = $group->resolve(accountNumbers: $accounts);
+
+		self::assertCount(expectedCount: 99, haystack: $members);
+		self::assertNotContains(needle: '1050', haystack: $members);
+		self::assertContains(needle: '1000', haystack: $members);
+		self::assertContains(needle: '1099', haystack: $members);
+		self::assertNotContains(needle: '999', haystack: $members);
+		self::assertNotContains(needle: '1100', haystack: $members);
+	}//end testRangeGroupHonoursExplicitExclude()
 
 	/**
 	 * Duplicates collapse to one member.

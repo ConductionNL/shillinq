@@ -77,7 +77,10 @@ final class NotificationMailerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with('Shillinq: the mail server refused the notification mail');
 
-		self::assertFalse((new NotificationMailer(mailer: $mailer, logger: $logger))->send(address: 'ann@example.com', subject: 's', body: 'b'));
+		$mail = new NotificationMailer(mailer: $mailer, logger: $logger);
+
+		self::assertFalse($mail->send(address: 'ann@example.com', subject: 's', body: 'b'));
+		self::assertSame('The mail server refused the message', $mail->failure());
 	}//end testARefusedRecipientAnswersFalse()
 
 	/**
@@ -92,7 +95,10 @@ final class NotificationMailerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with('Shillinq: notification mail could not be sent', ['exception' => 'smtp down']);
 
-		self::assertFalse((new NotificationMailer(mailer: $mailer, logger: $logger))->send(address: 'ann@example.com', subject: 's', body: 'b'));
+		$mail = new NotificationMailer(mailer: $mailer, logger: $logger);
+
+		self::assertFalse($mail->send(address: 'ann@example.com', subject: 's', body: 'b'));
+		self::assertSame('smtp down', $mail->failure());
 	}//end testAThrowingMailerAnswersFalse()
 
 	/**
@@ -106,6 +112,9 @@ final class NotificationMailerTest extends TestCase {
 		$mailer->expects(self::never())->method('createMessage');
 		$mailer->expects(self::never())->method('send');
 
-		self::assertFalse((new NotificationMailer(mailer: $mailer, logger: $this->createMock(LoggerInterface::class)))->send(address: '+31612345678', subject: 's', body: 'b'));
+		$mail = new NotificationMailer(mailer: $mailer, logger: $this->createMock(LoggerInterface::class));
+
+		self::assertFalse($mail->send(address: '+31612345678', subject: 's', body: 'b'));
+		self::assertSame('The address is not an email address', $mail->failure());
 	}//end testAnInvalidAddressIsNotSent()
 }//end class

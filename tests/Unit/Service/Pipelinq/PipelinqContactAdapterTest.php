@@ -243,6 +243,8 @@ final class PipelinqContactAdapterTest extends TestCase {
 	 * stayed CLOSED.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-pipelinq-integration/spec.md#scenario-a-transient-503-is-retried
 	 */
 	public function testRetryLogicSucceedsOnSecondAttempt(): void {
 		$dispatchCalls = [];

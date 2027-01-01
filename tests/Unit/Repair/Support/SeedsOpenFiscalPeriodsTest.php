@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Repair\Support;
 
 use OCA\Shillinq\Repair\Support\SeedsOpenFiscalPeriods;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -74,10 +75,9 @@ final class OpenFiscalPeriodSeeder {
 }//end class
 
 /**
- * @covers \OCA\Shillinq\Repair\Support\SeedsOpenFiscalPeriods
- *
  * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-12
  */
+#[CoversClass(\OCA\Shillinq\Repair\Support\SeedsOpenFiscalPeriods::class)]
 final class SeedsOpenFiscalPeriodsTest extends TestCase {
 
 	/**

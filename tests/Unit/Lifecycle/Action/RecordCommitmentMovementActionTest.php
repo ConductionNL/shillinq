@@ -25,6 +25,7 @@ use OCA\Shillinq\Lifecycle\Action\RecordCommitmentMovementAction;
 use OCA\Shillinq\Service\Commitment\CommitmentLedger;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,10 +33,10 @@ use PHPUnit\Framework\TestCase;
  * is recorded under the session user, or "system" without one, and the
  * commitment itself is returned unchanged.
  *
- * @covers \OCA\Shillinq\Lifecycle\Action\RecordCommitmentMovementAction
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\RecordCommitmentMovementAction::class)]
 final class RecordCommitmentMovementActionTest extends TestCase {
 
 	private const COMMITMENT = ['id' => 'c-1', 'amount' => 500.0];

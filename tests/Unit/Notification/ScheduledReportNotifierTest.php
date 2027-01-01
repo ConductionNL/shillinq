@@ -30,12 +30,11 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\UnknownNotificationException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Notification\ScheduledReportNotifier
- */
+#[CoversClass(\OCA\Shillinq\Notification\ScheduledReportNotifier::class)]
 class ScheduledReportNotifierTest extends TestCase {
 
 	private IFactory&MockObject $factory;

@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "inventory-multi-warehouse",
     "adr": "ADR-037 modular register fragment: deep-merges into Location, never edit shillinq_register.json for it",
-    "description": "REQ-LOC-002: a zone or bin without a parent location is refused on save, as the spec scenario 'Zone location requires parent warehouse' requires. A warehouse needs no parent."
+    "description": "REQ-LOC-002: a zone or bin without a parent location is refused on save, as the spec scenario 'Zone location requires parent warehouse' requires. A warehouse or in-transit location with a parent is refused too."
   },
   "components": {
     "schemas": {
@@ -27,6 +27,29 @@
             "message": {
               "en": "A zone or bin location requires a parent location (parentLocationId).",
               "nl": "Een zone- of bin-locatie vereist een bovenliggende locatie (parentLocationId)."
+            },
+            "properties": ["locationType", "parentLocationId"]
+          },
+          "warehouseNoParent": {
+            "condition": {
+              "and": [
+                { "in": [{ "var": "locationType" }, ["warehouse", "in-transit"]] },
+                {
+                  "!": [
+                    {
+                      "or": [
+                        { "==": [{ "var": "parentLocationId" }, null] },
+                        { "==": [{ "var": "parentLocationId" }, ""] }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "severity": "refuse",
+            "message": {
+              "en": "Warehouse and in-transit locations take no parent location.",
+              "nl": "Warehouse- en in-transit-locaties mogen geen bovenliggende locatie hebben."
             },
             "properties": ["locationType", "parentLocationId"]
           }

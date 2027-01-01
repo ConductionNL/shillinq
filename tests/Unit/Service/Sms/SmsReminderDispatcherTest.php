@@ -183,6 +183,8 @@ final class SmsReminderDispatcherTest extends TestCase {
 	 * Inactive channel is skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-disable-sms-channel-temporarily
 	 */
 	public function testInactiveChannelIsSkipped(): void {
 		$channel = $this->channel();
@@ -198,6 +200,8 @@ final class SmsReminderDispatcherTest extends TestCase {
 	 * Falls back to the channel number when the recipient has none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-use-fallback-when-booking-contact-unavailable
 	 */
 	public function testUsesFallbackNumber(): void {
 		$result = $this->dispatcher->dispatch(
@@ -315,6 +319,8 @@ final class SmsReminderDispatcherTest extends TestCase {
 	 * booking render to the spec's text and that text is what the provider gets.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-render-sms-with-booking-variables
 	 */
 	public function testTheSpecTemplateIsRenderedAndHandedToTheProvider(): void {
 		$channel = $this->channel();
@@ -330,4 +336,43 @@ final class SmsReminderDispatcherTest extends TestCase {
 		self::assertSame(expected: 'Hallo Jan Jansen, boeking BK001 op 21 mei om 14:30', actual: $this->lastSend['body']);
 
 	}//end testTheSpecTemplateIsRenderedAndHandedToTheProvider()
+
+	/**
+	 * Scenario "Handle provider unavailability gracefully": a provider that
+	 * cannot be reached comes back as a failed result carrying its reason, the
+	 * dispatch does not throw, and the channel it read is left active.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableProviderYieldsAFailedResultAndLeavesTheChannelActive(): void {
+		$unreachable = new class() implements SmsProviderAdapterInterface {
+
+			/**
+			 * @param string $connectorId Connector id.
+			 * @param string $e164Recipient Recipient.
+			 * @param string $body Body.
+			 * @param string|null $senderId Sender.
+			 *
+			 * @return SmsSendResult A failed result.
+			 */
+			public function send(string $connectorId, string $e164Recipient, string $body, ?string $senderId = null): SmsSendResult {
+				return new SmsSendResult(SmsSendResult::STATUS_FAILED, null, 'provider unreachable');
+			}
+		};
+		$dispatcher = new SmsReminderDispatcher(
+			new SmsOptOutPolicy(),
+			new SmsPhoneNumberNormalizer(),
+			new SmsTemplateRenderer(),
+			$unreachable
+		);
+
+		$channel = $this->channel();
+		$result = $dispatcher->dispatch($channel, ['phone' => '+31612345678', 'smsOptOut' => false], ['customerName' => 'Jan', 'bookingRef' => 'BK001']);
+
+		self::assertSame(SmsSendResult::STATUS_FAILED, $result->status);
+		self::assertSame('provider unreachable', $result->reason);
+		self::assertFalse($result->isDelivered());
+		self::assertSame('active', $channel['status']);
+
+	}//end testAnUnreachableProviderYieldsAFailedResultAndLeavesTheChannelActive()
 }//end class

@@ -249,6 +249,6 @@ final class TreasuryIhbFragmentTest extends TestCase {
 		}
 
 		// Seed objects concatenate onto the base objects list.
-		self::assertGreaterThanOrEqual(expected: 12, actual: count($merged['objects']));
+		self::assertGreaterThanOrEqual(minimum: 12, actual: count($merged['objects']));
 	}//end testFragmentMergesAdditivelyOntoMonolith()
 }//end class

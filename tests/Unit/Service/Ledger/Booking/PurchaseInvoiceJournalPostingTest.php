@@ -213,7 +213,7 @@ final class PurchaseInvoiceJournalPostingTest extends TestCase {
 			],
 		];
 
-		return new InMemoryObjectServiceStub(data: $data, findAllRendersEntities: true);
+		return new InMemoryObjectServiceStub(data: $data);
 	}
 
 	/**

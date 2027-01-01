@@ -34,6 +34,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -42,10 +43,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Forged-parameter cases for the recurring series create.
  *
- * @covers \OCA\Shillinq\Controller\BookingDepthController
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\BookingDepthController::class)]
 final class BookingSeriesForgedParametersTest extends TestCase {
 
 	private const BODY = [

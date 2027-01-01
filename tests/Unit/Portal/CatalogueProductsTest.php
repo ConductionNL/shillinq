@@ -27,17 +27,17 @@ namespace OCA\Shillinq\Tests\Unit\Portal;
 
 use OCA\Shillinq\Portal\CatalogueProducts;
 use OCA\Shillinq\Portal\PortalContributionProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Shillinq\Portal\CatalogueProducts
- * @covers \OCA\Shillinq\Portal\PortalContributionProvider
- * @covers \OCA\Shillinq\Portal\PublicPlans
- * @uses   \OCA\Shillinq\Util\ObjectRows
- */
+#[CoversClass(\OCA\Shillinq\Portal\CatalogueProducts::class)]
+#[CoversClass(\OCA\Shillinq\Portal\PortalContributionProvider::class)]
+#[CoversClass(\OCA\Shillinq\Portal\PublicPlans::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class CatalogueProductsTest extends TestCase {
 	/**
 	 * A stand-in for OpenRegister's object service that records the query.

@@ -244,6 +244,8 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 	/**
 	 * REQ-RVD-002: the built ReportSection tree reaches adHocData, and the
 	 * returned GeneratedFile content is docudesk's response verbatim.
+	 *
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-the-rendered-files-bytes-come-from-docudesks-response
 	 */
 	public function testBuiltSectionReachesAdHocDataAndBytesAreVerbatim(): void {
 		$documentService = new FakeAdrgDocumentService(['content' => 'FAKE-PDF-BYTES']);
@@ -265,6 +267,8 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 	/**
 	 * REQ-RVD-003: 'odt' maps to docudesk's 'odf' format key; the returned
 	 * GeneratedFile keeps the public-facing 'odt' label.
+	 *
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-odt-request-maps-to-docudesks-odf-format-key
 	 */
 	public function testOdtMapsToDocudeskOdfFormat(): void {
 		$documentService = new FakeAdrgDocumentService();
@@ -279,6 +283,8 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 	/**
 	 * REQ-RVD-003: an unsupported format ('docx', no longer offered) falls
 	 * back to the first supported format.
+	 *
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-an-unsupported-format-falls-back-to-the-first-supported-one
 	 */
 	public function testUnsupportedFormatFallsBackToFirstSupported(): void {
 		$generator = new FixtureDocumentReportGenerator(true);
@@ -307,6 +313,8 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 	/**
 	 * REQ-RVD-004: zero matching templates fails closed with a diagnostic
 	 * naming the searched namespace/category; DocumentService is never called.
+	 *
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-zero-matching-templates-fails-closed-with-a-diagnostic
 	 */
 	public function testZeroMatchingTemplatesFailsClosed(): void {
 		$documentService = new FakeAdrgDocumentService();
@@ -327,6 +335,8 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 	/**
 	 * REQ-RVD-004: multiple matching templates fails closed rather than
 	 * guessing between templates that produce official documents.
+	 *
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-multiple-matching-templates-fails-closed-rather-than-guessing
 	 */
 	public function testMultipleMatchingTemplatesFailsClosed(): void {
 		$documentService = new FakeAdrgDocumentService();
@@ -350,6 +360,8 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 	/**
 	 * REQ-RVD-004: a configured template UUID wins over namespace/category
 	 * discovery -- TemplateService is never consulted.
+	 *
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-configured-template-uuid-wins-over-discovery
 	 */
 	public function testConfiguredTemplateIdWinsOverDiscovery(): void {
 		$documentService = new FakeAdrgDocumentService();

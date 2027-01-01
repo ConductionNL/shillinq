@@ -83,13 +83,15 @@ The system SHALL satisfy this requirement: The `Project` schema SHALL declare a 
 | `recognitionStage` | enum | Yes | From `rj-270-stages.json` seed: `initiation`, `execution`, `closeout`, `complete` |
 
 #### Scenario: A minimal project validates
+@e2e exclude covered by tests/Unit/Scenario/ConsultancyProjectScenariosTest.php::testAMinimalProjectValidatesAndNeedsItsIdentifyingFields (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** an object with `administrationId: "mkb-a"`,
   `projectNumber: "PRJ-2026-001"`, `name: "OR-rollout client X"`,
   `customerId: "cust-1"`, `state: "active"`, `totalContractValue:
   100000`, `totalEstimatedCosts: 70000`, `recognitionMethod:
-  "percentage-of-completion-cost-to-cost"` is created
+  "percentage-of-completion-cost-to-cost"`, `recognitionStage:
+  "initiation"` is created
 - **THEN** validation MUST pass.
 
 ### REQ-CPA-003: The `Project` lifecycle SHALL be declarative per ADR-031
@@ -109,6 +111,7 @@ Per ADR-031 anti-pattern list, shillinq MUST NOT author a
 `ProjectLifecycleService`.
 
 #### Scenario: A project with open WIP cannot close cleanly without justification
+<!-- @e2e exclude covered by tests/Unit/Guard/ProjectCloseGuardTest.php::testCloseDeniedWithNonZeroWipAndNoJustification (phpunit): the guard is the `close` transition's precondition in the register (resolution asserted by RegisterLifecycleGuardsResolveTest) -->
 
 - **GIVEN** a `Project` in `active` state with `wipBalance: 5000`
 - **WHEN** the operator triggers `close`
@@ -131,6 +134,7 @@ The system SHALL satisfy this requirement: The `ProjectAssignment` schema SHALL 
 | `state` | enum | Yes | `planned`, `active`, `completed` |
 
 #### Scenario: A planned assignment can be activated
+@e2e exclude covered by tests/Unit/Scenario/ProjectAssignmentActivationScenarioTest.php::testAPlannedAssignmentAndItsActiveFormBothValidate and testTheLifecycleActivatesAPlannedAssignment (phpunit): the assignment validates as planned and as active, and the lifecycle's ungated activate transition leads from planned to active; hours logging that references the assignment is another scenario's concern; seen red with activate leading to completed
 
 - **GIVEN** a `ProjectAssignment` in `state: "planned"`
 - **WHEN** the operator transitions to `active`
@@ -162,6 +166,8 @@ parallel rate-storage table.
 - **WHEN** a new record is added with `effectiveFrom: "2026-01-01"`,
   `hourlyRate: 195`
 - **THEN** the save MUST succeed AND the two records coexist.
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/RateAndRetainerResolverGoldenTest.php::testRateResolutionIsExact (phpunit) — records of one rate card with different effective dates coexist and each answers for its own dates. Not asserted: that saving a second record with a later `effectiveFrom` succeeds (the test reads records, it does not save them) -->
 
 ### REQ-CPA-006: Project costs SHALL be derived from GL aggregations, not service-side recompute
 
@@ -219,7 +225,10 @@ explicitly enumerated as a permissible input method).
 - **WHEN** `recognisedRevenue` is read
 - **THEN** the value MUST equal €50.000 (100.000 × 35.000 / 70.000).
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testCostToCostPercentageComplete (phpunit) — the cost-to-cost percentage and the revenue from it are pinned (480,000 over 900,000 gives 53.33% and 533,300 of 1,000,000). Not asserted: the scenario's own figures (35,000 over 70,000 giving EUR 50,000) or that a project's `recognisedRevenue` field returns it, which lives in the register -->
+
 #### Scenario: A completed-contract project recognises only on close
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingConsultancyProjectAccountingScenariosTest.php::testACompletedContractProjectRecognisesNothingUntilItIsClosed (phpunit) -->
 
 - **GIVEN** `PRJ-002` with `recognitionMethod:
   "completed-contract"` AND `state: "active"`
@@ -234,6 +243,8 @@ explicitly enumerated as a permissible input method).
 - **WHEN** the calculation runs
 - **THEN** the engine MUST clamp the percentage to 0 (not produce
   negative recognised revenue).
+
+<!-- @e2e exclude covered by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testNegativeCostToDateIsZeroPercentComplete and ::testPercentageCompleteClampsAndGuardsZero (phpunit) — a negative cost to date gives 0% complete, so the recognised revenue cannot go negative; the test uses -1000 against an estimate of 900,000, not the scenario's -5000 -->
 
 ### REQ-CPA-008: WIP balance SHALL be a derived field and SHOULD snapshot per period via scheduled workflow
 
@@ -282,6 +293,8 @@ invoicing.
 - **THEN** `BillableHour.recognisedRate` MUST equal 180 (the
   rate effective on the work date, per RJ 270 §3.2.4).
 
+<!-- @e2e exclude partly covered by tests/Unit/Service/RateAndRetainerResolverGoldenTest.php::testRateResolutionIsExact (phpunit, golden file rate-resolver-golden.json) — the rate in force on the work date is the one used: 15 March gets the March record, 1 April the later one, February the January one. Not asserted: the scenario's EUR 180 and EUR 195 partner rates, or that `BillableHour.recognisedRate` stores the result when hours are logged -->
+
 ### REQ-CPA-010: Project P&L SHALL be a declarative aggregation, not a service
 
 A `projectPnl` aggregation MUST be declared via
@@ -329,6 +342,8 @@ leave are not subtracted. Per ADR-031, no `UtilizationService`.
   with 384 billable hours and 512 capacity hours
 
 @e2e exclude computation, not a page: covered by tests/Unit/Service/ProjectUtilisationTest.php::testASeventyFivePercentUtilisationSurfaces (phpunit)
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/ProjectUtilisationTest.php::testUtilisationPerAssignedPerson (phpunit) — utilisation is billable hours over capacity hours for the quarter per assigned person (73.2% for 300 of 409.6 hours), drafts and rejected hours aside. Spec drift: the code derives capacity from weekdays and the assignment's hours per week, with no holiday hours, and answers a percentage; the scenario's 130 of 508 hours (about 0.26) and its title of 75% disagree with each other and are not used -->
 
 ### REQ-CPA-012: Project administration SHALL be reachable through the shillinq manifest navigation
 
@@ -409,6 +424,8 @@ estimate changes.
 - WHEN a booking takes it to 80 percent
 - THEN j.devries receives a notification naming the project, the consultant and 96 of 120 hours
 - AND a further booking at 85 percent sends no second 80 percent warning
+
+<!-- @e2e exclude partly covered by tests/Unit/Service/Project/AssignmentHoursTest.php::testTheBudgetRaisesFlagsAtTheirThresholdAndKeepsThem (phpunit) — the 80 percent flag is raised at exactly 80 percent, not at 79, and a raised flag stays raised, which is what stops a second warning. Not asserted: the notification to j.devries naming the project, the consultant and the hours, or that a booking at 85 percent sends nothing -->
 
 ### Requirement: Projects over budget can be found (REQ-PHB-003)
 

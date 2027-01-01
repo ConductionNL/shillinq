@@ -419,6 +419,12 @@ describe('BankStatementWizard leaving', () => {
 		expect(vm.$emit).not.toHaveBeenCalled()
 	})
 
+	/**
+	 * Closing without importing only emits `close`: no widget is refreshed, so the
+	 * dashboard behind the dialog stays as it was.
+	 *
+	 * @spec openspec/specs/shillinq-bank-statement-wizard/spec.md#scenario-closing-the-wizard-returns-to-the-dashboard-intact
+	 */
 	it('closing after an import still refreshes the widgets; before one it only closes', () => {
 		const imported = wizard({ result: { statementId: 's-1' } })
 		imported.onClose()

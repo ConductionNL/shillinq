@@ -244,6 +244,8 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 * every application that is free.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-type-without-a-fee-skips-the-step
 	 */
 	public function testATypeWithoutAFeeCompletesWithNoFee(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['typeValue' => 'bouwvergunning-oud'])]]);

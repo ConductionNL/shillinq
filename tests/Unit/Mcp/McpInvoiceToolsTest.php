@@ -38,6 +38,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\Shillinq\Service\HeldPeriodDecision;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -54,6 +55,7 @@ use RuntimeException;
 #[CoversClass(McpInvoiceTools::class)]
 #[CoversClass(McpAdministrationGate::class)]
 #[CoversClass(McpResult::class)]
+#[UsesClass(HeldPeriodDecision::class)]
 #[UsesClass(InvoiceGenerationRequest::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(ARInvoiceEInvoiceController::class)]
@@ -388,6 +390,50 @@ class McpInvoiceToolsTest extends TestCase {
 		);
 		$this->assertSame(McpResult::error(code: 'failed', message: 'Internal error'), $tools->generateRecurring($args));
 	}//end testGenerateRecurringRefusalAndFailure()
+
+	/**
+	 * Deciding a held period issues or skips it for a profile of the named administration, and refuses any other.
+	 *
+	 * @return void
+	 */
+	public function testDecideHeldPeriod(): void {
+		$this->records['RecurringInvoiceProfile'] = [
+			'p-1' => ['id' => 'p-1', 'administrationId' => 'adm-1', 'status' => 'active'],
+			'p-3' => ['id' => 'p-3', 'administrationId' => 'adm-2', 'status' => 'active'],
+		];
+		$tools = $this->tools(canAccess: true, accessible: ['adm-1', 'adm-2']);
+		$profile = ['id' => 'p-1', 'administrationId' => 'adm-1', 'status' => 'active'];
+		$this->recurring->expects($this->exactly(2))->method('decideHeldPeriod')->willReturnCallback(
+			function (array $given, \OCA\Shillinq\Service\HeldPeriodDecision $decision) use ($profile): array {
+				$this->assertSame($profile, $given);
+				$this->assertSame('2026-09', $decision->billingPeriod);
+				return ['invoice' => ($decision->issue === true ? ['id' => 'inv-1'] : null), 'profile' => $given, 'billingPeriod' => $decision->billingPeriod];
+			}
+		);
+		$args = ['administrationId' => 'adm-1', 'profileId' => 'p-1', 'billingPeriod' => '2026-09', 'outcome' => 'issue'];
+
+		$this->assertSame(['id' => 'inv-1'], $tools->decideHeldPeriod($args)['invoice']);
+		$this->assertNull($tools->decideHeldPeriod(['outcome' => 'skip'] + $args)['invoice']);
+		$this->assertSame('not_found', $tools->decideHeldPeriod(['profileId' => 'p-3'] + $args)['error']);
+	}//end testDecideHeldPeriod()
+
+	/**
+	 * A period that is not held is a conflict, and an unexpected failure is generic.
+	 *
+	 * @return void
+	 */
+	public function testDecideHeldPeriodRefusalAndFailure(): void {
+		$this->records['RecurringInvoiceProfile'] = ['p-1' => ['id' => 'p-1', 'administrationId' => 'adm-1']];
+		$tools = $this->tools(canAccess: true);
+		$this->recurring->method('decideHeldPeriod')->willReturnOnConsecutiveCalls(
+			$this->throwException(new RuntimeException('Period 2026-09 is not held on this profile')),
+			$this->throwException(new \LogicException('db'))
+		);
+		$args = ['administrationId' => 'adm-1', 'profileId' => 'p-1', 'billingPeriod' => '2026-09', 'outcome' => 'issue'];
+
+		$this->assertSame('conflict', $tools->decideHeldPeriod($args)['error']);
+		$this->assertSame(McpResult::error(code: 'failed', message: 'Internal error'), $tools->decideHeldPeriod($args));
+	}//end testDecideHeldPeriodRefusalAndFailure()
 
 	/**
 	 * The caller's session.

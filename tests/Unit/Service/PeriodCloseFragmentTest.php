@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SettingsService;
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -227,6 +228,31 @@ final class PeriodCloseFragmentTest extends TestCase {
 		}
 
 	}//end testSeedObjectsAreConsistent()
+
+	/**
+	 * A quarterly period passes OpenRegister's own validator on the merged FiscalPeriod schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-period-close/spec.md
+	 */
+	public function testAValidQuarterlyPeriodSatisfiesTheSchema(): void {
+		$period = [
+			'periodId' => '2026-Q1',
+			'name' => 'Q1 2026',
+			'startDate' => '2026-01-01',
+			'endDate' => '2026-03-31',
+			'fiscalYear' => 2026,
+			'administrationId' => 'adm-1',
+			'state' => 'open',
+		];
+
+		self::assertSame([], RegisterSchema::errors('FiscalPeriod', $period));
+
+		$period['state'] = 'archived';
+		self::assertNotSame([], RegisterSchema::errors('FiscalPeriod', $period));
+
+	}//end testAValidQuarterlyPeriodSatisfiesTheSchema()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

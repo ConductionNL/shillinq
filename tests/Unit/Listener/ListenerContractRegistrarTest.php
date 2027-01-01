@@ -12,11 +12,10 @@ use OCA\Shillinq\Listener\PeppolDeliveryStatusListener;
 use OCA\Shillinq\Listener\PosStockDecrementListener;
 use OCA\Shillinq\Listener\TenderNedAwardDetectedListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Listener\ListenerContractRegistrar
- */
+#[CoversClass(\OCA\Shillinq\Listener\ListenerContractRegistrar::class)]
 class ListenerContractRegistrarTest extends TestCase {
 
 	public function testRegisterAliasesEveryContractToItsImplementation(): void {

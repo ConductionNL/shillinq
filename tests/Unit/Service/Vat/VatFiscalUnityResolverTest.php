@@ -25,16 +25,17 @@ namespace OCA\Shillinq\Tests\Unit\Service\Vat;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Vat\VatFiscalUnityResolver;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Which VAT fiscal unity covers an administration in a period, and in what role.
  *
- * @covers \OCA\Shillinq\Service\Vat\VatFiscalUnityResolver
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Vat\VatFiscalUnityResolver::class)]
 final class VatFiscalUnityResolverTest extends TestCase {
 
 	/**
@@ -149,7 +150,7 @@ final class VatFiscalUnityResolverTest extends TestCase {
 	 */
 	private function resolver(): VatFiscalUnityResolver {
 		return new VatFiscalUnityResolver(
-			objectService: new InMemoryObjectServiceStub(data: ['VatFiscalUnity' => self::UNITIES], findAllRendersEntities: true),
+			objectService: new InMemoryObjectServiceStub(data: ['VatFiscalUnity' => self::UNITIES]),
 			register: 'shillinq'
 		);
 	}//end resolver()

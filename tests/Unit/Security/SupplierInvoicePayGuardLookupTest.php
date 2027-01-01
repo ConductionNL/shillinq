@@ -13,6 +13,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Lifecycle\SupplierInvoicePayGuard;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -24,9 +25,8 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  * object found must be an APTransaction of this register, written for this
  * invoice's uuid by the hand-over, in the invoice's administration, with the
  * invoice's number, supplier and total.
- *
- * @covers \OCA\Shillinq\Lifecycle\SupplierInvoicePayGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\SupplierInvoicePayGuard::class)]
 final class SupplierInvoicePayGuardLookupTest extends TestCase {
 
 	private const TX = '11111111-1111-4111-8111-111111111111';

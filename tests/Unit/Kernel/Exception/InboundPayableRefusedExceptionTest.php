@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refused payout step carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException::class)]
 final class InboundPayableRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and older InvalidArgumentException catches still match.

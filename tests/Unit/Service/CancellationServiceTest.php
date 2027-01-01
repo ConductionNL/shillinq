@@ -54,7 +54,7 @@ final class CancellationServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$this->service = new CancellationService(logger: $logger);
 
 	}//end setUp()
@@ -253,6 +253,7 @@ final class CancellationServiceTest extends TestCase {
 
 		self::assertFalse(condition: $result['allowed']);
 		self::assertSame(expected: 'already_cancelled', actual: $result['code']);
+		self::assertSame(expected: 'Appointment already cancelled at 2026-05-26T14:00:00Z', actual: $result['message']);
 
 	}//end testValidateRejectsAlreadyCancelled()
 
@@ -314,6 +315,7 @@ final class CancellationServiceTest extends TestCase {
 	 */
 	public function testInitiateCancellationThrowsOnAlreadyCancelled(): void {
 		$this->expectException(exception: \InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Appointment already cancelled at 2026-05-26T14:00:00Z');
 		$this->service->initiateCancellation(
 			appointment: ['cancelledAt' => '2026-05-26T14:00:00Z'],
 			reason: 'customer_request'
@@ -328,7 +330,7 @@ final class CancellationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMalformedInputsGiveAFullRefund(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Shillinq: unparseable startTime for refund calc: not-a-date');
 		$service = new CancellationService(logger: $logger);
@@ -406,4 +408,46 @@ final class CancellationServiceTest extends TestCase {
 		);
 
 	}//end testACancellationWithinTheNoticePeriodSnapshotsAFullPendingRefund()
+
+	/**
+	 * A paid refund becomes processed and carries the settle time; the input stays as it was.
+	 *
+	 * @return void
+	 */
+	public function testAPaidRefundBecomesProcessedWithItsTime(): void {
+		$service = new CancellationService($this->createMock(\Psr\Log\LoggerInterface::class));
+		$input   = ['refundStatus' => 'pending', 'refundAmount' => 500];
+
+		$result = $service->settleRefund($input, new \DateTimeImmutable('2026-12-28T10:00:00+02:00'));
+
+		self::assertSame('processed', $result['refundStatus']);
+		self::assertSame('2026-12-28T08:00:00Z', $result['refundedAt']);
+		self::assertSame('pending', $input['refundStatus']);
+	}//end testAPaidRefundBecomesProcessedWithItsTime()
+
+	/**
+	 * A refused refund becomes failed without a refundedAt.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRefundBecomesFailed(): void {
+		$service = new CancellationService($this->createMock(\Psr\Log\LoggerInterface::class));
+
+		$result = $service->settleRefund(['refundStatus' => 'pending'], null);
+
+		self::assertSame('failed', $result['refundStatus']);
+		self::assertArrayNotHasKey('refundedAt', $result);
+	}//end testARefusedRefundBecomesFailed()
+
+	/**
+	 * Only a pending refund can be settled.
+	 *
+	 * @return void
+	 */
+	public function testASettledRefundCannotBeSettledAgain(): void {
+		$service = new CancellationService($this->createMock(\Psr\Log\LoggerInterface::class));
+
+		$this->expectException(\InvalidArgumentException::class);
+		$service->settleRefund(['refundStatus' => 'processed'], new \DateTimeImmutable('2026-12-28T10:00:00Z'));
+	}//end testASettledRefundCannotBeSettledAgain()
 }//end class

@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\PeriodHoursCutoverComparison;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Both sides are counted over the same period; only the source of the hours differs.
- *
- * @covers \OCA\Shillinq\Service\PeriodHoursCutoverComparison
  */
+#[CoversClass(\OCA\Shillinq\Service\PeriodHoursCutoverComparison::class)]
 final class PeriodHoursCutoverComparisonTest extends TestCase {
 
 	/**

@@ -28,15 +28,16 @@ use OCA\Shillinq\Controller\InvestmentDeductionController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The recalculation runs only in an administration the user may post in.
- *
- * @covers \OCA\Shillinq\Controller\InvestmentDeductionController
- * @uses   \OCA\Shillinq\Kernel\Exception\InvestmentDeductionRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Controller\InvestmentDeductionController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\InvestmentDeductionRefusedException::class)]
 class InvestmentDeductionControllerTest extends TestCase {
 
 	/**

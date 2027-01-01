@@ -193,6 +193,83 @@ final class CashflowForecastFragmentTest extends TestCase {
 	}//end testArProjectionDeclaresReceiptsAggregation()
 
 	/**
+	 * The week schema holds the AP, quarterly VAT and IB assessment outflows as numbers, and the
+	 * scheduled payments aggregation names the AP column it feeds.
+	 *
+	 * @return void
+	 */
+	public function testWeekDeclaresApVatAndIbOutflowColumns(): void {
+		$schemas    = $this->load($this->fragmentPath)['components']['schemas'];
+		$properties = $schemas['CashflowWeek']['properties'];
+
+		foreach (['outflows_ap_geprognosticeerd', 'outflows_vat_remittance', 'outflows_ib_assessment'] as $column) {
+			self::assertSame('number', $properties[$column]['type'], $column);
+		}
+
+		$descriptions = [];
+		foreach ($schemas as $schema) {
+			foreach (($schema['x-openregister-aggregations'] ?? []) as $aggregation) {
+				$descriptions[] = $aggregation['description'] ?? '';
+			}
+		}
+
+		self::assertContains(
+			'Sum of scheduled AP outflows grouped by category. Feeds CashflowWeek.outflows_ap_geprognosticeerd.',
+			$descriptions
+		);
+
+	}//end testWeekDeclaresApVatAndIbOutflowColumns()
+
+	/**
+	 * The AR projection schema stores the expected receipt date, its ISO week and a reliability score.
+	 *
+	 * @return void
+	 */
+	public function testArProjectionStoresReceiptDateWeekAndScore(): void {
+		$schema = $this->load($this->fragmentPath)['components']['schemas']['CashflowARProjection'];
+
+		self::assertContains('expectedReceiptDate', $schema['required']);
+		self::assertNotContains('expectedReceiptWeek', $schema['required']);
+		self::assertNotContains('reliabilityScore', $schema['required']);
+		self::assertSame('string', $schema['properties']['expectedReceiptWeek']['type']);
+		self::assertContains($schema['properties']['reliabilityScore']['type'], ['number', 'float']);
+
+	}//end testArProjectionStoresReceiptDateWeekAndScore()
+
+	/**
+	 * The week schema sums the projected AR inflow per week number, the figure the projection aggregation feeds.
+	 *
+	 * @return void
+	 */
+	public function testWeekSumsProjectedReceiptsPerWeek(): void {
+		$schemas = $this->load($this->fragmentPath)['components']['schemas'];
+		$sum     = $schemas['CashflowWeek']['x-openregister-aggregations']['inflowsArByWeek'];
+
+		self::assertSame('inflows_ar_geprognosticeerd', $sum['field']);
+		self::assertSame('sum', $sum['metric']);
+		self::assertSame(['weekNumber'], $sum['groupBy']);
+		self::assertStringContainsString(
+			'CashflowWeek.inflows_ar_geprognosticeerd',
+			$schemas['CashflowARProjection']['x-openregister-aggregations']['projectedReceiptsByWeek']['description']
+		);
+
+	}//end testWeekSumsProjectedReceiptsPerWeek()
+
+	/**
+	 * The week schema carries recurring cost columns, named in English for rent and insurance.
+	 *
+	 * @return void
+	 */
+	public function testWeekDeclaresRecurringCostColumns(): void {
+		$properties = $this->load($this->fragmentPath)['components']['schemas']['CashflowWeek']['properties'];
+
+		self::assertArrayHasKey('outflows_recurring_rent', $properties);
+		self::assertArrayHasKey('outflows_recurring_insurance', $properties);
+		self::assertArrayNotHasKey('outflows_recurring_huur', $properties);
+
+	}//end testWeekDeclaresRecurringCostColumns()
+
+	/**
 	 * Merging the fragment onto the monolith unions additively (ADR-037):
 	 * existing base schemas survive, every expected cashflow schema is
 	 * present in the merged output, and the fragment's seed objects are
