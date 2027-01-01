@@ -59,6 +59,21 @@ The last column names the Shillinq story that owns the scenario: the tender reco
 | A publication notification dispatch reaches the right slot | A submission reaches the right slot | later story |
 | The publications index filters by platform | The publications page filters by platform | later story |
 
+## Slice 4: compliance
+
+`dossiq-procurement-compliance` is adopted as the capability `tender-compliance`. The UEA register is renamed `SelfDeclaration` and the Dutch thresholds and statutes are given as examples of jurisdiction rule data. All of it is specified ahead of its build.
+
+| Dossiq scenario | Adopted as | Owning build story |
+| --- | --- | --- |
+| A threshold is editable without a deploy | A threshold is editable without a deploy | later story |
+| A €250k werken tender is recommended onderhands | A works tender of 250,000 euro is recommended a multiple-quotation procedure | later story |
+| An overridden recommendation notifies compliance | An overridden recommendation notifies compliance | later story |
+| A UEA is reusable across multiple tenders within validity | A self-declaration is reusable across tenders within its validity | later story |
+| EML export carries the structured fields | The export carries the structured fields | later story |
+| An award without timely publication surfaces in the dashboard | An award without a timely publication surfaces on the dashboard | later story |
+| An overridden procedure recommendation fires a single notification | An overridden procedure recommendation fires one notification | later story |
+| The compliance dashboard is hidden for non-compliance roles | The compliance dashboard is hidden from other roles | later story |
+
 ## Names
 
 Schema, property and state names are English. Dutch statute and document names (Nota van Inlichtingen, Alcatel-termijn, aanbestedingsdossier) appear as labels only. The statutory minimum terms and standstill lengths are values of a jurisdiction rule set, not constants of the spec; the Dutch figures in the scenarios are examples.
