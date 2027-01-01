@@ -1,0 +1,3 @@
+- [x] Declare SalesOverview and PurchasingOverview as links pages
+- [x] Delete both components and their registry entries, and update the specs
+- [x] Spec delta and tests

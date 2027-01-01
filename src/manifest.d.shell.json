@@ -5266,14 +5266,14 @@
 					"_fragment": "nav-six-clusters-landing-pages",
 					"id": "SalesOverview",
 					"route": "/sales/overview",
-					"type": "custom",
+					"type": "links",
 					"title": "Sales"
 				},
 				{
 					"_fragment": "nav-six-clusters-landing-pages",
 					"id": "PurchasingOverview",
 					"route": "/purchasing/overview",
-					"type": "custom",
+					"type": "links",
 					"title": "Purchasing"
 				},
 				{

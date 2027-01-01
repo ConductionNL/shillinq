@@ -17,8 +17,6 @@ import fs from 'fs'
 import path from 'path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import BankingCashflowOverview from '../../src/components/banking-cashflow/BankingCashflowOverview.vue'
-import PurchasingOverview from '../../src/components/purchasing/PurchasingOverview.vue'
-import SalesOverview from '../../src/components/sales/SalesOverview.vue'
 import TaxesOverview from '../../src/components/taxes/TaxesOverview.vue'
 
 vi.mock('@nextcloud/l10n', () => ({
@@ -35,8 +33,6 @@ const recorded = {}
 
 const PAGES = {
 	BankingCashflowOverview,
-	PurchasingOverview,
-	SalesOverview,
 	TaxesOverview,
 }
 
@@ -49,6 +45,40 @@ describe('cluster overview sections', () => {
 		if (!RECORD) {
 			expect(sections).toStrictEqual(golden[name])
 		}
+	})
+})
+
+describe('the Sales links page', () => {
+	it.skipIf(RECORD)('declares the sections the hand-written landing page drew', () => {
+		const fragment = JSON.parse(
+			fs.readFileSync(path.resolve(__dirname, '../../src/manifest.d/nav-six-clusters-landing-pages.json'), 'utf8'),
+		)
+		const page = fragment.pages.find((p) => p.id === 'SalesOverview')
+		expect(page.type).toBe('links')
+		const strip = (text) => text.replace('shillinq:', '')
+		const expected = golden.SalesOverview.map((section) => ({
+			id: section.id,
+			title: strip(section.label),
+			cards: section.cards.map((card) => ({ ...card, label: strip(card.label) })),
+		}))
+		expect(page.config.sections).toStrictEqual(expected)
+	})
+})
+
+describe('the Purchasing links page', () => {
+	it.skipIf(RECORD)('declares the sections the hand-written landing page drew', () => {
+		const fragment = JSON.parse(
+			fs.readFileSync(path.resolve(__dirname, '../../src/manifest.d/nav-six-clusters-landing-pages.json'), 'utf8'),
+		)
+		const page = fragment.pages.find((p) => p.id === 'PurchasingOverview')
+		expect(page.type).toBe('links')
+		const strip = (text) => text.replace('shillinq:', '')
+		const expected = golden.PurchasingOverview.map((section) => ({
+			id: section.id,
+			title: strip(section.label),
+			cards: section.cards.map((card) => ({ ...card, label: strip(card.label) })),
+		}))
+		expect(page.config.sections).toStrictEqual(expected)
 	})
 })
 

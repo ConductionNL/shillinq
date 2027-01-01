@@ -167,25 +167,226 @@
 		{
 			"id": "SalesOverview",
 			"route": "/sales/overview",
-			"type": "custom",
+			"type": "links",
 			"title": "Sales",
-			"component": "SalesOverview",
-			"_note": "ADR-097 Decision-4 cluster landing page (design.md §3) — see BookkeepingOverview's note for the shared pattern.",
+			"_note": "ADR-097 Decision-4 cluster landing page, now manifest config: a links page whose sections group the cluster's children as link cards (declarative-pages-g12). See BookkeepingOverview.",
 			"config": {
-				"register": "shillinq",
-				"icon": "CartOutline"
+				"description": "Customers, bookings, invoicing, retainers, accounts receivable and orders.",
+				"sections": [
+					{
+						"id": "customers",
+						"title": "Customers & Bookings",
+						"cards": [
+							{
+								"id": "Customers",
+								"label": "Customers",
+								"route": "Customers"
+							},
+							{
+								"id": "Bookings",
+								"label": "Bookings",
+								"route": "BookingList"
+							},
+							{
+								"id": "Deposits",
+								"label": "Deposits",
+								"route": "Deposits"
+							}
+						]
+					},
+					{
+						"id": "invoicing",
+						"title": "Invoicing",
+						"cards": [
+							{
+								"id": "BillableInvoices",
+								"label": "Billable Invoices",
+								"route": "BillableInvoiceList"
+							},
+							{
+								"id": "RecurringInvoicing",
+								"label": "Recurring Invoices",
+								"route": "RecurringInvoiceProfiles"
+							},
+							{
+								"id": "PaymentRequests",
+								"label": "Payment requests",
+								"route": "PaymentRequests"
+							},
+							{
+								"id": "Orders",
+								"label": "Orders",
+								"route": "Orders"
+							}
+						]
+					},
+					{
+						"id": "retainers",
+						"title": "Retainers",
+						"cards": [
+							{
+								"id": "RetainerPools",
+								"label": "Retainer Pools",
+								"route": "RetainerPools"
+							},
+							{
+								"id": "RetainerDrawdowns",
+								"label": "Retainer Drawdowns",
+								"route": "RetainerDrawdowns"
+							},
+							{
+								"id": "RateCards",
+								"label": "Rate Cards",
+								"route": "RateCards"
+							},
+							{
+								"id": "RateSchedules",
+								"label": "Rate Schedules",
+								"route": "RateSchedules"
+							}
+						]
+					},
+					{
+						"id": "receivable",
+						"title": "Accounts Receivable",
+						"cards": [
+							{
+								"id": "AccountsReceivable",
+								"label": "Accounts Receivable",
+								"route": "AccountsReceivable"
+							},
+							{
+								"id": "ARAging",
+								"label": "AR Aging",
+								"route": "ARAging"
+							}
+						]
+					}
+				]
 			}
 		},
 		{
 			"id": "PurchasingOverview",
 			"route": "/purchasing/overview",
-			"type": "custom",
+			"type": "links",
 			"title": "Purchasing",
-			"component": "PurchasingOverview",
-			"_note": "ADR-097 Decision-4 cluster landing page (design.md §3) — see BookkeepingOverview's note for the shared pattern.",
+			"_note": "ADR-097 Decision-4 cluster landing page, now manifest config: a links page whose sections group the cluster's children as link cards (declarative-pages-g12). See BookkeepingOverview.",
 			"config": {
-				"register": "shillinq",
-				"icon": "CartArrowDown"
+				"description": "Purchase orders, goods receipts, supplier invoices, inventory, commitments and procurement contracts.",
+				"sections": [
+					{
+						"id": "orders",
+						"title": "Purchase Orders & Matching",
+						"cards": [
+							{
+								"id": "PurchaseOrders",
+								"label": "Purchase Orders",
+								"route": "PurchaseOrders"
+							},
+							{
+								"id": "GoodsReceipts",
+								"label": "Goods Receipts",
+								"route": "GoodsReceipts"
+							},
+							{
+								"id": "ThreeWayMatches",
+								"label": "3-way Matches",
+								"route": "ThreeWayMatches"
+							},
+							{
+								"id": "ThreeWayMatchExceptions",
+								"label": "Match Exceptions",
+								"route": "ThreeWayMatches"
+							},
+							{
+								"id": "VendorPerformanceIndex",
+								"label": "Vendor performance",
+								"route": "VendorPerformanceIndex"
+							}
+						]
+					},
+					{
+						"id": "payable",
+						"title": "Accounts Payable",
+						"cards": [
+							{
+								"id": "SupplierInvoices",
+								"label": "Supplier Invoices",
+								"route": "SupplierInvoices"
+							},
+							{
+								"id": "APAgingT2",
+								"label": "AP Aging",
+								"route": "APAgingT2"
+							},
+							{
+								"id": "PaymentRuns",
+								"label": "Payment Runs",
+								"route": "PaymentRuns"
+							},
+							{
+								"id": "Receipts",
+								"label": "Receipts",
+								"route": "Receipts"
+							},
+							{
+								"id": "ExpenseClaims",
+								"label": "Expense Claims",
+								"route": "ExpenseClaims"
+							}
+						]
+					},
+					{
+						"id": "inventory",
+						"title": "Inventory",
+						"cards": [
+							{
+								"id": "StockLevels",
+								"label": "Stock Levels",
+								"route": "StockLevels"
+							},
+							{
+								"id": "StockMovements",
+								"label": "Stock Movements",
+								"route": "StockMovements"
+							},
+							{
+								"id": "InventoryValuation",
+								"label": "Inventory Valuation",
+								"route": "InventoryValuation"
+							}
+						]
+					},
+					{
+						"id": "commitments",
+						"title": "Commitments & Contracts",
+						"cards": [
+							{
+								"id": "CommitmentsRegister",
+								"label": "Commitments register",
+								"route": "CommitmentsRegister"
+							},
+							{
+								"id": "MijnContracten",
+								"label": "TenderNed-sourced commitments",
+								"route": "CommitmentsRegister",
+								"query": {
+									"source": "tenderned"
+								}
+							},
+							{
+								"id": "Contracts",
+								"label": "Procurement Contracts",
+								"route": "Contracts"
+							},
+							{
+								"id": "ContractObligations",
+								"label": "Contract Obligations",
+								"route": "ContractObligations"
+							}
+						]
+					}
+				]
 			}
 		},
 		{
