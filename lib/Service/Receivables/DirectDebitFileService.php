@@ -90,13 +90,8 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 	public function generate(array $batch): array {
 		$batchId = ObjectIdentifier::resolve(saved: $batch);
 		$administrationId = (string)($batch['administrationId'] ?? '');
-		$collections = $this->collectionsOf(batchId: $batchId, administrationId: $administrationId);
+		$collections = $this->checkedCollections(batchId: $batchId, administrationId: $administrationId);
 		$creditor = $this->creditor(administrationId: $administrationId, collections: $collections);
-
-		$signedLate = self::signedAfterCollection(collections: $collections);
-		if ($signedLate !== []) {
-			throw new RuntimeException(self::SIGNED_AFTER_COLLECTION . ': ' . implode(' ', $signedLate));
-		}
 
 		$file = $this->generator->render(batch: $batch, collections: $collections, creditor: $creditor);
 		$errors = $this->validator->errors(xml: $file->content, collections: $collections, creditor: $creditor);
@@ -111,6 +106,27 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 		return $batch;
 
 	}//end generate()
+
+	/**
+	 * The batch's collections, refused when a mandate was signed after its collection date.
+	 *
+	 * @param string $batchId          The batch id.
+	 * @param string $administrationId The administration.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @throws RuntimeException When a collection is dated before its mandate was signed.
+	 */
+	private function checkedCollections(string $batchId, string $administrationId): array {
+		$collections = $this->collectionsOf(batchId: $batchId, administrationId: $administrationId);
+		$signedLate = self::signedAfterCollection(collections: $collections);
+		if ($signedLate !== []) {
+			throw new RuntimeException(self::SIGNED_AFTER_COLLECTION . ': ' . implode(' ', $signedLate));
+		}
+
+		return $collections;
+
+	}//end checkedCollections()
 
 	/**
 	 * A line for each collection whose mandate was signed after the collection date.
