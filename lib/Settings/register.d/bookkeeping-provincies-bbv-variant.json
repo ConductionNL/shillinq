@@ -35,7 +35,7 @@
         },
         "x-openregister-aggregations": {
           "programmeBudgetVsActuals": {
-            "description": "Spend and commitment roll-up per BBV provincie programme, consumed by the BBV Compliance Dashboard. Groups posted/committed GL lines by programmaStructure and fiscalYearId so the dashboard can compute Spent, Committed and Remaining against the matching Budget records. Lines with a null programmaStructure are excluded (unmapped).",
+            "description": "Spend and commitment roll-up per BBV provincie programme, consumed by the BBV Compliance Dashboard. Groups posted/committed GL lines by programmaStructure and fiscalYearId so the dashboard can compute Spent, Committed and Remaining against the matching Budget records. Lines with a null programmaStructure are excluded (unmapped). BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "programmeStructure": {
                 "operator": "isNotNull"

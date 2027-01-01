@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-12
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Register reads and writes for the dunning ladder.
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-12
  */
 class DunningRecords {
 	/**
@@ -60,7 +60,7 @@ class DunningRecords {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-12
 	 */
 	public function fetchOne(string $schema, array $filters): ?array {
 		$rows = $this->findAll(schema: $schema, filters: $filters);
@@ -95,7 +95,7 @@ class DunningRecords {
 	 *
 	 * @return array<string,mixed>|null The record, or null when genuinely absent.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-12
 	 */
 	public function fetchById(string $schema, string $id, ?string $fallbackProperty = null): ?array {
 		try {
@@ -122,7 +122,7 @@ class DunningRecords {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-12
 	 */
 	public function findAll(string $schema, array $filters): array {
 		try {
@@ -157,7 +157,7 @@ class DunningRecords {
 	 *
 	 * @return array<string,mixed> The saved record (with id).
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-12
 	 */
 	public function saveObject(string $schema, array $data): array {
 		$saved = $this->objectService

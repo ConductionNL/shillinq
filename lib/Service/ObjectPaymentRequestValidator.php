@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-001)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-001)
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Shillinq\Kernel\Contracts\ObjectPaymentRequestValidatorInterface;
 /**
  * Validates the conditional shape and the uniqueness of a PaymentRequest.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-001)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-001)
  */
 final class ObjectPaymentRequestValidator implements ObjectPaymentRequestValidatorInterface {
 	/**
@@ -108,7 +108,7 @@ final class ObjectPaymentRequestValidator implements ObjectPaymentRequestValidat
 	 *
 	 * @throws InvalidArgumentException When the shape or the uniqueness is refused.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-001)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-001)
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-settlement/specs/object-payment-requests/spec.md (REQ-ORS-002)
 	 */
 	public function validate(array $request, array $existing = [], array $referenceHolders = []): void {
@@ -276,7 +276,7 @@ final class ObjectPaymentRequestValidator implements ObjectPaymentRequestValidat
 	 *
 	 * @return string The key, over type, register, schema and id in a fixed order.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function beneficiaryKey(mixed $beneficiary): string {
 		if (is_array($beneficiary) === false || $beneficiary === []) {

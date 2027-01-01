@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use Psr\Log\NullLogger;
 /**
  * An import batch or mapping is written only into an administration the writer belongs to.
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
  */
 final class AdministrationMembershipWriteListenerTest extends TestCase {
 

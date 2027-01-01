@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dba-compliance-marker/specs/dba-compliance-marker/spec.md
+ * @spec openspec/specs/dba-compliance-marker/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,6 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\DBAComplianceGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,13 +36,12 @@ use RuntimeException;
  * Covers the id-only lookups and empty-id refusals of the three transition
  * guards, their fail-closed paths, beeindiging, malformed dossier stukken and
  * the administration VBAR-grens override of DBAComplianceGuard.
- *
- * @covers \OCA\Shillinq\Lifecycle\DBAComplianceGuard
- * @uses   \OCA\Shillinq\Lifecycle\GuardObjectLookup
- * @uses   \OCA\Shillinq\Lifecycle\GuardSubject
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\DBAComplianceGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\GuardObjectLookup::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\GuardSubject::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class DBAComplianceGuardGapsTest extends TestCase {
 
 	/**

@@ -29,6 +29,8 @@ use OCA\Shillinq\Service\LeaseAuditPackRequest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +39,11 @@ use RuntimeException;
 /**
  * The three scenarios of the export: the pack, the lease outside the administration, the audit entry.
  *
- * @covers \OCA\Shillinq\Controller\LeaseAuditPackController
- * @uses \OCA\Shillinq\Service\LeaseAuditPackRequest
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\LeaseAuditPackController::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseAuditPackRequest::class)]
 final class LeaseAuditPackControllerTest extends TestCase {
 
 	/**

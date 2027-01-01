@@ -48,7 +48,7 @@ use Throwable;
  * settings UI. The token is stored in the Nextcloud secrets store
  * (never plaintext) per ADR-005.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
  */
 class PipelinqConfig implements PipelinqConfigInterface {
 
@@ -120,7 +120,7 @@ class PipelinqConfig implements PipelinqConfigInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function getPipelinqEndpoint(): string {
 		return $this->appConfig->getValueString(
@@ -143,7 +143,7 @@ class PipelinqConfig implements PipelinqConfigInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function setPipelinqEndpoint(string $url): void {
 		$this->appConfig->setValueString(
@@ -162,7 +162,7 @@ class PipelinqConfig implements PipelinqConfigInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function getPipelinqToken(): string {
 		return $this->token()->read();
@@ -180,7 +180,7 @@ class PipelinqConfig implements PipelinqConfigInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function setPipelinqToken(string $token): void {
 		$this->token()->write(value: $token);
@@ -205,7 +205,7 @@ class PipelinqConfig implements PipelinqConfigInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function hasPipelinqToken(): bool {
 		return $this->getPipelinqToken() !== '';
@@ -225,7 +225,7 @@ class PipelinqConfig implements PipelinqConfigInterface {
 	 *
 	 * @return array<string,mixed> The outcome (success, status, message).
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function testConnection(): array {
 		$endpoint = $this->getPipelinqEndpoint();

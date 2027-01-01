@@ -25,16 +25,17 @@ use OCA\Shillinq\Lifecycle\JournalEntryGuard;
 use OCA\Shillinq\Lifecycle\LineDimensionCheck;
 use OCA\Shillinq\Lifecycle\PostingRestrictionGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A stored journal entry that carries no embedded lines cannot post.
- *
- * @covers \OCA\Shillinq\Lifecycle\JournalEntryGuard
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\JournalEntryGuard::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class JournalEntryGuardCoverageTailTest extends TestCase {
 
 	/**

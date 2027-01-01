@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+ * @spec openspec/specs/schema-authorization/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ namespace OCA\Shillinq\Service;
  * OpenRegister's container and the granting service by shillinq's, so the two
  * never share an instance.
  *
- * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+ * @spec openspec/specs/schema-authorization/spec.md
  */
 class ServerWriteAuthority {
 
@@ -55,7 +55,7 @@ class ServerWriteAuthority {
 	 *
 	 * @return mixed What the save returned.
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+	 * @spec openspec/specs/schema-authorization/spec.md
 	 */
 	public function during(string $purpose, string $objectId, callable $work): mixed {
 		$objectId = trim($objectId);
@@ -78,7 +78,7 @@ class ServerWriteAuthority {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+	 * @spec openspec/specs/schema-authorization/spec.md
 	 */
 	public function holds(string $purpose, string $objectId): bool {
 		$objectId = trim($objectId);

@@ -34,15 +34,15 @@ use OCA\Shillinq\Service\SpendReportEngine;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Controller\SpendAnalyticsController
- *
- * @uses \OCA\Shillinq\Service\AdministrationContextService
- * @uses \OCA\Shillinq\Service\SpendReportEngine
- */
+#[CoversClass(\OCA\Shillinq\Controller\SpendAnalyticsController::class)]
+#[UsesClass(\OCA\Shillinq\Service\AdministrationContextService::class)]
+#[UsesClass(\OCA\Shillinq\Service\SpendReportEngine::class)]
 final class SpendAnalyticsControllerTest extends TestCase {
 	/**
 	 * Build the controller with mocked dependencies.
@@ -304,13 +304,13 @@ final class SpendAnalyticsControllerTest extends TestCase {
 	 * on that controller in the most direct way available: it did not pass the
 	 * value, so `->with('ADM-042')` cannot match.
 	 *
-	 * @dataProvider glBackedDimensions
 	 *
 	 * @param string $dimension The dimension query parameter.
 	 * @param string $method The service method it must dispatch to.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('glBackedDimensions')]
 	public function testGlBackedDimensionsAlsoReceiveTheProvenAdministration(string $dimension, string $method): void {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(

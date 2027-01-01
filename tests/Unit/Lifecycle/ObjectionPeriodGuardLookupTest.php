@@ -24,6 +24,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\ObjectionPeriodGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,10 @@ use RuntimeException;
  * by the passed object's own id when it has one), the appeal against the
  * ruling date (read when the passed objection has none). The six-week period
  * includes its last day. Dates are relative to today, so no clock is pinned.
- *
- * @covers \OCA\Shillinq\Lifecycle\ObjectionPeriodGuard
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\ObjectionPeriodGuard::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class ObjectionPeriodGuardLookupTest extends TestCase {
 
 	/**

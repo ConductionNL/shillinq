@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Inventory;
 
 use OCA\Shillinq\Service\Inventory\ReceiptCostLayerBackfill;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A move without id or movement number has no posted COGS.
- *
- * @covers \OCA\Shillinq\Service\Inventory\ReceiptCostLayerBackfill
  */
+#[CoversClass(\OCA\Shillinq\Service\Inventory\ReceiptCostLayerBackfill::class)]
 final class ReceiptCostLayerBackfillCoverageTailTest extends TestCase {
 
 	/**

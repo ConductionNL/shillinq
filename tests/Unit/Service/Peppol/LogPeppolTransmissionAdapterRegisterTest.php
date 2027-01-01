@@ -23,18 +23,20 @@ namespace OCA\Shillinq\Tests\Unit\Service\Peppol;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Which register the participant lookup reads, and which row's participant id it takes.
  *
- * @covers \OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class LogPeppolTransmissionAdapterRegisterTest extends TestCase {
 
 	/**

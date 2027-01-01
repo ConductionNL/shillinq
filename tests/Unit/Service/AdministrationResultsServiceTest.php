@@ -25,6 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\AdministrationResultsService;
 use OCA\Shillinq\Service\SettingsService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -33,11 +35,11 @@ use RuntimeException;
  * Periods without an id are left out, a missing runner is an error and a
  * runner answer that is not an envelope reads as no figures.
  *
- * @covers \OCA\Shillinq\Service\AdministrationResultsService
- * @uses   \OCA\Shillinq\Util\ObjectRows
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\AdministrationResultsService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class AdministrationResultsServiceTest extends TestCase {
 
 	/**

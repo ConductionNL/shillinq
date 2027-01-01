@@ -29,6 +29,8 @@ use OCA\Shillinq\Lifecycle\ImportBatchGuard;
 use OCA\Shillinq\Service\Import\AuditfileParser;
 use OCA\Shillinq\Service\Import\ImportPipelineService;
 use OCA\Shillinq\Service\Import\ImportPosting;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,12 +39,11 @@ use RuntimeException;
 
 /**
  * The pipeline's register fallbacks.
- *
- * @covers \OCA\Shillinq\Service\Import\ImportPipelineService
- * @uses   \OCA\Shillinq\Service\Import\AuditfileParser
- * @uses   \OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportPipelineService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\AuditfileParser::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ImportPipelineFallbacksTest extends TestCase {
 
 	/**

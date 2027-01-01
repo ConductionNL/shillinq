@@ -75,6 +75,8 @@ final class SupplierQualificationServiceTest extends TestCase {
 	 * Registering a supplier whose tax ID already exists is rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/procurement-governance/spec.md#scenario-duplicate-tax-id-is-rejected
 	 */
 	public function testDuplicateTaxIdIsRejected(): void {
 		$service = $this->buildService(

@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\AmlBankingChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,13 +19,13 @@ use PHPUnit\Framework\TestCase;
  * object, on the seed defaults and on each seeded sample (T true, F false,
  * E threw), and the seed data itself.
  *
- * @covers \OCA\Shillinq\Standards\Checks\AmlBankingChecks
- * @uses \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses \OCA\Shillinq\Standards\Checks\GlTransactionLines
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\AmlBankingChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\GlTransactionLines::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class AmlBankingChecksRegistryTest extends TestCase {
 
 	private const VERDICTS = [

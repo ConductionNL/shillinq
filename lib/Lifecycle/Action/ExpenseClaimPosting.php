@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * Maps an ExpenseClaimEntry onto balanced posting lines.
  *
- * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
  */
 final class ExpenseClaimPosting {
 	/**
@@ -84,7 +84,7 @@ final class ExpenseClaimPosting {
 	 *
 	 * @throws RuntimeException When a line has no account or a linked line does not exist.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	public function map(array $claim, string $sourceId): array {
 		$administrationId = (string)($claim['administrationId'] ?? '');
@@ -207,7 +207,7 @@ final class ExpenseClaimPosting {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function receiptLines(array $receipt, string $label): array {
 		$account = $this->account(answer: $this->accounts->forReceipt(receipt: $receipt));
@@ -246,7 +246,7 @@ final class ExpenseClaimPosting {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function debit(array $answer, array $entry): array {
 		return $this->line(
@@ -264,7 +264,7 @@ final class ExpenseClaimPosting {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function line(string $account, array $entry): array {
 		$costCentre = (string)$entry['costCentre'];
@@ -291,7 +291,7 @@ final class ExpenseClaimPosting {
 	 *
 	 * @throws RuntimeException When the answer has no account.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function account(array $answer): string {
 		$account = $answer['account'];
@@ -313,7 +313,7 @@ final class ExpenseClaimPosting {
 	 *
 	 * @throws RuntimeException When a linked record does not exist.
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function linked(array $claim, string $field, string $schema): array {
 		$records = [];
@@ -341,7 +341,7 @@ final class ExpenseClaimPosting {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function category(array $receipt): array {
 		$code = trim((string)($receipt['category'] ?? ''));
@@ -398,7 +398,7 @@ final class ExpenseClaimPosting {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function describe(array $item, string $fallback): string {
 		$text = trim((string)($item['description'] ?? ($item['purpose'] ?? ($item['vendorName'] ?? ''))));
@@ -416,7 +416,7 @@ final class ExpenseClaimPosting {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.2
 	 */
 	private function cents(mixed $amount): int {
 		if (is_numeric($amount) === false) {

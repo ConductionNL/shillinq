@@ -44,7 +44,7 @@ interface PipelinqConfigInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function getPipelinqEndpoint(): string;
 
@@ -57,7 +57,7 @@ interface PipelinqConfigInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function hasPipelinqToken(): bool;
 
@@ -73,7 +73,7 @@ interface PipelinqConfigInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function setPipelinqEndpoint(string $url): void;
 
@@ -89,7 +89,7 @@ interface PipelinqConfigInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function setPipelinqToken(string $token): void;
 
@@ -107,7 +107,7 @@ interface PipelinqConfigInterface {
 	 *
 	 * @return array<string,mixed> The outcome (success, status, message).
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	public function testConnection(): array;
 }//end interface

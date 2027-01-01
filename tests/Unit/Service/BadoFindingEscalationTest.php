@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
  */
 
 declare(strict_types=1);
@@ -48,6 +48,8 @@ use OCA\Shillinq\Service\BadoControleprotocolCalculator;
 use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -59,8 +61,6 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Shillinq\Service\BadoControleprotocolService
- * @covers \OCA\Shillinq\Service\BadoControleprotocolCalculator
  *
  * The subject resolves a record through the static ObjectIdentifier helper
  * (BadoControleprotocolService:633). That call only became REACHABLE with the
@@ -70,12 +70,13 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * uses but does not claim coverage of; without the declaration below the run is
  * reported RISKY under beStrictAboutCoverageMetadata, and phpunit.xml sets
  * failOnRisky="true", so the whole cell exits 1 on an otherwise green suite.
- *
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\BadoControleprotocolService::class)]
+#[CoversClass(\OCA\Shillinq\Service\BadoControleprotocolCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class BadoFindingEscalationTest extends TestCase {
 
 	/**

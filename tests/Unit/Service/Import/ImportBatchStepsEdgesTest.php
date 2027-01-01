@@ -31,15 +31,16 @@ use OCA\Shillinq\Service\Import\ImportPeriod;
 use OCA\Shillinq\Service\Import\ImportPipelineService;
 use OCA\Shillinq\Service\Import\ImportSourceReader;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The id refusal, the keyless post and the unreadable mapping row.
- *
- * @covers \OCA\Shillinq\Service\Import\ImportBatchSteps
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportBatchSteps::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ImportBatchStepsEdgesTest extends TestCase {
 
 	/**

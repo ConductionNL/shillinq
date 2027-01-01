@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-23
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-23
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use OCP\IAppConfig;
  * surface a meaningful error message before the OpenRegister write reaches
  * the data layer (defence-in-depth).
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-23
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-23
  */
 class WbsoAccountService implements WbsoAccountServiceInterface {
 
@@ -73,7 +73,7 @@ class WbsoAccountService implements WbsoAccountServiceInterface {
 	 *
 	 * @return array<int,array<string,mixed>> The accounts as payload arrays.
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function getAccountsByAdministration(string $administrationId): array {
 		// The findAll() rows are entities; every reader here reads fields by key.

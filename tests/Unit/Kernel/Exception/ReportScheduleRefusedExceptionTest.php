@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Exception\ReportScheduleRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refused schedule field carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\ReportScheduleRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\ReportScheduleRefusedException::class)]
 final class ReportScheduleRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and older InvalidArgumentException catches still match.

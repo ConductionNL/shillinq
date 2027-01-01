@@ -26,6 +26,8 @@ use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Service\Inventory\ReceiptCostLayerBackfill;
 use OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../InMemoryObjectService.php';
@@ -34,14 +36,13 @@ require_once __DIR__ . '/../InMemoryObjectService.php';
  * The backfill over a seeded register: the receipts' layers land in the
  * valuation snapshot, nothing is posted, and an issue costed without them is
  * listed with its old and its layer-based cost.
- *
- * @covers \OCA\Shillinq\Service\Inventory\ReceiptCostLayerBackfill
- * @uses   \OCA\Shillinq\Service\Inventory\StockLedgerReplay
- * @uses   \OCA\Shillinq\Service\InventoryValuationStore
- * @uses   \OCA\Shillinq\Service\StockMoveValuationKey
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Inventory\ReceiptCostLayerBackfill::class)]
+#[UsesClass(\OCA\Shillinq\Service\Inventory\StockLedgerReplay::class)]
+#[UsesClass(\OCA\Shillinq\Service\InventoryValuationStore::class)]
+#[UsesClass(\OCA\Shillinq\Service\StockMoveValuationKey::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class ReceiptCostLayerBackfillTest extends TestCase {
 
 	/**

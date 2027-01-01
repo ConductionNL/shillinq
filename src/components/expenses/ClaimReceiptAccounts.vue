@@ -8,7 +8,7 @@
  confirms it on the receipt. A receipt without an account says the post will
  stop there.
 
- @spec openspec/changes/expenses-category-mapping/specs/expense-capture-core/spec.md#requirement-each-expense-line-resolves-to-an-account-in-a-fixed-order-req-ecm-003
+ @spec openspec/specs/expense-capture-core/spec.md#requirement-each-expense-line-resolves-to-an-account-in-a-fixed-order-req-ecm-003
 -->
 <template>
 	<div class="claim-receipt-accounts" data-testid="claim-receipt-accounts">
@@ -98,7 +98,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} One row per receipt with its account and suggestion.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
 		 */
 		rows() {
 			return this.receipts.map((receipt) => {
@@ -134,7 +134,7 @@ export default {
 		/**
 		 * @param {{code: string|null, source: string|null, category: string}} account The resolved account.
 		 * @return {string} The cell text.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
 		 */
 		accountText(account) {
 			if (account.source === 'confirmed') {
@@ -153,7 +153,7 @@ export default {
 		 * Load the claim's receipts and their administration's categories.
 		 *
 		 * @return {Promise<void>} Resolves when loaded.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-3.3
 		 */
 		async load() {
 			if (!this.objectId) {

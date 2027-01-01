@@ -59,7 +59,7 @@ final class DuckObjectServiceAdapterTest extends TestCase {
 		$this->assertSame(1, $adapter->purgeExpiredObjectsRaw(register: 'shillinq', schema: 'traffic-event'));
 		$this->assertSame(
 			['stays'],
-			array_column($inner->setSchema(schema: 'traffic-event')->findAll(), 'uuid')
+			array_column($inner->setSchema(schema: 'traffic-event')->findAllRows(), 'uuid')
 		);
 
 	}//end testAppendThenPurgePassThroughToTheDouble()

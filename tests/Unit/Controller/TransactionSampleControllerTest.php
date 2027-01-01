@@ -27,6 +27,7 @@ use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TransactionSampleServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -111,9 +112,7 @@ final class TransactionSampleControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badParameters
-	 */
+	#[DataProvider('badParameters')]
 	public function testAMissingOrMalformedParameterIsA400(string $key, string $value): void {
 		$this->params[$key] = $value;
 		$this->context->method('currentUserId')->willReturn('auditor');

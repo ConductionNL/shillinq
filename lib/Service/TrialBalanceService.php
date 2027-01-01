@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-1
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  *
  * KNOWINGLY DANGLING — do not repoint this tag until shillinq#500 is answered.
  * `#task-3-1` cannot resolve (`- [x] Task 3.1:` makes the checker read `Task`
@@ -60,7 +60,7 @@ use OCA\Shillinq\Util\ObjectRows;
  * the opening balance is carried from the prior period's net GL position
  * (REQ-TB-002); the closing balance is opening + (debit - credit) (REQ-TB-003).
  *
- * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-1
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  *
  * KNOWINGLY DANGLING — do not repoint this tag until shillinq#500 is answered.
  * `#task-3-1` cannot resolve (`- [x] Task 3.1:` makes the checker read `Task`
@@ -101,7 +101,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	 *
 	 * @return array{data: array<int,array<string,mixed>>, total: int, totals: array<string,float>, isBalanced: bool}
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-1
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 *
 	 * KNOWINGLY DANGLING — do not repoint this tag until shillinq#500 is answered.
 	 * `#task-3-1` cannot resolve (`- [x] Task 3.1:` makes the checker read `Task`
@@ -220,11 +220,14 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	}//end movementsByAccount()
 
 	/**
-	 * The ids of the transactions, as a set.
+	 * The ids of the transactions, each marked whether its lines count.
+	 *
+	 * A reversed transaction is kept in the map but marked false, so its lines are
+	 * excluded without an all-reversed period reading as "no scope" (REQ-TB-002).
 	 *
 	 * @param iterable<mixed> $transactions The GLTransaction records.
 	 *
-	 * @return array<string,true>
+	 * @return array<string,bool>
 	 */
 	private function transactionIds(iterable $transactions): array {
 		$transactionIds = [];
@@ -233,7 +236,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			$transaction = $this->asArray(row: $rawTransaction);
 			$id = ($transaction['id'] ?? ($transaction['@self']['id'] ?? null));
 			if ($id !== null) {
-				$transactionIds[(string)$id] = true;
+				$transactionIds[(string)$id] = (($transaction['state'] ?? null) !== 'reversed');
 			}
 		}
 
@@ -280,7 +283,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 		}
 
 		$transactionId = (string)($line['transactionId'] ?? '');
-		if ($transactionIds !== [] && isset($transactionIds[$transactionId]) === false) {
+		if ($transactionIds !== [] && ($transactionIds[$transactionId] ?? false) === false) {
 			return false;
 		}
 

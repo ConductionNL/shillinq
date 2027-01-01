@@ -52,6 +52,7 @@ The system MUST declare a `QualifyingAsset` register with:
 For `type: 'combinatie'`, both `so_verklaring_nummer` AND (`octrooi_nummer` OR `kwekersrecht_nummer`) MUST be present.
 
 #### Scenario: S&O-route asset is registered with RVO certificate validation
+@e2e exclude proven in part by tests/Unit/Service/QualifyingAssetValidatorTest.php::testValidSoVerklaringIsValid and ::testMalformedSoVerklaringIsInvalid (phpunit): an in-date S&O-verklaring S2024/001234 gives status valid and a malformed number is refused. Not asserted: that a valid asset enters the nexus and profit-attribution calculations; the validator names the fields `accessTicket.kind` and `rnd_declaration_number` where the scenario names `toegangsticket.soort` and `so_verklaring_nummer`
 
 - **GIVEN** an administration with a valid S&O-verklaring S2024/001234 (van 2024-01-01, tot 2024-12-31)
 - **WHEN** a `QualifyingAsset` with `type: 'software'`, `toegangsticket.soort: 'so_verklaring'`, `toegangsticket.so_verklaring_nummer: 'S2024/001234'` is saved
@@ -96,14 +97,14 @@ The system MUST declare a `NexusCalculation` register with:
 The record MUST be immutable after creation (audit-trail enforces this).
 
 #### Scenario: Uplift-factor 1.3 applies; cap binds at 100%
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/NexusCalculationServiceTest.php::testFullNexusWithCapBinding (phpunit) — EUR 480k own, EUR 120k third-party and EUR 80k related-party R&D give a numerator of EUR 600k before and EUR 680k after the uplift, and an applied nexusbreuk of 1.0; fails when the cap on the numerator is removed
 
 - **GIVEN** an asset with eigen_rd €480k, uitbesteed_derden €120k, uitbesteed_verbonden €80k → totaal €680k
 - **WHEN** nexus calculation runs: teller_voor_uplift = €600k, teller_na_uplift = min(1.3 × €600k, €680k) = min(€780k, €680k) = €680k, ratio = €680k/€680k = 1.0, capped = 1.0
 - **THEN** `nexusbreuk_toegepast: 1.0` (100%); **AND** all qualifying profit counts toward innovatiebox (no uplift loss, no cap loss)
 
 #### Scenario: Uplift insufficient; cap binds at < 100%
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/NexusCalculationServiceTest.php::testPartialNexusWhenRelatedPartyDominates (phpunit) — EUR 100k own, EUR 50k third-party and EUR 300k related-party R&D give an applied nexusbreuk of 0.4333. Not asserted: the 56.7% profit reduction wording, which is the complement of that ratio
 
 - **GIVEN** an asset with eigen_rd €100k, uitbesteed_derden €50k, uitbesteed_verbonden €300k → totaal €450k
 - **WHEN** nexus: teller_voor_uplift = €150k, teller_na_uplift = min(1.3 × €150k, €450k) = €195k, ratio = €195k/€450k = 0.433, capped = 0.433
@@ -144,14 +145,14 @@ The system MUST declare an `IBProfitAttribution` register with:
 Mutual exclusion: exactly one `IBProfitAttribution` per `(qualifying_asset_id, boekjaar)`.
 
 #### Scenario: Afpelmethode with nexus reduction
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/ProfitAttributionServiceTest.php::testAfpelmethodeWithFullNexus (phpunit) — gross EUR 2.4M less EUR 850k direct cost and EUR 750k routine profit gives EUR 800k qualifying profit, EUR 72k Vpb on the innovation share at nexus 1.0. Not asserted: the EUR 134.4k saving against the 25.8% rate, which is a presentation figure
 
 - **GIVEN** an asset with bruto €2.4M, direct costs €850k, routine profits (mfg €480k, distrib €90k, marketing €180k) = €750k routines, nexus 100%
 - **WHEN** profit attribution: kwalif_voor_nexus = €2.4M - €0.85M - €0.75M = €800k; kwalif_na_nexus = €800k × 1.0 = €800k; vpb_impact = €800k × 0.09 = €72k
 - **THEN** the record MUST show voordeel = €206.4k - €72k = €134.4k savings vs 25.8% rate
 
 #### Scenario: Forfaitair method does NOT use nexus
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/ProfitAttributionServiceTest.php::testForfaitairCapBinds (phpunit) — EUR 200k operating profit under `flat_rate_25pct` gives EUR 25k qualifying profit and EUR 2.25k Vpb, with no nexus argument. The scenario text says the cap does not bind, but 25% of EUR 200k is EUR 50k and the EUR 25k cap does bind, as the test asserts
 
 - **GIVEN** an SME with operating profit €200k, elects forfaitair for 2026
 - **WHEN** profit attribution: kwalif = min(0.25 × €200k, €25k) = €25k (cap does NOT bind); nexus NOT applied
@@ -186,6 +187,7 @@ The system MUST declare an `IBExpenseAllocation` register with:
 - Conflicting must be resolved before Vpb-aangifte submission
 
 #### Scenario: R&D loon is allocated to innovatiebox, must not duplicate in GL
+@e2e exclude covered by tests/Unit/Service/DoorsnijdingsVerbodValidatorTest.php::testFlagsDuplicateAccountKostenplaatsPair and ::testValidationQueriesResultAndAuditEventAreExact (phpunit; a EUR 60,000 exclusive allocation on account 4010 that the GL also holds is flagged with the year-end-close message and the result blocks the close; the year-end close itself is not run here)
 
 - **GIVEN** employee loon costs €60k allocated to asset A via S&O-uren, marked `exclusief_in_winstbepaling: true` on account 4010
 - **WHEN** GL also shows a €60k entry on account 4010 for the same employee/periode
@@ -215,7 +217,7 @@ The system MUST declare a `CarryForwardLoss` register with:
 3. Remainder profit at 9% × nexus
 
 #### Scenario: Loss from 2023 offsets first-profit of 2024 at full tariff
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/CarryForwardLossServiceTest.php::testLossOffsetAtFullTariffThenResidualAt9Pct (phpunit) — a EUR 215k loss against EUR 800k profit offsets EUR 215k at 25.8%, taxes the EUR 585k residual at 9%, leaves a zero balance and status `volledig_verrekend`. The service rounds the full-rate benefit to EUR 55.47k, so its total is EUR 108.12k where the scenario says EUR 108.15k
 
 - **GIVEN** asset A incurred loss €215k in 2023, has saldo_open €215k
 - **WHEN** asset A has €800k kwalif_profit in 2024 (after nexus), offset logic runs:
@@ -257,7 +259,7 @@ Per Wet Vpb art. 12be, loss recovery follows strict accounting:
 The aggregation MUST enforce this order and audit-trail each step.
 
 #### Scenario: Loss offset reduces nexus benefit (full tariff beats nexus reduction)
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Service/CarryForwardLossServiceTest.php::testLossOffsetBeatsPureNinePercent (phpunit) — a EUR 100k loss against EUR 200k profit gives EUR 25.8k plus EUR 9k, a total of EUR 34.8k, above the pure 9% figure of EUR 18k
 
 - **GIVEN** asset A: loss_2023 €100k open, profit_2024 €200k (after nexus 100%)
 - **WHEN** aggregation offsets: first €100k profit × (say) 25.8% (full rate) = €25.8k tax benefit; remaining €100k × 9% = €9k benefit

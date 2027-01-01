@@ -23,13 +23,13 @@ namespace OCA\Shillinq\Tests\Unit\Service\Billing;
 use DateTimeImmutable;
 use OCA\Shillinq\Service\Billing\ContractBillingPlan;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The invoices of a signed contract and of the yearly run.
- *
- * @covers \OCA\Shillinq\Service\Billing\ContractBillingPlan
  */
+#[CoversClass(\OCA\Shillinq\Service\Billing\ContractBillingPlan::class)]
 final class ContractBillingPlanTest extends TestCase {
 
 	/**

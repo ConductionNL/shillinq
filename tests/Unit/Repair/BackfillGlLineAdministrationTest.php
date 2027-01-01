@@ -47,6 +47,8 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -58,7 +60,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * tests of the step's ORDERING and its treatment of the store, and a stubbed
  * migrator would let the step pass while doing the wrong thing with a real one.
  *
- * @covers \OCA\Shillinq\Repair\BackfillGlLineAdministration
  *
  * The migrator is exercised for real rather than stubbed, deliberately: it is
  * `final`, and these are tests of the STEP's ordering and its treatment of the
@@ -68,9 +69,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * a risky test fails this build — the run reported
  * "Tests: 4927, Assertions: 46194, Risky: 5" with zero failures and zero
  * errors, so the suite passed and the job still went red.
- *
- * @uses \OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator
  */
+#[CoversClass(\OCA\Shillinq\Repair\BackfillGlLineAdministration::class)]
+#[UsesClass(\OCA\Shillinq\Service\Migration\GlLineAdministrationBackfillMigrator::class)]
 final class BackfillGlLineAdministrationTest extends TestCase {
 
 	/**

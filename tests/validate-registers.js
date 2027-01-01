@@ -359,13 +359,13 @@ function isFullSchemaDefinition(def) {
 //
 // Measured on `development` (run 31110513361): this register shipped both
 // `VatReturn` (Dutch BTW model — rubrieken / dueSalesTax /
-// teBetalenOfTeruggave) and `VATReturn` (English filing model — returnNumber
+// payableOrRefund) and `VATReturn` (English filing model — returnNumber
 // / periodYear / regime / statusCode). `VATReturnService::createReturn()`
 // asked for `VATReturn`, OpenRegister handed back `VatReturn`, and the write
 // was validated against the OTHER model's required list:
 //
 //   "The required properties (periodType, periodStart, periodEnd, rubrieken,
-//    dueSalesTax, voorbelasting, teBetalenOfTeruggave) are
+//    dueSalesTax, inputVat, payableOrRefund) are
 //    missing."
 //
 // POST /api/vat-returns answered 500, and because the Newman collection

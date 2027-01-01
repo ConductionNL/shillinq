@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Shillinq Register",
-    "description": "Shillinq register v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
-    "version": "0.7.8"
+    "description": "Shillinq register v0.7.16: ReconciliationMatch is defined in the add-shillinq-bookkeeping-compliance fragment only (isPartial, matchingRuleId, administrationId and its authorization moved there; the legacy state, targetType and confidence-score fields are dropped, status, matchType and confidenceScore carry them). PREVIOUSLY: v0.7.15: MatchingRule is defined once, in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.14: RepaymentInstallment is defined once, in its register.d fragment: the fragment model (the `status` field) wins and the legacy lifecycle, isOverdue calculation, overdue notification, journalEntryId and authorization moved into it. PREVIOUSLY: v0.7.13: PurchaseOrder carries acknowledgedAt and acknowledgedBySupplierId and an acknowledge transition from sent to sent, for the supplier portal. PREVIOUSLY: v0.7.12: every aggregation that asks for a multi-field groupBy or a projection says it is inert engine-side and blocked on openregister#432. PREVIOUSLY: v0.7.11: BankStatementLine is defined in its register.d fragment only (matchState is gone; status carries the match state). PREVIOUSLY: v0.7.10: Begrotingswijziging is defined once, as BudgetAmendment in its register.d fragment; the legacy copy here is gone. PREVIOUSLY: v0.7.9: the steekproef and resolveRate aggregations are gone; the engine ran neither, and TransactionSampleService and RateCardResolver do the work. PREVIOUSLY: v0.7.8: BbvAccountMapping, BbvTaakveld, ConsolidationGroup, DepreciationSchedule, SBRDocumentType and BalanceSheet are defined in their register.d fragment only; the legacy copies here are gone. PREVIOUSLY: v0.7.7: BankReconciliation, IntercompanyRelation and IntercompanyTransaction keep one required list each (the fields every feature supplies; the rest stays with each feature's own guard). PREVIOUSLY: v0.7.6: BankAccount and TreasuryAccount are defined once, in their register.d fragments (BankAccount takes the legacy currency, balance, lifecycle and balanceByCurrency aggregation). PREVIOUSLY: v0.7.5: the budget-line programme and task field of the programmabegroting are the BudgetProgramme and BudgetTaskField schemas, so they no longer share a name with the BBV reference Programma and Taakveld. PREVIOUSLY: v0.7.4: the nine bookings schemas Booking, BookingCancellationTemplate, BookingConfirmationTemplate, BookingReminderTemplate, Calendar, Resource, Service, WidgetAccessKey and DepositPayment each state their required fields in one fragment instead of two (the loader concatenates lists, so the effective set is unchanged). PREVIOUSLY: v0.7.3: the purchasing, inventory, bank, payment, ledger, budget, payroll, reporting, tax and compliance schemas carry an enforced `authorization` block as well. PREVIOUSLY: v0.7.2: schemas carry an enforced `authorization` block in place of the x-openregister-rbac key OpenRegister never read. PREVIOUSLY: v0.7.1: every schema imports on a fresh instance (payrollEmployee.bsn validates with the bsn format, ApprovalStep.status keeps its note as $comment) and the seed objects a fresh install skipped carry their required fields and name the objects they reference by uuid. PREVIOUSLY: v0.7.0: retires the scaffold `example` schema and renames the `Project` slug to `engagement`. Planninq owns `project` as a container for tasks and kanban columns; this one is a consultancy engagement with RJ 270 percentage-of-completion revenue recognition, which is a different entity wearing the same word. Slugs are global on a shared OpenRegister. The schema KEY stays `Project`, so the register.d fragments that extend it by key are unaffected. PREVIOUSLY: Register containing all schemas for the Shillinq application. V0.6.4: re-authored 31 Dutch schema-level titles (entity display names) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.3. Re-authored 254 Dutch schema-property titles (and none renamed keys) to English so manifest-driven UI labels are English-authored; Dutch display is now carried via l10n/nl.json per ADR i18n rule. Previous v0.6.2. Register containing all schemas for the Shillinq application.",
+    "version": "0.7.16"
   },
   "x-openregister": {
     "type": "application",
@@ -519,7 +519,8 @@
               "from": "posted",
               "to": "reversed",
               "label": "Reverse transaction",
-              "description": "Mark this transaction as reversed. A compensating GLTransaction referencing this one via reversesTransactionId must exist."
+              "description": "Mark this transaction as reversed. A compensating GLTransaction referencing this one via reversesTransactionId must exist.",
+              "requires": "OCA\\Shillinq\\Lifecycle\\GLReversalGuard::hasCompensatingPosting"
             }
           }
         },
@@ -590,56 +591,6 @@
               ],
               "enforcement": "audit-trail-immutable",
               "description": "Every NIVRA-bestand export writes an immutable audit event with operator id, period id, document URI, and SHA-256. Enforced by OR's audit engine: NOT by app-local logging."
-            }
-          },
-          "steekproef": {
-            "description": "Deterministic random sample of GLTransaction records for a period. Given periodId, sampleSize, and seed, returns the same sampleSize GLTransaction ids in the same order on every run with the same seed. Exportable as a docudesk werkpapier. If OR's aggregation engine cannot guarantee seed reproducibility across versions, the implementing cycle falls back to OCA\\Shillinq\\Audit\\SteekproefSampler:sample per ADR-031 exception path (single-method ~20-LOC PHP).",
-            "params": [
-              "periodId",
-              "sampleSize",
-              "seed",
-              "administrationId"
-            ],
-            "sources": {
-              "transactions": {
-                "schema": "GLTransaction",
-                "filter": {
-                  "periodId": "@params.periodId",
-                  "administrationId": "@params.administrationId",
-                  "state": "posted"
-                },
-                "orderBy": "transactionNumber",
-                "sampling": {
-                  "method": "deterministic-seed",
-                  "size": "@params.sampleSize",
-                  "seed": "@params.seed",
-                  "reproducible": true
-                }
-              }
-            },
-            "output": {
-              "template": "docudesk://templates/shillinq/steekproef-werkpapier.xml",
-              "format": "xml"
-            },
-            "_meta": {
-              "reproducible": true,
-              "auditHashFields": [
-                "periodId",
-                "sampleSize",
-                "seed"
-              ],
-              "engineLimitFallback": "OCA\\Shillinq\\Audit\\SteekproefSampler::sample"
-            },
-            "auditExport": {
-              "eventType": "audit-pack.steekproef.exported",
-              "fields": [
-                "operatorId",
-                "periodId",
-                "documentUri",
-                "documentSha256"
-              ],
-              "enforcement": "audit-trail-immutable",
-              "description": "Every steekproef export writes an immutable audit event. Enforced by OR's audit engine."
             }
           },
           "ledenraadpleging": {
@@ -929,7 +880,7 @@
             ]
           },
           "segmentPnlByCostCenter": {
-            "description": "Segment P&L roll-up keyed by costCenterCode and fiscalYearId. Aggregates debit and credit amounts per cost center, rolling child cost centers up to their parent via the AnalyticalDimension(dimensionType=cost-center) self-relation +. Consumed by launchpad widgets via runtime GraphQL. Re-targeted from CostCenter to AnalyticalDimension (field name and stored values unchanged).",
+            "description": "Segment P&L roll-up keyed by costCenterCode and fiscalYearId. Aggregates debit and credit amounts per cost center, rolling child cost centers up to their parent via the AnalyticalDimension(dimensionType=cost-center) self-relation +. Consumed by launchpad widgets via runtime GraphQL. Re-targeted from CostCenter to AnalyticalDimension (field name and stored values unchanged). BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "eliminationFlag": false,
               "costCenterCode": {
@@ -971,7 +922,7 @@
             ]
           },
           "segmentPnlByKostenDrager": {
-            "description": "Segment P&L roll-up keyed by kostenDragerCode and fiscalYearId. Mirrors the cost-center aggregation for the cost-object dimension +. Re-targeted from the retired KostenDrager register to AnalyticalDimension(dimensionType=cost-object). Field name and stored values unchanged.",
+            "description": "Segment P&L roll-up keyed by kostenDragerCode and fiscalYearId. Mirrors the cost-center aggregation for the cost-object dimension +. Re-targeted from the retired KostenDrager register to AnalyticalDimension(dimensionType=cost-object). Field name and stored values unchanged. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "eliminationFlag": false,
               "costCarrierCode": {
@@ -1013,7 +964,7 @@
             ]
           },
           "segmentPnlByProject": {
-            "description": "Segment P&L roll-up keyed by projectCode and fiscalYearId. Used for project accounting and as the time-per-project projection target for WBSO pre-positioning +.",
+            "description": "Segment P&L roll-up keyed by projectCode and fiscalYearId. Used for project accounting and as the time-per-project projection target for WBSO pre-positioning +. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "eliminationFlag": false,
               "projectCode": {
@@ -1055,7 +1006,7 @@
             ]
           },
           "iv3DetailByTaakveldCategorie": {
-            "description": "Iv3-detail roll-up grouping GLLine records by (periodId, taakveld, categorie) summing (debit - credit). Joins GLLine → Account → BbvAccountMapping for taakveld + iv3Categorie. Sum across all categorieën per taakveld MUST equal the base IV3 total for that taakveld (€0 tolerance). Quarterly cadence; docudesk template: iv3-detail-2026.csv; openconnector source: cbs-iv3-detail.",
+            "description": "Iv3-detail roll-up grouping GLLine records by (periodId, taakveld, categorie) summing (debit - credit). Joins GLLine → Account → BbvAccountMapping for taakveld + iv3Categorie. Sum across all categorieën per taakveld MUST equal the base IV3 total for that taakveld (€0 tolerance). Quarterly cadence; docudesk template: iv3-detail-2026.csv; openconnector source: cbs-iv3-detail. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "sourceSchema": "GLLine",
             "groupBy": [
               "periodId",
@@ -1089,7 +1040,7 @@
             }
           },
           "iv3OzbByCategorieHeffing": {
-            "description": "Iv3-OZB roll-up grouping OZB-postings by (periodId, ozbCategorie). Filters to GLLine records where ozbCategorie is set. Produces separate totals per ozbCategorie value. CSV output per CBS Iv3-OZB layout; openconnector source: cbs-iv3-ozb.",
+            "description": "Iv3-OZB roll-up grouping OZB-postings by (periodId, ozbCategorie). Filters to GLLine records where ozbCategorie is set. Produces separate totals per ozbCategorie value. CSV output per CBS Iv3-OZB layout; openconnector source: cbs-iv3-ozb. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "sourceSchema": "GLLine",
             "groupBy": [
               "periodId",
@@ -2126,7 +2077,7 @@
             "from": "GLLine"
           },
           "trialBalanceByAccount": {
-            "description": "Per-account trial balance listing: accountNumber, name, accountType, totalDebits, totalCredits for the fiscal period.",
+            "description": "Per-account trial balance listing: accountNumber, name, accountType, totalDebits, totalCredits for the fiscal period. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "join": {
               "from": "GLLine.accountNumber",
               "through": "Account",
@@ -3025,10 +2976,10 @@
           ]
         }
       },
-      "WaterschapHeffingPosting": {
-        "slug": "WaterschapHeffingPosting",
+      "WaterBoardLevyPosting": {
+        "slug": "WaterBoardLevyPosting",
         "icon": "WaterOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "Water Authority Levy Posting",
         "description": "Sector-specific belasting posting for the three waterschapsbelastingen: watersysteemheffing, zuiveringsheffing, and verontreinigingsheffing. On transition to 'posted', materialises a balanced 2-line GLTransaction per T1 with sourceReference back to this posting. Does NOT carry its own ledger lines per design D3.",
         "x-schema-org": "schema:Invoice",
@@ -3161,7 +3112,22 @@
               "from": "draft",
               "to": "posted",
               "label": "Boek aanslag",
-              "description": "Materialise a balanced 2-line GLTransaction (debit receivable, credit revenue) for the aanslagBedrag and set journalEntryId."
+              "description": "Materialise a balanced 2-line GLTransaction (debit receivable, credit revenue) for the assessmentAmount and set journalEntryId.",
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\MaterialiseGlTransactionAction",
+                  "description": "Book the levy as one balanced manual journal entry: debit debitAccountNumber and credit creditAccountNumber for assessmentAmount, with sourceReference WaterBoardLevyPosting:<id>, and set journalEntryId to the transaction's id. A posting without an amount or an account is refused. Posting again books nothing twice.",
+                  "actionParameters": {
+                    "sourceSchema": "WaterBoardLevyPosting",
+                    "register": "shillinq",
+                    "schema": "GLTransaction",
+                    "linesSchema": "GLLine",
+                    "keepBalanced": true,
+                    "backReferenceField": "journalEntryId"
+                  }
+                }
+              ]
             },
             "reverse": {
               "from": "posted",
@@ -3169,27 +3135,11 @@
               "label": "Storneer aanslag",
               "description": "Materialise a contra-GLTransaction to reverse the original posting."
             }
-          },
-          "hooks": {
-            "onPost": {
-              "trigger": "state:posted",
-              "description": "Materialise a balanced 2-line GLTransaction per T1. Debit debitAccountNumber for aanslagBedrag, credit creditAccountNumber for aanslagBedrag. Set sourceReference to WaterschapHeffingPosting.id. Write journalEntryId FK back to this record. Idempotency key: (administrationId, id) prevents re-posting on repair-step re-run.",
-              "action": "x-openregister-materialise-gl-transaction",
-              "actionParameters": {
-                "debitField": "debitAccountNumber",
-                "creditField": "creditAccountNumber",
-                "amountField": "assessmentAmount",
-                "currency": "EUR",
-                "sourceReference": "@self.id",
-                "journalEntryIdField": "journalEntryId",
-                "idempotencyKey": "(administrationId, id)"
-              }
-            }
           }
         },
         "x-openregister-aggregations": {
           "totalByHeffingType": {
-            "description": "Total aanslag bedrag per heffingType for the administration, excluding reversed postings. Used by the waterschapsbelastingen index page.",
+            "description": "Total aanslag bedrag per levyType for the administration, excluding reversed postings. Used by the waterschapsbelastingen index page.",
             "filter": {
               "state": {
                 "ne": "reversed"
@@ -4648,7 +4598,7 @@
         },
         "x-openregister-aggregations": {
           "incomeByCategory": {
-            "description": "Sum of grossAmount per taxCategory for a given administrationId and fiscalYear. Drives Tax Filing Prep dashboard table widget and TaxEstimate YTD calculation.",
+            "description": "Sum of grossAmount per taxCategory for a given administrationId and fiscalYear. Drives Tax Filing Prep dashboard table widget and TaxEstimate YTD calculation. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "administrationId",
               "fiscalYear",
@@ -4881,7 +4831,7 @@
         },
         "x-openregister-aggregations": {
           "ytdByCategory": {
-            "description": "YTD income and expense totals per administrationId and fiscalYear through snapshotDate. Drives TaxEstimate materialized-view computation: YTD sums from TaxSummaryReport grouped by income vs expense categories, then projected to annual using months-elapsed formula.",
+            "description": "YTD income and expense totals per administrationId and fiscalYear through snapshotDate. Drives TaxEstimate materialized-view computation: YTD sums from TaxSummaryReport grouped by income vs expense categories, then projected to annual using months-elapsed formula. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "sourceSchema": "TaxSummaryReport",
             "filter": "administrationId = @self.administrationId AND fiscalYear = @self.fiscalYear AND snapshotDate <= @self.snapshotDate",
             "groupBy": [
@@ -4906,7 +4856,7 @@
             }
           },
           "currentEstimateByYear": {
-            "description": "Most recent current TaxEstimate per administrationId and fiscalYear. Surfaced as 'Estimated annual liability' KPI on Tax Filing Prep dashboard.",
+            "description": "Most recent current TaxEstimate per administrationId and fiscalYear. Surfaced as 'Estimated annual liability' KPI on Tax Filing Prep dashboard. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "filter": {
               "status": "current"
             },
@@ -5249,7 +5199,7 @@
         },
         "x-openregister-aggregations": {
           "segmentPnl": {
-            "description": "Segment P&L per project: debit/credit sums of non-eliminated GLLine amounts, grouped by projectCode + periodId + accountNumber. Returns EVERY project; narrow to one with the extraFilter query params (?projectCode=.), which is what the REST endpoint passes through. It does not correlate on @self: no caller supplies a parent row, and an unanswerable @self reference now raises rather than filtering on null. Shape is sufficient for the WBSO time-per-project join.",
+            "description": "Segment P&L per project: debit/credit sums of non-eliminated GLLine amounts, grouped by projectCode + periodId + accountNumber. Returns EVERY project; narrow to one with the extraFilter query params (?projectCode=.), which is what the REST endpoint passes through. It does not correlate on @self: no caller supplies a parent row, and an unanswerable @self reference now raises rather than filtering on null. Shape is sufficient for the WBSO time-per-project join. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "from": "GLLine",
             "where": {
               "eliminationFlag": false
@@ -6640,53 +6590,6 @@
           }
         },
         "x-openregister-aggregations": {
-          "resolveRate": {
-            "description": "Rate-lookup aggregation: given (userId, roleId, projectId, clientId, lookupDate), resolves the most-specific applicable rate by tier precedence (user > role > project > client > blended). Filters by effectiveDate <= lookupDate <= expiryDate, status = active. Returns first match ranked by tier precedence. Shillinq#425: the previously-declared `fallbackGuard` (OCA\\Shillinq\\Guard\\RateResolutionGuard) referenced a class that did not exist, AND OpenRegister's aggregation engine (openregister/lib/Service/Aggregation/AggregationRunner.php) never reads a `fallbackGuard` key on any aggregation at all: it was dead, unconsumed configuration regardless of the class. Removed rather than implemented; filed as shillinq#436 if/when the aggregation engine needs a real PHP-guard fallback seam.",
-            "parameters": {
-              "userId": {
-                "type": "string",
-                "nullable": true
-              },
-              "roleId": {
-                "type": "string",
-                "nullable": true
-              },
-              "projectId": {
-                "type": "string",
-                "nullable": true
-              },
-              "clientId": {
-                "type": "string",
-                "nullable": true
-              },
-              "lookupDate": {
-                "type": "string",
-                "format": "date"
-              },
-              "administrationId": {
-                "type": "string"
-              }
-            },
-            "filter": {
-              "status": "active",
-              "effectiveDate": {
-                "operator": "lte",
-                "value": "@params.lookupDate"
-              },
-              "expiryDate": {
-                "operator": "gte_or_null",
-                "value": "@params.lookupDate"
-              },
-              "administrationId": "@params.administrationId"
-            },
-            "tierPrecedence": [
-              "user",
-              "role",
-              "project",
-              "client",
-              "blended"
-            ]
-          },
           "activeSchedulesByTier": {
             "description": "Count of active schedules per tier for a given administrationId. Used by Rate Cards index page.",
             "filter": {
@@ -6937,7 +6840,7 @@
         },
         "x-openregister-aggregations": {
           "historicalRatesByUser": {
-            "description": "Historical rate audit aggregation: rate records grouped by resolvedTier and resolvedRate for a given userId and date range. Used by Rate Audit Trail page.",
+            "description": "Historical rate audit aggregation: rate records grouped by resolvedTier and resolvedRate for a given userId and date range. Used by Rate Audit Trail page. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "parameters": {
               "userId": {
                 "type": "string"
@@ -9022,7 +8925,7 @@
       "PerDiem": {
         "slug": "PerDiem",
         "icon": "CalendarAccountOutline",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "Per Diem",
         "description": "Daily travel allowance claimed per country and night count. allowanceAmount is auto-calculated as nightCount × dailyRate. Country-specific rates are maintained in the PerDiemRate master table per fiscal year.",
         "x-schema-org": "schema:Offer",
@@ -9067,7 +8970,30 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 2,
-            "description": "ISO 3166-1 alpha-2 country code where travel occurred. Must be a valid code.",
+            "enum": [
+              "AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT",
+              "AU", "AW", "AX", "AZ", "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI",
+              "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS", "BT", "BV", "BW", "BY",
+              "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN",
+              "CO", "CR", "CU", "CV", "CW", "CX", "CY", "CZ", "DE", "DJ", "DK", "DM",
+              "DO", "DZ", "EC", "EE", "EG", "EH", "ER", "ES", "ET", "FI", "FJ", "FK",
+              "FM", "FO", "FR", "GA", "GB", "GD", "GE", "GF", "GG", "GH", "GI", "GL",
+              "GM", "GN", "GP", "GQ", "GR", "GS", "GT", "GU", "GW", "GY", "HK", "HM",
+              "HN", "HR", "HT", "HU", "ID", "IE", "IL", "IM", "IN", "IO", "IQ", "IR",
+              "IS", "IT", "JE", "JM", "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN",
+              "KP", "KR", "KW", "KY", "KZ", "LA", "LB", "LC", "LI", "LK", "LR", "LS",
+              "LT", "LU", "LV", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MH", "MK",
+              "ML", "MM", "MN", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MV", "MW",
+              "MX", "MY", "MZ", "NA", "NC", "NE", "NF", "NG", "NI", "NL", "NO", "NP",
+              "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PL", "PM",
+              "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW",
+              "SA", "SB", "SC", "SD", "SE", "SG", "SH", "SI", "SJ", "SK", "SL", "SM",
+              "SN", "SO", "SR", "SS", "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF",
+              "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TW",
+              "TZ", "UA", "UG", "UM", "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VI",
+              "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW"
+            ],
+            "description": "ISO 3166-1 alpha-2 country code where travel occurred. Only a code of the standard is accepted; an unknown one such as XX fails validation.",
             "example": "NL",
             "title": "Country"
           },
@@ -9556,7 +9482,7 @@
         },
         "x-openregister-aggregations": {
           "expenseReportByCategoryAndCostCentre": {
-            "description": "Expense report grouping ExpenseClaimEntry by expense category and cost centre for management reporting and tax audit. Excludes voided and disputed claims.",
+            "description": "Expense report grouping ExpenseClaimEntry by expense category and cost centre for management reporting and tax audit. Excludes voided and disputed claims. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "Receipt",
             "joinOn": "claimId",
             "filter": {
@@ -10083,7 +10009,7 @@
         },
         "x-openregister-aggregations": {
           "lowStockTrigger": {
-            "description": "Evaluates whether the linked InventoryStock quantity has fallen to or below the reorderPoint. Fires on every InventoryStock quantity change. When true, triggers the low-stock alert lifecycle action.",
+            "description": "Evaluates whether the linked InventoryStock quantity has fallen to or below the reorderPoint. Fires on every InventoryStock quantity change. When true, triggers the low-stock alert lifecycle action. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "type": "condition",
             "source": "InventoryStock",
             "filter": {
@@ -10520,7 +10446,7 @@
             }
           },
           "crisisDetection": {
-            "description": "Detects weeks 1-4 with predicted negative saldo. Triggers crisis-mode activation.",
+            "description": "Detects weeks 1-4 with predicted negative saldo. Triggers crisis-mode activation. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "type": "condition",
             "source": "CashflowWeek",
             "filter": "CashflowWeek.horizonId = {horizonId} AND CashflowWeek.eindSaldo < 0 AND CashflowWeek.weeknummer <= ({horizonStart} + 28 days)",
@@ -11975,7 +11901,7 @@
           },
           "latestRatePerPair": {
             "field": "date",
-            "description": "Most recent rate date per (transactionCurrency, baseCurrency) pair.",
+            "description": "Most recent rate date per (transactionCurrency, baseCurrency) pair. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "transactionCurrency",
               "baseCurrency"
@@ -13263,7 +13189,7 @@
         },
         "x-openregister-aggregations": {
           "byAdministrationAndPeriod": {
-            "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with compliance score averages and account counts.",
+            "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with compliance score averages and account counts. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "administrationId",
               "reportPeriod"
@@ -14031,789 +13957,6 @@
           ]
         }
       },
-      "RepaymentInstallment": {
-        "slug": "RepaymentInstallment",
-        "icon": "CalendarCheckOutline",
-        "version": "0.1.0",
-        "title": "Repayment Installment",
-        "description": "Instalment record within a terugvordering afbetalingsregeling for a Subsidie. FK-linked to Subsidie via subsidieId. Per ADR-022, this is NOT a parallel state machine on Subsidie: it is a separate register record. Per.",
-        "x-schema-org": "schema:LoanOrCredit",
-        "type": "object",
-        "required": [
-          "subsidyId",
-          "installmentNumber",
-          "dueDate",
-          "amount",
-          "state"
-        ],
-        "properties": {
-          "subsidyId": {
-            "type": "string",
-            "format": "uuid",
-            "$ref": "Subsidie",
-            "description": "Reference to the Subsidie this instalment belongs to, as part of its terugvordering afbetalingsregeling.",
-            "example": "sub-terugvordering-uuid",
-            "title": "Subsidy ID"
-          },
-          "installmentNumber": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Sequential instalment number within the repayment plan (1, 2, 3.).",
-            "example": 1,
-            "title": "Installment Number"
-          },
-          "dueDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Date by which this instalment must be paid.",
-            "example": "2026-08-01",
-            "title": "Due Date"
-          },
-          "amount": {
-            "type": "number",
-            "minimum": 0,
-            "description": "Instalment amount in EUR.",
-            "example": 2000.0,
-            "title": "Amount"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "scheduled",
-              "paid",
-              "overdue",
-              "cancelled"
-            ],
-            "description": "Payment state of this instalment.",
-            "default": "scheduled",
-            "example": "scheduled",
-            "title": "State"
-          },
-          "paidDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Date this instalment was paid. Set on transition to paid.",
-            "nullable": true,
-            "example": null,
-            "title": "Paid Date"
-          },
-          "journalEntryId": {
-            "type": "string",
-            "description": "Back-reference to the T1 JournalEntry posting the receipt of this instalment.",
-            "nullable": true,
-            "example": null,
-            "title": "Journal Entry ID"
-          },
-          "isOverdue": {
-            "type": "boolean",
-            "description": "Derived (do not set directly): true when dueDate is past and the instalment is scheduled/overdue. Materialised via x-openregister-calculations.",
-            "nullable": true,
-            "example": false,
-            "title": "Is Overdue"
-          }
-        },
-        "x-openregister-lifecycle": {
-          "field": "state",
-          "initialState": "scheduled",
-          "states": {
-            "scheduled": {
-              "label": "Gepland",
-              "description": "Betaling gepland voor dueDate."
-            },
-            "paid": {
-              "label": "Betaald",
-              "description": "Termijn ontvangen en geboekt."
-            },
-            "overdue": {
-              "label": "Achterstallig",
-              "description": "dueDate verstreken zonder betaling."
-            },
-            "cancelled": {
-              "label": "Geannuleerd",
-              "description": "Termijn geannuleerd (bijv. herstructurering plan)."
-            }
-          },
-          "transitions": {
-            "markPaid": {
-              "from": "scheduled",
-              "to": "paid",
-              "label": "Markeer als betaald",
-              "description": "Registreer ontvangst van de termijn.",
-              "requires": {
-                "fields": [
-                  "paidDate"
-                ]
-              }
-            },
-            "markOverdue": {
-              "from": "scheduled",
-              "to": "overdue",
-              "label": "Markeer als achterstallig",
-              "description": "Auto-transition op dueDate + 1 dag als nog niet betaald.",
-              "timeBased": {
-                "field": "dueDate",
-                "offsetDays": 1
-              }
-            },
-            "cancel": {
-              "from": [
-                "scheduled",
-                "overdue"
-              ],
-              "to": "cancelled",
-              "label": "Annuleer termijn",
-              "description": "Annuleer deze termijn."
-            },
-            "markPaidFromOverdue": {
-              "from": "overdue",
-              "to": "paid",
-              "label": "Markeer als betaald (was achterstallig)",
-              "description": "Registreer alsnog ontvangst van de achterstallige termijn.",
-              "requires": {
-                "fields": [
-                  "paidDate"
-                ]
-              }
-            }
-          }
-        },
-        "x-openregister-calculations": {
-          "isOverdue": {
-            "materialise": true,
-            "targetField": "isOverdue",
-            "expression": {
-              "and": [
-                {
-                  "or": [
-                    {
-                      "eq": [
-                        {
-                          "prop": "state"
-                        },
-                        {
-                          "lit": "scheduled"
-                        }
-                      ]
-                    },
-                    {
-                      "eq": [
-                        {
-                          "prop": "state"
-                        },
-                        {
-                          "lit": "overdue"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "lt": [
-                    {
-                      "prop": "dueDate"
-                    },
-                    {
-                      "now": []
-                    }
-                  ]
-                }
-              ]
-            },
-            "type": "boolean",
-            "description": "Derived flag: true when dueDate is past and instalment is scheduled/overdue (not yet paid or cancelled). JSON-AST: and(or(state=='scheduled', state=='overdue'), dueDate<now). ADR-031.",
-            "example": false
-          }
-        },
-        "x-openregister-notifications": {
-          "onOverdue": {
-            "trigger": "lifecycle.markOverdue",
-            "recipients": [
-              "subsidie-coordinator"
-            ],
-            "channels": [
-              "nc-notification",
-              "email"
-            ],
-            "template": "repayment-instalment-overdue",
-            "description": "Notify subsidie-coordinator when a repayment instalment becomes overdue +."
-          }
-        },
-        "authorization": {
-          "create": [
-            "shillinq_subsidie_coordinator"
-          ],
-          "read": [
-            "shillinq_subsidie_coordinator",
-            "shillinq_auditor",
-            "shillinq_bookkeeper"
-          ],
-          "update": [
-            "shillinq_subsidie_coordinator"
-          ]
-        }
-      },
-      "BankStatementLine": {
-        "slug": "BankStatementLine",
-        "icon": "TableRowPlusAfter",
-        "version": "0.1.0",
-        "title": "Bank Statement Line",
-        "description": "A single transaction row in a bank statement. Created during statement import for each transaction in a CAMT.053, MT940, or CSV file. x-openregister-audit: true.",
-        "type": "object",
-        "x-schema-org": "schema:MonetaryAmount",
-        "x-openregister-audit": true,
-        "required": [
-          "statementId",
-          "lineNumber",
-          "valueDate",
-          "amount",
-          "currency",
-          "matchState",
-          "administrationId"
-        ],
-        "properties": {
-          "statementId": {
-            "type": "string",
-            "format": "uuid",
-            "$ref": "BankStatement",
-            "description": "Reference to the parent BankStatement this line was imported from.",
-            "example": "bs-uuid-1",
-            "title": "Statement ID"
-          },
-          "lineNumber": {
-            "type": "integer",
-            "description": "Sequential line number within the statement (1-based).",
-            "example": 1,
-            "title": "Line Number"
-          },
-          "valueDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Value date (ISO 8601 date) of the bank transaction.",
-            "example": "2026-04-03",
-            "title": "Value Date"
-          },
-          "amount": {
-            "type": "number",
-            "description": "Transaction amount. Positive = credit (incoming); negative = debit (outgoing). CAMT convention.",
-            "example": 500.0,
-            "title": "Amount"
-          },
-          "currency": {
-            "type": "string",
-            "description": "ISO 4217 currency code.",
-            "minLength": 3,
-            "maxLength": 3,
-            "example": "EUR",
-            "default": "EUR",
-            "title": "Currency"
-          },
-          "counterpartyName": {
-            "type": "string",
-            "description": "Name of the counterparty as reported in the statement.",
-            "example": "Acme B.V.",
-            "nullable": true,
-            "title": "Counterparty Name"
-          },
-          "counterpartyIban": {
-            "type": "string",
-            "description": "IBAN of the counterparty, if present.",
-            "example": "NL91ABNA0417164300",
-            "nullable": true,
-            "title": "Counterparty IBAN"
-          },
-          "reference": {
-            "type": "string",
-            "description": "Payment reference (e.g. invoice number, kenmerk).",
-            "example": "INV-C-2026-0001",
-            "nullable": true,
-            "title": "Reference"
-          },
-          "narrative": {
-            "type": "string",
-            "description": "Free-text transaction description from the bank.",
-            "example": "Factuur INV-C-2026-0001 Acme B.V.",
-            "nullable": true,
-            "title": "Narrative"
-          },
-          "rawPayload": {
-            "type": "string",
-            "description": "The raw XML/text snippet from the source statement for audit purposes.",
-            "nullable": true,
-            "title": "Raw Payload"
-          },
-          "matchState": {
-            "type": "string",
-            "description": "Current matching state of the line.",
-            "enum": [
-              "unmatched",
-              "candidate",
-              "confirmed",
-              "routed-to-suspense"
-            ],
-            "example": "unmatched",
-            "default": "unmatched",
-            "title": "Match State"
-          },
-          "administrationId": {
-            "type": "string",
-            "description": "FK to the Administration owning this line (inherited from statement).",
-            "example": "adm-consultancy-nl",
-            "title": "Administration ID"
-          }
-        },
-        "x-openregister-lifecycle": {
-          "stateField": "matchState",
-          "states": [
-            "unmatched",
-            "candidate",
-            "confirmed",
-            "routed-to-suspense"
-          ],
-          "transitions": {
-            "emit-candidate": {
-              "from": "unmatched",
-              "to": "candidate",
-              "trigger": "aggregation-result",
-              "description": "Matching aggregation emits a candidate ReconciliationMatch for this line."
-            },
-            "confirm-match": {
-              "from": "candidate",
-              "to": "confirmed",
-              "trigger": "operator-or-auto-confirm",
-              "description": "Operator confirms (or autoConfirm=true triggers) the candidate match."
-            },
-            "reject-candidate": {
-              "from": "candidate",
-              "to": "unmatched",
-              "trigger": "operator-reject",
-              "description": "Operator rejects the candidate; line returns to unmatched for re-evaluation."
-            },
-            "route-to-suspense": {
-              "from": [
-                "unmatched",
-                "candidate"
-              ],
-              "to": "routed-to-suspense",
-              "trigger": "operator-action",
-              "description": "Operator marks line as \"unmatched final\". Lifecycle materialises a GLTransaction to the designated suspense account. Declarative per ADR-031."
-            }
-          }
-        },
-        "authorization": {
-          "create": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer"
-          ],
-          "read": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer",
-            "shillinq_auditor"
-          ],
-          "update": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer"
-          ]
-        }
-      },
-      "MatchingRule": {
-        "slug": "MatchingRule",
-        "icon": "ClipboardCheckOutline",
-        "version": "0.1.0",
-        "title": "Matching Rule",
-        "description": "Operator-authored rule declaring predicates for auto-matching bank statement lines against AP/AR invoices or GL transactions. Predicates are consumed by an x-openregister-aggregations query. No MatchingService.php. x-openregister-audit: true.",
-        "type": "object",
-        "x-schema-org": "schema:Rule",
-        "x-openregister-audit": true,
-        "required": [
-          "ruleName",
-          "priority",
-          "targetType",
-          "predicates",
-          "autoConfirm",
-          "administrationId",
-          "lifecycleState"
-        ],
-        "properties": {
-          "ruleName": {
-            "type": "string",
-            "description": "Human-readable name for this matching rule.",
-            "example": "Exact amount + reference match",
-            "title": "Rule Name"
-          },
-          "priority": {
-            "type": "integer",
-            "description": "Evaluation priority. Lower value = evaluated first. Per.",
-            "example": 10,
-            "default": 100,
-            "title": "Priority"
-          },
-          "targetType": {
-            "type": "string",
-            "description": "The type of object this rule matches against.",
-            "enum": [
-              "ap-invoice",
-              "ar-invoice",
-              "gl-transaction",
-              "customer",
-              "vendor"
-            ],
-            "example": "ar-invoice",
-            "title": "Target Type"
-          },
-          "predicates": {
-            "type": "array",
-            "description": "List of predicate objects (AND-combined per). Supported ops: exact-amount, amount-range, reference-match, counterparty-fuzzy, counterparty-iban, date-window.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "op": {
-                  "type": "string",
-                  "enum": [
-                    "exact-amount",
-                    "amount-range",
-                    "reference-match",
-                    "counterparty-fuzzy",
-                    "counterparty-iban",
-                    "date-window"
-                  ],
-                  "description": "Predicate operation type.",
-                  "title": "Op"
-                },
-                "iban": {
-                  "type": "string",
-                  "description": "For counterparty-iban: the counterparty IBAN matched case-insensitively against the bank line's counterpartyIban.",
-                  "title": "IBAN"
-                },
-                "amount": {
-                  "type": "number",
-                  "description": "For exact-amount: the target amount.",
-                  "title": "Amount"
-                },
-                "min": {
-                  "type": "number",
-                  "description": "For amount-range: minimum amount.",
-                  "title": "Min"
-                },
-                "max": {
-                  "type": "number",
-                  "description": "For amount-range: maximum amount.",
-                  "title": "Max"
-                },
-                "pattern": {
-                  "type": "string",
-                  "description": "For reference-match: regex pattern.",
-                  "title": "Pattern"
-                },
-                "name": {
-                  "type": "string",
-                  "description": "For counterparty-fuzzy: target name.",
-                  "title": "Name"
-                },
-                "threshold": {
-                  "type": "number",
-                  "description": "For counterparty-fuzzy: Levenshtein similarity threshold (0-1).",
-                  "title": "Threshold"
-                },
-                "days": {
-                  "type": "integer",
-                  "description": "For date-window: max days from invoice date.",
-                  "title": "Days"
-                }
-              },
-              "required": [
-                "op"
-              ]
-            },
-            "example": [
-              {
-                "op": "exact-amount",
-                "amount": 500
-              },
-              {
-                "op": "reference-match",
-                "pattern": "INV-C-2026-\\d+"
-              }
-            ],
-            "title": "Predicates"
-          },
-          "autoConfirm": {
-            "type": "boolean",
-            "description": "If true, candidate matches are auto-confirmed without operator review. If false (default), operator must confirm.",
-            "default": false,
-            "title": "Auto Confirm"
-          },
-          "administrationId": {
-            "type": "string",
-            "description": "FK to the Administration owning this rule.",
-            "example": "adm-consultancy-nl",
-            "title": "Administration ID"
-          },
-          "lifecycleState": {
-            "type": "string",
-            "description": "Lifecycle state of the rule.",
-            "enum": [
-              "active",
-              "disabled",
-              "archived"
-            ],
-            "example": "active",
-            "default": "active",
-            "title": "Lifecycle State"
-          },
-          "description": {
-            "type": "string",
-            "description": "Optional operator-authored description of the rule's purpose.",
-            "nullable": true,
-            "title": "Description"
-          },
-          "confidenceScore": {
-            "type": "number",
-            "description": "Confidence score (0.0-1.0) assigned to matches produced by this rule.",
-            "minimum": 0.0,
-            "maximum": 1.0,
-            "example": 0.95,
-            "default": 1.0,
-            "title": "Confidence Score"
-          },
-          "targetGlAccount": {
-            "type": "string",
-            "description": "Optional GL account code that matched bank lines are categorised to (used with targetType gl-transaction). This is the target a history-based rule suggestion proposes.",
-            "nullable": true,
-            "example": "4000",
-            "title": "Target GL Account"
-          }
-        },
-        "x-openregister-lifecycle": {
-          "stateField": "lifecycleState",
-          "states": [
-            "active",
-            "disabled",
-            "archived"
-          ],
-          "transitions": {
-            "disable": {
-              "from": "active",
-              "to": "disabled",
-              "trigger": "operator-action",
-              "description": "Temporarily suspend rule evaluation."
-            },
-            "reactivate": {
-              "from": "disabled",
-              "to": "active",
-              "trigger": "operator-action",
-              "description": "Reactivate a disabled rule."
-            },
-            "archive": {
-              "from": [
-                "active",
-                "disabled"
-              ],
-              "to": "archived",
-              "trigger": "operator-action",
-              "description": "Permanently retire the rule."
-            }
-          }
-        },
-        "authorization": {
-          "create": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer"
-          ],
-          "read": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer",
-            "shillinq_auditor"
-          ],
-          "update": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer"
-          ],
-          "delete": [
-            "shillinq_bookkeeper"
-          ]
-        }
-      },
-      "ReconciliationMatch": {
-        "slug": "ReconciliationMatch",
-        "icon": "CheckCircleOutline",
-        "version": "0.1.0",
-        "title": "Reconciliation Match",
-        "description": "A produced match record linking one or more BankStatementLines to one or more AP/AR invoices or GL transactions. Created by the matching aggregation; confirmed or rejected by the operator or auto-confirmed per autoConfirm. N×M cardinality via bankLineRefs/targetRefs. x-openregister-audit: true.",
-        "type": "object",
-        "x-schema-org": "schema:Action",
-        "x-openregister-audit": true,
-        "required": [
-          "bankLineRefs",
-          "targetType",
-          "targetRefs",
-          "confidence",
-          "state",
-          "administrationId"
-        ],
-        "properties": {
-          "bankLineRefs": {
-            "type": "array",
-            "description": "One or more BankStatementLine IDs covered by this match (N-side). Per.",
-            "items": {
-              "type": "string"
-            },
-            "example": [
-              "line-uuid-1"
-            ],
-            "title": "Bank Line Refs"
-          },
-          "targetType": {
-            "type": "string",
-            "description": "The type of objects on the M-side of the match.",
-            "enum": [
-              "ap-invoice",
-              "ar-invoice",
-              "gl-transaction",
-              "payment-request"
-            ],
-            "example": "ar-invoice",
-            "title": "Target Type"
-          },
-          "targetRefs": {
-            "type": "array",
-            "description": "One or more target object IDs (AP/AR invoice, GL transaction) covered by this match (M-side). Per.",
-            "items": {
-              "type": "string"
-            },
-            "example": [
-              "invoice-uuid-1"
-            ],
-            "title": "Target Refs"
-          },
-          "confidence": {
-            "type": "number",
-            "description": "Confidence score (0.0-1.0) from the matching rule that produced this candidate.",
-            "minimum": 0.0,
-            "maximum": 1.0,
-            "example": 0.95,
-            "title": "Confidence"
-          },
-          "isPartial": {
-            "type": "boolean",
-            "description": "True if the bank line amount is less than the total target amount (partial payment).",
-            "default": false,
-            "title": "Is Partial"
-          },
-          "state": {
-            "type": "string",
-            "description": "Lifecycle state of the match.",
-            "enum": [
-              "candidate",
-              "confirmed",
-              "rejected"
-            ],
-            "example": "candidate",
-            "default": "candidate",
-            "title": "State"
-          },
-          "matchingRuleId": {
-            "type": "string",
-            "format": "uuid",
-            "$ref": "MatchingRule",
-            "description": "Reference to the MatchingRule that produced this candidate match.",
-            "nullable": true,
-            "example": "rule-uuid-1",
-            "title": "Matching Rule ID"
-          },
-          "confirmedBy": {
-            "type": "string",
-            "description": "Nextcloud user ID of the operator who confirmed the match.",
-            "nullable": true,
-            "example": "bookkeeper@gemeente.nl",
-            "title": "Confirmed By"
-          },
-          "confirmedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "ISO 8601 timestamp when the match was confirmed.",
-            "nullable": true,
-            "example": "2026-06-03T14:00:00Z",
-            "title": "Confirmed At"
-          },
-          "rejectedReason": {
-            "type": "string",
-            "description": "Operator-provided reason for rejecting this candidate.",
-            "nullable": true,
-            "title": "Rejected Reason"
-          },
-          "administrationId": {
-            "type": "string",
-            "description": "FK to the Administration owning this match.",
-            "example": "adm-consultancy-nl",
-            "title": "Administration ID"
-          }
-        },
-        "x-openregister-lifecycle": {
-          "stateField": "state",
-          "states": [
-            "candidate",
-            "confirmed",
-            "rejected"
-          ],
-          "transitions": {
-            "confirm": {
-              "from": "candidate",
-              "to": "confirmed",
-              "trigger": "operator-or-auto-confirm",
-              "description": "Operator confirms or autoConfirm=true auto-confirms the match. Emits CloudEvent for AP/AR lifecycle consumption.",
-              "emits": {
-                "event": "shillinq.reconciliation.match.confirmed",
-                "payload": {
-                  "matchId": "$.id",
-                  "targetType": "$.targetType",
-                  "targetRefs": "$.targetRefs",
-                  "isPartial": "$.isPartial"
-                }
-              }
-            },
-            "reject": {
-              "from": "candidate",
-              "to": "rejected",
-              "trigger": "operator-action",
-              "description": "Operator rejects the candidate; related BankStatementLines return to unmatched."
-            }
-          }
-        },
-        "x-openregister-aggregations": {
-          "candidateMatches": {
-            "description": "Per: aggregation that consumes active MatchingRule predicates and emits ReconciliationMatch candidates for each unmatched BankStatementLine. Evaluates rules in priority order (lower value first). Per ADR-031: no MatcherService.php: declared as aggregation metadata.",
-            "source": "BankStatementLine",
-            "filter": {
-              "matchState": "unmatched"
-            },
-            "joinSchema": "MatchingRule",
-            "joinFilter": {
-              "lifecycleState": "active"
-            },
-            "orderBy": "priority",
-            "groupBy": "statementId",
-            "predicateField": "predicates",
-            "confidenceField": "confidenceScore",
-            "emitSchema": "ReconciliationMatch",
-            "deduplication": "first-match-wins"
-          }
-        },
-        "authorization": {
-          "create": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer"
-          ],
-          "read": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer",
-            "shillinq_auditor"
-          ],
-          "update": [
-            "shillinq_bookkeeper",
-            "shillinq_treasurer"
-          ]
-        }
-      },
       "ProvincialeFondsPosting": {
         "slug": "ProvincialeFondsPosting",
         "icon": "BankOutline",
@@ -15274,7 +14417,7 @@
             }
           },
           "electionsPerAdministrationYear": {
-            "description": "Count of elections per (administrationId, fiscalYear). MUST equal exactly 1 per pair: enforces the mutual-exclusion invariant and Task 10.",
+            "description": "Count of elections per (administrationId, fiscalYear). MUST equal exactly 1 per pair: enforces the mutual-exclusion invariant and Task 10. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "administrationId",
               "fiscalYear"
@@ -15837,7 +14980,7 @@
         },
         "x-openregister-aggregations": {
           "lines": {
-            "description": "Aggregates AR sub-ledger (T2 Invoice) rows filtered to EU customers (vatNumber not starting NL) in the period, grouping by vatNumber. Per.",
+            "description": "Aggregates AR sub-ledger (T2 Invoice) rows filtered to EU customers (vatNumber not starting NL) in the period, grouping by vatNumber. Per. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "operation": "sum",
             "sourceSchema": "APTransaction",
             "sourceRegister": "shillinq",
@@ -16112,7 +15255,7 @@
           },
           "payableOrRefund": {
             "type": "number",
-            "description": "Net payable (positive = afdragen) or refund (negative = teruggave). Equals verschuldigdeOmzetbelasting minus voorbelasting.",
+            "description": "Net payable (positive = afdragen) or refund (negative = teruggave). Equals dueSalesTax minus inputVat.",
             "example": 8000.0,
             "title": "Payable or Refund"
           },
@@ -16207,7 +15350,7 @@
                 }
               },
               "preconditions": {
-                "balanceCheck": "teBetalenOfTeruggave === (verschuldigdeOmzetbelasting - voorbelasting)"
+                "balanceCheck": "payableOrRefund === (dueSalesTax - inputVat)"
               },
               "onTransition": {
                 "dispatchWorkflow": "shillinq-btw-sbr-submission"
@@ -16286,7 +15429,7 @@
             "materialise": true,
             "targetField": "payableOrRefund",
             "type": "number",
-            "description": "Net payable = verschuldigdeOmzetbelasting minus voorbelasting. JSON-AST: verschuldigdeOmzetbelasting - voorbelasting.",
+            "description": "Net payable = dueSalesTax minus inputVat. JSON-AST: dueSalesTax - inputVat.",
             "expression": {
               "-": [
                 {
@@ -17097,123 +16240,6 @@
           ]
         }
       },
-      "Begrotingswijziging": {
-        "slug": "Begrotingswijziging",
-        "icon": "FileDocumentEditOutline",
-        "version": "0.1.0",
-        "title": "Budget Amendment",
-        "description": "A BBV begrotingswijziging amending a budget line, tied to a raadsbesluit. Bedragen in integer cents.",
-        "type": "object",
-        "x-schema-org": "schema:Thing",
-        "required": [
-          "number",
-          "administrationId",
-          "status"
-        ],
-        "properties": {
-          "number": {
-            "type": "string",
-            "description": "Begrotingswijziging number, unique per administration.",
-            "example": "BW-2026-007",
-            "title": "Number"
-          },
-          "administrationId": {
-            "type": "string",
-            "description": "FK to the Administration owning this wijziging.",
-            "example": "gem-lemelerveld",
-            "title": "Administration ID"
-          },
-          "programme": {
-            "type": "string",
-            "description": "FK to Programma (nummer).",
-            "nullable": true,
-            "title": "Programme"
-          },
-          "taskField": {
-            "type": "string",
-            "description": "FK to Taakveld.code.",
-            "nullable": true,
-            "title": "Task Field"
-          },
-          "economicCategory": {
-            "type": "string",
-            "description": "FK to EconomischeCategorie.code.",
-            "nullable": true,
-            "title": "Economic Category"
-          },
-          "originalAmountCents": {
-            "type": "integer",
-            "default": 0,
-            "description": "Original amount in integer eurocents.",
-            "title": "Original Amount (Cents)"
-          },
-          "amountChangeCents": {
-            "type": "integer",
-            "default": 0,
-            "description": "Change amount (may be negative) in integer eurocents.",
-            "title": "Amendment Amount (Cents)"
-          },
-          "newAmountCents": {
-            "type": "integer",
-            "default": 0,
-            "description": "Resulting amount in integer eurocents.",
-            "title": "New Amount (Cents)"
-          },
-          "reason": {
-            "type": "string",
-            "description": "Reason for the wijziging.",
-            "nullable": true,
-            "title": "Reason"
-          },
-          "councilResolutionNumber": {
-            "type": "string",
-            "description": "Raadsbesluit reference.",
-            "nullable": true,
-            "title": "Council Resolution Number"
-          },
-          "councilResolutionDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Raadsbesluit date.",
-            "nullable": true,
-            "title": "Council Resolution Date"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "determined",
-              "verwerkt"
-            ],
-            "default": "draft",
-            "description": "Processing status of the wijziging.",
-            "title": "Status"
-          },
-          "effectievedatum": {
-            "type": "string",
-            "format": "date",
-            "description": "Effective date of the wijziging.",
-            "nullable": true,
-            "title": "Effective Date"
-          }
-        },
-        "x-openregister-audit-trail": {
-          "enabled": true,
-          "description": "Every create, update and delete of a Budget Amendment is written to OpenRegister's immutable audit trail with actor and timestamp."
-        },
-        "authorization": {
-          "create": [
-            "shillinq_bbv_controller"
-          ],
-          "read": [
-            "shillinq_bbv_controller",
-            "shillinq_auditor"
-          ],
-          "update": [
-            "shillinq_bbv_controller"
-          ]
-        }
-      },
       "BeleidsIndicator": {
         "slug": "BeleidsIndicator",
         "icon": "ChartLineVariant",
@@ -17615,7 +16641,7 @@
           },
           "budgetAmendment": {
             "type": "string",
-            "description": "FK to Begrotingswijziging.nummer when this row results from a wijziging.",
+            "description": "FK to BudgetAmendment.changeNumber when this row results from a wijziging.",
             "nullable": true,
             "title": "Budget Amendment"
           },
@@ -18695,7 +17721,7 @@
         "description": "Every create, update and delete of an AP Invoice is written to OpenRegister's immutable audit trail with actor and timestamp."
       },
       "icon": "ReceiptTextOutline",
-      "version": "0.1.0",
+      "version": "0.2.1",
       "title": "AP Invoice",
       "description": "Accounts payable sub-ledger invoice recording vendor billing and payment obligation. Posting materialises a balanced GLTransaction per T1. Lifecycle: draft → pending → approved → posted → paid with disputed/voided branches. Approval routing consumes OR approval-workflow per ADR-022. Per and.",
       "x-schema-org": "schema:Invoice",
@@ -18822,10 +17848,25 @@
         },
         "sourceDocumentUri": {
           "type": "string",
+          "format": "uri",
+          "pattern": "^(docudesk://attachments/[a-f0-9-]{36}/.+|(?!docudesk:)[A-Za-z][A-Za-z0-9+.-]*:.+)$",
           "description": "docudesk FK URI per bookkeeping-document-attachment-integration. Points to the scanned vendor invoice PDF.",
           "nullable": true,
-          "example": "docudesk://files/shillinq/invoices/acme-2026-00123.pdf",
+          "example": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeeff/acme-2026-00123.pdf",
           "title": "Scanned Invoice"
+        },
+        "legacySourceDocumentUri": {
+          "type": "string",
+          "nullable": true,
+          "title": "Earlier source document link",
+          "description": "A docudesk://files/... link this record held before sourceDocumentUri took the attachment form, kept here by the upgrade when it could not map the link to an attachment."
+        },
+        "sourceDocumentApp": {
+          "type": "string",
+          "enum": ["docudesk", "external"],
+          "nullable": true,
+          "description": "Origin app of the source document URI: docudesk for an attachment in docudesk, external for a stable URI elsewhere that the bookkeeping flow does not resolve.",
+          "title": "Source Document App"
         },
         "purchaseOrderRef": {
           "type": "string",
@@ -19067,7 +18108,7 @@
       "x-openregister-aggregations": {
         "apAging": {
           "label": "AP Aging",
-          "description": "Groups open AP invoices by vendor and aging bucket. Excludes paid and voided invoices.",
+          "description": "Groups open AP invoices by vendor and aging bucket. Excludes paid and voided invoices. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "register": "shillinq",
           "schema": "APInvoice",
           "filter": {
@@ -19277,7 +18318,7 @@
       },
       "x-openregister-aggregations": {
         "vatByPeriod": {
-          "description": "Declarative aggregation: VAT totals broken down by rate for a given (administrationId, settlementPeriod) tuple, restricted to lifecycleEvent=issued so reversed records do not double-count. Powers the VATByPeriod manifest entry.",
+          "description": "Declarative aggregation: VAT totals broken down by rate for a given (administrationId, settlementPeriod) tuple, restricted to lifecycleEvent=issued so reversed records do not double-count. Powers the VATByPeriod manifest entry. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "groupBy": [
             "administrationId",
             "settlementPeriod"
@@ -19805,16 +18846,6 @@
         },
         "validations": {
           "onCreate": {
-            "zoneRequiresParent": {
-              "condition": "locationType IN ('zone', 'bin') AND parentLocationId IS NULL",
-              "message": "Zone and bin locations require a parentLocationId.",
-              "messageNl": "Zone- en bin-locaties vereisen een bovenliggende locatie."
-            },
-            "warehouseNoParent": {
-              "condition": "locationType IN ('warehouse', 'in-transit') AND parentLocationId IS NOT NULL",
-              "message": "Warehouse and in-transit locations must not have a parent.",
-              "messageNl": "Warehouse- en in-transit-locaties mogen geen bovenliggende locatie hebben."
-            },
             "maxDepth": {
               "condition": "hierarchyDepth(parentLocationId) >= 4",
               "message": "Location hierarchy exceeds maximum depth of 4.",
@@ -20808,7 +19839,7 @@
       },
       "x-openregister-aggregations": {
         "sisaBijlagePerRegelingPerYear": {
-          "description": "Annual SiSa-bijlage aggregation grouping SisaRegelingIndicator records by (regelingCode, controleprotocol) for the closed fiscal year. Missing verplicht: true indicatoren declared in the controleprotocol seed surface as warnings in the audit preview.",
+          "description": "Annual SiSa-bijlage aggregation grouping SisaRegelingIndicator records by (regelingCode, controleprotocol) for the closed fiscal year. Missing verplicht: true indicatoren declared in the controleprotocol seed surface as warnings in the audit preview. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "groupBy": [
             "schemeCode",
             "controleprotocol",
@@ -21098,7 +20129,7 @@
       },
       "x-openregister-aggregations": {
         "mededeling": {
-          "description": "Sommeert goedgekeurde S&O-uren per kwartaal per project voor de RvO-mededeling. Alleen urenstaten met state ≠ draft worden meegeteld.",
+          "description": "Sommeert goedgekeurde S&O-uren per kwartaal per project voor de RvO-mededeling. Alleen urenstaten met state ≠ draft worden meegeteld. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "groupBy": [
             "soProjectId",
             "quarter"
@@ -21125,7 +20156,7 @@
           }
         },
         "jaarrapport": {
-          "description": "Sommeert alle vier kwartaalmededelingen per jaar per project voor het RvO-jaarrapport. De som van jaarrapport.totaalUren MOET gelijk zijn aan de som van de vier kwartaalmededelingen.",
+          "description": "Sommeert alle vier kwartaalmededelingen per jaar per project voor het RvO-jaarrapport. De som van jaarrapport.totaalUren MOET gelijk zijn aan de som van de vier kwartaalmededelingen. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
           "groupBy": [
             "soProjectId",
             "year"

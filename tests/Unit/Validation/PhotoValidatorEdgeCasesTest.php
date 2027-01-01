@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expense-capture-core/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-expense-capture-core/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Validation;
 
 use OCA\Shillinq\Validation\PhotoValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Exact MIME matching, size boundaries and check order (REQ-EC-008).
- *
- * @covers \OCA\Shillinq\Validation\PhotoValidator
  */
+#[CoversClass(\OCA\Shillinq\Validation\PhotoValidator::class)]
 final class PhotoValidatorEdgeCasesTest extends TestCase {
 
 	/**

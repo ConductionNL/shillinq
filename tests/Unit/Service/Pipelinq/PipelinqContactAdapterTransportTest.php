@@ -29,6 +29,8 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,16 +43,15 @@ use RuntimeException;
  * routing, the response decoding, the retry schedule handed to the sleeper,
  * the refusals when config is missing, and the default circuit breaker
  * reporting its transition.
- *
- * @covers \OCA\Shillinq\Service\Pipelinq\PipelinqContactAdapter
- * @uses \OCA\Shillinq\Service\Pipelinq\CircuitBreaker
- * @uses \OCA\Shillinq\Service\Pipelinq\RetryPolicy
- * @uses \OCA\Shillinq\Service\Pipelinq\PipelinqRequestRun
- * @uses \OCA\Shillinq\Kernel\Exception\PipelinqTransportException
- * @uses \OCA\Shillinq\Service\Pipelinq\CustomerBridgeMetricsService
- * @uses \OCA\Shillinq\Service\Pipelinq\PipelinqContactCache
- * @uses \OCA\Shillinq\Service\Pipelinq\PipelinqPublishOutcomes
  */
+#[CoversClass(\OCA\Shillinq\Service\Pipelinq\PipelinqContactAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\Pipelinq\CircuitBreaker::class)]
+#[UsesClass(\OCA\Shillinq\Service\Pipelinq\RetryPolicy::class)]
+#[UsesClass(\OCA\Shillinq\Service\Pipelinq\PipelinqRequestRun::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\PipelinqTransportException::class)]
+#[UsesClass(\OCA\Shillinq\Service\Pipelinq\CustomerBridgeMetricsService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Pipelinq\PipelinqContactCache::class)]
+#[UsesClass(\OCA\Shillinq\Service\Pipelinq\PipelinqPublishOutcomes::class)]
 final class PipelinqContactAdapterTransportTest extends TestCase {
 
 	/**

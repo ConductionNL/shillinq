@@ -22,14 +22,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Scenario;
 
 use OCA\Shillinq\Service\BillingModelEngine;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One test per billing-model scenario, over the real engine.
- *
- * @covers \OCA\Shillinq\Service\BillingModelEngine
- * @uses   \OCA\Shillinq\Service\RetainerPeriod
  */
+#[CoversClass(\OCA\Shillinq\Service\BillingModelEngine::class)]
+#[UsesClass(\OCA\Shillinq\Service\RetainerPeriod::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class BillingModelLinesScenariosTest extends TestCase {
 

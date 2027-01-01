@@ -8,7 +8,7 @@ sidebar_position: 4
 Notification triggers automate the messages that go out when a booking
 lifecycle event happens. Without triggers, you would have to email or
 text customers by hand on every confirmation, change, cancellation and
-reminder. With triggers, the Bookings app does it for you — and records
+reminder. With triggers, the Bookings app does it for you. And records
 every send in an immutable audit trail so you can prove what was sent,
 to whom, when, and through which channel.
 
@@ -22,7 +22,7 @@ A **trigger** is a rule that tells the notification engine:
 
 - **When** to fire (`booking.created`, `booking.changed`,
   `booking.cancelled`, `booking.reminder`).
-- **Who** to notify (customer, organizer, admin group — optionally
+- **Who** to notify (customer, organizer, admin group. Optionally
   filtered by a condition like `booking.price > 100`).
 - **Through which channels** to send it (email first, SMS as fallback,
   chat / Teams / Slack also supported).
@@ -43,7 +43,7 @@ A trigger is **enabled** by default. The admin can pause it (status
 
 `booking.reminder` triggers carry a `Hours before start` setting; the
 engine schedules dispatch at `bookingStart − hours` (with a ±15-minute
-tolerance window — missed slots, e.g. after a restart, dispatch
+tolerance window. Missed slots, e.g. after a restart, dispatch
 immediately).
 
 ## Configuring triggers per booking
@@ -51,18 +51,18 @@ immediately).
 Every booking detail page shows a **Notifications** button. Click it
 to open the configuration modal:
 
-- The modal lists every trigger that applies to this booking — the
+- The modal lists every trigger that applies to this booking: the
   global triggers plus any overrides scoped to this single booking.
 - Toggle the checkbox next to the trigger name to enable or disable it
   for this booking only.
-- Pick the channels (Email, SMS, Chat, Teams, Slack) — the engine
+- Pick the channels (Email, SMS, Chat, Teams, Slack). The engine
   tries them in order: if Email fails, it falls back to SMS, etc.
 - Click **Save** to persist; the modal closes and the audit trail
   records the change.
 
 > The modal lives in its own `.vue` file under `src/modals/` and is
 > isolated from the parent component per ADR-004. If you build a
-> custom view, import `BookingNotificationConfigModal` directly — do
+> custom view, import `BookingNotificationConfigModal` directly. Do
 > not inline the modal markup into the parent.
 
 ## Global trigger administration
@@ -92,21 +92,21 @@ trail. The page polls every 5 minutes and shows:
 - Drill-down to one delivery for the dispatch group, retry count, and
   failure reason
 - Emergency actions:
-  - **Disable all triggers** — toggles every enabled trigger to
+  - **Disable all triggers**: toggles every enabled trigger to
     disabled (REQ-BNT-008 off-switch).
-  - **Reset rate-limit counters** — clears the per-booking-hour and
+  - **Reset rate-limit counters**: clears the per-booking-hour and
     per-organizer-day buckets after the cause of a runaway loop has
     been resolved.
 
 Recipients are **masked** in the list view (`a***@example.com`,
-`+31***5678`) — auditors with the full-read permission see the raw
+`+31***5678`). Auditors with the full-read permission see the raw
 value.
 
 ## Template variables
 
 Notification templates live in **Communication → Confirmation /
 Reminder / Cancellation Templates** (from `bookings-email-templates`).
-The notification triggers reuse those templates — no duplicate
+The notification triggers reuse those templates. No duplicate
 template store. Variables you can use anywhere a template renders:
 
 | Variable | Value |
@@ -124,7 +124,7 @@ template store. Variables you can use anywhere a template renders:
 | `{{ system.appName }}` | "Bookings" branding |
 
 Variables that are not present on the booking render as the empty
-string — never as an error — so a missing field never blocks delivery.
+string, never as an error, so a missing field never blocks delivery.
 
 ## Recipient targeting
 
@@ -147,15 +147,15 @@ recipients:
 
 Supported roles:
 
-- `customer` — the booking attendee, resolved against `booking.customerEmail`.
-- `organizer` — the resource staff member, resolved against `booking.organizerEmail`.
-- `admin_group` — fans out to every member of the Nextcloud `admin`
+- `customer`: the booking attendee, resolved against `booking.customerEmail`.
+- `organizer`: the resource staff member, resolved against `booking.organizerEmail`.
+- `admin_group`: fans out to every member of the Nextcloud `admin`
   group at runtime.
 
 Supported condition operators: `==`, `!=`, `>`, `<`, `>=`, `<=`
 against dotted paths (`booking.price`, `booking.status`, `booking.duration`)
 and bare literals (numbers, single-quoted strings, `true` / `false`).
-Malformed conditions fail closed — the rule is skipped (audited as
+Malformed conditions fail closed. The rule is skipped (audited as
 `condition-false`).
 
 ## Rate-limit, dedupe, opt-out
@@ -179,25 +179,25 @@ until an admin resets the counter or the calendar window rolls over.
 >
 > 1. Go to the **Notification Monitor** and search for the booking ID.
 > 2. Each NotificationDelivery row shows the dispatch outcome:
->    - `status=skipped` + `skipReason=opt-out` — the recipient opted
+>    - `status=skipped` + `skipReason=opt-out`. The recipient opted
 >      out. Check their preferences (or override `respectOptOut` on
 >      the trigger if it's a strictly transactional channel).
->    - `status=skipped` + `skipReason=deduplicated` — the same
+>    - `status=skipped` + `skipReason=deduplicated`. The same
 >      notification was already sent in the last 5 minutes.
->    - `status=queued` + `skipReason=rate-limit-*` — the cap was hit.
+>    - `status=queued` + `skipReason=rate-limit-*`. The cap was hit.
 >      Wait for the window to roll over or reset the counter.
->    - `status=failed` + `skipReason=adapter-unavailable` — the
+>    - `status=failed` + `skipReason=adapter-unavailable`. The
 >      openconnector adapter for the channel is down. The engine
 >      falls back to the next channel automatically; check the
 >      `dispatchGroupId` for the matching fallback record.
->    - `status=failed` + `skipReason=template-render-error` —
+>    - `status=failed` + `skipReason=template-render-error`,
 >      `failureReason` carries the renderer error. Fix the template
 >      and try again.
 > 3. If nothing matches, check the trigger status (enabled?), the
 >    recipient rule conditions, and the booking payload (does
 >    `booking.customerEmail` actually have a value?).
 
-> **The engine is flooding everybody — how do I stop it?**
+> **The engine is flooding everybody. How do I stop it?**
 >
 > Click **Disable all triggers** in the Notification Monitor.
 > Every enabled trigger flips to disabled in one transaction. Then
@@ -214,8 +214,8 @@ until an admin resets the counter or the calendar window rolls over.
 
 ## Related ADRs
 
-- **ADR-022** — notification engine and audit-trail-immutable contract.
-- **ADR-031** — schema-declarative business logic.
-- **ADR-004** — modal isolation (the per-booking configuration UI).
-- **ADR-037** — modular register fragments (the trigger config never
+- **ADR-022**: notification engine and audit-trail-immutable contract.
+- **ADR-031**: schema-declarative business logic.
+- **ADR-004**: modal isolation (the per-booking configuration UI).
+- **ADR-037**: modular register fragments (the trigger config never
   edits the monolithic register file).

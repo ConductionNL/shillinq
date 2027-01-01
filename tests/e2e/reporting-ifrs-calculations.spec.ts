@@ -47,10 +47,10 @@
  *
  * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
  *
- * @spec openspec/changes/reporting-ifrs-calculations/specs/bookkeeping-ifrs-rj-dual-gaap/spec.md
- * @spec openspec/changes/reporting-ifrs-calculations/specs/bookkeeping-pension-ias19/spec.md
- * @spec openspec/changes/reporting-ifrs-calculations/specs/bookkeeping-lease-disclosures/spec.md
- * @spec openspec/changes/reporting-ifrs-calculations/tasks.md
+ * @spec openspec/specs/bookkeeping-ifrs-rj-dual-gaap/spec.md
+ * @spec openspec/specs/bookkeeping-pension-ias19/spec.md
+ * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+ * @spec openspec/changes/archive/2026-11-24-reporting-ifrs-calculations/tasks.md
  *
  * @e2e bookkeeping-ifrs-rj-dual-gaap::an-expected-credit-loss-differs-between-the-frameworks
  * @e2e bookkeeping-pension-ias19::a-valuation-is-booked

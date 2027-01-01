@@ -120,6 +120,8 @@ final class PurchaseOrderGovernanceGuardTest extends TestCase {
 	 * blocked and no PurchaseOrder is persisted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/procurement-governance/spec.md#scenario-first-po-to-an-unqualified-supplier-is-blocked
 	 */
 	public function testFirstPoToUnqualifiedSupplierIsBlocked(): void {
 		$service = $this->buildService(data: [], qualificationPolicy: 'true', stubOut: $stub);
@@ -142,6 +144,8 @@ final class PurchaseOrderGovernanceGuardTest extends TestCase {
 	 * PurchaseOrder created.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/procurement-governance/spec.md#scenario-po-to-a-fully-qualified-supplier-proceeds
 	 */
 	public function testPoToAFullyQualifiedSupplierProceeds(): void {
 		$data = [
@@ -184,6 +188,8 @@ final class PurchaseOrderGovernanceGuardTest extends TestCase {
 	 * blocked and no PurchaseOrder is persisted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/procurement-governance/spec.md#scenario-call-off-past-the-remaining-ceiling-is-blocked
 	 */
 	public function testCallOffExceedingCeilingIsBlocked(): void {
 		$data = [
@@ -226,6 +232,8 @@ final class PurchaseOrderGovernanceGuardTest extends TestCase {
 	 * A within-ceiling call-off creates the PO and draws down the agreement.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/procurement-governance/spec.md#scenario-call-off-within-the-remaining-ceiling-draws-down
 	 */
 	public function testWithinCeilingCallOffCreatesPoAndDrawsDown(): void {
 		$data = [

@@ -115,6 +115,8 @@ missing or whose amount is non-positive.
 - **WHEN** a post is requested with an empty account or a non-positive amount
 - **THEN** no GLTransaction and no GLLine is written and the result is `posted:false`
 
+@e2e exclude covered by tests/Unit/Service/InventoryGlAdjustmentPosterTest.php::testRefusesMissingAccount (an empty credit account gives `posted:false` and no GLTransaction) and tests/Unit/Service/InventoryGlAdjustmentPosterTest.php::testRefusesNonPositiveAmount (an amount of 0 gives `posted:false` and no GLLine) (phpunit)
+
 ## Follow-up
 
 - FIFO-layer object persistence — OPTIONAL. Ledger replay is exact today; persisting cost layers as

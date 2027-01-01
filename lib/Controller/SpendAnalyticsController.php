@@ -195,7 +195,7 @@ class SpendAnalyticsController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller is a member.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function accessRefusal(string $administrationId): ?JSONResponse {
 		try {

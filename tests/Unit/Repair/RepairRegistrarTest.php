@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Repair;
 
 use OCA\Shillinq\Repair\RepairRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the registrations RepairRegistrar makes.
- *
- * @covers \OCA\Shillinq\Repair\RepairRegistrar
  */
+#[CoversClass(\OCA\Shillinq\Repair\RepairRegistrar::class)]
 final class RepairRegistrarTest extends TestCase {
 
 	/**

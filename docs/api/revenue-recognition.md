@@ -1,7 +1,7 @@
 # Revenue Recognition API
 
 **Endpoint:** `GET /index.php/apps/shillinq/api/revenue/cutoff`
-**Spec:** [`bookkeeping-ifrs15-revenue`](../../openspec/changes/bookkeeping-ifrs15-revenue/specs/bookkeeping-ifrs15-revenue/spec.md) — REQ-IFRS15-007, REQ-IFRS15-008.
+**Spec:** [`bookkeeping-ifrs15-revenue`](../../openspec/changes/bookkeeping-ifrs15-revenue/specs/bookkeeping-ifrs15-revenue/spec.md). REQ-IFRS15-007, REQ-IFRS15-008.
 **Service:** `lib/Service/RevenueCutoffService.php` (+ pure-logic
 `lib/Service/RevenueRecognitionCalculator.php`).
 **Controller:** `lib/Controller/RevenueController.php#cutoff`.
@@ -19,13 +19,13 @@ for a single administration at a given period end. Used by:
 
 The endpoint is **read-only**: it does NOT post GL transactions. The GL
 materialisation is the responsibility of the scheduled job wrapping the
-service (REQ-IFRS15-007) — that wrapper consumes this endpoint's output,
+service (REQ-IFRS15-007). That wrapper consumes this endpoint's output,
 honours the `bookkeeping-period-close` REQ-PC-004 open-period check, and posts
 the compensating GL lines.
 
 ## Authentication
 
-`#[NoAdminRequired]` controller — any authenticated Nextcloud user may call.
+`#[NoAdminRequired]` controller. Any authenticated Nextcloud user may call.
 The service is **administration-scoped** per ADR-005: the `administration_id`
 query parameter MUST refer to an administration the caller has access to. The
 controller resolves the caller from `IUserSession` and authorises the
@@ -70,8 +70,8 @@ The numbers above match the **Example 1** scenario in
 `openspec/changes/bookkeeping-ifrs15-revenue/design.md` and the integration test
 `Ifrs15RevenueIntegrationTest::testContractGroupCombination` cell totals.
 
-`400 Bad Request` — `administration_id` or `period_end` missing or malformed.
-`500 Internal Server Error` — an unexpected fetch failure; the controller
+`400 Bad Request`. `administration_id` or `period_end` missing or malformed.
+`500 Internal Server Error`. An unexpected fetch failure; the controller
 returns no stack trace (operator-safe).
 
 ## Contract lifecycle state machine
@@ -111,7 +111,7 @@ A re-estimation creates a `VariableConsiderationAdjustment` row carrying the
 prior estimate, new estimate, delta, constraint reason, and operator. The
 delta is applied via a compensating GL transaction (debit accrued-revenue /
 credit revenue on an estimate increase; reverse on a decrease). The constraint
-is applied per IFRS 15.56 — the amount entering the transaction price is
+is applied per IFRS 15.56. The amount entering the transaction price is
 limited to the amount highly probable not to reverse. See
 `RevenueRecognitionCalculator::constrainedVariable()` for the deterministic
 arithmetic.
@@ -120,13 +120,13 @@ arithmetic.
 
 The implementing cycle wires the GL writes as follows:
 
-- **Recognition event** (debit accrued-revenue / credit revenue) — fires on
+- **Recognition event** (debit accrued-revenue / credit revenue). Fires on
   `RevenueRecognitionEvent` create via the schema-level materialisation.
 - **Nightly cut-off** (debit/credit deferred-revenue or accrued-revenue
-  control accounts) — runs idempotently, REVERSE then POST.
-- **Variable-consideration re-estimation** — compensating GL transaction
+  control accounts). Runs idempotently, REVERSE then POST.
+- **Variable-consideration re-estimation**: compensating GL transaction
   with the delta amount.
-- **Contract-cost impairment** — write-down GL transaction reducing the
+- **Contract-cost impairment**: write-down GL transaction reducing the
   carried `ContractCostAsset` amount.
 
 All postings respect the T1 `BalanceGuard` invariant (debits = credits).

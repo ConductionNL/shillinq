@@ -28,17 +28,18 @@ use OCA\Shillinq\Repair\SeedInvoiceNumberSequences;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A store that ignores the administrationId filter does not leak another
  * administration's invoice numbers into this administration's series.
- *
- * @covers \OCA\Shillinq\Repair\SeedInvoiceNumberSequences
- * @uses   \OCA\Shillinq\Service\Sales\InvoiceNumberPattern
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Repair\SeedInvoiceNumberSequences::class)]
+#[UsesClass(\OCA\Shillinq\Service\Sales\InvoiceNumberPattern::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class SeedInvoiceNumberSequencesCoverageTailTest extends TestCase {
 
 	/**

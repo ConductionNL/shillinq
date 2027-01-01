@@ -21,14 +21,14 @@ This page walks the controller through the three primary operations: (1) definin
 
 1. Open **Bookkeeping → Accrual Rules** from the navigation.
 2. Click **+ New** to define a rule. Provide:
-   - **Rule name** — e.g. "Rent accrual"
-   - **Target GL account** — where the expense lands (e.g. `4001-rent`)
-   - **Contra GL account** — the accrued-expense account (e.g. `2100-accrued-rent`)
-   - **Calculation method** — pick one of `fixed-amount`, `percentage-of-revenue`, `straight-line-from-contract`, `days-elapsed-of-period`, `external-lookup`
-   - **Calculation parameters** — method-specific JSON (e.g. `{ "amountCents": 1200000 }` for a EUR 12,000 fixed accrual)
-   - **Reversal pattern** — `first-of-next-month`, `on-receipt-of-invoice`, `on-settlement`, or `none`
-   - **Frequency** — `daily`, `weekly`, or `monthly`
-   - **Lifecycle state** — set to `active` to enable evaluation
+   - **Rule name**: e.g. "Rent accrual"
+   - **Target GL account**: where the expense lands (e.g. `4001-rent`)
+   - **Contra GL account**: the accrued-expense account (e.g. `2100-accrued-rent`)
+   - **Calculation method**: pick one of `fixed-amount`, `percentage-of-revenue`, `straight-line-from-contract`, `days-elapsed-of-period`, `external-lookup`
+   - **Calculation parameters**: method-specific JSON (e.g. `{ "amountCents": 1200000 }` for a EUR 12,000 fixed accrual)
+   - **Reversal pattern**: `first-of-next-month`, `on-receipt-of-invoice`, `on-settlement`, or `none`
+   - **Frequency**: `daily`, `weekly`, or `monthly`
+   - **Lifecycle state**: set to `active` to enable evaluation
 3. Save. The rule will be picked up by the next nightly soft-close run.
 
 The seed ships five worked examples (rent, utilities, salaries, interest, depreciation) covering every calculation method and reversal pattern; use them as starting points.
@@ -46,26 +46,26 @@ curl -X POST \
 ```
 
 The response carries:
-- `status` — `completed` or `failed`
-- `postingCount` — total postings written across accruals, FX, revenue, lease
+- `status`: `completed` or `failed`
+- `postingCount`: total postings written across accruals, FX, revenue, lease
 - `accrualPostings`, `fxPostings`, `revenuePostings`, `leasePostings`, `intercompanyMatches`
-- `alerts` — list of `ContinuousCloseAlert` rows raised during the run
+- `alerts`: list of `ContinuousCloseAlert` rows raised during the run
 
 After a successful run the period transitions `open → soft-closed` in `PeriodStatus`; further regular postings are rejected by `PeriodStatusGuard::postingAllowed`, only accrual reversals and corrections pass through.
 
 ## Review flux analysis (REQ-CLS-005 / REQ-CLS-006)
 
 Open **Bookkeeping → Flux Analysis** to list the runs. Each run carries:
-- `scope` — administratie, segment, cost-centre, or consolidated
-- `comparisonBasis` — `budget`, `forecast`, `prior-period`, or `prior-year`
-- `materialityAbsoluteCents` + `materialityPercentage` — the threshold snapshot
-- `resultSummary` — `{ materialCount, autoExplainedCount, escalatedCount, totalVarianceCents }`
+- `scope`: administratie, segment, cost-centre, or consolidated
+- `comparisonBasis`: `budget`, `forecast`, `prior-period`, or `prior-year`
+- `materialityAbsoluteCents` + `materialityPercentage`: the threshold snapshot
+- `resultSummary`: `{ materialCount, autoExplainedCount, escalatedCount, totalVarianceCents }`
 
 Drill into a run to see `FluxItem` rows per GL account, ranked by absolute variance. Each row carries:
-- `materialityClassification` — `immaterial`, `material`, or `highly-material`
-- `autoExplanation` — rule-based driver decomposition string (e.g. `volume +EUR 80,000, price +EUR 60,000`)
-- `autoExplanationCoverage` — fraction of the variance covered by the drivers
-- `status` — `auto-explained`, `escalated`, or `owner-explained` once the owner has commented
+- `materialityClassification`: `immaterial`, `material`, or `highly-material`
+- `autoExplanation`: rule-based driver decomposition string (e.g. `volume +EUR 80,000, price +EUR 60,000`)
+- `autoExplanationCoverage`: fraction of the variance covered by the drivers
+- `status`: `auto-explained`, `escalated`, or `owner-explained` once the owner has commented
 
 Items with auto-coverage below 80% are routed to the GL account owner with a 24-hour SLA. SLA breaches raise a `ContinuousCloseAlert` and surface in the close-metrics dashboard.
 
@@ -98,7 +98,7 @@ Each soft-close run updates the `CloseMetrics` register for the administratie + 
 - `auditCorrectionRatio`
 - `fluxSLACompliance`
 - `unexplainedFluxItemCount`
-- `trendData` — rolling 12-period history
+- `trendData`: rolling 12-period history
 
 These KPIs power the close-quality dashboard (separate change) and are the audit-committee evidence that the close process is effective.
 
@@ -113,6 +113,6 @@ These KPIs power the close-quality dashboard (separate change) and are the audit
 
 ## Reference
 
-- REQ-CLS-001..010 — `openspec/specs/bookkeeping-continuous-close/spec.md`
-- ADR-031 — orchestration exception authorising `SoftCloseExecutor`
-- ADR-022 — audit-trail immutability on every register declared by this module
+- REQ-CLS-001..010. `openspec/specs/bookkeeping-continuous-close/spec.md`
+- ADR-031: orchestration exception authorising `SoftCloseExecutor`
+- ADR-022: audit-trail immutability on every register declared by this module

@@ -20,12 +20,15 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Service\Ledger\Booking\AdministrationVatCodeLinker;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,17 +36,16 @@ use RuntimeException;
 
 /**
  * Tests for seeding an administration from a country's legislation pack.
- *
- * @covers \OCA\Shillinq\Service\SettingsService
- * @uses   \OCA\Shillinq\Service\RegisterLocation
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder
- * @uses   \OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction
- * @uses   \OCA\Shillinq\Service\Seed\SeedImporter
- * @uses   \OCA\Shillinq\Service\Seed\SeedImport
- * @uses   \OCA\Shillinq\Service\Seed\SeedMessages
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterLocation::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder::class)]
+#[UsesClass(\OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedImporter::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedImport::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedMessages::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class SettingsServiceLegislationPackTest extends TestCase {
 
 	/**
@@ -64,10 +66,11 @@ final class SettingsServiceLegislationPackTest extends TestCase {
 	 * Build the service under test.
 	 *
 	 * @param bool $installed Whether OpenRegister is installed.
+	 * @param bool $linkFails Whether linking the VAT codes throws.
 	 *
 	 * @return SettingsService
 	 */
-	private function service(bool $installed=true): SettingsService {
+	private function service(bool $installed=true, bool $linkFails=false): SettingsService {
 		$this->objects = new LegislationPackObjectService();
 		$this->logger  = $this->createMock(LoggerInterface::class);
 
@@ -80,9 +83,18 @@ final class SettingsServiceLegislationPackTest extends TestCase {
 			static fn (string $app, string $key, string $default=''): string => ($key === 'register' ? 'books' : $default)
 		);
 
-		$objects   = $this->objects;
+		$objects = $this->objects;
+		$linker  = $this->createStub(AdministrationVatCodeLinker::class);
+		$linker->method('link')->willReturn(['linked' => 1, 'unlinked' => ['low-sales' => 'no VAT ledger carries account number 2110']]);
+		if ($linkFails === true) {
+			$linker = $this->createStub(AdministrationVatCodeLinker::class);
+			$linker->method('link')->willThrowException(new RuntimeException('no VatCode schema'));
+		}
+
 		$container = $this->createStub(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(static fn (string $id): object => $objects);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($id === AdministrationVatCodeLinker::class ? $linker : $objects)
+		);
 
 		return new SettingsService(
 			appConfig: $appConfig,
@@ -136,6 +148,7 @@ final class SettingsServiceLegislationPackTest extends TestCase {
 
 		self::assertTrue($result['success']);
 		self::assertSame('BE', $result['country']);
+		self::assertSame(['linked' => 1, 'unlinked' => ['low-sales' => 'no VAT ledger carries account number 2110']], $result['vatCodes']);
 		self::assertNotSame([], $this->objects->saved);
 		self::assertCount(1, $this->objects->patched);
 		$patch = $this->objects->patched[0];
@@ -186,6 +199,27 @@ final class SettingsServiceLegislationPackTest extends TestCase {
 		self::assertTrue($result['success']);
 
 	}//end testAFailingStampIsLoggedNotFatal()
+
+	/**
+	 * A failing VAT code link is logged; the seed still succeeds and carries no link report.
+	 *
+	 * @return void
+	 */
+	public function testAFailingVatCodeLinkIsLoggedNotFatal(): void {
+		$service = $this->service(linkFails: true);
+		$this->objects->administration = ['id' => 'uuid-adm-1', 'jurisdiction' => 'BE'];
+
+		$this->logger->expects(self::once())->method('warning')->with(
+			'Shillinq: could not link the VAT codes after seeding the chart',
+			['administrationId' => 'ADM-1', 'exception' => 'no VatCode schema']
+		);
+
+		$result = $service->seedLegislationPack(country: 'BE', administrationId: 'ADM-1');
+
+		self::assertTrue($result['success']);
+		self::assertArrayNotHasKey('vatCodes', $result);
+
+	}//end testAFailingVatCodeLinkIsLoggedNotFatal()
 
 	/**
 	 * An empty OECD schema folder is accepted and stored.

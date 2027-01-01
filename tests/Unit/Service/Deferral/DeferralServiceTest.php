@@ -30,14 +30,14 @@ use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Kernel\Exception\DeferralRefusedException;
 use OCA\Shillinq\Service\Deferral\DeferralService;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Service\Deferral\DeferralService
- * @uses   \OCA\Shillinq\Service\Deferral\DeferralPlan
- * @uses   \OCA\Shillinq\Kernel\Exception\DeferralRefusedException
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- */
+#[CoversClass(\OCA\Shillinq\Service\Deferral\DeferralService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Deferral\DeferralPlan::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\DeferralRefusedException::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class DeferralServiceTest extends TestCase {
 
 	/**

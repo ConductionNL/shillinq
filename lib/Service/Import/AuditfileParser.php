@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-6
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use XMLReader;
 /**
  * XAF 3.2 auditfile parser (REQ-AIM-003).
  *
- * @spec openspec/changes/administration-import-migration/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-6
  */
 class AuditfileParser {
 	/**
@@ -157,7 +157,7 @@ class AuditfileParser {
 	 *
 	 * @return array<string,mixed> Normalised staged structure.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-6
 	 */
 	public function parse(string $xml): array {
 		$result = $this->emptyResult();
@@ -243,7 +243,7 @@ class AuditfileParser {
 	 *
 	 * @return array<string,mixed> Normalised staged structure.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-6
 	 */
 	public function parseFile(string $path): array {
 		$result = $this->emptyResult();
