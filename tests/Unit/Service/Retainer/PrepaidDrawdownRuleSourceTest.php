@@ -22,12 +22,14 @@ namespace OCA\Shillinq\Tests\Unit\Service\Retainer;
 
 use OCA\Shillinq\Service\Retainer\PrepaidDrawdownRuleSource;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-RETN-015: the rules of a source schema come from the shipped fragment.
  */
 #[CoversClass(PrepaidDrawdownRuleSource::class)]
+#[UsesClass(\OCA\Shillinq\Service\Retainer\PrepaidDrawdownRules::class)]
 final class PrepaidDrawdownRuleSourceTest extends TestCase {
 	/**
 	 * Fragment files this test wrote, removed afterwards.

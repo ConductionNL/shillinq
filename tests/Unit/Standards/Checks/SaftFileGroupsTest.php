@@ -22,12 +22,16 @@ namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\SaftFileGroups;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each group check passes on a complete file and fails when one required field goes missing.
  */
 #[CoversClass(SaftFileGroups::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceParts::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
 final class SaftFileGroupsTest extends TestCase {
 	/**
 	 * A SAF-T file with every group filled in.

@@ -28,6 +28,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\Usage\MeterReadingImportService;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -35,6 +36,8 @@ use RuntimeException;
  * Tests the row validation, the rate plan lookup and the refusal reporting of the meter reading import.
  */
 #[CoversClass(MeterReadingImportService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Usage\MeterReadingImportRun::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class MeterReadingImportServiceTest extends TestCase {
 
 	/**

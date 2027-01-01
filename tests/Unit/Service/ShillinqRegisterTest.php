@@ -29,12 +29,14 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\ShillinqRegister;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * slug() and schema() on a configured and an unconfigured register.
  */
 #[CoversClass(ShillinqRegister::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class ShillinqRegisterTest extends TestCase {
 
 	/**

@@ -24,12 +24,14 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\FifoIssueAllocation;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The cost of goods sold is taken from the oldest lots, and what is left stays a lot.
  */
 #[CoversClass(FifoIssueAllocation::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 class FifoIssueAllocationTest extends TestCase {
 
 	/**

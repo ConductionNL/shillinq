@@ -29,6 +29,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Ledger\Booking\BookingConfiguration;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(BookingConfiguration::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\AccountLedgers::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\VatCodeTable::class)]
 final class BookingConfigurationTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -36,6 +37,9 @@ use Psr\Log\NullLogger;
  * algorithm and score.
  */
 #[CoversClass(ReconciliationMatchToReportListener::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class ReconciliationMatchT4StampTest extends TestCase {
 
 	/**

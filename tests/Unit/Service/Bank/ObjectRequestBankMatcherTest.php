@@ -35,6 +35,7 @@ use OCA\Shillinq\Service\PaymentSettlementService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,6 +44,9 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/object-payment-requests/spec.md
  */
 #[CoversClass(ObjectRequestBankMatcher::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentRequestFinder::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentSettlementService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ObjectRequestBankMatcherTest extends TestCase {
 
 	/**

@@ -26,6 +26,7 @@ use OCA\Shillinq\Lifecycle\LedgerPostingRegistration;
 use OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * Tests that every posting guard tag is registered as a guard adapter.
  */
 #[CoversClass(LedgerPostingRegistration::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter::class)]
 class LedgerPostingRegistrationTest extends TestCase {
 
 	/**
