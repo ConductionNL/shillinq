@@ -48,14 +48,14 @@ function windowOf(page, fallback) {
  * The klantbeeld the timeline reads, with the rows gathered so far.
  *
  * @param {object|null} first The first page as the endpoint answered it.
- * @param {Array} rows The rows gathered so far.
- * @param {object} window The window of the last page.
+ * @param {{rows: Array, window: object}} gathered The rows so far and the window of the last page.
  * @return {object|null}
  */
-function klantbeeldOf(first, rows, window) {
+function klantbeeldOf(first, gathered) {
 	if (!first) {
 		return null
 	}
+	const { rows, window } = gathered
 	const empty = rows.length === 0 && window.unavailable !== true
 	return { ...first, ...window, transactions: rows, empty }
 }
@@ -103,11 +103,10 @@ export default {
 				contact: this.contact,
 				contactError: this.contactError,
 				notLinkedToPipelinq: this.notLinkedToPipelinq,
-				klantbeeld: klantbeeldOf(
-					this.klantbeeld,
-					this.transactions,
-					this.window,
-				),
+				klantbeeld: klantbeeldOf(this.klantbeeld, {
+					rows: this.transactions,
+					window: this.window,
+				}),
 			}
 		},
 
