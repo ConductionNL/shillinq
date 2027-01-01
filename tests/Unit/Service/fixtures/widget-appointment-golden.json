@@ -93,6 +93,18 @@
                     "limit": 1
                 },
                 "rbac": false
+            },
+            {
+                "register": "books",
+                "schema": "CancellationPolicy",
+                "config": {
+                    "filters": {
+                        "administrationId": "adm-1",
+                        "lifecycleState": "active"
+                    },
+                    "limit": 1
+                },
+                "rbac": false
             }
         ],
         "saved": [
@@ -110,7 +122,19 @@
                     "customerEmail": "Jan@Example.org",
                     "customerPhone": "+31612345678",
                     "notes": "Graag bij de ingang",
-                    "source": "widget"
+                    "source": "widget",
+                    "appliedPolicy": {
+                        "policyId": "pol-1",
+                        "minNoticeDays": 2,
+                        "lateFeeBrackets": [
+                            {
+                                "daysBeforeStart": 2,
+                                "percentage": 50
+                            }
+                        ],
+                        "noShowFee": 100,
+                        "refundPolicy": "original_method"
+                    }
                 },
                 "register": "books",
                 "schema": "Appointment",
@@ -143,6 +167,18 @@
                     "limit": 1
                 },
                 "rbac": false
+            },
+            {
+                "register": "books",
+                "schema": "CancellationPolicy",
+                "config": {
+                    "filters": {
+                        "administrationId": "adm-1",
+                        "lifecycleState": "active"
+                    },
+                    "limit": 1
+                },
+                "rbac": false
             }
         ],
         "saved": [
@@ -160,7 +196,19 @@
                     "customerEmail": "Jan@Example.org",
                     "customerPhone": "+31612345678",
                     "notes": "Graag bij de ingang",
-                    "source": "widget"
+                    "source": "widget",
+                    "appliedPolicy": {
+                        "policyId": "pol-1",
+                        "minNoticeDays": 2,
+                        "lateFeeBrackets": [
+                            {
+                                "daysBeforeStart": 2,
+                                "percentage": 50
+                            }
+                        ],
+                        "noShowFee": 100,
+                        "refundPolicy": "original_method"
+                    }
                 },
                 "register": "books",
                 "schema": "Appointment",
@@ -217,6 +265,18 @@
                     "limit": 1
                 },
                 "rbac": false
+            },
+            {
+                "register": "books",
+                "schema": "CancellationPolicy",
+                "config": {
+                    "filters": {
+                        "administrationId": "adm-1",
+                        "lifecycleState": "active"
+                    },
+                    "limit": 1
+                },
+                "rbac": false
             }
         ],
         "saved": [
@@ -234,7 +294,19 @@
                     "customerEmail": "Jan@Example.org",
                     "customerPhone": null,
                     "notes": null,
-                    "source": "widget"
+                    "source": "widget",
+                    "appliedPolicy": {
+                        "policyId": "pol-1",
+                        "minNoticeDays": 2,
+                        "lateFeeBrackets": [
+                            {
+                                "daysBeforeStart": 2,
+                                "percentage": 50
+                            }
+                        ],
+                        "noShowFee": 100,
+                        "refundPolicy": "original_method"
+                    }
                 },
                 "register": "books",
                 "schema": "Appointment",
@@ -351,6 +423,18 @@
                     "limit": 1
                 },
                 "rbac": false
+            },
+            {
+                "register": "books",
+                "schema": "CancellationPolicy",
+                "config": {
+                    "filters": {
+                        "administrationId": "adm-1",
+                        "lifecycleState": "active"
+                    },
+                    "limit": 1
+                },
+                "rbac": false
             }
         ],
         "saved": [
@@ -368,7 +452,19 @@
                     "customerEmail": "Jan@Example.org",
                     "customerPhone": "+31612345678",
                     "notes": "  Graag  ",
-                    "source": "widget"
+                    "source": "widget",
+                    "appliedPolicy": {
+                        "policyId": "pol-1",
+                        "minNoticeDays": 2,
+                        "lateFeeBrackets": [
+                            {
+                                "daysBeforeStart": 2,
+                                "percentage": 50
+                            }
+                        ],
+                        "noShowFee": 100,
+                        "refundPolicy": "original_method"
+                    }
                 },
                 "register": "books",
                 "schema": "Appointment",
@@ -401,6 +497,18 @@
                     "limit": 1
                 },
                 "rbac": false
+            },
+            {
+                "register": "books",
+                "schema": "CancellationPolicy",
+                "config": {
+                    "filters": {
+                        "administrationId": "adm-1",
+                        "lifecycleState": "active"
+                    },
+                    "limit": 1
+                },
+                "rbac": false
             }
         ],
         "saved": [
@@ -418,7 +526,19 @@
                     "customerEmail": "Jan@Example.org",
                     "customerPhone": "+31612345678",
                     "notes": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
-                    "source": "widget"
+                    "source": "widget",
+                    "appliedPolicy": {
+                        "policyId": "pol-1",
+                        "minNoticeDays": 2,
+                        "lateFeeBrackets": [
+                            {
+                                "daysBeforeStart": 2,
+                                "percentage": 50
+                            }
+                        ],
+                        "noShowFee": 100,
+                        "refundPolicy": "original_method"
+                    }
                 },
                 "register": "books",
                 "schema": "Appointment",
@@ -461,6 +581,18 @@
                     "limit": 1
                 },
                 "rbac": false
+            },
+            {
+                "register": "books",
+                "schema": "CancellationPolicy",
+                "config": {
+                    "filters": {
+                        "administrationId": "adm-1",
+                        "lifecycleState": "active"
+                    },
+                    "limit": 1
+                },
+                "rbac": false
             }
         ],
         "saved": [
@@ -478,7 +610,19 @@
                     "customerEmail": "Jan@Example.org",
                     "customerPhone": "+31612345678",
                     "notes": "Graag bij de ingang",
-                    "source": "widget"
+                    "source": "widget",
+                    "appliedPolicy": {
+                        "policyId": "pol-1",
+                        "minNoticeDays": 2,
+                        "lateFeeBrackets": [
+                            {
+                                "daysBeforeStart": 2,
+                                "percentage": 50
+                            }
+                        ],
+                        "noShowFee": 100,
+                        "refundPolicy": "original_method"
+                    }
                 },
                 "register": "books",
                 "schema": "Appointment",
@@ -507,6 +651,18 @@
                     "limit": 1
                 },
                 "rbac": false
+            },
+            {
+                "register": "books",
+                "schema": "CancellationPolicy",
+                "config": {
+                    "filters": {
+                        "administrationId": "adm-1",
+                        "lifecycleState": "active"
+                    },
+                    "limit": 1
+                },
+                "rbac": false
             }
         ],
         "saved": [
@@ -524,7 +680,19 @@
                     "customerEmail": "Jan@Example.org",
                     "customerPhone": "+31612345678",
                     "notes": "Graag bij de ingang",
-                    "source": "widget"
+                    "source": "widget",
+                    "appliedPolicy": {
+                        "policyId": "pol-1",
+                        "minNoticeDays": 2,
+                        "lateFeeBrackets": [
+                            {
+                                "daysBeforeStart": 2,
+                                "percentage": 50
+                            }
+                        ],
+                        "noShowFee": 100,
+                        "refundPolicy": "original_method"
+                    }
                 },
                 "register": "books",
                 "schema": "Appointment",
@@ -558,6 +726,18 @@
                     "limit": 1
                 },
                 "rbac": false
+            },
+            {
+                "register": "books",
+                "schema": "CancellationPolicy",
+                "config": {
+                    "filters": {
+                        "administrationId": "adm-1",
+                        "lifecycleState": "active"
+                    },
+                    "limit": 1
+                },
+                "rbac": false
             }
         ],
         "saved": [
@@ -575,7 +755,19 @@
                     "customerEmail": "Jan@Example.org",
                     "customerPhone": "+31612345678",
                     "notes": "Graag bij de ingang",
-                    "source": "widget"
+                    "source": "widget",
+                    "appliedPolicy": {
+                        "policyId": "pol-1",
+                        "minNoticeDays": 2,
+                        "lateFeeBrackets": [
+                            {
+                                "daysBeforeStart": 2,
+                                "percentage": 50
+                            }
+                        ],
+                        "noShowFee": 100,
+                        "refundPolicy": "original_method"
+                    }
                 },
                 "register": "books",
                 "schema": "Appointment",
@@ -608,6 +800,18 @@
                     "limit": 1
                 },
                 "rbac": false
+            },
+            {
+                "register": "books",
+                "schema": "CancellationPolicy",
+                "config": {
+                    "filters": {
+                        "administrationId": "adm-1",
+                        "lifecycleState": "active"
+                    },
+                    "limit": 1
+                },
+                "rbac": false
             }
         ],
         "saved": [
@@ -625,7 +829,19 @@
                     "customerEmail": "Jan@Example.org",
                     "customerPhone": "+31612345678",
                     "notes": "Graag bij de ingang",
-                    "source": "widget"
+                    "source": "widget",
+                    "appliedPolicy": {
+                        "policyId": "pol-1",
+                        "minNoticeDays": 2,
+                        "lateFeeBrackets": [
+                            {
+                                "daysBeforeStart": 2,
+                                "percentage": 50
+                            }
+                        ],
+                        "noShowFee": 100,
+                        "refundPolicy": "original_method"
+                    }
                 },
                 "register": "books",
                 "schema": "Appointment",

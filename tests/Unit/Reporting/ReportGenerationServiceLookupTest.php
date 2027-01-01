@@ -169,6 +169,42 @@ final class FixedTrialBalanceGenerator implements ReportGeneratorInterface {
 /**
  * A logger that keeps the warnings.
  */
+/**
+ * A general-ledger generator with a fixed answer, for the discovery test.
+ */
+final class FixedGeneralLedgerGenerator implements ReportGeneratorInterface {
+
+	/**
+	 * @var list<string> The formats asked for.
+	 */
+	public array $formats = [];
+
+	/**
+	 * @return string
+	 */
+	public static function reportType(): string {
+		return 'general-ledger';
+	}//end reportType()
+
+	/**
+	 * @return list<string>
+	 */
+	public static function supportedFormats(): array {
+		return ['csv'];
+	}//end supportedFormats()
+
+	/**
+	 * @param array<string, mixed> $context The request.
+	 * @param string               $format  The format.
+	 *
+	 * @return GeneratedFile
+	 */
+	public function generate(array $context, string $format): GeneratedFile {
+		$this->formats[] = $format;
+		return new GeneratedFile('grootboek.' . $format, 'text/csv', $format, 'a;b');
+	}//end generate()
+}//end class
+
 final class LookupWarnings extends AbstractLogger {
 
 	/**
@@ -194,6 +230,7 @@ final class LookupWarnings extends AbstractLogger {
 #[CoversClass(\OCA\Shillinq\Reporting\ReportGenerationService::class)]
 #[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
 #[UsesClass(\OCA\Shillinq\Reporting\ReportCatalogue::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\EngineTemplateReport::class)]
 #[UsesClass(\OCA\Shillinq\Reporting\SystemTagAssigner::class)]
 #[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStore::class)]
 #[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreLog::class)]
@@ -357,13 +394,13 @@ final class ReportGenerationServiceLookupTest extends TestCase {
 	}//end testWithoutAnObjectServiceTheRecordIsAnsweredUnsaved()
 
 	public function testTheGeneratorsAreDiscoveredOnceThroughTheContainer(): void {
-		$generator = new FixedTrialBalanceGenerator();
+		$generator = new FixedGeneralLedgerGenerator();
 		$asked     = [];
-		$classes   = ['\\OCA\\Shillinq\\Reporting\\Generator\\TrialBalanceReportGenerator' => $generator];
+		$classes   = ['\\OCA\\Shillinq\\Reporting\\Generator\\GeneralLedgerReportGenerator' => $generator];
 		$service   = $this->service($this->container(new FakeLookupObjectService(), $classes, $asked), null, null, null);
 
-		$service->generate('trial-balance', '2026', 'adm-1', 'csv');
-		$service->generate('trial-balance', '2027', 'adm-1', 'csv');
+		$service->generate('general-ledger', '2026', 'adm-1', 'csv');
+		$service->generate('general-ledger', '2027', 'adm-1', 'csv');
 
 		$this->assertSame(['csv', 'csv'], $generator->formats);
 		$generators = array_values(array_filter($asked, static fn (string $id): bool => str_contains($id, '\\Generator\\')));

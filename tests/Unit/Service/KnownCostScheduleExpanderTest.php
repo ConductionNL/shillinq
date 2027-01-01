@@ -132,6 +132,31 @@ final class KnownCostScheduleExpanderTest extends TestCase {
 	}//end testIndefiniteValidToNeverTerminates()
 
 	/**
+	 * Monthly rent of EUR 850 on day 1, valid from 2024-09-01 and open ended,
+	 * is booked in full in every month of 2026, May and June included.
+	 *
+	 * @return void
+	 */
+	public function testMonthlyRentOnDayOneBooksEveryMonthOfTheYear(): void {
+		$recurring = [
+			'standardAmount' => 850.0,
+			'indexationRule' => 'FIXED',
+			'validFrom' => '2024-09-01',
+			'frequency' => 'MONTHLY',
+			'dagFromMonth' => 1,
+		];
+
+		$result = $this->expander->expand($recurring, 2026);
+
+		self::assertSame('amounts', $result['kind']);
+		self::assertCount(12, $result['monthlyCents']);
+		foreach ($result['monthlyCents'] as $monthKey => $cents) {
+			self::assertSame(85000, $cents, "month {$monthKey}");
+		}
+
+	}//end testMonthlyRentOnDayOneBooksEveryMonthOfTheYear()
+
+	/**
 	 * A cost starting mid-year is budgeted only from its start month
 	 * (REQ-BKC-006).
 	 *

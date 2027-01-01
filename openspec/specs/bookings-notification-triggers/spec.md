@@ -60,10 +60,14 @@ Each trigger type MUST carry an event payload containing:
 @e2e exclude covered in part by tests/Unit/Listener/BookingEventListenerRoutingTest.php::testARemovedBookingFiresTheCancelledTrigger (phpunit): a deleted booking object is routed as `cancelled`; cancellation by status change is not mapped by the listener
 
 #### Scenario: booking.reminder event fires on schedule
+@e2e exclude covered in part by tests/Unit/BackgroundJob/BookingReminderJobGoldenTest.php::testWindowsQueriesAndEvents (phpunit): the job queries the 24 hour window and fires `reminder` with `hoursUntilEvent` 24.0; the 09:00 to 10:00 times in the scenario are 25 hours apart, so only the 24 hour window itself is proven
 
-- **GIVEN** a booking scheduled for 2026-06-01 10:00
-- **WHEN** the background job runs at 2026-05-31 09:00 (24 hours before)
+- **GIVEN** a confirmed booking scheduled for 2026-06-01 10:00
+- **WHEN** the background job runs at 2026-05-31 10:00 (24 hours before)
 - **THEN** the `booking.reminder` event MUST be emitted with `hoursUntilEvent: 24`
+- **AND** a run at 2026-05-31 09:00 (25 hours before) MUST NOT emit a reminder for it, because the 24-hour window reads bookings 23.5 to 24.5 hours ahead
+
+@e2e exclude covered by tests/Unit/BackgroundJob/BookingReminderJobGoldenTest.php::testWindowsQueriesAndEvents (phpunit)
 
 ### REQ-BNT-002: Notification templates SHALL support variable substitution for booking context
 

@@ -25,6 +25,7 @@ register is exposed through OpenRegister's generic CRUD HTTP surface;
 shillinq adds no per-app endpoint.
 
 #### Scenario: Operator inspects the chart of accounts via the OpenRegister API
+@e2e exclude covered in part by tests/Unit/Scenario/ChartOfAccountsReadPathScenarioTest.php::testNoShillinqSideAccountListPathExists (phpunit): shillinq has no account controller, service, mapper or list route, so the list is OpenRegister's; the seeded records and the pagination are OpenRegister's behaviour and are not asserted here
 
 
 - **GIVEN** shillinq is installed and the repair step has seeded the
