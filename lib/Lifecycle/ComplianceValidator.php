@@ -120,7 +120,11 @@ class ComplianceValidator {
 		$results = [];
 		foreach ($this->activeRules(administrationId: ($account['administrationId'] ?? '')) as $rule) {
 			$passed    = $this->evaluateRule(rule: $rule, account: $account);
-			$outcome   = ['status' => self::statusOf(passed: $passed), 'evaluatedAt' => $evaluatedAt];
+			$outcome   = [
+				'status'      => self::statusOf(passed: $passed),
+				'evaluatedAt' => $evaluatedAt,
+				'reason'      => self::reasonOf(rule: $rule, passed: $passed),
+			];
 			$results[] = (self::summaryOf(rule: $rule) + $outcome);
 		}
 
@@ -141,6 +145,27 @@ class ComplianceValidator {
 			'severity' => ($rule['severity'] ?? 'blocking'),
 		];
 	}//end summaryOf()
+
+	/**
+	 * Why a rule failed, for the report; null when it passed.
+	 *
+	 * @param array<string, mixed> $rule   The BankingRule.
+	 * @param bool                 $passed Whether the rule passed.
+	 *
+	 * @return string|null The reason, or null for a pass.
+	 */
+	private static function reasonOf(array $rule, bool $passed): ?string {
+		if ($passed === true) {
+			return null;
+		}
+
+		return match ($rule['ruleType'] ?? '') {
+			'iban-format' => 'The account IBAN does not match the pattern of the rule.',
+			'approval-required' => 'The account does not have the approval the rule requires.',
+			'segregation' => 'Another treasury account in the administration has the same IBAN.',
+			default => 'This rule type has no check yet, so it fails.',
+		};
+	}//end reasonOf()
 
 	/**
 	 * The report word for a rule outcome.

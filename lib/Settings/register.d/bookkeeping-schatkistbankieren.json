@@ -400,7 +400,7 @@
         "icon": "FileChartOutline",
         "version": "0.1.0",
         "title": "Compliance Report",
-        "description": "Periodic compliance snapshot for schatkistbankieren reporting. ComplianceScore + criteriaResults are declarative calculations (x-openregister-calculations): weighted rule-match aggregation against the BankingRule register. Status follows draft → reviewed → approved-for-export → exported. Optional regulatoryExportFormat + regulatoryExportUri capture the docudesk handover. NO ComplianceReportService.php / ComplianceScoringService.php / ReportGeneratorService.php is shipped. Scoring is a calculation, not a service.",
+        "description": "Periodic compliance snapshot for schatkistbankieren reporting. complianceScore + criteriaResults are written by CreateComplianceReportAction on activation, from ComplianceValidator (a rule result depends on the account, so it cannot be a declared calculation). Status follows draft → reviewed → approved-for-export → exported. Optional regulatoryExportFormat + regulatoryExportUri capture the docudesk handover. NO ComplianceReportService.php / ComplianceScoringService.php / ReportGeneratorService.php is shipped. Scoring is a calculation, not a service.",
         "x-schema-org": "schema:Report",
         "x-spec": "openspec/changes/bookkeeping-schatkistbankieren/specs/bookkeeping-schatkistbankieren/spec.md",
         "type": "object",
@@ -444,7 +444,7 @@
           },
           "complianceScore": {
             "type": "number",
-            "description": "Automated score (0-100) from weighted BankingRule criteria match: declarative x-openregister-calculations output.",
+            "description": "Share of the active BankingRules the account passed, 0-100. Written by CreateComplianceReportAction on activation.",
             "minimum": 0,
             "maximum": 100,
             "example": 80,
@@ -452,7 +452,7 @@
           },
           "criteriaResults": {
             "type": "array",
-            "description": "Per-rule evaluation result. Each entry: { ruleNumber, ruleType, severity, status: pass|fail, evaluatedAt }. Declarative x-openregister-calculations output.",
+            "description": "Per-rule evaluation result. Each entry: { ruleNumber, ruleType, severity, status: pass|fail, evaluatedAt, reason }; reason says why a rule failed and is null when it passed. Written by CreateComplianceReportAction on activation.",
             "items": {
               "type": "object"
             },
@@ -462,21 +462,24 @@
                 "ruleType": "iban-format",
                 "severity": "blocking",
                 "status": "pass",
-                "evaluatedAt": "2026-04-01T09:00:00+02:00"
+                "evaluatedAt": "2026-04-01T09:00:00+02:00",
+                "reason": null
               },
               {
                 "ruleNumber": "rule-segregation",
                 "ruleType": "segregation",
                 "severity": "blocking",
                 "status": "pass",
-                "evaluatedAt": "2026-04-01T09:00:00+02:00"
+                "evaluatedAt": "2026-04-01T09:00:00+02:00",
+                "reason": null
               },
               {
                 "ruleNumber": "rule-approval-required",
                 "ruleType": "approval-required",
                 "severity": "blocking",
                 "status": "pass",
-                "evaluatedAt": "2026-04-01T09:00:00+02:00"
+                "evaluatedAt": "2026-04-01T09:00:00+02:00",
+                "reason": null
               }
             ],
             "title": "Criteria Results"
@@ -518,36 +521,6 @@
             "description": "FK to administration.",
             "example": "adm-1",
             "title": "Administration ID"
-          }
-        },
-        "x-openregister-calculations": {
-          "complianceScore": {
-            "description": "Weighted rule-match aggregation: sums the per-rule weight contribution of every PASSING BankingRule (where isActive=true AND administrationId=@self.administrationId), scaled to 0-100. With N active rules each rule contributes 100/N points on pass and 0 on fail (uniform weighting baseline). Operator-configurable per-rule weight overrides are out of scope for the T2 baseline.",
-            "target": "complianceScore",
-            "source": "BankingRule",
-            "filter": {
-              "administrationId": "@self.administrationId",
-              "isActive": true
-            },
-            "operation": "weighted_pass_ratio",
-            "expression": "100 * (count(rules where status=pass) / count(rules where isActive=true))"
-          },
-          "criteriaResults": {
-            "description": "Per-rule evaluation status array: one entry per active BankingRule with { ruleNumber, ruleType, severity, status: pass|fail, evaluatedAt }. Evaluator: each ruleType maps to the rule's evaluationCriteria payload applied to the associated TreasuryAccount(s) for the period.",
-            "target": "criteriaResults",
-            "source": "BankingRule",
-            "filter": {
-              "administrationId": "@self.administrationId",
-              "isActive": true
-            },
-            "operation": "evaluate_each",
-            "itemShape": {
-              "ruleNumber": "BankingRule.ruleNumber",
-              "ruleType": "BankingRule.ruleType",
-              "severity": "BankingRule.severity",
-              "status": "<evaluator>",
-              "evaluatedAt": "@self.generatedAt"
-            }
           }
         },
         "x-openregister-aggregations": {

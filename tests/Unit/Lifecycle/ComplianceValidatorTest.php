@@ -464,6 +464,7 @@ class ComplianceValidatorTest extends TestCase {
 					'severity' => 'advisory',
 					'status' => 'pass',
 					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+					'reason' => null,
 				],
 				[
 					'ruleNumber' => 'rule-foreign-iban',
@@ -471,6 +472,7 @@ class ComplianceValidatorTest extends TestCase {
 					'severity' => 'blocking',
 					'status' => 'fail',
 					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+					'reason' => 'The account IBAN does not match the pattern of the rule.',
 				],
 			],
 			actual: $results
