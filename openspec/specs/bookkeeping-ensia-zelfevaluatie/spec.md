@@ -101,6 +101,7 @@ wijziging-gevraagd MUST block cycle advance to `college-akkoord`.
   visible in their notification and worklist.
 
 #### Scenario: Unresolved wijziging blocks college-akkoord transition
+@e2e exclude covered in part by tests/Unit/Lifecycle/ENSIAValidationGuardTest.php::testCollegeAkkoordBlockedWhenUnresolvedWijzigingExists (phpunit: a cycle with one question in `wijziging-gevraagd` is refused the `college-akkoord` transition). Not asserted: the error text with the count of questions
 
 - **GIVEN** a cycle with one question still in `peerReviewStatus: "wijziging-gevraagd"`
 - **WHEN** the procesEigenaar attempts to advance cycle to `college-akkoord`

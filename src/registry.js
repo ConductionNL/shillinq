@@ -327,10 +327,6 @@ const PaymentRunReconcileModal = lazyComponent(
 	() => import('./modals/PaymentRunReconcileModal.vue'),
 	'PaymentRunReconcileModal',
 )
-const PeriodCloseDetail = lazyComponent(
-	() => import('./components/period-close/PeriodCloseDetail.vue'),
-	'PeriodCloseDetail',
-)
 const PickPage = lazyComponent(
 	() => import('./views/inventory/PickPage.vue'),
 	'PickPage',
@@ -435,25 +431,6 @@ const WbsoChartOfAccountsView = lazyComponent(
 	() => import('./views/bookkeeping/ChartOfAccountsView.vue'),
 	'WbsoChartOfAccountsView',
 )
-const WbsoDocumentsView = lazyComponent(
-	() => import('./views/bookkeeping/DocumentsView.vue'),
-	'WbsoDocumentsView',
-)
-const WbsoTransactionsView = lazyComponent(
-	() => import('./views/bookkeeping/TransactionsView.vue'),
-	'WbsoTransactionsView',
-)
-// bookkeeping-period-close (REQ-PC-005, REQ-PC-006, REQ-PC-007 / Task 9 + 10):
-// the PeriodCloseDetail page composes the FiscalPeriod metadata header, the
-// close-task checklist (AP / AR / bank / expense claims) with inline
-// close-assistant flags, the four lifecycle action buttons (Start close /
-// Close period / Reopen / Lock for audit) and the reopen-history audit
-// trail. The reopen flow is gated behind an isolated ReopenPeriodDialog
-// (modal isolation per hydra gate-13) that captures the mandatory
-// closeReason. Neither the lifecycle action ribbon, the bespoke AI-flag
-// pill renderer nor the reopen-history timeline fit the built-in
-// declarative `detail` page type — so the page is registered as a
-// kind:"page" custom component per ADR-024 / ADR-036.
 // bookkeeping-purchase-order-3way slice 02 (REQ-PO3W-001): the create form
 // previews the server-determined approval chain as the line total changes
 // and POSTs the normalised payload to /api/purchase-orders; the detail
@@ -695,14 +672,11 @@ export default {
 
 	// bookkeeping-wbso-sno-administratie foundation views.
 	WbsoChartOfAccountsView: { kind: 'page', component: WbsoChartOfAccountsView },
-	WbsoTransactionsView: { kind: 'page', component: WbsoTransactionsView },
-	WbsoDocumentsView: { kind: 'page', component: WbsoDocumentsView },
 
 	// bookings-self-service-widget admin (REQ-WSW-009).
 	BookingWidgetKeys: { kind: 'page', component: BookingWidgetKeys },
 
 	// bookkeeping-period-close detail page (REQ-PC-005, REQ-PC-006).
-	PeriodCloseDetail: { kind: 'page', component: PeriodCloseDetail },
 
 	// add-shillinq-multi-currency Task 14: FxRates admin overlay (cron status).
 
