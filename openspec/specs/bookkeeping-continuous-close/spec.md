@@ -408,6 +408,7 @@ creation it SHALL post one journal entry moving the full amount from the
 result account to the balance account.
 
 #### Scenario: A bookkeeper spreads an annual licence
+@e2e exclude covered by tests/Unit/Service/Deferral/DeferralServiceTest.php::testSpreadingTheLicenceStoresTwelveReleasesAndPostsTheOpeningEntry (phpunit): a EUR 1,200 licence stores twelve releases of EUR 100 and posts the opening entry that moves EUR 1,200 from 4300 to 1900; the schedule preview on screen is covered by testPreviewWritesNothing
 
 - GIVEN a posted purchase invoice line of EUR 1,200 on 4300 for service period 2026-01-01 to 2026-12-31
 - WHEN the bookkeeper chooses Spread over periods on that line with balance account 1900
@@ -422,6 +423,7 @@ the schedule to completed when the last release posts. The releases MUST
 add up to the schedule total exactly.
 
 #### Scenario: January's share is released after January ends
+@e2e exclude covered by tests/Unit/Service/Deferral/DeferralServiceTest.php::testJanuarysShareIsReleasedAfterJanuaryEndsAndASecondRunWritesNothing (phpunit): the run of 2026-02-01 posts EUR 100 from 1900 to 4300 dated in period 2026-01, and a second run the same night writes nothing
 
 - GIVEN the licence schedule and the nightly run of 2026-02-01
 - WHEN the run completes
@@ -436,6 +438,7 @@ at the start of the next period when the rule's `reversalPattern` asks for
 one.
 
 #### Scenario: The energy accrual reaches the ledger
+@e2e exclude covered by tests/Unit/Service/Accrual/AccrualBookingTest.php::testTheEnergyAccrualReachesTheLedgerOncePerPeriodAndOctobersFirstRunReversesIt (phpunit): the September run posts EUR 350 debit on 4010 and credit on 1920 once across two runs, and October's first run posts the reversal
 
 - GIVEN the active rule Energie of EUR 350 per month
 - WHEN the nightly run closes September

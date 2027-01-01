@@ -125,6 +125,8 @@ The `InventoryValuation` snapshot MUST be updated after every movement:
 - **THEN** the `InventoryValuation` record and COGS posting MUST NOT be
   duplicated; the engine MUST detect prior processing and skip.
 
+@e2e exclude covered by tests/Unit/Service/FifoValuationServiceTest.php::testAProcessedIssueTriggeredAgainIsNotDuplicated (phpunit)
+
 ### Requirement: REQ-INV-004: The system SHALL compute moving-average valuation on each inbound receipt
 
 The system SHALL satisfy this requirement: The system SHALL compute moving-average valuation on each inbound receipt.

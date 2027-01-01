@@ -65,6 +65,7 @@ payload, the validation, dry-run and posting reports, `postingRefs`, an
 `idempotencyKey`, the mapping profile and the owner.
 
 #### Scenario: A batch points at the user's file
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/ImportBatchSourceFileScenarioTest.php::testABatchReferencesTheFileAndStoresNoCopy (phpunit) — a source file of an `ImportBatch` is a Nextcloud Files path (and file id) with no property that holds the file, and a batch starts as a draft. Not asserted: that starting an import from the Files UI creates the batch -->
 
 - GIVEN an auditfile in the administrator's Files
 - WHEN they start an import with it

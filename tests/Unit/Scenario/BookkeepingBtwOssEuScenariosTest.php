@@ -33,7 +33,9 @@ use OCA\Shillinq\Guard\OssThresholdGuard;
 use OCA\Shillinq\Service\OssRateResolver;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -212,4 +214,27 @@ final class BookkeepingBtwOssEuScenariosTest extends TestCase {
 		self::assertTrue($guard->canDeregister(registration: $voluntary, onDate: '2029-01-01'));
 		self::assertTrue($guard->canDeregister(registration: ['voluntaryBelowThreshold' => false], onDate: '2026-08-15'));
 	}//end testVoluntaryRegistrationCannotBeDisabledMidBinding()
+
+	/**
+	 * Scenario: Payloads retained for ten years. A return submitted on 2026-06-30 keeps its XML and CSV on the record
+	 * until 2036-06-30: the schema holds both payloads and its lifecycle declares the ten year retention.
+	 *
+	 * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md#scenario-payloads-retained-for-ten-years
+	 *
+	 * @return void
+	 */
+	public function testPayloadsAreKeptOnTheReturnForTenYears(): void {
+		RegisterSchema::schema(slug: 'OssReturn');
+		$schema = (new ReflectionProperty(RegisterSchema::class, 'register'))->getValue()['components']['schemas']['OssReturn'];
+
+		self::assertSame('string', $schema['properties']['xmlPayload']['type']);
+		self::assertSame('string', $schema['properties']['csvPayload']['type']);
+
+		$retention = $schema['x-openregister-lifecycle']['retention'];
+		self::assertSame('bewaarplicht', $retention['rule']);
+		self::assertSame('P10Y', $retention['period']);
+
+		$until = (new \DateTimeImmutable('2026-06-30'))->add(new \DateInterval($retention['period']));
+		self::assertSame('2036-06-30', $until->format('Y-m-d'));
+	}//end testPayloadsAreKeptOnTheReturnForTenYears()
 }//end class

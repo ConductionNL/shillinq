@@ -494,6 +494,8 @@ MUST be refused for an invoice with a line linked to a purchase order.
 
 #### Scenario: An order-backed invoice keeps the three-way match
 
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceBookingGuardTest.php::testAnOrderLinkedLineIsRefused (phpunit)
+
 - GIVEN a received invoice whose line links to purchase order PO-2026-031
 - WHEN the bookkeeper presses Book without order
 - THEN the transition is refused with a message naming PO-2026-031 and the three-way match
@@ -512,6 +514,20 @@ MUST be refused for an invoice with a line linked to a purchase order.
 - GIVEN a payee in lifecycle state active
 - WHEN the invoice is submitted to the three-way match
 - THEN the guard lets it through as before
+
+#### Scenario: A blocked payee's match exception is not approved by hand
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceExceptionApprovalPayeeTest.php::testABlockedPayeesExceptionIsNotApprovedByHand (phpunit): the guard refuses approveException for a blocked payee, also under the acceptance grant
+
+- GIVEN an invoice in state exception whose payee is in lifecycle state blocked
+- WHEN the bookkeeper presses Handmatig goedkeuren (approveException)
+- THEN the transition is refused with the blocked-payee message, naming the recorded reason when there is one
+
+#### Scenario: An active payee's match exception is approved as before
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceExceptionApprovalPayeeTest.php::testAnActivePayeesExceptionIsDecidedByTheGrantAsBefore (phpunit): the guard leaves the decision to the acceptance grant
+
+- GIVEN an invoice in state exception whose payee is active
+- WHEN the bookkeeper approves it by hand
+- THEN the exception approval rules decide, as before
 
 ### Requirement: A duplicate invoice number is flagged however the invoice arrived (REQ-PSII-003)
 

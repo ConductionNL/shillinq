@@ -227,6 +227,8 @@ Per ADR-022 and the `bookkeeping-document-attachment-integration` contract:
 - **WHEN** scanned for upload endpoints, blob columns, or an attachment register introduced by this change
 - **THEN** none MUST exist; only file references are stored
 
+@e2e exclude covered by tests/Unit/Register/ContractRegisterStoresNoFilesTest.php::testContractsStoreFileReferencesOnly (phpunit)
+
 ### Requirement: REQ-CLM-006 — The spend dashboard SHALL report committed vs invoiced vs contracted value per contract through declarative aggregations over existing bookkeeping registers (CHAINED)
 
 Spend figures MUST be declared as `x-openregister-aggregations` — no PHP

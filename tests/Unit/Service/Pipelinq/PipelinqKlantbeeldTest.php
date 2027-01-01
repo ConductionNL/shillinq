@@ -467,6 +467,32 @@ final class PipelinqKlantbeeldTest extends TestCase {
 	}//end testKlantbeeldUnavailableWhileContactAvailable()
 
 	/**
+	 * Pipelinq answering 500 on every attempt yields an unavailable result
+	 * instead of an exception, so the caller keeps working.
+	 *
+	 * @spec openspec/specs/bookings-pipelinq-integration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testKlantbeeldUnavailableWhenEveryAttemptAnswers500(): void {
+		$dispatchUrls = [];
+		$sleepCalls = [];
+		$script = [
+			$this->response(500),
+			$this->response(500),
+			$this->response(500),
+		];
+
+		$adapter = $this->buildAdapter($script, $dispatchUrls, $sleepCalls);
+		$result = $adapter->fetchKlantbeeld('abc-123', 5, 0);
+
+		self::assertTrue($result->isUnavailable());
+		self::assertSame([], $result->transactions);
+		self::assertCount(3, $dispatchUrls, 'Every attempt of the retry budget is made before giving up');
+
+	}//end testKlantbeeldUnavailableWhenEveryAttemptAnswers500()
+
+	/**
 	 * Klantbeeld GET that times out (network-layer exception) is treated as
 	 * an unavailable result.
 	 *

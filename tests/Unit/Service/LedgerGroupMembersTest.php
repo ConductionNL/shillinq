@@ -84,6 +84,36 @@ final class LedgerGroupMembersTest extends TestCase {
 	}//end testIncludesAndExcludes()
 
 	/**
+	 * A range-based group keeps every account in 1000-1099 except the explicitly excluded 1050.
+	 *
+	 * @spec openspec/specs/budget-core-schema/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRangeGroupHonoursExplicitExclude(): void {
+		$accounts = [];
+		for ($number = 990; $number <= 1110; $number++) {
+			$accounts[] = (string) $number;
+		}
+
+		$group = new LedgerGroupMembers(
+			ledgerGroup: [
+				'accountRanges' => [['from' => '1000', 'to' => '1099']],
+				'excludedAccountNumbers' => ['1050'],
+			]
+		);
+
+		$members = $group->resolve(accountNumbers: $accounts);
+
+		self::assertCount(expectedCount: 99, haystack: $members);
+		self::assertNotContains(needle: '1050', haystack: $members);
+		self::assertContains(needle: '1000', haystack: $members);
+		self::assertContains(needle: '1099', haystack: $members);
+		self::assertNotContains(needle: '999', haystack: $members);
+		self::assertNotContains(needle: '1100', haystack: $members);
+	}//end testRangeGroupHonoursExplicitExclude()
+
+	/**
 	 * Duplicates collapse to one member.
 	 *
 	 * @return void

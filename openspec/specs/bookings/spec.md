@@ -72,6 +72,7 @@ Shillinq SHALL support a `Calendar` entity representing a time zone and working 
 - THEN the calendar is stored and linked to the resource
 
 #### Scenario: Query a calendar by resource
+<!-- @e2e exclude covered by tests/Unit/Controller/CalendarControllerTest.php::testTheCalendarOfAResourceCarriesAllItsProperties and ::testIndexFiltersByResource (phpunit), which call the index with `resource=res-001` and assert the one calendar of that resource with every property, working hours included -->
 
 - GIVEN a calendar exists for resource "res-001"
 - WHEN the API endpoint `GET /api/v2/calendars?resource=res-001` is called

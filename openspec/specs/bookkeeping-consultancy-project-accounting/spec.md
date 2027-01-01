@@ -111,6 +111,7 @@ Per ADR-031 anti-pattern list, shillinq MUST NOT author a
 `ProjectLifecycleService`.
 
 #### Scenario: A project with open WIP cannot close cleanly without justification
+<!-- @e2e exclude covered by tests/Unit/Guard/ProjectCloseGuardTest.php::testCloseDeniedWithNonZeroWipAndNoJustification (phpunit): the guard is the `close` transition's precondition in the register (resolution asserted by RegisterLifecycleGuardsResolveTest) -->
 
 - **GIVEN** a `Project` in `active` state with `wipBalance: 5000`
 - **WHEN** the operator triggers `close`
@@ -133,6 +134,7 @@ The system SHALL satisfy this requirement: The `ProjectAssignment` schema SHALL 
 | `state` | enum | Yes | `planned`, `active`, `completed` |
 
 #### Scenario: A planned assignment can be activated
+@e2e exclude covered by tests/Unit/Scenario/ProjectAssignmentActivationScenarioTest.php::testAPlannedAssignmentAndItsActiveFormBothValidate and testTheLifecycleActivatesAPlannedAssignment (phpunit): the assignment validates as planned and as active, and the lifecycle's ungated activate transition leads from planned to active; hours logging that references the assignment is another scenario's concern; seen red with activate leading to completed
 
 - **GIVEN** a `ProjectAssignment` in `state: "planned"`
 - **WHEN** the operator transitions to `active`
@@ -226,6 +228,7 @@ explicitly enumerated as a permissible input method).
 <!-- @e2e exclude partly covered by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testCostToCostPercentageComplete (phpunit) — the cost-to-cost percentage and the revenue from it are pinned (480,000 over 900,000 gives 53.33% and 533,300 of 1,000,000). Not asserted: the scenario's own figures (35,000 over 70,000 giving EUR 50,000) or that a project's `recognisedRevenue` field returns it, which lives in the register -->
 
 #### Scenario: A completed-contract project recognises only on close
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingConsultancyProjectAccountingScenariosTest.php::testACompletedContractProjectRecognisesNothingUntilItIsClosed (phpunit) -->
 
 - **GIVEN** `PRJ-002` with `recognitionMethod:
   "completed-contract"` AND `state: "active"`
