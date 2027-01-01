@@ -150,6 +150,8 @@ final class DunningStageChoice {
 	 * @param array<string,mixed> $params The run's params, as executeStage() takes them.
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
 	 */
 	public function withParams(array $params): self {
 		$this->params = $params;
