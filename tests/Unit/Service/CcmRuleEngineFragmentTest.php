@@ -195,6 +195,29 @@ final class CcmRuleEngineFragmentTest extends TestCase {
 	}//end testFindingDeclaresEscalationNotification()
 
 	/**
+	 * Every duplicate-detection seed rule carries a severity, an evaluation mode, trigger events and a rule logic.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-ccm-rule-engine/spec.md#scenario-duplicate-invoice-rule-is-registered-with-sod-family
+	 */
+	public function testEveryDuplicateDetectionSeedRuleIsFullyDeclared(): void {
+		$rules = array_values(
+			array_filter(
+				$this->fragment()['components']['objects'],
+				static fn (array $o): bool => ($o['@self']['schema'] ?? '') === 'CcmRule' && ($o['controlFamily'] ?? '') === 'duplicate-detection'
+			)
+		);
+		self::assertNotEmpty($rules, 'the duplicate-detection family must have seed rules');
+
+		foreach ($rules as $rule) {
+			foreach (['severity', 'evaluationMode', 'triggerEvents', 'ruleLogic'] as $field) {
+				self::assertNotEmpty($rule[$field] ?? null, $rule['ruleCode'] . ' must declare ' . $field);
+			}
+		}
+	}//end testEveryDuplicateDetectionSeedRuleIsFullyDeclared()
+
+	/**
 	 * The seed library ships 60 rules across the eight control families plus the
 	 * custom pool (REQ-CCM-007), and a SoD function-code matrix (REQ-CCM-005).
 	 *

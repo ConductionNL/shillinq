@@ -51,7 +51,7 @@ register entry with the following attributes:
 Every rule MUST be version-controlled in its `version_history` chain; changes to rule DSL, parameters, or status are immutable audit events.
 
 #### Scenario: Duplicate-invoice rule is registered with SoD family
-@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
+@e2e exclude partly covered by tests/Unit/Service/CcmRuleEngineFragmentTest.php::testEveryDuplicateDetectionSeedRuleIsFullyDeclared (phpunit: every duplicate-detection seed rule declares severity, evaluation mode, trigger events and rule logic). Spec drift: the seed rules (DUP-01 to DUP-05) carry no `controlObjective` or `controlAssertion`, and none has the code CCM-001.
 
 - **GIVEN** `ccm-rule` with rule_code="CCM-001", control_family="duplicate-detection"
 - **WHEN** queried for the rule
