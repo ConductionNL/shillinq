@@ -1,0 +1,34 @@
+# Contract management carries the tender lifecycle
+
+Contract management in Shillinq owns the tender lifecycle, so tenders are specified in the app that owns contracts and not in Dossiq (story 5521, decision of 1 Jan 2027). This change adopts the scenarios of the four Dossiq procurement specs, reworded to Shillinq's registers, in English and without bespoke Dutch procurement names (Dutch terms appear only as labels).
+
+## This slice: tender management
+
+The first slice adopts `dossiq-procurement-tender-management` as the new capability `tender-management`. The three other specs follow in later slices of the same change.
+
+| Dossiq scenario | Adopted as | Owning build story |
+| --- | --- | --- |
+| A tender is a case in my-work like any other | A tender is a contract-management record in the user's work list | ConductionNL/shillinq#5524 |
+| Reviewer confirms no parallel storage | A tender has no hand-written storage | ConductionNL/shillinq#5524 (as an architecture test) |
+| A direct write to `state: "definitief-gegund"` is rejected | A direct write to the awarded state is rejected | ConductionNL/shillinq#5524 |
+| Minimum term enforcement on publication | Minimum term enforcement on publication | later story |
+| Reviewer scans for forbidden HTTP | Publication has no hand-written transport | later story (as an architecture test) |
+| A published NOI surfaces aggregated answers | Published answers are gathered in one document | later story |
+| A bid is recorded against a lot's child case | A bid is recorded against its lot | later story |
+| Standstill end is computed from preliminary award | The standstill end is computed from the provisional award | ConductionNL/shillinq#5525 |
+| A bid arriving after the deadline is kept, marked late | A bid after the closing date is kept, marked late | ConductionNL/shillinq#5524 |
+| A late-published NOI does not silence the deadline reminder | A late-published answer document does not silence the deadline reminder | later story |
+| The tenders index lists case-type tenders only | The tenders page lists tenders only | later story |
+| A late bid is kept, marked late (case page) | merged into "A bid after the closing date is kept, marked late" | ConductionNL/shillinq#5524 |
+| The formula ranks the bids | The formula ranks the bids | ConductionNL/shillinq#5525 |
+| The award waits for the standstill | The award waits for the standstill | ConductionNL/shillinq#5525 |
+
+The last column names the Shillinq story that owns the scenario: the tender records, award criteria and bids are ConductionNL/shillinq#5524, the evaluation and award are ConductionNL/shillinq#5525, and a scenario that names a later story was specified in Dossiq and is adopted as specified, for that later story. Which scenarios Dossiq really built is checked by those two stories when they move the code.
+
+## Names
+
+Schema, property and state names are English. Dutch statute and document names (Nota van Inlichtingen, Alcatel-termijn, aanbestedingsdossier) appear as labels only. The statutory minimum terms and standstill lengths are values of a jurisdiction rule set, not constants of the spec; the Dutch figures in the scenarios are examples.
+
+## Reconciliation
+
+The change adds no requirement that duplicates `procurement-governance` (supplier qualification, framework agreement) or `bookkeeping-tenderned-integratie` (the TenderNed integration): publication reaches a platform only through the integration that spec describes.
