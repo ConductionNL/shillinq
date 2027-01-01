@@ -40,7 +40,6 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversTrait(\OCA\Shillinq\Reporting\Generator\ReportDataTrait::class)]
-#[UsesClass(\OCA\Shillinq\Reporting\Generator\ReportDataTrait::class)]
 #[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
 final class ReportDataQueriesTest extends TestCase {
 

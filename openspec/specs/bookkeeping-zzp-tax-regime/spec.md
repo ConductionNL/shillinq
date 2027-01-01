@@ -197,6 +197,7 @@ Schema.org annotation: `schema:Table` (projection data).
   snapshotDate = 2026-03-31 transitions to status `superseded`.
 
 #### Scenario: Estimate captures configuration version used
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingZzpTaxEstimateVersionScenariosTest.php::testAnEstimateKeepsTheConfigurationVersionItWasComputedWith (phpunit): an estimate cannot be stored without configurationVersionId and a newer one supersedes the older, which stays; the comparison of the two liabilities is not asserted there
 
 - **GIVEN** `TaxEstimate` with `configurationVersionId: zzp-2026-v1`
   was computed
@@ -206,6 +207,8 @@ Schema.org annotation: `schema:Table` (projection data).
   remains unchanged with v1; operator can compare old/new to see
   liability delta from policy change; no recalculation needed unless
   explicitly requested.
+
+@e2e exclude covered by tests/Unit/Scenario/ZzpEstimateConfigurationVersionScenariosTest.php::testEstimateCapturesTheConfigurationVersionUsed (phpunit): the shipped TaxEstimate schema requires a stored configurationVersionId (no calculation) next to TaxRegimeConfiguration.versionId, and a superseded state keeps the old estimate, and it fails when the field stops being required or becomes calculated
 
 ### REQ-TAX-005: Tax category mapping SHALL be configuration-driven per GL account range; no hardcoded PHP mapping
 

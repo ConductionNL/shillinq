@@ -70,11 +70,6 @@
       "count": 2
     }
   },
-  "src/components/period-close/PeriodCloseDetail.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
   "src/components/pipelinq/KlantbeeldTimeline.vue": {
     "vue/custom-event-name-casing": {
       "count": 1
@@ -220,22 +215,6 @@
     }
   },
   "src/views/bookkeeping/ChartOfAccountsView.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "vue/custom-event-name-casing": {
-      "count": 1
-    }
-  },
-  "src/views/bookkeeping/DocumentsView.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "vue/custom-event-name-casing": {
-      "count": 1
-    }
-  },
-  "src/views/bookkeeping/TransactionsView.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     },
