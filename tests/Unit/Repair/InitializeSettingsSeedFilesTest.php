@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Repair;
 
 require_once __DIR__ . '/Support/FunctionShadow.php';
 
+use OCA\Shillinq\Tests\Support\DataSets;
 use OCA\Shillinq\Repair\InitializeSettings;
 use OCA\Shillinq\Service\BbvSeedService;
 use OCA\Shillinq\Service\Migration\RevenueContractRenameMigrator;
@@ -30,6 +31,9 @@ use OCA\Shillinq\Service\SettingsService;
 use OCA\Shillinq\Service\StatementManifestService;
 use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,10 +43,9 @@ use ReflectionMethod;
 /**
  * Seed-file edge cases of InitializeSettings, driven through reflection on the
  * private seeders with the filesystem answered per path by FunctionShadow.
- *
- * @covers \OCA\Shillinq\Repair\InitializeSettings
- * @uses   \OCA\Shillinq\Service\Migration\RevenueContractRenameMigrator
  */
+#[CoversClass(\OCA\Shillinq\Repair\InitializeSettings::class)]
+#[UsesClass(\OCA\Shillinq\Service\Migration\RevenueContractRenameMigrator::class)]
 class InitializeSettingsSeedFilesTest extends TestCase {
 
 	/**
@@ -236,6 +239,15 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	}//end seeders()
 
 	/**
+	 * The first 4 columns of seeders().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function seedersLeading4(): array {
+		return DataSets::leading(sets: self::seeders(), count: 4);
+	}//end seedersLeading4()
+
+	/**
 	 * Run one seeder with or without the consultancy arguments.
 	 *
 	 * @param string $seeder      The seeder method.
@@ -270,9 +282,8 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	 * @param bool   $consultancy Whether it takes the consultancy arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider seeders
 	 */
+	#[DataProvider('seedersLeading4')]
 	public function testMissingSeedFileIsSkipped(string $seeder, string $file, string $label, bool $consultancy): void {
 		$this->missing($file);
 
@@ -292,9 +303,8 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	 * @param bool   $consultancy Whether it takes the consultancy arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider seeders
 	 */
+	#[DataProvider('seedersLeading4')]
 	public function testUnreadableSeedFileIsSkipped(string $seeder, string $file, string $label, bool $consultancy): void {
 		$this->contents([$file => false]);
 
@@ -314,9 +324,8 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	 * @param bool   $consultancy Whether it takes the consultancy arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider seeders
 	 */
+	#[DataProvider('seedersLeading4')]
 	public function testInvalidSeedFileIsSkipped(string $seeder, string $file, string $label, bool $consultancy): void {
 		$this->contents([$file => '{"broken":']);
 
@@ -337,9 +346,8 @@ class InitializeSettingsSeedFilesTest extends TestCase {
 	 * @param string $emptyLine   The info line for an empty file.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider seeders
 	 */
+	#[DataProvider('seeders')]
 	public function testEmptySeedFileIsSkipped(string $seeder, string $file, string $label, bool $consultancy, string $emptyLine): void {
 		$this->contents([$file => '{"unrelated": [1]}']);
 

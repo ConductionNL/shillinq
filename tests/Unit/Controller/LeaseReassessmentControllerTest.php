@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
+ * @spec openspec/changes/archive/2026-07-14-revive-lease-capabilities/specs/revive-lease-capabilities/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

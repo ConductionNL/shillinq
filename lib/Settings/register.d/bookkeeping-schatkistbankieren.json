@@ -216,11 +216,11 @@
                   "fallback": "If the engine cannot evaluate multi-criteria preconditions declaratively, ADR-031 exception path applies: OCA\\Shillinq\\Lifecycle\\ComplianceValidator::isCompliant($accountId, $rules) is called by the lifecycle engine."
                 }
               ],
-              "sideEffects": [
+              "actions": [
                 {
-                  "action": "create",
-                  "target": "ComplianceReport",
-                  "description": "On successful activation a ComplianceReport with status=draft is generated capturing per-rule pass/fail and the weighted complianceScore."
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\CreateComplianceReportAction",
+                  "description": "On successful activation a ComplianceReport with status=draft is generated; its complianceScore and criteriaResults are the schema's declared calculations (weighted rule-match against the BankingRule register)."
                 }
               ]
             },
@@ -522,7 +522,7 @@
         },
         "x-openregister-aggregations": {
           "byAdministrationAndPeriod": {
-            "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with the report count and the average compliance score.",
+            "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with the report count and the average compliance score. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "administrationId",
               "reportPeriod"

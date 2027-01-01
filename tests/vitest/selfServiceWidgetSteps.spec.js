@@ -320,3 +320,30 @@ describe('SelfServiceWidget loadServices', () => {
 		expect(requests[0][0]).toContain('/api/widget/')
 	})
 })
+
+describe('SelfServiceWidget earliest bookable date', () => {
+	const zone = process.env.TZ
+
+	afterEach(() => {
+		vi.useRealTimers()
+		if (zone === undefined) {
+			delete process.env.TZ
+		} else {
+			process.env.TZ = zone
+		}
+	})
+
+	it("follows the visitor's local day just after midnight", () => {
+		process.env.TZ = 'Europe/Amsterdam'
+		vi.useFakeTimers()
+		vi.setSystemTime(new Date('2026-05-20T22:30:00Z'))
+		expect(widget().todayIso).toBe('2026-05-21')
+	})
+
+	it('keeps today selectable late in the evening west of UTC', () => {
+		process.env.TZ = 'America/New_York'
+		vi.useFakeTimers()
+		vi.setSystemTime(new Date('2026-05-22T03:30:00Z'))
+		expect(widget().todayIso).toBe('2026-05-21')
+	})
+})

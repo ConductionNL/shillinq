@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-number-check/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -75,7 +75,7 @@ class FoldCustomerVatId implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-number-check/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-1.1
 	 */
 	public function run(IOutput $output): void {
 		try {

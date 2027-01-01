@@ -27,7 +27,7 @@
  *   row 3: interest  4.98, principal 995.03, closing     0.00  (final → exactly 0)
  *   sum of principal portions = 2970.25 (== opening liability)
  *
- * @spec openspec/changes/bookkeeping-ifrs-16-lease/specs/bookkeeping-lease-accounting/spec.md
+ * @spec openspec/specs/bookkeeping-lease-accounting/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

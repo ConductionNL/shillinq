@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+ * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
  */
 
 declare(strict_types=1);
@@ -78,7 +78,7 @@ use RuntimeException;
  * registers (PurchaseOrder, PurchaseOrderLine, SvcReceipt, SvcReceiptLine);
  * decomposing further would only obscure the service-PO third leg.
  *
- * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+ * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
  *
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
@@ -154,7 +154,7 @@ class ServiceReceiptService implements ServiceReceiptServiceInterface {
 	 * @throws \RuntimeException When the caller lacks access, no valid PO is
 	 *                           supplied, or a required field is missing.
 	 *
-	 * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+	 * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
 	 */
 	public function createServiceReceipt(string $administrationId, array $payload): array {
 		$this->scope()->assertAccess(administrationId: $administrationId);
@@ -216,7 +216,7 @@ class ServiceReceiptService implements ServiceReceiptServiceInterface {
 	 * @throws \RuntimeException When the receipt or PO line is missing, or
 	 *                           validation fails.
 	 *
-	 * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+	 * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
 	 */
 	public function addServiceReceiptLine(string $administrationId, string $receiptId, array $payload): array {
 		$this->scope()->assertAccess(administrationId: $administrationId);
@@ -354,7 +354,7 @@ class ServiceReceiptService implements ServiceReceiptServiceInterface {
 	 * @throws \RuntimeException When the receipt is missing or the source
 	 *                           state is not "draft".
 	 *
-	 * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+	 * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
 	 */
 	public function confirmServiceReceipt(string $administrationId, string $receiptId): array {
 		$this->scope()->assertAccess(administrationId: $administrationId);
@@ -406,7 +406,7 @@ class ServiceReceiptService implements ServiceReceiptServiceInterface {
 	 * @throws \RuntimeException When the receipt is missing or the source
 	 *                           state is not "confirmed".
 	 *
-	 * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
+	 * @spec openspec/changes/archive/2026-07-13-prestatieverklaring-service-receipt/tasks.md
 	 */
 	public function acceptServiceReceipt(string $administrationId, string $receiptId): array {
 		$this->scope()->assertAccess(administrationId: $administrationId);

@@ -398,7 +398,7 @@ final class PaymentSettlementServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-009)
 	 */
 	public function testStampSettledMarksTheFirstPaidReport(): void {
 		$byHand = $this->service->stampSettled(

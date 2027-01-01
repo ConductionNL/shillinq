@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bbv-compliance/specs/bookkeeping-bbv-compliance/spec.md
+ * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Covers the confidence scoring and threshold filtering of RgsAccountMapper.
  *
- * @spec openspec/changes/bookkeeping-bbv-compliance/tasks.md#task-39
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bbv-compliance/tasks.md
  */
 class RgsAccountMapperTest extends TestCase {
 
@@ -65,9 +65,9 @@ class RgsAccountMapperTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')
 			->willReturnCallback(function (string $appId, string $key, string $default): string {
@@ -146,6 +146,7 @@ class RgsAccountMapperTest extends TestCase {
 
 		self::assertTrue(condition: $result['success']);
 		self::assertEmpty(actual: $result['suggestions']);
+		self::assertSame(expected: ['9999'], actual: $result['unmatched']);
 
 	}//end testLowConfidenceFuzzyMatchIsDropped()
 

@@ -70,6 +70,8 @@ accumulated depreciation) per the same T1 pattern.
   depreciation-expense account, credit accumulated-depreciation
   account) with matching amounts.
 
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetsPostingScenariosTest.php::testEveryDepreciationPostingIsBalancedAndAYearAddsUpToTheAnnualAmount (phpunit)
+
 ### REQ-FA-002: The `FixedAsset` schema SHALL declare a fixed minimum field set
 
 The system SHALL satisfy this requirement: The `FixedAsset` schema SHALL declare a fixed minimum field set.
@@ -99,6 +101,7 @@ The system SHALL satisfy this requirement: The `FixedAsset` schema SHALL declare
 Schema.org annotation: `schema:Thing` (tangible asset).
 
 #### Scenario: Schema validator accepts a minimal asset
+@e2e exclude spec drift, measured with the register validator: the example record is refused with "The required properties (assetCategory) are missing". The alias fields it uses (`assetType`, `purchaseDate`, `purchaseCost`, `usefulLifeYears`, `status`) do not replace the required base fields `assetCategory`, `acquisitionDate`, `acquisitionCost`, `currency`, `usefulLifeMonths`, `residualValue`, `lifecycleState` and the three account numbers. Needs a decision on which shape is the minimal one. The same schema accepts a minimal asset with the base fields: tests/Unit/Scenario/FixedAssetSchemaScenariosTest.php::testAMinimalFixedAssetIsAccepted (phpunit)
 
 - **GIVEN** the schema
 - **WHEN** `{assetNumber:"ASSET-2026-0001", name:"Company Car", assetType:"vehicle", purchaseDate:"2026-01-15", purchaseCost:25000, usefulLifeYears:5, depreciationMethod:"linear", administrationId:"adm-1", status:"active"}` is saved
@@ -156,6 +159,7 @@ Schema.org annotation: `schema:Thing`.
 - **THEN** `bookValue` MUST be €20,000 (calculated, not stored as a separate field).
 
 #### Scenario: Annual rate is applied per depreciation method
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testAnnualRateIsAppliedPerDepreciationMethod (phpunit)
 
 - **GIVEN** a linear-depreciation asset with `annualRate: 0.20` (20% per year)
 - **WHEN** the schedule is for a full fiscal year
@@ -263,6 +267,7 @@ cost center.
   for all future calculations; **AND** no GL posting is required.
 
 #### Scenario: Proportional split creates separate schedule
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testProportionalSplitCreatesSeparateSchedule (phpunit)
 
 - **GIVEN** `FixedAsset ASSET-002` worth €10,000 transferred 30% to a
   new department
@@ -303,6 +308,8 @@ no `AssetManagementService`. Calculations are declarative metadata.
 - **THEN** a balanced `GLTransaction` MUST be created with debit
   depreciation-expense €5,000 and credit accumulated-depreciation
   €5,000.
+
+@e2e exclude covered by tests/Unit/Scenario/FixedAssetsPostingScenariosTest.php::testEveryDepreciationPostingIsBalancedAndAYearAddsUpToTheAnnualAmount (phpunit)
 
 ### REQ-FA-008: Asset acquisition and retirement SHALL materialise balanced GL postings
 
@@ -417,6 +424,8 @@ SHALL be posted only through an explicit action that shows the amounts
 first.
 
 #### Scenario: September's depreciation is posted
+@e2e exclude covered by tests/Unit/Asset/AssetsMethodChangeAndReserveTest.php::testSeptembersDepreciationIsPosted (phpunit)
+
 
 - GIVEN the oven with a monthly amount of EUR 750 after its revision
 - WHEN the run executes on 2026-10-01
@@ -431,6 +440,8 @@ schedule lines after that date SHALL be recalculated from the book value on
 that date; posted lines MUST NOT change.
 
 #### Scenario: A controller shortens the oven's life
+@e2e exclude covered by tests/Unit/Asset/AssetsMethodChangeAndReserveTest.php::testAControllerShortensTheOvensLife (phpunit)
+
 
 - GIVEN the oven with a book value of EUR 45,000 on 2026-07-01 and 90 of its 120 months left
 - WHEN the controller revises the useful life to 90 months in total from 2026-07-01, leaving 60 months with reason "slijtage door nachtproductie"
@@ -444,6 +455,8 @@ date and a reason, which SHALL post one line and recalculate the remaining
 schedule from the lower book value.
 
 #### Scenario: Water damage lowers the oven's value
+@e2e exclude covered by tests/Unit/Asset/AssetsMethodChangeAndReserveTest.php::testWaterDamageLowersTheOvensValue (phpunit)
+
 
 - GIVEN the oven with a book value of EUR 42,750
 - WHEN the controller books extra depreciation of EUR 5,000 on 2026-10-15 with reason "waterschade"
@@ -471,6 +484,8 @@ account. An open reserve past its expiry SHALL be released to fiscal profit
 by the scheduled run.
 
 #### Scenario: The reserve pays for part of the new van
+@e2e exclude covered by tests/Unit/Asset/AssetsMethodChangeAndReserveTest.php::testTheReservePaysForPartOfTheNewVan (phpunit)
+
 
 - GIVEN the open reserve of EUR 6,000
 - WHEN the entrepreneur activates the new van of EUR 42,000 and applies the reserve

@@ -27,13 +27,13 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Listener\PreSaveWrite;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the write a pre-save event carries.
- *
- * @covers \OCA\Shillinq\Listener\PreSaveWrite
  */
+#[CoversClass(\OCA\Shillinq\Listener\PreSaveWrite::class)]
 final class PreSaveWriteTest extends TestCase {
 
 	/**

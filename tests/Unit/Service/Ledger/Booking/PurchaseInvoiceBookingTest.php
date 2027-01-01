@@ -95,7 +95,7 @@ final class PurchaseInvoiceBookingTest extends TestCase {
 			['id' => 'led-office', 'accountNumber' => '4100'],
 			['id' => 'led-travel', 'accountNumber' => '4200'],
 		]);
-		$objects = new InMemoryObjectServiceStub(['VatTariff' => self::TARIFFS], findAllRendersEntities: true);
+		$objects = new InMemoryObjectServiceStub(['VatTariff' => self::TARIFFS]);
 		$stamper = new VatLineStamper(objectService: $objects, register: 'shillinq');
 
 		return new PurchaseInvoiceBooking($stamper, new BookingContext(self::CODES, ['ledgers' => $ledgers, 'accounts' => $accounts]));
@@ -227,7 +227,7 @@ final class PurchaseInvoiceBookingTest extends TestCase {
 		$pending = ['eu-services' => ['tariffCode' => 'reverse-charge-purchase', 'direction' => 'input']];
 		unset($codes['eu-services']);
 		$ledgers = new AccountLedgers([['id' => 'led-ap', 'accountNumber' => '1600'], ['id' => 'led-office', 'accountNumber' => '4100']]);
-		$objects = new InMemoryObjectServiceStub(['VatTariff' => self::TARIFFS], findAllRendersEntities: true);
+		$objects = new InMemoryObjectServiceStub(['VatTariff' => self::TARIFFS]);
 		$context = new BookingContext($codes, ['ledgers' => $ledgers, 'accounts' => ['payables' => '1600']], $pending);
 		$builder = new PurchaseInvoiceBooking(new VatLineStamper(objectService: $objects, register: 'shillinq'), $context);
 

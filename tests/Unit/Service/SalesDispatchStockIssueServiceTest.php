@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-sales-issue-cogs-trigger/specs/inventory-sales-issue-cogs-trigger/spec.md
+ * @spec openspec/specs/inventory-sales-issue-cogs-trigger/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -351,6 +351,70 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 		self::assertSame('sku-a', $result['moves'][0]['itemId']);
 
 	}//end testIssueForDeliveryCreatesPostedIssueMoveForStockTrackedLine()
+
+	/**
+	 * A delivery that names its source location issues from that location
+	 * for a line with no override of its own, whatever the stock rows say.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-sales-issue-cogs-trigger/spec.md
+	 */
+	public function testIssueForDeliveryUsesTheDeliveryLevelSourceLocation(): void {
+		$this->setUpService(
+			inventoryStock: [
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-other', 'quantityOnHand' => 50, 'quantityReserved' => 0],
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-w01-z01-b100', 'quantityOnHand' => 20, 'quantityReserved' => 0],
+			]
+		);
+
+		$result = $this->service->issueForDelivery(
+			delivery: [
+				'id' => 'dn-1',
+				'administrationId' => 'adm-1',
+				'sourceLocationId' => 'loc-w01-z01-b100',
+				'lines' => [
+					['orderLineReference' => 'sol-1', 'productReference' => 'sku-a', 'quantityShipped' => 5],
+				],
+			]
+		);
+
+		self::assertSame(1, $result['issued']);
+		self::assertSame('loc-w01-z01-b100', $result['moves'][0]['sourceLocationId']);
+
+	}//end testIssueForDeliveryUsesTheDeliveryLevelSourceLocation()
+
+	/**
+	 * With no location on the line or the delivery, the line issues from the
+	 * location with the most available stock (on hand minus reserved).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-sales-issue-cogs-trigger/spec.md
+	 */
+	public function testIssueForDeliveryFallsBackToTheLocationWithTheMostAvailableStock(): void {
+		$this->setUpService(
+			inventoryStock: [
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-3', 'quantityOnHand' => 3, 'quantityReserved' => 0],
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-17', 'quantityOnHand' => 20, 'quantityReserved' => 3],
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-reserved', 'quantityOnHand' => 30, 'quantityReserved' => 28],
+			]
+		);
+
+		$result = $this->service->issueForDelivery(
+			delivery: [
+				'id' => 'dn-1',
+				'administrationId' => 'adm-1',
+				'lines' => [
+					['orderLineReference' => 'sol-1', 'productReference' => 'sku-a', 'quantityShipped' => 2],
+				],
+			]
+		);
+
+		self::assertSame(1, $result['issued']);
+		self::assertSame('loc-17', $result['moves'][0]['sourceLocationId']);
+
+	}//end testIssueForDeliveryFallsBackToTheLocationWithTheMostAvailableStock()
 
 	/**
 	 * Without the TransitionEngine the draft is posted through the object

@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
  */
 
 declare(strict_types=1);

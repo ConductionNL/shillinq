@@ -23,13 +23,13 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\WbsoAdministrationScope;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The administration a WBSO call acts on, and whether the caller may post in it.
- *
- * @covers \OCA\Shillinq\Controller\WbsoAdministrationScope
  */
+#[CoversClass(\OCA\Shillinq\Controller\WbsoAdministrationScope::class)]
 final class WbsoAdministrationScopeTest extends TestCase {
 
 	/**

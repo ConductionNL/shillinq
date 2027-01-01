@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-19
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Optional credit-score integration. Uses the real OR ObjectService API.
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-19
  */
 class CreditScoreService {
 	/**
@@ -80,7 +80,7 @@ class CreditScoreService {
 	 *
 	 * @return array<string,mixed>|null The score record, null when none is available.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-19
 	 */
 	public function getOrRefresh(string $administrationId, string $customerId, string $provider): ?array {
 		$query = new CreditScoreQuery();
@@ -203,7 +203,7 @@ class CreditScoreService {
 	 *
 	 * @return array{warning:bool,message:string,creditLimitAdvice:?float,deelfacturatieAdvies:bool}
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-19
 	 */
 	public function evaluateForInvoice(?array $score, float $invoiceAmount): array {
 		if ($score === null) {

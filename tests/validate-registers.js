@@ -359,13 +359,13 @@ function isFullSchemaDefinition(def) {
 //
 // Measured on `development` (run 31110513361): this register shipped both
 // `VatReturn` (Dutch BTW model — rubrieken / dueSalesTax /
-// teBetalenOfTeruggave) and `VATReturn` (English filing model — returnNumber
+// payableOrRefund) and `VATReturn` (English filing model — returnNumber
 // / periodYear / regime / statusCode). `VATReturnService::createReturn()`
 // asked for `VATReturn`, OpenRegister handed back `VatReturn`, and the write
 // was validated against the OTHER model's required list:
 //
 //   "The required properties (periodType, periodStart, periodEnd, rubrieken,
-//    dueSalesTax, voorbelasting, teBetalenOfTeruggave) are
+//    dueSalesTax, inputVat, payableOrRefund) are
 //    missing."
 //
 // POST /api/vat-returns answered 500, and because the Newman collection
@@ -646,7 +646,7 @@ const AGGREGATION_REF_BASELINE = new Map([])
 // and NOT a `from`, which would have switched the runner into its cross-schema
 // path — plus `sum: ["amount"]`, which is not an engine key. Verified live
 // against the rows, not just for a non-empty response.
-const AGG_NO_METRIC_BASELINE = 125
+const AGG_NO_METRIC_BASELINE = 124
 
 // A STRING `groupBy` is silently ignored, and the result is a WRONG NUMBER.
 //
@@ -894,7 +894,7 @@ function checkAggregationPlaceholders(registry) {
 // number falling and refuses any new one. Classified in #1261; the bulk are
 // declarations carrying the inert `source` key that MEANT another schema and
 // therefore resolve their fields against the declaring schema instead.
-const AGG_BARE_REF_BASELINE = 94
+const AGG_BARE_REF_BASELINE = 92
 
 // A derived metric that names an alias which does not exist.
 //

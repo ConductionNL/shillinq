@@ -28,13 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The PurchaseOrder schema declares OpenRegister's approval chain.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class PurchaseOrderApprovalChainFragmentTest extends TestCase {
 
 	/**

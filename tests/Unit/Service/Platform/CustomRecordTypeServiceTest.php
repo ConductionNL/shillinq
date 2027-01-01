@@ -27,6 +27,7 @@ use OCA\Shillinq\Service\Platform\CustomRecordTypeService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -386,9 +387,8 @@ class CustomRecordTypeServiceTest extends TestCase {
 	 * @param string       $message The refusal
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedLists
 	 */
+	#[DataProvider('refusedLists')]
 	public function testRefusedListsStoreNothing(array $slugs, string $message): void {
 		try {
 			$this->service()->saveShown(slugs: array_merge(['parkeerplaats'], $slugs));

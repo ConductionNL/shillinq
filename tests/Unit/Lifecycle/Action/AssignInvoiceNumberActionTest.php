@@ -25,14 +25,14 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\AssignInvoiceNumberAction;
 use OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIIC-001: an issued invoice takes the next number of its series; a
  * self-billed one keeps the customer's.
- *
- * @covers \OCA\Shillinq\Lifecycle\Action\AssignInvoiceNumberAction
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\AssignInvoiceNumberAction::class)]
 class AssignInvoiceNumberActionTest extends TestCase {
 	/**
 	 * A draft being issued.

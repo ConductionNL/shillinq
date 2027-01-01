@@ -11,19 +11,21 @@ namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\RemainingVatChecks;
 use OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the place-of-supply, tax-point, intra-Community acquisition,
  * deduction and return branches of the remaining VAT Directive checks.
  *
- * @covers \OCA\Shillinq\Standards\Checks\RemainingVatChecks
- * @covers \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
- * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\RemainingVatChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Support\VatIdShape::class)]
 final class RemainingVatChecksBehaviourTest extends TestCase {
 
 	/**

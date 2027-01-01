@@ -34,7 +34,7 @@ class McpProviderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheProviderIsRegisteredOnTheEvent(): void {
-		$provider = $this->createMock(originalClassName: ShillinqToolProvider::class);
+		$provider = $this->createMock(type: ShillinqToolProvider::class);
 		$event    = new RegisterMcpToolProvidersEvent();
 
 		(new McpProviderListener(provider: $provider))->handle($event);
@@ -48,7 +48,7 @@ class McpProviderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$provider = $this->createMock(originalClassName: ShillinqToolProvider::class);
+		$provider = $this->createMock(type: ShillinqToolProvider::class);
 
 		(new McpProviderListener(provider: $provider))->handle(new Event());
 

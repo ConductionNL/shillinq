@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-financial-statements/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * - requireAllMembersFinalised: one member not final denies
  * - requirePublicationApproval: always returns true
  *
- * @spec openspec/changes/bookkeeping-financial-statements/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-financial-statements/tasks.md#task-9
  */
 class ConsolidationGuardTest extends TestCase {
 
@@ -86,9 +86,9 @@ class ConsolidationGuardTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 

@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-shillinq-fixed-assets-depreciation/specs/bookkeeping-fixed-assets-depreciation/spec.md
+ * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
  */
 
 declare(strict_types=1);

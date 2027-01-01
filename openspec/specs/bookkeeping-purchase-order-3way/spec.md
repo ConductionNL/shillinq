@@ -494,9 +494,40 @@ MUST be refused for an invoice with a line linked to a purchase order.
 
 #### Scenario: An order-backed invoice keeps the three-way match
 
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceBookingGuardTest.php::testAnOrderLinkedLineIsRefused (phpunit)
+
 - GIVEN a received invoice whose line links to purchase order PO-2026-031
 - WHEN the bookkeeper presses Book without order
 - THEN the transition is refused with a message naming PO-2026-031 and the three-way match
+
+#### Scenario: A blocked payee's order-linked invoice is refused
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceMatchTransitionsTest.php::testABlockedPayeesOrderLinkedInvoiceIsRefused (phpunit): the guard refuses startMatching and approveMatched with the block and its reason
+
+- GIVEN a payee in lifecycle state blocked and an invoice whose lines link to a purchase order
+- WHEN the invoice is submitted to the three-way match (Match starten) or approved after it (Goedkeuren)
+- THEN the transition is refused with a message that names the block and the recorded reason when there is one
+- AND the message is the one the booking without an order gives
+
+#### Scenario: An active payee's order-linked invoice goes through the match
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceMatchTransitionsTest.php::testAnActivePayeesOrderLinkedInvoiceIsLetThrough (phpunit): the guard allows the transition for an active payee
+
+- GIVEN a payee in lifecycle state active
+- WHEN the invoice is submitted to the three-way match
+- THEN the guard lets it through as before
+
+#### Scenario: A blocked payee's match exception is not approved by hand
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceExceptionApprovalPayeeTest.php::testABlockedPayeesExceptionIsNotApprovedByHand (phpunit): the guard refuses approveException for a blocked payee, also under the acceptance grant
+
+- GIVEN an invoice in state exception whose payee is in lifecycle state blocked
+- WHEN the bookkeeper presses Handmatig goedkeuren (approveException)
+- THEN the transition is refused with the blocked-payee message, naming the recorded reason when there is one
+
+#### Scenario: An active payee's match exception is approved as before
+@e2e exclude covered by tests/Unit/Lifecycle/SupplierInvoiceExceptionApprovalPayeeTest.php::testAnActivePayeesExceptionIsDecidedByTheGrantAsBefore (phpunit): the guard leaves the decision to the acceptance grant
+
+- GIVEN an invoice in state exception whose payee is active
+- WHEN the bookkeeper approves it by hand
+- THEN the exception approval rules decide, as before
 
 ### Requirement: A duplicate invoice number is flagged however the invoice arrived (REQ-PSII-003)
 
@@ -541,6 +572,7 @@ and offer email when integriq reports it failed. When the supplier is not a
 Peppol participant, the order SHALL be offered for email instead.
 
 #### Scenario: A buyer sends an order to a Peppol supplier
+@e2e exclude covered in part by tests/Unit/Service/PurchaseOrderPeppolTransmissionTest.php::testSendToPeppolHandsTheOrderOffAndShowsItPending and ::testADeliveredPeppolOrderIsSent (phpunit: the order is handed off and shows pending, and a delivered order becomes sent). Not covered: pressing the button on the order page and the time shown.
 
 - GIVEN an approved order PO-2026-031 to Drukkerij Van der Meer B.V., Peppol participant 0106:12345678
 - WHEN the buyer presses Send via Peppol on the order page
@@ -564,6 +596,7 @@ channel accepted the message. When the channel is not available, the send
 button MUST say so and the order MUST NOT be marked sent.
 
 #### Scenario: A buyer mails an order to a supplier without Peppol
+@e2e exclude covered in part by tests/Unit/Service/PurchaseOrderPeppolTransmissionTest.php::testANonParticipantSupplierIsOfferedEmailInstead and ::testAnAcceptedEmailRunsTheSendTransition (phpunit: a supplier without Peppol is offered email, and an accepted mail runs the send transition). Not covered: the order page text with the order address.
 
 - GIVEN an approved order PO-2026-032 to Adviesbureau Groen with order address inkoop@example.nl and no Peppol id
 - WHEN the buyer presses Send by email
@@ -585,6 +618,7 @@ lifecycle field `statusCode` and SHALL move it only through the declared
 transitions. It MUST NOT write a state to any other field.
 
 #### Scenario: Sending an order runs the declared transition
+@e2e exclude covered in part by tests/Unit/Service/PurchaseOrderPeppolTransmissionTest.php::testAnAcceptedEmailRunsTheSendTransition and ::testADeliveredPeppolOrderIsSent (phpunit: both channels end in the send transition). Not covered: the audit trail line for the transition.
 
 - GIVEN an approved order
 - WHEN it is sent and delivery is confirmed
@@ -622,6 +656,7 @@ decide the pending step approve or reject it. Shillinq MUST NOT keep a
 second approval chain on the order.
 
 #### Scenario: A facility manager completes the approval of a large order
+@e2e exclude covered in part by tests/Unit/Service/PurchaseOrderApprovalTiersTest.php::testTheShippedChainAsksForTheseRoles (phpunit: the shipped chain asks for the teamleider and facility manager roles by amount). Not covered: pressing Approve on the order page, the two steps with their deciders, and the send buttons becoming available.
 
 - GIVEN order PO-2026-040 of EUR 12,500 requested by Jeroen Bakker, with its teamleider step approved
 - WHEN Karin de Wit, member of facility_manager, presses Approve on the order page
@@ -642,6 +677,7 @@ when its amount reaches a tier of that chain. Below the lowest tier the
 match itself approves it. A payment run SHALL only take approved invoices.
 
 #### Scenario: A large matched invoice waits for the controller
+@e2e exclude covered in part by tests/Unit/Service/ThreeWayMatchingEngineApprovalHandOverTest.php::testALargeMatchedInvoiceWaitsForTheController (phpunit: a large matched invoice stays matched with the chain's refusal logged, so a payment run that takes approved invoices only leaves it out). Not covered: the payment run proposal itself and the pending controller step.
 
 - GIVEN a supplier invoice of EUR 18,547 matched within tolerance and a chain with a controller tier from EUR 10,000
 - WHEN the match completes

@@ -90,12 +90,14 @@ abandoned payment SHALL leave a cancelled draft and nothing booked.
 Shillinq SHALL offer an administrator setting "Sandbox payments", off by default. While it is off, a payment integriq creates on its log provider SHALL stay dormant as REQ-RPL-002 requires. While it is on, such a payment SHALL be treated as live: the request SHALL store the checkout integriq returned and its provider payment id, so the payer can open integriq's sandbox checkout and the payment is recorded through integriq's status event like any other (REQ-RPL-003). The setting SHALL NOT change how payments on a live provider are handled.
 
 #### Scenario: Off by default, no link
+@e2e exclude covered by tests/Unit/Service/External/Integriq/IntegriqPaymentAdapterTest.php::testALogProviderSourceIsDormantWithoutALink and the first half of ::testSandboxPaymentsHandsOutTheLogProviderCheckout (phpunit): a log-provider answer is dormant with no checkout while the switch is off or unset; the request raising that follows (PaymentLinkCreatorTest::testADormantProviderGivesNothing) adds no link fields.
 
 - GIVEN a fresh install whose integriq source uses its log provider
 - WHEN a payment request is raised
 - THEN the request carries no link
 
 #### Scenario: On, the sandbox checkout is handed out
+@e2e exclude partly covered by tests/Unit/Service/External/Integriq/IntegriqPaymentAdapterTest.php::testSandboxPaymentsHandsOutTheLogProviderCheckout (phpunit): with the switch on, the log-provider answer is live and carries integriq's sandbox checkout and payment id. That the payer opening it records the request as paid is integriq's status event and is not asserted here.
 
 - GIVEN an administrator turned Sandbox payments on
 - AND integriq's source uses its log provider
@@ -104,6 +106,8 @@ Shillinq SHALL offer an administrator setting "Sandbox payments", off by default
 - AND when the payer opens it, the request is recorded as paid
 
 #### Scenario: A capture that cannot be booked is surfaced, not dropped
+
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testUnmappedRequestTypeDoesNotBook and ::testMissingClearingAccountDoesNotBook (phpunit): a captured object request with no bookable revenue or clearing account books nothing and is saved as captured_unapplied with a failureReason naming why
 
 - GIVEN a payment request raised on an object whose request type has no bookable revenue account
 - WHEN integriq reports the payment as captured
@@ -151,6 +155,7 @@ payment UI with a signed token (no Mollie or Stripe URL built in app
 code), and MUST be visible only while `state` is `pending`.
 
 #### Scenario: A captured request has no link
+@e2e exclude partly covered by tests/Unit/Service/Payment/PaymentLinkCreatorTest.php::testARequestThatCannotBeChargedIsNotSentToTheProvider (phpunit): a request in state captured is never sent to the provider and gets no link fields. That a read of the stored request hides the declarative paymentLink calculation is OpenRegister's behaviour and is not asserted here.
 
 - GIVEN a payment request that was captured
 - WHEN the request is read
@@ -168,6 +173,8 @@ payout reference in `settlementReference`, which feeds the bank
 reconciliation's payout matching.
 
 #### Scenario: The invoice was already settled
+
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testCaptureOnSettledInvoiceBecomesUnapplied (phpunit): a capture against an invoice that cannot take it is saved as captured_unapplied with no confirmation, and tests/Unit/Service/ArPaymentLinksFragmentTest.php declares that state in the lifecycle
 
 - GIVEN an invoice that cannot take the captured amount
 - WHEN the gateway reports the capture

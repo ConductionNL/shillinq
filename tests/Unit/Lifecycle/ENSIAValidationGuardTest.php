@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/bookkeeping-ensia-zelfevaluatie/specs/bookkeeping-ensia-zelfevaluatie/spec.md
+ * @spec openspec/specs/bookkeeping-ensia-zelfevaluatie/spec.md
  */
 
 declare(strict_types=1);
@@ -308,6 +308,8 @@ class ENSIAValidationGuardTest extends TestCase {
 	 * REQ-ENSIA-004: cyclus with at least one unresolved wijziging — block.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-ensia-zelfevaluatie/spec.md#scenario-unresolved-wijziging-blocks-college-akkoord-transition
 	 */
 	public function testCollegeAkkoordBlockedWhenUnresolvedWijzigingExists(): void {
 		$objectService = new class {

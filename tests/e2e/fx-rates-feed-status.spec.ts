@@ -6,7 +6,7 @@
  * that rates are entered by hand and names the newest rate date per currency
  * pair.
  *
- * @spec openspec/specs/bookkeeping-multi-currency/spec.md#req-bfx-004
+ * @spec openspec/specs/bookkeeping-multi-currency/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

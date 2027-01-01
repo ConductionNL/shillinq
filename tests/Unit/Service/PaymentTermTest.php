@@ -24,13 +24,13 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\PaymentTerm;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The default term is the app setting, 30 days when unset, and a customer's own term wins.
- *
- * @covers \OCA\Shillinq\Service\PaymentTerm
  */
+#[CoversClass(\OCA\Shillinq\Service\PaymentTerm::class)]
 final class PaymentTermTest extends TestCase {
 
 	/**

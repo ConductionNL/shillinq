@@ -42,7 +42,7 @@ interface AdministrationContextServiceInterface {
 	 *
 	 * @return array<int,string>
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	public function accessibleAdministrationIds(): array;
 
@@ -56,7 +56,7 @@ interface AdministrationContextServiceInterface {
 	 *
 	 * @return array{userId:?string,administrations:array<int,array<string,mixed>>,activeAdministrationId:?string}
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
 	 */
 	public function buildContext(): array;
 
@@ -70,7 +70,7 @@ interface AdministrationContextServiceInterface {
 	 *
 	 * @return bool True when the user has a valid membership for the administration.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	public function canAccess(string $administrationId): bool;
 
@@ -84,7 +84,7 @@ interface AdministrationContextServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-21
 	 */
 	public function canPostJournalEntry(string $administrationId): bool;
 
@@ -108,7 +108,7 @@ interface AdministrationContextServiceInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
 	 */
 	public function currentUserId(): ?string;
 
@@ -137,7 +137,7 @@ interface AdministrationContextServiceInterface {
 	 *
 	 * @return string|null The id to make active, or null when access is denied.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-11
 	 */
 	public function resolveSwitchTarget(string $targetId): ?string;
 

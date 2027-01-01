@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The merged CustomerMaster declares a payment term, a delivery method and an
  * invoice address with their defaults, and every Customers column names a
  * property CustomerMaster declares.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class SalesInvoiceSendingFragmentTest extends TestCase {
 
 	/**
@@ -74,7 +74,7 @@ final class SalesInvoiceSendingFragmentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-the-customer-list-shows-fields-the-customer-carries-req-sis-006
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-the-customer-list-shows-fields-the-customer-carries-req-sis-006
 	 */
 	public function testEveryCustomersColumnIsACustomerProperty(): void {
 		$manifest = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/src/manifest.json'), true, flags: JSON_THROW_ON_ERROR);

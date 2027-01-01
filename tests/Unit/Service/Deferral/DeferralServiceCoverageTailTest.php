@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Deferral;
 
 use OCA\Shillinq\Service\Deferral\DeferralService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A release without periodEnd and with a malformed periodId has no period end.
- *
- * @covers \OCA\Shillinq\Service\Deferral\DeferralService
  */
+#[CoversClass(\OCA\Shillinq\Service\Deferral\DeferralService::class)]
 final class DeferralServiceCoverageTailTest extends TestCase {
 
 	/**

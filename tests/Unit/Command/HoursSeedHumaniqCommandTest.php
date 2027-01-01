@@ -26,6 +26,7 @@ namespace OCA\Shillinq\Tests\Unit\Command;
 
 use OCA\Shillinq\Command\HoursSeedHumaniqCommand;
 use OCA\Shillinq\Service\HrmqCostRateAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -33,9 +34,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The example-set hours are copied into humaniq once, and only on request.
- *
- * @covers \OCA\Shillinq\Command\HoursSeedHumaniqCommand
  */
+#[CoversClass(\OCA\Shillinq\Command\HoursSeedHumaniqCommand::class)]
 final class HoursSeedHumaniqCommandTest extends TestCase {
 
 	/**

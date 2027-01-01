@@ -8,7 +8,7 @@
  permission. Reads from /api/wbso-sno/accounts/hierarchy via the
  WbsoAccountApiController.
 
- @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-20
+ @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-20
 -->
 <template>
 	<NcAppContent>

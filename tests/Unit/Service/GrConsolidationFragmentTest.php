@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -201,7 +201,7 @@ final class GrConsolidationFragmentTest extends TestCase {
 
 		// Seed objects are concatenated, not replaced.
 		self::assertGreaterThan(
-			expected: $objectsBefore,
+			minimum: $objectsBefore,
 			actual: count($merged['objects']),
 			message: 'Fragment objects must be appended to the monolith objects list'
 		);

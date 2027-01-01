@@ -94,6 +94,7 @@ operates in — SHALL be derived from existing data, introducing no per-tenant s
 - **THEN** it returns a version string and entries each carrying `id`, `jurisdiction`, `type`, `standard`, `status` and `effectiveDate`, with unique ids
 
 #### Scenario: applicability is derived per jurisdiction, additively
+@e2e exclude covered in part by tests/Unit/Standards/AccountingStandardsPolicyScenariosTest.php::testApplicabilityAddsEuWideToACountrysOwn and tests/Unit/Standards/ComplianceCatalogueTest.php::testApplicableToEuMemberIncludesEuWide (phpunit): a member state gets its own entries plus the EU-wide ones and nobody else's. Shown for DE, because NL has no own entries in the catalogue yet
 
 - **WHEN** `applicableTo("NL")` is called
 - **THEN** it returns NL's own obligations plus EU-wide obligations (NL is an EU member), excluding other countries' mandates and US-only entries — all applying simultaneously with no "winner"
@@ -140,6 +141,7 @@ and is out of scope unless a report is explicitly required.
 - **THEN** no new menu item or page is introduced — only static data + accessors consumed by behaviour
 
 #### Scenario: choice keeps its one screen
+@e2e exclude covered by tests/Unit/Standards/AccountingStandardsPolicyScenariosTest.php::testTheStandardsPolicyHasOneScreenInTheManifest (phpunit): the manifest declares exactly one StandardsPolicyEditor page
 
 - **WHEN** an administrator needs to set which frameworks apply and in what order
 - **THEN** they use the single existing `StandardsPolicyEditor` settings screen — the only standards-related UI

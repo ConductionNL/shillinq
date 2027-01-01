@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: BBV Paragrafen
-description: The seven obligatory paragrafen of a BBV jaarrekening — template-driven editor, auto-populated fields, and the completeness gate that fires on publication.
+description: The seven obligatory paragrafen of a BBV jaarrekening. Template-driven editor, auto-populated fields, and the completeness gate that fires on publication.
 ---
 
 # BBV Paragrafen
@@ -39,9 +39,9 @@ By the end of this guide you can:
 - A Programma + meerjarenraming has been published for the
   boekjaar in question.
 - The Reserves & Voorzieningen workspace contains all current
-  reserves and voorzieningen — see
+  reserves and voorzieningen. See
   [Reserves & Voorzieningen](./bbv-reserves-voorzieningen.md).
-- The MVA-register is up to date — see
+- The MVA-register is up to date: see
   [MVA-administratie](./bbv-mva-administratie.md).
 
 ## Open the paragrafen workspace
@@ -51,17 +51,17 @@ By the end of this guide you can:
 3. The index renders one card per paragraaf type, with a
    completeness percentage (0-100) and a green/amber/red badge.
 
-## Section 1 — Index view (the cards)
+## Section 1: Index view (the cards)
 
 Each card surfaces:
 
-- **Type** — one of the seven paragraaf names.
-- **Voltooiing** — percentage of obligatory fields filled.
-- **Auto-populated** — count of fields filled by the engine
+- **Type**: one of the seven paragraaf names.
+- **Voltooiing**: percentage of obligatory fields filled.
+- **Auto-populated**: count of fields filled by the engine
   (e.g. `weerstandsratio`, `algemene reserve saldo`,
   `MVA boekwaarde ultimo`).
-- **Status** — `draft` / `concept` / `vastgesteld`.
-- **Laatst bewerkt** — timestamp + user.
+- **Status**: `draft` / `concept` / `vastgesteld`.
+- **Laatst bewerkt**: timestamp + user.
 
 The badge thresholds are:
 
@@ -71,7 +71,7 @@ The badge thresholds are:
 | Amber | 60% ≤ voltooiing < 100% |
 | Red | voltooiing < 60% |
 
-## Section 2 — Template-driven editor
+## Section 2: Template-driven editor
 
 Each paragraaf type has its own template; the editor mounts the
 template fields in order and inlines the auto-populated
@@ -111,7 +111,7 @@ The remaining four paragrafen (Lokale heffingen, Bedrijfsvoering,
 Verbonden partijen, plus the optional integraliteitsverklaringen)
 follow the same auto + narrative pattern.
 
-## Section 3 — Completeness gate (REQ-BBV-007)
+## Section 3: Completeness gate (REQ-BBV-007)
 
 When a controller invokes **Vaststellen** on a Jaarrekening the
 `BbvComplianceGuard::paragrafen_compleet_ok` precondition runs:
@@ -134,7 +134,7 @@ for each type in required:
 The error lists every missing paragraaf; you do not need to fix
 them one at a time.
 
-## Section 4 — Troubleshooting
+## Section 4: Troubleshooting
 
 ### Weerstandsratio shows N/A
 
@@ -165,9 +165,9 @@ needs more narrative.
 
 ## See also
 
-- [Reserves & Voorzieningen](./bbv-reserves-voorzieningen.md) —
+- [Reserves & Voorzieningen](./bbv-reserves-voorzieningen.md),
   drives the weerstandsvermogen and grondbeleid quantitatives.
-- [MVA-administratie](./bbv-mva-administratie.md) — drives the
+- [MVA-administratie](./bbv-mva-administratie.md): drives the
   onderhoud-kapitaalgoederen quantitatives.
-- [Rechtmatigheidsverantwoording](./bbv-rechtmatigheid.md) — the
+- [Rechtmatigheidsverantwoording](./bbv-rechtmatigheid.md): the
   separate verklaring that ships alongside the paragrafen.

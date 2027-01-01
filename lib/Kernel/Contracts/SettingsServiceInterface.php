@@ -54,7 +54,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md
 	 */
 	public function getRegisterSlug(): string;
 
@@ -66,7 +66,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 */
 	public function getSettings(): array;
 
@@ -75,7 +75,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 */
 	public function isOpenRegisterAvailable(): bool;
 
@@ -87,7 +87,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-2
 	 */
 	public function loadConfiguration(): array;
 
@@ -99,7 +99,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-2
 	 */
 	public function loadConfigurationForced(): array;
 
@@ -110,7 +110,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-cost-centers-dimensions/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-cost-centers-dimensions/tasks.md#task-11
 	 */
 	public function seedAllocationRules(string $administrationId): array;
 
@@ -133,7 +133,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	public function seedBbvProgrammes(string $administrationId): array;
 
@@ -168,7 +168,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-01-config-schemas-seed/tasks.md#seed-data
 	 */
 	public function seedBudgetBbvMappings(string $administrationId): array;
 
@@ -190,8 +190,8 @@ interface SettingsServiceInterface {
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped
 	 *                             count, and administrationCode.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function seedDefaultAdministration(): array;
 
@@ -211,7 +211,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/bookkeeping-fixed-assets-depreciation/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-fixed-assets-depreciation/tasks.md#task-15
 	 */
 	public function seedFixedAssetsDemo(string $administrationId): array;
 
@@ -220,7 +220,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-barcode-sku/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-inventory-barcode-sku/tasks.md
 	 */
 	public function seedInventoryBarcodes(): array;
 
@@ -231,7 +231,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-inventory-cogs-posting/tasks.md#task-11
 	 */
 	public function seedInventoryGLConfig(string $administrationId): array;
 
@@ -240,7 +240,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-lot-batch-expiry/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-inventory-lot-batch-expiry/tasks.md
 	 */
 	public function seedInventoryLots(): array;
 
@@ -251,7 +251,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-stock-tracking/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-stock-tracking/tasks.md#task-12
 	 */
 	public function seedInventoryStockExamples(string $administrationId): array;
 
@@ -262,7 +262,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> Result with success flag, seeded count, skipped count, message.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-12
 	 */
 	public function seedInventoryValuationExamples(string $administrationId): array;
 
@@ -286,7 +286,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/bookkeeping-verplichtingenadministratie/tasks.md#task-1.7
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-verplichtingenadministratie/tasks.md
 	 */
 	public function seedMandateTemplates(string $administrationId): array;
 
@@ -297,7 +297,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-consultancy-project-accounting/tasks.md#task-14
 	 */
 	public function seedRateCardTemplates(string $administrationId): array;
 
@@ -325,7 +325,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/spec/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-spec/tasks.md#task-11
 	 */
 	public function seedRgsTemplate(string $templateVariant, string $administrationId): array;
 
@@ -347,7 +347,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-consultancy-project-accounting/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-consultancy-project-accounting/tasks.md#task-14
 	 */
 	public function seedRj270Stages(): array;
 
@@ -357,7 +357,7 @@ interface SettingsServiceInterface {
 
 	 * @return array<string,mixed> Result with success flag, seeded count, skipped count.
 	 *
-	 * @spec openspec/changes/add-shillinq-archiefwet-retention/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-archiefwet-retention/tasks.md#task-11
 	 */
 	public function seedSelectielijst(): array;
 
@@ -403,8 +403,8 @@ interface SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag and per-schema counts.
 	 *
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-17
-	 * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-18
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
 	 */
 	public function seedWmoCommercialActivities(string $administrationId): array;
 
@@ -417,8 +417,8 @@ interface SettingsServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the portal return address is not an absolute https address.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
-	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 */
 	public function updateSettings(array $data): array;
 }//end interface

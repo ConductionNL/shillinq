@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting\Generator;
 
 use OCA\Shillinq\Reporting\Generator\AccountBucket;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A bucket of account lines under a total label.
- *
- * @covers \OCA\Shillinq\Reporting\Generator\AccountBucket
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\AccountBucket::class)]
 final class AccountBucketTest extends TestCase {
 	/**
 	 * The constructor keeps the label and lines.

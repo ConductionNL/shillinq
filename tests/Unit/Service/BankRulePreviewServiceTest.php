@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bank-rule-automation-ux/specs/bookkeeping-bank-reconciliation/spec.md
+ * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Proves the dry-run preview matches the RIGHT lines and NONE of the wrong
  * ones, and that a saved rule suggests its GL account with priority precedence.
  *
- * @spec openspec/changes/bank-rule-automation-ux/specs/bookkeeping-bank-reconciliation/spec.md (REQ-BR-011)
+ * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md (REQ-BR-011)
  */
 final class BankRulePreviewServiceTest extends TestCase {
 
@@ -221,4 +221,28 @@ final class BankRulePreviewServiceTest extends TestCase {
 		self::assertNull($none);
 
 	}//end testSuggestForLinePicksHighestPriorityGlAccount()
+
+	/**
+	 * The suggestion names the rule by the schema's `name`, and still reads
+	 * `ruleName` from a rule saved before the legacy definition was removed.
+	 *
+	 * @return void
+	 */
+	public function testSuggestionNamesTheRuleByNameWithRuleNameAsFallback(): void {
+		$predicates = [['op' => 'counterparty-iban', 'iban' => 'NL91ABNA0417164300']];
+		$line = ['id' => 'bl', 'amount' => 1.0, 'counterpartyIban' => 'NL91ABNA0417164300'];
+
+		$byName = $this->service->suggestForLine(
+			line: $line,
+			activeRules: [['id' => 'r1', 'name' => 'Acme', 'ruleName' => 'Old', 'priority' => 1, 'predicates' => $predicates]],
+		);
+		self::assertSame('Acme', $byName['ruleName']);
+
+		$legacy = $this->service->suggestForLine(
+			line: $line,
+			activeRules: [['id' => 'r2', 'ruleName' => 'Old', 'priority' => 1, 'predicates' => $predicates]],
+		);
+		self::assertSame('Old', $legacy['ruleName']);
+
+	}//end testSuggestionNamesTheRuleByNameWithRuleNameAsFallback()
 }//end class

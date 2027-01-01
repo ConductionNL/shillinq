@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-35
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-35
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
 /**
  * POST /api/tax-payments/{id}/reconcile — reconcile a payment against the GL.
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-35
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-35
  */
 class TaxPaymentController extends Controller {
 	/**
@@ -92,7 +92,7 @@ class TaxPaymentController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-35
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-35
 	 */
 	#[NoAdminRequired]
 	public function reconcile(string $id): JSONResponse {
