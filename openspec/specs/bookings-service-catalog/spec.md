@@ -29,6 +29,7 @@ Services are stored once in OR and consumed by all dependent booking, scheduling
 calendar, and resource-allocation specs across the Nextcloud app ecosystem.
 
 #### Scenario: Service catalogue exists as a single canonical register
+@e2e exclude covered by tests/Unit/Settings/ServiceCatalogueSingleRegisterTest.php::testExactlyOneRegisterListsTheServiceSchemaOnce (phpunit); the configuration declares one register that lists the Service schema once, the live schema list of a deployment is not asserted here
 
 - **GIVEN** the Nextcloud deployment
 - **WHEN** the openregister schema list is queried
