@@ -125,6 +125,8 @@ The `InventoryValuation` snapshot MUST be updated after every movement:
 - **THEN** the `InventoryValuation` record and COGS posting MUST NOT be
   duplicated; the engine MUST detect prior processing and skip.
 
+@e2e exclude covered by tests/Unit/Service/FifoValuationServiceTest.php::testAProcessedIssueTriggeredAgainIsNotDuplicated (phpunit)
+
 ### Requirement: REQ-INV-004: The system SHALL compute moving-average valuation on each inbound receipt
 
 The system SHALL satisfy this requirement: The system SHALL compute moving-average valuation on each inbound receipt.
@@ -228,6 +230,8 @@ If the GL account numbers are not configured, the service MUST set
 silently skip the posting without marking the record.
 
 #### Scenario: COGS entry is posted on outbound movement
+@e2e exclude covered in part by tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured (phpunit: an outbound move of 5 at EUR 89.00 posts one balanced transaction of EUR 445.00, one debit line and one credit line, referencing the move). Spec drift: the posting is a `GLTransaction`, not a `JournalEntry` with `journalCode: "COGS"`, and its accounts come from the configuration (the test uses 5100), not the 7000 and 3000 of the example
+
 
 - **GIVEN** item `HP-200-B` (FIFO) in `Magazijn Zuid` with current
   FIFO lot cost EUR 89,00

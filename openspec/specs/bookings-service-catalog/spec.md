@@ -72,8 +72,10 @@ Schema.org annotation: `schema:Service`.
 <!-- @e2e exclude partly covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testAMinimalServiceMeetsTheSchema (phpunit) — the required fields, their types, the status enum and the minimums accept the example. Spec drift: the schema also requires `serviceId` (operator-assigned), which the example omits, so the example alone would not validate -->
 
 - **GIVEN** the schema
-- **WHEN** `{name:"Haircut", code:"haircut", duration:30, basePrice:25.00, currency:"EUR", serviceCategory:"Hair", status:"active", administrationId:"adm-1"}` is saved
+- **WHEN** `{serviceId:"svc-1", name:"Haircut", code:"haircut", duration:30, basePrice:25.00, currency:"EUR", serviceCategory:"Hair", status:"active", administrationId:"adm-1"}` is saved
 - **THEN** validation MUST pass.
+
+@e2e exclude covered by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testAMinimalServiceValidatesAndNeedsItsIdentifyingFields (phpunit)
 
 #### Scenario: Negative durations and buffers are rejected
 
@@ -173,6 +175,7 @@ Transitions:
 - `archived → active`: Allowed for restoration.
 
 #### Scenario: Draft service is not bookable
+@e2e exclude covered by tests/Unit/Service/WidgetServiceTest.php::testListPublicServicesLeavesOutDraftAndArchivedServices and testCreateAppointmentRejectsDraftService (phpunit): the public catalogue leaves a draft service out and the booking gate refuses it
 
 - **GIVEN** a service with `status: draft`
 - **WHEN** a booking system queries available services
@@ -194,6 +197,7 @@ Services are grouped via a flat `serviceCategory` field (string). No hierarchica
 category register exists in T1. Nested/hierarchical category management deferred to T2+.
 
 #### Scenario: Services grouped by category
+@e2e exclude covered in part by tests/Unit/Scenario/ServiceCatalogueScenariosTest.php::testTheCategoryIsAFlatTextField (phpunit): serviceCategory is a flat, length-limited text field with no hierarchy; the grouped display in the booking UI is not asserted there
 
 - **GIVEN** services with `serviceCategory: "Hair Services"` and `serviceCategory: "Skincare"`
 - **WHEN** the booking UI queries by category

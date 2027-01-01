@@ -1,7 +1,8 @@
 <?php
 
 /**
- * Golden test for the general-ledger and trial-balance CSV reports.
+ * Golden test for the general-ledger CSV report (the trial balance renders
+ * through OpenRegister's report engine since shillinq#4285).
  *
  * Generates both CSVs over fixed GLLine and Account rows and compares the
  * file name, mime type, format and exact bytes with recorded expectations, so
@@ -28,7 +29,6 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator;
-use OCA\Shillinq\Reporting\Generator\TrialBalanceReportGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -116,7 +116,7 @@ final class LedgerCsvReportGoldenTest extends TestCase {
 	 */
 	public function testReportsMatchGolden(): void {
 		$actual = [];
-		foreach (['general-ledger' => GeneralLedgerReportGenerator::class, 'trial-balance' => TrialBalanceReportGenerator::class] as $name => $class) {
+		foreach (['general-ledger' => GeneralLedgerReportGenerator::class] as $name => $class) {
 			$generator = new $class($this->container(), $this->createMock(LoggerInterface::class));
 			$file = $generator->generate(['period' => '2026-Q1', 'administrationId' => 'adm-1'], 'csv');
 			$actual[$name] = ['fileName' => $file->fileName, 'mimeType' => $file->mimeType, 'format' => $file->format, 'content' => $file->content];

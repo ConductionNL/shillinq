@@ -22,10 +22,15 @@ namespace OCA\Shillinq\Tests\Unit\Service\Extraction;
 
 use OCA\Shillinq\Kernel\Contracts\GlAccountSuggestionClientInterface;
 use OCA\Shillinq\Service\Extraction\ExtractionDraftCommitter;
+use OCA\Shillinq\Service\Extraction\GlAccountSuggestionClient;
 use OCA\Shillinq\Tests\Support\BacksObjectService;
+use OCP\Http\Client\IClient;
+use OCP\Http\Client\IClientService;
+use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -102,6 +107,36 @@ class ExtractionDraftCommitterTest extends TestCase {
 		$this->committer(answer: new RuntimeException('schema validation failed'), client: $client)
 			->commit(schema: 'SupplierInvoice', draft: ['docudeskExtractionId' => 'ext-9', 'glAccount' => '4500']);
 	}//end testARefusedSaveFeedsNothingBack()
+
+	/**
+	 * A docudesk failure while feeding the booking back leaves the saved booking committed: the save
+	 * answers success, nothing is thrown, and the failure is logged, not surfaced.
+	 *
+	 * @spec openspec/specs/gl-account-suggestion-consume/spec.md#a-docudesk-side-failure-does-not-affect-the-already-committed-local-booking
+	 *
+	 * @return void
+	 */
+	public function testADocudeskFailureLeavesTheCommittedBookingAlone(): void {
+		$saved = ['id' => 'rcp-1', 'docudeskExtractionId' => 'ext-9', 'glAccount' => '4500', 'glAccountLabel' => 'Travel'];
+
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->willReturn('https://nc.example/corrections');
+		$http = $this->createMock(IClient::class);
+		$http->method('post')->willThrowException(new RuntimeException('docudesk is down'));
+		$clients = $this->createMock(IClientService::class);
+		$clients->method('newClient')->willReturn($http);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'GlAccountSuggestionClient: booking correction failed — local booking unaffected',
+			['extractionId' => 'ext-9', 'accountCode' => '4500', 'exception' => 'docudesk is down']
+		);
+
+		$record = $this->committer(answer: $saved, client: new GlAccountSuggestionClient(clientService: $clients, urlGenerator: $urls, logger: $logger))
+			->commit(schema: 'Receipt', draft: ['id' => 'rcp-1']);
+
+		$this->assertSame($saved, $record);
+		$this->assertSame([['setRegister', 'shillinq'], ['setSchema', 'Receipt'], ['saveObject', ['id' => 'rcp-1']]], $this->calls);
+	}//end testADocudeskFailureLeavesTheCommittedBookingAlone()
 
 	/**
 	 * The committer over a container whose ObjectService answers or throws.

@@ -45,7 +45,7 @@ verification if that gate has not yet merged)
   the failure `lib/Service/BbvBudgetVocabulary.php`'s docblock recorded as
   measured on the rig before this change
 
-@e2e exclude covered by tests/Unit/Scenario/BbvProgrammeBudgetCreateScenarioTest.php::testABbvShapedBudgetValidatesWithoutTheCommitmentFields (phpunit)
+@e2e exclude covered by tests/Unit/Scenario/BbvProgrammeBudgetCreateScenarioTest.php::testABbvShapedBudgetValidatesWithoutTheCommitmentFields (phpunit) and tests/Unit/Service/BudgetSchemaSplitRegisterTest.php::testBbvShapedCreateSatisfiesRequiredFields (phpunit)
 
 ### Requirement: REQ-BCS-002 — Every consumer of the retired `Budget` slug MUST be updated to its renamed schema
 
@@ -124,7 +124,7 @@ and `ChartOfAccountsMapping` precedents. `effectiveFrom`/`effectiveTo`
 - **THEN** every `Account` with `accountNumber` in `1000`–`1099` is a
   member except `1050`
 
-@e2e budget-core-schema::ledger-group-seeded-on-import
+@e2e exclude covered by tests/Unit/Service/LedgerGroupMembersTest.php::testARangeGroupHonoursAnExplicitExclude (phpunit) and tests/Unit/Service/LedgerGroupMembersTest.php::testRangeGroupHonoursExplicitExclude (phpunit)
 
 #### Scenario: A nested `LedgerGroup` is reachable from its parent
 
@@ -133,7 +133,7 @@ and `ChartOfAccountsMapping` precedents. `effectiveFrom`/`effectiveTo`
 - **WHEN** the parent's detail page is opened
 - **THEN** the child `LedgerGroup` is listed among its children
 
-@e2e budget-core-schema::ledger-group-seeded-on-import
+@e2e budget-core-schema::a-nested-ledgergroup-is-reachable-from-its-parent
 
 ### Requirement: REQ-BCS-005 — `LedgerGroup` MUST ship seeded from `rj270-pl.json`, P&L-shaped
 
@@ -160,7 +160,7 @@ RJ270 statutory reference data, not deletable editorial example data.
   `@self.seedExemption: "anchor"`, and no `rj270-balance-sheet.json`-derived
   row (e.g. "Voorraden", "Liquide middelen") is present
 
-@e2e budget-core-schema::ledger-group-seeded-on-import
+@e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
 
 #### Scenario: A parent `LedgerGroup`'s value rolls up its children when it has no own `BudgetLine`
 
@@ -226,7 +226,7 @@ to populate.
 - **THEN** the `BudgetLine` detail page renders all 12 values unchanged on
   reload, with `source: "manual"`
 
-@e2e budget-core-schema::budget-line-monthly-columns-editable
+@e2e budget-core-schema::a-manually-entered-budget-line-persists-its-12-monthly-amounts
 
 ### Requirement: REQ-BCS-008 — The budget-vs-actuals roll-up MUST be computed by a PHP service as the primary, tested path
 
@@ -307,7 +307,7 @@ entry.
   children, and each resolves to its index page; each index page's rows
   navigate to a working detail page
 
-@e2e budget-core-schema::budgets-nav-group-reachable
+@e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 
 ### Requirement: REQ-BCS-010 — This change's own pages MUST NOT ship until the manifest byte-budget gate has headroom for them
 

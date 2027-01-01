@@ -187,6 +187,7 @@ required: one record per programme per fiscal year and administration.
 - GIVEN administration `ws-1`
 - WHEN programme `1.1` "Watersysteem" is saved for fiscal year 2026
 - THEN it is stored as an active `BBVProgramme` of `ws-1`
+<!-- @e2e exclude covered by tests/Unit/Service/BbvProgrammeRegisterSchemaTest.php::testAProgrammeIsRegisteredAsAnActiveProgrammeOfItsAdministration and ::testAProgrammeWithoutItsAdministrationIsRefused (phpunit) — programme 1.1 Watersysteem for 2026 of ws-1 passes the merged BBVProgramme schema and starts active; without its administration it is refused -->
 
 ### Requirement: The system SHALL declare a BudgetBBVMapping register
 
@@ -387,6 +388,7 @@ aggregation and never recompute the formulas.
 - GIVEN a programme whose aggregation reports `non-compliant`
 - WHEN the service is asked for its status
 - THEN it returns `non-compliant` with the same utilization
+<!-- @e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testNonCompliantSpendLevel (phpunit) — a programme whose aggregation reports non-compliant at 0.96 comes back from the service as non-compliant at 0.96 -->
 
 ### Requirement: The dashboard controller SHALL return the widget-data envelope
 
