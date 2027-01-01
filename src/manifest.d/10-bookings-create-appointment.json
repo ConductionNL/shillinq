@@ -132,13 +132,16 @@
 						}
 					}
 				],
+				"layout": [
+					{ "id": "1", "widgetId": "summary", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 5 }
+				],
 				"bodyWidgets": [
 					{
 						"id": "bridge-profile",
 						"component": "BookingBridgeProfile",
 						"placement": "after-data",
 						"props": {
-							"booking": "@object",
+							"pipelinqContactId": "@object.pipelinqContactId",
 							"contact": "@object.contact",
 							"contactError": "@object.contactError",
 							"notLinkedToPipelinq": "@object.notLinkedToPipelinq"

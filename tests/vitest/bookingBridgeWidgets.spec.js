@@ -60,6 +60,10 @@ describe('the AfspraakDetail manifest page', () => {
 		expect(page.config.sourceConfig.recordPath).toBe('booking')
 	})
 
+	it('places the facts card in the layout', () => {
+		expect(page.config.layout.map((cell) => cell.widgetId)).toEqual(['summary'])
+	})
+
 	it('mounts the profile and the history in its body and keeps every summary field', () => {
 		expect(page.config.bodyWidgets.map((w) => w.component)).toEqual([
 			'BookingBridgeProfile',
@@ -135,15 +139,13 @@ describe('BookingBridgeProfile', () => {
 		axios.get.mockReset()
 	})
 
-	it('hands the booking and contact to the profile card as one payload', () => {
+	it('hands the contact to the profile card as one payload', () => {
 		const payload = BookingBridgeProfile.computed.payload.call({
-			booking: { id: 1 },
 			contact: { externalId: 'c-1' },
 			contactError: '',
 			notLinkedToPipelinq: false,
 		})
 		expect(payload).toEqual({
-			booking: { id: 1 },
 			contact: { externalId: 'c-1' },
 			contactError: '',
 			notLinkedToPipelinq: false,

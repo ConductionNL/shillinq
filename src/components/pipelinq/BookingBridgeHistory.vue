@@ -29,6 +29,37 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import KlantbeeldTimeline from './KlantbeeldTimeline.vue'
 
+/**
+ * The window a klantbeeld page covers.
+ *
+ * @param {object|null} page The klantbeeld page.
+ * @param {object} fallback The window asked for.
+ * @return {{limit: number, offset: number, unavailable: boolean}}
+ */
+function windowOf(page, fallback) {
+	return {
+		limit: page?.limit ?? fallback.limit,
+		offset: page?.offset ?? fallback.offset,
+		unavailable: page?.unavailable === true,
+	}
+}
+
+/**
+ * The klantbeeld the timeline reads, with the rows gathered so far.
+ *
+ * @param {object|null} first The first page as the endpoint answered it.
+ * @param {Array} rows The rows gathered so far.
+ * @param {object} window The window of the last page.
+ * @return {object|null}
+ */
+function klantbeeldOf(first, rows, window) {
+	if (!first) {
+		return null
+	}
+	const empty = rows.length === 0 && window.unavailable !== true
+	return { ...first, ...window, transactions: rows, empty }
+}
+
 export default {
 	name: 'BookingBridgeHistory',
 	components: { KlantbeeldTimeline },
@@ -61,25 +92,31 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The envelope the timeline reads: the contact and the history so far.
+		 *
+		 * @spec openspec/changes/declarative-pages-g1/specs/declarative-pages/spec.md
+		 * @return {object}
+		 */
 		payload() {
-			const k = this.klantbeeld
 			return {
 				contact: this.contact,
 				contactError: this.contactError,
 				notLinkedToPipelinq: this.notLinkedToPipelinq,
-				klantbeeld: k
-					? {
-							...k,
-							...this.window,
-							transactions: this.transactions,
-							empty:
-								this.transactions.length === 0
-								&& this.window.unavailable !== true,
-						}
-					: null,
+				klantbeeld: klantbeeldOf(
+					this.klantbeeld,
+					this.transactions,
+					this.window,
+				),
 			}
 		},
 
+		/**
+		 * Whether the last page was full, so another may follow.
+		 *
+		 * @spec openspec/changes/declarative-pages-g1/specs/declarative-pages/spec.md
+		 * @return {boolean}
+		 */
 		hasMore() {
 			const k = this.payload.klantbeeld
 			if (!k || k.unavailable === true) {
@@ -93,22 +130,30 @@ export default {
 	watch: {
 		klantbeeld: {
 			immediate: true,
+			/**
+			 * Restart the history from a freshly loaded first page.
+			 *
+			 * @spec openspec/changes/declarative-pages-g1/specs/declarative-pages/spec.md
+			 * @param {object|null} k The first page.
+			 */
 			handler(k) {
 				const rows = Array.isArray(k?.transactions) ? k.transactions : []
 				this.transactions = rows.slice()
 				this.lastBatchSize = rows.length
-				this.window = {
-					limit: k?.limit ?? 0,
-					offset: k?.offset ?? 0,
-					unavailable: k?.unavailable === true,
-				}
+				this.window = windowOf(k, { limit: 0, offset: 0 })
 				this.pagingError = ''
 			},
 		},
 	},
 
 	methods: {
-		async onLoadMore({ limit, offset }) {
+		/**
+		 * Read the next page of the history and append it.
+		 *
+		 * @spec openspec/changes/declarative-pages-g1/specs/declarative-pages/spec.md
+		 * @param {{limit: number, offset: number}} requested The window to read.
+		 */
+		async onLoadMore(requested) {
 			if (this.pagingLoading) {
 				return
 			}
@@ -118,17 +163,8 @@ export default {
 				const url = generateUrl(
 					`/apps/shillinq/api/v1/bookings/${encodeURIComponent(this.objectId)}`,
 				)
-				const response = await axios.get(url, { params: { limit, offset } })
-				const next = response?.data?.klantbeeld
-				if (next && Array.isArray(next.transactions)) {
-					this.transactions = this.transactions.concat(next.transactions)
-					this.lastBatchSize = next.transactions.length
-					this.window = {
-						limit: next.limit ?? limit,
-						offset: next.offset ?? offset,
-						unavailable: next.unavailable === true,
-					}
-				}
+				const response = await axios.get(url, { params: requested })
+				this.appendPage(response?.data?.klantbeeld, requested)
 			} catch (e) {
 				this.pagingError =
 					e?.response?.data?.error
@@ -136,6 +172,22 @@ export default {
 			} finally {
 				this.pagingLoading = false
 			}
+		},
+
+		/**
+		 * Append one page of rows and move the window to it.
+		 *
+		 * @spec openspec/changes/declarative-pages-g1/specs/declarative-pages/spec.md
+		 * @param {object|undefined} next The klantbeeld page the endpoint answered.
+		 * @param {{limit: number, offset: number}} requested The window asked for.
+		 */
+		appendPage(next, requested) {
+			if (!Array.isArray(next?.transactions)) {
+				return
+			}
+			this.transactions = this.transactions.concat(next.transactions)
+			this.lastBatchSize = next.transactions.length
+			this.window = windowOf(next, requested)
 		},
 	},
 }

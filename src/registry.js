@@ -665,8 +665,8 @@ export default {
 		kind: 'page',
 		component: BookingsConfirmationPortal,
 	},
-	BookingBridgeProfile: { kind: 'widget', component: BookingBridgeProfile },
-	BookingBridgeHistory: { kind: 'widget', component: BookingBridgeHistory },
+	BookingBridgeProfile: { kind: 'section', component: BookingBridgeProfile },
+	BookingBridgeHistory: { kind: 'section', component: BookingBridgeHistory },
 	ReceiptCapture: { kind: 'page', component: ReceiptCapture },
 
 	PurchaseOrderForm: { kind: 'page', component: PurchaseOrderForm },

@@ -11,7 +11,7 @@
 <template>
 	<PipelinqProfileCard
 		:payload="payload"
-		:booking="booking"
+		:booking="{ pipelinqContactId }"
 		:pipelinqBaseUrl="pipelinqBaseUrl" />
 </template>
 
@@ -25,8 +25,8 @@ export default {
 	components: { PipelinqProfileCard },
 
 	props: {
-		/** The booking record the page loaded. */
-		booking: { type: Object, default: () => ({}) },
+		/** The Pipelinq contact id the booking names, for the not-found hint. */
+		pipelinqContactId: { type: String, default: '' },
 
 		/** The linked Pipelinq contact, when the bridge found one. */
 		contact: { type: Object, default: null },
@@ -43,9 +43,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The contact envelope the profile card reads.
+		 *
+		 * @spec openspec/changes/declarative-pages-g1/specs/declarative-pages/spec.md
+		 * @return {object}
+		 */
 		payload() {
 			return {
-				booking: this.booking,
 				contact: this.contact,
 				contactError: this.contactError,
 				notLinkedToPipelinq: this.notLinkedToPipelinq,
@@ -53,8 +58,12 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the Pipelinq base url; a failed read leaves the link hidden.
+	 *
+	 * @spec openspec/changes/declarative-pages-g1/specs/declarative-pages/spec.md
+	 */
 	async created() {
-		// A failed settings read leaves the "Open in Pipelinq" link hidden.
 		try {
 			const response = await axios.get(
 				generateUrl('/apps/shillinq/api/settings/pipelinq'),
