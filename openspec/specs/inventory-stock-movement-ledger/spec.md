@@ -107,6 +107,7 @@ The system SHALL satisfy this requirement: Stock move lifecycle SHALL be `draft 
   preserve immutability. Original move remains queryable.
 
 #### Scenario: Posted move rejects edits
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveLedgerGuardScenariosTest.php::testAPostedMoveRefusesAChangeOfQuantityOrUnitCost (phpunit): the immutability guard refuses a changed quantity or unitCost on a locked move; the HTTP 409 answer is produced by OpenRegister
 
 - **GIVEN** `StockMove` in `posted` state with `locked = true`
 - **WHEN** operator attempts to edit `quantity` or `unitCost`
@@ -227,6 +228,7 @@ The system SHALL satisfy this requirement: Audit trail with mandatory reason cod
   demo, theft, loss. Additional codes configurable per administration.
 
 #### Scenario: Reason code is mandatory on post
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveLedgerGuardScenariosTest.php::testADraftWithoutAMovementReasonCannotBePosted (phpunit): the post transition guard refuses a null or missing movementReason; the message text is produced by OpenRegister
 
 - **GIVEN** draft StockMove with `movementReason = null`
 - **WHEN** operator attempts to transition to `posted`
