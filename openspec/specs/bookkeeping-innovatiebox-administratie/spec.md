@@ -278,6 +278,8 @@ Per Belastingdienst practice, innovatiebox positions MUST be defensible under au
 - **WHEN** user attempts to change `IBProfitAttribution.kwalificerende_winst_voor_nexus` for 2024
 - **THEN** system MUST reject with message: *"Year 2024 is VSO-locked (VSO-001). Amendments require amended aangifte + Belastingdienst approval."*; **AND** system MUST audit-trail the attempted change
 
+@e2e exclude covered in part by tests/Unit/Listener/InnovatieboxAuditTrailListenerTest.php::testProfitAmendmentBlockedWhenPriorWasLocked (phpunit: an update of an IBProfitAttribution whose prior state was VSO-locked records an `amendment_attempt_blocked` audit event with reason `vso_locked` and the changed keys; the year lock is read in tests/Unit/Service/VsoLockingValidatorTest.php::testALockedRowLocksTheYear). Spec drift: the listener runs after the update and only records the attempt; no code rejects the save or words the "Year 2024 is VSO-locked (VSO-001)" message
+
 ### REQ-IBA-009: The system SHALL provide scenario-testing for nexus impact on taxpayer's Vpb position
 
 Taxpayers (especially scale-ups planning R&D headcount) need to forecast nexus impact on Vpb benefit. The system MUST support:

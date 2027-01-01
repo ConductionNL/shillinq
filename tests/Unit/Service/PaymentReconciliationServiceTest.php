@@ -242,6 +242,8 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 * by this event (portal-payment-initiation REQ-SPPI-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md#scenario-the-invoice-was-already-settled
 	 */
 	public function testCaptureOnSettledInvoiceBecomesUnapplied(): void {
 		$saved = [];

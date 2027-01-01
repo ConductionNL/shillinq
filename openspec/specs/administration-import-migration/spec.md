@@ -50,6 +50,7 @@ created, while the period of its migration date is open, and SHALL refuse
 once that period is closed.
 
 #### Scenario: An administrator reverses a wrong import
+@e2e exclude covered by tests/Unit/Service/Import/ImportBatchStepsTest.php::testReversingPostsTheReversingEntryAndRemovesTheImportedCustomer (phpunit): reversing a posted batch in an open year marks it reversed and posts a reversing entry whose every line swaps the side of the opening entry; testReversingIntoAPeriodThatIsNotOpenIsRefused covers the closed period
 
 - GIVEN a posted import whose period is open
 - WHEN the administrator chooses reverse on the batch
@@ -81,6 +82,7 @@ posted without a dry run; `parse` and `reverse` MUST be guarded by
 `ImportBatchGuard::canParse` and `::canReverse`.
 
 #### Scenario: Posting without a dry run
+@e2e exclude covered by tests/Unit/Service/AdministrationImportFragmentTest.php::testNoDirectValidatedToPostingEdge (phpunit): no transition leads from validated to posting, and post starts only from dry_run_complete, so the lifecycle refuses posting a validated batch. The refusal itself is OpenRegister's lifecycle engine
 
 - GIVEN a batch in `validated`
 - WHEN posting is requested
@@ -145,6 +147,7 @@ menu entry "Import & migration" and the pages `ImportWizard`
 `ImportMappings` and `ImportMappingDetail`.
 
 #### Scenario: The owner hears the dry run is ready
+@e2e exclude covered by tests/Unit/Service/AdministrationImportFragmentTest.php::testFiveCanonicalNotificationRules (phpunit): the dryRunComplete rule fires when the status becomes dry_run_complete and names the batch owner as a recipient. Delivery is the OpenRegister notification engine
 
 - GIVEN a validated batch
 - WHEN its dry run completes

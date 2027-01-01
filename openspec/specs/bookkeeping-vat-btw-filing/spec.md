@@ -242,6 +242,7 @@ computed, the submission and the approval MUST be refused.
   record both the approval event and the submission event.
 
 #### Scenario: A lowered amount does not skip the approval
+@e2e exclude covered by tests/Unit/Guard/VatSubmissionGuardTest.php::testALoweredWrittenAmountDoesNotSkipTheApproval (phpunit): a return whose ledger computes 8000, written as 4000 with threshold 5000, is refused until a controller approves it
 
 @e2e exclude covered by tests/Unit/Guard/VatSubmissionGuardTest.php::testALoweredWrittenAmountDoesNotSkipTheApproval (phpunit): a draft written at 4000 over a ledger of 8000 with threshold 5000 is refused, and testAReturnApprovedForTheComputedAmountSubmits shows the approval for 8000 lets it through
 
@@ -251,6 +252,7 @@ computed, the submission and the approval MUST be refused.
 - **THEN** the submission MUST be refused until a controller approves the return for 8000
 
 #### Scenario: The computed amount is what an approval records
+@e2e exclude covered by tests/Unit/Guard/SubmissionApprovalListenerTest.php::testApprovingRecordsTheLedgerAmountNotTheWrittenOne (phpunit): approving that return records `approvedAmount` 8000, the computed amount, not the written 4000
 
 - **GIVEN** a controller approves that return
 - **THEN** `approvedAmount` MUST be the computed 8000, not the written amount
