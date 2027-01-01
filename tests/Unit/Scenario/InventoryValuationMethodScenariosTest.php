@@ -149,4 +149,43 @@ final class InventoryValuationMethodScenariosTest extends TestCase {
 		self::assertFalse($this->askGuard(declared: $rule['guard'], record: $second));
 		self::assertTrue($this->askGuard(declared: $rule['guard'], record: $otherWarehouse));
 	}//end testASecondActiveValuationForTheSameItemAndWarehouseIsRefused()
+
+	/**
+	 * Marking a valuation with 200 on hand obsolete is refused by the guard both obsolete transitions declare.
+	 *
+	 * @return void
+	 */
+	public function testMarkingAStockedValuationObsoleteIsRefused(): void {
+		$transitions = $this->lifecycle()['transitions'];
+
+		foreach (['obsoleteFromActive' => 'active', 'obsoleteFromAdjusted' => 'adjusted'] as $name => $from) {
+			self::assertSame($from, $transitions[$name]['from']);
+			self::assertSame('obsolete', $transitions[$name]['to']);
+			self::assertSame(InventoryValuationMethodGuard::class . '::checkZeroStock', $transitions[$name]['requires']);
+		}
+
+		$stocked = ['productId' => 'KP-A4-500', 'warehouse' => 'Magazijn Noord', 'quantity' => 200, 'status' => 'active'];
+		$empty   = ['productId' => 'KP-A4-500', 'warehouse' => 'Magazijn Noord', 'quantity' => 0, 'status' => 'active'];
+
+		self::assertFalse($this->askGuard(declared: $transitions['obsoleteFromActive']['requires'], record: $stocked));
+		self::assertTrue($this->askGuard(declared: $transitions['obsoleteFromActive']['requires'], record: $empty));
+	}//end testMarkingAStockedValuationObsoleteIsRefused()
+
+	/**
+	 * A manual correction moves an active valuation to adjusted, and a confirmed one back to active.
+	 *
+	 * @return void
+	 */
+	public function testAManualCorrectionMovesAnActiveValuationToAdjusted(): void {
+		$lifecycle = $this->lifecycle();
+
+		self::assertSame('status', $lifecycle['field']);
+		self::assertSame('active', $lifecycle['initialState']);
+		$adjust  = $lifecycle['transitions']['adjust'];
+		$confirm = $lifecycle['transitions']['confirmAdjustment'];
+
+		self::assertSame(['active', 'adjusted'], [$adjust['from'], $adjust['to']]);
+		self::assertSame(['adjusted', 'active'], [$confirm['from'], $confirm['to']]);
+		self::assertArrayNotHasKey('requires', $lifecycle['transitions']['adjust']);
+	}//end testAManualCorrectionMovesAnActiveValuationToAdjusted()
 }//end class

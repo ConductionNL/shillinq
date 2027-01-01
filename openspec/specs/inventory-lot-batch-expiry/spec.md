@@ -27,6 +27,7 @@ register is exposed through OpenRegister's generic CRUD HTTP surface;
 shillinq adds no per-app lot-CRUD endpoint.
 
 #### Scenario: Warehouse operator retrieves lot list via the OpenRegister API
+@e2e exclude covered by tests/Unit/Scenario/InventoryLotReadPathScenarioTest.php::testTheDemoDataSeedsLotsIntoTheShillinqRegister and ::testNoShillinqSideLotListPathExists (phpunit): the demo data seeds lots into the shillinq register and nothing in shillinq lists them; the list call itself runs in OpenRegister and is not run
 
 - **GIVEN** shillinq is installed and the `InventoryLot` register is
   seeded with demo data
@@ -35,6 +36,8 @@ shillinq adds no per-app lot-CRUD endpoint.
 - **THEN** the response MUST list seeded `InventoryLot` records,
   paginated per OR's standard list contract, with no shillinq-side
   controller in the call path.
+
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotListPathScenarioTest.php::testNoShillinqSideLotListPathExists and ::testTheMockRegisterSeedsLotsForTheGenericList (phpunit): the demo register seeds InventoryLot records and no shillinq controller, class or route lists lots. Not asserted: the paginated response itself, which OpenRegister produces
 
 #### Scenario: Reviewer confirms no parallel lot storage
 

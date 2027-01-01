@@ -152,6 +152,8 @@ continue to work; the VEVENT publication is additive alongside it.
   service
 
 #### Scenario: Bridge remains fail-soft
+@e2e exclude covered by tests/Unit/Service/ObligationTaskBridgeTest.php::testNoBackendFailsBothVtodoAndVeventSoftly (phpunit): with no calendar backend the VTODO and the VEVENT surfaces both answer `failed` without throwing
+
 
 - GIVEN the extended bridge and no calendar backend
 - WHEN an obligation is saved

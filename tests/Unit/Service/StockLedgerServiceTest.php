@@ -149,6 +149,27 @@ final class StockLedgerServiceTest extends TestCase {
 	}
 
 	/**
+	 * The scenario "InventoryStock qty reconciles to StockMove balance": posted moves net to the stock, the others do not count.
+	 *
+	 * @return void
+	 */
+	public function testPostedNonCancelledMovesNetToTheStockQuantity(): void {
+		$cancelled = self::move('c1', '2026-01-06', '', 'W-01', 7);
+		$cancelled['lifecycleState'] = 'cancelled';
+		$ledger = $this->ledger(
+			[
+				self::move('r1', '2026-01-01', '', 'W-01', 80),
+				self::move('i1', '2026-01-02', 'W-01', '', 20.5),
+				self::move('t1', '2026-01-03', 'W-02', 'W-01', 0.5),
+				self::move('t2', '2026-01-04', 'W-01', 'W-02', 10),
+				$cancelled,
+			]
+		);
+
+		self::assertSame(50.0, $ledger->quantityForLocation('adm-1', 'W-01', 'SKU-1'));
+	}
+
+	/**
 	 * Reserved sums the draft moves out of the location.
 	 */
 	public function testReservedForLocationSumsDraftIssues(): void {

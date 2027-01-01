@@ -22,6 +22,7 @@ The lease-contract register is the master record for every lease under IFRS 16 t
 Lease contracts MUST be declared as a register in `lib/Settings/shillinq_register.json` per ADR-024, with the `lease-contract` schema as the canonical entity. No custom PHP model, no parallel table. The register is exposed through OpenRegister's generic CRUD HTTP surface; shillinq adds no per-app endpoint.
 
 #### Scenario: Operator views the lease register via the OpenRegister API
+@e2e exclude covered by tests/Unit/Scenario/LeaseRegisterReadPathScenarioTest.php::testTheDemoDataSeedsLeaseContractsIntoTheShillinqRegister and ::testNoShillinqSideLeaseRegisterListPathExists (phpunit): the demo data seeds lease contracts into the shillinq register and nothing in shillinq lists them; the list call itself runs in OpenRegister and is not run
 
 - **GIVEN** shillinq is installed
 - **WHEN** an authenticated operator calls `GET /index.php/apps/openregister/api/objects/shillinq/lease-contract`

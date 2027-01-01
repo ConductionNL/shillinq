@@ -128,6 +128,32 @@ final class ExpenseReimbursementOrPassthroughFragmentTest extends TestCase {
 	}//end testReceiptExtensionAddsSettlementFields()
 
 	/**
+	 * Marking an expense line reimbursable or pass-through is a plain enum choice: every expense
+	 * line type accepts both values, a pass-through line can name its customer, and the field is
+	 * optional so a line without a mode stays valid (REQ-ERP-001, REQ-ERP-002).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expense-reimbursement-or-passthrough/spec.md
+	 */
+	public function testEveryExpenseLineTypeAcceptsBothSettlementModes(): void {
+		$schemas = $this->fragment()['components']['schemas'];
+
+		foreach (['Receipt', 'MileageEntry', 'PerDiem'] as $line) {
+			$props = $schemas[$line]['properties'];
+			self::assertSame(expected: ['reimbursable', 'pass-through'], actual: $props['settlementMode']['enum'], message: "$line offers both modes");
+			self::assertTrue(condition: $props['settlementMode']['nullable'], message: "$line may carry no mode yet");
+			self::assertArrayHasKey(key: 'linkedCustomerId', array: $props, message: "A pass-through $line can name its customer");
+		}
+
+		self::assertSame(
+			expected: ['reimbursable', 'pass-through'],
+			actual: $schemas['ExpenseClaimEntry']['properties']['settlementMode']['enum']
+		);
+
+	}//end testEveryExpenseLineTypeAcceptsBothSettlementModes()
+
+	/**
 	 * The ExpenseClaimEntry extension adds the settlement-totals aggregation +
 	 * the dual-path GL transaction back-refs + the submit/approve guards on the
 	 * declarative lifecycle (REQ-ERP-006 / REQ-ERP-007 / REQ-ERP-010).

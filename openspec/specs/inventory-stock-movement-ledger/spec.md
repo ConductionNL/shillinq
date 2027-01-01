@@ -45,11 +45,14 @@ asset; issue: debit COGS, credit inventory asset).
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: InventoryStock qty reconciles to StockMove balance
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryStockBalanceScenarioTest.php::testTheReplayedQuantityIsReceiptsMinusIssues (phpunit): the quantity StockMoveReplay reports for an item is its receipts minus its issues, whatever order the moves arrive in, under FIFO and average; the replay does not filter by warehouse or skip cancelled moves, and the InventoryStock record is kept by OpenRegister, so no test reads it
 
 - **GIVEN** InventoryStock for item SKU-001 shows quantity 50 in warehouse W-01
 - **WHEN** all posted, non-cancelled StockMoves touching W-01 are summed
   (destination minus source)
 - **THEN** the sum MUST equal 50 (allowing for rounding to 2 decimals).
+
+@e2e exclude covered by tests/Unit/Service/StockLedgerServiceTest.php::testPostedNonCancelledMovesNetToTheStockQuantity (phpunit)
 
 ### REQ-SM-002: The `StockMove` schema SHALL declare a fixed minimum field set
 
@@ -151,6 +154,7 @@ On transition `cancelled`:
 - Release reservation (reverse the draft step).
 
 #### Scenario: Concurrent moves on same source location trigger collision
+@e2e exclude covered in part by tests/Unit/Lifecycle/StockReservationGuardMovesTest.php::testReservingAddsToTheReservation and ::testAConcurrentChangeIsNotOverwritten (phpunit): a reservation on an unchanged row adds to quantityReserved and bumps version by one, and a reservation on a row whose version moved since it was read is refused without writing. Not asserted: the collision message shown to the operator and the retry, which the guard leaves to its caller
 
 - **GIVEN** Location W-01 with InventoryStock quantity=100, reservedQty=0, version=5
 - **WHEN** Operator A drafts Move-A (50 units from W-01) and Operator B drafts Move-B (60 units from W-01)
@@ -180,6 +184,8 @@ that comprise the balance. Operator can trace any quantity discrepancy to a spec
 - **WHEN** operator requests stock ledger trace (aggregation query)
 - **THEN** the UI MUST display a list of posted, non-cancelled StockMoves: [receipt 80, transfer-in 20, issue -10, etc.]
   with cumulative running total matching the 100.
+
+@e2e exclude covered in part by tests/Unit/Service/StockLedgerServiceTest.php::testTraceLocationGolden (phpunit) and tests/Unit/Controller/StockLedgerTraceGoldenTest.php::testTrace (phpunit): the ledger lists the posted, non-cancelled moves of one location in order, each with its running total, and the controller returns that list; the screen that shows it is not asserted here
 
 ### REQ-SM-006: GL materialisation: receipt increases asset, issue decreases asset + posts COGS
 
@@ -278,3 +284,5 @@ Reserved stock MUST be visible to operators planning future issues or transfers:
 - **WHEN** operator views the location detail
 - **THEN** the UI MUST show "Available: 65 | Reserved: 35 | Total: 100". A collapsible
   "Reserved by" section lists 2 draft moves (Operator Smith, 3 hours ago; Operator Jones, 1 hour ago).
+
+@e2e exclude covered in part by tests/Unit/Service/StockLedgerServiceTest.php::testReservedForLocationSumsDraftIssues (phpunit): the reserved quantity of a location is the sum of its draft issues; the available figure and the "Reserved by" list on the screen are not asserted here
