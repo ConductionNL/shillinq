@@ -32,13 +32,27 @@ const pages = manifestFiles.flatMap((f) =>
 const pageIds = new Set(pages.map((p) => p.id))
 
 const landingComponents = [
-	'src/components/sales/SalesOverview.vue',
-	'src/components/purchasing/PurchasingOverview.vue',
 	'src/components/banking-cashflow/BankingCashflowOverview.vue',
 	'src/components/taxes/TaxesOverview.vue',
 ]
 
 describe('landing card routes', () => {
+	it('the Purchasing links page cards link only to page ids', () => {
+		const landing = pages.find((p) => p.id === 'PurchasingOverview')
+		expect(landing.type).toBe('links')
+		const routes = landing.config.sections.flatMap((s) => s.cards.map((c) => c.route))
+		expect(routes.length).toBeGreaterThan(0)
+		expect(routes.filter((r) => !pageIds.has(r))).toEqual([])
+	})
+
+	it('the Sales links page cards link only to page ids', () => {
+		const landing = pages.find((p) => p.id === 'SalesOverview')
+		expect(landing.type).toBe('links')
+		const routes = landing.config.sections.flatMap((s) => s.cards.map((c) => c.route))
+		expect(routes.length).toBeGreaterThan(0)
+		expect(routes.filter((r) => !pageIds.has(r))).toEqual([])
+	})
+
 	it('the Bookkeeping links page cards link only to page ids', () => {
 		const landing = pages.find((p) => p.id === 'BookkeepingOverview')
 		expect(landing.type).toBe('links')

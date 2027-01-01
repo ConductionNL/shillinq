@@ -339,10 +339,6 @@ const PurchaseOrderForm = lazyComponent(
 	() => import('./components/purchase-order/PurchaseOrderForm.vue'),
 	'PurchaseOrderForm',
 )
-const PurchasingOverview = lazyComponent(
-	() => import('./components/purchasing/PurchasingOverview.vue'),
-	'PurchasingOverview',
-)
 const ReceiptCapture = lazyComponent(
 	() => import('./views/ReceiptCapture.vue'),
 	'ReceiptCapture',
@@ -366,10 +362,6 @@ const RelationLinkDialog = lazyComponent(
 const ReportingComplianceOverview = lazyComponent(
 	() => import('./components/reporting/ReportingComplianceOverview.vue'),
 	'ReportingComplianceOverview',
-)
-const SalesOverview = lazyComponent(
-	() => import('./components/sales/SalesOverview.vue'),
-	'SalesOverview',
 )
 const SegmentPnLDashboard = lazyComponent(
 	() => import('./views/bookkeeping/dimensions/SegmentPnLDashboard.vue'),
@@ -803,8 +795,6 @@ export default {
 
 	// nav-six-clusters: the 5 new cluster landing pages (design.md §3).
 	CustomRecordTypes: { kind: 'page', component: CustomRecordTypes },
-	SalesOverview: { kind: 'page', component: SalesOverview },
-	PurchasingOverview: { kind: 'page', component: PurchasingOverview },
 	BankingCashflowOverview: { kind: 'page', component: BankingCashflowOverview },
 	TaxesOverview: { kind: 'page', component: TaxesOverview },
 	GeneratedReportsIndex: { kind: 'page', component: GeneratedReportsIndex },
