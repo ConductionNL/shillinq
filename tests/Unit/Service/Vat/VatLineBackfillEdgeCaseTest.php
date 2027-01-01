@@ -28,17 +28,18 @@ use OCA\Shillinq\Service\Vat\VatLineBackfill;
 use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * VatLineBackfill edge cases.
- *
- * @covers \OCA\Shillinq\Service\Vat\VatLineBackfill
- * @uses   \OCA\Shillinq\Service\Vat\VatLineStamper
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches
  */
+#[CoversClass(\OCA\Shillinq\Service\Vat\VatLineBackfill::class)]
+#[UsesClass(\OCA\Shillinq\Service\Vat\VatLineStamper::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
 final class VatLineBackfillEdgeCaseTest extends TestCase {
 
 	/**

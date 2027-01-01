@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-sisa-reporting/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-sisa-reporting/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,15 +26,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SisaReportingService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SisaReportingService.
  *
- * @covers \OCA\Shillinq\Service\SisaReportingService
  *
- * @spec openspec/changes/bookkeeping-sisa-reporting/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-sisa-reporting/tasks.md#task-12
  */
+#[CoversClass(\OCA\Shillinq\Service\SisaReportingService::class)]
 class SisaReportingServiceTest extends TestCase {
 
 	/**

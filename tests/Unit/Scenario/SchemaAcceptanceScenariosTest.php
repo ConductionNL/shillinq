@@ -87,6 +87,8 @@ class SchemaAcceptanceScenariosTest extends TestCase
      * Scenario: schema validator accepts an order with an indefinite term and no contract.
      *
      * @return void
+     *
+     * @spec openspec/specs/recurring-revenue-recognition/spec.md#scenario-schema-validator-accepts-an-order-with-an-indefinite-term-and-no-contract
      */
     public function testAnActiveOrderWithoutTermEndOrContractPasses(): void
     {
@@ -179,6 +181,43 @@ class SchemaAcceptanceScenariosTest extends TestCase
 
         $this->assertNotSame(expected: [], actual: $errors);
         $this->assertStringContainsString(needle: 'status', haystack: (string) json_encode($errors));
+    }
+
+    /**
+     * Scenario: a minimal appointment object is created successfully.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/bookings-create-appointment/spec.md#scenario-a-minimal-appointment-object-is-created-successfully
+     */
+    public function testAMinimalAppointmentCarryingOnlyItsRequiredFieldsPasses(): void
+    {
+        $appointment = [
+            'administrationId' => 'adm-1',
+            'appointmentId'    => 'apt-001',
+            'startTime'        => '2026-05-22T10:00:00Z',
+            'endTime'          => '2026-05-22T10:30:00Z',
+            'serviceId'        => 'svc-001',
+            'resourceId'       => 'res-001',
+            'customerId'       => 'cust-001',
+            'status'           => 'pending_confirmation',
+        ];
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'Appointment', object: $appointment));
+
+        $required = RegisterSchema::schema(slug: 'Appointment')['required'];
+        $this->assertEqualsCanonicalizing(
+            expected: $required,
+            actual: array_keys($appointment),
+            message: 'the object carries exactly the required fields'
+        );
+
+        // `status` is required too, but its default (pending_confirmation) fills it before validation.
+        foreach (['appointmentId', 'startTime', 'endTime', 'serviceId', 'resourceId', 'customerId'] as $field) {
+            $incomplete = $appointment;
+            unset($incomplete[$field]);
+            $errors = RegisterSchema::errors(slug: 'Appointment', object: $incomplete);
+            $this->assertNotSame(expected: [], actual: $errors, message: $field . ' is required');
+        }
     }
 
     /**

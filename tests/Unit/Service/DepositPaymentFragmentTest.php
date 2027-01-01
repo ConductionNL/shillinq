@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-deposits/specs/bookings-deposits/spec.md (REQ-DP-001..REQ-DP-011)
+ * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-001..REQ-DP-011)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -72,6 +72,31 @@ final class DepositPaymentFragmentTest extends TestCase {
 		self::assertSame('integer', $this->schema['properties']['amount']['type']);
 		self::assertSame('EUR', $this->schema['properties']['currencyCode']['default']);
 	}//end testSchemaDeclaresRequiredFields()
+
+	/**
+	 * Scenario "Currency code as a declared field": the deposit logic names no
+	 * currency, so a later currency other than EUR only changes the stored field.
+	 *
+	 * @return void
+	 */
+	public function testDepositLogicAssumesNoCurrency(): void {
+		$root  = dirname(path: __DIR__, levels: 3);
+		$files = [
+			'lib/Service/DepositReconciliationService.php',
+			'lib/Controller/DepositWebhookController.php',
+			'lib/Service/External/DepositPayment/DepositPaymentAdapterInterface.php',
+			'lib/Service/External/DepositPayment/LogDepositPaymentAdapter.php',
+			'lib/Kernel/Contracts/DepositReconciliationServiceInterface.php',
+		];
+		foreach ($files as $file) {
+			$code = (string) file_get_contents(filename: $root.'/'.$file);
+			self::assertNotSame(expected: '', actual: $code, message: $file.' must exist');
+			self::assertDoesNotMatchRegularExpression(pattern: '/[\'"](EUR|eur|€)[\'"]/', string: $code, message: $file.' must not assume a currency');
+		}
+
+		self::assertSame(expected: 3, actual: $this->schema['properties']['currencyCode']['minLength']);
+		self::assertSame(expected: 3, actual: $this->schema['properties']['currencyCode']['maxLength']);
+	}//end testDepositLogicAssumesNoCurrency()
 
 	/**
 	 * The lifecycle covers every state and the key transitions the spec mandates.

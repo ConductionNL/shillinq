@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * unavailable, so this guard's behaviour is not silently dictated by the
  * unrelated schema-nesting defect it depends on.
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  */
 class WBSOExportValidationGuard {
 	/**
@@ -85,7 +85,7 @@ class WBSOExportValidationGuard {
 	 *
 	 * @return bool True when every included entry is fully tagged.
 	 *
-	 * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
 	 */
 	public function requireEligibleEntries(array $export): bool {
 		$filters = $this->entryFilters(export: $export);
@@ -165,22 +165,80 @@ class WBSOExportValidationGuard {
 	 *
 	 * @param array<int|string, mixed> $entries The UrenRegistratie entries.
 	 *
-	 * @return bool False at the first untagged entry, which is logged.
+	 * @return bool False when any entry is untagged; the first is logged.
 	 */
 	private function allTagged(array $entries): bool {
-		foreach ($entries as $entry) {
-			if (empty($entry['wbsoTagId']) === true || empty($entry['activityCodeId']) === true) {
-				$this->logger->info(
-					'WBSOExportValidationGuard: entry missing wbsoTagId/activityCodeId — denying validate',
-					['entryId' => ($entry['id'] ?? null)]
-				);
-				return false;
-			}
+		$untagged = $this->untaggedEntryIds(entries: $entries);
+		if ($untagged === []) {
+			return true;
 		}
 
-		return true;
+		$firstId = null;
+		if ($untagged[0] !== '') {
+			$firstId = $untagged[0];
+		}
+
+		$this->logger->info(
+			'WBSOExportValidationGuard: entry missing wbsoTagId/activityCodeId — denying validate',
+			['entryId' => $firstId]
+		);
+		return false;
 
 	}//end allTagged()
+
+	/**
+	 * The ids of the entries that lack a WBSO tag or an activity code.
+	 *
+	 * The one place that decides what untagged means, so the check and the
+	 * refusal message cannot disagree (and the move of the tag to humaniq
+	 * changes only where the entries come from).
+	 *
+	 * @param array<int|string, mixed> $entries The UrenRegistratie entries.
+	 *
+	 * @return list<string> The ids of every untagged entry, in entry order.
+	 *
+	 * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md
+	 */
+	public function untaggedEntryIds(array $entries): array {
+		$ids = [];
+		foreach ($entries as $entry) {
+			if (empty($entry['wbsoTagId']) === false && empty($entry['activityCodeId']) === false) {
+				continue;
+			}
+
+			$ids[] = (string)($entry['id'] ?? '');
+		}
+
+		return $ids;
+
+	}//end untaggedEntryIds()
+
+	/**
+	 * The refusal shown when `validate` is denied: names every untagged entry.
+	 *
+	 * Read by RegisterRequiresGuardAdapter as the `<method>Refusal` of
+	 * requireEligibleEntries; an empty string falls back to the registered message.
+	 *
+	 * @param array<string, mixed> $export The WBSOExportLog object being transitioned.
+	 *
+	 * @return string The refusal, or '' when no untagged entry can be named.
+	 *
+	 * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md
+	 */
+	public function requireEligibleEntriesRefusal(array $export): string {
+		$entries = $this->entriesFor(filters: $this->entryFilters(export: $export));
+		$ids     = $this->untaggedEntryIds(entries: $entries);
+		if ($ids === []) {
+			return '';
+		}
+
+		return sprintf(
+			'%d Urenregistratie entries lack a wbsoTagId or activityCodeId and must be tagged before this export can be validated: %s',
+			count($ids),
+			implode(', ', $ids)
+		);
+
+	}//end requireEligibleEntriesRefusal()
 
 	/**
 	 * Best-effort eligibility cross-check against WBSOActivityCode.isAllowed.

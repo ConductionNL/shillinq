@@ -7812,7 +7812,7 @@ All audit functionality flows through OpenRegister's `audit-trail-immutable` abs
 
 ### BBVProgramma
 **Schema.org:** `schema:DefinedTerm`
-_A BBV programma-indeling entry grouping GL postings by taakveld (gemeente/provincie) or kostentoedeling (waterschap). The `programmaStructure` discriminator controls which classification hierarchy is used per REQ-WSB-002. Declared alongside `WaterschapHeffingPosting` in this change as the T3 `bookkeeping-bbv-compliance` spec shares the same `bbvVariant` overlay. Cross-referencing spec: `bookkeeping-waterschappen-bbv-variant` (add-shillinq-waterschappen-bbv-variant, 2026-06-01)._
+_A BBV programma-indeling entry grouping GL postings by taakveld (gemeente/provincie) or kostentoedeling (waterschap). The `programmaStructure` discriminator controls which classification hierarchy is used per REQ-WSB-002. Declared alongside `WaterBoardLevyPosting` in this change as the T3 `bookkeeping-bbv-compliance` spec shares the same `bbvVariant` overlay. Cross-referencing spec: `bookkeeping-waterschappen-bbv-variant` (add-shillinq-waterschappen-bbv-variant, 2026-06-01)._
 **Primary spec:** bookkeeping-waterschappen-bbv-variant
 
 | Property | Type | Required | Description |
@@ -7829,7 +7829,7 @@ _A BBV programma-indeling entry grouping GL postings by taakveld (gemeente/provi
 - self → BBVProgramma (many-to-one, via parentCode → code; hoofdprogramma hierarchy)
 - → GLLine (one-to-many, via postingsByProgramma aggregation honouring programmaStructure discriminator)
 
-### WaterschapHeffingPosting
+### WaterBoardLevyPosting
 **Schema.org:** `schema:Invoice`
 _Sector-specific belasting posting for the three waterschapsbelastingen (watersysteemheffing, zuiveringsheffing, verontreinigingsheffing). On transition to 'posted', materialises a balanced 2-line GLTransaction per T1 REQ-GL-001 with `sourceReference` pointing back to this posting. Does NOT carry its own ledger lines (D3 from design.md). The `emuExclusionRule` field controls EMU-saldo inclusion per the EMU-bijlage waterschappen handleiding 2026 and is read by the `bookkeeping-emu-reporting` sibling spec. Lifecycle is declarative via `x-openregister-lifecycle` — no PHP service class. Cross-referencing spec: `bookkeeping-waterschappen-bbv-variant` (add-shillinq-waterschappen-bbv-variant, 2026-06-01)._
 **Primary spec:** bookkeeping-waterschappen-bbv-variant

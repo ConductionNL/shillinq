@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retainer-billing-engine/specs/retainer-billing-management/spec.md
+ * @spec openspec/specs/retainer-billing-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -291,6 +291,183 @@ final class RetainerBillingFragmentTest extends TestCase {
 		}
 
 	}//end testSeedObjectsAreConsistent()
+
+	/**
+	 * Running the declared drawdownsByPool aggregation over the seeded January
+	 * drawdowns gives the overage scenario's numbers: 45 hours, €3,375 drawn on a
+	 * €3,000 pool, so the balance is -€375 and stays visible as a negative
+	 * (REQ-RETN-003, REQ-RETN-005). A reversed drawdown is left out by the
+	 * declared filter.
+	 *
+	 * @spec openspec/specs/retainer-billing-management/spec.md#scenario-query-available-balance-mid-period
+	 * @spec openspec/specs/retainer-billing-management/spec.md#scenario-time-entries-exceed-pool-overage-billed-at-standard-rate
+	 *
+	 * @return void
+	 */
+	public function testTheDeclaredBalanceAggregationGivesTheOverageScenario(): void {
+		$frag    = $this->fragment();
+		$agg     = $frag['components']['schemas']['RetainerPool']['x-openregister-aggregations']['drawdownsByPool'];
+		$objects = $frag['components']['objects'];
+
+		// A reversed drawdown on the same pool must not count towards the balance.
+		$objects[] = [
+			'@self'          => ['register' => 'shillinq', 'schema' => 'RetainerDrawdown'],
+			'poolId'         => 'RETN-2026-01-001',
+			'status'         => 'reversed',
+			'hoursOrAmount'  => 8.0,
+			'drawdownRate'   => 75.0,
+			'drawdownAmount' => 600.0,
+		];
+
+		$totals = $this->runAggregation(aggregation: $agg, objects: $objects);
+
+		self::assertArrayHasKey('RETN-2026-01-001', $totals);
+		self::assertEqualsWithDelta(3375.0, $totals['RETN-2026-01-001']['drawnAmount'], 0.005);
+		self::assertEqualsWithDelta(45.0, $totals['RETN-2026-01-001']['drawnHours'], 0.005);
+		self::assertSame(3, $totals['RETN-2026-01-001']['drawdownCount']);
+		self::assertEqualsWithDelta(2500.0, $totals['RETN-2026-01-002']['drawnAmount'], 0.005);
+
+		$pool = null;
+		foreach ($objects as $object) {
+			if ($object['@self']['schema'] === 'RetainerPool' && $object['poolId'] === 'RETN-2026-01-001') {
+				$pool = $object;
+			}
+		}
+
+		self::assertNotNull($pool);
+		$balance = ((float)$pool['poolAmount'] - $totals['RETN-2026-01-001']['drawnAmount']);
+		self::assertEqualsWithDelta(-375.0, $balance, 0.005, 'An overdrawn pool shows a negative balance, not zero');
+
+	}//end testTheDeclaredBalanceAggregationGivesTheOverageScenario()
+
+	/**
+	 * Scenario "Period-end true-up with overage": the seeded overage true-up
+	 * is the pool's drawdown minus its pool amount, and a true-up starts as
+	 * generated, ahead of approval and invoice.
+	 *
+	 * @return void
+	 */
+	public function testTheOverageTrueUpIsTheDrawdownAbovePoolAmount(): void {
+		$frag = $this->fragment();
+		$status = $frag['components']['schemas']['RetainerTrueUp']['properties']['status'];
+		self::assertSame('generated', $status['default']);
+		self::assertLessThan(array_search('approved', $status['enum'], true), array_search('generated', $status['enum'], true));
+
+		$trueUp = null;
+		foreach ($frag['components']['objects'] as $object) {
+			if ($object['@self']['schema'] === 'RetainerTrueUp' && $object['poolId'] === 'RETN-2026-01-001') {
+				$trueUp = $object;
+			}
+		}
+
+		self::assertNotNull($trueUp);
+		self::assertEqualsWithDelta(375.0, $trueUp['actualDrawdown'] - $trueUp['poolAmount'], 0.005);
+		self::assertEqualsWithDelta(375.0, $trueUp['overageAmount'], 0.005);
+	}//end testTheOverageTrueUpIsTheDrawdownAbovePoolAmount()
+
+	/**
+	 * Scenario "Manual true-up for missed period-close": a true-up records who
+	 * triggered it and, for a manual one, why.
+	 *
+	 * @return void
+	 */
+	public function testAManualTrueUpRecordsWhoTriggeredItAndWhy(): void {
+		$trueUp = $this->fragment()['components']['schemas']['RetainerTrueUp'];
+		$props = $trueUp['properties'];
+
+		self::assertArrayHasKey('generatedBy', $props);
+		self::assertArrayHasKey('manualTriggerReason', $props);
+		self::assertNotContains('manualTriggerReason', $trueUp['required'], 'An automatic true-up has no manual reason');
+		self::assertContains('generatedAt', $trueUp['required']);
+	}//end testAManualTrueUpRecordsWhoTriggeredItAndWhy()
+
+	/**
+	 * Scenario "Audit trail query for disputed invoice": every record the audit
+	 * answer lists exists and points at its pool, so a query by pool and
+	 * period returns the drawdowns, the rollover, the true-up, the approver
+	 * and the invoice.
+	 *
+	 * @return void
+	 */
+	public function testEveryRecordOfTheAuditAnswerPointsAtItsPool(): void {
+		$schemas = $this->fragment()['components']['schemas'];
+
+		self::assertArrayHasKey('poolId', $schemas['RetainerDrawdown']['properties']);
+		self::assertArrayHasKey('poolId', $schemas['RetainerTrueUp']['properties']);
+		self::assertArrayHasKey('sourcePeriodPoolId', $schemas['RetainerRollover']['properties']);
+		self::assertArrayHasKey('targetPeriodPoolId', $schemas['RetainerRollover']['properties']);
+		foreach (['approvedBy', 'approvalDate', 'invoiceId', 'overageAmount', 'actualDrawdown'] as $field) {
+			self::assertArrayHasKey($field, $schemas['RetainerTrueUp']['properties'], $field);
+		}
+	}//end testEveryRecordOfTheAuditAnswerPointsAtItsPool()
+
+	/**
+	 * Scenario "Operator navigates to retainer pools": the index page lists the
+	 * pools by the scenario's columns and filters by client, status and period.
+	 *
+	 * @return void
+	 */
+	public function testThePoolIndexPageHasTheScenariosColumnsAndFilters(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.d/retainer-billing-engine.json'), true);
+		$page = null;
+		foreach ($manifest['pages'] as $candidate) {
+			if ($candidate['id'] === 'RetainerPools') {
+				$page = $candidate;
+			}
+		}
+
+		self::assertNotNull($page);
+		self::assertSame('index', $page['type']);
+		self::assertSame('RetainerPool', $page['config']['schema']);
+		$columns = array_column($page['config']['columns'], 'key');
+		foreach (['clientId', 'periodStart', 'poolAmount', 'status'] as $key) {
+			self::assertContains($key, $columns, $key);
+		}
+
+		$filters = array_column($page['config']['filters'], 'key');
+		foreach (['clientId', 'status', 'periodStart'] as $key) {
+			self::assertContains($key, $filters, $key);
+		}
+	}//end testThePoolIndexPageHasTheScenariosColumnsAndFilters()
+
+	/**
+	 * Apply a declared aggregation (from, filter, groupBy, sum and count metrics)
+	 * to seed objects, the way the aggregation engine reads it.
+	 *
+	 * @param array<string,mixed>       $aggregation The declared aggregation.
+	 * @param array<int,array<mixed>>   $objects     The seed objects.
+	 *
+	 * @return array<string,array<string,float|int>> Metrics per group key.
+	 */
+	private function runAggregation(array $aggregation, array $objects): array {
+		$totals = [];
+		$group  = $aggregation['groupBy'][0];
+		foreach ($objects as $object) {
+			if ($object['@self']['schema'] !== $aggregation['from']) {
+				continue;
+			}
+
+			foreach ($aggregation['filter'] as $field => $value) {
+				if (($object[$field] ?? null) !== $value) {
+					continue 2;
+				}
+			}
+
+			$key = (string)$object[$group];
+			foreach ($aggregation['metrics'] as $metric) {
+				$alias = $metric['as'];
+				if ($metric['metric'] === 'count') {
+					$totals[$key][$alias] = (($totals[$key][$alias] ?? 0) + 1);
+					continue;
+				}
+
+				$totals[$key][$alias] = (($totals[$key][$alias] ?? 0.0) + (float)$object[$metric['field']]);
+			}
+		}//end foreach
+
+		return $totals;
+
+	}//end runAggregation()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

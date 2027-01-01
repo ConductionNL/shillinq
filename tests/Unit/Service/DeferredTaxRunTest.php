@@ -15,11 +15,10 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\DeferredTaxRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Service\DeferredTaxRun
- */
+#[CoversClass(\OCA\Shillinq\Service\DeferredTaxRun::class)]
 class DeferredTaxRunTest extends TestCase {
 
 	/**

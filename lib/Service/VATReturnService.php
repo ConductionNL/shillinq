@@ -128,7 +128,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @throws JurisdictionRefusedException When the administration is not under Dutch rules.
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
 	 * @spec openspec/changes/archive/2026-11-24-ledger-foreign-legislation/specs/bookkeeping-multi-administratie/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) VatFiscalUnityResolver's static helpers read the unity record; they hold no state.
@@ -215,7 +215,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @return array{lineCount:int,totalVATCollected:float,totalVATPaid:float,vatBalance:float,totalTaxableAmount:float}
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function deriveVATLines(
 		string $returnId,
@@ -285,7 +285,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @return array<int,array{type:string,taxRate:float,returnBox:string,totalVATAmount:float,totalTaxableAmount:float,lineCount:int}>
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function computeCurrentDeclarations(string $administrationId, string $startDate, string $endDate): array {
 		$scan = $this->scanRubrieken(window: ['administrationId' => $administrationId, 'startDate' => $startDate, 'endDate' => $endDate]);
@@ -359,7 +359,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @return array<int,array{type:string,taxRate:float,returnBox:string,totalVATAmount:float,totalTaxableAmount:float,lineCount:int}>
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function fetchFiledDeclarations(string $returnId): array {
 		$rows = ObjectRows::all(rows: $this->objectService
@@ -409,7 +409,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function declarationKey(array $bucket): string {
 		$box = (string)($bucket['returnBox'] ?? '');

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use OCA\Shillinq\Kernel\Model\KlantbeeldTransaction;
 /**
  * A klantbeeld page window for one contact.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
  */
 final class KlantbeeldPageQuery {
 
@@ -66,7 +66,7 @@ final class KlantbeeldPageQuery {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function path(): string {
 		return sprintf(
@@ -85,7 +85,7 @@ final class KlantbeeldPageQuery {
 	 *
 	 * @return KlantbeeldResult
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function available(array $transactions): KlantbeeldResult {
 		return KlantbeeldResult::available(transactions: $transactions, limit: $this->limit, offset: $this->offset);
@@ -97,7 +97,7 @@ final class KlantbeeldPageQuery {
 	 *
 	 * @return KlantbeeldResult
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-04-klantbeeld-read/tasks.md
 	 */
 	public function unavailable(): KlantbeeldResult {
 		return KlantbeeldResult::unavailable(limit: $this->limit, offset: $this->offset);

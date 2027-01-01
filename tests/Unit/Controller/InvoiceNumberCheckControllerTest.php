@@ -32,17 +32,18 @@ use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * REQ-SIIC-004: a controller checks a year's numbers of their own administration.
- *
- * @covers \OCA\Shillinq\Controller\InvoiceNumberCheckController
- * @uses   \OCA\Shillinq\Service\InvoiceNumberAuditService
- * @uses   \OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Controller\InvoiceNumberCheckController::class)]
+#[UsesClass(\OCA\Shillinq\Service\InvoiceNumberAuditService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Sales\InvoiceNumberSequenceService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class InvoiceNumberCheckControllerTest extends TestCase {
 	/**
 	 * The controller over Adviesbureau Van Dijk's 2026 invoices 0001-0043 without 0017.

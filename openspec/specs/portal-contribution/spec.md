@@ -70,9 +70,11 @@ without portaliq — REQ-SPC-000 is preserved).
 - @e2e exclude backend-only contract method with no shillinq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 #### Scenario: Adding the audience does not change existing manifests
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testExistingManifestsAreUnchanged (phpunit: the customer and supplier manifests keep their collections, order and scope claims)
 
 - **WHEN** `getContribution()` is called for the `customer` audience and for the `supplier` audience
 - **THEN** both return the same manifests as before this change (same collections, scopeFields, and scopeClaims)
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testExistingManifestsAreUnchanged (phpunit: the five Wave-1 customer collections stay first and in order with scope claim `customerId`, and the supplier keeps `purchaseOrders` and `supplierInvoices`) and ::testCustomerManifestShape (the scope field and claim of each customer collection). The supplier's scope fields are not asserted there.
 
 ### Requirement: Accountant subjects receive the read-only administration-review manifest (REQ-SPC-011)
 
@@ -154,12 +156,14 @@ MUST stay pure data and the five Wave-1 customer collections MUST be unchanged
 and MUST remain first. `actions` and `notifications` MUST stay `[]`.
 
 #### Scenario: The customer manifest surfaces AR invoices, UUID-scoped
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestArInvoiceAndPaymentRequestWiring (phpunit: salesInvoices is ARInvoice scoped by customerId and customerMasterId, shows invoiceNumber and dunning, and projects none of glTransactionId, matchedBankLineId, writeOff, administrationId)
 
 - GIVEN a server-derived customer subject
 - WHEN `getContribution()` is called
 - THEN the manifest's collections end with `salesInvoices` (schema `ARInvoice`, register `shillinq`, scopeField `customerId`, scopeClaim `customerMasterId`, listable)
 - AND its `fields` whitelist includes `invoiceNumber`, `lines`, `sourceDocumentUri`, `ublXml`, and `dunning` and excludes `glTransactionId`, `matchedBankLineId`, `writeOff`, `administrationId`
 - AND the five Wave-1 collections are unchanged and remain first, with `actions: []` and `notifications: []`
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestArInvoiceAndPaymentRequestWiring (phpunit: `salesInvoices` is schema `ARInvoice`, scope field `customerId`, scope claim `customerMasterId`, its fields include `invoiceNumber` and `dunning` and none of `glTransactionId`, `matchedBankLineId`, `writeOff`, `administrationId`) and ::testExistingManifestsAreUnchanged (the five Wave-1 collections stay first). The fields `lines`, `sourceDocumentUri` and `ublXml` are not asserted, and `actions` is no longer `[]`: the customer manifest now carries the pay, pay-request, cancel, withdraw, contact and consent actions.
 
 ### Requirement: Customer subjects can pay their own invoices, and another debtor's invoice is unreachable (REQ-SPC-021)
 
@@ -209,6 +213,7 @@ MUST still fail closed (`getContribution()` returns `null`).
 - THEN `actions` is `[]` and `notifications` is `[]`
 - AND no collection has schema `DunningRun`, `DunningRecord`, or `DunningNotice`
 - AND `salesInvoices.fields` includes the `dunning` summary group
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testExclusionsAndNoCrossAudienceLeakage (phpunit: no `DunningRun`, `DunningRecord` or `DunningNotice` collection) and ::testCustomerManifestArInvoiceAndPaymentRequestWiring (`salesInvoices.fields` includes `dunning`). The first line of this scenario is out of date: `actions` is no longer `[]` since the customer can pay, cancel and edit, so the spec needs a decision before it can be proven as written.
 
 ### Requirement: Provider is a plain, dependency-free class (REQ-SPC-001)
 
@@ -271,6 +276,8 @@ design.md).
 - AND every collection carries `scopeClaim` `'customerId'` and register `'shillinq'`
 - AND `actions` and `notifications` are empty arrays
 
+@e2e exclude partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerManifestShape (phpunit: the customer manifest's collection ids, schemas, scope fields and scope claims, register `shillinq`, empty `notifications`). The scenario is out of date: the manifest now has thirteen collections and a label other than `Shillinq`, and its `actions` are not empty.
+
 ### Requirement: Supplier subjects receive the verified read-only supplier manifest (REQ-SPC-004)
 
 For `$subject['audience']` `'supplier'`, `getContribution()` MUST return a
@@ -316,6 +323,8 @@ The contribution MUST declare one page per listable collection for every audienc
 column and action label MUST be Dutch, and no two pages of one audience MAY share a name.
 
 #### Scenario: A supplier's menu
+@e2e exclude rendered by portaliq, not shillinq; partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryPageHasAGroupAndEveryLabelIsDutch (phpunit: every supplier page sits under the group "Opdrachten en facturen", one page per listable collection, no two pages share a name, and no label reads English).
+
 - **GIVEN** a supplier signed in on the site
 - **WHEN** the site builds the menu
 - **THEN** "Inkooporders" and "Mijn facturen" MUST sit under "Opdrachten en facturen"
@@ -332,9 +341,11 @@ column and action label MUST be Dutch, and no two pages of one audience MAY shar
 The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_signing_secret`, read decrypted through `IAppConfig`. It SHALL NOT fall back to the Nextcloud instance `secret` or any other key. When portaliq's secret is empty or shorter than 16 characters, every assertion SHALL be refused.
 
 #### Scenario: Portaliq's secret is missing
+@e2e exclude covered by tests/Unit/Portal/PortalAssertionVerifierTest.php::testNoFallbackToTheInstanceSecret (phpunit: an empty or short portaliq secret refuses an assertion signed with the instance secret, and the verifier is built the way the container builds it)
 - GIVEN portaliq has no dedicated signing secret
 - WHEN a request arrives with an assertion signed with the Nextcloud instance secret
 - THEN the app refuses it as if it carried no assertion
+@e2e exclude covered by tests/Unit/Portal/PortalAssertionVerifierTest.php::testNoFallbackToTheInstanceSecret (phpunit: with an empty or too short portaliq secret, an assertion signed with the instance secret is not verified).
 
 ### Requirement: A customer sees and cancels their own subscriptions in the portal (REQ-SCX-003)
 
@@ -354,6 +365,9 @@ unreachable.
 - AND staff see the profile ended by the customer with that reason
 
 #### Scenario: A member cancels without a reason
+@e2e exclude covered by tests/Unit/Service/SubscriptionCancellationServiceTest.php::testAMemberCancelsWithoutAReason (phpunit: a cancel with no reason ends the subscription as `cancelled` with the reason code `not-given` and no text)
+
+@e2e exclude covered by tests/Unit/Service/SubscriptionCancellationServiceTest.php::testAMemberCancelsWithoutAReason (phpunit): the subscription ends through endFromActive with reason code not-given
 
 - GIVEN the same portal user
 - WHEN they cancel and skip the reason question
@@ -370,6 +384,8 @@ consumer without a portal account. The signed link MUST expire when the
 withdrawal period ends and MUST NOT open any other appointment.
 
 #### Scenario: A guest finds the withdrawal button from the confirmation mail
+@e2e exclude rendered by portaliq's guest page, not shillinq; partly covered by tests/Unit/Service/Booking/WithdrawalLinkServiceTest.php::testAValidLinkOpensItsAppointmentUntilThePeriodEnds (phpunit: the signed link names its appointment and opens it until the withdrawal period ends). The page and its button are portaliq's.
+
 
 - GIVEN M. Visser booked Knippen en kleuren through the widget of Kapsalon Knip on 2026-09-20 for 2026-10-15
 - WHEN she opens the withdrawal link in her confirmation mail on 2026-09-24
@@ -422,6 +438,8 @@ Shillinq's portal contribution SHALL declare the audience `employer`. For a subj
 The `customer` manifest MUST carry one page with `homeSection: true` and `menu: false` (portaliq's contract: its blocks join the overview another app opens /mijn with). It MUST hold a `salesInvoices` block with `display: rows`, the label "Facturen", at most three rows newest first, titled by its first line's item name (`titleTemplate: '{invoiceLines.0.itemName}'`, the invoice number when it has no lines), `amountField: grossAmount` and `statusField: lifecycleState`, a sub line "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" (`subtitleTemplate`) and, for `paid`, `written-off`, `cancelled` and `declined`, "factuur {invoiceNumber} · {invoiceDate}" (`subtitleTemplates`), followed by a cta "Alle facturen" to the salesInvoices page. The salesInvoices collection MUST name each lifecycle state in the customer's words (`issued` "Open", `paid` "Betaald", `overdue` "Te laat", ...). No other audience gets such a page.
 
 #### Scenario: Wilma's Facturen card on Mijn Zuidwaard
+@e2e exclude rendered by portaliq, not shillinq; partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheCustomerReadsHerInvoicesOnTheOverview (phpunit: the customer manifest holds one overview section with the Facturen rows block, its amount and status fields, the Alle facturen cta and the Open, Betaald and Te laat state names, and no other audience has such a page). The titles and sub lines are not asserted there.
+
 
 - GIVEN Wilma Brands (audience `customer`, claim `customerMasterId` her debtor) with a paid deposit invoice of € 6.560 and an open thermostat invoice of € 185
 - WHEN she opens /mijn on Mijn Zuidwaard
@@ -453,6 +471,8 @@ tones MUST NOT be translated.
 The `salesInvoices` collection MUST declare a `filter` on `lifecycleState` that lists only the states of an invoice sent to the customer (issued, overdue, disputed, paid, written-off, cancelled, declined), for every audience that reads it, so a draft invoice or one waiting for approval never shows in the portal, in the list or by id.
 
 #### Scenario: Wilma does not see a draft invoice
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testOnlySentInvoicesReachThePortal (phpunit: the salesInvoices filter for the customer, parent and employer lists issued and paid and none of draft, awaiting-approval or approved).
+
 - GIVEN Wilma Brands has her open thermostat invoice and a draft invoice
 - WHEN she opens Facturen in Mijn Zuidwaard
 - THEN she sees the open invoice and her paid down payment, not the draft
@@ -481,6 +501,8 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 `myContact` MUST declare one row action, `contactEdit`: a `type: update` action on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, `minTrust: low`) whose `fields` are only `telephone` and `contactPreference`, with no `set`, so portaliq shows it as "Wijzigen" in the head of the Contact card and asks the two values. Name, e-mail address, address and language MUST NOT be in its fields: the e-mail address is where her portal sign-in link goes, which only staff or a substantial session may change (portaliq security review H2).
 
 #### Scenario: Wilma changes when she is best reached
+@e2e exclude rendered by portaliq, not shillinq; partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerChangesHowSheIsReached (phpunit: the contactEdit update action on her own CustomerMaster writes only telephone and contactPreference, never the e-mail address). Saving and re-reading the text is portaliq's.
+
 - GIVEN Wilma Brands' debtor DEB-2017 holds "overdag per sms, na 18.00 uur bellen"
 - WHEN she presses "Wijzigen" beside Contactgegevens on Mijn gegevens, writes "liefst na 17.00 uur bellen" and saves
 - THEN her debtor holds the new text, Contactgegevens reads it, and her e-mail address is unchanged
@@ -499,6 +521,8 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 Shillinq MUST contribute, for the `customer` audience, a collection `myConsents` on her own `CustomerConsent` objects (scope field `customerId`, claim `customerMasterId`, not listable) projecting `title`, `description`, `kind` and `state`, a page `consentsOnDetails` with `detailsSection: true` and `menu: false` that shows them as rows with the state as a pill, and two `type: update` row actions, `consentOn` and `consentOff`, that write only `state`, take its value from the server (`set`) and are offered only on a consent in the other state (`rowWhen` `off` resp. `on`). A signed mandate (state `signed`) offers no switch.
 
 #### Scenario: Wilma turns on the photo of her installation
+@e2e exclude rendered by portaliq, not shillinq; partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerSwitchesHerConsents (phpunit: consentOn and consentOff write only state with the server's value, are offered only from the other state and never on a signed mandate, scoped by customerId against the customerMasterId claim). The pills and buttons as drawn are portaliq's.
+
 - GIVEN Wilma Brands has the signed ISDE mandate, looking along with her heat pump switched on and the photo of her installation on the website switched off
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Machtigingen en toestemmingen" with the three, "Getekend"/"Ondertekend" on the mandate without a button, "Aan" with "Uitzetten" on looking along and "Uit" with "Aanzetten" on the photo, as board zuidwaard/PtAccount
@@ -524,6 +548,8 @@ portal `subscriptions` collection SHALL expose both, so the portal can measure
 an environment's users and storage in use against them.
 
 #### Scenario: The portal reads the contracted seats and storage
+@e2e exclude rendered by portaliq, not shillinq; partly covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheClientManifestReadsItsOwnSubscriptionLimits (phpunit: the client's subscriptions collection projects contractedSeats and contractedStorageBytes). The stored values 420 and 2 TB are asserted in tests/Unit/Settings/ConductionInvoicesExampleSetTest.php.
+
 
 - GIVEN Gemeente Noorderwaard's active subscription of 420 licences and 2 TB
 - WHEN the portal reads the customer's subscriptions

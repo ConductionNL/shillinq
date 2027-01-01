@@ -11,7 +11,7 @@
  * on the Reporting & Compliance page (ADR-112, one place, never both), so it is
  * in `removals` and must stay routable, not be listed in the foldout.
  *
- * @spec openspec/specs/governance-compliance-settings/spec.md#requirement-req-govset-001
+ * @spec openspec/specs/governance-compliance-settings/spec.md
  */
 
 import fs from 'fs'

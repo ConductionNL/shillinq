@@ -24,6 +24,8 @@ use OCA\Shillinq\Repair\DbValueMigrationPort;
 use OCA\Shillinq\Repair\RenameDutchValueDecisions;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,10 +36,9 @@ use RuntimeException;
  * and a table's columns from information_schema, rewrites one value with
  * bound parameters and quoted identifiers, and answers empty (or zero rows)
  * with a warning when the database refuses.
- *
- * @covers \OCA\Shillinq\Repair\DbValueMigrationPort
- * @uses \OCA\Shillinq\Repair\RenameDutchValueDecisions
  */
+#[CoversClass(\OCA\Shillinq\Repair\DbValueMigrationPort::class)]
+#[UsesClass(\OCA\Shillinq\Repair\RenameDutchValueDecisions::class)]
 final class DbValueMigrationPortTest extends TestCase {
 
 	/**

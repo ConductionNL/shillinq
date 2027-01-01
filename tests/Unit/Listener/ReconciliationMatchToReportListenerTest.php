@@ -155,7 +155,7 @@ final class ReconciliationMatchToReportListenerTest extends TestCase {
 	public function testASchemaEntityWithAMagicSlugIsMatched(): void {
 		$listener = $this->listener();
 		$this->objects->expects($this->once())->method('updateObject')
-			->willReturn($this->createStub(originalClassName: \OCA\OpenRegister\Contract\ObjectEntityInterface::class));
+			->willReturn($this->createStub(type: \OCA\OpenRegister\Contract\ObjectEntityInterface::class));
 
 		$event = new class extends Event {
 			/**

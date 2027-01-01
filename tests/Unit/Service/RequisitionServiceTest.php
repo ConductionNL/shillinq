@@ -366,6 +366,8 @@ final class RequisitionServiceTest extends TestCase {
 	 * BudgetBlocker).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/purchase-requisition/spec.md#scenario-a-requisition-within-the-matching-commitmentbudgets-free-room-is-approved
 	 */
 	public function testApproveRequisitionWithinBudgetApproves(): void {
 		$saved = [];
@@ -409,6 +411,8 @@ final class RequisitionServiceTest extends TestCase {
 	 * "reuse the existing budget infra" (REQ-REQ-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/purchase-requisition/spec.md#scenario-a-requisition-exceeding-the-matching-commitmentbudgets-free-room-is-blocked
 	 */
 	public function testApproveRequisitionOverBudgetIsBlocked(): void {
 		$saved = [];
@@ -484,6 +488,8 @@ final class RequisitionServiceTest extends TestCase {
 	 * Verifies rejectRequisition() requires a non-blank reason.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/purchase-requisition/spec.md#scenario-a-blank-rejection-reason-is-refused
 	 */
 	public function testRejectRequisitionRequiresReason(): void {
 		$saved = [];

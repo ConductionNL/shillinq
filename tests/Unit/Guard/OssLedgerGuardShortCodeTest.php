@@ -21,8 +21,6 @@
  *
  * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md
  *
- * @covers \OCA\Shillinq\Guard\OssLedgerGuard
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -32,8 +30,10 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\OssLedgerGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Guard\OssLedgerGuard::class)]
 final class OssLedgerGuardShortCodeTest extends TestCase {
 	private OssLedgerGuard $guard;
 

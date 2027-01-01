@@ -83,6 +83,8 @@ Schema.org annotation: `schema:Thing` (configuration metadata).
 
 #### Scenario: Default ZZP configuration initializes on install
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingZzpTaxRegimeConfigurationScenariosTest.php::testTheSchemaCarriesOnlyAnExampleMappingNotARgsDefault (phpunit): the schema carries an example mapping only (4100-4199 is real-estate income there), declares no default, and no PHP in the app reads or seeds a TaxRegimeConfiguration, so nothing initializes a default configuration on install
+
 - **GIVEN** Shillinq installs with T3 enabled
 - **WHEN** first administration is created
 - **THEN** a `TaxRegimeConfiguration` with `regimeType: zzp-sole-trader`
@@ -91,6 +93,8 @@ Schema.org annotation: `schema:Thing` (configuration metadata).
   categories per RGS standard).
 
 #### Scenario: Administrator customizes category mapping
+
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingZzpTaxRegimeConfigurationScenariosTest.php::testAConfigurationAcceptsARangeAndASingleAccountOverride (phpunit: the TaxRegimeConfiguration schema accepts a range key beside a single-account key and a remapped single account, and refuses a configuration without categoryMappingRules; that the aggregation applies the single account first is not asserted, no code in the app runs it)
 
 - **GIVEN** a `TaxRegimeConfiguration` exists with default mappings
 - **WHEN** the administrator updates `categoryMappingRules` to remap
@@ -193,6 +197,7 @@ Schema.org annotation: `schema:Table` (projection data).
   snapshotDate = 2026-03-31 transitions to status `superseded`.
 
 #### Scenario: Estimate captures configuration version used
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingZzpTaxEstimateVersionScenariosTest.php::testAnEstimateKeepsTheConfigurationVersionItWasComputedWith (phpunit): an estimate cannot be stored without configurationVersionId and a newer one supersedes the older, which stays; the comparison of the two liabilities is not asserted there
 
 - **GIVEN** `TaxEstimate` with `configurationVersionId: zzp-2026-v1`
   was computed
@@ -202,6 +207,8 @@ Schema.org annotation: `schema:Table` (projection data).
   remains unchanged with v1; operator can compare old/new to see
   liability delta from policy change; no recalculation needed unless
   explicitly requested.
+
+@e2e exclude covered by tests/Unit/Scenario/ZzpEstimateConfigurationVersionScenariosTest.php::testEstimateCapturesTheConfigurationVersionUsed (phpunit): the shipped TaxEstimate schema requires a stored configurationVersionId (no calculation) next to TaxRegimeConfiguration.versionId, and a superseded state keeps the old estimate, and it fails when the field stops being required or becomes calculated
 
 ### REQ-TAX-005: Tax category mapping SHALL be configuration-driven per GL account range; no hardcoded PHP mapping
 
@@ -221,6 +228,8 @@ MAY ship. The spec is shape-neutral; complex rules are gated.
 
 #### Scenario: Default mapping follows RGS standard
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingZzpTaxRegimeConfigurationScenariosTest.php::testTheSchemaCarriesOnlyAnExampleMappingNotARgsDefault (phpunit): the schema carries an example mapping only (4100-4199 is real-estate income there), declares no default, and no PHP in the app reads or seeds a TaxRegimeConfiguration, so nothing initializes a default configuration on install
+
 - **GIVEN** Shillinq T3 initializes with default configuration
 - **WHEN** the `categoryMappingRules` are examined
 - **THEN** account ranges SHALL match RGS hierarchy: 4000–4199 map to
@@ -228,6 +237,8 @@ MAY ship. The spec is shape-neutral; complex rules are gated.
   chart-of-accounts convention).
 
 #### Scenario: Administrator overrides a single account
+
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingZzpTaxRegimeConfigurationScenariosTest.php::testAConfigurationAcceptsARangeAndASingleAccountOverride (phpunit: the TaxRegimeConfiguration schema accepts a range key beside a single-account key and a remapped single account, and refuses a configuration without categoryMappingRules; that the aggregation applies the single account first is not asserted, no code in the app runs it)
 
 - **GIVEN** configuration `{ "4100-4149": "self-employment-income",
   "4150": "real-estate-income" }`
@@ -445,6 +456,8 @@ the qualifying hours reach 1,225), `qualifiesStarters`, `selfEmployedDeduction`
 - **WHEN** a `ZzpDeduction` for person P and year 2026 is saved
 - **THEN** it SHALL carry `personId` P, `year` 2026 and the three deduction amounts.
 
+@e2e exclude covered in part by tests/Unit/Scenario/ZzpDeductionScenariosTest.php::testADeductionRecordNamesPersonAndYear (phpunit): the ZzpDeduction schema requires personId, administrationId and year and declares the three deduction amounts. Saving a record for a given person is the register's own behaviour and is not driven here
+
 ### Requirement: REQ-ZZP-005 — Tax deduction amounts seed
 
 The app SHALL ship `lib/Settings/seeds/zzp-deduction-amounts-2026.json`, a versioned seed per tax
@@ -474,6 +487,8 @@ not computed in PHP.
 - **WHEN** `qualifiesStarters` is false
 - **THEN** `totalAllowableDeduction` SHALL be 4,750
 - **AND** with `qualifiesStarters` true it SHALL be 6,873.
+
+@e2e exclude covered by tests/Unit/Scenario/ZzpDeductionScenariosTest.php::testTheStartersDeductionCountsOnlyForAStarter (phpunit): the shipped totalAllowableDeduction expression, read from the register, gives 4,750 for a non-starter and 6,873 for a starter with the scenario's amounts, and it fails when the expression drops a term or its starter condition
 
 ### Requirement: REQ-ZZP-007 — IB-aangifteformulier export
 
@@ -505,3 +520,5 @@ and the total, and the index `IbAangifte` ("IB return", `/belastingen/ib-aangift
 - **WHEN** its detail page opens from ZZP-aftrek
 - **THEN** it SHALL show the zelfstandigenaftrek, the starter's deduction, the MKB profit exemption
   and the total deduction.
+
+@e2e exclude covered by tests/Unit/Scenario/ZzpDeductionScenariosTest.php::testTheDeductionDetailShowsEveryAmount (phpunit): the ZZP-aftrek index opens the ZzpAftrekDetail page, whose data widget includes the zelfstandigenaftrek, the starter's deduction, the MKB profit exemption and the total with a label each; it fails when one is left out. Rendering the page in a browser is not driven here

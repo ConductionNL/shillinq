@@ -18,14 +18,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Middleware\Support;
 
 use OCA\Shillinq\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Standard protocol paths are recognised in app-relative and full request form.
- *
- * @covers \OCA\Shillinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Shillinq\Middleware\Support\StandardProtocolPaths::class)]
 class StandardProtocolPathsTest extends TestCase {
 
 	/**

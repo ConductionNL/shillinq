@@ -24,16 +24,18 @@ namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 use OCA\Shillinq\Kernel\Model\DunningChannelSendResult;
 use OCA\Shillinq\Service\Dunning\DunningChannelAdapterInterface;
 use OCA\Shillinq\Service\Dunning\DunningStageDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Shillinq\Service\Dunning\DunningStageDispatcher
- * @uses   \OCA\Shillinq\Kernel\Model\DunningChannelSendResult
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Dunning\DunningStageDispatcher::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\DunningChannelSendResult::class)]
 class DunningStageDispatcherTest extends TestCase {
 
 	/**

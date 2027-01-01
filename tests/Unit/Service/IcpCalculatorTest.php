@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-icp-opgaaf/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-icp-opgaaf/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -143,6 +143,8 @@ final class IcpCalculatorTest extends TestCase {
 
 	/**
 	 * The EUR 50,000 goods threshold is breached only above the limit (REQ-ICP-002).
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#scenario-threshold-breached-mid-q1-2026
 	 *
 	 * @return void
 	 */

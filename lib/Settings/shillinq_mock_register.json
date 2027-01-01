@@ -16,7 +16,7 @@
       "shillinq": {
         "slug": "shillinq",
         "title": "Shillinq Register (demo)",
-        "version": "0.7.1",
+        "version": "0.7.14",
         "description": "Demo data for Shillinq Register. Generated from the register's own schemas: see hydra-gates/scripts/lib/generate_mock_register.py."
       }
     },
@@ -3235,7 +3235,6 @@
         "currency": "EUR",
         "status": "unmatched",
         "lineNumber": 1,
-        "matchState": "unmatched",
         "administrationId": "Voorbeeld Administrationid 1",
         "transactionDate": "2026-03-01",
         "remittanceInfo": "Voorbeeld Remittanceinfo 1",
@@ -3260,7 +3259,6 @@
         "currency": "EUR",
         "status": "matched",
         "lineNumber": 2,
-        "matchState": "candidate",
         "administrationId": "Voorbeeld Administrationid 2",
         "transactionDate": "2026-03-02",
         "remittanceInfo": "Voorbeeld Remittanceinfo 2",
@@ -3285,7 +3283,6 @@
         "currency": "EUR",
         "status": "routed-to-suspense",
         "lineNumber": 3,
-        "matchState": "confirmed",
         "administrationId": "Voorbeeld Administrationid 3",
         "transactionDate": "2026-03-03",
         "remittanceInfo": "Voorbeeld Remittanceinfo 3",
@@ -3821,93 +3818,6 @@
         "acceptedOn": "2026-03-03T09:00:00+00:00",
         "settledOn": "2026-03-03T09:00:00+00:00",
         "settledAmount": 2.0
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "Begrotingswijziging",
-          "slug": "begrotingswijziging-begrotingswijziging-1-1"
-        },
-        "budgetId": "Voorbeeld Budgetid 1",
-        "changeNumber": "Voorbeeld Changenumber 1",
-        "description": "Voorbeeld Description 1",
-        "movements": [
-          {}
-        ],
-        "effectiveFrom": "2026-03-01",
-        "status": "draft",
-        "administrationId": "Voorbeeld Administrationid 1",
-        "number": "Voorbeeld Number 1",
-        "councilResolution": "Voorbeeld Councilresolution 1",
-        "determinationDate": "2026-03-01",
-        "programme": "Voorbeeld Programme 1",
-        "taskField": "Voorbeeld Taskfield 1",
-        "economicCategory": "Voorbeeld Economiccategory 1",
-        "originalAmountCents": 0,
-        "amountChangeCents": 0,
-        "newAmountCents": 0,
-        "reason": "Voorbeeld Reason 1",
-        "councilResolutionNumber": "Voorbeeld Councilresolutionnumber 1",
-        "councilResolutionDate": "2026-03-01",
-        "effectievedatum": "2026-03-01"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "Begrotingswijziging",
-          "slug": "begrotingswijziging-begrotingswijziging-2-2"
-        },
-        "budgetId": "Voorbeeld Budgetid 2",
-        "changeNumber": "Voorbeeld Changenumber 2",
-        "description": "Voorbeeld Description 2",
-        "movements": [
-          {}
-        ],
-        "effectiveFrom": "2026-03-02",
-        "status": "determined",
-        "administrationId": "Voorbeeld Administrationid 2",
-        "number": "Voorbeeld Number 2",
-        "councilResolution": "Voorbeeld Councilresolution 2",
-        "determinationDate": "2026-03-02",
-        "programme": "Voorbeeld Programme 2",
-        "taskField": "Voorbeeld Taskfield 2",
-        "economicCategory": "Voorbeeld Economiccategory 2",
-        "originalAmountCents": 0,
-        "amountChangeCents": 0,
-        "newAmountCents": 0,
-        "reason": "Voorbeeld Reason 2",
-        "councilResolutionNumber": "Voorbeeld Councilresolutionnumber 2",
-        "councilResolutionDate": "2026-03-02",
-        "effectievedatum": "2026-03-02"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "Begrotingswijziging",
-          "slug": "begrotingswijziging-begrotingswijziging-3-3"
-        },
-        "budgetId": "Voorbeeld Budgetid 3",
-        "changeNumber": "Voorbeeld Changenumber 3",
-        "description": "Voorbeeld Description 3",
-        "movements": [
-          {}
-        ],
-        "effectiveFrom": "2026-03-03",
-        "status": "draft",
-        "administrationId": "Voorbeeld Administrationid 3",
-        "number": "Voorbeeld Number 3",
-        "councilResolution": "Voorbeeld Councilresolution 3",
-        "determinationDate": "2026-03-03",
-        "programme": "Voorbeeld Programme 3",
-        "taskField": "Voorbeeld Taskfield 3",
-        "economicCategory": "Voorbeeld Economiccategory 3",
-        "originalAmountCents": 0,
-        "amountChangeCents": 0,
-        "newAmountCents": 0,
-        "reason": "Voorbeeld Reason 3",
-        "councilResolutionNumber": "Voorbeeld Councilresolutionnumber 3",
-        "councilResolutionDate": "2026-03-03",
-        "effectievedatum": "2026-03-03"
       },
       {
         "@self": {
@@ -5007,6 +4917,60 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "BudgetAmendment",
+          "slug": "begrotingswijziging-begrotingswijziging-1-1"
+        },
+        "budgetId": "Voorbeeld Budgetid 1",
+        "changeNumber": "Voorbeeld Changenumber 1",
+        "description": "Voorbeeld Description 1",
+        "movements": [
+          {}
+        ],
+        "effectiveFrom": "2026-03-01",
+        "status": "draft",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "councilResolution": "Voorbeeld Councilresolution 1",
+        "determinationDate": "2026-03-01"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetAmendment",
+          "slug": "begrotingswijziging-begrotingswijziging-2-2"
+        },
+        "budgetId": "Voorbeeld Budgetid 2",
+        "changeNumber": "Voorbeeld Changenumber 2",
+        "description": "Voorbeeld Description 2",
+        "movements": [
+          {}
+        ],
+        "effectiveFrom": "2026-03-02",
+        "status": "determined",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "councilResolution": "Voorbeeld Councilresolution 2",
+        "determinationDate": "2026-03-02"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetAmendment",
+          "slug": "begrotingswijziging-begrotingswijziging-3-3"
+        },
+        "budgetId": "Voorbeeld Budgetid 3",
+        "changeNumber": "Voorbeeld Changenumber 3",
+        "description": "Voorbeeld Description 3",
+        "movements": [
+          {}
+        ],
+        "effectiveFrom": "2026-03-03",
+        "status": "draft",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "councilResolution": "Voorbeeld Councilresolution 3",
+        "determinationDate": "2026-03-03"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "BudgetBBVMapping",
           "slug": "budgetbbvmapping-budgetbbvmapping-1-1"
         },
@@ -5217,6 +5181,42 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "BudgetParagraph",
+          "slug": "budgetparagraph-voorbeeld-1-1"
+        },
+        "budgetId": "Voorbeeld Budgetid 1",
+        "type": "lokaleHeffingen",
+        "narrative": "Voorbeeld Narrative 1",
+        "keyFigures": {},
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetParagraph",
+          "slug": "budgetparagraph-voorbeeld-2-2"
+        },
+        "budgetId": "Voorbeeld Budgetid 2",
+        "type": "financiering",
+        "narrative": "Voorbeeld Narrative 2",
+        "keyFigures": {},
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetParagraph",
+          "slug": "budgetparagraph-voorbeeld-3-3"
+        },
+        "budgetId": "Voorbeeld Budgetid 3",
+        "type": "grondbeleid",
+        "narrative": "Voorbeeld Narrative 3",
+        "keyFigures": {},
+        "administrationId": "Voorbeeld Administrationid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "BudgetProgramme",
           "slug": "budgetprogramma-voorbeeld-name-1-1"
         },
@@ -5267,6 +5267,102 @@
         "portfolioHolder": "Voorbeeld Portfolioholder 3",
         "doelstellingen": "Voorbeeld Doelstellingen 3",
         "movementsReserves": 0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetProvision",
+          "slug": "budgetprovision-voorbeeld-name-1-1"
+        },
+        "budgetId": "Voorbeeld Budgetid 1",
+        "name": "Voorbeeld Name 1",
+        "basis": "a",
+        "openingBalance": 1.0,
+        "additions": 0,
+        "release": 0,
+        "utilisations": 0,
+        "closingBalance": 1.0,
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetProvision",
+          "slug": "budgetprovision-voorbeeld-name-2-2"
+        },
+        "budgetId": "Voorbeeld Budgetid 2",
+        "name": "Voorbeeld Name 2",
+        "basis": "b",
+        "openingBalance": 2.0,
+        "additions": 0,
+        "release": 0,
+        "utilisations": 0,
+        "closingBalance": 2.0,
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetProvision",
+          "slug": "budgetprovision-voorbeeld-name-3-3"
+        },
+        "budgetId": "Voorbeeld Budgetid 3",
+        "name": "Voorbeeld Name 3",
+        "basis": "c",
+        "openingBalance": 3.0,
+        "additions": 0,
+        "release": 0,
+        "utilisations": 0,
+        "closingBalance": 3.0,
+        "administrationId": "Voorbeeld Administrationid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetReserve",
+          "slug": "budgetreserve-voorbeeld-name-1-1"
+        },
+        "budgetId": "Voorbeeld Budgetid 1",
+        "type": "algemene-reserve",
+        "name": "Voorbeeld Name 1",
+        "openingBalance": 1.0,
+        "toevoegingen": 0,
+        "onttrekkingen": 0,
+        "closingBalance": 1.0,
+        "designatedPurpose": "Voorbeeld Designatedpurpose 1",
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetReserve",
+          "slug": "budgetreserve-voorbeeld-name-2-2"
+        },
+        "budgetId": "Voorbeeld Budgetid 2",
+        "type": "bestemmingsreserve",
+        "name": "Voorbeeld Name 2",
+        "openingBalance": 2.0,
+        "toevoegingen": 0,
+        "onttrekkingen": 0,
+        "closingBalance": 2.0,
+        "designatedPurpose": "Voorbeeld Designatedpurpose 2",
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "BudgetReserve",
+          "slug": "budgetreserve-voorbeeld-name-3-3"
+        },
+        "budgetId": "Voorbeeld Budgetid 3",
+        "type": "bestemmingsreserve",
+        "name": "Voorbeeld Name 3",
+        "openingBalance": 3.0,
+        "toevoegingen": 0,
+        "onttrekkingen": 0,
+        "closingBalance": 3.0,
+        "designatedPurpose": "Voorbeeld Designatedpurpose 3",
+        "administrationId": "Voorbeeld Administrationid 3"
       },
       {
         "@self": {
@@ -6710,6 +6806,69 @@
         "outflows_vat_remittance": 3.0,
         "outflows_ib_assessment": 3.0,
         "outflows_investeringen": 3.0
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CatalogueProduct",
+          "slug": "cp-start"
+        },
+        "name": "Start",
+        "kind": "plan",
+        "unit": "per-user",
+        "monthlyCents": 250,
+        "yearlyCents": 2700,
+        "currency": "EUR",
+        "publicCatalogue": true,
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "features": [
+          "1 TB opslag",
+          "Basisapps"
+        ],
+        "sortOrder": 10
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CatalogueProduct",
+          "slug": "cp-gemeente"
+        },
+        "name": "Gemeente",
+        "kind": "plan",
+        "unit": "per-user",
+        "monthlyCents": 300,
+        "yearlyCents": 3240,
+        "currency": "EUR",
+        "publicCatalogue": true,
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "features": [
+          "2 TB opslag",
+          "Alle apps",
+          "Ondersteuning op werkdagen"
+        ],
+        "sortOrder": 20
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "CatalogueProduct",
+          "slug": "cp-extra-opslag"
+        },
+        "name": "Extra opslag",
+        "kind": "option",
+        "unit": "flat",
+        "monthlyCents": 8000,
+        "yearlyCents": 86400,
+        "currency": "EUR",
+        "publicCatalogue": true,
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "features": [
+          "2 TB extra opslag"
+        ],
+        "sortOrder": 30
       },
       {
         "@self": {
@@ -16927,46 +17086,6 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "InventoryItem",
-          "slug": "inventory-item-running-shirt"
-        },
-        "name": "Nike running shirt",
-        "sku": "AP-NK-M-000",
-        "skuTemplate": "RETAIL_APPAREL_TEMPLATE",
-        "category": "Apparel",
-        "manufacturer": "Nike",
-        "size": "M",
-        "color": "Black",
-        "defaultBarcode": "5410317126589",
-        "barcodeFormat": "EAN-13"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "InventoryItem",
-          "slug": "inventory-item-office-paper"
-        },
-        "name": "Office paper A4, 500 sheets",
-        "sku": "PAP-A4-500",
-        "category": "Office supplies"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
-          "schema": "InventoryItem",
-          "slug": "inventory-item-trail-shoes"
-        },
-        "name": "Adidas trail shoes",
-        "sku": "FW-AD-42-F00",
-        "skuTemplate": "RETAIL_APPAREL_TEMPLATE",
-        "category": "Footwear",
-        "manufacturer": "Adidas",
-        "size": "42",
-        "color": "Red"
-      },
-      {
-        "@self": {
-          "register": "shillinq",
           "schema": "IPAssetValuation",
           "slug": "ipassetvaluation-ipassetvaluation-1-1"
         },
@@ -18039,7 +18158,7 @@
         "period": "0123-01",
         "calculatedOn": "2026-03-01T09:00:00+00:00",
         "status": "voorlopig",
-        "componenten": {
+        "components": {
           "directPayrollCost": 0.0,
           "directMaterials": 0.0,
           "directDepreciations": 0.0,
@@ -18054,8 +18173,8 @@
         "unitLabel": "Voorbeeld Unitlabel 1",
         "costPricePerUnit": 0.0,
         "appliedRate": 0.0,
-        "marge": 1.0,
-        "margePercentage": 1.0,
+        "margin": 1.0,
+        "marginPercentage": 1.0,
         "finalSignedBy": "Voorbeeld Finalsignedby 1",
         "finalSignedAt": "2026-03-01T09:00:00+00:00",
         "notes": "Voorbeeld Notes 1"
@@ -18070,7 +18189,7 @@
         "period": "1234-02",
         "calculatedOn": "2026-03-02T09:00:00+00:00",
         "status": "final",
-        "componenten": {
+        "components": {
           "directPayrollCost": 1.0,
           "directMaterials": 1.0,
           "directDepreciations": 1.0,
@@ -18085,8 +18204,8 @@
         "unitLabel": "Voorbeeld Unitlabel 2",
         "costPricePerUnit": 1.0,
         "appliedRate": 1.0,
-        "marge": 2.0,
-        "margePercentage": 2.0,
+        "margin": 2.0,
+        "marginPercentage": 2.0,
         "finalSignedBy": "Voorbeeld Finalsignedby 2",
         "finalSignedAt": "2026-03-02T09:00:00+00:00",
         "notes": "Voorbeeld Notes 2"
@@ -18101,7 +18220,7 @@
         "period": "2345-03",
         "calculatedOn": "2026-03-03T09:00:00+00:00",
         "status": "voorlopig",
-        "componenten": {
+        "components": {
           "directPayrollCost": 2.0,
           "directMaterials": 2.0,
           "directDepreciations": 2.0,
@@ -18116,8 +18235,8 @@
         "unitLabel": "Voorbeeld Unitlabel 3",
         "costPricePerUnit": 2.0,
         "appliedRate": 2.0,
-        "marge": 3.0,
-        "margePercentage": 3.0,
+        "margin": 3.0,
+        "marginPercentage": 3.0,
         "finalSignedBy": "Voorbeeld Finalsignedby 3",
         "finalSignedAt": "2026-03-03T09:00:00+00:00",
         "notes": "Voorbeeld Notes 3"
@@ -18931,6 +19050,46 @@
         "isActive": true,
         "description": "Voorbeeld Description 3",
         "allowNegativeStockOnDispatch": false
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InventoryItem",
+          "slug": "inventory-item-running-shirt"
+        },
+        "name": "Nike running shirt",
+        "sku": "AP-NK-M-000",
+        "skuTemplate": "RETAIL_APPAREL_TEMPLATE",
+        "category": "Apparel",
+        "manufacturer": "Nike",
+        "size": "M",
+        "color": "Black",
+        "defaultBarcode": "5410317126589",
+        "barcodeFormat": "EAN-13"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InventoryItem",
+          "slug": "inventory-item-office-paper"
+        },
+        "name": "Office paper A4, 500 sheets",
+        "sku": "PAP-A4-500",
+        "category": "Office supplies"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "InventoryItem",
+          "slug": "inventory-item-trail-shoes"
+        },
+        "name": "Adidas trail shoes",
+        "sku": "FW-AD-42-F00",
+        "skuTemplate": "RETAIL_APPAREL_TEMPLATE",
+        "category": "Footwear",
+        "manufacturer": "Adidas",
+        "size": "42",
+        "color": "Red"
       },
       {
         "@self": {
@@ -21525,6 +21684,60 @@
       {
         "@self": {
           "register": "shillinq",
+          "schema": "LeaseTransition",
+          "slug": "leasetransition-leasetransition-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "transitionDate": "2026-03-01",
+        "method": "modified-retrospective",
+        "lifecycleState": "draft",
+        "practicalExpedients": {},
+        "leaseCount": 1,
+        "totalRouAsset": 1.0,
+        "totalLeaseLiability": 1.0,
+        "openingRetainedEarningsAdjustment": 1.0,
+        "journalEntryId": "Voorbeeld Journalentryid 1",
+        "disclosureNoteSeed": "Voorbeeld Disclosurenoteseed 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "LeaseTransition",
+          "slug": "leasetransition-leasetransition-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "transitionDate": "2026-03-02",
+        "method": "full-retrospective",
+        "lifecycleState": "posted",
+        "practicalExpedients": {},
+        "leaseCount": 2,
+        "totalRouAsset": 2.0,
+        "totalLeaseLiability": 2.0,
+        "openingRetainedEarningsAdjustment": 2.0,
+        "journalEntryId": "Voorbeeld Journalentryid 2",
+        "disclosureNoteSeed": "Voorbeeld Disclosurenoteseed 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "LeaseTransition",
+          "slug": "leasetransition-leasetransition-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "transitionDate": "2026-03-03",
+        "method": "modified-retrospective",
+        "lifecycleState": "draft",
+        "practicalExpedients": {},
+        "leaseCount": 3,
+        "totalRouAsset": 3.0,
+        "totalLeaseLiability": 3.0,
+        "openingRetainedEarningsAdjustment": 3.0,
+        "journalEntryId": "Voorbeeld Journalentryid 3",
+        "disclosureNoteSeed": "Voorbeeld Disclosurenoteseed 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
           "schema": "LedgerGroup",
           "slug": "ledgergroup-voorbeeld-name-1-1"
         },
@@ -22108,7 +22321,7 @@
           "slug": "matchingrule-voorbeeld-name-1-1"
         },
         "ruleId": "Voorbeeld Ruleid 1",
-        "name": "Voorbeeld Name 1",
+        "name": "Voorbeeld Rulename 1",
         "administrationId": "Voorbeeld Administrationid 1",
         "priority": 1,
         "isActive": true,
@@ -22125,7 +22338,6 @@
             "threshold": 0.0
           }
         ],
-        "ruleName": "Voorbeeld Rulename 1",
         "autoConfirm": false,
         "lifecycleState": "active",
         "confidenceScore": 0.0,
@@ -22139,7 +22351,7 @@
           "slug": "matchingrule-voorbeeld-name-2-2"
         },
         "ruleId": "Voorbeeld Ruleid 2",
-        "name": "Voorbeeld Name 2",
+        "name": "Voorbeeld Rulename 2",
         "administrationId": "Voorbeeld Administrationid 2",
         "priority": 2,
         "isActive": true,
@@ -22156,7 +22368,6 @@
             "threshold": 1.0
           }
         ],
-        "ruleName": "Voorbeeld Rulename 2",
         "autoConfirm": false,
         "lifecycleState": "disabled",
         "confidenceScore": 1.0,
@@ -22170,7 +22381,7 @@
           "slug": "matchingrule-voorbeeld-name-3-3"
         },
         "ruleId": "Voorbeeld Ruleid 3",
-        "name": "Voorbeeld Name 3",
+        "name": "Voorbeeld Rulename 3",
         "administrationId": "Voorbeeld Administrationid 3",
         "priority": 3,
         "isActive": true,
@@ -22187,7 +22398,6 @@
             "threshold": 1.0
           }
         ],
-        "ruleName": "Voorbeeld Rulename 3",
         "autoConfirm": false,
         "lifecycleState": "archived",
         "confidenceScore": 1.0,
@@ -23745,12 +23955,9 @@
           "schema": "Paragraaf",
           "slug": "paragraaf-paragraaf-1-1"
         },
-        "budgetId": "Voorbeeld Budgetid 1",
-        "type": "lokaleHeffingen",
-        "keyFigures": {},
+        "type": "local_levies",
         "administrationId": "Voorbeeld Administrationid 1",
         "financialYear": 1,
-        "narrative": "Voorbeeld Narrative 1",
         "content": "Voorbeeld Content 1",
         "weerstandsratio": 1.0,
         "complete": false
@@ -23761,12 +23968,9 @@
           "schema": "Paragraaf",
           "slug": "paragraaf-paragraaf-2-2"
         },
-        "budgetId": "Voorbeeld Budgetid 2",
-        "type": "weerstandsvermogenRisicobeheersing",
-        "keyFigures": {},
+        "type": "Resilience",
         "administrationId": "Voorbeeld Administrationid 2",
         "financialYear": 2,
-        "narrative": "Voorbeeld Narrative 2",
         "content": "Voorbeeld Content 2",
         "weerstandsratio": 2.0,
         "complete": false
@@ -23777,12 +23981,9 @@
           "schema": "Paragraaf",
           "slug": "paragraaf-paragraaf-3-3"
         },
-        "budgetId": "Voorbeeld Budgetid 3",
-        "type": "onderhoudKapitaalgoederen",
-        "keyFigures": {},
+        "type": "maintenance_capital_goods",
         "administrationId": "Voorbeeld Administrationid 3",
         "financialYear": 3,
-        "narrative": "Voorbeeld Narrative 3",
         "content": "Voorbeeld Content 3",
         "weerstandsratio": 3.0,
         "complete": false
@@ -24799,7 +25000,7 @@
         "travelStartDate": "2026-03-01",
         "travelEndDate": "2026-03-01",
         "nightCount": 0,
-        "country": "Vo",
+        "country": "NL",
         "dailyRate": 1.0,
         "allowanceAmount": 1.0,
         "administrationId": "Voorbeeld Administrationid 1",
@@ -24824,7 +25025,7 @@
         "travelStartDate": "2026-03-02",
         "travelEndDate": "2026-03-02",
         "nightCount": 1,
-        "country": "Vo",
+        "country": "DE",
         "dailyRate": 2.0,
         "allowanceAmount": 2.0,
         "administrationId": "Voorbeeld Administrationid 2",
@@ -24849,7 +25050,7 @@
         "travelStartDate": "2026-03-03",
         "travelEndDate": "2026-03-03",
         "nightCount": 2,
-        "country": "Vo",
+        "country": "BE",
         "dailyRate": 3.0,
         "allowanceAmount": 3.0,
         "administrationId": "Voorbeeld Administrationid 3",
@@ -27912,7 +28113,6 @@
         "targetRefs": [
           "Voorbeeld Targetrefs 1"
         ],
-        "state": "candidate",
         "administrationId": "Voorbeeld Administrationid 1",
         "partial": false,
         "confidenceScore": 0.0,
@@ -27947,7 +28147,6 @@
         "targetRefs": [
           "Voorbeeld Targetrefs 2"
         ],
-        "state": "confirmed",
         "administrationId": "Voorbeeld Administrationid 2",
         "partial": false,
         "confidenceScore": 1.0,
@@ -27982,7 +28181,6 @@
         "targetRefs": [
           "Voorbeeld Targetrefs 3"
         ],
-        "state": "rejected",
         "administrationId": "Voorbeeld Administrationid 3",
         "partial": false,
         "confidenceScore": 1.0,
@@ -28456,7 +28654,6 @@
         "installmentNumber": 1,
         "dueDate": "2026-03-01",
         "amount": 1.0,
-        "state": "scheduled",
         "currency": "EUR",
         "paidDate": "2026-03-01",
         "status": "pending",
@@ -28473,7 +28670,6 @@
         "installmentNumber": 2,
         "dueDate": "2026-03-02",
         "amount": 2.0,
-        "state": "paid",
         "currency": "EUR",
         "paidDate": "2026-03-02",
         "status": "due",
@@ -28490,7 +28686,6 @@
         "installmentNumber": 3,
         "dueDate": "2026-03-03",
         "amount": 3.0,
-        "state": "overdue",
         "currency": "EUR",
         "paidDate": "2026-03-03",
         "status": "overdue",
@@ -28692,16 +28887,9 @@
           "schema": "Reserve",
           "slug": "reserve-voorbeeld-name-1-1"
         },
-        "budgetId": "Voorbeeld Budgetid 1",
-        "type": "algemene-reserve",
         "name": "Voorbeeld Name 1",
-        "openingBalance": 1.0,
-        "closingBalance": 1.0,
         "administrationId": "Voorbeeld Administrationid 1",
         "kind": "algemeen",
-        "toevoegingen": 0,
-        "onttrekkingen": 0,
-        "designatedPurpose": "Voorbeeld Designatedpurpose 1",
         "purpose": "Voorbeeld Purpose 1",
         "councilResolutionInstitution": "Voorbeeld Councilresolutioninstitution 1",
         "plafondCents": 1,
@@ -28718,16 +28906,9 @@
           "schema": "Reserve",
           "slug": "reserve-voorbeeld-name-2-2"
         },
-        "budgetId": "Voorbeeld Budgetid 2",
-        "type": "bestemmingsreserve",
         "name": "Voorbeeld Name 2",
-        "openingBalance": 2.0,
-        "closingBalance": 2.0,
         "administrationId": "Voorbeeld Administrationid 2",
         "kind": "bestemming",
-        "toevoegingen": 0,
-        "onttrekkingen": 0,
-        "designatedPurpose": "Voorbeeld Designatedpurpose 2",
         "purpose": "Voorbeeld Purpose 2",
         "councilResolutionInstitution": "Voorbeeld Councilresolutioninstitution 2",
         "plafondCents": 2,
@@ -28744,16 +28925,9 @@
           "schema": "Reserve",
           "slug": "reserve-voorbeeld-name-3-3"
         },
-        "budgetId": "Voorbeeld Budgetid 3",
-        "type": "algemene-reserve",
         "name": "Voorbeeld Name 3",
-        "openingBalance": 3.0,
-        "closingBalance": 3.0,
         "administrationId": "Voorbeeld Administrationid 3",
         "kind": "algemeen",
-        "toevoegingen": 0,
-        "onttrekkingen": 0,
-        "designatedPurpose": "Voorbeeld Designatedpurpose 3",
         "purpose": "Voorbeeld Purpose 3",
         "councilResolutionInstitution": "Voorbeeld Councilresolutioninstitution 3",
         "plafondCents": 3,
@@ -35289,16 +35463,9 @@
           "schema": "Voorziening",
           "slug": "voorziening-voorbeeld-name-1-1"
         },
-        "budgetId": "Voorbeeld Budgetid 1",
         "name": "Voorbeeld Name 1",
-        "basis": "a",
-        "openingBalance": 1.0,
-        "closingBalance": 1.0,
         "administrationId": "Voorbeeld Administrationid 1",
         "bbvArticle44Category": "a",
-        "additions": 0,
-        "release": 0,
-        "utilisations": 0,
         "substantiationDocument": "Voorbeeld Substantiationdocument 1",
         "updateFrequencyYears": 1,
         "nextUpdate": "2026-03-01",
@@ -35314,16 +35481,9 @@
           "schema": "Voorziening",
           "slug": "voorziening-voorbeeld-name-2-2"
         },
-        "budgetId": "Voorbeeld Budgetid 2",
         "name": "Voorbeeld Name 2",
-        "basis": "b",
-        "openingBalance": 2.0,
-        "closingBalance": 2.0,
         "administrationId": "Voorbeeld Administrationid 2",
         "bbvArticle44Category": "b",
-        "additions": 0,
-        "release": 0,
-        "utilisations": 0,
         "substantiationDocument": "Voorbeeld Substantiationdocument 2",
         "updateFrequencyYears": 2,
         "nextUpdate": "2026-03-02",
@@ -35339,16 +35499,9 @@
           "schema": "Voorziening",
           "slug": "voorziening-voorbeeld-name-3-3"
         },
-        "budgetId": "Voorbeeld Budgetid 3",
         "name": "Voorbeeld Name 3",
-        "basis": "c",
-        "openingBalance": 3.0,
-        "closingBalance": 3.0,
         "administrationId": "Voorbeeld Administrationid 3",
         "bbvArticle44Category": "c",
-        "additions": 0,
-        "release": 0,
-        "utilisations": 0,
         "substantiationDocument": "Voorbeeld Substantiationdocument 3",
         "updateFrequencyYears": 3,
         "nextUpdate": "2026-03-03",
@@ -35730,7 +35883,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "WaterschapHeffingPosting",
+          "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-1-1"
         },
         "levyType": "watersysteemheffing",
@@ -35749,7 +35902,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "WaterschapHeffingPosting",
+          "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-2-2"
         },
         "levyType": "zuiveringsheffing",
@@ -35768,7 +35921,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "WaterschapHeffingPosting",
+          "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-3-3"
         },
         "levyType": "verontreinigingsheffing",

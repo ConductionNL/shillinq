@@ -38,7 +38,7 @@ final class OssRateQueryTest extends TestCase {
 	 */
 	public function testReadsTrimmedAndUpperCasedValues(): void {
 		$params = ['country' => ' de ', 'category' => ' reduced ', 'date' => ' 2026-01-15 '];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -58,7 +58,7 @@ final class OssRateQueryTest extends TestCase {
 	 */
 	public function testCategoryDefaultsToStandard(): void {
 		$params = ['country' => 'NL', 'date' => '2026-01-15'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -73,7 +73,7 @@ final class OssRateQueryTest extends TestCase {
 	 */
 	public function testMalformedCountryIsReportedFirst(): void {
 		$params = ['country' => 'NLD', 'date' => 'bad'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -88,7 +88,7 @@ final class OssRateQueryTest extends TestCase {
 	 */
 	public function testMalformedDateIsReported(): void {
 		$params = ['country' => 'NL', 'date' => '15-01-2026'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-signing-via-events/specs/shillinq-delegate-signing/spec.md
+ * @spec openspec/specs/shillinq-delegate-signing/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -174,6 +174,8 @@ final class ACMReportSignTransitionListenerTest extends TestCase {
 	 * persists the returned signingRequestRef + signingStatus.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-the-acmreport-sign-transition-is-the-production-trigger-that-reaches-requestsignature
 	 */
 	public function testSignTransitionCallsRequestSignatureAndPersists(): void {
 		$listener = $this->makeListener(

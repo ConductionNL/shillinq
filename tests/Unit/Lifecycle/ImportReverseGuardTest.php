@@ -23,17 +23,19 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Kernel\Contracts\ImportPeriodInterface;
 use OCA\Shillinq\Lifecycle\ImportBatchGuard;
 use OCA\Shillinq\Lifecycle\ImportReverseGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Reversal is allowed only while the migration year is open; a failing period lookup refuses.
  *
- * @covers \OCA\Shillinq\Lifecycle\ImportReverseGuard
- * @uses   \OCA\Shillinq\Lifecycle\ImportBatchGuard
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\ImportReverseGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\ImportBatchGuard::class)]
 final class ImportReverseGuardTest extends TestCase {
 
 	/**

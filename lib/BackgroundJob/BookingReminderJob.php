@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  * Runs every 3600 seconds (hourly). Idempotent — duplicate sends are prevented
  * by BookingNotificationService::isDuplicate().
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-7
  */
 class BookingReminderJob extends TimedJob {
 
@@ -99,7 +99,7 @@ class BookingReminderJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-7
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by
 	 *     TimedJob::run()'s signature; this job takes no argument.
@@ -133,7 +133,7 @@ class BookingReminderJob extends TimedJob {
 	 *
 	 * @return int Number of reminder events fired.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-7
 	 */
 	private function processReminderWindow(int $windowMinutes): int {
 		try {

@@ -26,6 +26,8 @@ use OCA\Shillinq\Service\Asset\DepreciationRun;
 use OCA\Shillinq\Service\Asset\DepreciationScheduleService;
 use OCA\Shillinq\Service\Asset\FixedAssetDepreciation;
 use OCA\Shillinq\Service\Asset\ReinvestmentReserves;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -33,10 +35,10 @@ use PHPUnit\Framework\TestCase;
  * The run posts last month, refreshes only the active assets whose figures
  * moved, and releases expired reserves as of today.
  *
- * @covers \OCA\Shillinq\Service\Asset\DepreciationRun
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Asset\DepreciationRun::class)]
 final class DepreciationRunTest extends TestCase {
 
 	/**
@@ -100,10 +102,10 @@ final class DepreciationRunTest extends TestCase {
 	 * @param string $today The run day.
 	 * @param string $month The month that must be posted.
 	 *
-	 * @dataProvider months
 	 *
 	 * @return void
 	 */
+	#[DataProvider('months')]
 	public function testItPostsLastMonthAndReleasesAsOfToday(string $today, string $month): void {
 		$this->schedules->expects($this->once())->method('postMonth')->with($month)->willReturn(['journals' => 2, 'lines' => 7]);
 		$this->records->expects($this->once())->method('records')->with(DepreciationScheduleService::ASSET, ['status' => 'active'])->willReturn([]);

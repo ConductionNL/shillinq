@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\ReconciliationResolutionController;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Without a session user the actor is "system".
- *
- * @covers \OCA\Shillinq\Controller\ReconciliationResolutionController
  */
+#[CoversClass(\OCA\Shillinq\Controller\ReconciliationResolutionController::class)]
 final class ReconciliationResolutionControllerCoverageTailTest extends TestCase {
 
 	/**

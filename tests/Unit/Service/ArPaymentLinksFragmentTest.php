@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md
+ * @spec openspec/specs/ar-invoice-payment-links/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -289,7 +289,7 @@ final class ArPaymentLinksFragmentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function testARequestWithoutAnInvoiceDeclaresItsCustomer(): void {
 		$fragment = $this->fragment();
@@ -311,4 +311,54 @@ final class ArPaymentLinksFragmentTest extends TestCase {
 			self::assertArrayNotHasKey('customerId', $object, $object['@self']['slug'] . ' is invoice-backed and must not carry customerId');
 		}
 	}//end testARequestWithoutAnInvoiceDeclaresItsCustomer()
+	/**
+	 * Scenario: A payment attempt is recorded.
+	 *
+	 * A new request starts in `pending` and its schema stores the invoice reference, the amount, the currency
+	 * and the gateway, with no field that could hold card data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md#scenario-a-payment-attempt-is-recorded
+	 */
+	public function testAPaymentAttemptIsRecordedAsAPendingRequestWithoutCardData(): void {
+		$schema = $this->fragment()['components']['schemas']['PaymentRequest'];
+
+		self::assertSame('pending', $schema['x-openregister-lifecycle']['initialState']);
+		foreach (['invoiceReference', 'amount', 'currency', 'paymentGateway'] as $field) {
+			self::assertArrayHasKey($field, $schema['properties'], "a payment request stores $field");
+		}
+
+		foreach (array_keys($schema['properties']) as $name) {
+			self::assertDoesNotMatchRegularExpression('/card|cvv|cvc|^pan$|expiryMonth|expiryYear/i', $name, "$name could hold card data");
+		}
+	}//end testAPaymentAttemptIsRecordedAsAPendingRequestWithoutCardData()
+
+	/**
+	 * Scenario: Finance hears about a payment.
+	 *
+	 * When a request becomes `captured`, the finance group is told "Payment received for invoice" with the
+	 * request's invoice reference.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md#scenario-finance-hears-about-a-payment
+	 */
+	public function testTheFinanceGroupHearsThatAPaymentWasReceivedForTheInvoice(): void {
+		$rule = $this->fragment()['components']['schemas']['PaymentRequest']['x-openregister-notifications']['paymentReceived'];
+
+		self::assertSame('captured', $rule['trigger']['condition']['value']);
+		self::assertTrue($rule['enabled']);
+
+		$groups = [];
+		foreach ($rule['recipients'] as $recipient) {
+			if (($recipient['kind'] ?? '') === 'groups') {
+				$groups = array_merge($groups, $recipient['groups']);
+			}
+		}
+
+		self::assertContains('shillinq-finance', $groups);
+		self::assertSame('Payment received for invoice {{invoiceReference}}', $rule['subject']['en']);
+	}//end testTheFinanceGroupHearsThatAPaymentWasReceivedForTheInvoice()
+
 }//end class

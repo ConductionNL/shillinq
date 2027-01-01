@@ -85,7 +85,7 @@ interface PaymentReconciliationServiceInterface {
 	 *
 	 * @return array{result: string, schema: ?string} Result constant + which schema matched (or null).
 	 *
-	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005, REQ-APL-006)
+	 * @spec openspec/specs/ar-invoice-payment-links/spec.md (REQ-APL-004, REQ-APL-005, REQ-APL-006)
 	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-005)
 	 */
 	public function reconcile(string $gateway, array $event): array;

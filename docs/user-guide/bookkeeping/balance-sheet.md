@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: Balance sheet
-description: Read and interpret the balance sheet (balans) in Shillinq — assets, liabilities, and equity at a point in time.
+description: Read and interpret the balance sheet (balans) in Shillinq. Assets, liabilities, and equity at a point in time.
 ---
 
 # Balance sheet
@@ -16,13 +16,13 @@ The **balance sheet** (*balans*) is a snapshot of your organisation's financial 
 Assets = Liabilities + Equity
 ```
 
-The balance sheet always balances — both sides are equal by definition.
+The balance sheet always balances. Both sides are equal by definition.
 
 | Section | Dutch | What it means |
 |---------|-------|---------------|
 | **Assets** | Activa | What the organisation owns or is owed |
 | **Liabilities** | Passiva / Vreemd vermogen | What the organisation owes to others |
-| **Equity** | Eigen vermogen | Assets minus liabilities — the owners' stake |
+| **Equity** | Eigen vermogen | Assets minus liabilities. The owners' stake |
 
 ## Reading the balance sheet in Shillinq
 
@@ -52,17 +52,17 @@ Common choices:
 
 ## Comparison periods
 
-Click **Compare** to show two periods side by side — for example, balance on 31 Dec 2025 vs 31 Dec 2024. The difference column shows the movement.
+Click **Compare** to show two periods side by side. For example, balance on 31 Dec 2025 vs 31 Dec 2024. The difference column shows the movement.
 
 ## Export
 
 Click **Export** to download the balance sheet as:
-- **PDF** — formatted for inclusion in annual accounts
-- **CSV** — for further analysis in a spreadsheet
-- **XBRL** — for SBR submission to the Dutch tax authority (Belastingdienst)
+- **PDF**: formatted for inclusion in annual accounts
+- **CSV**: for further analysis in a spreadsheet
+- **XBRL**: for SBR submission to the Dutch tax authority (Belastingdienst)
 
 ## Related
 
-- [Trial balance](trial-balance.md) — detailed view of every account balance
-- [General ledger](general-ledger.md) — the transactions behind each balance
-- [SBR/XBRL Filings](../../guides/setup-chart-of-accounts.md) — submitting financial statements
+- [Trial balance](trial-balance.md): detailed view of every account balance
+- [General ledger](general-ledger.md): the transactions behind each balance
+- [SBR/XBRL Filings](../../guides/setup-chart-of-accounts.md): submitting financial statements

@@ -89,6 +89,8 @@ largest available quantity (`quantity - reservedQuantity`) for
 
 #### Scenario: Explicit Delivery-level warehouse is used when set
 
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryUsesTheDeliveryLevelSourceLocation (phpunit)
+
 - **GIVEN** a `Delivery` with `sourceLocationId: "loc-w01-z01-b100"` and a
   line with no per-line override
 - **WHEN** the delivery is confirmed
@@ -96,6 +98,8 @@ largest available quantity (`quantity - reservedQuantity`) for
   `"loc-w01-z01-b100"`.
 
 #### Scenario: Fallback resolves to the location with the most available stock
+
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryFallsBackToTheLocationWithTheMostAvailableStock (phpunit)
 
 - **GIVEN** a `Delivery` with no `sourceLocationId` set anywhere, and two
   `InventoryStock` rows for the line's SKU with available quantities 3 and
@@ -150,6 +154,8 @@ warning.
 - **WHEN** the operator confirms the `Delivery`
 - **THEN** the `confirm` transition MUST succeed, the `StockMove` MUST be
   created per REQ-001, and a structured warning MUST be logged.
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/QuoteOrderInvoiceGuardStockTest.php::testConfirmAllowedWhenNegativeStockExplicitlyAllowed (phpunit: with allowNegativeStockOnDispatch true on the administration's InventoryGLConfig and 4 in stock against 10 shipped, the guard the register names on the confirm transition permits it, and refuses it without the opt-in in ::testConfirmDeniedWhenStockInsufficientAndNegativeNotAllowed). Not asserted: the StockMove created on confirm and the structured warning
 
 ### Requirement: REQ-006: Cancelling a Delivery before shipment MUST reverse any stock it issued
 

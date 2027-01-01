@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * OCA\Shillinq\Lifecycle\CcmFindingGuard::<method>. Every guard fails closed:
  * any exception or malformed input denies the transition (CWE-863).
  *
- * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
  */
 class CcmFindingGuard {
 	/**
@@ -85,7 +85,7 @@ class CcmFindingGuard {
 	 *
 	 * @return bool True when the finding may be dismissed.
 	 *
-	 * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
 	 */
 	public function canDismiss(string $findingId, ?array $object = null): bool {
 		try {
@@ -114,7 +114,7 @@ class CcmFindingGuard {
 	 *
 	 * @return bool True when the finding may be confirmed.
 	 *
-	 * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
 	 */
 	public function canConfirm(string $findingId, ?array $object = null): bool {
 		try {
@@ -144,7 +144,7 @@ class CcmFindingGuard {
 	 *
 	 * @return bool True when the report may be approved.
 	 *
-	 * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
 	 */
 	public function canApproveReport(string $reportId, ?array $object = null): bool {
 		try {

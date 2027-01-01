@@ -24,15 +24,16 @@ use OCA\Shillinq\Budget\BudgetContractRegistrar;
 use OCA\Shillinq\Budget\BudgetEditingService;
 use OCA\Shillinq\Kernel\Contracts\BudgetEditingServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The budget editing contract resolves to its implementation.
  *
- * @covers \OCA\Shillinq\Budget\BudgetContractRegistrar
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Budget\BudgetContractRegistrar::class)]
 final class BudgetContractRegistrarTest extends TestCase {
 
 	/**

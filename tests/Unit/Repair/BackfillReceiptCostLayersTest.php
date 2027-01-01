@@ -22,10 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Repair;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ReceiptCostLayerBackfillInterface;
 use OCA\Shillinq\Repair\BackfillReceiptCostLayers;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,9 +35,8 @@ use RuntimeException;
 /**
  * The repair runs the backfill once, logs each miscosted issue, and is not
  * marked done when the backfill fails.
- *
- * @covers \OCA\Shillinq\Repair\BackfillReceiptCostLayers
  */
+#[CoversClass(\OCA\Shillinq\Repair\BackfillReceiptCostLayers::class)]
 final class BackfillReceiptCostLayersTest extends TestCase {
 
 	/**
@@ -96,4 +97,46 @@ final class BackfillReceiptCostLayersTest extends TestCase {
 		$this->assertSame('Shillinq: give receipts posted before cost layers their layers', (new BackfillReceiptCostLayers(backfill: $backfill, appConfig: $config, logger: $this->createMock(LoggerInterface::class)))->getName());
 		(new BackfillReceiptCostLayers(backfill: $backfill, appConfig: $config, logger: $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testAFailureIsNotMarkedDone()
+
+	/**
+	 * The replay runs inside OpenRegister's system identity: an upgrade has no session,
+	 * and as 'Anonymous' its writes are refused (shillinq#4311).
+	 *
+	 * @return void
+	 */
+	public function testTheReplayRunsUnderTheSystemIdentity(): void {
+		$insideSystem = false;
+		$replayedInside = null;
+
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->expects($this->once())->method('runAsSystem')->willReturnCallback(
+			static function (callable $operation) use (&$insideSystem): mixed {
+				$insideSystem = true;
+				$result = $operation();
+				$insideSystem = false;
+				return $result;
+			}
+		);
+
+		$backfill = $this->createMock(ReceiptCostLayerBackfillInterface::class);
+		$backfill->expects($this->once())->method('run')->willReturnCallback(
+			static function () use (&$insideSystem, &$replayedInside): array {
+				$replayedInside = $insideSystem;
+				return ['locations' => 0, 'receipts' => 0, 'undercosted' => []];
+			}
+		);
+
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+		$config->expects($this->once())->method('setValueString')->with('shillinq', 'receipt_cost_layers_backfilled', '1');
+
+		(new BackfillReceiptCostLayers(
+			backfill: $backfill,
+			appConfig: $config,
+			logger: $this->createMock(LoggerInterface::class),
+			objectService: $objectService
+		))->run($this->createMock(IOutput::class));
+
+		$this->assertTrue($replayedInside);
+	}//end testTheReplayRunsUnderTheSystemIdentity()
 }//end class

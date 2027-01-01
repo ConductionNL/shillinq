@@ -24,13 +24,12 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\CcmRuleEngine;
 
 use OCA\Shillinq\Service\External\CcmRuleEngine\LogCcmRuleEngineAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Service\External\CcmRuleEngine\LogCcmRuleEngineAdapter
- * @covers \OCA\Shillinq\Service\External\CcmRuleEngine\CcmRuleEngineResult
- */
+#[CoversClass(\OCA\Shillinq\Service\External\CcmRuleEngine\LogCcmRuleEngineAdapter::class)]
+#[CoversClass(\OCA\Shillinq\Service\External\CcmRuleEngine\CcmRuleEngineResult::class)]
 final class LogCcmRuleEngineAdapterTest extends TestCase {
 
 	/**

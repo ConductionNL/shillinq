@@ -10,19 +10,21 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\SaftFileGroups;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins that every party in the SAF-T Customers and Suppliers master files needs each required field.
  *
- * @covers \OCA\Shillinq\Standards\Checks\SaftFileGroups
- * @uses \OCA\Shillinq\Standards\Checks\CheckFields
- * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\SaftFileGroups::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceParts::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
 final class SaftFileGroupsPartiesTest extends TestCase {
 
 	/**

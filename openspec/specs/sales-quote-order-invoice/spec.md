@@ -35,6 +35,8 @@ and SHALL let users filter the Orders page to sales orders.
 
 #### Scenario: A user confirms a sales order
 
+@e2e exclude the order page has no Confirm button yet (OrderDetail declares no lifecycleActions; tests/e2e/sales-quote-and-order-to-invoice.spec.ts keeps a test.fixme for it), tracked as ConductionNL/shillinq#4755. The states the order moves through are proved by phpunit tests/Unit/Settings/OrderPrimitiveSchemaTest.php::testSalesLifecycleVocabulary.
+
 - GIVEN a draft sales order with lines
 - WHEN the user confirms it on the order page
 - THEN the order shows state confirmed

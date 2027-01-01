@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\Salarisbureau;
 
 use OCA\Shillinq\Service\External\Salarisbureau\LogSalarisbureauAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Service\External\Salarisbureau\LogSalarisbureauAdapter
- * @uses \OCA\Shillinq\Service\External\Salarisbureau\SalarisbureauPayrollRunResult
- */
+#[CoversClass(\OCA\Shillinq\Service\External\Salarisbureau\LogSalarisbureauAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Salarisbureau\SalarisbureauPayrollRunResult::class)]
 final class LogSalarisbureauAdapterTest extends TestCase {
 
 	/**

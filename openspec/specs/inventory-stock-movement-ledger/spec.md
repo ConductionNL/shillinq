@@ -76,6 +76,7 @@ The system SHALL satisfy this requirement: The `StockMove` schema SHALL declare 
 Schema.org annotation: `schema:Event` (per shillinq config.yaml `rules.specs` — movement is a transaction).
 
 #### Scenario: Schema validator accepts a minimal receipt
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveAcceptanceScenariosTest.php::testStockMoveAcceptsAMinimalReceipt (phpunit): the real register schema accepts a receipt with the fields of this scenario plus draftedAt; the schema requires draftedAt, so the payload exactly as written here is refused
 
 - **GIVEN** the schema
 - **WHEN** `{movementNumber:"SM-2026-0001", itemId:"prod-123", quantity:100, unitCost:12.50, movementType:"receipt", destinationLocationId:"loc-warehouse-01", movementReason:"normal", administrationId:"adm-1", lifecycleState:"draft"}` is saved
@@ -110,6 +111,8 @@ The system SHALL satisfy this requirement: Stock move lifecycle SHALL be `draft 
 - **GIVEN** `StockMove` in `posted` state with `locked = true`
 - **WHEN** operator attempts to edit `quantity` or `unitCost`
 - **THEN** the request MUST be rejected with HTTP 409 and message "Move is locked; cancellation creates offset".
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/StockMoveImmutabilityGuardTest.php::testFirstChangedLoadBearingFieldIsLogged and ::testANullProposalCountsAsAChange (phpunit: the guard the register names refuses an edit of quantity or unit cost on a locked move, and permits an unchanged or unlocked one in ::testUnlockedOrUnchangedEditsArePermitted). Not asserted: the HTTP 409 and the message text, which the engine produces
 
 #### Scenario: Cancellation creates offsetting move, not patch
 
@@ -228,6 +231,8 @@ The system SHALL satisfy this requirement: Audit trail with mandatory reason cod
 - **GIVEN** draft StockMove with `movementReason = null`
 - **WHEN** operator attempts to transition to `posted`
 - **THEN** the request MUST be rejected with message "movementReason is required to post".
+
+@e2e exclude partly covered by tests/Unit/Lifecycle/StockMoveReasonGuardGoldenTest.php::testDecisionsMatchGolden (phpunit): the post guard StockMoveReasonGuard::requireReasonOnPost denies a move whose movementReason is missing, null or blank, and by tests/Unit/Settings/StockMoveReasonRequiredTest.php::testAMoveWithoutAReasonCodeIsRefused (phpunit): the register schema refuses a StockMove without one and the refusal names the field. Neither asserts the message "movementReason is required to post", which nothing in the code produces.
 
 ### REQ-SM-008: Manifest navigation entries for Stock Movements, Stock Ledger, Reserved Stock
 

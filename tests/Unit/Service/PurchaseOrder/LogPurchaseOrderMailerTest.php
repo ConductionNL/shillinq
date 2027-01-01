@@ -11,6 +11,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\PurchaseOrder;
 
 use OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer;
 use OCA\Shillinq\Service\PurchaseOrder\PurchaseOrderMailerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -19,10 +20,10 @@ use Psr\Log\LoggerInterface;
  * naming the administration, the PO number and the supplier, with missing
  * fields written as empty strings, and it works without a logger at all.
  *
- * @covers \OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer
  *
  * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-002
  */
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer::class)]
 final class LogPurchaseOrderMailerTest extends TestCase {
 
 	/**

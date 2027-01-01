@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/orphan-auth-remediation/specs/orphan-auth-remediation/spec.md
+ * @spec openspec/changes/archive/2026-07-16-orphan-auth-remediation/specs/orphan-auth-remediation/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,15 +34,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\Mollie;
 use OCA\Shillinq\Service\External\Mollie\LogMolliePaymentAdapter;
 use OCA\Shillinq\Service\External\Mollie\MolliePaymentAdapterInterface;
 use OCA\Shillinq\Service\External\Mollie\MolliePaymentResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Verifies the narrowed dormant Mollie port and the removal of verifyWebhook().
- *
- * @covers \OCA\Shillinq\Service\External\Mollie\LogMolliePaymentAdapter
- * @uses \OCA\Shillinq\Service\External\Mollie\MolliePaymentResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Mollie\LogMolliePaymentAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Mollie\MolliePaymentResult::class)]
 final class LogMolliePaymentAdapterTest extends TestCase {
 	/**
 	 * The dormant default's createPayment returns a deferred, dormant result

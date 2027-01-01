@@ -7,9 +7,9 @@ description: How BTW/ICP/VPB filing deadlines, payment runs, invoice due dates a
 # Compliance Deadline Calendar & Reminders
 
 A bookkeeping deadline missed is a fine or a rejected filing. Shillinq
-already computes every relevant date — VAT/ICP/VPB filing periods,
+already computes every relevant date. VAT/ICP/VPB filing periods,
 payment-run execution dates, invoice due dates, contract
-opzegtermijnen — and publishes them where you already live: the
+opzegtermijnen. And publishes them where you already live: the
 **Nextcloud Calendar** (as app-managed events, syncing to your phone
 via CalDAV) and the **Notifications** bell.
 
@@ -25,7 +25,7 @@ and how the reminder notifications work.
 - The Nextcloud **Calendar** app (or any CalDAV backend) for the
   calendar surface. Without one, Shillinq degrades gracefully: the
   deadlines stay visible inside the app and the publication is
-  reported as `failed` in the logs — nothing else breaks.
+  reported as `failed` in the logs. Nothing else breaks.
 
 ## What gets published
 
@@ -39,18 +39,18 @@ and how the reminder notifications work.
 Every event carries a stable identifier (`{source}:{objectId}`), so a
 changed date updates the same event instead of creating a duplicate,
 and a closed source removes it. The register row remains the source of
-truth — the calendar event is a read-only surface.
+truth. The calendar event is a read-only surface.
 
 Invoice due dates are opt-in because a busy administration can have
 hundreds of open invoices; the low-volume filing, payment-run and
 contract categories are on by default.
 
-## Section 1 — Choosing your categories
+## Section 1: Choosing your categories
 
 1. Open **Shillinq → Settings → Deadline calendar**.
 2. Toggle each category on or off. Disabling a category immediately
    removes its events from your calendar and stops its reminders.
-3. For each enabled category, set the **reminder lead time** — how
+3. For each enabled category, set the **reminder lead time**. How
    many days before the deadline you want the notification. Defaults:
    10 days for filings, 7 days for the other categories.
 4. Click **Save**.
@@ -58,7 +58,7 @@ contract categories are on by default.
 The settings are strictly personal: they never affect what your
 colleagues see, and the endpoints only ever act on your own account.
 
-## Section 2 — The calendar
+## Section 2: The calendar
 
 A daily background job publishes the open deadlines of your enabled
 categories into your calendar. When a calendar named
@@ -69,13 +69,13 @@ Calendar app first if you want the deadlines kept visually separate
 (and independently shareable / hideable).
 
 Contract deadlines additionally appear the moment a contract
-obligation is saved — the same bridge that creates the NC Tasks to-do
+obligation is saved. The same bridge that creates the NC Tasks to-do
 for an obligation also publishes its calendar event.
 
-## Section 3 — Reminders
+## Section 3: Reminders
 
 The same daily job raises **exactly one** Nextcloud notification per
-deadline within your lead time — no repeat nagging on every cron run.
+deadline within your lead time. No repeat nagging on every cron run.
 If a deadline moves to a new date, the reminder re-arms for the new
 date. Disabled categories are never notified.
 
@@ -86,7 +86,7 @@ date. Disabled categories are never notified.
   **Settings → Deadline calendar**. The background job runs once a
   day; saving your settings also publishes immediately.
 - **Events for closed filings linger in some clients.** Removal is
-  expressed as a cancelled event (`STATUS:CANCELLED`) — most calendar
+  expressed as a cancelled event (`STATUS:CANCELLED`). Most calendar
   clients hide or strike these; some show them greyed out.
 - **No reminder notifications.** Reminders honour your lead time; a
   deadline further away than the lead does not notify yet. Check the

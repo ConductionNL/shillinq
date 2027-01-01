@@ -30,6 +30,8 @@ use OCA\Shillinq\Service\ReorderProposalService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -38,19 +40,18 @@ use Psr\Log\LoggerInterface;
  * rule, inside the rule's own administration, and never twice.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\ReorderProposalService
- * @covers \OCA\Shillinq\Service\PurchaseOrderService
- * @uses \OCA\Shillinq\Lifecycle\FrameworkAgreementDrawdownGuard
- * @uses \OCA\Shillinq\Lifecycle\SupplierQualificationGuard
- * @uses \OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter
- * @uses \OCA\Shillinq\Service\PurchaseOrderApprovalTiers
- * @uses \OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\ReorderProposalService::class)]
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrderService::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\FrameworkAgreementDrawdownGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\SupplierQualificationGuard::class)]
+#[UsesClass(\OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\PurchaseOrderApprovalTiers::class)]
+#[UsesClass(\OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class ReorderProposalServiceTest extends TestCase {
 
 	/**
@@ -339,6 +340,26 @@ final class ReorderProposalServiceTest extends TestCase {
 	}//end testLowStockRaisesTheAlertAndADraftOrder()
 
 	/**
+	 * Stock that has just reached the reorder point raises a proposal; one unit above it raises nothing.
+	 *
+	 * @spec openspec/specs/inventory-reorder-automation/spec.md#scenario-alert-fires-at-minimum-threshold
+	 *
+	 * @return void
+	 */
+	public function testStockReachingTheReorderPointRaisesAProposalAndOneAboveDoesNot(): void {
+		$atPoint = $this->service(['InventoryReorderRule' => [$this->rule()], 'InventoryStock' => [$this->stock(['quantityOnHand' => 10])]]);
+		$report  = $atPoint->proposeAll(now: $this->now());
+		self::assertSame(1, $report['proposed']);
+		self::assertSame(10.0, $this->store->saved[1][1]['quantityOnHand']);
+
+		$this->store->saved = [];
+		$above = $this->service(['InventoryReorderRule' => [$this->rule()], 'InventoryStock' => [$this->stock(['quantityOnHand' => 11])]]);
+		$report = $above->proposeAll(now: $this->now());
+		self::assertSame(0, $report['proposed']);
+		self::assertSame([], $this->store->saved);
+	}//end testStockReachingTheReorderPointRaisesAProposalAndOneAboveDoesNot()
+
+	/**
 	 * An empty register setting reads and writes the shillinq register.
 	 *
 	 * @return void
@@ -401,6 +422,21 @@ final class ReorderProposalServiceTest extends TestCase {
 		self::assertSame([], $this->store->saved);
 		self::assertCount(1, $this->store->data['PurchaseOrder']);
 	}//end testASecondRunDoesNotDuplicateAnOpenProposal()
+
+	/**
+	 * A paused rule is not read, so stock below its point raises neither a proposal nor an order.
+	 *
+	 * @return void
+	 */
+	public function testAPausedRuleRaisesNothingWhileTheStockIsLow(): void {
+		$service = $this->service(['InventoryReorderRule' => [$this->rule(['lifecycleState' => 'paused'])], 'InventoryStock' => [$this->stock()]]);
+
+		$report = $service->proposeAll(now: $this->now());
+
+		self::assertSame(['rules' => 0, 'proposed' => 0, 'resolved' => 0, 'unchanged' => 0, 'skipped' => 0, 'failed' => 0], $report);
+		self::assertSame([], $this->store->saved);
+
+	}//end testAPausedRuleRaisesNothingWhileTheStockIsLow()
 
 	/**
 	 * Stock back above the point resolves the open proposal, so the next dip

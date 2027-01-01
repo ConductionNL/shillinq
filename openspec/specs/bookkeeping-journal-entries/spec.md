@@ -37,6 +37,7 @@ abstraction per ADR-022; no app-local audit table.
   appending to an app-local events log
 - **THEN** no such code SHALL exist; the audit trail comes from OR
   per ADR-022.
+- @e2e exclude covered by NoAppLocalAuditOrVarianceCodeTest::testNoCodeDuplicatesTheAuditTrail (phpunit): no file of lib/ names a journal_audit table or keeps its own events log
 
 ### REQ-JE-002: The `JournalEntry` schema SHALL declare a fixed minimum field set
 
@@ -129,6 +130,8 @@ period-close transition.
   €1 000, posted, and the original transaction's
   `reversesTransactionId` MUST point at the new one.
 
+@e2e exclude covered in part by tests/Unit/Validation/JournalEntrySchemaTest.php::testReversesOnReadyForPeriodBoundaryTrigger (phpunit: `reversing` is a journal type and `reversesOn` is a nullable string period reference, the pointer the inverse posting is meant to be driven from). Not built: no code in lib/ materialises the inverse GL transaction when the next period begins or sets `reversesTransactionId` on the original from it (the existing test names the period-boundary firing as deferred to period-close), so the debit and credit swap of the scenario has nothing to assert against.
+
 ### REQ-JE-005: Recurring journals SHALL declare a `cadence` object that the OR scheduled-workflow primitive consumes
 
 A `JournalEntry` with `journalType: "recurring"` MUST carry a
@@ -195,6 +198,8 @@ ADR-031 / design.md Decision D3), not an orchestration in a PHP
 service.
 
 #### Scenario: Posting a balanced manual journal succeeds
+@e2e exclude covered in part by tests/Unit/Lifecycle/JournalEntryGuardTest.php::testBalancedInlineJournalCanPost (phpunit: the post guard accepts a balanced journal). Not covered: the materialised transaction, its reference back on the journal and the audit entry
+
 
 - **GIVEN** a draft manual journal with 2 lines summing to balanced
 - **WHEN** the operator posts it
@@ -203,6 +208,8 @@ service.
   transaction; **AND** `JournalEntry.state` MUST be `posted`.
 
 #### Scenario: Posting an unbalanced journal fails atomically
+@e2e exclude covered in part by tests/Unit/Lifecycle/JournalEntryGuardTest.php::testUnbalancedJournalCannotPost (phpunit: the post guard refuses an unbalanced journal). Not covered: that no GLTransaction is created, that the journal stays draft and the Dutch error text; those are lifecycle outcomes of OpenRegister
+
 
 - **GIVEN** a draft journal whose `lines` are unbalanced
 - **WHEN** the operator tries to post
@@ -247,6 +254,8 @@ or per-shillinq approval service. Per ADR-022 anti-pattern list.
 - **AND WHEN** an approver in the required role approves
 - **THEN** the journal MUST transition `pending → posted` with
   `approvalState: approved` and the GL transaction MUST materialise.
+
+@e2e exclude covered in part by tests/Unit/Scenario/JournalApprovalLifecycleScenariosTest.php::testAJournalWaitsInPendingWithoutAGlTransactionUntilItIsPosted (phpunit: the register submits `draft → pending` with no action, and only the approving `post` runs the action that materialises the GL transaction). Not asserted: the €5 000 threshold, the approver role and `approvalState`, which no shillinq code reads
 
 #### Scenario: Reviewer confirms no parallel approval table
 @e2e exclude covered by tests/Unit/Scenario/CodebaseScanScenariosTest.php::testNoParallelJournalApprovalTableOrMapperExists (phpunit)
@@ -300,6 +309,8 @@ the void operator and timestamp per OR's audit-trail-immutable
 abstraction.
 
 #### Scenario: Voiding without reversal fails
+@e2e exclude covered in part by tests/Unit/Lifecycle/JournalEntryGuardTest.php::testCannotVoidWhenGlTransactionNotReversed and ::testCanVoidWhenGlTransactionReversed (phpunit: the void guard refuses while the materialised transaction is still posted and allows it once reversed). Not covered: the Dutch error text, which the guard does not produce
+
 
 - **GIVEN** a posted journal whose materialised GL transaction has
   not been reversed
@@ -387,12 +398,16 @@ non-deductible. The posted transaction SHALL still balance, and a line at
 100 percent SHALL post as before.
 
 #### Scenario: A fuel bill is split 70 to 30
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionDeductibleTest.php::testAFuelBillIsSplitSeventyToThirty (phpunit)
+
 
 - GIVEN account 4520 Autokosten at 70 percent deductible with private share to 1810 Privé-opnames
 - WHEN the bookkeeper posts a fuel invoice of EUR 100.00 plus EUR 21.00 VAT on 4520
 - THEN the general ledger shows 4520 debit EUR 70.00, input VAT debit EUR 14.70, 1810 debit EUR 36.30 marked non-deductible, and the creditor credit EUR 121.00
 
 #### Scenario: A line override wins over the account
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionDeductibleTest.php::testALineOverrideWinsOverTheAccount (phpunit)
+
 
 - GIVEN the same account at 70 percent
 - WHEN a line on 4520 carries a deductible percentage of 100 for a business-only trip

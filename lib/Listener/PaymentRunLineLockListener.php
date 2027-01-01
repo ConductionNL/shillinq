@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.1
  */
 class PaymentRunLineLockListener implements IEventListener {
 
@@ -73,7 +73,7 @@ class PaymentRunLineLockListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.1
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false) {
@@ -94,7 +94,7 @@ class PaymentRunLineLockListener implements IEventListener {
 	 *
 	 * @return string|null The changed locked field, or null.
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.1
 	 */
 	private function lockedFieldViolation(ObjectUpdatingEvent $event): string|null {
 		$old = $event->getOldObject();
@@ -119,7 +119,7 @@ class PaymentRunLineLockListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.1
 	 */
 	private function isLockedRun(object $new, array $before): bool {
 		$state  = (string)($before['lifecycleState'] ?? ($before['status'] ?? 'draft'));
@@ -138,7 +138,7 @@ class PaymentRunLineLockListener implements IEventListener {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.1
 	 */
 	private function firstChangedLockedField(array $before, array $after): string|null {
 		foreach (self::LOCKED_FIELDS as $field) {

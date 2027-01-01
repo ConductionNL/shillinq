@@ -21,6 +21,7 @@ This specification defines the requirements for bookings create appointment in t
 The appointment data MUST be declared as a register in `lib/Settings/bookings_register.json` per ADR-024, with the `Appointment` schema as the canonical entity. No custom PHP model, no custom database table. The register is exposed through OpenRegister's generic CRUD HTTP surface at `GET/POST /ocs/v2.php/apps/openregister/api/objects/bookings/Appointment`.
 
 #### Scenario: Admin retrieves existing appointments via the OpenRegister API
+@e2e exclude covered in part by tests/Unit/Service/BookingsCreateAppointmentFragmentTest.php::testAppointmentsAreListedThroughTheRegisterAndNoLocalRouteListsThem (phpunit): the Appointment schema is declared in the register fragment and no GET route of the app lists appointments. Not asserted: the paginated response itself, which OpenRegister produces
 
 - **GIVEN** the bookings app is installed and appointment records exist
 - **WHEN** an authenticated admin calls `GET /index.php/ocs/v2.php/apps/openregister/api/objects/bookings/Appointment?limit=20`
@@ -60,6 +61,8 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `owner`, `auditTrail`, 
 - **WHEN** a POST request creates `{appointmentId: "apt-001", startTime: "2026-05-22T10:00:00Z", endTime: "2026-05-22T10:30:00Z", serviceId: "svc-001", resourceId: "res-001", customerId: "cust-001", status: "pending_confirmation"}`
 - **THEN** the appointment MUST be persisted with all required fields
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAMinimalAppointmentCarryingOnlyItsRequiredFieldsPasses (phpunit)
+
 #### Scenario: Validator rejects an invalid status enum
 
 - **GIVEN** the Appointment schema
@@ -87,6 +90,8 @@ At create time, the appointment duration (endTime - startTime, in minutes) MUST 
 - **WHEN** attempting to create appointment with startTime: "2026-05-22T10:00:00Z", endTime: "2026-05-22T11:00:00Z" (60 min)
 - **THEN** the creation MUST fail with error "Duration mismatch: requested 60 min, service requires 30 min"
 
+@e2e exclude covered in part by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSaveDeniesDurationMismatch (phpunit): a 60-minute window for a 30-minute service is denied; the guard returns false and does not produce the error text
+
 ### REQ-BCA-004: Appointment creation MUST validate resource availability and prevent double-booking
 
 Before persisting an appointment, the system MUST verify that:
@@ -109,11 +114,15 @@ Before persisting an appointment, the system MUST verify that:
 - **WHEN** attempting to create new appointment at the same time
 - **THEN** the creation MUST fail with error "Resource not available: slot 10:00–10:30 is already booked"
 
+@e2e exclude covered in part by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSaveDeniesDoubleBooking (phpunit): an overlapping confirmed appointment denies the save; the guard returns false and does not produce the error text
+
 #### Scenario: Reject appointment outside resource operational hours
 
 - **GIVEN** Resource "res-001" with availability 09:00–17:00
 - **WHEN** attempting to create appointment at startTime: "2026-05-22T07:00:00Z", endTime: "2026-05-22T07:30:00Z" (before 09:00)
 - **THEN** the creation MUST fail with error "Outside operational hours"
+
+@e2e exclude covered in part by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSaveDeniesOutsideOperationalHours (phpunit): an appointment before opening time is denied; the guard returns false and does not produce the error text
 
 ### REQ-BCA-005: Appointment creation SHALL support two pathways with different initial statuses
 
@@ -132,11 +141,15 @@ The choice is determined by the create endpoint caller's role.
 - **WHEN** calling `POST /ocs/v2.php/apps/bookings/api/v1/appointments` with role=admin
 - **THEN** the appointment MUST be created with `status: "confirmed"` (no approval step)
 
+@e2e exclude no test and no route: the admin pathway is the `POST /api/v1/appointments` endpoint, which appinfo/routes.php does not declare. Nothing in lib/ sets `confirmed` on create for an admin caller, so there is nothing to assert.
+
 #### Scenario: Customer creates pending appointment via self-service portal
 
 - **GIVEN** an authenticated customer
 - **WHEN** calling `POST /ocs/v2.php/apps/bookings/api/v1/appointments` from the portal with role=customer
 - **THEN** the appointment MUST be created with `status: "pending_confirmation"` and awaits admin review
+
+@e2e exclude covered in part by tests/Unit/Service/WidgetServiceTest.php::testCreateAppointmentStartsPendingConfirmation (phpunit): the widget booking starts as pending_confirmation. Not asserted: the role switch (admin versus customer) on a shared create endpoint, which does not exist yet.
 
 ### REQ-BCA-006: Appointment creation MUST validate customer eligibility and access rules
 
@@ -159,6 +172,8 @@ Before creating an appointment, the system MUST verify that the customer is elig
 - **WHEN** attempting to create appointment
 - **THEN** the creation MUST fail with error "Customer account is suspended"
 
+@e2e exclude covered in part by tests/Unit/Guard/AppointmentGuardTest.php::testValidateOnSaveDeniesSuspendedCustomer (phpunit): a suspended customer is denied; the guard returns false and does not produce the error text
+
 ### REQ-BCA-007: Appointment creation MUST persist audit trail information
 
 Every appointment creation MUST record the following in the audit trail:
@@ -175,6 +190,8 @@ OpenRegister's audit-trail-immutable abstraction MUST handle this automatically;
 - **WHEN** the appointment is saved
 - **THEN** OR's audit trail MUST record a "created" event with `actor`, `timestamp`, `appointmentObject`, and `hash` chain
 
+@e2e exclude no shillinq test: the audit trail is OpenRegister's own abstraction and the app writes no audit code for appointments (the requirement says so), so the "created" event with its hash chain is asserted in OpenRegister, not here.
+
 ### REQ-BCA-008: Appointment creation via REST API MUST validate request payload
 
 The `POST /ocs/v2.php/apps/bookings/api/v1/appointments` endpoint MUST:
@@ -189,11 +206,15 @@ The `POST /ocs/v2.php/apps/bookings/api/v1/appointments` endpoint MUST:
 - **WHEN** calling `POST /ocs/v2.php/apps/bookings/api/v1/appointments` with Content-Type: application/json
 - **THEN** the response MUST be 201 Created with the appointment object
 
+@e2e exclude no test and no route: appinfo/routes.php declares no `POST /api/v1/appointments`, only the widget route `POST /api/widget/appointments` (WidgetApiControllerTest covers that one). The 201 answer with the full appointment object for this endpoint is not built, so there is nothing to assert.
+
 #### Scenario: Invalid payload returns 400
 
 - **GIVEN** a JSON payload missing `endTime`
 - **WHEN** calling the POST endpoint
 - **THEN** the response MUST be 400 Bad Request with an error message naming the missing field
+
+@e2e exclude no test and no route: there is no `POST /api/v1/appointments` to send the payload to. The widget route has its own 400 answers (WidgetApiController builds a Bad Request response), but they belong to the widget payload, not to this endpoint.
 
 ### REQ-BCA-009: Admin appointment creation UI MUST provide confirmation feedback
 
@@ -208,6 +229,8 @@ The admin appointment create modal MUST:
 - **GIVEN** admin has filled in appointment details in the create form
 - **WHEN** clicking "Confirm Booking"
 - **THEN** the modal MUST display "Appointment Confirmed" with appointment ID and details, plus options to book another or close
+
+@e2e exclude drift: the create form is src/views/bookings/BookingForm.vue with a "Create Booking" button, covered by tests/vitest/bookingFormFlow.spec.js. It has no "Confirm Booking" button and no "Appointment Confirmed" message with an appointment ID and book-another or close options, so the scenario as written has nothing to drive.
 
 ### REQ-BCA-010: Customer self-service portal MUST enforce access control
 

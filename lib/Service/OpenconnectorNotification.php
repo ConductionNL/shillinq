@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Shillinq\Service;
 /**
  * A rendered notification on one channel.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-5
  */
 final class OpenconnectorNotification {
 	/**
@@ -54,7 +54,7 @@ final class OpenconnectorNotification {
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-5
 	 */
 	public function payload(): array {
 		return [

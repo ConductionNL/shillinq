@@ -151,4 +151,19 @@ class AccountingStandardsPolicyScenariosTest extends TestCase {
 		self::assertSame([], array_values(array_diff($juris, ['DE', 'EU'])));
 
 	}//end testApplicabilityAddsEuWideToACountrysOwn()
+
+	/**
+	 * The manifest has one page, a custom one, for the standards policy.
+	 *
+	 * @return void
+	 */
+	public function testTheStandardsPolicyHasOneScreenInTheManifest(): void {
+		$manifest = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/src/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+		$pages = array_values(array_filter($manifest['pages'], static fn (array $page): bool => ($page['component'] ?? '') === 'StandardsPolicyEditor'));
+
+		self::assertCount(1, $pages);
+		self::assertSame('custom', $pages[0]['type']);
+		self::assertSame('/settings/accounting-standards', $pages[0]['route']);
+
+	}//end testTheStandardsPolicyHasOneScreenInTheManifest()
 }//end class

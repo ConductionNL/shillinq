@@ -46,14 +46,17 @@ already establishes the pattern; T2 extends it to the new
 registers above.
 
 #### Scenario: Reviewer confirms no file storage in shillinq
+@e2e exclude a repository scan with no screen of its own; asserted by phpunit:tests/Unit/Architecture/NoAttachmentFileStorageTest.php (testNoSchemaDeclaresAnAttachmentField, testOnlyTheDataImportsReadAnUpload, testThereIsNoAttachmentMapper)
 
 - **GIVEN** the shillinq codebase
-- **WHEN** scanned for `base64` / `binary` / `byte[]` field types
-  in any schema, for `multipart/form-data` upload endpoints in
-  any controller, or for `lib/Db/Attachment*` Mapper classes
-- **THEN** no such fields, endpoints, or classes SHALL exist.
+- **WHEN** its register schemas are scanned for `byte` or `binary` formats, `contentEncoding` or `contentMediaType` keys, or properties named for attached file content, its code for reads of an uploaded file, and `lib/Db` for `Attachment*` classes
+- **THEN** no such schema fields or `Attachment*` classes exist
+- **AND** the only code that reads an uploaded file is `lib/Controller/StatementBodyReader.php` (used for bank statement and payment run imports) and `lib/Controller/SupplierInvoiceImportController.php`; these are data imports that parse the file and keep no copy
+- **AND** the mentions of base64 in the email template and ENSIA register fragments are descriptions of a logo or a document that is referenced by URI, not fields that hold content
+
 
 #### Scenario: Each bookkeeping register declares the FK field
+@e2e exclude proven in part by tests/Unit/Scenario/SourceDocumentForeignKeyScenariosTest.php::testTheRegisterDeclaresTheSourceDocumentUriAndItsApp (phpunit): JournalEntry, APInvoice, ARInvoice and BankStatement carry a nullable `sourceDocumentUri` of format uri and a `sourceDocumentApp` of docudesk or external. Spec drift: `PaymentRun` is in the contract table but declares neither field, and `JournalEntry.sourceDocumentUri` has no docudesk pattern where the other three do
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
 - **WHEN** the schemas listed above are inspected

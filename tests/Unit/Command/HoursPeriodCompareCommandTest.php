@@ -27,6 +27,8 @@ namespace OCA\Shillinq\Tests\Unit\Command;
 use OCA\Shillinq\Command\HoursPeriodCompareCommand;
 use OCA\Shillinq\Service\HumaniqHoursReader;
 use OCA\Shillinq\Service\PeriodHoursCutoverComparison;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -34,11 +36,10 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The side-by-side proof printed per administration and person.
- *
- * @covers \OCA\Shillinq\Command\HoursPeriodCompareCommand
- * @covers \OCA\Shillinq\Command\HoursCutoverCompareCommand
- * @uses   \OCA\Shillinq\Service\PeriodHoursCutoverComparison
  */
+#[CoversClass(\OCA\Shillinq\Command\HoursPeriodCompareCommand::class)]
+#[CoversClass(\OCA\Shillinq\Command\HoursCutoverCompareCommand::class)]
+#[UsesClass(\OCA\Shillinq\Service\PeriodHoursCutoverComparison::class)]
 final class HoursPeriodCompareCommandTest extends TestCase {
 
 	/**

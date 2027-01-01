@@ -28,16 +28,16 @@ use OCA\Shillinq\Kernel\Contracts\EnsiaCycleStepsInterface;
 use OCA\Shillinq\Lifecycle\Action\CreateEnsiaFindingsAction;
 use OCA\Shillinq\Lifecycle\Action\ExportEnsiaSubmissionAction;
 use OCA\Shillinq\Lifecycle\Action\RenderEnsiaStatementAction;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The cycle's transitions hand the cycle to the step they declare, and the
  * register declares each action on its transition.
- *
- * @covers \OCA\Shillinq\Lifecycle\Action\CreateEnsiaFindingsAction
- * @covers \OCA\Shillinq\Lifecycle\Action\RenderEnsiaStatementAction
- * @covers \OCA\Shillinq\Lifecycle\Action\ExportEnsiaSubmissionAction
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\CreateEnsiaFindingsAction::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\RenderEnsiaStatementAction::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\ExportEnsiaSubmissionAction::class)]
 final class EnsiaCycleActionsTest extends TestCase {
 
 	/**

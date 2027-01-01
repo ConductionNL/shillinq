@@ -453,7 +453,7 @@ final class BbvProgrammeBudgetServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-002
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-002
 	 */
 	public function testOnlyBbvProgrammeBudgetVocabularyIsRead(): void {
 		$envelope = $this->subject($this->seed())->programmeBudgetVsActuals();

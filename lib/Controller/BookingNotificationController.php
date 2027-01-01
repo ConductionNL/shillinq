@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
 /**
  * REST endpoints for notification trigger configuration and admin monitoring.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
  *
  * @SuppressWarnings(PHPMD.ShortVariable) Pre-existing debt (issue #506):
  *     not in the project's curated idiomatic-abbreviation allowlist;
@@ -84,7 +84,7 @@ class BookingNotificationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -122,7 +122,7 @@ class BookingNotificationController extends Controller {
 	 * @return JSONResponse 200 with the saved triggers; 400 without a triggers
 	 *                      array; 403 when a trigger belongs to another booking.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	#[NoAdminRequired]
 	public function updateBookingTriggers(string $id): JSONResponse {
@@ -250,7 +250,7 @@ class BookingNotificationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	#[NoCSRFRequired]
@@ -276,7 +276,7 @@ class BookingNotificationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-11
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function disableAllTriggers(): JSONResponse {

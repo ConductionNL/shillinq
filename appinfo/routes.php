@@ -241,6 +241,7 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
         // provider rails; appointment-series expands an RRULE into individual
         // appointments (skipping availability/conflict violations).
             ['name' => 'bookingDepth#captureNoShow', 'url' => '/api/v1/appointments/{appointmentId}/no-show', 'verb' => 'POST'],
+            ['name' => 'appointmentCancel#cancel', 'url' => '/api/v1/appointments/{appointmentId}', 'verb' => 'DELETE'],
             ['name' => 'bookingDepth#createSeries', 'url' => '/api/v1/appointment-series', 'verb' => 'POST'],
         // The XBRL file of an SBR filing, in any state (tax-digipoort-filing task 4.2).
             ['name' => 'sbrFiling#download', 'url' => '/api/sbr-filings/{id}/xbrl', 'verb' => 'GET'],
@@ -386,6 +387,8 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
         // submit via the generalised transmission port, delivery-status queued.
             ['name' => 'aRInvoiceEInvoice#send', 'url' => '/api/ar-invoices/{invoiceNumber}/send-einvoice', 'verb' => 'POST'],
             // Sales-einvoice-exchange REQ-SEIX-007: reject a received self-billed draft with a reason.
+            ['name' => 'heldPeriod#decideNamed', 'url' => '/api/recurring-invoice-profiles/{profileId}/held-periods', 'verb' => 'POST'],
+            ['name' => 'heldPeriod#decide', 'url' => '/api/recurring-invoice-profiles/{profileId}/held-periods/{billingPeriod}', 'verb' => 'POST'],
             ['name' => 'selfBilledInvoice#reject', 'url' => '/api/ar-invoices/{invoiceNumber}/reject-self-billed', 'verb' => 'POST'],
             // Sales-invoice-sending (REQ-SIS-001, REQ-SIS-002): send one issued invoice by the customer's delivery method.
             ['name' => 'invoiceSending#send', 'url' => '/api/ar-invoices/{id}/send', 'verb' => 'POST'],
@@ -611,6 +614,8 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'icp#ledger', 'url' => '/api/icp/ledger', 'verb' => 'GET'],
             ['name' => 'icp#reconcile', 'url' => '/api/icp/reconcile', 'verb' => 'GET'],
             ['name' => 'icp#periodicity', 'url' => '/api/icp/periodicity', 'verb' => 'GET'],
+            ['name' => 'icp#periodicityStatus', 'url' => '/api/icp/periodicity/status', 'verb' => 'GET'],
+            ['name' => 'icp#revertPeriodicity', 'url' => '/api/icp/periodicity/revert', 'verb' => 'POST'],
             ['name' => 'icp#lookupVatId', 'url' => '/api/icp/vat-id-lookup', 'verb' => 'POST'],
             ['name' => 'icp#correction', 'url' => '/api/icp/correction', 'verb' => 'POST'],
             ['name' => 'icp#auditExport', 'url' => '/api/icp/audit-export', 'verb' => 'GET'],
@@ -966,6 +971,9 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // pay receiver above. Static URL, before the SPA catch-all (ADR-016).
             ['name' => 'portalContributionDecline#decline', 'url' => '/api/portal/contributions/decline', 'verb' => 'POST'],
             ['name' => 'portalSubscriptionCancel#cancel', 'url' => '/api/portal/subscriptions/cancel', 'verb' => 'POST'],
+            // Supplier portal (portal-supplier-po-acknowledgement): receives portaliq's forward of the
+            // `acknowledge` action on the supplier manifest. The X-Portal-Subject assertion is the authentication.
+            ['name' => 'portalPurchaseOrderAcknowledge#acknowledge', 'url' => '/api/portal/purchase-orders/acknowledge', 'verb' => 'POST'],
             // Sales-cancellation REQ-SCX-004: portaliq forwards the withdraw action (a signed-in
             // customer's assertion, or a guest's signed link).
             ['name' => 'portalWithdrawal#withdraw', 'url' => '/api/portal/withdrawals', 'verb' => 'POST'],

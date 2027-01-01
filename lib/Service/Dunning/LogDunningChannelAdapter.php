@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use OCA\Shillinq\Kernel\Model\DunningChannelSendResult;
 /**
  * Default log-backed channel adapter.
  *
- * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-16
  */
 class LogDunningChannelAdapter implements DunningChannelAdapterInterface {
 	/**
@@ -61,7 +61,7 @@ class LogDunningChannelAdapter implements DunningChannelAdapterInterface {
 	 *
 	 * @return DunningChannelSendResult The (synthetic) dispatch outcome.
 	 *
-	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-credit-control-dunning/tasks.md#task-16
 	 */
 	public function send(string $channel, array $payload): DunningChannelSendResult {
 		$sanitised = $payload;

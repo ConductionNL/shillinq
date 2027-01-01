@@ -27,6 +27,7 @@ namespace OCA\Shillinq\Tests\Unit\Command;
 use OCA\Shillinq\Command\BookCapturesCommand;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Service\Payout\CaptureBookingService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -34,10 +35,10 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * `occ shillinq:payments:book-captures`: lists, and with --book books, the unbooked captures.
  *
- * @covers \OCA\Shillinq\Command\BookCapturesCommand
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.3
  */
+#[CoversClass(\OCA\Shillinq\Command\BookCapturesCommand::class)]
 final class BookCapturesCommandTest extends TestCase {
 
 	/**

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-19
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use OCA\Shillinq\Support\Cents;
  * lasten before comparing against the structural baten, per the Commissie BBV
  * notitie "Structureel en reëel evenwicht".
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-19
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-19
  */
 class SluitendCalculator {
 	/**
@@ -57,7 +57,7 @@ class SluitendCalculator {
 	 *
 	 * @return array{balanceStructural:float,balanceIncidental:float,saldoReëel:float,structurallyBalanced:bool,sluitendReëel:bool,sluitend:bool}
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-19
 	 */
 	public function evaluateYear(array $year, float $nominalDevelopment): array {
 		$revenueStrucCents = $this->toCents(amount: $year['revenueStructural'] ?? 0);
@@ -100,7 +100,7 @@ class SluitendCalculator {
 	 *
 	 * @return array{structurallyBalanced:bool,sluitendReëel:bool}
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-19
 	 */
 	public function evaluateBegroting(array $years, float $nominalDevelopment): array {
 		if ($years === []) {
@@ -141,7 +141,7 @@ class SluitendCalculator {
 	 *
 	 * @return string One of `repressief`, `preventief`, `artikel-12`.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-20
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-20
 	 */
 	public function determineToezichtRegime(
 		bool $structurallyBalanced,
