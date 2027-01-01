@@ -62,7 +62,7 @@ Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 - **THEN** the save MUST fail with error code `sdd.mandate.scheme.mismatch` because SDD B2B is reserved for business debtors.
 
 #### Scenario: Duplicate mandate reference is rejected
-<!-- @e2e exclude spec drift, found by reading the code: nothing in lib/ or tests/ mentions `sdd.mandate.reference.duplicate`, and the register fragment declares no uniqueness on `mandateReference`, so a second mandate with the same reference is saved. Needs a story of its own -->
+<!-- @e2e exclude covered by tests/Unit/Guard/MandateReferenceGuardTest.php::testASecondMandateWithTheSameReferenceIsRefused (phpunit) — the SepaMandate save precondition refuses a second mandate with the same reference for the same creditor, and logs `sdd.mandate.reference.duplicate` -->
 
 - **GIVEN** a mandate with `mandateReference: MAND-2026-0042` already active for the same creditor identifier
 - **WHEN** a bookkeeper attempts to register a second mandate with the same reference

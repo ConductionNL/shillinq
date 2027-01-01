@@ -249,6 +249,9 @@
               "description": "Automated transition after 36 months of inactivity, driven by the daily MandateDormancyExpiryJob.",
               "requires": "OCA\\Shillinq\\Lifecycle\\MandateGuard::canExpire"
             }
+          },
+          "preconditions": {
+            "save": "OCA\\Shillinq\\Guard\\MandateReferenceGuard::validateOnSave"
           }
         },
         "x-openregister-audit-trail": {
