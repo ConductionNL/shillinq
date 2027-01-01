@@ -246,6 +246,7 @@ excluding `draft`, `voided`, `written-off` obligations. Source: `Obligation`
 and `Payment` records from T1 GL.
 
 #### Scenario: Settlement percentage is calculated from obligations
+@e2e exclude covered in part by tests/Unit/Scenario/SisaSettlementScenariosTest.php::testTheOnTimeShareOfTheYearsObligationsIsThePercentage (phpunit): the SisaReport onTimeSettlement aggregation counts the fiscal year's Obligation rows and those with settledDate <= dueDate, and outputs onTimeSettlementPercent as onTimeObligations / totalObligations * 100; the count over stored obligations is not asserted, the aggregation runs in OpenRegister
 
 - **GIVEN** fiscal 2026 with 100 obligations: 95 paid on time, 5 paid late
 - **WHEN** SisaReport aggregation runs
