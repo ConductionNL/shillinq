@@ -70,11 +70,6 @@
       "count": 2
     }
   },
-  "src/components/period-close/PeriodCloseDetail.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
   "src/components/pipelinq/KlantbeeldTimeline.vue": {
     "vue/custom-event-name-casing": {
       "count": 1

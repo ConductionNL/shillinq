@@ -484,6 +484,22 @@
         "registerEventListener",
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\SickDayForecastListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\SickDayForecastListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatedEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\AssignmentRateListener'",
             "0"
         ]
@@ -2418,6 +2434,13 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\SourceDocumentAttachmentLookupInterface'",
+            "'OCA\\\\Shillinq\\\\Repair\\\\Support\\\\UnmappedFilesPathLookup'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\SpendAnalyticsServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\SpendAnalyticsService'"
         ]
@@ -2984,6 +3007,14 @@
         "registerService",
         [
             "'OCA\\\\Shillinq\\\\Lifecycle\\\\BalanceGuard::isInvoiceBalanced'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Lifecycle\\\\GLReversalGuard::hasCompensatingPosting'",
             "Closure",
             "true"
         ]

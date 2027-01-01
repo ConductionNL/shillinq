@@ -43,7 +43,6 @@ use OCA\Shillinq\Reporting\Generator\RuleAuditReportGenerator;
 use OCA\Shillinq\Reporting\Generator\SaftReportGenerator;
 use OCA\Shillinq\Reporting\Generator\SbrXbrlReportGenerator;
 use OCA\Shillinq\Reporting\Generator\SubjectCostsPerTypeReportGenerator;
-use OCA\Shillinq\Reporting\Generator\TrialBalanceReportGenerator;
 use OCA\Shillinq\Reporting\Generator\VatReturnReportGenerator;
 use OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator;
 use OCA\Shillinq\Reporting\ReportCatalogue;
@@ -70,7 +69,6 @@ use ReflectionClass;
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\SaftReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\SbrXbrlReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\SubjectCostsPerTypeReportGenerator::class)]
-#[CoversClass(\OCA\Shillinq\Reporting\Generator\TrialBalanceReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\VatReturnReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator::class)]
 #[UsesClass(\OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator::class)]
@@ -100,7 +98,6 @@ class ReportGeneratorCatalogueContractTest extends TestCase {
 		SaftReportGenerator::class,
 		SbrXbrlReportGenerator::class,
 		SubjectCostsPerTypeReportGenerator::class,
-		TrialBalanceReportGenerator::class,
 		VatReturnReportGenerator::class,
 		XafAuditfileGenerator::class,
 	];

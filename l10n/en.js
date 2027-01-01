@@ -86,6 +86,7 @@ OC.L10N.register(
         "_{count} place has no position_::_{count} places have no position_": ["{count} place has no position","{count} places have no position"],
         "_{shown} of {total} call_::_{shown} of {total} calls_": ["{shown} of {total} call","{shown} of {total} calls"],
         "_{count} package · {installed} installed_::_{count} packages · {installed} installed_": ["{count} package · {installed} installed","{count} packages · {installed} installed"],
+        "_%n action completed._::_%n actions completed._": ["%n action completed.","%n actions completed."],
         "__nextcloud-vue-l10n__": "1",
         "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": ["{count} appointment was planned in the series.","{count} appointments were planned in the series."],
         "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": ["{count} time was skipped because it falls outside the opening hours or is already booked.","{count} times were skipped because they fall outside the opening hours or are already booked."],

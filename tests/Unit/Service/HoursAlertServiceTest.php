@@ -63,16 +63,16 @@ final class HoursAlertServiceTest extends TestCase {
 	public function testIsOmslagOnlyOnHigherSeverity(): void {
 		$service = $this->build();
 
-		self::assertTrue($service->isOmslag(oldStatus: 'ON_RATE', newStatus: 'RISK'));
-		self::assertTrue($service->isOmslag(oldStatus: 'RISK', newStatus: 'CRITICAL'));
-		self::assertTrue($service->isOmslag(oldStatus: 'ON_RATE', newStatus: 'CRITICAL'));
+		self::assertTrue($service->isSwitch(oldStatus: 'ON_RATE', newStatus: 'RISK'));
+		self::assertTrue($service->isSwitch(oldStatus: 'RISK', newStatus: 'CRITICAL'));
+		self::assertTrue($service->isSwitch(oldStatus: 'ON_RATE', newStatus: 'CRITICAL'));
 
 		// Going safer is NOT an omslag worth alerting on.
-		self::assertFalse($service->isOmslag(oldStatus: 'CRITICAL', newStatus: 'RISK'));
-		self::assertFalse($service->isOmslag(oldStatus: 'ACHIEVED', newStatus: 'ON_RATE'));
+		self::assertFalse($service->isSwitch(oldStatus: 'CRITICAL', newStatus: 'RISK'));
+		self::assertFalse($service->isSwitch(oldStatus: 'ACHIEVED', newStatus: 'ON_RATE'));
 
 		// Unknown statuses don't alert.
-		self::assertFalse($service->isOmslag(oldStatus: 'UNKNOWN', newStatus: 'CRITICAL'));
+		self::assertFalse($service->isSwitch(oldStatus: 'UNKNOWN', newStatus: 'CRITICAL'));
 
 	}//end testIsOmslagOnlyOnHigherSeverity()
 
@@ -127,7 +127,7 @@ final class HoursAlertServiceTest extends TestCase {
 		self::assertSame('2026-09-30', $alert['triggerDate']);
 		self::assertSame(45.0, $alert['deficit']);
 		self::assertGreaterThanOrEqual(3, count($alert['actionPerspective']));
-		self::assertContainsOnly('string', $alert['actionPerspective']);
+		self::assertContainsOnlyString($alert['actionPerspective']);
 
 	}//end testQ3EndWithForecastShortfallRaisesAlertWithActions()
 
@@ -168,7 +168,7 @@ final class HoursAlertServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testOmslagToKritiek(): void {
-		$alert = $this->build()->bouwOmslagAlert(
+		$alert = $this->build()->buildSwitchAlert(
 			year: [
 				'administrationId' => 'adm-1',
 				'enterpriseId' => 'ond-1',
@@ -177,8 +177,7 @@ final class HoursAlertServiceTest extends TestCase {
 				'forecastYearEnd' => 900.0,
 				'thresholdStatus' => 'CRITICAL',
 			],
-			oldStatus: 'RISK',
-			newStatus: 'CRITICAL'
+			oldStatus: 'RISK'
 		);
 
 		self::assertSame('APPORTIONMENT_CRITICAL', $alert['type']);
@@ -200,7 +199,7 @@ final class HoursAlertServiceTest extends TestCase {
 	public function testSwitchAlertNamesTheSickPeriod(): void {
 		$service = $this->build();
 		$alert   = $service->withSickPeriod(
-			alert: $service->bouwOmslagAlert(
+			alert: $service->buildSwitchAlert(
 				year: [
 					'administrationId' => 'adm-1',
 					'enterpriseId' => 'ond-1',
@@ -209,8 +208,7 @@ final class HoursAlertServiceTest extends TestCase {
 					'forecastYearEnd' => 1150.0,
 					'thresholdStatus' => 'RISK',
 				],
-				oldStatus: 'ON_RATE',
-				newStatus: 'RISK'
+				oldStatus: 'ON_RATE'
 			),
 			sickPeriod: ['start' => '2026-09-01', 'end' => '2026-09-14']
 		);
@@ -233,7 +231,7 @@ final class HoursAlertServiceTest extends TestCase {
 	public function testSwitchAlertWithoutACompleteSickPeriodNamesOnlyTheStatuses(): void {
 		$year = ['administrationId' => 'adm-1', 'forecastYearEnd' => 1150.0];
 
-		$plain = $this->build()->bouwOmslagAlert(year: $year, oldStatus: 'ON_RATE', newStatus: 'RISK');
+		$plain = $this->build()->buildSwitchAlert(year: ['thresholdStatus' => 'RISK'] + $year, oldStatus: 'ON_RATE');
 		$half  = $this->build()->withSickPeriod(alert: $plain, sickPeriod: ['start' => '2026-09-01']);
 
 		self::assertSame('Prognose-omslag van ON_RATE naar RISK', $plain['cause']);
