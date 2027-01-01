@@ -67,7 +67,7 @@ numbers.
 - GIVEN case `c-1` has an issued invoice of 120 euros and a payout of 357 euros
 - WHEN the leaf is read for `c-1`
 - THEN it answers two rows, kind `invoice` and kind `payout`, with their amounts
-@e2e tests/e2e/financial-documents-on-any-object.spec.ts
+@e2e exclude covered by tests/Unit/Integration/FinancialDocumentLeafProviderTest.php::testACaseWithAnInvoiceAndAPayoutListsBothWithTheirAmounts (phpunit)
 
 #### Scenario: A caller outside the administration sees no amounts
 

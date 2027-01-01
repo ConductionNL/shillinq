@@ -197,6 +197,28 @@ final class FinancialDocumentLeafProviderTest extends TestCase {
 		self::assertArrayNotHasKey('i-9', $listed, 'an invoice on another case is not listed');
 	}//end testEveryKindOnTheObjectIsListedAndNothingElse()
 
+	/**
+	 * A case with one issued invoice and one payout lists exactly those two rows with their amounts.
+	 *
+	 * @spec openspec/specs/financial-documents-on-any-object/spec.md (REQ-FDO-002)
+	 *
+	 * @return void
+	 */
+	public function testACaseWithAnInvoiceAndAPayoutListsBothWithTheirAmounts(): void {
+		$all  = self::rows();
+		$rows = [
+			'ARInvoice' => [$all['ARInvoice'][0]],
+			'InboundPayable' => $all['InboundPayable'],
+		];
+
+		$items = $this->provider(new FinancialDocumentStore($rows))->list(new ObjectRef(register: 'dossiq', schema: 'case', id: self::CASE_ID))['items'];
+
+		self::assertCount(2, $items);
+		$byKind = array_column($items, null, 'kind');
+		self::assertSame(120.0, $byKind['invoice']['amount']);
+		self::assertSame(357.0, $byKind['payout']['amount']);
+	}//end testACaseWithAnInvoiceAndAPayoutListsBothWithTheirAmounts()
+
 	public function testARowCarriesTheFieldsThePanelReads(): void {
 		$listed = $this->listed(new FinancialDocumentStore(self::rows()));
 
