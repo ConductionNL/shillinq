@@ -1644,6 +1644,8 @@ final class DunningRunServiceTest extends TestCase {
 		self::assertStringContainsString('vrijwillig', (string)$first['renderedBody']);
 		self::assertNull($first['collectionCostAmount']);
 		self::assertNull($first['interestAmount']);
+		// The run is recorded at the tick's own moment, not the wall clock.
+		self::assertSame($now->format(DATE_ATOM), $first['executedOn']);
 
 		$second = $service->tickInvoice(
 			administrationId: 'adm-1',
