@@ -1,0 +1,51 @@
+## ADDED Requirements
+
+### Requirement: REQ-CLM-010 A contract has no hand-written storage
+
+A contract SHALL be stored only through the OpenRegister object API on the `Contract` schema. The app SHALL NOT add a mapper or database table for contracts.
+
+#### Scenario: A contract has no hand-written storage
+
+- **GIVEN** the Shillinq codebase
+- **WHEN** `lib/Db/` is scanned for mapper classes whose name says contract
+- **THEN** none exists, and all contract data goes through the OpenRegister object API
+- @e2e exclude specified ahead of its build: the architecture test belongs to the story that moves the contract code
+
+### Requirement: REQ-CLM-011 Signature collection is delegated to the e-signature source
+
+The move of a contract from `awaiting-signature` to `signed` SHALL consume an integration source named `e-signature`. The provider (for example DocuSign, ValidSign or the native Nextcloud PDF signing) is a separate row of the integration and not a class of the app. The app SHALL NOT write a client for a signature provider. A contract SHALL enter `signed` only through the lifecycle.
+
+#### Scenario: A direct write to the signed state is rejected
+
+- **GIVEN** any caller
+- **WHEN** they save a contract with the state `signed` through the generic object API, without the lifecycle
+- **THEN** the save fails with a "lifecycle transition required" error
+
+#### Scenario: A signed event closes the signature step
+
+- **GIVEN** a contract in `awaiting-signature` whose supplier has signed through the configured e-signature provider
+- **WHEN** the provider emits the `signed` event through the integration source
+- **THEN** the contract moves to `signed`, `signedDocumentRef` is set from the event payload, and the audit trail records the external signature event
+
+#### Scenario: Signature collection has no hand-written transport
+
+- **GIVEN** the Shillinq codebase after the build
+- **WHEN** `lib/` is scanned for `curl_init`, `GuzzleHttp\Client` and the host names of signature providers (for example `docusign.net` and `validsign.eu`)
+- **THEN** no match exists, and the integration source is the only path
+- @e2e exclude specified ahead of its build: the architecture test belongs to the story that moves the contract code
+
+### Requirement: REQ-CLM-012 A renewal policy decides what the end date does
+
+A `Contract` SHALL carry a `renewalPolicy` (for example `tacit` or `manual`) and a `noticePeriodDays`. A contract with a tacit renewal policy SHALL enter `pending-renewal` when the notice period starts, and SHALL notify its owner and the procurement management group at the notice start, 30 days before the end, 7 days before and on the last day. When the end date passes without a renewal, exactly one `renewal.window-missed` notification SHALL go to the owner and the procurement management group, and for a tacit policy to the compliance officer group too. Both are declared with `x-openregister-notifications`, and the app SHALL NOT write a notification service. The Dutch background is the Wet van Dam on tacit renewal.
+
+#### Scenario: A tacit contract enters renewal and is warned three times
+
+- **GIVEN** a contract with `renewalPolicy: "tacit"`, an end date of 2026-12-31 and `noticePeriodDays: 60`
+- **WHEN** the date reaches 2026-11-01
+- **THEN** the contract moves to `pending-renewal`, and three further notifications fire before 2026-12-31
+
+#### Scenario: A missed renewal window notifies once
+
+- **GIVEN** a contract in `pending-renewal` with the end date 2026-12-31
+- **WHEN** the date becomes 2027-01-01 and no renewal has happened
+- **THEN** exactly one `renewal.window-missed` notification is sent, and the engine's idempotency prevents a second
