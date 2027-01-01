@@ -32,12 +32,9 @@ namespace OCA\Shillinq\Guard;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
-use Psr\Log\LoggerInterface;
 
 /**
  * Refuses a SepaMandate save whose reference another mandate of the same creditor already carries.
- *
- * Fail-closed: any unexpected error denies the save (CWE-863).
  *
  * @spec openspec/specs/bookkeeping-sepa-direct-debit/spec.md
  */
@@ -62,17 +59,17 @@ class MandateReferenceGuard {
 	 *
 	 * @param ObjectServiceInterface $objectService    OpenRegister's object service.
 	 * @param RegisterLocation       $registerLocation Where the register lives.
-	 * @param LoggerInterface        $logger           Logger for the refusal reason.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterLocation $registerLocation,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
 	 * Whether no other mandate of the creditor carries this mandate's reference.
+	 *
+	 * An error while reading the creditor's mandates propagates and so refuses the save.
 	 *
 	 * @param array<string, mixed> $mandate The SepaMandate being saved.
 	 *
@@ -81,50 +78,44 @@ class MandateReferenceGuard {
 	 * @spec openspec/specs/bookkeeping-sepa-direct-debit/spec.md
 	 */
 	public function validateOnSave(array $mandate): bool {
-		try {
-			return $this->isUnique(mandate: $mandate);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'MandateReferenceGuard: validateOnSave failed, denying save (fail-closed)',
-				['exception' => $e->getMessage()]
-			);
-			return false;
-		}
-	}//end validateOnSave()
-
-	/**
-	 * Whether the reference is free for this creditor, ignoring the mandate itself.
-	 *
-	 * @param array<string, mixed> $mandate The SepaMandate being saved.
-	 *
-	 * @return bool
-	 */
-	private function isUnique(array $mandate): bool {
 		$reference = trim((string)($mandate['mandateReference'] ?? ''));
-		$creditor = trim((string)($mandate['creditorIdentifier'] ?? ''));
 		if ($reference === '') {
 			return true;
 		}
 
-		$ownId = (string)($mandate['id'] ?? '');
-		$filters = ['mandateReference' => $reference, 'creditorIdentifier' => $creditor];
-		$rows = $this->objectService
-			->setRegister($this->registerLocation->getRegisterSlug())
-			->setSchema('SepaMandate')
-			->findAll(['filters' => $filters, 'limit' => self::READ_LIMIT]);
-		foreach ($rows as $row) {
-			$other = ObjectIdentifier::recordWithId(candidate: $row);
-			if ($other === null || (string)$other['id'] === $ownId) {
-				continue;
-			}
-
-			if ((string)($other['mandateReference'] ?? '') === $reference && (string)($other['creditorIdentifier'] ?? '') === $creditor) {
-				$this->logger->info(self::DUPLICATE_REFERENCE . ': refusing save', ['reference' => $reference]);
+		$creditor = trim((string)($mandate['creditorIdentifier'] ?? ''));
+		foreach ($this->sameReference(reference: $reference, creditor: $creditor) as $other) {
+			if ((string)$other['id'] !== (string)($mandate['id'] ?? '')) {
 				return false;
 			}
 		}
 
 		return true;
 
-	}//end isUnique()
+	}//end validateOnSave()
+
+	/**
+	 * The stored mandates of the creditor that carry the reference.
+	 *
+	 * @param string $reference The mandate reference.
+	 * @param string $creditor  The creditor identifier.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function sameReference(string $reference, string $creditor): array {
+		$rows = $this->objectService
+			->setRegister($this->registerLocation->getRegisterSlug())
+			->setSchema('SepaMandate')
+			->findAll(['filters' => ['mandateReference' => $reference, 'creditorIdentifier' => $creditor], 'limit' => self::READ_LIMIT]);
+		$found = [];
+		foreach ($rows as $row) {
+			$record = ObjectIdentifier::recordWithId(candidate: $row);
+			if ($record !== null) {
+				$found[] = $record;
+			}
+		}
+
+		return $found;
+
+	}//end sameReference()
 }//end class

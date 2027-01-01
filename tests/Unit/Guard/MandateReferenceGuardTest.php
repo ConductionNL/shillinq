@@ -19,7 +19,6 @@ use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 
 /**
  * A mandate reference is unique per creditor.
@@ -40,8 +39,7 @@ final class MandateReferenceGuardTest extends TestCase {
 
 		return new MandateReferenceGuard(
 			objectService: new InMemoryObjectServiceStub(data: ['SepaMandate' => $stored]),
-			registerLocation: $location,
-			logger: new NullLogger()
+			registerLocation: $location
 		);
 
 	}//end guard()

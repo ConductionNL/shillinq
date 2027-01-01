@@ -122,17 +122,35 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 	private static function signedAfterCollection(array $collections): array {
 		$lines = [];
 		foreach ($collections as $collection) {
-			$signedAt = substr((string)($collection['mandate']['signedAt'] ?? ''), 0, 10);
-			$due = substr((string)($collection['requestedCollectionDate'] ?? ''), 0, 10);
-			if ($signedAt !== '' && $due !== '' && $signedAt > $due) {
-				$reference = (string)($collection['mandate']['mandateReference'] ?? '');
-				$lines[] = 'Mandate ' . $reference . ' was signed on ' . $signedAt . ', after the collection date ' . $due . '.';
+			$line = self::signedLateLine(collection: $collection);
+			if ($line !== '') {
+				$lines[] = $line;
 			}
 		}
 
 		return $lines;
 
 	}//end signedAfterCollection()
+
+	/**
+	 * The refusal line of a collection dated before its mandate was signed, else an empty string.
+	 *
+	 * @param array<string, mixed> $collection The collection with its mandate.
+	 *
+	 * @return string
+	 */
+	private static function signedLateLine(array $collection): string {
+		$signedAt = substr((string)($collection['mandate']['signedAt'] ?? ''), 0, 10);
+		$due = substr((string)($collection['requestedCollectionDate'] ?? ''), 0, 10);
+		if ($signedAt === '' || $due === '' || $signedAt <= $due) {
+			return '';
+		}
+
+		$reference = (string)($collection['mandate']['mandateReference'] ?? '');
+
+		return 'Mandate ' . $reference . ' was signed on ' . $signedAt . ', after the collection date ' . $due . '.';
+
+	}//end signedLateLine()
 
 	/**
 	 * The stored file of a generated batch as a download, or null without one.

@@ -73,17 +73,8 @@ class CancelMandateCollectionsAction implements LifecycleActionInterface {
 			return $mandate;
 		}
 
-		$today = (new DateTimeImmutable())->format('Y-m-d');
-		$scoped = $this->objectService
-			->setRegister($this->registerLocation->getRegisterSlug())
-			->setSchema('DirectDebitCollection');
-		$rows = $scoped->findAll(['filters' => ['mandateId' => $mandateId, 'status' => 'scheduled'], 'limit' => self::READ_LIMIT]);
-		foreach ($rows as $row) {
-			$collection = ObjectIdentifier::recordWithId(candidate: $row);
-			if ($collection === null || self::isFuture(collection: $collection, today: $today) === false) {
-				continue;
-			}
-
+		$scoped = $this->scoped();
+		foreach ($this->futureScheduled(scoped: $scoped, mandateId: $mandateId) as $collection) {
 			$collection['status'] = 'cancelled';
 			$scoped->saveObject(object: $collection);
 		}
@@ -91,6 +82,39 @@ class CancelMandateCollectionsAction implements LifecycleActionInterface {
 		return $mandate;
 
 	}//end execute()
+
+	/**
+	 * The object service scoped to the collections.
+	 *
+	 * @return ObjectServiceInterface
+	 */
+	private function scoped(): ObjectServiceInterface {
+		return $this->objectService->setRegister($this->registerLocation->getRegisterSlug())->setSchema('DirectDebitCollection');
+
+	}//end scoped()
+
+	/**
+	 * The mandate's scheduled collections dated today or later.
+	 *
+	 * @param ObjectServiceInterface $scoped    The object service scoped to the collections.
+	 * @param string                 $mandateId The mandate id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function futureScheduled(ObjectServiceInterface $scoped, string $mandateId): array {
+		$today = (new DateTimeImmutable())->format('Y-m-d');
+		$rows = $scoped->findAll(['filters' => ['mandateId' => $mandateId, 'status' => 'scheduled'], 'limit' => self::READ_LIMIT]);
+		$future = [];
+		foreach ($rows as $row) {
+			$collection = ObjectIdentifier::recordWithId(candidate: $row);
+			if ($collection !== null && self::isFuture(collection: $collection, today: $today) === true) {
+				$future[] = $collection;
+			}
+		}
+
+		return $future;
+
+	}//end futureScheduled()
 
 	/**
 	 * Whether the collection is scheduled and dated today or later.
