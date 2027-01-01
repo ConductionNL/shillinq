@@ -176,6 +176,11 @@
 							"value": "closed"
 						},
 						"variant": "warning"
+					},
+					{
+						"id": "trial-balance",
+						"label": "Trial balance",
+						"href": "/index.php/apps/shillinq/trial-balance?periodId=@object.periodId"
 					}
 				],
 				"widgets": [
@@ -200,6 +205,121 @@
 								"closeReason"
 							]
 						}
+					},
+					{
+						"id": "checklist-editable",
+						"type": "checklist",
+						"title": "Close checklist",
+						"visibleWhen": {
+							"field": "state",
+							"op": "in",
+							"value": [
+								"open",
+								"closing"
+							]
+						},
+						"content": {
+							"path": "taskChecklistItems",
+							"labelField": "description",
+							"checkedField": "resolved",
+							"emptyText": "No checklist items yet.",
+							"checkAction": {
+								"type": "api-call",
+								"method": "POST",
+								"url": "/apps/shillinq/api/period-close/@objectId/checklist/@item.id/resolve",
+								"refresh": true
+							},
+							"uncheckAction": {
+								"type": "api-call",
+								"method": "POST",
+								"url": "/apps/shillinq/api/period-close/@objectId/checklist/@item.id/reopen",
+								"refresh": true
+							},
+							"addAction": {
+								"type": "api-call",
+								"method": "POST",
+								"url": "/apps/shillinq/api/period-close/@objectId/checklist",
+								"refresh": true
+							},
+							"addFields": [
+								{
+									"key": "category",
+									"label": "Category",
+									"type": "select",
+									"options": [
+										{
+											"value": "ap",
+											"label": "Accounts payable"
+										},
+										{
+											"value": "ar",
+											"label": "Accounts receivable"
+										},
+										{
+											"value": "bank",
+											"label": "Bank reconciliation"
+										},
+										{
+											"value": "expense-claims",
+											"label": "Expense claims"
+										},
+										{
+											"value": "vat",
+											"label": "VAT"
+										},
+										{
+											"value": "other",
+											"label": "Other"
+										}
+									]
+								},
+								{
+									"key": "description",
+									"label": "Description"
+								}
+							]
+						}
+					},
+					{
+						"id": "checklist-closed",
+						"type": "checklist",
+						"title": "Close checklist",
+						"visibleWhen": {
+							"field": "state",
+							"op": "in",
+							"value": [
+								"closed",
+								"audit-locked"
+							]
+						},
+						"content": {
+							"path": "taskChecklistItems",
+							"labelField": "description",
+							"checkedField": "resolved",
+							"emptyText": "No checklist items yet."
+						}
+					},
+					{
+						"id": "assistant-flags",
+						"type": "data",
+						"title": "AI close assistant",
+						"content": {
+							"columns": 1,
+							"include": [
+								"aiFlags"
+							]
+						}
+					},
+					{
+						"id": "reopen-history",
+						"type": "data",
+						"title": "Reopen history",
+						"content": {
+							"columns": 1,
+							"include": [
+								"reopenedHistory"
+							]
+						}
 					}
 				],
 				"layout": [
@@ -210,9 +330,41 @@
 						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 5
+					},
+					{
+						"id": "2",
+						"widgetId": "checklist-editable",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 6
+					},
+					{
+						"id": "3",
+						"widgetId": "checklist-closed",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 6
+					},
+					{
+						"id": "4",
+						"widgetId": "assistant-flags",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 6
+					},
+					{
+						"id": "5",
+						"widgetId": "reopen-history",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 12,
+						"gridHeight": 4
 					}
 				],
-				"_todo": "shillinq#5021 in progress: checklist tab widget over taskChecklistItems (add, resolve, reopen an item via /checklist), aiFlags pills, reopen-history timeline over reopenedHistory, trial-balance link action."
+				"_todo": "shillinq#5021 in progress: needs nextcloud-vue with #3932 (checklist actions) before this page can replace the custom view; then check that aiFlags (also served by /ai-flags) and reopenedHistory render well as data tables, delete PeriodCloseDetail.vue and its specs, and add a manifest spec."
 			}
 		},
 		{
