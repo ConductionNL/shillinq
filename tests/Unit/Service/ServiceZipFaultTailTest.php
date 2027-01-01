@@ -65,7 +65,6 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Service\IcpCalculator::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
-#[UsesClass(\OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter::class)]
 final class ServiceZipFaultTailTest extends TestCase {
 
 	/**

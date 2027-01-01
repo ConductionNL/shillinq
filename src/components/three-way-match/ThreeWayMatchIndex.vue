@@ -11,8 +11,8 @@
  calls back into the matching engine via POST /api/three-way-matches/evaluate.
 
  The view is read-only beyond the re-evaluate button — exception resolution
- (accept / reject / credit-note-request / supplier-contact) lives in slice
- 08's ThreeWayMatchExceptionPanel. The Re-evaluate button is intentionally
+ (accept / dispute / reject) lives on the ThreeWayMatchDetail page,
+ declared in the slice 08 manifest fragment. The Re-evaluate button is intentionally
  enabled for matches in any status so the AP team can retrigger after a
  ToleranceProfile change, which is the most common reason for re-running
  the matcher in practice.

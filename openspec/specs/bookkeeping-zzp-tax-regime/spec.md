@@ -208,6 +208,8 @@ Schema.org annotation: `schema:Table` (projection data).
   liability delta from policy change; no recalculation needed unless
   explicitly requested.
 
+@e2e exclude covered by tests/Unit/Scenario/ZzpEstimateConfigurationVersionScenariosTest.php::testEstimateCapturesTheConfigurationVersionUsed (phpunit): the shipped TaxEstimate schema requires a stored configurationVersionId (no calculation) next to TaxRegimeConfiguration.versionId, and a superseded state keeps the old estimate, and it fails when the field stops being required or becomes calculated
+
 ### REQ-TAX-005: Tax category mapping SHALL be configuration-driven per GL account range; no hardcoded PHP mapping
 
 GL account → statutory tax category mapping MUST live in
