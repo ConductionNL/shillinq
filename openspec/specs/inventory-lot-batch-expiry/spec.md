@@ -116,6 +116,7 @@ per `adr-000-data-model.md`'s top-of-file note.
 - **THEN** the response MUST embed the resolved `InventoryItem` object.
 
 #### Scenario: Lot with unknown productSku fails relation guard
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotSchemaDeclarationScenariosTest.php::testInventoryLotNamesItsParentProductAsARequiredReference (phpunit): the schema requires productId and names the register that resolves it, so a lot cannot be saved without a product reference; the save-time check that the product exists runs in OpenRegister and is not run, and the spec's productSku is a read-only alias of productId
 
 - **GIVEN** an `InventoryLot` referencing `productSku: "NONEXISTENT"`
 - **WHEN** the object is saved
