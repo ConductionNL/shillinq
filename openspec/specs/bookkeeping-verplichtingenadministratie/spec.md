@@ -69,6 +69,7 @@ listener + a small materialisation service); it introduces no parallel budget or
 commitment logic.
 
 #### Scenario: PO approval materialises a commitment and reserves budget
+@e2e exclude covered in part by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testPurchaseOrderApprovalMaterialisesCommitment (phpunit): approving a EUR 75,000 order on programme 5.1 in 2026 under a covering mandate creates a committed commitment with one line of that amount, programme and year; the rise in outstanding commitments and the drop in free room belong to the budget guard and are not asserted there
 
 - GIVEN an approved `PurchaseOrder` for EUR 75.000 on programma 5.1 / boekjaar
   2026 with sufficient `vrije_ruimte` and a covering mandaat

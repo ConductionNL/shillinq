@@ -304,6 +304,8 @@ class CommitmentMaterialisationServiceTest extends TestCase {
 	 * Commitment + regel and reserves budget via the existing guards.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md#scenario-po-approval-materialises-a-commitment-and-reserves-budget
 	 */
 	public function testPurchaseOrderApprovalMaterialisesCommitment(): void {
 		$service = $this->buildService(
