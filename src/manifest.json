@@ -8597,12 +8597,12 @@
                         "route": "FinancialStatementProfitLoss"
                     },
                     {
-                        "id": "FinancialStatementBalanceSheet",
+                        "id": "BalanceSheet",
                         "label": "Balance sheet",
                         "description": "Assets, liabilities and equity on any date, with the running result.",
                         "icon": "ScaleBalance",
                         "category": "financial",
-                        "route": "FinancialStatementBalanceSheet"
+                        "route": "BalanceSheet"
                     },
                     {
                         "id": "RelationsBothWays",
