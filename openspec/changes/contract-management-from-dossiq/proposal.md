@@ -38,7 +38,7 @@ Dossiq's spec is a contract with launchpad and the future financeq: Dossiq emits
 | A user without procurement role gets empty results | adopted | REQ-CLM-014, "A user without a procurement role gets empty results" |
 | A launchpad widget renders a `[future]` gap | dropped | Shillinq owns the posting side, so there is no future gap; REQ-CLM-006 already says the rollup is honestly empty before the chained schemas land |
 | Reviewer confirms no dossiq-side analytics page | dropped | Shillinq has its own spend dashboard (REQ-CLM-006, REQ-CLM-008); there is no rule that the analytics surface lives elsewhere |
-| A launchpad widget deep-links to a dossiq contract | covered | the deep link registry entry for the contract detail page is declared with the manifest (REQ-CLM-008); no scenario is added |
+| A launchpad widget deep-links to a dossiq contract | open | not adopted here: a deep link to the contract detail page is schema metadata in OpenRegister's deep link registry, and whether Shillinq already declares it was not checked. A later slice or the build story decides |
 
 ## Later slices
 
