@@ -25,6 +25,23 @@ The first slice adopts `dossiq-procurement-tender-management` as the new capabil
 
 The last column names the Shillinq story that owns the scenario: the tender records, award criteria and bids are ConductionNL/shillinq#5524, the evaluation and award are ConductionNL/shillinq#5525, and a scenario that names a later story was specified in Dossiq and is adopted as specified, for that later story. Which scenarios Dossiq really built is checked by those two stories when they move the code.
 
+## Slice 2: evaluation and award
+
+`dossiq-procurement-evaluation-award` is adopted as the capability `tender-evaluation-award`. The award is recorded on the contract decision register (ConductionNL/shillinq#5522) with the types `provisional-award`, `final-award` and `rejection`, renamed from the Dutch decision types.
+
+| Dossiq scenario | Adopted as | Owning build story |
+| --- | --- | --- |
+| A bid receives one Evaluation per panel member | A bid receives one evaluation per panel member | ConductionNL/shillinq#5525 |
+| Reviewer confirms no duplicate Award register | There is no duplicate Award register | ConductionNL/shillinq#5525 (as an architecture test) |
+| A voorlopige-gunning decision triggers the tender transition | A provisional award advances the tender | ConductionNL/shillinq#5525 |
+| A rejection decision carries motivering | A rejection carries its reasoning | ConductionNL/shillinq#5525 |
+| Switching a formula does not require a code change | Switching a formula needs no code change | later story |
+| A calibration session updates linked evaluations | A calibration session updates the linked evaluations | later story |
+| A premature gunningsbesluit is blocked | A premature final award is blocked | ConductionNL/shillinq#5525 |
+| An open bezwaar blocks gunningsbesluit past standstill | An open objection blocks the final award past the standstill | ConductionNL/shillinq#5525 |
+| Reviewer scans for forbidden PDF generation in dossiq | No PDF engine in Shillinq for award documents | later story (as an architecture test) |
+| An evaluator sees only their own drafts | An evaluator sees only their own drafts | later story |
+
 ## Names
 
 Schema, property and state names are English. Dutch statute and document names (Nota van Inlichtingen, Alcatel-termijn, aanbestedingsdossier) appear as labels only. The statutory minimum terms and standstill lengths are values of a jurisdiction rule set, not constants of the spec; the Dutch figures in the scenarios are examples.
