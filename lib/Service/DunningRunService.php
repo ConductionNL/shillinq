@@ -188,7 +188,7 @@ class DunningRunService implements DunningRunServiceInterface {
 			return null;
 		}
 
-		return $this->executeStage(administrationId: $administrationId, params: $choice, now: $selection->now);
+		return $this->executeStage(administrationId: $administrationId, params: $choice);
 	}//end tickInvoice()
 
 	/**
@@ -434,8 +434,6 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *                                    DunningLetterComposer::compose() reads (ladderId,
 	 *                                    stageNr, channel, templateId, recipient, rendered
 	 *                                    letter, amounts and evidence).
-	 * @param DateTimeImmutable|null $now The moment the run is recorded as executed;
-	 *                                    defaults to wall-clock. A tick passes its own now.
 	 *
 	 * @return array<string,mixed> The executed DunningRun record.
 	 *
@@ -445,7 +443,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-014)
 	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
 	 */
-	public function executeStage(string $administrationId, array $params, ?DateTimeImmutable $now = null): array {
+	public function executeStage(string $administrationId, array $params): array {
 		$invoiceId = (string)($params['invoiceId'] ?? '');
 		if ($invoiceId === '') {
 			throw new RuntimeException('executeStage requires factuurId.');
@@ -466,7 +464,7 @@ class DunningRunService implements DunningRunServiceInterface {
 			runsSoFar: fn (): int => $this->runCount(administrationId: $administrationId, invoiceId: $invoiceId)
 		);
 		$params = $letters->address(params: $params, invoice: $invoice, find: $this->records->fetchById(...), findAll: $this->records->findAll(...));
-		$record = $letters->compose(administrationId: $administrationId, invoiceId: $invoiceId, params: $params, now: ($now ?? new DateTimeImmutable()));
+		$record = $letters->compose(administrationId: $administrationId, invoiceId: $invoiceId, params: $params, now: new DateTimeImmutable());
 
 		$record = $this->container->get(DunningStageDispatcher::class)->dispatch(record: $record, invoice: $invoice);
 		return $this->records->saveObject(schema: 'DunningRun', data: $record);

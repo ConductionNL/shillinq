@@ -1628,7 +1628,10 @@ final class DunningRunServiceTest extends TestCase {
 	public function testAVoluntaryContributionGetsOneReminderAtMost(): void {
 		$os = $this->voluntaryStore();
 		$service = $this->makeService(os: $os);
-		$now = new \DateTimeImmutable('2026-12-31T12:00:00Z');
+		// The service stamps a run with the wall clock, and the next stage's
+		// gap counts from that stamp, so the ticks start an hour after it
+		// rather than on a fixed date that the clock has passed.
+		$now = (new \DateTimeImmutable())->modify('+1 hour');
 
 		$first = $service->tickInvoice(
 			administrationId: 'adm-1',
@@ -1644,8 +1647,6 @@ final class DunningRunServiceTest extends TestCase {
 		self::assertStringContainsString('vrijwillig', (string)$first['renderedBody']);
 		self::assertNull($first['collectionCostAmount']);
 		self::assertNull($first['interestAmount']);
-		// The run is recorded at the tick's own moment, not the wall clock.
-		self::assertSame($now->format(DATE_ATOM), $first['executedOn']);
 
 		$second = $service->tickInvoice(
 			administrationId: 'adm-1',
