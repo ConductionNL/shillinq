@@ -60,6 +60,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Reporting;
 
+use Psr\Container\ContainerInterface;
+
 /**
  * Static catalogue of report types for the Reporting & Compliance section.
  */
@@ -103,7 +105,7 @@ final class ReportCatalogue {
 			['id' => 'sbr-xbrl', 'label' => 'SBR/XBRL-deponering', 'category' => 'statements', 'kind' => 'data', 'formats' => ['xbrl'], 'templateId' => null, 'description' => 'SBR-jaarrekening in XBRL (KvK/Belastingdienst).'],
 
 			// --- Ledger / balances ---
-			['id' => 'trial-balance', 'label' => 'Proef- en saldibalans', 'category' => 'ledger', 'kind' => 'data', 'formats' => ['csv', 'pdf'], 'templateId' => null, 'description' => 'Saldibalans van alle grootboekrekeningen.'],
+			['id' => 'trial-balance', 'label' => 'Proef- en saldibalans', 'category' => 'ledger', 'kind' => 'data', 'formats' => ['csv', 'xlsx', 'ods', 'html', 'pdf'], 'templateId' => null, 'engineTemplate' => 'statement-trial-balance', 'description' => 'Saldibalans van alle grootboekrekeningen.'],
 			['id' => 'general-ledger', 'label' => 'Grootboekkaarten', 'category' => 'ledger', 'kind' => 'data', 'formats' => ['csv'], 'templateId' => null, 'description' => 'Grootboekmutaties per rekening.'],
 
 			// --- Audit files / e-invoicing ---
@@ -122,6 +124,27 @@ final class ReportCatalogue {
 		];
 
 	}//end all()
+
+	/**
+	 * The catalogue entries that name an engine template, each as a report
+	 * that renders through OpenRegister's report engine, keyed by id.
+	 *
+	 * @param ContainerInterface $container The server container.
+	 *
+	 * @return array<string, EngineTemplateReport>
+	 *
+	 * @spec openspec/changes/trial-balance-report-template/specs/bookkeeping-trial-balance/spec.md
+	 */
+	public static function engineReports(ContainerInterface $container): array {
+		$reports = [];
+		foreach (self::all() as $entry) {
+			if (is_string($entry['engineTemplate'] ?? null) === true) {
+				$reports[$entry['id']] = new EngineTemplateReport(reportId: $entry['id'], template: $entry['engineTemplate'], container: $container);
+			}
+		}
+
+		return $reports;
+	}//end engineReports()
 
 	/**
 	 * Look up a report type by id.
