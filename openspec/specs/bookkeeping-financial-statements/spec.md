@@ -179,6 +179,7 @@ The aggregation MUST be `x-openregister-aggregations` per ADR-031; no
 `TrialBalanceService.php`.
 
 #### Scenario: Trial balance verifies debits = credits
+@e2e exclude proven in part by tests/Unit/Scenario/TrialBalanceVerificationScenariosTest.php::testTheTrialBalanceSumsDebitsAndCreditsAndChecksTheyAreEqual (phpunit): the `trialBalanceTotals` aggregation sums the debit and credit lines of the ledger without eliminated lines and checks them into `isBalanced`. Not asserted: the engine's arithmetic, the per-account listing (declared inert until openregister#432) and the footer text "Trial Balance Verified"
 
 - **GIVEN** GL entries totalling €500k debits and €500k credits
 - **WHEN** trial-balance aggregation runs

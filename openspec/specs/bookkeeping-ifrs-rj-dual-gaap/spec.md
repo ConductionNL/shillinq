@@ -366,12 +366,18 @@ Every subtype an IFRS 16 lease journal line carries, and the opening retained-ea
 - **THEN** it names that account
 
 #### Scenario: Without a mapping the MKB default applies
+@e2e exclude covered by tests/Unit/Service/Ledger/LeaseLineAccountsTest.php::testWithoutAMappingTheMkbDefaultApplies (phpunit: a chart that marks no lease role resolves `rou-vehicles` to the `ChartRoleAccounts::DEFAULTS` account)
+
+@e2e exclude covered by tests/Unit/Service/Ledger/LeaseLineAccountsTest.php::testWithoutAMappingTheMkbDefaultApplies (phpunit): rou-vehicles resolves to ChartRoleAccounts::DEFAULTS when the chart maps no role
 
 - **GIVEN** an administration whose chart maps none of the lease roles
 - **WHEN** the right-of-use subtype `rou-vehicles` is resolved
 - **THEN** it names the default account `ChartRoleAccounts::DEFAULTS` gives for it
 
 #### Scenario: Opening retained earnings has a role
+@e2e exclude covered by tests/Unit/Service/Ledger/LeaseLineAccountsTest.php::testOpeningRetainedEarningsHasARole (phpunit: the catch-up line resolves to account 3210 on the MKB chart and 3010 on the ZZP chart)
+
+@e2e exclude covered by tests/Unit/Service/Ledger/LeaseLineAccountsTest.php::testOpeningRetainedEarningsHasARole (phpunit): the catch-up line resolves to the opening retained-earnings account of each seeded chart
 
 - **GIVEN** the full retrospective transition of shillinq#4337
 - **WHEN** its catch-up line is resolved
