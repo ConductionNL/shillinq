@@ -55,6 +55,32 @@ Dossiq's spec is a contract with launchpad and the future financeq: Dossiq emits
 
 The task-through-the-bridge choice replaces Dossiq's task on a case; a reviewer should confirm it.
 
+## Slice 4: `contract-decision-delegation` (17 scenarios)
+
+Story 5522 says contract decisions still go to decidiq: Shillinq raises the request and handles the outcome, and fails closed when decidiq does not answer. Only the part that is about a contract and its decision is adopted (REQ-PDCD-001, 002, 003's outcome half and 008, as REQ-CLM-016 and 017). The part that is about Dossiq's ZGW case management is not, because Shillinq has no ZGW cases.
+
+| Dossiq scenario | Outcome | Where |
+| --- | --- | --- |
+| Nightly expiry scan still flags contracts | dropped | ZGW case scan of Dossiq; Shillinq's lifecycle moves a contract to `expiring` itself (REQ-CLM-002) |
+| Supplier portal still scopes contracts fail-closed | dropped | supplier portal stays in Dossiq (story 5522, context) |
+| Publish operates on the recorded Besluit, not a local authoring path | dropped | ZGW Besluit engine, not present in Shillinq |
+| bvw decision-type templates are deprecated | dropped | Dossiq's own template migration |
+| Mandate answer comes from decidesk | dropped | mandate checking of Dossiq's case flow; decisions in Shillinq are raised as REQ-CLM-016 and the decision app owns the mandate |
+| Open case is linked to a decidesk Decision | dropped | migration of in-flight Dossiq cases |
+| Already-decided case keeps its historical Besluit | dropped | migration of in-flight Dossiq cases |
+| Renewal request dispatches a DecisionRequestedEvent | adopted | REQ-CLM-016, "A renewal request puts the contract under Decision needed" (the ZGW case of Dossiq is not carried) |
+| Bezwaar and advice decisions dispatch the same event | dropped | objection and advice are Dossiq case flows; a contract objection is not specified in Shillinq |
+| decidesk not installed blocks the decision | adopted | REQ-CLM-017, "Without the decision app nothing changes" |
+| Unhandled event blocks the decision | adopted | REQ-CLM-017, "An unhandled event blocks the decision" |
+| Concluded decision materialises a ZGW Besluit | adopted, changed | REQ-CLM-016, "The outcome comes back onto the contract" (an outcome on the contract instead of a ZGW Besluit) |
+| Event from another source app is ignored | adopted | REQ-CLM-016, the filter on `sourceApp` and on the waited-for decision |
+| No dossiq-local poll of decidesk remains | dropped | Shillinq never had the poll path |
+| A renewal request puts the contract under Decision needed (decidiq) | adopted | REQ-CLM-016, same scenario |
+| Without decidiq nothing changes | adopted | REQ-CLM-017 |
+| The outcome comes back onto the contract | adopted | REQ-CLM-016 |
+
+Open for review: Dossiq moves a contract to the states `renewal-decision` and `termination-decision` while it waits. This slice does not add those states; the contract keeps its status and carries `decisionRef`, and "Decision needed" is the filter on an open `decisionRef`. The alternative is two more lifecycle states.
+
 ## Later slices
 
-Tasks 1.3 to 1.8 carry `dossiq-procurement-supplier-management`, `contract-decision-delegation` (decisions still go to decidiq, fail closed), `procurement-pages` and `example-set-supplier-contracts`.
+Tasks 1.3 to 1.8 carry `dossiq-procurement-supplier-management`, `procurement-pages` and `example-set-supplier-contracts`.

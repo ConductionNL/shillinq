@@ -117,3 +117,37 @@ The app SHALL declare logical connector slots (symbolic names such as `tender-pu
 - **GIVEN** a user with the role `procurement-admin`
 - **WHEN** they open the Integrations entry
 - **THEN** the page renders the shared integrations page of `@conduction/nextcloud-vue`, filtered to the slots the app declares, with no admin component of the app
+
+### Requirement: REQ-CLM-016 A contract asks the decision app for its renewal or termination
+
+A contract that is `active` or `expiring` SHALL offer "Request renewal" and "Request termination" on its row. Choosing one SHALL raise a `contract-renewal` or `contract-termination` decision in the decision app (decidiq) about the contract, by dispatching the decision app's `DecisionRequestedEvent` through `IEventDispatcher::dispatchTyped()` with `sourceApp` `shillinq`, and the contract SHALL keep the decision's id as `decisionRef` and appear under "Decision needed" while it is open. The caller SHALL be allowed to update the contract. The app SHALL NOT approve a renewal or termination itself and SHALL NOT advance a local approval state machine for it. When the decision app concludes the decision, its `DecisionConcludedEvent` (filtered to `sourceApp` `shillinq` and to the decision the contract waits on) SHALL put the outcome back on the contract as `decisionOutcome`: an approved renewal runs the renewal of REQ-CLM-002, an approved termination runs the termination transition with the decision's reasoning as `terminationReason`, and a rejected or withdrawn one leaves the contract as it was. A concluded decision other than the one the contract waits on SHALL change nothing.
+
+#### Scenario: A renewal request puts the contract under Decision needed
+
+- **GIVEN** an `active` contract and the decision app installed
+- **WHEN** a contract manager chooses "Request renewal" on its row
+- **THEN** the decision app receives a `contract-renewal` decision request about the contract
+- **AND** the contract carries the decision's id as `decisionRef` and appears under "Decision needed"
+
+#### Scenario: The outcome comes back onto the contract
+
+- **GIVEN** a contract that waits on the termination decision D
+- **WHEN** the decision app concludes D as approved
+- **THEN** the contract is terminated with `decisionOutcome` `approved` and the decision's reasoning as its termination reason
+- **AND** a concluded decision other than D changes nothing
+
+### Requirement: REQ-CLM-017 Delegation fails closed when the decision app does not answer
+
+If the decision app is not installed (its `DecisionRequestedEvent` class does not exist), or the dispatched event comes back unhandled, or it returns no decision id, the request SHALL fail with a "decision service unavailable" error (HTTP 503 from the endpoint), the actions SHALL NOT be offered while the decision app is absent, and nothing SHALL be approved, renewed or terminated, and no local approval state SHALL be set as a fallback.
+
+#### Scenario: Without the decision app nothing changes
+
+- **GIVEN** the decision app is not installed
+- **WHEN** the request endpoint is called
+- **THEN** it answers 503 and the contract keeps its status
+
+#### Scenario: An unhandled event blocks the decision
+
+- **GIVEN** the decision app is installed but its listener does not handle the event
+- **WHEN** the app dispatches the `DecisionRequestedEvent`
+- **THEN** the call fails with a "decision service unavailable" error and no local approval state is set as a fallback
