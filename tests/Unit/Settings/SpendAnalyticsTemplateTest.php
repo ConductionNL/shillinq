@@ -53,4 +53,25 @@ class SpendAnalyticsTemplateTest extends TestCase {
 		}
 
 	}//end testEverySectionNamesDeclaredProperties()
+
+	/**
+	 * The sections keep the selection the old service made: committed invoice states, and the debit lines of the payables sub-ledger.
+	 *
+	 * @return void
+	 */
+	public function testSectionsKeepTheSelectionOfTheOldReport(): void {
+		$path     = dirname(__DIR__, 3) . '/lib/Settings/register.d/30-spend-analytics-template.json';
+		$sections = json_decode((string) file_get_contents($path), true)['objects'][0]['sections'];
+
+		self::assertSame(['issued', 'partially-paid', 'overdue', 'disputed', 'paid'], $sections[0]['filters']['state']['in']);
+		self::assertSame(['vendorId', 'totalAmount'], [$sections[0]['groupBy'], $sections[0]['field']]);
+		self::assertSame(['accountNumber', 'costCenterCode', 'periodId'], [$sections[1]['groupBy'], $sections[2]['groupBy'], $sections[3]['groupBy']]);
+		foreach ([1, 2, 3] as $position) {
+			self::assertSame('GLLine', $sections[$position]['schema']);
+			self::assertSame('amount', $sections[$position]['field']);
+			self::assertSame('debit', $sections[$position]['filters']['side']);
+			self::assertSame('ap', $sections[$position]['filters']['subLedgerType']);
+		}
+
+	}//end testSectionsKeepTheSelectionOfTheOldReport()
 }//end class
