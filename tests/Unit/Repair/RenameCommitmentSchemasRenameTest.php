@@ -371,6 +371,32 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 	}//end testRenamesOwnSchemasRetitlesStockTitlesAndRepointsObjects()
 
 	/**
+	 * An install still carrying the Dutch `Mandaat` lands on `SpendingMandate`, on the same schema row.
+	 *
+	 * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md
+	 *
+	 * @return void
+	 */
+	public function testADutchMandaatIsRenamedToSpendingMandateKeepingItsId(): void {
+		$this->registerSchemas = ['["5"]'];
+		$this->tables = [
+			'openregister_schemas' => [
+				['id' => 5, 'slug' => 'Mandaat', 'title' => 'Mandaat'],
+			],
+			'openregister_objects' => [
+				['id' => 'o1', 'schema' => 'Mandaat'],
+			],
+		];
+
+		$this->runStep();
+
+		$this->assertSame(['5' => 'SpendingMandate'], $this->column('openregister_schemas', 'slug'));
+		$this->assertSame(['o1' => 'SpendingMandate'], $this->column('openregister_objects', 'schema'));
+		$this->assertContains('info: RenameCommitmentSchemas: "Mandaat" -> "SpendingMandate".', $this->said);
+
+	}//end testADutchMandaatIsRenamedToSpendingMandateKeepingItsId()
+
+	/**
 	 * When the old and the new slug both exist the pair is refused, not merged.
 	 *
 	 * @return void

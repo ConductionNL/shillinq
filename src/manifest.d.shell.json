@@ -3976,14 +3976,14 @@
 					"_fragment": "bookkeeping-wbso-sno-administratie",
 					"id": "WbsoTransactions",
 					"route": "/bookkeeping/transactions",
-					"type": "custom",
+					"type": "index",
 					"title": "Transactions"
 				},
 				{
 					"_fragment": "bookkeeping-wbso-sno-administratie",
 					"id": "WbsoDocuments",
 					"route": "/bookkeeping/documents",
-					"type": "custom",
+					"type": "index",
 					"title": "Documents"
 				}
 			]

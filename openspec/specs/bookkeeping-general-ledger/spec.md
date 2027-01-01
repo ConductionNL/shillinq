@@ -175,6 +175,7 @@ declared in the schema. Audit-trail-immutable per ADR-022 records
 every transition with actor, before/after, hash chain.
 
 #### Scenario: Posting a draft with all guards green succeeds
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerPostingScenarioTest.php::testADraftWithAllGuardsGreenPostsLockedAndOnTheAuditTrail (phpunit)
 
 - **GIVEN** a balanced draft `GLTransaction` with all-`active`
   account references

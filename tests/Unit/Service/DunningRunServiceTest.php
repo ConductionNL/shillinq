@@ -1221,6 +1221,8 @@ final class DunningRunServiceTest extends TestCase {
 	 * REQ-CCD-011: detectAdminError flags good customers + admin-error trigger.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md#scenario-admin-error-detector-halts-escalation-on-good-customer
 	 */
 	public function testAdminErrorDetectorFlagsGoodCustomers(): void {
 		$os = new OpenRegisterFaithfulObjectService();
