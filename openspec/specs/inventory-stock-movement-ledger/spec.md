@@ -262,6 +262,7 @@ Add three manifest entries to `src/manifest.json`:
 Each index entry links to a detail view for individual moves.
 
 #### Scenario: Stock Movements index lists moves with pagination
+@e2e exclude covered in part by tests/Unit/Manifest/StockMovementsIndexPageTest.php::testTheIndexListsMovesWithTheNamedColumnsSortingAndFilters and ::testEachRowLinksToAnExistingDetailPage (phpunit): the page's columns, sorting, filters and detail link; the 20-per-page size is the index component's default and 500 rows render in a browser
 
 - **GIVEN** 500 posted StockMoves for an administration
 - **WHEN** operator navigates to "Stock Movements" in the manifest
