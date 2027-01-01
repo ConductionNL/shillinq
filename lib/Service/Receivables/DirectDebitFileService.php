@@ -218,7 +218,7 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 			filters: ['administrationId' => $administrationId, 'submittedInBatchId' => $batchId]
 		);
 		foreach ($rows as $collection) {
-			if ((string)($collection['submittedInBatchId'] ?? '') !== $batchId) {
+			if ((string)($collection['submittedInBatchId'] ?? '') !== $batchId || (string)($collection['status'] ?? '') === 'cancelled') {
 				continue;
 			}
 

@@ -56,6 +56,7 @@ class GuardRegistrarTest extends TestCase {
 		'OCA\Shillinq\Service\OssReturnFormatter::canFinalize' => 'OCA\Shillinq\Guard\OssReturnGuard',
 		'OCA\Shillinq\Guard\IntercompanyEliminationGuard::requireReconciledPair' => 'OCA\Shillinq\Guard\IntercompanyEliminationGuard',
 		'OCA\Shillinq\Guard\BudgetScenarioModifierGuard::validateOnSave' => 'OCA\Shillinq\Guard\BudgetScenarioModifierGuard',
+		'OCA\Shillinq\Guard\MandateReferenceGuard::validateOnSave' => 'OCA\Shillinq\Guard\MandateReferenceGuard',
 		'OCA\Shillinq\Guard\XbrlInstanceValidationGuard::requireValidInstance' => 'OCA\Shillinq\Guard\XbrlInstanceValidationGuard',
 		'OCA\Shillinq\Guard\XbrlDeliveryGuard::requireDeliveryReference' => 'OCA\Shillinq\Guard\XbrlDeliveryGuard',
 		'OCA\Shillinq\Guard\XbrlDeliveryGuard::requireFilingReference' => 'OCA\Shillinq\Guard\XbrlDeliveryGuard',

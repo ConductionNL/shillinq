@@ -85,7 +85,7 @@ class MandateReferenceGuard {
 
 		$creditor = trim((string)($mandate['creditorIdentifier'] ?? ''));
 		foreach ($this->sameReference(reference: $reference, creditor: $creditor) as $other) {
-			if ((string)$other['id'] !== (string)($mandate['id'] ?? '')) {
+			if ((string)$other['id'] !== ObjectIdentifier::resolve(saved: $mandate)) {
 				return false;
 			}
 		}

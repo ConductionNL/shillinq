@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle\Action;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
@@ -32,7 +31,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
 
 /**
- * Cancels the scheduled collections of a mandate that are still to be collected.
+ * Cancels the scheduled collections of a mandate that no batch has submitted yet.
  *
  * @spec openspec/specs/bookkeeping-sepa-direct-debit/spec.md
  */
@@ -94,7 +93,7 @@ class CancelMandateCollectionsAction implements LifecycleActionInterface {
 	}//end scoped()
 
 	/**
-	 * The mandate's scheduled collections dated today or later.
+	 * The mandate's collections that are still scheduled.
 	 *
 	 * @param ObjectServiceInterface $scoped    The object service scoped to the collections.
 	 * @param string                 $mandateId The mandate id.
@@ -102,32 +101,16 @@ class CancelMandateCollectionsAction implements LifecycleActionInterface {
 	 * @return list<array<string, mixed>>
 	 */
 	private function futureScheduled(ObjectServiceInterface $scoped, string $mandateId): array {
-		$today = (new DateTimeImmutable())->format('Y-m-d');
 		$rows = $scoped->findAll(['filters' => ['mandateId' => $mandateId, 'status' => 'scheduled'], 'limit' => self::READ_LIMIT]);
-		$future = [];
+		$scheduled = [];
 		foreach ($rows as $row) {
 			$collection = ObjectIdentifier::recordWithId(candidate: $row);
-			if ($collection !== null && self::isFuture(collection: $collection, today: $today) === true) {
-				$future[] = $collection;
+			if ($collection !== null) {
+				$scheduled[] = $collection;
 			}
 		}
 
-		return $future;
+		return $scheduled;
 
 	}//end futureScheduled()
-
-	/**
-	 * Whether the collection is scheduled and dated today or later.
-	 *
-	 * @param array<string, mixed> $collection The collection.
-	 * @param string               $today      Today as Y-m-d.
-	 *
-	 * @return bool
-	 */
-	private static function isFuture(array $collection, string $today): bool {
-		$due = substr((string)($collection['requestedCollectionDate'] ?? ''), 0, 10);
-
-		return (string)($collection['status'] ?? '') === 'scheduled' && $due >= $today;
-
-	}//end isFuture()
 }//end class

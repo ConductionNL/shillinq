@@ -63,6 +63,7 @@ final class GuardRegistrar {
 		$this->bindOssGuards(context: $context);
 		$this->bindIntercompanyEliminationGuard(context: $context);
 		$this->bindBudgetScenarioModifierGuard(context: $context);
+		$this->bindMandateReferenceGuard(context: $context);
 		$this->bindXbrlInstanceValidationGuard(context: $context);
 		$this->bindXbrlDeliveryGuard(context: $context);
 		$this->bindXbrlFilingReferenceGuard(context: $context);
@@ -460,6 +461,29 @@ final class GuardRegistrar {
 			}
 		);
 	}//end bindBudgetScenarioModifierGuard()
+
+	/**
+	 * Bind the `OCA\Shillinq\Guard\MandateReferenceGuard::validateOnSave` save precondition.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function bindMandateReferenceGuard(IRegistrationContext $context): void {
+		$context->registerService(
+			'OCA\Shillinq\Guard\MandateReferenceGuard::validateOnSave',
+			static function ($c): RegisterRequiresGuardAdapter {
+				return new RegisterRequiresGuardAdapter(
+					guard: $c->get(MandateReferenceGuard::class),
+					method: 'validateOnSave',
+					denyMessage: MandateReferenceGuard::DUPLICATE_REFERENCE . ': another mandate of this creditor already has this reference.',
+					logger: $c->get(LoggerInterface::class),
+				);
+			}
+		);
+	}//end bindMandateReferenceGuard()
 
 	/**
 	 * Bind the `OCA\Shillinq\Guard\XbrlInstanceValidationGuard::requireValidInstance` lifecycle guard tag.

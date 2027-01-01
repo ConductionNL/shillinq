@@ -84,11 +84,11 @@ final class CancelMandateCollectionsActionTest extends TestCase {
 	}//end store()
 
 	/**
-	 * Every future scheduled collection of the mandate is cancelled; others are left alone.
+	 * Every scheduled collection of the mandate is cancelled; submitted ones and other mandates' are left alone.
 	 *
 	 * @return void
 	 */
-	public function testOnlyTheFutureScheduledCollectionsOfTheMandateAreCancelled(): void {
+	public function testOnlyTheScheduledCollectionsOfTheMandateAreCancelled(): void {
 		$store = self::store();
 		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 		$mandate = ['id' => 'm-1', 'status' => 'cancelled', 'cancellationReason' => 'Customer cancelled'];
@@ -98,7 +98,7 @@ final class CancelMandateCollectionsActionTest extends TestCase {
 		);
 
 		$this->assertSame(expected: $mandate, actual: $result);
-		$this->assertSame(expected: ['c-1' => 'cancelled'], actual: self::savedStatuses(store: $store));
+		$this->assertSame(expected: ['c-1' => 'cancelled', 'c-2' => 'cancelled'], actual: self::savedStatuses(store: $store));
 
-	}//end testOnlyTheFutureScheduledCollectionsOfTheMandateAreCancelled()
+	}//end testOnlyTheScheduledCollectionsOfTheMandateAreCancelled()
 }//end class

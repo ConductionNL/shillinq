@@ -87,6 +87,23 @@ class DirectDebitFileServiceTest extends TestCase {
 	}//end mandate()
 
 	/**
+	 * The status of a collection: cancelled when named, else scheduled.
+	 *
+	 * @param string       $id        The collection id.
+	 * @param list<string> $cancelled Ids of cancelled collections.
+	 *
+	 * @return string
+	 */
+	private static function statusOf(string $id, array $cancelled): string {
+		if (in_array($id, $cancelled, true) === true) {
+			return 'cancelled';
+		}
+
+		return 'scheduled';
+
+	}//end statusOf()
+
+	/**
 	 * A collection.
 	 *
 	 * @param string $id      The id.
@@ -94,10 +111,18 @@ class DirectDebitFileServiceTest extends TestCase {
 	 * @param string $invoice The invoice id.
 	 * @param float  $amount  The amount.
 	 * @param string $batch   The batch id.
+	 * @param string $status  The status.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function collection(string $id, string $mandate, string $invoice, float $amount, string $batch='b-1'): array {
+	private static function collection(
+		string $id,
+		string $mandate,
+		string $invoice,
+		float $amount,
+		string $batch='b-1',
+		string $status='scheduled'
+	): array {
 		return [
 			'id' => $id,
 			'mandateId' => $mandate,
@@ -107,7 +132,7 @@ class DirectDebitFileServiceTest extends TestCase {
 			'sequenceType' => 'RCUR',
 			'requestedCollectionDate' => '2026-10-15',
 			'endToEndId' => 'DD-' . $invoice,
-			'status' => 'scheduled',
+			'status' => $status,
 			'submittedInBatchId' => $batch,
 			'administrationId' => self::ADMIN,
 		];
@@ -119,10 +144,11 @@ class DirectDebitFileServiceTest extends TestCase {
 	 *
 	 * @param array<string, mixed>       $administration The administration record.
 	 * @param list<array<string, mixed>> $mandates       The mandates.
+	 * @param list<string>               $cancelled      Ids of collections that are cancelled.
 	 *
 	 * @return DirectDebitFileService
 	 */
-	private function service(array $administration, array $mandates): DirectDebitFileService {
+	private function service(array $administration, array $mandates, array $cancelled=[]): DirectDebitFileService {
 		$store = new InMemoryObjectServiceStub(
 			data: [
 				'Administration' => [$administration],
@@ -132,7 +158,7 @@ class DirectDebitFileServiceTest extends TestCase {
 					['id' => 'inv-119', 'invoiceNumber' => 'F-2026-119', 'administrationId' => self::ADMIN],
 				],
 				'DirectDebitCollection' => [
-					self::collection(id: 'dc-2', mandate: 'm-2', invoice: 'inv-119', amount: 500.0),
+					self::collection(id: 'dc-2', mandate: 'm-2', invoice: 'inv-119', amount: 500.0, status: self::statusOf(id: 'dc-2', cancelled: $cancelled)),
 					self::collection(id: 'dc-1', mandate: 'm-1', invoice: 'inv-118', amount: 750.0),
 					self::collection(id: 'dc-other', mandate: 'm-1', invoice: 'inv-118', amount: 99.0, batch: 'b-2'),
 				],
@@ -273,10 +299,31 @@ class DirectDebitFileServiceTest extends TestCase {
 		);
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('sdd.mandate.signed.after.collection: Mandate MR-m-2 was signed on 2026-10-20, after the collection date 2026-10-15.');
+		$this->expectExceptionMessage(
+			'sdd.mandate.signed.after.collection: Mandate MR-m-2 was signed on 2026-10-20, after the collection date 2026-10-15.'
+		);
 		$service->generate(batch: self::BATCH);
 
 	}//end testAMandateSignedAfterTheCollectionDateRefusesTheBatch()
+
+	/**
+	 * A cancelled collection is left out of the batch's file, count and control sum.
+	 *
+	 * @return void
+	 */
+	public function testACancelledCollectionIsNotWrittenToTheFile(): void {
+		$service = $this->service(
+			administration: self::administration(),
+			mandates: [self::mandate(id: 'm-1'), self::mandate(id: 'm-2')],
+			cancelled: ['dc-2']
+		);
+
+		$batch = $service->generate(batch: self::BATCH);
+
+		$this->assertSame(expected: 1, actual: $batch['collectionCount']);
+		$this->assertSame(expected: 750.0, actual: (float)$batch['controlSum']);
+
+	}//end testACancelledCollectionIsNotWrittenToTheFile()
 
 	/**
 	 * A batch without an id has no collections and is refused.
