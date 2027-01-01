@@ -30,6 +30,7 @@ postings against the account MUST contribute to the Vpb-balans
 no parallel `VpbAccount` register.
 
 #### Scenario: A Vpb-pligtig account contributes to the Vpb-balans
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingVpbCorporateTaxScenariosTest.php::testTheFlagIsAccountMetadataAndTheAggregationReadsTheLinkedAccounts (phpunit): the vpbPligtig flag is a boolean on Account defaulting to false and the Vpb-balans aggregation reads GLLine through the linked account numbers, grouped per cost center; a booked posting appearing in the result is not asserted, the aggregation runs in OpenRegister
 
 - **GIVEN** an account with `vpbPligtig: true`
 - **WHEN** a posting against the account is booked

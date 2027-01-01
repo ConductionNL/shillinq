@@ -243,6 +243,30 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 	}//end testTwoPeopleOnOneInvoiceKeepTheirOwnRates()
 
 	/**
+	 * Scenario "Create Invoice for T&M Project" of invoice-from-time-and-expense: the hours
+	 * are priced from the rate schedules by person and role, and the invoice is saved as a
+	 * draft that names the billing model and the hours it bills.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/invoice-from-time-and-expense/spec.md#scenario-create-invoice-for-tm-project
+	 */
+	public function testATimeAndMaterialInvoiceIsSavedAsADraftOfItsPricedHours(): void {
+		$invoice = $this->service()->draftInvoice(self::request(['te-alice', 'te-bram']));
+
+		self::assertSame('t_and_m', $invoice['billingModel']);
+		self::assertSame('draft', $invoice['status']);
+		self::assertSame(['te-alice', 'te-bram'], $invoice['timeEntryIds']);
+
+		$saved = $this->saved(schema: 'BillableInvoice');
+		self::assertCount(1, $saved);
+		self::assertSame('draft', $saved[0]['status']);
+		self::assertSame('t_and_m', $saved[0]['billingModel']);
+		self::assertSame(['te-alice', 'te-bram'], $saved[0]['timeEntryIds']);
+		self::assertSame([13000, 12000], array_map(static fn (array $line): int => $line['rateApplied']['rateCents'], $this->lines()));
+	}//end testATimeAndMaterialInvoiceIsSavedAsADraftOfItsPricedHours()
+
+	/**
 	 * When Alice's rate goes to EUR 140 from 1 October 2026 after the draft is
 	 * written, her draft line still reads EUR 130, while her hour would now
 	 * resolve to EUR 140.

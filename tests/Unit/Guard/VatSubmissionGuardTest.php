@@ -74,6 +74,13 @@ final class VatSubmissionGuardTest extends TestCase {
 		self::assertFalse($this->guard->requireApproval(['state' => 'submitted', 'amount' => 8000, 'approvalThreshold' => 5000, 'approvedBy' => 'controller']));
 	}//end testSubmitDeniedWhenApprovedWithoutARecordedAmount()
 
+	/**
+	 * A return whose ledger lines total 8000 is refused above the 5000 threshold, though its written amount says 4000.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#scenario-a-lowered-amount-does-not-skip-the-approval
+	 */
 	public function testALoweredWrittenAmountDoesNotSkipTheApproval(): void {
 		$guard = $this->guardFor(payable: 8000.0);
 		self::assertFalse($guard->requireApproval(['state' => 'draft', 'amount' => 4000, 'approvalThreshold' => 5000]));

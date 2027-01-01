@@ -151,6 +151,8 @@ as YYYY-MM-DD. Any other historical state SHALL be refused and nothing written.
 - WHEN it raises the payout with `historicalState: paid`
 - THEN shillinq stores it as paid and historical, books nothing and calls nobody back
 
+@e2e exclude covered by tests/Unit/Service/InboundPayableServiceTest.php::testAHistoricalPayoutIsRecordedWithoutBookingOrCallback (phpunit)
+
 ### Requirement: The raising app reads its payouts back (REQ-FDO-008)
 
 `PayablesRequestedEvent` SHALL answer an installed app with the payouts it raised, narrowed by correlation ids, by
@@ -183,8 +185,12 @@ Each act SHALL be refused before anything is written.
 - WHEN the handler chooses "Credit invoice"
 - THEN an issued credit note of minus 121 euros, referring to the invoice, is linked to case `c-1`
 
+@e2e exclude covered by tests/Unit/Service/FinancialDocumentAuthoringTest.php::testCreditingAnInvoiceIssuesTheNegativeOfItOnTheSameObjects (phpunit)
+
 #### Scenario: A quote is started on a case
 
 - GIVEN a handler holding `quote.create`
 - WHEN they start a quote of 4,500 euros for a customer on case `c-1`
 - THEN a draft quote with one line of 4,500 euros is linked to case `c-1`
+
+@e2e exclude covered by tests/Unit/Service/FinancialDocumentAuthoringTest.php::testANewQuoteIsADraftLinkedToTheObjectWithOneLine (phpunit)
