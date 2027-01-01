@@ -46,14 +46,14 @@ already establishes the pattern; T2 extends it to the new
 registers above.
 
 #### Scenario: Reviewer confirms no file storage in shillinq
-@e2e exclude spec drift, not covered by a test: there is no `lib/Db/Attachment*` mapper and the register's main file has no `byte`, `binary` or `base64` field, but the scenario as written does not hold. `StatementBodyReader` and `SupplierInvoiceImportController` read a multipart `file` upload (data imports, not attachment storage), and `bookings-email-templates.json` and `bookkeeping-ensia-zelfevaluatie.json` under `lib/Settings/register.d/` mention base64. The scenario needs to say which uploads and fields are allowed before a scan test can assert it
-
+@e2e exclude a repository scan with no screen of its own; asserted by phpunit:tests/Unit/Architecture/NoAttachmentFileStorageTest.php (testNoSchemaDeclaresAnAttachmentField, testOnlyTheDataImportsReadAnUpload, testThereIsNoAttachmentMapper)
 
 - **GIVEN** the shillinq codebase
-- **WHEN** scanned for `base64` / `binary` / `byte[]` field types
-  in any schema, for `multipart/form-data` upload endpoints in
-  any controller, or for `lib/Db/Attachment*` Mapper classes
-- **THEN** no such fields, endpoints, or classes SHALL exist.
+- **WHEN** its register schemas are scanned for `byte` or `binary` formats, `contentEncoding` or `contentMediaType` keys, or properties named for attached file content, its code for reads of an uploaded file, and `lib/Db` for `Attachment*` classes
+- **THEN** no such schema fields or `Attachment*` classes exist
+- **AND** the only code that reads an uploaded file is `lib/Controller/StatementBodyReader.php` (used for bank statement and payment run imports) and `lib/Controller/SupplierInvoiceImportController.php`; these are data imports that parse the file and keep no copy
+- **AND** the mentions of base64 in the email template and ENSIA register fragments are descriptions of a logo or a document that is referenced by URI, not fields that hold content
+
 
 #### Scenario: Each bookkeeping register declares the FK field
 
