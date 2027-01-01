@@ -80,4 +80,6 @@ Schema, property and state names are English. Dutch statute and document names (
 
 ## Reconciliation
 
-The change adds no requirement that duplicates `procurement-governance` (supplier qualification, framework agreement) or `bookkeeping-tenderned-integratie` (the TenderNed integration): publication reaches a platform only through the integration that spec describes.
+- `procurement-governance` covers supplier qualification, duplicate suppliers and framework agreements. This change adds none of them; a tender's supplier still passes the qualification gate when an order follows.
+- `bookkeeping-tenderned-integratie` imports awarded TenderNed contracts as obligations (REQ-001 to REQ-003) and syncs their status back (REQ-006). This change covers the outbound side: notices a buyer publishes about its own tenders. The two meet only where a tender awarded here is also imported there; the later build stories decide whether an award made in Shillinq replaces the import for that tender, and that decision is left open here on purpose.
+- No requirement of this change repeats one of those two specs.

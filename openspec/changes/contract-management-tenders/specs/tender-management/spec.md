@@ -36,7 +36,7 @@ The `Tender` schema SHALL declare an `x-openregister-lifecycle` block with the s
 
 ### Requirement: REQ-TND-003 Publication goes through the publication source, not a hand-written client
 
-The move to published SHALL send the publication payload through the integration source named by `Tender.publicationSource` (see `bookkeeping-tenderned-integratie`). The app SHALL NOT write a client for a publication platform. The mapping from the tender's fields to the notice SHALL be an OpenRegister mapping declared with the schema, not transformation code.
+The move to published SHALL send the publication payload through the integration source named by `Tender.publicationSource` (the outbound counterpart of the inbound TenderNed import in `bookkeeping-tenderned-integratie`). The app SHALL NOT write a client for a publication platform. The mapping from the tender's fields to the notice SHALL be an OpenRegister mapping declared with the schema, not transformation code.
 
 #### Scenario: Publication has no hand-written transport
 
