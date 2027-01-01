@@ -325,6 +325,7 @@ Cost centers, cost objects, custom dimensions and projects MUST all be
 `(administrationId, dimensionType)`.
 
 #### Scenario: A cost object is a dimension
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testACostObjectIsSavedAsAnAnalyticalDimensionOfTypeCostObject (phpunit; the schema accepts dimensionType cost-object and refuses other values; the save itself is OpenRegister's)
 
 - GIVEN a bookkeeper who adds kostendrager "Product A"
 - WHEN it is saved
@@ -370,6 +371,7 @@ cost center, recursive over its descendants, scoped to
 `dimensionType: cost-center`).
 
 #### Scenario: Spend rolls up
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testSpentToDateSumsDebitPostingsOverTheCostCenterAndItsDescendants (phpunit; the aggregation declares the descendant roll-up over parentCode; the engine's summing is not run here)
 
 - GIVEN cost center `110` under `100`, with 500 posted on `110` and 300 on `100`
 - WHEN `spentToDate` of `100` is read
@@ -415,6 +417,7 @@ The migration MUST copy `code` byte-for-byte, so `GLLine.costCenterCode`,
 object sharing a `code` in one administration MUST both survive.
 
 #### Scenario: Same code, two types
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testTheSameCodeIsAcceptedAsACostCenterAndAsACostObject (phpunit; the schema accepts one code under both types; the migration itself is not run here)
 
 - GIVEN cost center `A1` and kostendrager `A1` in one administration
 - WHEN they are migrated

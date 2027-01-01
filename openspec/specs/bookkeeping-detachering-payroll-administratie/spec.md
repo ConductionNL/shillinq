@@ -145,6 +145,7 @@ does not move, and `HrmqCostRateAdapter` resolves it register-scoped.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: humaniq's row is not touched
+@e2e exclude covered by tests/Unit/Repair/RenameCollidingSchemaSlugsTest.php::testTheLookupIsScopedToThisApp (phpunit; the lookup reads before it writes and filters on this app's application id)
 
 - **WHEN** the step looks for rows to rename
 - **THEN** the query is filtered on this app's application id.
@@ -172,12 +173,14 @@ SHALL update those records and SHALL NOT write a second record for a payee.
 The prepared batch SHALL produce the IB47 statement as a downloadable file.
 
 #### Scenario: A freelancer's payments land in the 2026 batch
+@e2e exclude covered by tests/Unit/Service/Ib47/Ib47BatchServiceTest.php::testAFreelancersPaymentsLandInThe2026Batch (phpunit; the batch holds one IB47Record for J. de Boer with EUR 2,000 and the 2025 payment left out; the statement file is checked in tests/Unit/Reporting/Ib47StatementReportGeneratorTest.php)
 
 - **GIVEN** payee J. de Boer marked as an IB47 recipient, with invoices of EUR 1,200 and EUR 800 paid in 2026 and one of EUR 500 paid in 2025
 - **WHEN** a bookkeeper prepares the IB47 batch for 2026
 - **THEN** the batch lists J. de Boer with EUR 2,000 and the statement file names that amount
 
 #### Scenario: A second prepare writes no duplicate
+@e2e exclude covered by tests/Unit/Service/Ib47/Ib47BatchServiceTest.php::testASecondPrepareWritesNoDuplicate (phpunit; the second prepare updates the same record to EUR 2,300 and writes no second one)
 
 - **GIVEN** the 2026 batch was prepared and J. de Boer received a further EUR 300 in December
 - **WHEN** the bookkeeper prepares the 2026 batch again
