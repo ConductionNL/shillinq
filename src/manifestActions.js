@@ -19,6 +19,7 @@ import { openRepeatAppointment } from './utils/appointmentSeriesActions.js'
 import { openMissedDepreciation } from './utils/assetActions.js'
 import { openAuditSampleDraw } from './utils/auditSampleApi.js'
 import { classifyUnmatched, openBankLineMatch } from './utils/bankMatchActions.js'
+import { submitBooking } from './utils/bookingSubmit.js'
 import { openCarryOverCommitments } from './utils/commitmentYearEndApi.js'
 import { openProposeDirectDebit } from './utils/directDebitActions.js'
 import { downloadDirectDebitFile } from './utils/directDebitApi.js'
@@ -86,6 +87,8 @@ import {
 } from './utils/vatSuppletieActions.js'
 
 export const manifestActions = Object.freeze({
+	// bookings-resource-calendar REQ-007: the submit of the BookingsForm page.
+	submitBooking,
 	// The External Connections page's Add integration action leaves for
 	// integriq (adopt-connection-registry).
 	openIntegriqConnections,
