@@ -56,16 +56,13 @@ op over a `concat` of the contributing values.
   SHALL be the JSON-AST `round( (billable / max(1, available)) * 100, 1 )` reading both
   `@aggregate.*` values
 
-#### Scenario: An audit hash is converted to @aggregate + sha256
-@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheEmuHashFoldsTheContributingGlLinesThroughAnAggregateRef (phpunit)
+#### Scenario: An audit hash is produced by a guard, not converted to a calc
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheEmuHashIsNoPerObjectCalculation and tests/Unit/Guard/EmuCalculatorTest.php::testAggregationHashCoversTheLineCountAndTheSector (phpunit)
 
-- **GIVEN** a calc `Account.emuAggregationHash` declared as the string
-  `"sha256(@aggregation.contributingIds + ':' + @self.esaClassifier + ':' + @params.emuInclusionRule)"`
-- **WHEN** the register is converted per this change
-- **THEN** the owning `Account` schema SHALL declare an `x-openregister-aggregate-refs` that
-  folds the contributing GLLine set
-- **AND** the `emuAggregationHash` calc SHALL set `materialise: true` and its `expression`
-  SHALL be the JSON-AST `{ "sha256": [ { "concat": [ … ] } ] }`
+- **GIVEN** the audit hash `Account.emuAggregationHash`, which needs `sha256`
+- **WHEN** the register is read
+- **THEN** the `Account` schema SHALL keep the read-only `emuAggregationHash` property and declare no calc or aggregate-ref for it
+- **AND** `EmuCalculator::aggregationHash` SHALL produce the SHA-256 of the contributing line count, a colon and the `esaClassifier`
 
 ### Requirement: Structured multi-schema folds SHALL remain ADR-031 guard exceptions
 

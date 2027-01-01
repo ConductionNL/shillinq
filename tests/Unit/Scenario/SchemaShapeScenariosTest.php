@@ -667,18 +667,62 @@ class SchemaShapeScenariosTest extends TestCase
     }
 
     /**
-     * Scenario: An audit hash is converted to aggregate + sha256.
+     * Scenario: An audit hash is produced by a guard, not by a per-object calculation.
      *
      * @return void
      */
-    public function testTheEmuHashFoldsTheContributingGlLinesThroughAnAggregateRef(): void
+    public function testTheEmuHashIsNoPerObjectCalculation(): void
     {
         $account = $this->rawSchema(slug: 'Account');
 
-        $this->assertSame(expected: 'GLLine', actual: $account['x-openregister-aggregate-refs']['emuContributors']['schema']);
+        $this->assertArrayHasKey(key: 'emuAggregationHash', array: $account['properties']);
+        $this->assertArrayNotHasKey(key: 'emuAggregationHash', array: $account['x-openregister-calculations']);
+        $this->assertArrayNotHasKey(key: 'x-openregister-aggregate-refs', array: $account);
+    }
 
-        $calc = $account['x-openregister-calculations']['emuAggregationHash'];
-        $this->assertTrue(condition: $calc['materialise']);
-        $this->assertSame(expected: ['sha256'], actual: array_keys($calc['expression']));
+    /**
+     * Scenario: An evaluator-unsupported function disqualifies a per-object calc.
+     *
+     * @return void
+     */
+    public function testNoPerObjectCalculationUsesAnEvaluatorUnsupportedFunction(): void
+    {
+        $used = [];
+        foreach ($this->rawSchemas() as $slug => $schema) {
+            foreach (($schema['x-openregister-calculations'] ?? []) as $name => $calc) {
+                foreach (self::functionsIn(node: $calc['expression'] ?? null) as $function) {
+                    if (in_array(needle: $function, haystack: ['sha256', 'lookup'], strict: true) === true) {
+                        $used[] = "$slug.$name uses $function";
+                    }
+                }
+            }
+        }
+
+        $this->assertSame(expected: [], actual: $used, message: 'a calc needs a guard service or an aggregation');
+    }
+
+    /**
+     * Every operator key used anywhere in a JSON-AST expression.
+     *
+     * @param mixed $node The expression or a part of it.
+     *
+     * @return array<int,string>
+     */
+    private static function functionsIn(mixed $node): array
+    {
+        if (is_array(value: $node) === false) {
+            return [];
+        }
+
+        $found = [];
+        foreach ($node as $key => $child) {
+            if (is_string(value: $key) === true) {
+                $found[] = $key;
+            }
+
+            $found = array_merge($found, self::functionsIn(node: $child));
+        }
+
+        return $found;
     }
 }

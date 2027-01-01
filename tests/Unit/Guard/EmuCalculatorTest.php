@@ -270,4 +270,20 @@ class EmuCalculatorTest extends TestCase {
 
 	}//end testFlatEsaClassifierOnLineIsAlsoRead()
 
+	/**
+	 * The audit hash is the SHA-256 of the contributing line count and the sector, and changes with either.
+	 *
+	 * @return void
+	 */
+	public function testAggregationHashCoversTheLineCountAndTheSector(): void {
+		$lines = [['debit' => 1.0], ['debit' => 2.0], ['debit' => 3.0]];
+
+		$hash = $this->calculator->aggregationHash(glLines: $lines, esaClassifier: 'S.1313');
+
+		self::assertSame(hash('sha256', '3:S.1313'), $hash);
+		self::assertSame($hash, $this->calculator->aggregationHash(glLines: $lines, esaClassifier: 'S.1313'));
+		self::assertNotSame($hash, $this->calculator->aggregationHash(glLines: array_slice($lines, 0, 2), esaClassifier: 'S.1313'));
+		self::assertNotSame($hash, $this->calculator->aggregationHash(glLines: $lines, esaClassifier: 'S.11'));
+	}//end testAggregationHashCoversTheLineCountAndTheSector()
+
 }//end class
