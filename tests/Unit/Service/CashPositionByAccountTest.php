@@ -67,6 +67,8 @@ final class CashPositionByAccountTest extends TestCase {
 	 * Scenario: a controller reads the combined cash position; the kas counts on the other line.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-treasury-ihb/spec.md#scenario-a-liquid-account-without-a-bank-account-still-counts
 	 */
 	public function testPerAccountAndCombined(): void {
 		$calculator = new FinancialSeriesCalculator();
@@ -95,6 +97,31 @@ final class CashPositionByAccountTest extends TestCase {
 		);
 
 	}//end testPerAccountAndCombined()
+
+	/**
+	 * Scenario: the cash per bank account lists ING and Rabobank with their ledger balance and bank balance date.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-treasury-ihb/spec.md#scenario-a-controller-reads-the-combined-cash-position
+	 */
+	public function testEachBankAccountShowsItsBalanceAndDate(): void {
+		$bankAccounts = [
+			['id' => 'ba-ing', 'accountName' => 'ING', 'iban' => 'NL20INGB0001234567', 'ledgerAccountNumber' => '1100'],
+			['id' => 'ba-rabo', 'accountName' => 'Rabobank', 'iban' => 'NL91RABO0123456789', 'ledgerAccountNumber' => '1110'],
+		];
+		$statements = [
+			['bankAccountIban' => 'NL20INGB0001234567', 'statementDate' => '2026-09-28T06:00:00Z', 'closingBalance' => 84300],
+			['bankAccountIban' => 'NL91RABO0123456789', 'statementDate' => '2026-09-27T06:00:00Z', 'closingBalance' => 250000],
+		];
+
+		$result = (new FinancialSeriesCalculator())->cashPositionByAccount(data: self::data(), bankAccounts: $bankAccounts, statements: $statements);
+
+		self::assertSame(['ING', 'Rabobank'], array_column($result['accounts'], 'accountName'));
+		self::assertSame([84300.0, 250000.0], array_column($result['accounts'], 'ledgerBalance'));
+		self::assertSame(['2026-09-28T06:00:00Z', '2026-09-27T06:00:00Z'], array_column($result['accounts'], 'bankBalanceDate'));
+		self::assertSame(334800.0, $result['total']);
+	}//end testEachBankAccountShowsItsBalanceAndDate()
 
 	/**
 	 * A caller outside the administration gets a masked 404 and nothing is read.
