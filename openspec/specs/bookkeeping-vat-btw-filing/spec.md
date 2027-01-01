@@ -281,6 +281,7 @@ Statutory basis: Wet OB 1968 art. 37a (opgaaf intracommunautaire
 prestaties).
 
 #### Scenario: An ICP statement aggregates EU customers automatically
+@e2e exclude covered by tests/Unit/Service/Icp/IcpStatementPreparerTest.php::testPreparingTheThirdQuarterWritesTwoLinesAndReconciles (phpunit): preparing 2026-Q3 writes one draft statement with one line per buyer, a Belgian and a German customer, each with the summed net amount of its invoices
 
 - **GIVEN** the AR sub-ledger (T2) contains invoices to a Belgian
   customer (`vatNumber: "BE0123456789"`) and a German customer
@@ -291,6 +292,7 @@ prestaties).
   in the period.
 
 #### Scenario: A domestic invoice does not appear in ICP
+@e2e exclude covered in part by tests/Unit/Service/Icp/IcpInvoiceSuppliesTest.php::testDraftsDomesticReverseChargeAndStandardInvoicesAreLeftOut (phpunit): an invoice on the standard rate or under the reverse charge is not an intra-community supply and gives no line; the decision follows the invoice's VAT category, not the buyer's `NL` VAT number prefix, which is not asserted
 
 - **GIVEN** an invoice to a Dutch customer (`vatNumber: "NL...B01"`)
 - **WHEN** the same Q1 ICP statement is generated
