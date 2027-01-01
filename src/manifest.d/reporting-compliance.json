@@ -19,18 +19,20 @@
 			"route": "/reporting-compliance",
 			"type": "links",
 			"title": "Reporting & Compliance",
-			"_note": "declarative-pages-g12 (shillinq#5506): the report VIEW cards are declared here, one per former reportViews.js entry, grouped by the same categories. Work in progress on this branch: the generate-kind reports of the server catalogue (GET /api/reporting/types, format picker and GenerateReportDialog) become one registered widget in a follow-up commit; until then this branch cannot generate a report from the page.",
+			"_note": "declarative-pages-g12 (shillinq#5506): the report VIEW cards are declared here, one per former reportViews.js entry, grouped by the same categories. Work in progress on this branch: each report of ReportCatalogue::all() is a card that opens GeneratedReportsIndex with ?generate=<id>, where GenerateReportDialog offers its formats and posts /api/reporting/generate as before (next commit); a parity test keeps these cards equal to the catalogue.",
 			"config": {
 				"register": "shillinq",
 				"icon": "FileChartOutline",
 				"description": "Every report, grouped by kind. Open a report view, or see the reports generated earlier.",
 				"categories": {
 					"generated": "Generated reports",
-					"operational": "Operationele overzichten",
-					"compliance": "Compliance, audit & dossiers",
-					"statements": "Jaarrekening & consolidatie",
-					"public-sector": "Overheidsrapportages",
 					"tax": "Belastingrapportages",
+					"statements": "Jaarrekening & consolidatie",
+					"ledger": "Grootboek & saldi",
+					"audit-file": "Auditbestanden & e-facturatie",
+					"public-sector": "Overheidsrapportages",
+					"compliance": "Compliance, audit & dossiers",
+					"operational": "Operationele overzichten",
 					"sbr": "SBR / XBRL",
 					"sustainability": "Sustainability (CSRD/ESRS)",
 					"frameworks": "Standards & frameworks (IFRS/RJ)"
@@ -42,6 +44,237 @@
 						"icon": "FileDownloadOutline",
 						"category": "generated",
 						"route": "GeneratedReportsIndex"
+					},
+					{
+						"id": "vat-return",
+						"label": "BTW-aangifte",
+						"description": "Periodieke btw-aangifte (Digipoort/XBRL).",
+						"icon": "FileChartOutline",
+						"category": "tax",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "vat-return"
+						}
+					},
+					{
+						"id": "ib47",
+						"label": "IB47-opgaaf",
+						"description": "Jaarlijkse opgaaf van betalingen aan derden (IB47), uit de voorbereide IB47-batch.",
+						"icon": "FileChartOutline",
+						"category": "tax",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "ib47"
+						}
+					},
+					{
+						"id": "cbc-report",
+						"label": "Landenrapport (CbC)",
+						"description": "Country-by-country-rapport in OECD CbC XML v2.0, gemaakt vanaf het rapport zelf.",
+						"icon": "FileChartOutline",
+						"category": "tax",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "cbc-report"
+						}
+					},
+					{
+						"id": "globe-information-return",
+						"label": "GloBE-informatieaangifte (GIR)",
+						"description": "GloBE-informatieaangifte in OECD GIR XML (januari 2025), gemaakt vanaf de minimumbelastingaangifte zelf.",
+						"icon": "FileChartOutline",
+						"category": "tax",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "globe-information-return"
+						}
+					},
+					{
+						"id": "icp-opgaaf",
+						"label": "ICP-opgaaf",
+						"description": "Opgaaf intracommunautaire prestaties.",
+						"icon": "FileChartOutline",
+						"category": "tax",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "icp-opgaaf"
+						}
+					},
+					{
+						"id": "ib-aangifte",
+						"label": "IB-aangifte (winst)",
+						"description": "Inkomstenbelasting winstaangifte ZZP.",
+						"icon": "FileChartOutline",
+						"category": "tax",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "ib-aangifte"
+						}
+					},
+					{
+						"id": "vpb-aangifte",
+						"label": "Vpb-aangifte",
+						"description": "Vennootschapsbelasting aangifte met fiscale balans.",
+						"icon": "FileChartOutline",
+						"category": "tax",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "vpb-aangifte"
+						}
+					},
+					{
+						"id": "annual-accounts",
+						"label": "Jaarrekening",
+						"description": "Titel 9 BW2 jaarrekening (balans, W&V, toelichting).",
+						"icon": "FileChartOutline",
+						"category": "statements",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "annual-accounts"
+						}
+					},
+					{
+						"id": "balance-sheet",
+						"label": "Balans",
+						"description": "Balans per peildatum.",
+						"icon": "FileChartOutline",
+						"category": "statements",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "balance-sheet"
+						}
+					},
+					{
+						"id": "profit-loss",
+						"label": "Winst- en verliesrekening",
+						"description": "Resultatenrekening over de periode.",
+						"icon": "FileChartOutline",
+						"category": "statements",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "profit-loss"
+						}
+					},
+					{
+						"id": "sbr-xbrl",
+						"label": "SBR/XBRL-deponering",
+						"description": "SBR-jaarrekening in XBRL (KvK/Belastingdienst).",
+						"icon": "FileChartOutline",
+						"category": "statements",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "sbr-xbrl"
+						}
+					},
+					{
+						"id": "trial-balance",
+						"label": "Proef- en saldibalans",
+						"description": "Saldibalans van alle grootboekrekeningen.",
+						"icon": "FileChartOutline",
+						"category": "ledger",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "trial-balance"
+						}
+					},
+					{
+						"id": "general-ledger",
+						"label": "Grootboekkaarten",
+						"description": "Grootboekmutaties per rekening.",
+						"icon": "FileChartOutline",
+						"category": "ledger",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "general-ledger"
+						}
+					},
+					{
+						"id": "saft",
+						"label": "SAF-T auditbestand",
+						"description": "OECD SAF-T fiscaal auditbestand.",
+						"icon": "FileChartOutline",
+						"category": "audit-file",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "saft"
+						}
+					},
+					{
+						"id": "xaf",
+						"label": "XAF auditbestand (Auditfile Financieel)",
+						"description": "Nederlands Auditfile Financieel (XAF 3.2, Belastingdienst/XBRL Nederland).",
+						"icon": "FileChartOutline",
+						"category": "audit-file",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "xaf"
+						}
+					},
+					{
+						"id": "iv3",
+						"label": "IV3-rapportage",
+						"description": "Informatie voor derden (CBS).",
+						"icon": "FileChartOutline",
+						"category": "public-sector",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "iv3"
+						}
+					},
+					{
+						"id": "subject-costs-per-type",
+						"label": "Zaakkosten per zaaktype",
+						"description": "Kosten van de uren op zaken per zaaktype, per maand, kwartaal of jaar.",
+						"icon": "FileChartOutline",
+						"category": "public-sector",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "subject-costs-per-type"
+						}
+					},
+					{
+						"id": "bbv-jaarstukken",
+						"label": "BBV-jaarstukken",
+						"description": "BBV programmaverantwoording & jaarstukken.",
+						"icon": "FileChartOutline",
+						"category": "public-sector",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "bbv-jaarstukken"
+						}
+					},
+					{
+						"id": "rule-audit",
+						"label": "Compliance-auditrapport",
+						"description": "Resultaat van de regelmotor (shillinq:rules:audit): afdwingbare regels, overtredingen, dekking.",
+						"icon": "FileChartOutline",
+						"category": "compliance",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "rule-audit"
+						}
+					},
+					{
+						"id": "audit-trail",
+						"label": "Audit trail",
+						"description": "Onveranderlijke mutatie-audittrail over de periode.",
+						"icon": "FileChartOutline",
+						"category": "compliance",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "audit-trail"
+						}
+					},
+					{
+						"id": "management-letter",
+						"label": "Management letter",
+						"description": "Management letter / bevindingenrapport.",
+						"icon": "FileChartOutline",
+						"category": "compliance",
+						"route": "GeneratedReportsIndex",
+						"query": {
+							"generate": "management-letter"
+						}
 					},
 					{
 						"id": "APAging",
