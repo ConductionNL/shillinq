@@ -28,6 +28,7 @@ use OCA\Shillinq\Lifecycle\ConsolidationGuard;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,6 +37,9 @@ use RuntimeException;
  * Proves canClosePeriod() refuses every period that still has an unapproved elimination.
  */
 #[CoversClass(ConsolidationGuard::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class ConsolidationGuardClosePeriodTest extends TestCase
 {
     /**

@@ -28,12 +28,17 @@ use OCA\Shillinq\Kernel\Exception\Ib47RefusedException;
 use OCA\Shillinq\Service\Ib47\Ib47BatchService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests which payments count, one record per payee and year, and what is left out as incomplete.
  */
 #[CoversClass(Ib47BatchService::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\Ib47RefusedException::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class Ib47BatchServiceCoverageTest extends TestCase {
 
 	/**

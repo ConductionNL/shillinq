@@ -33,6 +33,7 @@ use OCA\Shillinq\Service\UsageRatingCalculator;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,6 +42,10 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(MeterReadingRating::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterLocation::class)]
+#[UsesClass(\OCA\Shillinq\Service\UsageRatingCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class MeterReadingRatingTest extends TestCase {
 
 	/**
