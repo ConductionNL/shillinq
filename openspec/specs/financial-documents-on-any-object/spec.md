@@ -95,6 +95,7 @@ card as the payment request panel does.
 @e2e tests/e2e/financial-documents-on-any-object.spec.ts
 
 #### Scenario: An act the caller does not hold is not offered and is refused
+@e2e exclude covered in part by tests/Unit/Service/FinancialDocumentGuardTest.php::testACallerWithoutTheActionIsForbidden (phpunit): a caller without an action is refused with 403 and the message names the action. Not asserted: that the Issue invoice button is hidden in the panel, which is a screen
 
 - GIVEN a user without `invoice.issue`
 - WHEN the panel opens, and when the user posts an invoice to the leaf anyway
