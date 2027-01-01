@@ -45,9 +45,8 @@ async function dismissWizard(page) {
 }
 
 // The 6 cluster landing pages, per design.md §2/§3. Reporting & Compliance
-// reuses the pre-existing ReportingComplianceOverview page/test-ids
-// (data-testid="reporting-overview*") rather than the shared
-// "<cluster>-overview" convention the 5 new pages use.
+// is a declared links page (data-testid="cn-link-cards-page") rather than the
+// shared "<cluster>-overview" convention the 5 new pages use.
 const CLUSTERS = [
 	{
 		id: 'Bookkeeping',
@@ -180,7 +179,7 @@ test.describe('nav-six-clusters — Dashboard + 6 domain clusters (REQ-NAVC-001.
 		await page.waitForLoadState('domcontentloaded')
 		await dismissWizard(page)
 
-		const root = page.locator('[data-testid="reporting-overview"]')
+		const root = page.locator('[data-testid="cn-link-cards-page"]')
 		const deployed = await becomesVisible(root)
 		test.skip(
 			!deployed,
@@ -189,7 +188,7 @@ test.describe('nav-six-clusters — Dashboard + 6 domain clusters (REQ-NAVC-001.
 
 		await expect(root).toBeVisible()
 		await expect(
-			page.locator('[data-testid="reporting-overview-title"]'),
+			page.locator('[data-testid="cn-link-card"]').first(),
 		).toBeVisible()
 	})
 
