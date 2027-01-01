@@ -2,17 +2,15 @@
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
- * The three-way match list and exception panel name every match status,
+ * The three-way match list and detail page name every match status,
  * including a delivery outside the date tolerance.
  *
  * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
-import ThreeWayMatchExceptionPanel, {
-	EXCEPTION_STATUSES,
-} from '../../src/components/three-way-match/ThreeWayMatchExceptionPanel.vue'
 import ThreeWayMatchIndex from '../../src/components/three-way-match/ThreeWayMatchIndex.vue'
+import fragment from '../../src/manifest.d/bookkeeping-purchase-order-3way-08-exception-workflow.json'
 
 const vm = { t: (app, text) => text }
 
@@ -31,13 +29,10 @@ describe('three-way match status labels', () => {
 		).toBe('Delivery date exception')
 	})
 
-	it('treats the delivery date exception as an exception in the panel', () => {
-		expect(EXCEPTION_STATUSES).toContain('exception_date')
-		expect(
-			ThreeWayMatchExceptionPanel.methods.statusLabel.call(
-				vm,
-				'exception_date',
-			),
-		).toBe('Delivery date exception')
+	it('names the delivery date exception in the detail page status pill', () => {
+		const pill = fragment.pages[0].config.statusPill
+		expect(pill.field).toBe('matchStatus')
+		expect(pill.labels.exception_date).toBe('Delivery date exception')
+		expect(pill.colorMap.exception_date).toBe('warning')
 	})
 })
