@@ -2999,7 +2999,7 @@
 					"_fragment": "bookkeeping-period-close",
 					"id": "PeriodCloseDetail",
 					"route": "/bookkeeping/period-close/:id",
-					"type": "custom",
+					"type": "detail",
 					"title": "Period Close"
 				},
 				{
