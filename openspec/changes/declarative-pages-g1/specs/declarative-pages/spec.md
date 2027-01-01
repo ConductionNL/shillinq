@@ -15,9 +15,3 @@ The appointment detail page MUST be declared in the manifest as a `type: "detail
 - **GIVEN** a booking whose history first page is full
 - **WHEN** the reader chooses Load more
 - **THEN** the next page is read from the bookings endpoint with `limit` and `offset` and appended, and a failed read shows the server's message
-
-#### Scenario: An unknown or hidden booking
-
-- **GIVEN** a booking id that does not exist or that the reader may not see
-- **WHEN** the page loads
-- **THEN** the shared not-found state renders
