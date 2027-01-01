@@ -79,12 +79,32 @@ abstract class ServerWriteGrantGuard implements LifecycleGuardInterface {
 	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.3
 	 */
 	public function check(array $object, string $action, string $userId): GuardResult {
+		$refusal = $this->refusalBeforeGrant(object: $object);
+		if ($refusal !== null) {
+			return GuardResult::deny($refusal);
+		}
+
 		if ($this->savedUnderGrant(object: $object, purpose: static::PURPOSE) === true) {
 			return GuardResult::allow();
 		}
 
 		return GuardResult::deny(static::MESSAGE);
 	}//end check()
+
+	/**
+	 * A refusal that applies before the grant is looked at, or null for none.
+	 *
+	 * A subclass overrides this to refuse on a fact about the object itself.
+	 *
+	 * @param array<string, mixed> $object The object as it would be saved.
+	 *
+	 * @return string|null The refusal.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Overridden by subclasses.
+	 */
+	protected function refusalBeforeGrant(array $object): string|null {
+		return null;
+	}//end refusalBeforeGrant()
 
 	/**
 	 * Whether the object is being saved under the given grant: the grant is

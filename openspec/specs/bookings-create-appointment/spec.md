@@ -60,6 +60,8 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `owner`, `auditTrail`, 
 - **WHEN** a POST request creates `{appointmentId: "apt-001", startTime: "2026-05-22T10:00:00Z", endTime: "2026-05-22T10:30:00Z", serviceId: "svc-001", resourceId: "res-001", customerId: "cust-001", status: "pending_confirmation"}`
 - **THEN** the appointment MUST be persisted with all required fields
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAMinimalAppointmentCarryingOnlyItsRequiredFieldsPasses (phpunit)
+
 #### Scenario: Validator rejects an invalid status enum
 
 - **GIVEN** the Appointment schema

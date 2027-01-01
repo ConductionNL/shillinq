@@ -362,7 +362,9 @@ export default {
 
 		todayIso() {
 			const today = new Date()
-			return today.toISOString().substring(0, 10)
+			const month = String(today.getMonth() + 1).padStart(2, '0')
+			const day = String(today.getDate()).padStart(2, '0')
+			return `${today.getFullYear()}-${month}-${day}`
 		},
 
 		stepLabel() {
