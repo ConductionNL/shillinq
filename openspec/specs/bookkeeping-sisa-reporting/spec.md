@@ -348,6 +348,7 @@ tracking.
 - **WHEN** the object moves from one lifecycle state to another
 - **THEN** OpenRegister's audit service SHALL record the transition
 - **AND** shillinq SHALL NOT write an app-local audit entry for it
+<!-- @e2e exclude covered by tests/Unit/Settings/SisaLifecycleAuditTrailTest.php::testATransitionIsAuditedByOpenRegister and ::testShillinqWritesNoAppLocalAuditEntryForThem (phpunit) — APTransaction, ARInvoice, JournalEntry and AuditDocument each declare lifecycle transitions with OpenRegister's audit trail switched on, and no class under lib/ writes an audit entry naming one of them -->
 
 ## Dependencies
 
