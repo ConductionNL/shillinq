@@ -188,23 +188,37 @@
 				</a>
 			</template>
 		</CnDataTable>
+
+		<GenerateReportDialog
+			v-if="generateReport"
+			:report="generateReport"
+			:format="(generateReport.formats || [])[0]"
+			:administrationOptions="generateAdministrationOptions"
+			:defaultAdministrationId="activeAdministrationId"
+			@close="closeGenerate"
+			@generated="onGenerated" />
 	</div>
 </template>
 
 <script>
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { showError } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import GenerateReportDialog from '../../modals/GenerateReportDialog.vue'
 import {
 	administrationLabel,
+	administrationOptions as administrationChoices,
 	fetchAdministrationContext,
 } from '../../utils/administrationContext.js'
+import { reportToGenerate } from '../../utils/reportToGenerate.js'
 
 export default {
 	name: 'GeneratedReportsIndex',
 	components: {
 		CnDataTable,
+		GenerateReportDialog,
 	},
 
 	data() {
@@ -217,6 +231,9 @@ export default {
 			categoryFilter: '',
 			periodFilter: '',
 			administrationFilter: '',
+			generateReport: null,
+			generateAdministrationOptions: [],
+			activeAdministrationId: '',
 		}
 	},
 
@@ -305,6 +322,7 @@ export default {
 	async created() {
 		await this.loadAdministrationContext()
 		await this.loadGenerated()
+		await this.openGenerateFromLink()
 	},
 
 	methods: {
@@ -348,9 +366,54 @@ export default {
 					names[a.administrationId] = administrationLabel(a)
 				}
 				this.administrationNames = names
+				this.generateAdministrationOptions = administrationChoices(context)
+				this.activeAdministrationId = context?.activeAdministrationId || ''
 			} catch (e) {
 				this.administrationNames = {}
+				this.generateAdministrationOptions = []
 			}
+		},
+
+		/**
+		 * Opens the Generate dialog for the report a `?generate=<id>` link names,
+		 * the link each catalogue card on the Reporting & Compliance page carries.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+		 */
+		async openGenerateFromLink() {
+			try {
+				this.generateReport = await reportToGenerate(
+					this.$route?.query?.generate,
+				)
+			} catch (e) {
+				this.generateReport = null
+				showError(this.t('shillinq', 'Failed to load the report catalogue'))
+			}
+		},
+
+		/**
+		 * Closes the Generate dialog and drops `?generate` from the address, so a reload does not reopen it.
+		 *
+		 * @return {void}
+		 */
+		closeGenerate() {
+			this.generateReport = null
+			if (this.$route?.query?.generate) {
+				const query = { ...this.$route.query }
+				delete query.generate
+				this.$router.replace({ query })
+			}
+		},
+
+		/**
+		 * The report was generated: close the dialog and show the new row.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async onGenerated() {
+			this.closeGenerate()
+			await this.loadGenerated()
 		},
 
 		downloadUrl(row) {
