@@ -13,7 +13,7 @@ A contract SHALL be stored only through the OpenRegister object API on the `Cont
 
 ### Requirement: REQ-CLM-011 Signature collection is delegated to the e-signature source
 
-The move of a contract from `awaiting-signature` to `signed` SHALL consume an integration source named `e-signature`. The provider (for example DocuSign, ValidSign or the native Nextcloud PDF signing) is a separate row of the integration and not a class of the app. The app SHALL NOT write a client for a signature provider. A contract SHALL enter `signed` only through the lifecycle.
+The lifecycle of REQ-CLM-002 SHALL gain two states between `draft` and `active`: `awaiting-signature` and `signed`, and `signed` SHALL move to `active` at the start date. The move from `awaiting-signature` to `signed` SHALL consume an integration source named `e-signature`. The provider (for example DocuSign, ValidSign or the native Nextcloud PDF signing) is a separate row of the integration and not a class of the app. The app SHALL NOT write a client for a signature provider. A contract SHALL enter `signed` only through the lifecycle.
 
 #### Scenario: A direct write to the signed state is rejected
 
@@ -36,16 +36,16 @@ The move of a contract from `awaiting-signature` to `signed` SHALL consume an in
 
 ### Requirement: REQ-CLM-012 A renewal policy decides what the end date does
 
-A `Contract` SHALL carry a `renewalPolicy` (for example `tacit` or `manual`) and a `noticePeriodDays`. A contract with a tacit renewal policy SHALL enter `pending-renewal` when the notice period starts, and SHALL notify its owner and the procurement management group at the notice start, 30 days before the end, 7 days before and on the last day. When the end date passes without a renewal, exactly one `renewal.window-missed` notification SHALL go to the owner and the procurement management group, and for a tacit policy to the compliance officer group too. Both are declared with `x-openregister-notifications`, and the app SHALL NOT write a notification service. The Dutch background is the Wet van Dam on tacit renewal.
+A `Contract` SHALL carry a `renewalPolicy` (for example `tacit` or `manual`) and a `noticePeriodDays`. A contract with a tacit renewal policy SHALL enter `expiring` (the renewal decision window of REQ-CLM-002) when the notice period starts, and SHALL notify its owner and the procurement management group at the notice start, 30 days before the end, 7 days before and on the last day. When the end date passes without a renewal, exactly one `renewal.window-missed` notification SHALL go to the owner and the procurement management group, and for a tacit policy to the compliance officer group too. Both are declared with `x-openregister-notifications`, and the app SHALL NOT write a notification service. The Dutch background is the Wet van Dam on tacit renewal.
 
 #### Scenario: A tacit contract enters renewal and is warned three times
 
 - **GIVEN** a contract with `renewalPolicy: "tacit"`, an end date of 2026-12-31 and `noticePeriodDays: 60`
 - **WHEN** the date reaches 2026-11-01
-- **THEN** the contract moves to `pending-renewal`, and three further notifications fire before 2026-12-31
+- **THEN** the contract moves to `expiring`, and three further notifications fire before 2026-12-31
 
 #### Scenario: A missed renewal window notifies once
 
-- **GIVEN** a contract in `pending-renewal` with the end date 2026-12-31
+- **GIVEN** a contract in `expiring` with the end date 2026-12-31
 - **WHEN** the date becomes 2027-01-01 and no renewal has happened
 - **THEN** exactly one `renewal.window-missed` notification is sent, and the engine's idempotency prevents a second

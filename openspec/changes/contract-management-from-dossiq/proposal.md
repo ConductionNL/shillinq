@@ -20,6 +20,10 @@ Shillinq's existing requirements keep their ids (REQ-CLM-001 to REQ-CLM-009). Re
 | A dashboard widget reads aggregations directly | covered | REQ-CLM-006 and REQ-CLM-008 declare the aggregations and pages; the expiring-soon widget is REQ-CLM-008's "Expiring-soon filter" |
 | The renewals page lists pending-renewal contracts | covered | REQ-CLM-008, "Expiring-soon filter surfaces contracts in the decision window" |
 
+## State model: open for review
+
+Dossiq's `pending-renewal` is Shillinq's `expiring` (the renewal decision window), so no state is added for it. Dossiq's `awaiting-signature` and `signed` do not exist in Shillinq's lifecycle; REQ-CLM-011 adds them between `draft` and `active`. That is a change to REQ-CLM-002's state list and is the one decision in this slice a reviewer should confirm; the alternative is to keep signing outside the contract lifecycle and drop the two signature scenarios.
+
 The "route" of Dossiq's signature step is an endorsement route that Shillinq does not have; the adopted scenario states only the part Shillinq has, the signed event from the e-signature source.
 
 ## Later slices
