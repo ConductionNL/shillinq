@@ -41,6 +41,7 @@ violations are logged. Balance enforcement SHALL be preserved (delegated to the
 existing `BalanceGuard`).
 
 #### Scenario: issuing a non-compliant invoice is blocked
+@e2e exclude covered by tests/Unit/Lifecycle/RuleComplianceGuardIssueControlsTest.php::testAnInvoiceWhoseTotalDoesNotAddUpIsNotIssued (phpunit): an ARInvoice whose grossAmount is not netAmount + vatAmount makes RuleComplianceGuard::validateInvoice return false and logs the mandatory rule en16931-br-co-15, which the same invoice with a matching total does not break
 
 - **WHEN** an `ARInvoice` whose total-with-VAT ≠ net + VAT is transitioned `draft → issued`
 - **THEN** `RuleComplianceGuard::validateInvoice` returns false and the transition is denied
