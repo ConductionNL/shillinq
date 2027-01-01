@@ -274,6 +274,7 @@ Five manifest entries MUST be added for ENSIA navigation.
 The app SHALL create the findings from the answers when a cycle moves to peer review, and SHALL render the college statement when it moves to college approval.
 
 #### Scenario: A process owner moves the cycle forward
+@e2e exclude covered by tests/Unit/Service/PublicSector/EnsiaCycleStepsTest.php::testTwoQuestionsAnsweredNoGiveTwoFindings and ::testTheStatementIsStoredOnTheCycle (phpunit; two questions answered no give two findings of the cycle with a valid payload each, and moving to college approval stores the statement file; the move itself is the register's lifecycle and is not run here)
 
 - GIVEN a cycle with two questions answered no
 - WHEN the process owner moves it to peer review
@@ -285,6 +286,7 @@ The app SHALL create the findings from the answers when a cycle moves to peer re
 The app SHALL produce the ENSIA XML when a cycle is submitted and SHALL let the process owner download it.
 
 #### Scenario: A process owner downloads the XML
+@e2e exclude covered by tests/Unit/Service/PublicSector/EnsiaCycleStepsTest.php::testSubmittingStoresTheXml and ::testTheStoredFilesAreDownloads (phpunit; submitting stores the XML of the cycle and the stored file comes back as a text/xml download named for the cycle; the download button is not clicked here)
 
 - GIVEN a cycle approved by the college
 - WHEN the process owner submits it and chooses download
