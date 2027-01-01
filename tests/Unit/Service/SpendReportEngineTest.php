@@ -180,6 +180,25 @@ final class SpendReportEngineTest extends TestCase {
 	}//end testShutGateRefusesGlViewsBeforeRendering()
 
 	/**
+	 * A proof stored under another contract version does not open the gate.
+	 *
+	 * @return void
+	 */
+	public function testAProofFromASupersededContractVersionDoesNotCount(): void {
+		$engine = $this->engine(gate: 'v0');
+
+		try {
+			$engine->spendByCategory(administrationId: 'ADM-1');
+			$this->fail('spendByCategory answered on a proof from another contract version');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('backfill is not proven complete', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->asked);
+
+	}//end testAProofFromASupersededContractVersionDoesNotCount()
+
+	/**
 	 * The supplier view reads APTransaction, which has the administration, so the gate does not stop it.
 	 *
 	 * @return void
