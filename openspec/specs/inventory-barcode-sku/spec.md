@@ -138,6 +138,7 @@ per `adr-000-data-model.md`'s top-of-file note.
 - **THEN** the response MUST embed the resolved `InventoryItem` object.
 
 #### Scenario: Barcode with unknown productSku fails relation guard
+@e2e exclude covered in part by tests/Unit/Scenario/BarcodeAcceptanceScenariosTest.php::testBarcodeNamesItsParentProductAsARequiredReference (phpunit): the schema requires productId and names the register that resolves it, so a barcode cannot be saved without a product reference; the save-time check that the product exists runs in OpenRegister and is not run, and the spec's productSku is a read-only alias of productId
 
 - **GIVEN** a `Barcode` referencing `productSku: "NONEXISTENT"`
 - **WHEN** the object is saved
