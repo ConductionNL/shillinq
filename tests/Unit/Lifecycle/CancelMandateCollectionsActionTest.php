@@ -45,14 +45,32 @@ final class CancelMandateCollectionsActionTest extends TestCase {
 	}//end collection()
 
 	/**
-	 * Every future scheduled collection of the mandate is cancelled; others are left alone.
+	 * The ids the action saved, with the status each was saved under.
 	 *
-	 * @return void
+	 * @param InMemoryObjectServiceStub $store The store the action wrote to.
+	 *
+	 * @return array<string, string>
 	 */
-	public function testOnlyTheFutureScheduledCollectionsOfTheMandateAreCancelled(): void {
+	private static function savedStatuses(InMemoryObjectServiceStub $store): array {
+		$saved = [];
+		foreach ($store->saved as $write) {
+			$saved[$write['object']['id']] = $write['object']['status'];
+		}
+
+		return $saved;
+
+	}//end savedStatuses()
+
+	/**
+	 * The store holding one mandate's future, past and submitted collections and another mandate's.
+	 *
+	 * @return InMemoryObjectServiceStub
+	 */
+	private static function store(): InMemoryObjectServiceStub {
 		$future = (new DateTimeImmutable('+30 days'))->format('Y-m-d');
 		$past = (new DateTimeImmutable('-30 days'))->format('Y-m-d');
-		$store = new InMemoryObjectServiceStub(
+
+		return new InMemoryObjectServiceStub(
 			data: [
 				'DirectDebitCollection' => [
 					self::collection(id: 'c-1', mandate: 'm-1', status: 'scheduled', due: $future),
@@ -62,6 +80,16 @@ final class CancelMandateCollectionsActionTest extends TestCase {
 				],
 			]
 		);
+
+	}//end store()
+
+	/**
+	 * Every future scheduled collection of the mandate is cancelled; others are left alone.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheFutureScheduledCollectionsOfTheMandateAreCancelled(): void {
+		$store = self::store();
 		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 		$mandate = ['id' => 'm-1', 'status' => 'cancelled', 'cancellationReason' => 'Customer cancelled'];
 
@@ -70,12 +98,7 @@ final class CancelMandateCollectionsActionTest extends TestCase {
 		);
 
 		$this->assertSame(expected: $mandate, actual: $result);
-		$saved = [];
-		foreach ($store->saved as $write) {
-			$saved[$write['object']['id']] = $write['object']['status'];
-		}
-
-		$this->assertSame(expected: ['c-1' => 'cancelled'], actual: $saved);
+		$this->assertSame(expected: ['c-1' => 'cancelled'], actual: self::savedStatuses(store: $store));
 
 	}//end testOnlyTheFutureScheduledCollectionsOfTheMandateAreCancelled()
 }//end class
