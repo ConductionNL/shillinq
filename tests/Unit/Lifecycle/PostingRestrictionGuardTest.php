@@ -200,6 +200,22 @@ final class PostingRestrictionGuardTest extends TestCase {
 	}//end testABlockedCombinationIsRefusedWithItsReason()
 
 	/**
+	 * The scenario's values: 4600, KP-100 and P-2026-014 are refused with the whole message.
+	 *
+	 * @return void
+	 */
+	public function testTheSportsSubsidyOnTheWrongCostCentreIsRefusedWithTheFullMessage(): void {
+		$line = ['accountNumber' => '4600', 'side' => 'debit', 'amount' => 2500.0, 'costCenterCode' => 'KP-100', 'projectCode' => 'P-2026-014'];
+		$bank = ['accountNumber' => '1000', 'side' => 'credit', 'amount' => 2500.0];
+
+		self::assertSame(
+			'This combination of account, cost centre and project may not be booked: '
+			. 'Sportakkoord-subsidies lopen via Sociaal Domein, niet via bestuursondersteuning',
+			$this->refusal([$line, $bank])
+		);
+	}//end testTheSportsSubsidyOnTheWrongCostCentreIsRefusedWithTheFullMessage()
+
+	/**
 	 * An empty project on the restriction matches any project; a sub-account
 	 * matches the account pattern.
 	 *
