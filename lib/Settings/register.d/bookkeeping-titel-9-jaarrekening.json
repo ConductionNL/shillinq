@@ -398,7 +398,7 @@
       "BalanceSheet": {
         "slug": "BalanceSheet",
         "icon": "ScaleBalance",
-        "version": "0.1.1",
+        "version": "0.2.0",
         "title": "Balance Sheet",
         "description": "Balans conforming to art. 2:373 BW. Activa split into vaste activa (B.I immaterieel, B.II materieel, B.III financieel) and vlottende activa (C.I voorraden, C.II vorderingen, C.III effecten, C.IV liquide middelen); passiva split into A eigen vermogen, B voorzieningen, C langlopende schulden, D kortlopende schulden. Each rubriek carries huidigJaar, vorigJaar (comparatief) and footnote references. GL-to-rubriek mapping is configuration (lib/Settings/seeds/balans-rubriek-mapping.json), not code (design D3).",
         "x-schema-org": "schema:MonetaryAmount",
@@ -461,10 +461,12 @@
             "type": "string",
             "enum": [
               "draft",
-              "final"
+              "final",
+              "published",
+              "archived"
             ],
             "default": "draft",
-            "description": "draft while the parent AnnualReport is draft; final once opgemaakt (design D2).",
+            "description": "draft while the parent AnnualReport is draft; final once opgemaakt (design D2); published once the controller publishes it, after which it is immutable; archived when it is retired.",
             "title": "Status"
           },
           "rubrieken": {
@@ -521,6 +523,197 @@
               }
             },
             "title": "Rubrieken"
+          }
+        },
+        "x-openregister-lifecycle": {
+          "field": "status",
+          "initialState": "draft",
+          "states": {
+            "draft": {
+              "label": "Draft",
+              "description": "Being prepared; the parent annual report is still a draft."
+            },
+            "final": {
+              "label": "Final",
+              "description": "Opgemaakt (design D2); ready to be published."
+            },
+            "published": {
+              "label": "Published",
+              "description": "Published by the controller. Immutable: no field changes, except the move to archived (REQ-FS-003)."
+            },
+            "archived": {
+              "label": "Archived",
+              "description": "Retired after publication."
+            }
+          },
+          "transitions": {
+            "finalise": {
+              "from": "draft",
+              "to": "final",
+              "label": "Finalise balance sheet",
+              "description": "The parent annual report is opgemaakt."
+            },
+            "publish": {
+              "from": "final",
+              "to": "published",
+              "label": "Publish balance sheet",
+              "description": "The controller publishes a final balance sheet."
+            },
+            "archive": {
+              "from": "published",
+              "to": "archived",
+              "label": "Archive balance sheet",
+              "description": "Retire a published balance sheet."
+            }
+          },
+          "validations": {
+            "onUpdate": {
+              "publishedIsImmutable": {
+                "condition": "@current.status == 'published' AND (CHANGED(reportId) OR CHANGED(balanceDate) OR CHANGED(totalAssets) OR CHANGED(totalLiabilities) OR CHANGED(totalEquity) OR CHANGED(isBalanced) OR CHANGED(currency) OR CHANGED(rubrieken) OR (CHANGED(status) AND @proposed.status != 'archived'))",
+                "message": "immutable published statement",
+                "messageNl": "Een gepubliceerde jaarrekening is onveranderlijk."
+              }
+            }
+          }
+        },
+        "x-openregister-validations": {
+          "publishedIsImmutable": {
+            "on": "update",
+            "requiresPrior": true,
+            "severity": "refuse",
+            "condition": {
+              "and": [
+                {
+                  "==": [
+                    {
+                      "var": "$before.status"
+                    },
+                    "published"
+                  ]
+                },
+                {
+                  "or": [
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.reportId"
+                        },
+                        {
+                          "var": "$after.reportId"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.balanceDate"
+                        },
+                        {
+                          "var": "$after.balanceDate"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.totalAssets"
+                        },
+                        {
+                          "var": "$after.totalAssets"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.totalLiabilities"
+                        },
+                        {
+                          "var": "$after.totalLiabilities"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.totalEquity"
+                        },
+                        {
+                          "var": "$after.totalEquity"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.isBalanced"
+                        },
+                        {
+                          "var": "$after.isBalanced"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.currency"
+                        },
+                        {
+                          "var": "$after.currency"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.rubrieken"
+                        },
+                        {
+                          "var": "$after.rubrieken"
+                        }
+                      ]
+                    },
+                    {
+                      "and": [
+                        {
+                          "!=": [
+                            {
+                              "var": "$before.status"
+                            },
+                            {
+                              "var": "$after.status"
+                            }
+                          ]
+                        },
+                        {
+                          "!=": [
+                            {
+                              "var": "$after.status"
+                            },
+                            "archived"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "message": {
+              "en": "immutable published statement",
+              "nl": "Een gepubliceerde jaarrekening is onveranderlijk."
+            },
+            "properties": [
+              "reportId",
+              "balanceDate",
+              "totalAssets",
+              "totalLiabilities",
+              "totalEquity",
+              "isBalanced",
+              "currency",
+              "rubrieken",
+              "status"
+            ]
           }
         },
         "authorization": {

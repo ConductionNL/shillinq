@@ -1,0 +1,14 @@
+{
+  "change": "balance-sheet-published-state",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 4978,
+  "feature_branch": "feature/4978/balance-sheet-published-state",
+  "created": "2027-01-01",
+  "tasks": [
+    { "id": 1, "title": "Align the status enum", "status": "done" },
+    { "id": 2, "title": "Declare lifecycle and immutability", "status": "done" },
+    { "id": 3, "title": "Tests", "status": "done" }
+  ]
+}
