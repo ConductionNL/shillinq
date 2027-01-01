@@ -240,6 +240,7 @@ the low-stock alert lifecycle action is triggered. No PHP service; pure
 aggregation logic.
 
 #### Scenario: Aggregation evaluates on every quantity change
+@e2e exclude covered in part by tests/Unit/Service/ReorderProposalServiceTest.php::testStockFallingBelowTheReorderPointRaisesTheProposalOnTheNextPass (phpunit: stock of 55 against a reorder point of 50 raises nothing, and the same stock at 48 raises the low-stock proposal on the next pass). Not asserted: evaluation on the quantity change itself, which the code does on a scheduled pass
 
 - **GIVEN** an InventoryReorderRule for stock SKU-001 location Amsterdam
   with reorderPoint=50
