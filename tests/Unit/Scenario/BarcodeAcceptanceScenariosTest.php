@@ -62,6 +62,27 @@ class BarcodeAcceptanceScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: barcode resolves its parent InventoryItem.
+     *
+     * The barcode names its product by id, requires it, and says which register resolves it;
+     * productSku survives only as a read-only alias, so it cannot point anywhere else.
+     *
+     * @spec openspec/specs/inventory-barcode-sku/spec.md#scenario-barcode-resolves-its-parent-inventoryitem
+     *
+     * @return void
+     */
+    public function testBarcodeNamesItsParentProductAsARequiredReference(): void
+    {
+        $schema = RegisterSchema::schema(slug: 'Barcode');
+
+        $this->assertContains(needle: 'productId', haystack: $schema['required']);
+        $this->assertSame(expected: 'string', actual: $schema['properties']['productId']['type']);
+        $this->assertSame(expected: 'pipelinq', actual: $schema['properties']['productId']['x-external-register']);
+        $this->assertNotContains(needle: 'productSku', haystack: $schema['required']);
+        $this->assertTrue(condition: $schema['properties']['productSku']['readOnly']);
+    }
+
+    /**
      * Each identifying field of the minimal barcode is required: without it the barcode is refused and the error names it.
      *
      * @return void
