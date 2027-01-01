@@ -380,6 +380,7 @@ equals the cash position on the main dashboard. The widget MUST NOT show a
 fixed value.
 
 #### Scenario: A controller reads the combined cash position
+@e2e exclude covered by tests/Unit/Service/CashPositionByAccountTest.php::testEachBankAccountShowsItsBalanceAndDate (phpunit: ING and Rabobank each show their ledger balance and bank balance date, and the combined total adds them)
 
 - GIVEN posted ledger balances of EUR 84,300.00 on 1100 (ING) and EUR 250,000.00 on 1110 (Rabobank)
 - WHEN the controller opens the group liquidity dashboard
@@ -388,6 +389,7 @@ fixed value.
 
 
 #### Scenario: A liquid account without a bank account still counts
+@e2e exclude covered by tests/Unit/Service/CashPositionByAccountTest.php::testPerAccountAndCombined (phpunit: the kas 1000 balance of 500.00 lands on the other liquid accounts line and the combined total includes it)
 
 - GIVEN a posted balance of EUR 500.00 on kas 1000 that no bank account names
 - WHEN the controller opens the group liquidity dashboard
