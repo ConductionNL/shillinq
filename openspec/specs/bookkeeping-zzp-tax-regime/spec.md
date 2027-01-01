@@ -197,6 +197,7 @@ Schema.org annotation: `schema:Table` (projection data).
   snapshotDate = 2026-03-31 transitions to status `superseded`.
 
 #### Scenario: Estimate captures configuration version used
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingZzpTaxEstimateVersionScenariosTest.php::testAnEstimateKeepsTheConfigurationVersionItWasComputedWith (phpunit): an estimate cannot be stored without configurationVersionId and a newer one supersedes the older, which stays; the comparison of the two liabilities is not asserted there
 
 - **GIVEN** `TaxEstimate` with `configurationVersionId: zzp-2026-v1`
   was computed

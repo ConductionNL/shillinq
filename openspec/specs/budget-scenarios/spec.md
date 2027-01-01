@@ -232,6 +232,8 @@ with no field added or reinterpreted. This change MUST NOT seed any other
 `budget-core-schema`'s own fragment or its P&L-only default-seed decision.
 
 #### Scenario: A fresh import gives `LEDGER_AMOUNT_DELTA` a real target out of the box
+@e2e exclude covered by BudgetScenarioLiquidityTargetTest::testTheFragmentSeedsTheLiquidAssetsLedgerGroup and ::testALedgerAmountDeltaTargetsALedgerGroup (phpunit): the register fragment seeds the "Liquide middelen" LedgerGroup (VLA-LIQ, accounts 1000 to 1099) and a LEDGER_AMOUNT_DELTA modifier points at a LedgerGroup; the pick in the form is also exercised in tests/e2e/budget-scenarios.spec.ts
+
 
 - **GIVEN** a fresh OpenRegister import of this change's register fragment,
   on top of `budget-core-schema`'s own P&L-only `LedgerGroup` seed

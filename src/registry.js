@@ -427,14 +427,6 @@ const WbsoChartOfAccountsView = lazyComponent(
 	() => import('./views/bookkeeping/ChartOfAccountsView.vue'),
 	'WbsoChartOfAccountsView',
 )
-const WbsoDocumentsView = lazyComponent(
-	() => import('./views/bookkeeping/DocumentsView.vue'),
-	'WbsoDocumentsView',
-)
-const WbsoTransactionsView = lazyComponent(
-	() => import('./views/bookkeeping/TransactionsView.vue'),
-	'WbsoTransactionsView',
-)
 // bookkeeping-purchase-order-3way slice 02 (REQ-PO3W-001): the create form
 // previews the server-determined approval chain as the line total changes
 // and POSTs the normalised payload to /api/purchase-orders; the detail
@@ -682,8 +674,6 @@ export default {
 
 	// bookkeeping-wbso-sno-administratie foundation views.
 	WbsoChartOfAccountsView: { kind: 'page', component: WbsoChartOfAccountsView },
-	WbsoTransactionsView: { kind: 'page', component: WbsoTransactionsView },
-	WbsoDocumentsView: { kind: 'page', component: WbsoDocumentsView },
 
 	// bookings-self-service-widget admin (REQ-WSW-009).
 	BookingWidgetKeys: { kind: 'page', component: BookingWidgetKeys },
