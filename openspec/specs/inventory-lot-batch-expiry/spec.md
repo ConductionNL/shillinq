@@ -37,6 +37,8 @@ shillinq adds no per-app lot-CRUD endpoint.
   paginated per OR's standard list contract, with no shillinq-side
   controller in the call path.
 
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotListPathScenarioTest.php::testNoShillinqSideLotListPathExists and ::testTheMockRegisterSeedsLotsForTheGenericList (phpunit): the demo register seeds InventoryLot records and no shillinq controller, class or route lists lots. Not asserted: the paginated response itself, which OpenRegister produces
+
 #### Scenario: Reviewer confirms no parallel lot storage
 
 - **GIVEN** the shillinq codebase
