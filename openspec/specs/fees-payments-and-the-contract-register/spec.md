@@ -24,6 +24,7 @@ Candidate C-intake-44, `must`, one driven passer (xxllnc-zaken) and one
 documented (mozard).
 
 #### Scenario: An administrator traces an amount to a council decision
+@e2e exclude covered in part by tests/Unit/Service/FeeScheduleResolutionTest.php::testLegalBasisPartsAndCitation (phpunit): the citation an administrator reads is the regulation, the article and the date it has been in force since, and is empty when the article is missing. Not asserted: that the citation is drawn beside the amount on the fee screen
 
 - **GIVEN** a fee of 245.00 EUR for `bouwvergunning` with a legal basis naming article 2.3 of the legesverordening 2026
 - **WHEN** an administrator opens the fee
@@ -56,6 +57,7 @@ Candidate C-intake-44, the channel half.
 - **THEN** the request is raised for 265.00
 
 #### Scenario: A schedule with no default and no channel match is refused
+@e2e exclude covered by tests/Unit/Service/FeeScheduleResolutionTest.php::testAScheduleWithOnlyAWebEntryIsRefusedAndNamesTheMissingDefault and ::testSavingAScheduleWithNoDefaultIsRefusedBeforeItIsStored (phpunit): a schedule whose only entry names channel web is refused by assertAmountsHaveADefault, and by assertNoOverlap, the save-time check, with a message naming web and the missing default
 
 - **GIVEN** a schedule whose only entry names channel `web`
 - **WHEN** an administrator saves it
