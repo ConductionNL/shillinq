@@ -467,11 +467,13 @@ sample size, so every visit draws the same sample. The page is read-only and sto
 its own (REQ-RAP-010); access to the administration is checked by the two endpoints.
 
 #### Scenario: The audit pack stays hidden while the feature is off
+@e2e exclude covered by tests/vitest/rekenkamerAuditPack.spec.js (vitest; the feature is declared off by default and the menu entry is shown only under `visibleIf: gov-rekenkamer`; hiding the entry is the shell's, not run here)
 - **GIVEN** the `gov-rekenkamer` feature is off (its default)
 - **WHEN** a bookkeeper opens shillinq
 - **THEN** the Bookkeeping menu SHALL NOT offer "Audit pack"
 
 #### Scenario: An auditor opens a period's audit pack
+@e2e exclude partly covered by tests/vitest/rekenkamerAuditPack.spec.js (vitest; the period page reads the sample with the period's object id as seed and sample size 25, so every visit asks for the same sample). Not asserted: the rendered totals and redacted transactions, which the endpoints' own tests cover
 - **GIVEN** an administrator turned the `gov-rekenkamer` feature on and period 2026-03 has posted transactions
 - **WHEN** the auditor opens Bookkeeping > Audit pack and picks period 2026-03
 - **THEN** the page SHALL show the period's sample with its fingerprint and the council export's totals per account and redacted transactions

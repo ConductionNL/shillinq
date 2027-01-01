@@ -437,6 +437,7 @@ the system MUST:
 4. Resume only after: customer confirms payment details OR 7-day timeout elapses.
 
 #### Scenario: Admin-error detector halts escalation on good customer
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testAdminErrorDetectorFlagsGoodCustomers (phpunit: with a prior delivered run and an invalid IBAN, `detectAdminError()` flags the customer, and without a trigger it does not). Not asserted: the failed run at stage 1 with its message, the `DunningPauseDispute` and its 7-day pause
 
 - **GIVEN** customer ACME BV paid 5 invoices successfully in prior 90 days; new invoice
   has wrong IBAN entered (detected via address-parsing error during stage 1 e-mail send)
