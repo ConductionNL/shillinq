@@ -314,6 +314,24 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	}//end addTransactionMovement()
 
 	/**
+	 * The debit and credit totals and the accounts of each transaction's lines.
+	 *
+	 * @param array<int,array<string,mixed>> $lines The in-scope GLLines.
+	 *
+	 * @return array<string,array{debit:int,credit:int,accounts:array<string,true>}>
+	 *
+	 * @spec openspec/specs/bookkeeping-trial-balance/spec.md
+	 */
+	private function transactionTotals(array $lines): array {
+		$byTransaction = [];
+		foreach ($lines as $line) {
+			$this->addTransactionMovement(byTransaction: $byTransaction, line: $line);
+		}
+
+		return $byTransaction;
+	}//end transactionTotals()
+
+	/**
 	 * The (transaction, account) pairs of every transaction whose lines do not balance.
 	 *
 	 * @param array<int,array<string,mixed>> $lines The in-scope GLLines.
@@ -323,13 +341,8 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	 * @spec openspec/specs/bookkeeping-trial-balance/spec.md
 	 */
 	private function offendingPairs(array $lines): array {
-		$byTransaction = [];
-		foreach ($lines as $line) {
-			$this->addTransactionMovement(byTransaction: $byTransaction, line: $line);
-		}
-
 		$pairs = [];
-		foreach ($byTransaction as $transactionId => $totals) {
+		foreach ($this->transactionTotals(lines: $lines) as $transactionId => $totals) {
 			if ($totals['debit'] === $totals['credit']) {
 				continue;
 			}
