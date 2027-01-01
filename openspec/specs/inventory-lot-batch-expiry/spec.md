@@ -140,6 +140,8 @@ entry.
 - **WHEN** OR's MCP discovery endpoint is queried
 - **THEN** the schema's Schema.org type MUST be exposed as `schema:Product`.
 
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotAcceptanceScenariosTest.php::testInventoryLotDeclaresTheSchemaOrgProductType (phpunit: the merged register declares `schema:Product` on `InventoryLot`, under the key `x-schema-org`, where this requirement names `x-schema-org-type`). Not asserted: OpenRegister's MCP discovery endpoint returning it
+
 ### Requirement: REQ-LOT-005: Lots SHALL be returned in FEFO order (First-Expiry-First-Out) by default
 
 The `InventoryLot` schema MUST declare:

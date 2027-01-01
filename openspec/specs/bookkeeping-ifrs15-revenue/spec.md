@@ -262,12 +262,16 @@ or milestone achieved; no calculation needed.
   - Month 2 revenue: 300 × 100 = EUR 30K
   - No input method calculation needed; evidence is delivery note or shipment record.
 
+@e2e exclude spec drift, found by reading the code: the register declares `units-delivered` as a value of the `outputMethod` field and seeds a performance obligation with it (lib/Settings/register.d/bookkeeping-ifrs15-revenue.json), but `RevenueRecognitionCalculator` and `RevenueRecognitionService` compute no revenue from units delivered times a unit price, so the 250 x 100 and 300 x 100 figures of this scenario are not calculated anywhere. Needs a story of its own
+
 #### Scenario: Time-elapsed method for monthly SaaS
 
 - **GIVEN** 36-month SaaS subscription, allocated price EUR 257.14K (EUR 7,143.87 per month)
 - **WHEN** each month-end closes
 - **THEN**: Monthly revenue = EUR 7,143.87 (no further calculation; `RevenueRecognitionEvent`
   entries are auto-generated on 1st of month or on contract anniversary).
+
+@e2e exclude spec drift, found by reading the code: the register declares `time-elapsed` as a value of the `outputMethod` field and seeds performance obligations with it (lib/Settings/register.d/bookkeeping-ifrs15-revenue.json), but no code divides an allocated price over the months of the term or generates the monthly `RevenueRecognitionEvent` entries, so the EUR 7,143.87 of this scenario is not calculated anywhere. Needs a story of its own
 
 ### Requirement: REQ-IFRS15-006 — Contract modifications MUST be classified per IFRS 15.18-21 and applied automatically with documented overrideability
 
