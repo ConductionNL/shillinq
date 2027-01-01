@@ -224,6 +224,7 @@ Jubileumvoorzieningenen voor de 25- en 40-jaars uitkeringen moeten worden
 gebaseerd op de geldende CAO per branche en artikel.
 
 #### Scenario: Jubileumvoorziening 25/40 jaar per CAO Metaal & Techniek
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingProvisionDetailScenariosTest.php::testAJubileeProvisionRecordsTheCaoReferenceAndTheHeadcountInputs (phpunit): the jubilee detail requires the CAO reference, eligible employees, average service years and probability, and the provision carries a best estimate. Not covered: the actuarial best-estimate calculation, which the scenario leaves to the person or an actuary
 
 - **GIVEN** een onderneming in de metaal- en techniek-industrie met 145 medewerkers,
   gemiddeld 18 dienstjaren
@@ -242,6 +243,7 @@ Garantievoorzieningenen worden bepaald op basis van historische claim-rates en
 verwachte uitstromen per productcategorie.
 
 #### Scenario: Garantievoorziening op basis van 1,5% historische claimrate
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingProvisionDetailScenariosTest.php::testAWarrantyProvisionRecordsTheRevenueBaseAndTheClaimRate (phpunit): the warranty detail requires the revenue base and the historical claim rate, and the provision carries a best estimate with a low and a high bound. Not covered: the 12M x 1.5% sum and the variance analysis, which are not computed by app code
 
 - **GIVEN** een onderneming met EUR 12M omzet goederen in 2026, waarvan historische
   claim-rate 1,5% (gebaseerd op 5-jaar gemiddelde)
