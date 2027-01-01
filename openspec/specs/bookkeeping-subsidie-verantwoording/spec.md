@@ -93,6 +93,7 @@ Per ADR-031 anti-pattern list, shillinq MUST NOT author a
 `SubsidieLifecycleService`.
 
 #### Scenario: A direct `aanvraag → uitbetaald` skip fails
+@e2e exclude covered by tests/Unit/Scenario/SubsidieLifecycleScenariosTest.php::testNoTransitionLeadsFromTheRequestStraightToDisbursed (phpunit; the register declares no request to disbursed transition, so OpenRegister has no path to take; its refusal is the engine's)
 
 - **GIVEN** a `Subsidie` in `state: "aanvraag"`
 - **WHEN** the operator attempts to transition directly to
@@ -110,7 +111,7 @@ Default policy: subsidie-coordinator initiates, manager approves
 (dual control). Per ADR-022, no app-local approval table.
 
 #### Scenario: Verlening without approval fails
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Scenario/SubsidieLifecycleScenariosTest.php::testVerleningAndReclaimRequireTheApprovalWorkflowWithDualControl (phpunit; `verleen` and `terugvorderen` declare the dual-control approval-workflow. Not asserted: the "approval required" refusal, which OpenRegister's approval-workflow produces)
 
 - **GIVEN** a `Subsidie` in `aanvraag` whose administration
   requires manager approval on verlening

@@ -118,6 +118,57 @@ final class BookkeepingCostCentersDimensionsScenariosTest extends TestCase {
 	}//end parentCodeInFormula()
 
 	/**
+	 * Scenario: A cost object is a dimension.
+	 *
+	 * @return void
+	 */
+	public function testACostObjectIsSavedAsAnAnalyticalDimensionOfTypeCostObject(): void {
+		$productA = $this->dimension(['code' => 'PRODUCT-A', 'name' => 'Product A', 'dimensionType' => 'cost-object']);
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'AnalyticalDimension', object: $productA));
+
+		$unknownType = RegisterSchema::errors(slug: 'AnalyticalDimension', object: array_merge($productA, ['dimensionType' => 'kostendrager']));
+		$this->assertArrayHasKey(key: '/dimensionType', array: $unknownType);
+
+		$schema = RegisterSchema::schema(slug: 'AnalyticalDimension');
+		$this->assertContains(needle: 'cost-object', haystack: $schema['properties']['dimensionType']['enum']);
+	}//end testACostObjectIsSavedAsAnAnalyticalDimensionOfTypeCostObject()
+
+	/**
+	 * Scenario: Spend rolls up.
+	 *
+	 * @return void
+	 */
+	public function testSpentToDateSumsDebitPostingsOverTheCostCenterAndItsDescendants(): void {
+		$schema = RegisterSchema::schema(slug: 'AnalyticalDimension');
+		$spent  = $schema['x-openregister-aggregations']['spentToDate'];
+
+		$this->assertSame(expected: 'sum', actual: $spent['operation']);
+		$this->assertSame(expected: 'amount', actual: $spent['field']);
+		$this->assertSame(expected: 'GLLine', actual: $spent['source']['schema']);
+		$this->assertSame(expected: 'debit', actual: $spent['filter']['side']);
+		$this->assertSame(expected: '@self.code OR @descendant.code', actual: $spent['filter']['costCenterCode']);
+		$this->assertSame(expected: 'parentCode', actual: $spent['recursiveOver'], message: 'children are read through parentCode');
+		$this->assertTrue(condition: $schema['properties']['spentToDate']['readOnly'], message: 'the total is derived, never typed in');
+	}//end testSpentToDateSumsDebitPostingsOverTheCostCenterAndItsDescendants()
+
+	/**
+	 * Scenario: Same code, two types.
+	 *
+	 * @return void
+	 */
+	public function testTheSameCodeIsAcceptedAsACostCenterAndAsACostObject(): void {
+		$costCenter = $this->dimension(['code' => 'A1', 'name' => 'A1']);
+		$costObject = $this->dimension(['code' => 'A1', 'name' => 'A1', 'dimensionType' => 'cost-object']);
+
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'AnalyticalDimension', object: $costCenter));
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'AnalyticalDimension', object: $costObject));
+		$this->assertNotSame(expected: $costCenter['dimensionType'], actual: $costObject['dimensionType']);
+
+		$schema = RegisterSchema::schema(slug: 'AnalyticalDimension');
+		$this->assertStringContainsString(needle: 'unique per (administrationId, dimensionType)', haystack: $schema['properties']['code']['description']);
+	}//end testTheSameCodeIsAcceptedAsACostCenterAndAsACostObject()
+
+	/**
 	 * Scenario: A Vpb-liable activity.
 	 *
 	 * @return void

@@ -142,6 +142,8 @@ Shillinq SHALL implement automated conflict detection that prevents double-booki
 
 #### Scenario: Edge case — bookings that touch but don't overlap
 
+@e2e exclude covered by tests/Unit/Service/ConflictDetectionServiceTest.php::testAdjacentWindowsAreNotConflicts (phpunit): a window starting at 10:30 against a booking ending at 10:30 reports no conflict
+
 - GIVEN two bookings on the same resource:
   - Booking A: 10:00-10:30
   - Booking B: 10:30-11:00
@@ -321,6 +323,8 @@ Shillinq SHALL store all booking times (`startTime`, `endTime`) in UTC (ISO 8601
 - THEN the booking is displayed at "12:00" (UTC+2 during CEST)
 
 #### Scenario: Conflict check uses UTC internally
+
+@e2e exclude covered by tests/Unit/Service/ConflictDetectionServiceTest.php::testUtcOverlapAcrossOffsets (phpunit): 12:00 at UTC+2 collides with the booking at 10:00Z
 
 - GIVEN two bookings:
   - Booking A: startTime "2026-05-21T10:00:00Z"

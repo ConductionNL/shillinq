@@ -56,6 +56,7 @@ registers above.
 
 
 #### Scenario: Each bookkeeping register declares the FK field
+@e2e exclude proven in part by tests/Unit/Scenario/SourceDocumentForeignKeyScenariosTest.php::testTheRegisterDeclaresTheSourceDocumentUriAndItsApp (phpunit): JournalEntry, APInvoice, ARInvoice and BankStatement carry a nullable `sourceDocumentUri` of format uri and a `sourceDocumentApp` of docudesk or external. Spec drift: `PaymentRun` is in the contract table but declares neither field, and `JournalEntry.sourceDocumentUri` has no docudesk pattern where the other three do
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
 - **WHEN** the schemas listed above are inspected
