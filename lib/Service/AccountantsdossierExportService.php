@@ -730,12 +730,10 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function loadAllByProtocol(string $schema, string $protocolId): array {
-		$rows = $this->objects()
+		return ObjectRows::all(rows: $this->objects()
 			->setRegister($this->register())
 			->setSchema($schema)
-			->findAll(['filters' => ['protocol' => $protocolId]]);
-
-		return array_values((array)$rows);
+			->findAll(['filters' => ['protocol' => $protocolId]]));
 	}//end loadAllByProtocol()
 
 	/**
@@ -774,10 +772,10 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	 * @return array<string,mixed>|null
 	 */
 	private function loadDeclarationForProtocol(string $protocolId): ?array {
-		$found = $this->objects()
+		$found = ObjectRows::all(rows: $this->objects()
 			->setRegister($this->register())
 			->setSchema(self::SCHEMA_VERKLARING_DRAFT)
-			->findAll(['filters' => ['protocol' => $protocolId]]);
+			->findAll(['filters' => ['protocol' => $protocolId]]));
 
 		return ($found[0] ?? null);
 	}//end loadVerklaringForProtocol()
