@@ -107,6 +107,8 @@ Shillinq SHALL offer an administrator setting "Sandbox payments", off by default
 
 #### Scenario: A capture that cannot be booked is surfaced, not dropped
 
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testUnmappedRequestTypeDoesNotBook and ::testMissingClearingAccountDoesNotBook (phpunit): a captured object request with no bookable revenue or clearing account books nothing and is saved as captured_unapplied with a failureReason naming why
+
 - GIVEN a payment request raised on an object whose request type has no bookable revenue account
 - WHEN integriq reports the payment as captured
 - THEN the request is in `captured_unapplied` with the reason it could not be booked
@@ -171,6 +173,8 @@ payout reference in `settlementReference`, which feeds the bank
 reconciliation's payout matching.
 
 #### Scenario: The invoice was already settled
+
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testCaptureOnSettledInvoiceBecomesUnapplied (phpunit): a capture against an invoice that cannot take it is saved as captured_unapplied with no confirmation, and tests/Unit/Service/ArPaymentLinksFragmentTest.php declares that state in the lifecycle
 
 - GIVEN an invoice that cannot take the captured amount
 - WHEN the gateway reports the capture
