@@ -204,6 +204,28 @@ class RuleComplianceGuardIssueControlsTest extends TestCase {
 		$this->assertNotSame(expected: ReverseChargeNotice::MISSING_VAT_NUMBER, actual: $withNumber->getMessage());
 	}//end testAReverseChargeWithoutTheBuyersVatNumberIsRefusedByName()
 
+	/**
+	 * Scenario: issuing a non-compliant invoice is blocked. An invoice whose total with VAT is not
+	 * its net amount plus its VAT is refused, and BR-CO-15 is the rule that names it; the same
+	 * invoice with a total that adds up does not break that rule.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md#scenario-issuing-a-non-compliant-invoice-is-blocked
+	 */
+	public function testAnInvoiceWhoseTotalDoesNotAddUpIsNotIssued(): void {
+		$invoice = $this->invoice(net: 100.0, extra: ['invoiceNumber' => '2026-0042']);
+		$this->guard(invoices: [$invoice])->validateInvoice($invoice);
+		$brCo15 = static fn (string $w): bool => str_contains($w, 'en16931-br-co-15');
+		$this->assertSame(expected: [], actual: array_values(array_filter($this->warnings, $brCo15)));
+
+		$this->warnings = [];
+		$wrongTotal     = array_merge($invoice, ['grossAmount' => 130.0]);
+
+		$this->assertFalse(condition: $this->guard(invoices: [$wrongTotal])->validateInvoice($wrongTotal));
+		$this->assertCount(expectedCount: 1, haystack: array_filter($this->warnings, $brCo15));
+	}//end testAnInvoiceWhoseTotalDoesNotAddUpIsNotIssued()
+
 	public function testAnApprovedLargeInvoiceReachesTheRuleCheck(): void {
 		$invoice = $this->invoice(net: 20000.0, extra: ['invoiceNumber' => '2026-0042']);
 
