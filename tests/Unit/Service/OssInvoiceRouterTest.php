@@ -83,6 +83,33 @@ class OssInvoiceRouterTest extends TestCase {
 	}//end testDomesticNlRoutesToDomestic()
 
 	/**
+	 * A sale outside the EU is an export, for a consumer and for a business alike.
+	 *
+	 * @return void
+	 */
+	public function testANonEuDestinationRoutesToExport(): void {
+		foreach (['US', 'us', ' GB ', 'CH'] as $country) {
+			foreach (['b2c', 'b2b'] as $type) {
+				$decision = $this->router->route($type, $country, 'valid');
+				self::assertSame('export', $decision['route'], $type . ' ' . $country);
+				self::assertSame('oss.route.export', $decision['reason']);
+				self::assertNull($decision['warning']);
+			}
+		}
+
+	}//end testANonEuDestinationRoutesToExport()
+
+	/**
+	 * An unknown (blank) destination stays on the domestic path, not an export.
+	 *
+	 * @return void
+	 */
+	public function testABlankDestinationIsNotAnExport(): void {
+		self::assertSame('domestic', $this->router->route('b2c', '')['route']);
+
+	}//end testABlankDestinationIsNotAnExport()
+
+	/**
 	 * B2B with a validated VAT-ID routes to the reverse-charge / ICP path (REQ-OSS-006).
 	 *
 	 * @return void

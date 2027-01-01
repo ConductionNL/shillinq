@@ -68,6 +68,9 @@ final class InvoiceVatRouteListenerTest extends TestCase {
 		$rates->method('isOssDestination')->willReturnCallback(
 			static fn (string $countryCode): bool => isset(self::STANDARD_RATES[strtoupper($countryCode)])
 		);
+		$rates->method('isNonEuDestination')->willReturnCallback(
+			static fn (string $countryCode): bool => in_array(strtoupper(trim($countryCode)), ['', 'NL', ...array_keys(self::STANDARD_RATES)], true) === false
+		);
 		$rates->method('resolve')->willReturnCallback(
 			static fn (string $countryCode, string $rateCategory, string $invoiceDate): ?array => isset(self::STANDARD_RATES[$countryCode]) === false ? null : [
 				'appliedVatRate' => self::STANDARD_RATES[$countryCode],
@@ -170,6 +173,20 @@ final class InvoiceVatRouteListenerTest extends TestCase {
 		self::assertNull($invoice['ossContext']);
 		self::assertSame(121.0, $invoice['grossAmount']);
 	}//end testADutchInvoiceCarriesNoOssContext()
+
+	/**
+	 * Scenario: a sale to a customer outside the EU is an export and carries no ossContext.
+	 *
+	 * @return void
+	 */
+	public function testASaleOutsideTheEuIsAnExportWithoutOssContext(): void {
+		$invoice = $this->saved(['customerType' => 'private', 'buyerCountryCode' => 'US', 'invoiceDate' => '2026-06-15', 'grossAmount' => 100.0]);
+
+		self::assertSame('export', $invoice['vatRoute']);
+		self::assertNull($invoice['ossContext']);
+		self::assertNull($invoice['vatRouteWarning']);
+		self::assertSame(100.0, $invoice['grossAmount']);
+	}//end testASaleOutsideTheEuIsAnExportWithoutOssContext()
 
 	/**
 	 * An update that moves the buyer home drops the ossContext the earlier save wrote.

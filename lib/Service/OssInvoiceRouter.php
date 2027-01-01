@@ -36,7 +36,7 @@ namespace OCA\Shillinq\Service;
  * Pure decision logic: takes the counterparty + destination and returns a routing
  * decision, with no persistence. The caller (invoice-save) applies the decision —
  * OSS rate resolution (OssRateResolver) for `oss`, 0% reverse-charge for `icp`,
- * domestic BTW for `domestic`.
+ * a zero-rated export for `export`, domestic BTW for `domestic`.
  *
  * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md
  */
@@ -55,7 +55,7 @@ class OssInvoiceRouter {
 	 * Route an invoice on customerType + destination + VAT-ID validity (REQ-OSS-015).
 	 *
 	 * Returns a decision array:
-	 *  - route   : 'oss' | 'icp' | 'domestic'
+	 *  - route   : 'oss' | 'icp' | 'export' | 'domestic'
 	 *  - reason  : machine code for the chosen route
 	 *  - warning : optional warning code when a B2B sale is reclassified to B2C
 	 *
@@ -70,7 +70,12 @@ class OssInvoiceRouter {
 	public function route(string $customerType, string $destinationCountry, string $vatValidationStatus = ''): array {
 		$type = strtolower(trim($customerType));
 
-		// Domestic NL and non-EU destinations never enter OSS (REQ-OSS-001).
+		// A sale outside the EU is an export: zero-rated, never OSS, never domestic VAT.
+		if ($this->rateResolver->isNonEuDestination(countryCode: $destinationCountry) === true) {
+			return ['route' => 'export', 'reason' => 'oss.route.export', 'warning' => null];
+		}
+
+		// Domestic NL never enters OSS (REQ-OSS-001).
 		if ($this->rateResolver->isOssDestination(countryCode: $destinationCountry) === false) {
 			return ['route' => 'domestic', 'reason' => 'oss.route.domestic', 'warning' => null];
 		}

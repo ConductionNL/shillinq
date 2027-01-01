@@ -9,10 +9,11 @@
             "nullable": true,
             "enum": [
               "domestic",
+              "export",
               "icp",
               "oss"
             ],
-            "description": "The VAT route the invoice was given when it was saved: domestic VAT, an intra-Community supply on the ICP statement, or a sale on the OSS return. Written by the server on every save of an invoice with a buyer country.",
+            "description": "The VAT route the invoice was given when it was saved: domestic VAT, a zero-rated export outside the EU, an intra-Community supply on the ICP statement, or a sale on the OSS return. Written by the server on every save of an invoice with a buyer country.",
             "title": "VAT Route",
             "x-spec": "openspec/changes/invoice-save-vat-route/specs/bookkeeping-btw-oss-eu/spec.md"
           },
@@ -33,17 +34,18 @@
         }
       },
       "Invoice": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "properties": {
           "vatRoute": {
             "type": "string",
             "nullable": true,
             "enum": [
               "domestic",
+              "export",
               "icp",
               "oss"
             ],
-            "description": "The VAT route the invoice was given when it was saved: domestic VAT, an intra-Community supply on the ICP statement, or a sale on the OSS return. Written by the server on every save of an invoice with a buyer country.",
+            "description": "The VAT route the invoice was given when it was saved: domestic VAT, a zero-rated export outside the EU, an intra-Community supply on the ICP statement, or a sale on the OSS return. Written by the server on every save of an invoice with a buyer country.",
             "title": "VAT Route",
             "x-spec": "openspec/changes/invoice-save-vat-route/specs/bookkeeping-btw-oss-eu/spec.md"
           },

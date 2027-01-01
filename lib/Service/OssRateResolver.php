@@ -120,6 +120,26 @@ class OssRateResolver implements OssRateResolverInterface {
 	}//end isOssDestination()
 
 	/**
+	 * Whether a destination country lies outside the EU (and is not the Netherlands).
+	 *
+	 * A sale there is an export. A blank country is unknown, not an export.
+	 *
+	 * @param string $countryCode ISO 3166-1 alpha-2 destination country.
+	 *
+	 * @return bool True for a known country outside the EU.
+	 *
+	 * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md
+	 */
+	public function isNonEuDestination(string $countryCode): bool {
+		$code = strtoupper(trim($countryCode));
+		if ($code === '' || $code === 'NL') {
+			return false;
+		}
+
+		return in_array($code, self::EU_MEMBER_STATES, true) === false;
+	}//end isNonEuDestination()
+
+	/**
 	 * Select the EuVatRate row in force on a date from a candidate set (REQ-OSS-001, REQ-OSS-011).
 	 *
 	 * Pure logic: picks the row whose validFrom <= invoiceDate and whose validUntil
