@@ -13443,6 +13443,8 @@ OC.L10N.register(
         "The appointment could not be cancelled.": "De afspraak kon niet worden geannuleerd.",
         "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.": "Nu annuleren kost {fee} aan annuleringskosten. De klant krijgt {refund} terug.",
         "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider.": "Annuleer de afspraak onder de voorwaarden die erop staan, met een reden; de terugbetaling gaat naar de betaalprovider.",
+        "Failed to load more transactions": "Meer transacties laden mislukt",
+        "Pipelinq contact": "Pipelinq-contact",
         "Invoice against purchase order": "Factuur tegenover inkooporder",
         "Invoice against goods receipt": "Factuur tegenover ontvangstbon"
     },

@@ -191,14 +191,6 @@
       "count": 2
     }
   },
-  "src/views/bookings/AfspraakDetail.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "eqeqeq": {
-      "count": 1
-    }
-  },
   "src/views/bookings/BookingForm.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
