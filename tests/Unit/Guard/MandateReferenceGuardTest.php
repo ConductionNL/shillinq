@@ -92,7 +92,8 @@ final class MandateReferenceGuardTest extends TestCase {
 	public function testAnotherCreditorOrReferenceIsAccepted(): void {
 		$guard = $this->guard(stored: [self::mandate(id: 'm-1', reference: 'MAND-2026-0042')]);
 
-		$this->assertTrue(condition: $guard->validateOnSave(mandate: self::mandate(id: 'm-2', reference: 'MAND-2026-0042', creditor: 'NL00ZZZ222222222222')));
+		$otherCreditor = self::mandate(id: 'm-2', reference: 'MAND-2026-0042', creditor: 'NL00ZZZ222222222222');
+		$this->assertTrue(condition: $guard->validateOnSave(mandate: $otherCreditor));
 		$this->assertTrue(condition: $guard->validateOnSave(mandate: self::mandate(id: 'm-3', reference: 'MAND-2026-0043')));
 
 	}//end testAnotherCreditorOrReferenceIsAccepted()

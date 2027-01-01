@@ -331,7 +331,7 @@ automatically mark mandates as `expired` after 36 months of inactivity
 per the rulebook.
 
 #### Scenario: Mandate cancellation blocks future collections
-<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/MandateGuardTest.php::testCancelRequiresReason and tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testBlockingMandateStatesRefuseCollection (phpunit) — a cancel needs a reason, and a cancelled mandate refuses a new collection. Spec drift: the register's cancel transition says scheduled collections are cancelled automatically, but no action in lib/ does it -->
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/MandateGuardTest.php::testCancelRequiresReason and tests/Unit/Lifecycle/CancelMandateCollectionsActionTest.php::testOnlyTheFutureScheduledCollectionsOfTheMandateAreCancelled (phpunit) — a cancel needs a reason, and the cancel transition cancels every future scheduled collection of the mandate and leaves past, submitted and other mandates' collections alone -->
 
 - **GIVEN** an active recurring mandate
 - **WHEN** the bookkeeper cancels it with reason "Klant heeft opgezegd op 2026-05-21"
