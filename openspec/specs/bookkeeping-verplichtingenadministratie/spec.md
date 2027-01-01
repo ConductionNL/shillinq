@@ -34,6 +34,7 @@ core is implemented (REQ-VPL-001…009, archived change); the archived
 reporting and the rechtmatigheid linkage (REQ-VPL-010…012).
 
 #### Scenario: A commitment reserves budget before an invoice exists
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentLedgerTest.php::testACommitmentReservesBudgetBeforeAnInvoiceExists (phpunit: a EUR 75,000 commitment on EUR 200,000 of budget raises the outstanding commitments by 75,000 and leaves 125,000 free, with no invoice)
 
 - GIVEN a budget with `vrije_ruimte` EUR 200.000 and a new EUR 75.000 commitment
 - WHEN the `Verplichting` reaches `aangegaan`
