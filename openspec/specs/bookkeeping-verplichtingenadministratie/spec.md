@@ -241,10 +241,11 @@ commitment is offered for approval (`MandaatEnforcer`, REQ-VPL-002) is unchanged
 and remains a deliberate imperative exception.
 
 #### Scenario: The declared chain names a real gated transition
-- **GIVEN** the `Verplichting` schema's `x-openregister-approval-chains`
-- **WHEN** the `verplichting-goedkeuring` entry is read
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCommitmentApprovalChainScenariosTest.php::testTheDeclaredChainNamesARealGatedTransition (phpunit)
+- **GIVEN** the `Commitment` schema's `x-openregister-approval-chains`
+- **WHEN** the `commitment-approval` entry is read
 - **THEN** its `transition` MUST equal `goedkeuren`
-- **AND** `goedkeuren` MUST exist in `x-openregister-lifecycle.transitions` with `from` `in_goedkeuring` and `to` `aangegaan`
+- **AND** `goedkeuren` MUST exist in `x-openregister-lifecycle.transitions` with `from` `in_approval` and `to` `committed`
 <!-- @e2e exclude covered by tests/Unit/Settings/CommitmentApprovalChainFragmentTest.php::testChainTargetsGoedkeurenTransition (phpunit) — the chain, now keyed commitment-approval on the Commitment schema, names goedkeuren, which runs from in_approval to committed (the English names of in_goedkeuring and aangegaan) -->
 
 #### Scenario: The chain routes by commitment amount to a single approver tier
