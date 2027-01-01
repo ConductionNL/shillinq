@@ -105,6 +105,7 @@ per `adr-000-data-model.md`'s top-of-file note.
   change)
 
 #### Scenario: Lot resolves its parent InventoryItem
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotSchemaDeclarationScenariosTest.php::testInventoryLotNamesItsParentProductAsARequiredReference (phpunit): the schema requires productId and names the register that resolves it; the expand call itself runs in OpenRegister and the spec's productSku is a read-only alias of productId
 
 - **GIVEN** an `InventoryLot` with `productSku: "DV-KAT-SENIOR-2KG"`
 - **AND** an `InventoryItem` with `sku: "DV-KAT-SENIOR-2KG"` exists
@@ -135,6 +136,7 @@ canonical mapping per `adr-000-data-model.md`'s existing `InventoryItem`
 entry.
 
 #### Scenario: Schema annotation surfaces in MCP discovery output
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotSchemaDeclarationScenariosTest.php::testInventoryLotDeclaresItselfAsASchemaOrgProduct (phpunit): the schema declares x-schema-org schema:Product; the discovery endpoint that exposes it runs in OpenRegister
 
 - **GIVEN** the `InventoryLot` schema is loaded
 - **WHEN** OR's MCP discovery endpoint is queried
