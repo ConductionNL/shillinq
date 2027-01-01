@@ -49,3 +49,37 @@ A `Contract` SHALL carry a `renewalPolicy` (for example `tacit` or `manual`) and
 - **GIVEN** a contract in `expiring` with the end date 2026-12-31
 - **WHEN** the date becomes 2027-01-01 and no renewal has happened
 - **THEN** exactly one `renewal.window-missed` notification is sent, and the engine's idempotency prevents a second
+
+### Requirement: REQ-CLM-013 Contract lifecycle transitions are emitted as events through the OpenRegister pipeline
+
+A `Contract` transition to `active`, `expiring`, `expired`, `renewed` and `terminated` SHALL emit a CloudEvent through OpenRegister's event pipeline, with the canonical envelope (id, source, specversion, type, subject, time, data) and `data` carrying the contract id, the counterparty id and the field delta. The app SHALL NOT write an event emitter or dispatcher of its own.
+
+#### Scenario: An activated contract emits an event
+
+- **GIVEN** a contract in `signed` whose start date is reached
+- **WHEN** the lifecycle moves it to `active`
+- **THEN** a `procurement.contract.active` CloudEvent appears on the OpenRegister event bus carrying the contract id, the counterparty id and the start and end dates in `data`
+
+#### Scenario: There is no parallel event machinery
+
+- **GIVEN** the Shillinq codebase
+- **WHEN** `lib/Service/` is scanned for classes named `*EventEmitter*` or `*EventDispatcher*`
+- **THEN** none exists outside the OpenRegister and Symfony framework code
+- @e2e exclude specified ahead of its build: the architecture test belongs to the story that moves the contract code
+
+### Requirement: REQ-CLM-014 Contract registers are read through OpenRegister GraphQL under its own roles
+
+The `Contract`, supplier and decision registers SHALL be queryable through OpenRegister's GraphQL endpoint with filters declared in the schema metadata. The app SHALL NOT write a GraphQL resolver or a REST surface for other apps. Access SHALL follow the OpenRegister roles the app uses itself (`procurement-officer`, `contract-manager`, `procurement-compliance-officer`, `procurement-admin`); a consuming app SHALL NOT bypass them with a service-account role.
+
+#### Scenario: Another app queries contracts through GraphQL
+
+- **GIVEN** an app that asks for `contracts(state: active, supplier: $supplierId) { id, valueAmount, endDate }`
+- **WHEN** the query resolves
+- **THEN** OpenRegister's GraphQL endpoint answers it under OpenRegister RBAC, and the Shillinq codebase contains no GraphQL resolver class for it
+- @e2e exclude specified ahead of its build: the architecture test belongs to the story that moves the contract code
+
+#### Scenario: A user without a procurement role gets empty results
+
+- **GIVEN** a user who is in none of the procurement roles
+- **WHEN** they load a widget that queries contracts
+- **THEN** the GraphQL response is empty because OpenRegister filters it, and the widget shows "no data" without a stack trace

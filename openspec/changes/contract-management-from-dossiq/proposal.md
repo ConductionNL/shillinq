@@ -26,6 +26,20 @@ Dossiq's `pending-renewal` is Shillinq's `expiring` (the renewal decision window
 
 The "route" of Dossiq's signature step is an endorsement route that Shillinq does not have; the adopted scenario states only the part Shillinq has, the signed event from the e-signature source.
 
+## Slice 2: `dossiq-procurement-spend-analytics-integration` (7 scenarios)
+
+Dossiq's spec is a contract with launchpad and the future financeq: Dossiq emits the commitment side, financeq the posting side, and launchpad owns the analytics surface. Shillinq is the bookkeeping app, so it holds both sides (REQ-CLM-006, committed against invoiced per contract) and has no `[future]` financeq gap. The two requirements that exist only because of that split are dropped.
+
+| Dossiq scenario | Outcome | Where |
+| --- | --- | --- |
+| A signed contract emits an in-effect CloudEvent | adopted | REQ-CLM-013, "An activated contract emits an event" (`in-effect` is Shillinq's `active`) |
+| Reviewer scans for parallel event mechanisms | adopted | REQ-CLM-013, "There is no parallel event machinery" |
+| LaunchPad queries dossiq contracts via GraphQL | adopted | REQ-CLM-014, "Another app queries contracts through GraphQL" |
+| A user without procurement role gets empty results | adopted | REQ-CLM-014, "A user without a procurement role gets empty results" |
+| A launchpad widget renders a `[future]` gap | dropped | Shillinq owns the posting side, so there is no future gap; REQ-CLM-006 already says the rollup is honestly empty before the chained schemas land |
+| Reviewer confirms no dossiq-side analytics page | dropped | Shillinq has its own spend dashboard (REQ-CLM-006, REQ-CLM-008); there is no rule that the analytics surface lives elsewhere |
+| A launchpad widget deep-links to a dossiq contract | covered | the deep link registry entry for the contract detail page is declared with the manifest (REQ-CLM-008); no scenario is added |
+
 ## Later slices
 
-Tasks 1.3 to 1.8 carry `dossiq-procurement-supplier-management`, `dossiq-procurement-system-integration`, `dossiq-procurement-spend-analytics-integration`, `contract-decision-delegation` (decisions still go to decidiq, fail closed), `procurement-pages` and `example-set-supplier-contracts`.
+Tasks 1.3 to 1.8 carry `dossiq-procurement-supplier-management`, `dossiq-procurement-system-integration`, `contract-decision-delegation` (decisions still go to decidiq, fail closed), `procurement-pages` and `example-set-supplier-contracts`.
