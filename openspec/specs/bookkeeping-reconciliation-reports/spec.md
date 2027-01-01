@@ -189,6 +189,8 @@ Each classification MUST include an audit-trailed reason text (operator-supplied
 - **THEN** a `ReconciliationMatch` MUST be recorded with `matchAlgorithm: "exact"`,
   `confidenceScore: 1.0`, and `manualOverride: false`.
 
+@e2e exclude covered in part by tests/Unit/Listener/ReconciliationMatchT4StampTest.php::testAnAutomaticMatchIsStampedExactWithItsScoreAndSession (phpunit: a confirmed automatic match is stamped `matchAlgorithm: "exact"` with its score in `confidenceScoreT4`). Not asserted: the score is kept as `confidenceScoreT4`, not `confidenceScore`, and `manualOverride: false` is set by ManualMatchService, not this listener
+
 ### REQ-REC-006: Reconciliation closure SHALL require operator verification of all unmatched items
 
 The system SHALL satisfy this requirement: Reconciliation closure SHALL require operator verification of all unmatched items.
@@ -347,6 +349,8 @@ T4 does not compute matches; T2 does. T4 records outcomes.
 - **WHEN** the match event is emitted
 - **THEN** T4 MUST create a `ReconciliationMatch` record with both UUIDs
   and `matchAlgorithm: "exact"` within 1 second of the event.
+
+@e2e exclude covered in part by tests/Unit/Listener/ReconciliationMatchT4StampTest.php::testAnAutomaticMatchIsStampedExactWithItsScoreAndSession (phpunit: the confirmed match is saved with both UUIDs' links and `matchAlgorithm: "exact"`; the listener stamps the T2 record in place rather than creating a second one). Not asserted: the 1 second bound
 
 ### Requirement: The unmatched items bulk actions reach the shillinq endpoint (REQ-BMM-004)
 
