@@ -35,6 +35,7 @@ use OCA\Shillinq\Listener\BookingCreatedTimelinePublishListener;
 use OCA\Shillinq\Listener\CommitmentMaterialisationListener;
 use OCA\Shillinq\Listener\CommitmentTransitionListener;
 use OCA\Shillinq\Listener\ContractObligationTaskListener;
+use OCA\Shillinq\Listener\SignedContractBillingListener;
 use OCA\Shillinq\Listener\DeepLinkRegistrationListener;
 use OCA\Shillinq\Listener\DeliveryDispatchListener;
 use OCA\Shillinq\Listener\ExtractionCompletedListener;
@@ -435,6 +436,7 @@ final class ListenerRegistrarTest extends TestCase {
 				[ObjectCreatedEvent::class, CommitmentTransitionListener::class],
 				[ObjectCreatedEvent::class, WebshopOrderListener::class],
 				[ObjectUpdatedEvent::class, WebshopOrderListener::class],
+				[ObjectCreatedEvent::class, SignedContractBillingListener::class],
 			],
 			$this->dispatched
 		);
@@ -449,7 +451,7 @@ final class ListenerRegistrarTest extends TestCase {
 	public function testEachFallbackLogsAWarningNamingListenerAndEvent(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$messages = [];
-		$logger->expects(self::exactly(21))->method('warning')->willReturnCallback(
+		$logger->expects(self::exactly(22))->method('warning')->willReturnCallback(
 			function (string $message, array $context) use (&$messages): void {
 				self::assertSame(['app' => 'shillinq'], $context);
 				$messages[] = $message;
