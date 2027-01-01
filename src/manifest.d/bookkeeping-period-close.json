@@ -122,7 +122,7 @@
 						"method": "POST",
 						"ribbon": true,
 						"confirm": true,
-						"url": "/apps/shillinq/api/period-close/@objectId/start-close",
+						"url": "/apps/shillinq/api/period-close/@objectId/start-close?administration_id=@object.administrationId",
 						"refresh": true,
 						"visibleWhen": {
 							"field": "state",
@@ -136,7 +136,7 @@
 						"method": "POST",
 						"ribbon": true,
 						"confirm": true,
-						"url": "/apps/shillinq/api/period-close/@objectId/close",
+						"url": "/apps/shillinq/api/period-close/@objectId/close?administration_id=@object.administrationId",
 						"refresh": true,
 						"visibleWhen": {
 							"field": "state",
@@ -150,7 +150,7 @@
 						"method": "POST",
 						"ribbon": true,
 						"confirm": true,
-						"url": "/apps/shillinq/api/period-close/@objectId/reopen",
+						"url": "/apps/shillinq/api/period-close/@objectId/reopen?administration_id=@object.administrationId",
 						"refresh": true,
 						"visibleWhen": {
 							"field": "state",
@@ -169,7 +169,7 @@
 						"method": "POST",
 						"ribbon": true,
 						"confirm": true,
-						"url": "/apps/shillinq/api/period-close/@objectId/lock-audit",
+						"url": "/apps/shillinq/api/period-close/@objectId/lock-audit?administration_id=@object.administrationId",
 						"refresh": true,
 						"visibleWhen": {
 							"field": "state",
@@ -226,19 +226,19 @@
 							"checkAction": {
 								"type": "api-call",
 								"method": "POST",
-								"url": "/apps/shillinq/api/period-close/@objectId/checklist/@item.id/resolve",
+								"url": "/apps/shillinq/api/period-close/@objectId/checklist/@item.id/resolve?administration_id=@object.administrationId",
 								"refresh": true
 							},
 							"uncheckAction": {
 								"type": "api-call",
 								"method": "POST",
-								"url": "/apps/shillinq/api/period-close/@objectId/checklist/@item.id/reopen",
+								"url": "/apps/shillinq/api/period-close/@objectId/checklist/@item.id/reopen?administration_id=@object.administrationId",
 								"refresh": true
 							},
 							"addAction": {
 								"type": "api-call",
 								"method": "POST",
-								"url": "/apps/shillinq/api/period-close/@objectId/checklist",
+								"url": "/apps/shillinq/api/period-close/@objectId/checklist?administration_id=@object.administrationId",
 								"refresh": true
 							},
 							"addFields": [
