@@ -83,3 +83,37 @@ The `Contract`, supplier and decision registers SHALL be queryable through OpenR
 - **GIVEN** a user who is in none of the procurement roles
 - **WHEN** they load a widget that queries contracts
 - **THEN** the GraphQL response is empty because OpenRegister filters it, and the widget shows "no data" without a stack trace
+
+### Requirement: REQ-CLM-015 Connections to external procurement systems are declared slots; the integration app owns transport
+
+The app SHALL declare logical connector slots (symbolic names such as `tender-publication`, `e-signature` and `company-register`) as a property of the relevant register, and SHALL NOT write transport code for an external system: no client or HTTP service class, no `curl_init` and no `GuzzleHttp\Client` in `lib/`. Which event triggers which slot, and which event type returns, SHALL be schema metadata (`x-openregister-relations` referencing the slot name), not a resolution service. Inbound events from an external system SHALL arrive through OpenRegister's integration registry and the integration source's own webhook endpoint; the app SHALL NOT define a webhook controller for them. A terminal outbound failure, after the integration's retries, SHALL surface as a Nextcloud task for the record's owner through the bridge of REQ-CLM-003, titled "Integration failure: <slot>" with the failure payload in its description; the app SHALL NOT write a failure log register. The Integrations page of the manifest SHALL be visible to the `procurement-admin` role only and SHALL render the shared integrations page of `@conduction/nextcloud-vue`.
+
+#### Scenario: A slot resolves at runtime
+
+- **GIVEN** an operator who registered an integration source named `tender-publication`
+- **WHEN** the app dispatches a publish event for a tender
+- **THEN** the dispatch resolves through an OpenRegister scheduled workflow to that source, with no HTTP client of the app
+
+#### Scenario: A slot mapping is editable in the register file alone
+
+- **GIVEN** a new external system needs to be wired up
+- **WHEN** the operator adds a slot to the register file and registers an integration source
+- **THEN** no PHP code of the app changes
+
+#### Scenario: A failed outbound dispatch surfaces as a task
+
+- **GIVEN** a contract for which the operator triggered a signature request and the integration exhausted its retries
+- **WHEN** the terminal failure event fires
+- **THEN** a Nextcloud task titled "Integration failure: e-signature" appears for the contract's owner with the failure payload in its description
+
+#### Scenario: Other roles do not see the Integrations page
+
+- **GIVEN** a user with the role `procurement-officer` and not `procurement-admin`
+- **WHEN** they open the main menu
+- **THEN** the Integrations entry does not appear
+
+#### Scenario: An administrator lands on the shared integrations page
+
+- **GIVEN** a user with the role `procurement-admin`
+- **WHEN** they open the Integrations entry
+- **THEN** the page renders the shared integrations page of `@conduction/nextcloud-vue`, filtered to the slots the app declares, with no admin component of the app

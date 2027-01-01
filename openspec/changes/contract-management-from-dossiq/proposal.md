@@ -40,6 +40,21 @@ Dossiq's spec is a contract with launchpad and the future financeq: Dossiq emits
 | Reviewer confirms no dossiq-side analytics page | dropped | Shillinq has its own spend dashboard (REQ-CLM-006, REQ-CLM-008); there is no rule that the analytics surface lives elsewhere |
 | A launchpad widget deep-links to a dossiq contract | open | not adopted here: a deep link to the contract detail page is schema metadata in OpenRegister's deep link registry, and whether Shillinq already declares it was not checked. A later slice or the build story decides |
 
+## Slice 3: `dossiq-procurement-system-integration` (8 scenarios)
+
+| Dossiq scenario | Outcome | Where |
+| --- | --- | --- |
+| Reviewer scans for forbidden HTTP | covered | REQ-CLM-011, "Signature collection has no hand-written transport", and the tender change's REQ-TND-003 and REQ-PPP-005 |
+| A slot resolves at runtime | adopted | REQ-CLM-015 |
+| A Mercell bid-received event updates the Tender | left to the tender change | it is a bid event of a tender, so it belongs to `tender-management`; a later slice of ConductionNL/shillinq#5521 adds it |
+| A slot mapping is editable in the register file alone | adopted | REQ-CLM-015 |
+| Entering a KvK number auto-populates the supplier | left to the supplier slice | it enriches the supplier register, which the supplier-management slice reconciles |
+| A failed TenderNed publication surfaces as a task | adopted, generalised | REQ-CLM-015, "A failed outbound dispatch surfaces as a task" (a Nextcloud task through REQ-CLM-003's bridge, since Shillinq has no case task register) |
+| Non-admin users do not see the Integrations entry | adopted | REQ-CLM-015 |
+| Admin users land on the shared integration UI | adopted | REQ-CLM-015 |
+
+The task-through-the-bridge choice replaces Dossiq's task on a case; a reviewer should confirm it.
+
 ## Later slices
 
-Tasks 1.3 to 1.8 carry `dossiq-procurement-supplier-management`, `dossiq-procurement-system-integration`, `contract-decision-delegation` (decisions still go to decidiq, fail closed), `procurement-pages` and `example-set-supplier-contracts`.
+Tasks 1.3 to 1.8 carry `dossiq-procurement-supplier-management`, `contract-decision-delegation` (decisions still go to decidiq, fail closed), `procurement-pages` and `example-set-supplier-contracts`.
