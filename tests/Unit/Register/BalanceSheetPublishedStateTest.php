@@ -52,7 +52,7 @@ final class BalanceSheetPublishedStateTest extends TestCase {
 	/**
 	 * Scenario: A balance sheet can be published.
 	 *
-	 * @spec openspec/specs/bookkeeping-financial-statements/spec.md#requirement-req-fs-003
+	 * @spec openspec/specs/bookkeeping-financial-statements/spec.md#req-fs-003-balancesheet--trialbalance--consolidatedreport-shall-declare-a-lifecycle-draft--final--published
 	 *
 	 * @return void
 	 */
@@ -71,7 +71,7 @@ final class BalanceSheetPublishedStateTest extends TestCase {
 	/**
 	 * Scenario: A balance sheet can be published.
 	 *
-	 * @spec openspec/specs/bookkeeping-financial-statements/spec.md#requirement-req-fs-003
+	 * @spec openspec/specs/bookkeeping-financial-statements/spec.md#req-fs-003-balancesheet--trialbalance--consolidatedreport-shall-declare-a-lifecycle-draft--final--published
 	 *
 	 * @return void
 	 */
@@ -90,7 +90,7 @@ final class BalanceSheetPublishedStateTest extends TestCase {
 	 *
 	 * Every field of the sheet is named in the refusal, so a field added later cannot escape it unnoticed.
 	 *
-	 * @spec openspec/specs/bookkeeping-financial-statements/spec.md#requirement-req-fs-003
+	 * @spec openspec/specs/bookkeeping-financial-statements/spec.md#req-fs-003-balancesheet--trialbalance--consolidatedreport-shall-declare-a-lifecycle-draft--final--published
 	 *
 	 * @return void
 	 */
