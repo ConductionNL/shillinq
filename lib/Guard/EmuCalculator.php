@@ -91,6 +91,24 @@ class EmuCalculator {
 	}//end computeAnnualSaldo()
 
 	/**
+	 * The stable SHA-256 audit hash of an EMU computation for one account.
+	 *
+	 * Hashes the number of contributing GL lines and the account's ESA classifier, so the same
+	 * contributing set and sector give the same hash. It lives here because the per-object calculation
+	 * evaluator has no sha256.
+	 *
+	 * @param array<int,array<string,mixed>> $glLines       The GL lines that contributed to the computation.
+	 * @param string                         $esaClassifier The account's ESA-2010 sector code.
+	 *
+	 * @return string The lower-case hex SHA-256 digest.
+	 *
+	 * @spec openspec/specs/declarative-calc-layer/spec.md#scenario-an-evaluator-unsupported-function-disqualifies-a-per-object-calc
+	 */
+	public function aggregationHash(array $glLines, string $esaClassifier): string {
+		return hash(algo: 'sha256', data: count($glLines).':'.$esaClassifier);
+	}//end aggregationHash()
+
+	/**
 	 * Core sector-grouping logic shared by quarterly and annual paths.
 	 *
 	 * Applies emuInclusionRule: 'excluded' → skip; 'partial' → 50%; 'included' → 100%.

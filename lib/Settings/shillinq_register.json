@@ -1478,7 +1478,7 @@
             "type": "string",
             "nullable": true,
             "readOnly": true,
-            "description": "Derived (do not set directly): stable SHA-256 audit hash over the contributing-GLLine count + esaClassifier for the last EMU computation. Materialised via x-openregister-calculations from the emuContributors aggregate-ref.",
+            "description": "Derived (do not set directly): stable SHA-256 audit hash over the contributing-GLLine count + esaClassifier for the last EMU computation. Produced by the EmuCalculator guard (aggregationHash), not by a per-object calculation, because the calculation evaluator has no sha256.",
             "example": null,
             "title": "Emu Aggregation Hash"
           }
@@ -1612,16 +1612,6 @@
             }
           }
         },
-        "x-openregister-aggregate-refs": {
-          "emuContributors": {
-            "schema": "GLLine",
-            "register": "shillinq",
-            "metric": "count",
-            "filters": {
-              "accountNumber": "@self.accountNumber"
-            }
-          }
-        },
         "x-openregister-calculations": {
           "daysUntilRetention": {
             "materialise": true,
@@ -1632,30 +1622,6 @@
             "type": "integer",
             "nullable": true,
             "description": "Account records are kept indefinitely (disposition: keep_indefinite per selectielijst:5.1.1). This field always returns null for Account objects. JSON-AST: lit(null)."
-          },
-          "emuAggregationHash": {
-            "materialise": true,
-            "type": "string",
-            "targetField": "emuAggregationHash",
-            "description": "Declarative (ADR-031) stable SHA-256 hash over the contributing-GLLine count + esaClassifier for this account's last EMU computation, enabling audit-trail reproducibility. The contributing set is folded via the emuContributors aggregate-ref (the GLLines joined on accountNumber; GLLine carries no emuInclusionRule or period state to narrow it by). Replaces the former imperative sha256(@aggregation.) string; the @params.emuInclusionRule term is dropped (not available in the calc payload): same contributing set + sector still yields the same hash. JSON-AST: sha256(concat(@aggregate.emuContributors, ':', esaClassifier)).",
-            "expression": {
-              "sha256": [
-                {
-                  "concat": [
-                    {
-                      "prop": "@aggregate.emuContributors"
-                    },
-                    {
-                      "lit": ":"
-                    },
-                    {
-                      "prop": "esaClassifier"
-                    }
-                  ]
-                }
-              ]
-            },
-            "nullable": true
           }
         },
         "authorization": {
