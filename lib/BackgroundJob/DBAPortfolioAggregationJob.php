@@ -170,7 +170,7 @@ class DBAPortfolioAggregationJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+	 * @spec openspec/specs/schema-authorization/spec.md
 	 */
 	protected function run(mixed $argument): void {
 		$this->asSystem(work: function () use ($argument): void {

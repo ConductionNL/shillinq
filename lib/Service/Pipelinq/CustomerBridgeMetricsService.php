@@ -44,7 +44,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ use OCP\ICacheFactory;
  * `renderPrometheus()` exposition (the engine adds the `shillinq_` prefix, so
  * sample names here omit it).
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
  * @spec openspec/specs/apphost-adoption/spec.md
  */
 final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBridgeMetricsServiceInterface {
@@ -199,7 +199,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordContactSuccess(bool $fromCache): void {
 		$this->increment(key: self::COUNTER_CONTACT_SUCCESS);
@@ -216,7 +216,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordContactFallback(string $reason): void {
 		$this->increment(key: self::COUNTER_CONTACT_FALLBACK);
@@ -231,7 +231,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordContactStaleServed(): void {
 		$this->increment(key: self::COUNTER_CONTACT_CACHE_STALE);
@@ -243,7 +243,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordTimelinePublishSuccess(): void {
 		$this->increment(key: self::COUNTER_TIMELINE_PUBLISH_SUCCESS);
@@ -255,7 +255,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordTimelinePublishDeferred(): void {
 		$this->increment(key: self::COUNTER_TIMELINE_PUBLISH_DEFERRED);
@@ -269,7 +269,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordPermanentFailure(string $reason): void {
 		$this->increment(key: self::COUNTER_PERMANENT_FAILURE);
@@ -284,7 +284,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordRetryAttempt(int $attempt): void {
 		if ($attempt < 1) {
@@ -307,7 +307,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordDeadLetterCount(int $count): void {
 		$this->cache->set(self::GAUGE_DEAD_LETTER_COUNT, (string)max(0, $count));
@@ -321,7 +321,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function recordCircuitState(string $state): void {
 		$this->cache->set(self::GAUGE_CIRCUIT_STATE, $state);
@@ -337,7 +337,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return array<string, int|string> Counter/gauge map.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function snapshot(): array {
 		return [
@@ -368,7 +368,7 @@ final class CustomerBridgeMetricsService implements IMetricsProvider, CustomerBr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-11-docs-observability/tasks.md
 	 */
 	public function reset(): void {
 		$this->cache->clear();

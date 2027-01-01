@@ -313,6 +313,8 @@ Before generating invoice, system MUST check for duplicate source IDs:
 - **THEN** validation fails: "Conflict: time-002 is already invoiced in 2026-001"
 - **AND** user must resolve conflict (cancel old invoice, or exclude time-002 from new invoice)
 
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationRechargeTest.php::testATimeEntryOfAPostedInvoiceIsNotBilledAgain (phpunit)
+
 ---
 
 ### Requirement: Retainer Schedule Integration
@@ -330,6 +332,8 @@ For retainer/mixed billing models, system MUST query RetainerSchedule and apply 
 - **WHEN** postInvoice() is called with billingModel=retainer
 - **THEN** line item is created: retainer €3,000 (month=May 2026)
 - **AND** if retainer schedule changes (e.g., increases to €4,000), this historical invoice retains €3,000
+
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationGoldenTest.php::testAMonthlyRetainerIsBilledFromTheScheduleAndKeptAfterItChanges (phpunit)
 
 ---
 

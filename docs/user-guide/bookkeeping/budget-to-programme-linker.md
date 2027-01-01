@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Budget-to-Programme Linker
-description: Map your general ledger entries to the BBV programme structure used by Dutch provinces — multi-select GL lines, bulk-link via a guided dialog, and let the OpenRegister audit trail capture every assignment.
+description: Map your general ledger entries to the BBV programme structure used by Dutch provinces. Multi-select GL lines, bulk-link via a guided dialog, and let the OpenRegister audit trail capture every assignment.
 ---
 
 # Budget-to-Programme Linker
@@ -27,7 +27,7 @@ line in the detail view to amend its programme.
 ## Prerequisites
 
 - A Nextcloud account with **Shillinq** installed and enabled.
-- The active administration is a `provincie` administration — the
+- The active administration is a `provincie` administration: the
   Linker navigation entry is hidden for non-provincie administrations
   (manifest `visibilityPredicate`).
 - At least one `GLLine` record. Lines in `posted` or `committed`
@@ -37,16 +37,16 @@ line in the detail view to amend its programme.
   province. See the [compliance checklist](../../guides/bbv-compliance-checklist.md)
   for the full taxonomy.
 
-## Section 1 — Why mapping matters
+## Section 1: Why mapping matters
 
 The BBV reporting framework requires every euro of expenditure to be
 assigned to a numbered programme. Unmapped GL lines:
 
 - Are excluded from the
-  [BBV Compliance Dashboard](./bbv-compliance-dashboard.md) totals —
+  [BBV Compliance Dashboard](./bbv-compliance-dashboard.md) totals,
   they appear nowhere in budget-vs-actuals.
 - Are flagged by external auditors as a compliance gap.
-- Break the closing process for the fiscal year — most provinces
+- Break the closing process for the fiscal year: most provinces
   block close until the mapping rate exceeds the configured
   threshold.
 
@@ -54,7 +54,7 @@ The Linker is the canonical surface for keeping the mapping rate
 high. The mapping-status badge at the top of the index makes the gap
 visible at a glance.
 
-## Section 2 — The bulk mapping workflow
+## Section 2: The bulk mapping workflow
 
 ### Step 1: open the Linker
 
@@ -66,12 +66,12 @@ visible at a glance.
 The Linker index renders the GL-line table with three filter facets,
 declared in the manifest:
 
-- **Account type** — single-select across `assets`, `liabilities`,
+- **Account type**: single-select across `assets`, `liabilities`,
   `revenue`, `expenses`.
-- **Programme** — single-select across the seven BBV programmes plus
+- **Programme**: single-select across the seven BBV programmes plus
   the `unmapped` synthetic value (which surfaces every GL line with
   no programme assignment).
-- **Assignment status** — single-select across `mapped` /
+- **Assignment status**: single-select across `mapped` /
   `unmapped`.
 
 For a typical bulk-mapping session, set **Assignment status =
@@ -87,7 +87,7 @@ The badge at the top of the index reads `Unmapped GL lines: N of M
 | ------ | ---- | ------ |
 | Green | Less than 10% of GL lines are unmapped | Healthy; spot-check before close. |
 | Yellow | 10–30% of GL lines are unmapped | Schedule a bulk-mapping session before close. |
-| Red | More than 30% of GL lines are unmapped | Audit risk — bulk-link the high-value accounts first. |
+| Red | More than 30% of GL lines are unmapped | Audit risk. Bulk-link the high-value accounts first. |
 
 ### Step 4: bulk-select and link
 
@@ -97,9 +97,9 @@ The badge at the top of the index reads `Unmapped GL lines: N of M
 2. Click **Link to Programme**. The CTA is disabled while nothing is
    selected (manifest `requiresSelection: true`).
 3. A guided dialog opens with two fields:
-   - **Target programme** — single-select dropdown, required, with
+   - **Target programme**: single-select dropdown, required, with
      the seven BBV programme values.
-   - **Effective date** — date picker, required, defaults to today;
+   - **Effective date**: date picker, required, defaults to today;
      future dates are rejected (warning) but can be overridden via
      a checkbox.
 4. Click **Link**.
@@ -109,13 +109,13 @@ The badge at the top of the index reads `Unmapped GL lines: N of M
    and the table refreshes.
 7. On partial failure: a toast reads `Linked N of M; M errors` and a
    side panel shows per-row error details (most commonly a `draft`
-   line in the selection — re-post the line or remove it from the
+   line in the selection. Re-post the line or remove it from the
    selection and retry).
 
-The audit trail captures every assignment automatically — no extra
+The audit trail captures every assignment automatically. No extra
 logging step is required.
 
-## Section 3 — Viewing assignment history
+## Section 3: Viewing assignment history
 
 Every change to `programmaStructure` on a `GLLine` writes an audit
 trail entry via OpenRegister's audit-trail plugin (ADR-022). To view
@@ -128,23 +128,23 @@ the history of a single GL line:
    fields: `programmaStructure` (enum) and `programmaAssignedAt`
    (datetime).
 3. Open the OpenRegister audit-trail sidebar to see the assignment
-   history — each entry records the operator, timestamp, before /
+   history. Each entry records the operator, timestamp, before /
    after `programmaStructure`, and the source (`Manual Edit` for
    detail-page edits, the dialog submission id for bulk links).
 
-You can also export the audit trail in bulk for an auditor — see the
+You can also export the audit trail in bulk for an auditor. See the
 [BBV compliance checklist](../../guides/bbv-compliance-checklist.md).
 
-## Section 4 — Troubleshooting
+## Section 4: Troubleshooting
 
 ### Validation errors in the dialog
 
-- **Target programme is required** — the dropdown is blank. Select
+- **Target programme is required**: the dropdown is blank. Select
   one of the seven BBV programmes.
-- **Effective date is in the future** — the date picker is set to a
+- **Effective date is in the future**: the date picker is set to a
   later date than today. Either correct the date or tick the
   override checkbox to acknowledge the future assignment.
-- **GL line is in draft state** — the selection includes a `draft`
+- **GL line is in draft state**: the selection includes a `draft`
   row. Either post / commit the line first, or deselect it.
 
 ### A GL line keeps showing as unmapped after I linked it
@@ -152,7 +152,7 @@ You can also export the audit trail in bulk for an auditor — see the
 - The Linker index caches the mapping-status badge for the duration
   of the page session. Refresh the page to recompute the badge.
 - Confirm the line's `programmaStructure` is the intended value via
-  the detail view — a partial-success toast may have skipped this
+  the detail view. A partial-success toast may have skipped this
   row.
 
 ### I linked the wrong programme
@@ -177,7 +177,7 @@ fiscal-year close is unblocked from a compliance perspective.
 
 ## See also
 
-- [BBV Compliance Dashboard](./bbv-compliance-dashboard.md) — read-only
+- [BBV Compliance Dashboard](./bbv-compliance-dashboard.md): read-only
   view of the budget health you just mapped against.
 - [BBV compliance checklist](../../guides/bbv-compliance-checklist.md)
-  — pre-audit walkthrough.
+  pre-audit walkthrough.

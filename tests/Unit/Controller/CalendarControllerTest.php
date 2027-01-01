@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for CalendarController.
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
  */
 class CalendarControllerTest extends TestCase {
 
@@ -370,6 +370,34 @@ class CalendarControllerTest extends TestCase {
 		$this->assertCount(1, $data['calendars']);
 		$this->assertSame('cal-001', $data['calendars'][0]['id']);
 	}//end testIndexFiltersByResource()
+
+	/**
+	 * The calendar of a resource comes back with every property, working hours included.
+	 *
+	 * @spec openspec/specs/bookings/spec.md#scenario-query-a-calendar-by-resource
+	 *
+	 * @return void
+	 */
+	public function testTheCalendarOfAResourceCarriesAllItsProperties(): void {
+		$this->params['resource'] = 'res-001';
+
+		$calendar = $this->buildController()->index()->getData()['calendars'][0];
+
+		$this->assertSame(
+			[
+				'id' => 'cal-001',
+				'calendarId' => 'cal-001',
+				'resource' => 'res-001',
+				'administrationId' => 'adm-1',
+				'timeZone' => 'Europe/Amsterdam',
+				'workingHours' => ['monday' => '09:00-17:00'],
+				'status' => 'active',
+				'createdAt' => '2026-05-20T10:00:00Z',
+				'updatedAt' => '2026-05-20T10:00:00Z',
+			],
+			$calendar
+		);
+	}//end testTheCalendarOfAResourceCarriesAllItsProperties()
 
 	/**
 	 * GET /api/v2/calendars/{id} returns the matching calendar.

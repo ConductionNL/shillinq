@@ -25,16 +25,17 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\DepositReconciliationService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A pending deposit without a payment intent id is scanned but never sent
  * to the gateway status provider and never reconciled.
- *
- * @covers \OCA\Shillinq\Service\DepositReconciliationService
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\DepositReconciliationService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class DepositReconciliationServiceCoverageTailTest extends TestCase {
 
 	/**

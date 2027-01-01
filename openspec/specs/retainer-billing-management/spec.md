@@ -72,6 +72,8 @@ GIVEN: RetainerPool RETN-2026-01-001 (€3,000, €75/hour) for Gemeente Amsterd
 WHEN: operator logs TimeEntry(hours=20, date=2026-01-10, clientId=Amsterdam)  
 THEN: RetainerDrawdown is created with drawdownAmount=€1,500 (20h × €75/h); pool balance becomes €1,500  
 
+@e2e exclude partly covered: the amount = hours × pool rate check is tests/Unit/Lifecycle/RetainerGuardTest.php::testDrawdownMatchingThePoolRateMayMaterialize and ::testInconsistentDrawdownCannotMaterialize (phpunit); no code creates the drawdown from a time entry for a periodic pool (only prepaid pools draw down automatically, REQ-RETN-015)
+
 ### Requirement: REQ-RETN-003: Drawdown-Balance Aggregation
 
 A drawdown-balance query MUST return the available balance for a given pool
@@ -96,6 +98,8 @@ GIVEN: RetainerPool RETN-2026-01-001 (€3,000) with drawdowns totaling €1,800
 WHEN: operator queries available-balance(RETN-2026-01-001, 2026-01-20)  
 THEN: system returns €1,200 available  
 
+@e2e exclude partly covered by tests/Unit/Service/RetainerBillingFragmentTest.php::testTheDeclaredBalanceAggregationGivesTheOverageScenario (phpunit): pool amount minus the declared drawdown sum; the declared aggregation has no as-of-date filter and does not add rollover carryover, so the mid-period date cut is not asserted
+
 ### Requirement: REQ-RETN-004: Rollover Policy Enforcement
 
 At period-end, a `RetainerRollover` record MUST be created that captures
@@ -118,6 +122,7 @@ Rollover-cap enforcement MUST apply per pool's policy:
 - If `reset-balance = true`: carryover = 0 (no carryover to next month)
 
 #### Scenario: End of January: enforce carryover cap
+@e2e exclude partly covered by tests/Unit/Settings/RetainerTrueUpLifecycleFragmentTest.php::testRolloverRecordsTheCapItApplied (phpunit): the RetainerRollover schema declares carryoverHours, carryoverAmount, carryoverCapApplied and capValueApplied. Not built: no code under lib/ creates a RetainerRollover or applies the carryover cap at period close, so the 50 hour result is not asserted
 
 GIVEN: RetainerPool RETN-2026-01-001 (policy: carryover-max=50 hours, rate=€75/h) with remaining balance of 60 hours (€4,500)  
 WHEN: period closes on 2026-01-31  
@@ -145,6 +150,8 @@ The system MUST support two overage policies:
 GIVEN: RetainerPool RETN-2026-01-001 (€3,000, €75/hour) with actual drawdown €3,375 (45 hours)  
 WHEN: period closes on 2026-01-31; standard rate for Gemeente = €85/hour  
 THEN: overage-amount = (3375 - 3000) / 75 × 85 = 5 hours × €85 = €425; flagged for billing  
+
+@e2e exclude partly covered by tests/Unit/Service/RetainerBillingFragmentTest.php::testTheDeclaredBalanceAggregationGivesTheOverageScenario (phpunit): the €3,375 drawn on the €3,000 pool and the negative balance; the standard-rate lookup and the €425 overage billing are not asserted
 
 ### Requirement: REQ-RETN-006: Period-End True-Up Trigger and Settlement
 
@@ -176,6 +183,8 @@ GIVEN: RetainerPool RETN-2026-01-001 period ending 2026-01-31 with poolAmount=�
 WHEN: period close is triggered on 2026-02-01  
 THEN: RetainerTrueUp is created with status=generated; overageAmount=€375; awaiting approval before invoice  
 
+@e2e exclude partly covered by tests/Unit/Service/RetainerBillingFragmentTest.php::testTheOverageTrueUpIsTheDrawdownAbovePoolAmount (phpunit): the overage is the drawdown above the pool amount (3,375 against 3,000 gives 375) and a true-up starts as generated; that closing the period creates it is OpenRegister's lifecycle hook and is not run here
+
 ### Requirement: REQ-RETN-007: Manual True-Up Trigger and Override
 
 If period-close automation is delayed or skipped, an authorized user MUST be
@@ -197,6 +206,8 @@ an invoice was issued in error):
 GIVEN: Period 2026-01 ended without auto-trigger; now 2026-02-15  
 WHEN: operator manually triggers true-up for RETN-2026-01-001  
 THEN: RetainerTrueUp is created; audit log records "manual trigger by Alice on 2026-02-15"  
+
+@e2e exclude partly covered by tests/Unit/Service/RetainerBillingFragmentTest.php::testAManualTrueUpRecordsWhoTriggeredItAndWhy (phpunit): the true-up records who triggered it and a manual reason; the manual trigger action and its audit log line are not asserted
 
 ### Requirement: REQ-RETN-008: Adjustment Invoice Generation
 
@@ -224,6 +235,8 @@ GIVEN: RetainerTrueUp (status=approved, overageInvoiceAmount=€425)
 WHEN: operator approves invoice generation  
 THEN: Invoice is created (draft, due 2026-02-14); RetainerTrueUp.status = invoiced; RetainerTrueUp.invoiceId = INV-2026-02-001  
 
+@e2e exclude the approved to invoiced step is covered by tests/Unit/Settings/RetainerTrueUpLifecycleFragmentTest.php::testInvoicingFollowsApprovalAndSettlingFollowsInvoicing (phpunit); the invoice creation itself runs in OpenRegister's lifecycle engine
+
 ### Requirement: REQ-RETN-009: Rollover to Next Period
 
 After true-up is settled (status=settled or invoiced), the rollover policy MUST be
@@ -238,6 +251,7 @@ The next-period pool MUST be auto-created (or template-created for approval)
 with status=draft; operator approval required before activation.
 
 #### Scenario: Rollover to February after January settlement
+@e2e exclude not built, so no test asserts it: no code under lib/ carries a settled pool's balance into the next period's draft pool; only the RetainerRollover schema that would record it is declared (see tests/Unit/Settings/RetainerTrueUpLifecycleFragmentTest.php::testRolloverRecordsTheCapItApplied)
 
 GIVEN: January pool RETN-2026-01-001 settled with carryover=50 hours (€3,750, cap=€3,750)  
 WHEN: February pool template is created based on rollover  
@@ -266,6 +280,8 @@ GIVEN: Invoice for Gemeente Amsterdam Jan 2026 (overage €425) is disputed
 WHEN: finance team queries TrueUps(client=Gemeente, period=2026-01)  
 THEN: system returns all drawdowns, rollover carryover, true-up calculation, approver, and invoice-date for audit trail  
 
+@e2e exclude partly covered by tests/Unit/Service/RetainerBillingFragmentTest.php::testEveryRecordOfTheAuditAnswerPointsAtItsPool (phpunit): every record the answer lists exists and points at its pool; the query itself runs in OpenRegister and is not asserted
+
 ### Requirement: REQ-RETN-011: Role-Based Approvals
 
 True-up generation (especially with overage) MUST respect approval workflows
@@ -284,6 +300,8 @@ Manual true-up trigger MUST require `retainer:override-period-close` permission.
 GIVEN: RetainerTrueUp (status=pending-approval, overageAmount=€425)  
 WHEN: finance director (role: approver, permission: retainer:approve-true-up) approves  
 THEN: RetainerTrueUp.status = approved; RetainerTrueUp.approvedBy = director-id; RetainerTrueUp.approvalDate = 2026-02-01T14:30:00Z  
+
+@e2e exclude the approval transition and its permission are covered by tests/Unit/Settings/RetainerTrueUpLifecycleFragmentTest.php::testApprovingATrueUpNeedsTheApproverPermission, ::testTrueUpCarriesTheApprovalAndOverageFields (phpunit); the lifecycle starts at `generated` and approval needs `submit` first, so the scenario's start state skips a step (open drift, see shillinq#4223)
 
 ### Requirement: REQ-RETN-012: Manifest Navigation
 
@@ -305,6 +323,8 @@ GIVEN: operator is in Shillinq app
 WHEN: operator clicks "Retainer Pools" in sidebar → Billing section  
 THEN: index page loads; lists all pools with columns: client, period, poolAmount, status, carryoverPolicy; filterable by client, status, period  
 
+@e2e exclude partly covered by tests/Unit/Service/RetainerBillingFragmentTest.php::testThePoolIndexPageHasTheScenariosColumnsAndFilters (phpunit): the page is an index of the pool schema with the client, period, amount and status columns and the client, status and period filters; the sidebar placement under Billing and the carryover policy column are not asserted (the schema names it rolloverPolicy)
+
 ### Requirement: REQ-RETN-013: Prepaid Pools
 
 A `RetainerPool` MUST declare `poolKind`: `periodic` (the default, a retainer allocated per period) or `prepaid` (prepaid credit bought up front, a strippenkaart). A prepaid pool MUST carry `purchasedHours`, the sum of the hours of its `bundles`. A prepaid pool MAY leave `periodEnd`, `poolAmount` and `retainerRate` empty; it has no rollover and no period-end true-up, and keeps its hours until they are used. A bundle MUST state its hours (negative for a correction that takes hours back) and MAY state a reference, a price, a purchase date and a `validUntil` date.
@@ -322,6 +342,8 @@ A `RetainerPool` MUST declare `poolKind`: `periodic` (the default, a retainer al
 - GIVEN a prepaid pool with one bundle of 40 hours
 - WHEN the client buys 20 more hours
 - THEN the pool has two bundles and `purchasedHours` is 60
+
+@e2e exclude partly covered by tests/Unit/Service/PrepaidHourBundlesFragmentTest.php::testMergedPoolHasPrepaidFields (phpunit): a pool holds a list of bundles each with its hours, next to `purchasedHours`; that a top-up appends a bundle and `purchasedHours` becomes the sum is not asserted, as no code writes either field
 
 #### Scenario: Existing pools stay periodic
 

@@ -19,8 +19,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-invoice-pdf-export-with-ubl-peppol-support/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-005
- * @spec openspec/changes/add-invoice-pdf-export-with-ubl-peppol-support/specs/bookkeeping-accounts-receivable-core/spec.md#req-ar-011
+ * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-005
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#req-ar-011
  * @spec openspec/changes/archive/2026-11-24-sales-einvoice-exchange/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -323,8 +323,7 @@ final class PeppolDeliveryStatusListenerTest extends TestCase {
 			data: [
 				'ARInvoice' => [['id' => self::INVOICE_ID, 'invoiceNumber' => '2026-0421', 'administrationId' => 'adm-1', 'deliveryStatus' => 'sent']],
 				'AdministrationMembership' => [$membership],
-			],
-			findAllRendersEntities: true
+			]
 		);
 
 		$this->listener(objectService: $store)->handle(

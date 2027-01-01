@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ class VatReturnBox {
 	 *
 	 * @return string One of collected | paid | reverse-charge.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function type(string $box): string {
 		if ($box === VatLineStamper::INPUT_VAT_BOX) {
@@ -72,7 +72,7 @@ class VatReturnBox {
 	 *
 	 * @return string `paid` or `collected`.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function totalOf(string $box): string {
 		if ($box === VatLineStamper::INPUT_VAT_BOX) {
@@ -94,7 +94,7 @@ class VatReturnBox {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function bookedCents(array $line, string $box): int {
 		$ownSide = 'credit';

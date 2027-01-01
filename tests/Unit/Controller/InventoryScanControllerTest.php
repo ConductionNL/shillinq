@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T6.6
+ * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -343,7 +343,7 @@ class InventoryScanControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T1.3
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function testOmittedAdministrationNoLongerDefaultsToAdm1(): void {
 		$this->loginAs('alice');
@@ -360,7 +360,7 @@ class InventoryScanControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inventory-mobile-scanner/tasks.md#T1.3
+	 * @spec openspec/changes/archive/2026-06-14-inventory-mobile-scanner/tasks.md
 	 */
 	public function testForeignAdministrationReturns404OnEveryEndpoint(): void {
 		$this->loginAs('alice');

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#2-state-guards
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#2-state-guards
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use OCP\IUserSession;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/enforced-schema-authorization/tasks.md#2-state-guards
+ * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#2-state-guards
  */
 class PaymentBlockReleaseListener implements IEventListener {
 
@@ -74,7 +74,7 @@ class PaymentBlockReleaseListener implements IEventListener {
 	 * @param IUserSession                    $userSession    The caller.
 	 * @param IGroupManager                   $groupManager   The caller's role groups.
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#2-state-guards
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#2-state-guards
 	 */
 	public function __construct(
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
@@ -90,7 +90,7 @@ class PaymentBlockReleaseListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/tasks.md#2-state-guards
+	 * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#2-state-guards
 	 */
 	public function handle(Event $event): void {
 		$release = $this->release(event: $event);

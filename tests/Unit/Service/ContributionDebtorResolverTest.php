@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -265,7 +265,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 		string $claimEventClass = FakePortalAccountClaimRequestedEvent::class,
 		?InMemoryObjectServiceStub &$store = null,
 	): ContributionDebtorResolver {
-		$store = new InMemoryObjectServiceStub(data: $data, findAllRendersEntities: true);
+		$store = new InMemoryObjectServiceStub(data: $data);
 
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
@@ -295,7 +295,8 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-who-has-never-been-billed
 	 */
 	public function testCreatesACustomerAndLinksThePortalAccount(): void {
 		$store = null;
@@ -331,7 +332,8 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md#scenario-a-guardian-billed-before-is-found-again
 	 */
 	public function testFindsTheCustomerByEmailBeforeCreatingOne(): void {
 		$store = null;
@@ -356,7 +358,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-005)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-005)
 	 */
 	public function testTheClaimedCustomerWinsAndIsNotClaimedAgain(): void {
 		$resolver = $this->resolver(
@@ -474,6 +476,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-raise-registers-the-company-by-its-kvk-number
 	 */
 	public function testANewCompanyCarriesItsKvkNumber(): void {
 		$store = null;
@@ -529,8 +532,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 */
 	public function testAnUnreadablePortalRegisterReadsAsNoClaim(): void {
 		$store = new FailingDebtorObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-claimed', 'email' => 'other@example.nl']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-claimed', 'email' => 'other@example.nl']]]
 		);
 		$store->failFindAllOn = ['portalAccount'];
 		$dispatcher = $this->createMock(IEventDispatcher::class);
@@ -558,8 +560,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 */
 	public function testAFailingUuidLookupFallsThroughToTheCode(): void {
 		$store = new FailingDebtorObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-uuid-1', 'customerId' => 'DEB-0001']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-uuid-1', 'customerId' => 'DEB-0001']]]
 		);
 		$store->failFind = true;
 
@@ -576,8 +577,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 */
 	public function testAFailingCodeLookupRefusesTheNamedCustomer(): void {
 		$store = new FailingDebtorObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-uuid-1', 'customerId' => 'DEB-0001']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-uuid-1', 'customerId' => 'DEB-0001']]]
 		);
 		$store->failFind = true;
 		$store->failFindAllOn = ['CustomerMaster'];
@@ -594,7 +594,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutAnIdIsRefused(): void {
-		$store = new FailingDebtorObjectServiceStub(data: [], findAllRendersEntities: true);
+		$store = new FailingDebtorObjectServiceStub(data: []);
 		$store->saveWithoutId = true;
 
 		// An internal failure, not a refusal: the caller gets the generic answer.
@@ -610,7 +610,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClaimClassThatIsNotAnEventIsNotDispatched(): void {
-		$store = new FailingDebtorObjectServiceStub(data: [], findAllRendersEntities: true);
+		$store = new FailingDebtorObjectServiceStub(data: []);
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 
@@ -629,7 +629,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingClaimDispatchIsLoggedAndUnlinked(): void {
-		$store = new FailingDebtorObjectServiceStub(data: [], findAllRendersEntities: true);
+		$store = new FailingDebtorObjectServiceStub(data: []);
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new \RuntimeException('listener crashed'));
 		$logger = $this->createMock(LoggerInterface::class);
@@ -654,8 +654,7 @@ final class ContributionDebtorResolverTest extends TestCase {
 	 */
 	public function testAnEmptyRegisterSettingFallsBackToShillinq(): void {
 		$store = new FailingDebtorObjectServiceStub(
-			data: ['CustomerMaster' => [['id' => 'cm-7', 'email' => 'ouder@example.nl', 'administrationId' => 'adm-school-1']]],
-			findAllRendersEntities: true
+			data: ['CustomerMaster' => [['id' => 'cm-7', 'email' => 'ouder@example.nl', 'administrationId' => 'adm-school-1']]]
 		);
 
 		$result = $this->failingResolver(store: $store, register: '')->resolve(['name' => 'Ouder', 'email' => 'ouder@example.nl'], 'adm-school-1');

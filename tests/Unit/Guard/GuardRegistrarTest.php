@@ -26,14 +26,14 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\GuardRegistrar;
 use OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Guard\GuardRegistrar
- * @uses   \OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter
- */
+#[CoversClass(\OCA\Shillinq\Guard\GuardRegistrar::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter::class)]
 class GuardRegistrarTest extends TestCase {
 
 	/**

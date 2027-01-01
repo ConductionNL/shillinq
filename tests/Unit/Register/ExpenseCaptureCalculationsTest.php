@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for the calculations declared on the Receipt and PerDiem schemas.
+ * Unit tests for the rules declared on the Receipt, PerDiem and ExpenseClaimEntry schemas.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Register
@@ -156,4 +156,138 @@ final class ExpenseCaptureCalculationsTest extends TestCase {
 		$this->assertEqualsWithDelta(41.4, $this->calculate('Receipt', 'multiCurrencyConversion', $receipt + ['@ref.fxRate.rate' => 0.92]), 0.001);
 		$this->assertEqualsWithDelta(45.0, $this->calculate('Receipt', 'multiCurrencyConversion', ['currency' => 'EUR', 'amount' => 45.0]), 0.001);
 	}//end testAForeignCurrencyReceiptValidatesAndConvertsAtTheRate()
+
+	/**
+	 * A receipt with a negative amount is refused on the amount; the same receipt with a positive one is accepted.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-schema-rejects-negative-amount
+	 *
+	 * @return void
+	 */
+	public function testAReceiptWithANegativeAmountIsRefused(): void {
+		$receipt = [
+			'receiptNumber'        => 'REC-2026-0002',
+			'photoUri'             => 's3://shillinq-receipts/adm/2026/06/rec-0002.jpg',
+			'amount'               => 25.0,
+			'currency'             => 'EUR',
+			'amountInBaseCurrency' => 25.0,
+			'receiptDate'          => '2026-06-01',
+			'category'             => 'travel',
+			'administrationId'     => 'adm-consultancy-nl',
+		];
+
+		$this->assertSame([], RegisterSchema::errors('Receipt', $receipt));
+
+		$errors = RegisterSchema::errors('Receipt', ['amount' => -25.0, 'amountInBaseCurrency' => -25.0] + $receipt);
+		$this->assertSame(['/amount'], array_keys($errors));
+	}//end testAReceiptWithANegativeAmountIsRefused()
+
+	/**
+	 * A receipt without a photo is refused on the photo, with the photo it is accepted.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-photo-uri-is-required-before-claim-submission
+	 *
+	 * @return void
+	 */
+	public function testAReceiptWithoutAPhotoIsRefused(): void {
+		$receipt = [
+			'receiptNumber'        => 'REC-2026-0003',
+			'photoUri'             => 's3://shillinq-receipts/adm/2026/06/rec-0003.jpg',
+			'amount'               => 25.0,
+			'currency'             => 'EUR',
+			'amountInBaseCurrency' => 25.0,
+			'receiptDate'          => '2026-06-01',
+			'category'             => 'travel',
+			'administrationId'     => 'adm-consultancy-nl',
+		];
+
+		$this->assertSame([], RegisterSchema::errors('Receipt', $receipt));
+		$this->assertSame(['/photoUri'], array_keys(RegisterSchema::errors('Receipt', ['photoUri' => null] + $receipt)));
+
+		unset($receipt['photoUri']);
+		$this->assertSame(['/'], array_keys(RegisterSchema::errors('Receipt', $receipt)));
+	}//end testAReceiptWithoutAPhotoIsRefused()
+
+	/**
+	 * A receipt of 108.00 USD, on a day when EUR 1.00 buys USD 1.08, is worth 100.00 EUR.
+	 *
+	 * The calculation multiplies by the rate of the day's FxRate row, so that row
+	 * holds the EUR value of one USD (1 / 1.08).
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-receipt-in-usd-auto-converts-to-eur
+	 *
+	 * @return void
+	 */
+	public function testAUsdReceiptConvertsToTheEuroValueOfTheDay(): void {
+		$receipt = [
+			'currency'    => 'USD',
+			'amount'      => 108.0,
+			'receiptDate' => '2026-06-01',
+		];
+
+		$this->assertEqualsWithDelta(100.0, $this->calculate('Receipt', 'multiCurrencyConversion', $receipt + ['@ref.fxRate.rate' => (1 / 1.08)]), 0.001);
+		$this->assertEqualsWithDelta(108.0, $this->calculate('Receipt', 'multiCurrencyConversion', ['currency' => 'EUR'] + $receipt), 0.001);
+	}//end testAUsdReceiptConvertsToTheEuroValueOfTheDay()
+
+	/**
+	 * A journey of zero or negative distance is refused on the distance, and the total is distance times the applied rate.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-zero-or-negative-distance-is-rejected
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-mileage-auto-calculates-total
+	 *
+	 * @return void
+	 */
+	public function testAMileageEntryNeedsADistanceAndTotalsDistanceTimesRate(): void {
+		$entry = [
+			'mileageNumber'    => 'MIL-2026-0001',
+			'journeyDate'      => '2026-06-01',
+			'fromLocation'     => 'Utrecht',
+			'toLocation'       => 'Amsterdam',
+			'distance'         => 150,
+			'vehicleType'      => 'car',
+			'ratePerKm'        => 0.21,
+			'administrationId' => 'adm-consultancy-nl',
+		];
+
+		$this->assertSame([], RegisterSchema::errors('MileageEntry', $entry));
+		$this->assertSame(['/distance'], array_keys(RegisterSchema::errors('MileageEntry', ['distance' => 0] + $entry)));
+		$this->assertSame(['/distance'], array_keys(RegisterSchema::errors('MileageEntry', ['distance' => -5] + $entry)));
+
+		$this->assertEqualsWithDelta(31.5, $this->calculate('MileageEntry', 'totalAmount', $entry + ['@ref.rate.ratePerKm' => 0.21]), 0.001);
+	}//end testAMileageEntryNeedsADistanceAndTotalsDistanceTimesRate()
+	public function testAnUnknownCountryCodeIsRejectedAndAValidOneStillPasses(): void {
+		$unknown = RegisterSchema::errors('PerDiem', self::perDiem(['country' => 'XX']));
+		$this->assertNotSame([], $unknown, 'A per-diem for country XX fails validation.');
+		$this->assertStringContainsString('country', json_encode($unknown));
+
+		foreach (['NL', 'DE', 'US', 'ZW'] as $code) {
+			$this->assertSame([], RegisterSchema::errors('PerDiem', self::perDiem(['country' => $code])), $code . ' is a valid code.');
+		}
+
+		$this->assertNotSame([], RegisterSchema::errors('PerDiem', self::perDiem(['country' => 'nl'])), 'The code is upper case.');
+	}//end testAnUnknownCountryCodeIsRejectedAndAValidOneStillPasses()
+
+	public function testAClaimTotalIsTheSumOfItsReceiptsMileageAndPerDiem(): void {
+		$aggregation = RegisterSchema::schema('ExpenseClaimEntry')['x-openregister-aggregations']['claimTotalAmount'];
+		$this->assertSame('sum', $aggregation['operation']);
+		$this->assertSame('totalAmount', $aggregation['targetField']);
+
+		$rows = [
+			'Receipt'      => [['claimId' => 'c1', 'amountInBaseCurrency' => 50.0], ['claimId' => 'c2', 'amountInBaseCurrency' => 999.0]],
+			'MileageEntry' => [['claimId' => 'c1', 'totalAmount' => 31.5]],
+			'PerDiem'      => [['claimId' => 'c1', 'allowanceAmount' => 250.0]],
+		];
+
+		$total = 0.0;
+		foreach ($aggregation['sources'] as $source) {
+			foreach ($rows[$source['schema']] as $row) {
+				if ($row[$source['joinField']] === 'c1') {
+					$total += $row[$source['amountField']];
+				}
+			}
+		}
+
+		$this->assertEqualsWithDelta(331.5, $total, 0.001);
+		$this->assertSame(['Receipt', 'MileageEntry', 'PerDiem'], array_column($aggregation['sources'], 'schema'));
+	}//end testAClaimTotalIsTheSumOfItsReceiptsMileageAndPerDiem()
 }//end class

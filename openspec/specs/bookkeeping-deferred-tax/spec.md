@@ -103,6 +103,7 @@ The system MUST, when a new tax rate is enacted by parliament (even with a futur
 The system MUST produce a complete tax-rate reconciliation (`tax-rate-reconciliation` record) per period per jurisdiction, starting from statutory rate × profit-before-tax, adjusting for permanent differences, temporary differences (opening and closing), rate changes, and prior-year items, arriving at effective tax expense.
 
 #### Scenario: ETR reconciliation for 2026 annual report
+@e2e exclude a year-end calculation with no screen of its own; partly covered by tests/Unit/Service/TaxCalculationHelperTest.php::testEffectiveTaxRateFromSpec (phpunit), which computes the scenario's 950,000 over 4,200,000 as 2262 bps (22.62%), ::testSumReconciliationItems, which sums reconciliation items, and tests/Unit/Service/DeferredTaxFragmentTest.php::testTaxRateReconciliationCalculations and ::testReconciliationItemTypeEnum (the record declares statutoryTaxExpense, effectiveTaxExpense and effectiveTaxRate, and items typed permanent, temporary, rate-change or prior-year). Not asserted: that the balansdatum close produces the record, the statutory expense of 1,083,600, or the disclosure narrative
 
 - **GIVEN** profit before tax EUR 4,200,000 and effective Vpb expense EUR 950,000
 - **WHEN** the balansdatum close completes
@@ -142,6 +143,7 @@ The system MUST track all deferred-tax positions (temporary differences, loss ca
 The system MUST, on the presented balance sheet within each jurisdiction, salde (net) deferred-tax assets and liabilities only where (a) the entity has a current legal right to offset, and (b) the entity intends to settle net. The netting decision MUST be recorded as `presentationOnBalanceSheet: gross | net`.
 
 #### Scenario: Netting DTA and DTL within NL fiscal unity
+@e2e exclude a balance-sheet presentation choice stored on the provision, with no screen of its own; partly covered by tests/Unit/Service/DeferredTaxFragmentTest.php::testTaxProvisionPresentationEnum (phpunit): `presentationOnBalanceSheet` allows exactly gross and net. Not asserted: the net figure of EUR 160K, the restriction to one jurisdiction within the fiscal unity, or that the notes always show the gross components
 
 - **GIVEN** a fiscal unity for Vpb with DTA EUR 320,000 and DTL EUR 480,000 (both NL jurisdiction)
 - **WHEN** balance-sheet presentation is prepared

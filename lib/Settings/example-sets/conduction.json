@@ -1,6 +1,6 @@
 {
 	"set": "conduction",
-	"$comment": "shillinq's part of the Conduction example set: the invoices and payments behind the commercial dashboard (board conduction/LpCommercial). One invoice per contract client per month, dated the first, from 23 months before the install month (or the contract's start) to the install month, so this year and last year can be compared. Amounts are the monthly value of the client's pipelinq salesContract in its conduction set, ex VAT, plus 21%. Every invoice before the install month is paid on day 14 with a Payment and carries paidAt; the install month's invoices are issued; Hoeksche Waard's invoice of two months back is overdue. The dates use the month anchors {{date:m-n+d}} and {{month:m-n}} (openregister REQ-EXS-027/028). The contract link is the string sourceContractReference (shillinq:contract:<number>), not the typed sourceContract, so the set installs without pipelinq. Install with `occ openregister:example-set:install conduction`. Every invoice carries its contract's lines (invoiceLines from the client's pipelinq salesContract lineItems), so a portal's invoice table can name what was billed. Gemeente Zuiddrecht also holds a strip card: one prepaid RetainerPool of 40 hours (SK-2026-B), bought three months before the install month and valid for a year, which the client portal reads through myStripCards; its customer carries the pipelinq client's id in externalReference, found by a lookup on the client's customer number. Zuiddrecht's subscription covers 250 seats and 1 TB, the limits the client portal's environment page reads through the client's subscriptions (board conduction/PtEnvironment).",
+	"$comment": "shillinq's part of the Conduction example set: the invoices and payments behind the commercial dashboard (board conduction/LpCommercial). One invoice per contract client per month, dated the first, from 23 months before the install month (or the contract's start) to the install month, so this year and last year can be compared. Amounts are the monthly value of the client's pipelinq salesContract in its conduction set, ex VAT, plus 21%. Every invoice before the install month is paid on day 14 with a Payment and carries paidAt; the install month's invoices are issued; Hoeksche Waard's invoice of two months back is overdue. The dates use the month anchors {{date:m-n+d}} and {{month:m-n}} (openregister REQ-EXS-027/028). The contract link is the string sourceContractReference (shillinq:contract:<number>), not the typed sourceContract, so the set installs without pipelinq. Install with `occ openregister:example-set:install conduction`. Every invoice carries its contract's lines (invoiceLines from the client's pipelinq salesContract lineItems), so a portal's invoice table can name what was billed. Gemeente Zuiddrecht also holds a strip card: one prepaid RetainerPool of 40 hours (SK-2026-B), bought three months before the install month and valid for a year, which the client portal reads through myStripCards; every customer carries its pipelinq client's id in externalReference, found by a lookup on the client's customer number, which is how the client portal scopes a client's invoices. Zuiddrecht's subscription covers 250 seats and 1 TB, the limits the client portal's environment page reads through the client's subscriptions (board conduction/PtEnvironment).",
 	"objects": [
 		{
 			"key": "cd-customer-zuiddrecht",
@@ -31,8 +31,18 @@
 			"key": "cd-customer-delft",
 			"register": "shillinq",
 			"schema": "CustomerMaster",
+			"lookups": {
+				"delftClient": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"customerNumber": "{{cast:delft.identifier}}"
+					}
+				}
+			},
 			"data": {
 				"customerId": "DEB-CD-DT",
+				"externalReference": "{{lookup:delftClient}}",
 				"legalName": "{{cast:delft.name}}",
 				"email": "facturen@delft.example",
 				"administrationId": "ADM-001",
@@ -46,8 +56,18 @@
 			"key": "cd-customer-hoekschewaard",
 			"register": "shillinq",
 			"schema": "CustomerMaster",
+			"lookups": {
+				"hoekschewaardClient": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"customerNumber": "{{cast:hoekschewaard.identifier}}"
+					}
+				}
+			},
 			"data": {
 				"customerId": "DEB-CD-HW",
+				"externalReference": "{{lookup:hoekschewaardClient}}",
 				"legalName": "{{cast:hoekschewaard.name}}",
 				"email": "facturen@hoekschewaard.example",
 				"administrationId": "ADM-001",
@@ -61,8 +81,18 @@
 			"key": "cd-customer-veldhuis",
 			"register": "shillinq",
 			"schema": "CustomerMaster",
+			"lookups": {
+				"veldhuisClient": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"customerNumber": "{{cast:veldhuis.identifier}}"
+					}
+				}
+			},
 			"data": {
 				"customerId": "DEB-CD-VH",
+				"externalReference": "{{lookup:veldhuisClient}}",
 				"legalName": "{{cast:veldhuis.name}}",
 				"email": "facturen@veldhuis.example",
 				"administrationId": "ADM-001",
@@ -73,11 +103,39 @@
 			}
 		},
 		{
+			"key": "cd-contract-veldhuis",
+			"register": "shillinq",
+			"schema": "Contract",
+			"data": {
+				"contractNumber": "CON-2026-112",
+				"title": "Support light",
+				"contractType": "sales",
+				"direction": "outbound",
+				"status": "draft",
+				"counterpartyReference": "{{cast:veldhuis.name}}",
+				"startDate": "{{date:-278}}",
+				"totalContractValue": 390,
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"description": "Support light for Veldhuis Engineering, billed monthly at 390 ex VAT. The same contract number sits on the client's pipelinq salesContract and on the invoices' sourceContractReference."
+			}
+		},
+		{
 			"key": "cd-customer-noorderwaard",
 			"register": "shillinq",
 			"schema": "CustomerMaster",
+			"lookups": {
+				"noorderwaardClient": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"customerNumber": "{{cast:noorderwaard.identifier}}"
+					}
+				}
+			},
 			"data": {
 				"customerId": "DEB-CD-NW",
+				"externalReference": "{{lookup:noorderwaardClient}}",
 				"legalName": "{{cast:noorderwaard.name}}",
 				"email": "facturen@noorderwaard.example",
 				"administrationId": "ADM-001",
@@ -4904,6 +4962,34 @@
 				"administrationId": "ADM-001",
 				"status": "active",
 				"description": "Strippenkaart support en consultancy, 40 uur"
+			}
+		},
+		{
+			"key": "cd-per-diem-berlin",
+			"register": "shillinq",
+			"schema": "PerDiem",
+			"data": {
+				"perDiemNumber": "PDM-CD-0001",
+				"travelStartDate": "{{date:m-1+9}}",
+				"travelEndDate": "{{date:m-1+11}}",
+				"nightCount": 2,
+				"country": "DE",
+				"description": "Klantbezoek en workshop in Berlijn",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "cd-per-diem-brussels",
+			"register": "shillinq",
+			"schema": "PerDiem",
+			"data": {
+				"perDiemNumber": "PDM-CD-0002",
+				"travelStartDate": "{{date:m-2+16}}",
+				"travelEndDate": "{{date:m-2+17}}",
+				"nightCount": 1,
+				"country": "BE",
+				"description": "Overleg met de Europese klant in Brussel",
+				"administrationId": "ADM-001"
 			}
 		}
 	]

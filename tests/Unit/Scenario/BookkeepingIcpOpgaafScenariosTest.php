@@ -294,6 +294,25 @@ final class BookkeepingIcpOpgaafScenariosTest extends TestCase {
 	}//end testDivergenceWithinEurOneToleranceSucceeds()
 
 	/**
+	 * Scenario: Divergence exceeds tolerance.
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#scenario-divergence-exceeds-tolerance
+	 *
+	 * @return void
+	 */
+	public function testDivergenceBeyondToleranceDeniesFinalize(): void {
+		$warnings = [];
+		$allowed  = $this->finalize(
+			[$this->supply('2026-05-05', 'BE0123456789', 'L', 87450.12)],
+			[$this->vatReturn(87200.00)],
+			$warnings
+		);
+
+		self::assertFalse($allowed, 'a EUR 250.12 divergence is beyond the EUR 1 tolerance');
+		self::assertSame([], $warnings, 'the BTW-aangifte exists, so the denial is not the missing-return one');
+	}//end testDivergenceBeyondToleranceDeniesFinalize()
+
+	/**
 	 * Scenario: BTW-aangifte does not yet exist for the period.
 	 *
 	 * @return void
@@ -306,4 +325,70 @@ final class BookkeepingIcpOpgaafScenariosTest extends TestCase {
 		self::assertCount(1, $warnings);
 		self::assertStringContainsString('icp.btw.missing', $warnings[0]);
 	}//end testBtwAangifteMissingDeniesFinalizeWithIcpBtwMissing()
+
+	/**
+	 * Scenario: Valid XBRL generation for 2-line filing.
+	 *
+	 * Each element carries its own buyer, supply code and amount; the supply
+	 * codes are not merely present somewhere in the instance.
+	 *
+	 * @return void
+	 */
+	public function testValidXbrlGenerationForTwoLineFiling(): void {
+		$xml = (new IcpCalculator())->composeXbrl(
+			period: '2026-Q2',
+			filerVatId: 'NL0987654321',
+			lines: [
+				['buyerVatId' => 'BE0123456789', 'supplyType' => 'L', 'amountExclVat' => 30000.0],
+				['buyerVatId' => 'BE0123456789', 'supplyType' => 'S', 'amountExclVat' => 5000.0],
+			]
+		);
+
+		$doc = new \DOMDocument();
+		self::assertTrue($doc->loadXML($xml), 'the instance is well-formed XML');
+		$xpath = new \DOMXPath($doc);
+		$xpath->registerNamespace('gl-cor', 'http://www.xbrl.org/int/gl/cor/2025-12-01');
+		$xpath->registerNamespace('bd-i', 'http://www.nltaxonomie.nl/nt18/bd/bd-instance');
+
+		self::assertSame('2026-Q2', $xpath->evaluate('string(//gl-cor:periodIdentifier)'));
+		$elements = $xpath->query('//bd-i:IntracommunautairePrestatieMutatieSpecificatie');
+		self::assertSame(2, $elements->length);
+
+		$pairs = [];
+		foreach ($elements as $element) {
+			$pairs[] = [
+				$xpath->evaluate('string(bd-i:supplyCode)', $element),
+				$xpath->evaluate('string(bd-i:buyerVatId)', $element),
+				$xpath->evaluate('string(bd-i:amount)', $element),
+			];
+		}
+
+		self::assertSame(
+			[['L', 'BE0123456789', '30000.00'], ['S', 'BE0123456789', '5000.00']],
+			$pairs,
+			'the goods element holds EUR 30,000.00 and the services element EUR 5,000.00'
+		);
+	}//end testValidXbrlGenerationForTwoLineFiling()
+
+	/**
+	 * Scenario: Valid XBRL generation, amounts to two decimals and a triangulation code.
+	 *
+	 * @return void
+	 */
+	public function testXbrlAmountsHaveTwoDecimalsAndTriangulationKeepsItsCode(): void {
+		$xml = (new IcpCalculator())->composeXbrl(
+			period: '2026-06',
+			filerVatId: 'NL0987654321',
+			lines: [
+				['buyerVatId' => 'DE123456789', 'supplyType' => 'L', 'amountExclVat' => 12.5],
+				['buyerVatId' => 'FR1234567890A', 'supplyType' => 'T', 'amountExclVat' => 7.0],
+			]
+		);
+
+		self::assertStringContainsString('<bd-i:amount>12.50</bd-i:amount>', $xml);
+		self::assertStringContainsString('<bd-i:amount>7.00</bd-i:amount>', $xml);
+		self::assertStringContainsString('<bd-i:supplyCode>T</bd-i:supplyCode>', $xml);
+		self::assertStringContainsString('<gl-cor:periodIdentifier>2026-06</gl-cor:periodIdentifier>', $xml);
+		self::assertSame(2, substr_count($xml, '<bd-i:amount>'));
+	}//end testXbrlAmountsHaveTwoDecimalsAndTriangulationKeepsItsCode()
 }//end class

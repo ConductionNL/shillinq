@@ -27,6 +27,7 @@ use OCA\Shillinq\Controller\FinancialDashboardController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\FinancialDashboardService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -130,7 +131,6 @@ final class FinancialDashboardGoldenTest extends TestCase {
 	/**
 	 * Each refusal answers its exact body and stops before the service.
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @param string|null          $user       The current user.
 	 * @param list<string>         $accessible Accessible administrations.
@@ -141,6 +141,7 @@ final class FinancialDashboardGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusals(?string $user, array $accessible, array $params, int $status, string $error, array $calls): void {
 		$this->user = $user;
 		$this->accessible = $accessible;

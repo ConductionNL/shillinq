@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCP\IAppConfig;
 /**
  * Adds a member to an administration.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
  */
 class AdministrationMembershipService implements AdministrationMembershipServiceInterface {
 
@@ -86,7 +86,7 @@ class AdministrationMembershipService implements AdministrationMembershipService
 	 * @throws InvalidArgumentException When the role or an option is invalid.
 	 * @throws DomainException When the user already holds a membership of the administration.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	public function addMember(string $administrationId, string $userId, array $grant): array {
 		$role      = (string)($grant['role'] ?? '');
@@ -138,7 +138,7 @@ class AdministrationMembershipService implements AdministrationMembershipService
 	 *
 	 * @throws InvalidArgumentException When a date is not YYYY-MM-DD.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	private function withMembershipDates(array $membership, array $options): array {
 		foreach (['validFrom', 'validUntil'] as $dateKey) {
@@ -165,7 +165,7 @@ class AdministrationMembershipService implements AdministrationMembershipService
 	 *
 	 * @return array<string,mixed> The membership with its flags.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	private function withMembershipFlags(array $membership, array $options): array {
 		foreach (['mayPostJournalEntries', 'mayCloseFiscalYear'] as $flagKey) {

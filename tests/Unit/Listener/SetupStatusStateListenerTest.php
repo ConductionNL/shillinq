@@ -30,16 +30,17 @@ use OCP\EventDispatcher\Event;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * An administrator's own page carries the setup status the shell would request.
  *
- * @covers \OCA\Shillinq\Listener\SetupStatusStateListener
  *
  * @spec openspec/specs/apphost-adoption/spec.md#requirement-mechanical-boilerplate-served-by-apphost-generics
  */
+#[CoversClass(\OCA\Shillinq\Listener\SetupStatusStateListener::class)]
 final class SetupStatusStateListenerTest extends TestCase {
 
 	/**

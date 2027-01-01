@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bado-controleprotocol/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-bado-controleprotocol/tasks.md
  */
 
 declare(strict_types=1);
@@ -44,6 +44,8 @@ use OCA\Shillinq\Service\BadoControleprotocolService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -56,8 +58,6 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Shillinq\Service\BadoControleprotocolService
- * @covers \OCA\Shillinq\Service\AccountantsdossierExportService
  *
  * Seeding the Materialiteit + ToleranceMatrix (step 1) runs the REAL calculator
  * rather than a stub, so it is a collaborator this test uses but does not itself
@@ -66,20 +66,21 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * leading sigil in prose — PHPUnit parses docblock text as metadata and reports
  * the bare mention as "is invalid".)
  *
- * @uses \OCA\Shillinq\Service\BadoControleprotocolCalculator
  *
  * ObjectIdentifier is the same shape of collaborator, and it only became
  * REACHABLE with the ADR-084 rewiring in this branch: both subjects resolve a
  * record through the static helper (BadoControleprotocolService:633 and
  * AccountantsdossierExportService:892), and until the seeded store was
  * reconnected the lookup short-circuited before it. It is used, not covered.
- *
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Service\DossierSummaryRenderer
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\BadoControleprotocolService::class)]
+#[CoversClass(\OCA\Shillinq\Service\AccountantsdossierExportService::class)]
+#[UsesClass(\OCA\Shillinq\Service\BadoControleprotocolCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\DossierSummaryRenderer::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class BadoSisaBijlageIIATest extends TestCase {
 
 	/**

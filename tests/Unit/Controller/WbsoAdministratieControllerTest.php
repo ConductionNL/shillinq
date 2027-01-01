@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -159,7 +159,7 @@ final class WbsoAdministratieControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function testNonMemberIsRefusedWithMasked404(): void {
 		$this->withAdmin('adm-not-mine');
@@ -177,7 +177,7 @@ final class WbsoAdministratieControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function testMemberOfRequestedAdministrationSucceeds(): void {
 		$this->withAdmin('adm-a');

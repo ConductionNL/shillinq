@@ -47,7 +47,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#integration-tests
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#integration-tests
  */
 
 declare(strict_types=1);
@@ -66,7 +66,7 @@ use PHPUnit\Framework\TestCase;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#integration-tests
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#integration-tests
  */
 final class Ifrs15RevenueIntegrationTest extends TestCase {
 

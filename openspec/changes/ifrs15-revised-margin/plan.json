@@ -1,0 +1,10 @@
+{
+  "change": "ifrs15-revised-margin",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 4901,
+  "feature_branch": "feature/4901/ifrs15-revised-margin",
+  "created": "2026-12-28",
+  "tasks": [{"id": 1, "title": "Correct the cost-to-cost scenario's revised margin to the calculator's formula and link its test", "status": "done"}]
+}

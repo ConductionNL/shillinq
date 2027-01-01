@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\Tax\VatNumberCheck;
 use OCA\Shillinq\Service\ViesService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
 /**
  * An arrived invoice without an id is not checked, a VIES failure never
  * reaches the arrival, and the last valid date falls back as documented.
- *
- * @covers \OCA\Shillinq\Service\Tax\VatNumberCheck
  */
+#[CoversClass(\OCA\Shillinq\Service\Tax\VatNumberCheck::class)]
 class VatNumberCheckFallbacksTest extends TestCase {
 
 	private ViesService&MockObject $vies;

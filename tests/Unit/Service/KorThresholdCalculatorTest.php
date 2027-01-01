@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-kor-kleine-ondernemersregeling/specs.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-kor-kleine-ondernemersregeling/specs.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -331,6 +331,55 @@ final class KorThresholdCalculatorTest extends TestCase {
 		self::assertSame(17405, $this->calc->voorraadCorrectieCents(assets: $assets));
 
 	}//end testVoorraadCorrectie()
+
+	/**
+	 * An invoice issued raises the year-to-date revenue by its amount (REQ-KOR-002).
+	 *
+	 * @return void
+	 */
+	public function testAnIssuedInvoiceRaisesTheYearToDateRevenue(): void {
+		$kor = 'KOR_ART25_OB';
+		$existing = ['amount' => 15000.0, 'vrijstellingsGrondslag' => $kor, 'status' => 'issued', 'leveringsDatum' => '2026-03-01'];
+		$new = ['amount' => 1500.0, 'vrijstellingsGrondslag' => $kor, 'status' => 'issued', 'leveringsDatum' => '2026-05-10'];
+
+		self::assertSame(1500000, $this->calc->runningOmzetCents(invoices: [$existing], year: 2026));
+		self::assertSame(1650000, $this->calc->runningOmzetCents(invoices: [$existing, $new], year: 2026));
+
+	}//end testAnIssuedInvoiceRaisesTheYearToDateRevenue()
+
+	/**
+	 * Posting EUR 500 on EUR 15.800 crosses 80% of EUR 20.000 and fires the early alert (REQ-KOR-005).
+	 *
+	 * @return void
+	 */
+	public function testPostingAnInvoiceAtFifteenThousandEightHundredCrossesEightyPercent(): void {
+		$threshold = 2000000;
+		$before = $this->calc->benutting(revenueCents: 1580000, thresholdCents: $threshold);
+		$after = $this->calc->benutting(revenueCents: 1630000, thresholdCents: $threshold);
+
+		self::assertLessThan(0.8, $before);
+		self::assertGreaterThan(0.8, $after);
+		$hit = $this->calc->crossedSchijf(previousUtilisation: $before, newUtilisation: $after);
+		self::assertSame('THRESHOLD_80_PCT', $hit['trigger']);
+		self::assertSame('EARLY', $hit['severity']);
+
+	}//end testPostingAnInvoiceAtFifteenThousandEightHundredCrossesEightyPercent()
+
+	/**
+	 * Posting EUR 500 on EUR 19.800 crosses the EUR 20.000 threshold and reports the overrun (REQ-KOR-005).
+	 *
+	 * @return void
+	 */
+	public function testPostingAnInvoiceAtNineteenThousandEightHundredCrossesTheThreshold(): void {
+		$threshold = 2000000;
+		$before = $this->calc->benutting(revenueCents: 1980000, thresholdCents: $threshold);
+		$after = $this->calc->benutting(revenueCents: 2030000, thresholdCents: $threshold);
+
+		$hit = $this->calc->crossedSchijf(previousUtilisation: $before, newUtilisation: $after);
+		self::assertSame('THRESHOLD_100_PCT', $hit['trigger']);
+		self::assertSame('OVERRUN', $hit['severity']);
+
+	}//end testPostingAnInvoiceAtNineteenThousandEightHundredCrossesTheThreshold()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

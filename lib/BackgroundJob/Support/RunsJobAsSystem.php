@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+ * @spec openspec/specs/schema-authorization/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use Throwable;
  * Wraps a job's work in OpenRegister's system context. The using class holds a
  * `$container` (Psr\Container\ContainerInterface).
  *
- * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+ * @spec openspec/specs/schema-authorization/spec.md
  */
 trait RunsJobAsSystem {
 

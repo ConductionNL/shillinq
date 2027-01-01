@@ -10,7 +10,7 @@
  generic Subsidies list) and the two IA-gap orphans WBSOActivityCodes /
  InnovatieboxElections (design.md §8) placed here alongside it.
 
- @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+ @spec openspec/specs/nav-clusters/spec.md#req-navc-002
 -->
 <template>
 	<ClusterOverview
@@ -124,7 +124,7 @@ export default {
 		 * grouping of the Taxes cluster's absorbed children.
 		 *
 		 * @return {Array} The section descriptors passed to ClusterOverview.
-		 * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+		 * @spec openspec/specs/nav-clusters/spec.md#req-navc-002
 		 */
 		sections() {
 			return translateSections(SECTIONS)

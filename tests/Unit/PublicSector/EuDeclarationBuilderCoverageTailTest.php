@@ -33,16 +33,17 @@ use OCA\Shillinq\Service\PublicSector\EuDeclarationBuilder;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Proposing a declaration over an in-memory register.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\EuDeclarationBuilder
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\EuDeclarationBuilder::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class EuDeclarationBuilderCoverageTailTest extends TestCase {
 
 	private const PROJECT = ['id' => 'eu-1', 'administrationId' => 'gem-1', 'euCoFundingRate' => 0.4];

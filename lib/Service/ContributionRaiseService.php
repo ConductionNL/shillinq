@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Throwable;
 /**
  * Raises one invoice and one payment request per guardian for a chargeable.
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  */
 final class ContributionRaiseService implements ContributionRaiseServiceInterface {
 	/**
@@ -123,9 +123,9 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	 * @throws RuntimeException When the caller lacks the payment.request action (message starts with 403).
 	 * @throws ContributionRefusedException When the call cannot be raised as a whole.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-002)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-002)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function raise(array $payload): array {
 		if ($this->authorizer->may(PaymentActionAuthorizer::ACTION_REQUEST) === false) {

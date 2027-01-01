@@ -7,7 +7,7 @@
  * and the request the dialog sends is the one InvoiceGenerationRequest reads,
  * to routes appinfo/routes.php declares.
  *
- * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-invoice-from-time-and-expense/tasks.md#task-15
  */
 
 import fs from 'fs'

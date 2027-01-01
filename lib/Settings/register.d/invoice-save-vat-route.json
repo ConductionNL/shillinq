@@ -1,0 +1,81 @@
+{
+  "x-shillinq-fragment": "invoice-save-vat-route",
+  "components": {
+    "schemas": {
+      "ARInvoice": {
+        "properties": {
+          "vatRoute": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "domestic",
+              "icp",
+              "oss"
+            ],
+            "description": "The VAT route the invoice was given when it was saved: domestic VAT, an intra-Community supply on the ICP statement, or a sale on the OSS return. Written by the server on every save of an invoice with a buyer country.",
+            "title": "VAT Route",
+            "x-spec": "openspec/changes/invoice-save-vat-route/specs/bookkeeping-btw-oss-eu/spec.md"
+          },
+          "vatRouteWarning": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set when the customer is a business without a validated VAT id, so the sale was treated as a consumer sale and routed to OSS. Shown to the bookkeeper on the saved invoice.",
+            "title": "VAT Route Warning",
+            "x-spec": "openspec/changes/invoice-save-vat-route/specs/bookkeeping-btw-oss-eu/spec.md"
+          },
+          "viesValidated": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether the buyer's EU VAT id was validated in VIES. Only a validated VAT id routes a business sale to ICP instead of OSS.",
+            "title": "VIES Validated",
+            "x-spec": "openspec/changes/invoice-save-vat-route/specs/bookkeeping-btw-oss-eu/spec.md"
+          }
+        }
+      },
+      "Invoice": {
+        "version": "0.1.1",
+        "properties": {
+          "vatRoute": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "domestic",
+              "icp",
+              "oss"
+            ],
+            "description": "The VAT route the invoice was given when it was saved: domestic VAT, an intra-Community supply on the ICP statement, or a sale on the OSS return. Written by the server on every save of an invoice with a buyer country.",
+            "title": "VAT Route",
+            "x-spec": "openspec/changes/invoice-save-vat-route/specs/bookkeeping-btw-oss-eu/spec.md"
+          },
+          "vatRouteWarning": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set when the customer is a business without a validated VAT id, so the sale was treated as a consumer sale and routed to OSS. Shown to the bookkeeper on the saved invoice.",
+            "title": "VAT Route Warning",
+            "x-spec": "openspec/changes/invoice-save-vat-route/specs/bookkeeping-btw-oss-eu/spec.md"
+          },
+          "buyerCountryCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "The buyer's country, ISO 3166-1 alpha-2. Decides the VAT route of the invoice when it is saved.",
+            "title": "Buyer Country Code",
+            "x-spec": "openspec/changes/invoice-save-vat-route/specs/bookkeeping-btw-oss-eu/spec.md"
+          },
+          "customerType": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "business",
+              "private",
+              "b2b",
+              "b2c"
+            ],
+            "description": "Whether the customer is a business (B2B) or a consumer (B2C). A business with a validated VAT id goes on the ICP statement, anyone else in another member state on the OSS return.",
+            "title": "Customer Type",
+            "x-spec": "openspec/changes/invoice-save-vat-route/specs/bookkeeping-btw-oss-eu/spec.md"
+          }
+        }
+      }
+    }
+  }
+}

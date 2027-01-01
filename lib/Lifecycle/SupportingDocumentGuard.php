@@ -28,7 +28,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * x-openregister-lifecycle transitions.certify.requires as
  * OCA\Shillinq\Lifecycle\SupportingDocumentGuard::canCertify.
  *
- * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 class SupportingDocumentGuard {
 	/**
@@ -79,7 +79,7 @@ class SupportingDocumentGuard {
 	 *
 	 * @return bool True when the document may be certified.
 	 *
-	 * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
 	 */
 	public function canCertify(string $supportingDocumentId, ?array $object = null): bool {
 		try {

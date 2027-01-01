@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A delivery whose lines are not a list is not blocked on stock.
- *
- * @covers \OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\QuoteOrderInvoiceGuard::class)]
 final class QuoteOrderInvoiceGuardCoverageTailTest extends TestCase {
 
 	/**

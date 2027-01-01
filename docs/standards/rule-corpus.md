@@ -1,20 +1,20 @@
 ---
 sidebar_position: 9
 title: Rule corpus (behaviour)
-description: The granular, machine-readable bookkeeping rules derived from standards and laws — reference data that defines behaviour, not a UI.
+description: The granular, machine-readable bookkeeping rules derived from standards and laws. Reference data that defines behaviour, not a UI.
 ---
 
 # Rule corpus
 
 The framework pages in this section describe *what the standards say*. The **rule
 corpus** is the granular, machine-readable layer beneath them: the individual
-operative rules a bookkeeping system actually applies — *"an invoice must carry a
+operative rules a bookkeeping system actually applies. *"an invoice must carry a
 sequential number"*, *"inventory at the lower of cost and NRV"*, *"retain books 7
 years (NL) / 10 years (DE)"*, *"recognise revenue when control transfers"*.
 
 :::info This is behaviour, not a screen
 The rule corpus, the [compliance catalogue](./digital-compliance.md) and policy
-resolution are **business logic + reference data** — they add **no menu or
+resolution are **business logic + reference data**. They add **no menu or
 pages**. The only standards-related UI is the per-tenant apply/order screen
 ([Standards policy](./index.md#how-shillinq-uses-this-the-standards-policy)).
 Surfacing rule or compliance *status* would be a **report**, added only if a
@@ -24,7 +24,7 @@ are the machine-readable source for turning rules into specs.
 
 ## Where it lives
 
-Versioned static data — one JSON file per domain under `lib/Standards/rules/`,
+Versioned static data. One JSON file per domain under `lib/Standards/rules/`,
 loaded and merged by `OCA\Shillinq\Standards\RuleCatalogue`. Not OpenRegister
 (these are laws/standards, identical for every tenant; they change with releases,
 not per administration).
@@ -49,7 +49,7 @@ machineCheckable, effectiveDate, sourceUrl }` (see `lib/Standards/rules/SCHEMA.m
 | chart-of-accounts | 14 | RGS, SKR03/04, PCG/MAR classes |
 | classification | 11 | IFRS 9 SPPI / business-model classification |
 
-> ~450+ are flagged `machineCheckable: true` — directly enforceable by the
+> ~450+ are flagged `machineCheckable: true`. Directly enforceable by the
 > bookkeeping engine; the rest are judgemental/disclosure rules kept for
 > traceability. Wave 1 (713) covered invoicing/VAT/retention/integrity + IFRS/US
 > GAAP/NL-DE-FR GAAP; Wave 2 (+584) added sustainability (ESRS/IFRS S1-S2), public
@@ -74,5 +74,5 @@ RuleCatalogue::version();               // catalogue version stamp
 Every rule carries a real `source` (article/paragraph) and `sourceUrl`; rules
 whose exact citation could not be verified are flagged with `(verify)` in the
 statement rather than dropped or fabricated. The corpus is a verified foundation,
-not a legal guarantee — confirm against the linked source before relying on a
+not a legal guarantee. Confirm against the linked source before relying on a
 specific rule for a compliance decision.

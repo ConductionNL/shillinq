@@ -47,7 +47,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
  */
 
 declare(strict_types=1);
@@ -66,7 +66,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
  */
 class CogsPosterService implements CogsPosterServiceInterface {
 
@@ -106,7 +106,7 @@ class CogsPosterService implements CogsPosterServiceInterface {
 	 *
 	 * @return array<string,mixed> Result envelope with 'posted' bool, 'transaction', 'valuation'.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
 	 */
 	public function postCogs(array $move, array $valuation, int $cogsCents): array {
 		if ($cogsCents <= 0) {
@@ -118,10 +118,33 @@ class CogsPosterService implements CogsPosterServiceInterface {
 
 		$run = new CogsPostingRun(move: $move, cogsCents: $cogsCents);
 		$run->valuation = $valuation;
-		$run->cogsAccount = $this->cogsAccount();
-		$run->inventoryAccount = $this->inventoryAccount();
+		$this->resolveAccounts(run: $run);
 		if ($run->cogsAccount === '' || $run->inventoryAccount === '') {
 			return $this->markUnconfigured(run: $run);
+		}
+
+		return $this->postOnce(run: $run);
+
+	}//end postCogs()
+
+	/**
+	 * Post the run unless its transaction number is already on the ledger;
+	 * a failing write marks the valuation pending.
+	 *
+	 * @param CogsPostingRun $run The posting run.
+	 *
+	 * @return array<string,mixed> Result envelope.
+	 *
+	 * @spec openspec/changes/inventory-single-posting-path/tasks.md#task-2
+	 */
+	private function postOnce(CogsPostingRun $run): array {
+		$lookup = $this->postedTransactions();
+		$existing = $lookup->existing(
+			administrationId: (string)($run->move['administrationId'] ?? ''),
+			transactionNumber: $this->transactionNumber(move: $run->move)
+		);
+		if ($existing !== null) {
+			return $lookup->alreadyPosted(transaction: $existing);
 		}
 
 		try {
@@ -129,8 +152,23 @@ class CogsPosterService implements CogsPosterServiceInterface {
 		} catch (\Throwable $e) {
 			return $this->markFailed(run: $run, error: $e);
 		}//end try
+	}//end postOnce()
 
-	}//end postCogs()
+	/**
+	 * The lookup of a sale dispatch already on the ledger.
+	 *
+	 * @return PostedTransactionLookup The lookup.
+	 *
+	 * @spec openspec/changes/inventory-single-posting-path/tasks.md#task-2
+	 */
+	private function postedTransactions(): PostedTransactionLookup {
+		return new PostedTransactionLookup(
+			objectService: $this->objectService,
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			source: 'CogsPosterService'
+		);
+	}//end postedTransactions()
 
 	/**
 	 * GL accounts not configured: warn, mark the valuation adjusted with
@@ -287,7 +325,7 @@ class CogsPosterService implements CogsPosterServiceInterface {
 					'amount' => round(($run->cogsCents / 100), 2),
 					'currency' => 'EUR',
 					'description' => $header['description'],
-				]
+				] + $run->subLedgerFields()
 			);
 		}
 	}//end saveLines()
@@ -370,6 +408,26 @@ class CogsPosterService implements CogsPosterServiceInterface {
 		$quarter = (int)ceil(max(1, $month) / 3);
 		return sprintf('%04d-Q%d', $year, $quarter);
 	}//end periodId()
+
+	/**
+	 * Set the run's accounts: the administration's active InventoryGLConfig
+	 * decides, the app configuration is the fallback when it has none.
+	 *
+	 * @param CogsPostingRun $run The posting run.
+	 *
+	 * @return void
+	 */
+	private function resolveAccounts(CogsPostingRun $run): void {
+		$config = $this->postedTransactions()->activeInventoryConfig(
+			administrationId: (string)($run->move['administrationId'] ?? '')
+		);
+		$run->cogsAccount = trim((string)($config['cogsAccountNumber'] ?? ''));
+		$run->inventoryAccount = trim((string)($config['inventoryAssetAccountNumber'] ?? ''));
+		if ($config === null) {
+			$run->cogsAccount = $this->cogsAccount();
+			$run->inventoryAccount = $this->inventoryAccount();
+		}
+	}//end resolveAccounts()
 
 	/**
 	 * Resolve COGS account number from app config, default empty.

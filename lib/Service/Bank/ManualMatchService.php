@@ -758,7 +758,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 		$this->scoped(schema: 'BankStatementLine')->patchObject(
 			new ObjectPatch(
 				objectId: $lineUuid,
-				data: ['matchState' => 'confirmed', 'reconciliationMatchId' => $matchId]
+				data: ['reconciliationMatchId' => $matchId]
 			)
 		);
 
@@ -809,8 +809,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 */
 	private function assertMatchable(array $line): void {
 		$status = (string)($line['status'] ?? 'unmatched');
-		$matchState = (string)($line['matchState'] ?? 'unmatched');
-		if ($status !== 'unmatched' || in_array($matchState, ['confirmed', 'routed-to-suspense'], true) === true) {
+		if ($status !== 'unmatched') {
 			throw new ManualMatchRefusedException(template: 'This bank line is already matched.');
 		}
 

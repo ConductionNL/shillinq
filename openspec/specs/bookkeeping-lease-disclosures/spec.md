@@ -78,6 +78,8 @@ IFRS 16.52(a) requires the maturity analysis to show undiscounted future lease p
 - **AND** the sum across all buckets = 48 × 1,000 = 48,000 (undiscounted total future payments)
 - **BUT** the current lease-liability on the balance sheet may be only ~45,000 (PV discounted at the IBR)
 
+@e2e exclude covered in part by tests/Unit/Service/LeaseDisclosureServiceTest.php::testMaturityAnalysisSpreadsTheUndiscountedPaymentsOverYearBuckets (phpunit: a 48-month lease paying 1,000 a month puts 12,000 in each of the first four year buckets, nothing after, and 48,000 in total). Not asserted: the discounted liability next to it
+
 ### Requirement: REQ-LD-003: Weighted-average IBR SHALL be calculated per asset class
 
 IFRS 16.51(e) requires disclosure of the weighted-average IBR. The system MUST compute:

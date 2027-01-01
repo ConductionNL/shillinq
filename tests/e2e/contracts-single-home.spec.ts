@@ -32,7 +32,7 @@
  *
  * @e2e contracts-single-home::clm-contracts-index-and-detail-render
  * @e2e contracts-single-home::revenue-contracts-index-and-detail-render-post-rename
- * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+ * @spec openspec/specs/contracts-single-home/spec.md
  */
 
 import type { Page } from '@playwright/test'
