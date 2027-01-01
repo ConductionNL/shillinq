@@ -32,6 +32,8 @@ describe('period close detail page', () => {
 		expect(config.register).toBe('shillinq')
 		expect(config.schema).toBe('FiscalPeriod')
 		expect(registry).not.toContain('period-close/PeriodCloseDetail.vue')
+		expect(fs.existsSync(path.join(ROOT, 'src/components/period-close/PeriodCloseDetail.vue'))).toBe(false)
+		expect(fs.existsSync(path.join(ROOT, 'src/modals/ReopenPeriodDialog.vue'))).toBe(false)
 	})
 
 	it.each([
