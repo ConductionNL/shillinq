@@ -301,6 +301,8 @@ honest empty state ("no linked spend data"), never stub figures.
 - **WHEN** the `bookkeeping-lease-contracts` schema declaration and its tests are inspected
 - **THEN** they MUST be byte-identical to before this change, and an unwrapped `lease-contract` record MUST remain fully functional
 
+@e2e exclude a review-time assertion about one archived change's diff, not behaviour the app has; no test of the running app can prove or disprove "byte-identical to before this change". The lease record staying functional is covered by tests/Unit/Scenario/ContractRepositoryScenariosTest.php::testALeaseIsLinkedBySpecializationReference (phpunit)
+
 ### Requirement: REQ-CLM-008 — The contract repository UI SHALL provide search, filtering, and the lifecycle views as ADR-037 manifest pages
 
 The frontend MUST ship as the ADR-037 manifest fragment
