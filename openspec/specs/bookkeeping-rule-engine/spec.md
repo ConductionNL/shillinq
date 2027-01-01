@@ -71,6 +71,8 @@ SHALL NOT modify data.
 - **WHEN** `occ shillinq:rules:audit` is run
 - **THEN** it prints the corpus size, the enforceable-rule count and coverage %, and per-type objects-checked / compliant / with-violations totals, without changing any object
 
+@e2e exclude covered by tests/Unit/Scenario/RuleAuditReportScenariosTest.php::testTheReportNamesTheCorpusTheEnforceableRulesAndTheCoverage, ::testEveryTypeSplitsItsCheckedObjectsIntoCompliantAndWithViolations (phpunit: the service's report and a store that fails on any write; the occ command's printing is not run)
+
 ### Requirement: REQ-RE-006 — GL transaction enforcement on post
 
 The system SHALL block `GLTransaction.post` when a mandatory ledger rule is
