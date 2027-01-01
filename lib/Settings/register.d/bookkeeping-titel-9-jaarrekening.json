@@ -576,6 +576,146 @@
             }
           }
         },
+        "x-openregister-validations": {
+          "publishedIsImmutable": {
+            "on": "update",
+            "requiresPrior": true,
+            "severity": "refuse",
+            "condition": {
+              "and": [
+                {
+                  "==": [
+                    {
+                      "var": "$before.status"
+                    },
+                    "published"
+                  ]
+                },
+                {
+                  "or": [
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.reportId"
+                        },
+                        {
+                          "var": "$after.reportId"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.balanceDate"
+                        },
+                        {
+                          "var": "$after.balanceDate"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.totalAssets"
+                        },
+                        {
+                          "var": "$after.totalAssets"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.totalLiabilities"
+                        },
+                        {
+                          "var": "$after.totalLiabilities"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.totalEquity"
+                        },
+                        {
+                          "var": "$after.totalEquity"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.isBalanced"
+                        },
+                        {
+                          "var": "$after.isBalanced"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.currency"
+                        },
+                        {
+                          "var": "$after.currency"
+                        }
+                      ]
+                    },
+                    {
+                      "!=": [
+                        {
+                          "var": "$before.rubrieken"
+                        },
+                        {
+                          "var": "$after.rubrieken"
+                        }
+                      ]
+                    },
+                    {
+                      "and": [
+                        {
+                          "!=": [
+                            {
+                              "var": "$before.status"
+                            },
+                            {
+                              "var": "$after.status"
+                            }
+                          ]
+                        },
+                        {
+                          "!=": [
+                            {
+                              "var": "$after.status"
+                            },
+                            "archived"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "message": {
+              "en": "immutable published statement",
+              "nl": "Een gepubliceerde jaarrekening is onveranderlijk."
+            },
+            "properties": [
+              "reportId",
+              "balanceDate",
+              "totalAssets",
+              "totalLiabilities",
+              "totalEquity",
+              "isBalanced",
+              "currency",
+              "rubrieken",
+              "status"
+            ]
+          }
+        },
         "authorization": {
           "roles": {
             "controller": [

@@ -6,7 +6,7 @@ The `register.d/bookkeeping-titel-9-jaarrekening.json` fragment is the only plac
 ## What changes
 - `status` holds `draft`, `final`, `published` and `archived`; the schema is version 0.2.0.
 - The schema declares the lifecycle: `finalise` (draft to final), `publish` (final to published) and `archive` (published to archived).
-- The schema declares the refusal: while the current status is `published`, a change of any field (or of the status to anything but `archived`) is refused with "immutable published statement". Audit metadata is not a schema field, so it is not touched.
+- The schema declares the refusal as an `x-openregister-validations` rule with `"on": "update"` that reads `$before` and `$after`, which is where OpenRegister enforces it (the lifecycle's own `validations` block only describes it): while the current status is `published`, a change of any field (or of the status to anything but `archived`) is refused with "immutable published statement". Audit metadata is not a schema field, so it is not touched.
 
 ## Decision
 The four-state enum wins over the two-state one: design D2 ties draft and final to the annual report, and published and archived follow it. They do not contradict.

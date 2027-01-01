@@ -107,4 +107,31 @@ final class BalanceSheetPublishedStateTest extends TestCase {
 
 		self::assertStringContainsString("@proposed.status != 'archived'", $rule['condition']);
 	}//end testAPublishedSheetRefusesAnyFieldChange()
+
+	/**
+	 * The refusal is declared where OpenRegister enforces it: an update-time x-openregister-validations
+	 * rule that reads the prior status and compares every field before and after the write.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/balance-sheet-published-state/specs/bookkeeping-financial-statements/spec.md#scenario-published-balance-sheet-is-immutable
+	 */
+	public function testThePublishedRefusalIsAnEnforcedUpdateValidation(): void {
+		$schema = RegisterSchema::schema('BalanceSheet');
+		$rule   = $schema['x-openregister-validations']['publishedIsImmutable'];
+
+		self::assertSame('update', $rule['on']);
+		self::assertTrue($rule['requiresPrior']);
+		self::assertSame('refuse', $rule['severity']);
+		self::assertSame('immutable published statement', $rule['message']['en']);
+		self::assertSame(['==' => [['var' => '$before.status'], 'published']], $rule['condition']['and'][0]);
+
+		$compared = json_encode($rule['condition']['and'][1]);
+		foreach (array_keys($schema['properties']) as $field) {
+			self::assertStringContainsString('"$before.' . $field . '"', $compared, 'field ' . $field);
+			self::assertStringContainsString('"$after.' . $field . '"', $compared, 'field ' . $field);
+		}
+
+		self::assertStringContainsString('"archived"', $compared);
+	}//end testThePublishedRefusalIsAnEnforcedUpdateValidation()
 }//end class
