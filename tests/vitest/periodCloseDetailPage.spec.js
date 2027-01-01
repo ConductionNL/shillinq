@@ -14,6 +14,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import fragment from '../../src/manifest.d/bookkeeping-period-close.json'
+import manifest from '../../src/manifest.json'
 
 const ROOT = path.resolve(__dirname, '../..')
 const registry = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
@@ -23,6 +24,8 @@ const config = page.config
 const action = (id) => config.headerActions.find((entry) => entry.id === id)
 const widget = (id) => config.widgets.find((entry) => entry.id === id)
 const BASE = '/apps/shillinq/api/period-close/@objectId'
+// The controller refuses every call without the administration it acts in (REQ-PC-008).
+const ADMINISTRATION = '?administration_id=@object.administrationId'
 
 describe('period close detail page', () => {
 	it('is a detail page on the FiscalPeriod schema, not a custom page', () => {
@@ -46,7 +49,7 @@ describe('period close detail page', () => {
 		expect(entry.ribbon).toBe(true)
 		expect(entry.confirm).toBe(true)
 		expect(entry.refresh).toBe(true)
-		expect(entry.url).toBe(`${BASE}/${verb}`)
+		expect(entry.url).toBe(`${BASE}/${verb}${ADMINISTRATION}`)
 		expect(entry.visibleWhen).toEqual({ field: 'state', value: state })
 	})
 
@@ -62,9 +65,9 @@ describe('period close detail page', () => {
 		expect(editable.type).toBe('checklist')
 		expect(editable.visibleWhen).toEqual({ field: 'state', op: 'in', value: ['open', 'closing'] })
 		expect(editable.content.path).toBe('taskChecklistItems')
-		expect(editable.content.checkAction.url).toBe(`${BASE}/checklist/@item.id/resolve`)
-		expect(editable.content.uncheckAction.url).toBe(`${BASE}/checklist/@item.id/reopen`)
-		expect(editable.content.addAction.url).toBe(`${BASE}/checklist`)
+		expect(editable.content.checkAction.url).toBe(`${BASE}/checklist/@item.id/resolve${ADMINISTRATION}`)
+		expect(editable.content.uncheckAction.url).toBe(`${BASE}/checklist/@item.id/reopen${ADMINISTRATION}`)
+		expect(editable.content.addAction.url).toBe(`${BASE}/checklist${ADMINISTRATION}`)
 		expect(editable.content.addFields.map((field) => field.key)).toEqual(['category', 'description'])
 
 		const closed = widget('checklist-closed')
@@ -77,5 +80,10 @@ describe('period close detail page', () => {
 	it('shows the assistant flags and the reopen history', () => {
 		expect(widget('assistant-flags').content.include).toEqual(['aiFlags'])
 		expect(widget('reopen-history').content.include).toEqual(['reopenedHistory'])
+	})
+
+	it('links to the trial balance page the app actually routes', () => {
+		const trialBalance = manifest.pages.find((entry) => entry.id === 'TrialBalance')
+		expect(action('trial-balance').href).toBe(`/index.php/apps/shillinq${trialBalance.route}?periodId=@object.periodId`)
 	})
 })
