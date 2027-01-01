@@ -69,7 +69,7 @@
 				],
 				"defaultSort": [{"field": "startTime", "order": "asc"}],
 				"detailRoute": "AfspraakDetail",
-				"_note_rowRoute": "`detailRoute` is inert — the library never reads it. AfspraakDetail is a `type:\"custom\"` page, so CnPageRenderer's register+schema detail lookup finds nothing and rows do not open without `rowRoute`.",
+				"_note_rowRoute": "`detailRoute` is inert — the library never reads it. AfspraakDetail reads its booking from an endpoint, so rows open it through `rowRoute`.",
 				"rowRoute": "AfspraakDetail",
 				"actions": [
 					{
@@ -96,14 +96,67 @@
 		{
 			"id": "AfspraakDetail",
 			"route": "/verkoop/afspraken/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Appointment",
-			"component": "AfspraakDetail",
-			"_note": "Resolves the appointment, its linked pipelinq Contact and the customer's klantbeeld transaction history in ONE hop through /api/v1/bookings/{id} (BookingDetailController), because the profile card and the history timeline come from a different app across the customer bridge, not from the Appointment object. `type: detail` fetches exactly one OpenRegister object and cannot carry the bridge payload; the timeline additionally needs offset pagination ('Load more') and four distinct fallback states (bridge unavailable, contact unlinked, no history, history hidden) that a declarative field list has no way to render.",
 			"config": {
-				"register": "shillinq",
-				"schema": "Appointment",
-				"indexRoute": "Afspraken"
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/shillinq/api/v1/bookings/{id}",
+					"recordPath": "booking",
+					"attach": {
+						"contact": "contact",
+						"contactError": "contactError",
+						"notLinkedToPipelinq": "notLinkedToPipelinq",
+						"klantbeeld": "klantbeeld"
+					}
+				},
+				"titleField": "appointmentId",
+				"indexRoute": "Afspraken",
+				"widgets": [
+					{
+						"id": "summary",
+						"type": "facts",
+						"content": {
+							"fields": [
+								{ "label": "Reference", "path": "appointmentId" },
+								{ "label": "Start (UTC)", "path": "startTime" },
+								{ "label": "End (UTC)", "path": "endTime" },
+								{ "label": "Service", "path": "serviceId" },
+								{ "label": "Resource", "path": "resourceId" },
+								{ "label": "Customer", "path": "customerId" },
+								{ "label": "Status", "path": "status" },
+								{ "label": "Notes", "path": "notes" },
+								{ "label": "Administration", "path": "administrationId" },
+								{ "label": "Pipelinq contact", "path": "pipelinqContactId" }
+							]
+						}
+					}
+				],
+				"bodyWidgets": [
+					{
+						"id": "bridge-profile",
+						"component": "BookingBridgeProfile",
+						"placement": "after-data",
+						"props": {
+							"booking": "@object",
+							"contact": "@object.contact",
+							"contactError": "@object.contactError",
+							"notLinkedToPipelinq": "@object.notLinkedToPipelinq"
+						}
+					},
+					{
+						"id": "bridge-history",
+						"component": "BookingBridgeHistory",
+						"placement": "after-data",
+						"props": {
+							"objectId": "@objectId",
+							"contact": "@object.contact",
+							"contactError": "@object.contactError",
+							"notLinkedToPipelinq": "@object.notLinkedToPipelinq",
+							"klantbeeld": "@object.klantbeeld"
+						}
+					}
+				]
 			}
 		}
 	]

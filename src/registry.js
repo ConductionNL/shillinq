@@ -155,9 +155,13 @@ const AdministrationSwitcherPage = lazyComponent(
 	() => import('./views/AdministrationSwitcherPage.vue'),
 	'AdministrationSwitcherPage',
 )
-const AfspraakDetail = lazyComponent(
-	() => import('./views/bookings/AfspraakDetail.vue'),
-	'AfspraakDetail',
+const BookingBridgeProfile = lazyComponent(
+	() => import('./components/pipelinq/BookingBridgeProfile.vue'),
+	'BookingBridgeProfile',
+)
+const BookingBridgeHistory = lazyComponent(
+	() => import('./components/pipelinq/BookingBridgeHistory.vue'),
+	'BookingBridgeHistory',
 )
 const AgreePaymentPlanModal = lazyComponent(
 	() => import('./modals/AgreePaymentPlanModal.vue'),
@@ -529,16 +533,9 @@ const WbsoTransactionsView = lazyComponent(
 // and triggers a session-level reload — none of which is expressible in a
 // built-in page type. See AdministratieSwitcher docblock for the kind-page
 // justification per ADR-024 / ADR-036.
-// bookings-pipelinq-customer-bridge slice 06 (profile-card-ui): the
-// AfspraakDetail page fans out to /api/v1/bookings/{id} which returns
-// the Appointment AND the linked pipelinq Contact + klantbeeld history
-// in one hop (slice 05). The page then composes a read-only profile
-// card (PipelinqProfileCard) and a paginated transaction-history
-// timeline (KlantbeeldTimeline) around the standard appointment
-// summary. Neither concern fits the built-in `detail` page type
-// (single-object fetch from OR), so the page is registered as a
-// kind:"page" custom component with the same id (`AfspraakDetail`)
-// the manifest fragment now points at.
+// bookings-pipelinq-customer-bridge slice 06: the AfspraakDetail page is a
+// manifest detail page over /api/v1/bookings/{id}; the Pipelinq profile card
+// and the paged transaction history are the two widgets it mounts in its body.
 // bookings-resource-calendar (#117, REQ-006/REQ-007): the multi-resource
 // CalendarView + BookingForm pages live under src/views/bookings/. They target
 // the /api/v2/calendars REST surface (Resource / Calendar / Booking schemas in
@@ -668,7 +665,8 @@ export default {
 		kind: 'page',
 		component: BookingsConfirmationPortal,
 	},
-	AfspraakDetail: { kind: 'page', component: AfspraakDetail },
+	BookingBridgeProfile: { kind: 'widget', component: BookingBridgeProfile },
+	BookingBridgeHistory: { kind: 'widget', component: BookingBridgeHistory },
 	ReceiptCapture: { kind: 'page', component: ReceiptCapture },
 
 	PurchaseOrderForm: { kind: 'page', component: PurchaseOrderForm },
