@@ -141,7 +141,6 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'ledgerPivot#pivot', 'url' => '/api/analysis/pivot', 'verb' => 'GET'],
             // reporting-financial-statements REQ-RFS-001/002: the on-screen statements.
             ['name' => 'financialStatement#profitAndLoss', 'url' => '/api/statements/profit-and-loss', 'verb' => 'GET'],
-            ['name' => 'financialStatement#balanceSheet', 'url' => '/api/statements/balance-sheet', 'verb' => 'GET'],
             // The lines behind an account figure (reporting-financial-statements REQ-RFS-003).
             ['name' => 'financialStatement#accountLines', 'url' => '/api/statements/lines', 'verb' => 'GET'],
             // reporting-cash-flow-statement REQ-RCF-002: the cash flow statement by the indirect method.

@@ -238,19 +238,6 @@ class FinancialStatementControllerTest extends TestCase {
 	}
 
 	/**
-	 * The balance sheet as of a date.
-	 *
-	 * @return void
-	 */
-	public function testTheBalanceSheetAsOfADate(): void {
-		$response = $this->controller(['asOf' => '2026-09-30', 'administrationId' => VanDijkLedger::ADM])->balanceSheet();
-
-		self::assertSame(Http::STATUS_OK, $response->getStatus());
-		self::assertSame(174000.0, $response->getData()['totals']['assets']);
-		self::assertSame(0.0, $response->getData()['totals']['difference']);
-	}
-
-	/**
 	 * The pages send the dashboard range as ISO-8601 timestamps (whole UTC
 	 * days); each statement answers for those days, the same as for plain dates.
 	 *
@@ -262,10 +249,6 @@ class FinancialStatementControllerTest extends TestCase {
 		$pnl = $this->controller(params: [...$range, 'compare' => 'previous-year'])->profitAndLoss();
 		self::assertSame(expected: Http::STATUS_OK, actual: $pnl->getStatus());
 		self::assertSame(expected: ['current' => 48000.0, 'previous-year' => 30000.0], actual: $pnl->getData()['totals']['result']['amounts']);
-
-		$balance = $this->controller(params: ['asOf' => '2026-09-30T23:59:59.999Z'])->balanceSheet();
-		self::assertSame(expected: Http::STATUS_OK, actual: $balance->getStatus());
-		self::assertSame(expected: 174000.0, actual: $balance->getData()['totals']['assets']);
 
 		$cashFlow = $this->controller(params: $range)->cashFlow();
 		self::assertSame(expected: Http::STATUS_OK, actual: $cashFlow->getStatus());
@@ -279,20 +262,16 @@ class FinancialStatementControllerTest extends TestCase {
 	 */
 	public function testRefusals(): void {
 		$untouched = $this->createMock(StatementCalculator::class);
-		$untouched->expects(self::never())->method('balancesAsOf');
 		$untouched->expects(self::never())->method('resultsBetween');
 
-		$anonymous = $this->controller(['asOf' => '2026-09-30'], null, $untouched)->balanceSheet();
+		$anonymous = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30'], null, $untouched)->profitAndLoss();
 		self::assertSame([Http::STATUS_UNAUTHORIZED, ['error' => 'Not authenticated']], [$anonymous->getStatus(), $anonymous->getData()]);
 
-		$foreign = $this->controller(['asOf' => '2026-09-30', 'administrationId' => 'adm-other'], 'director', $untouched)->balanceSheet();
+		$foreign = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30', 'administrationId' => 'adm-other'], 'director', $untouched)->profitAndLoss();
 		self::assertSame([Http::STATUS_NOT_FOUND, ['error' => 'Not found']], [$foreign->getStatus(), $foreign->getData()]);
 
-		$foreignPnl = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30', 'administrationId' => 'adm-other'], 'director', $untouched)->profitAndLoss();
-		self::assertSame(Http::STATUS_NOT_FOUND, $foreignPnl->getStatus());
-
-		$badDate = $this->controller(['asOf' => '30-09-2026'], 'director', $untouched)->balanceSheet();
-		self::assertSame([Http::STATUS_BAD_REQUEST, ['message' => 'asOf must be a date as YYYY-MM-DD.', 'error' => 'statement-invalid-date']], [$badDate->getStatus(), $badDate->getData()]);
+		$badDate = $this->controller(['from' => '2026-01-01', 'to' => '30-09-2026'], 'director', $untouched)->profitAndLoss();
+		self::assertSame([Http::STATUS_BAD_REQUEST, ['message' => 'to must be a date as YYYY-MM-DD.', 'error' => 'statement-invalid-date']], [$badDate->getStatus(), $badDate->getData()]);
 
 		$badCompare = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30', 'compare' => 'budget'], 'director', $untouched)->profitAndLoss();
 		self::assertSame(Http::STATUS_BAD_REQUEST, $badCompare->getStatus());
@@ -315,7 +294,7 @@ class FinancialStatementControllerTest extends TestCase {
 		$context->expects(self::never())->method('canAccess');
 		$calculator = $this->createMock(StatementCalculator::class);
 
-		$response = (new FinancialStatementController($request, $context, $calculator, new ProfitLossComparison($calculator), $this->cashFlow($calculator), $this->createMock(LoggerInterface::class)))->balanceSheet();
+		$response = (new FinancialStatementController($request, $context, $calculator, new ProfitLossComparison($calculator), $this->cashFlow($calculator), $this->createMock(LoggerInterface::class)))->profitAndLoss();
 
 		self::assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'No administration selected']], [$response->getStatus(), $response->getData()]);
 	}
@@ -327,11 +306,11 @@ class FinancialStatementControllerTest extends TestCase {
 	 */
 	public function testAFailureIsLoggedAndMasked(): void {
 		$calculator = $this->createMock(StatementCalculator::class);
-		$calculator->method('balancesAsOf')->willThrowException(new RuntimeException('register down'));
+		$calculator->method('resultsBetween')->willThrowException(new RuntimeException('register down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with('FinancialStatementController: statement failed', ['exception' => 'register down']);
 
-		$response = $this->controller(['asOf' => '2026-09-30'], 'director', $calculator, $logger)->balanceSheet();
+		$response = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30'], 'director', $calculator, $logger)->profitAndLoss();
 
 		self::assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'Statement unavailable']], [$response->getStatus(), $response->getData()]);
 	}
@@ -343,11 +322,11 @@ class FinancialStatementControllerTest extends TestCase {
 	 */
 	public function testAForeignInvalidArgumentIsLoggedAndMasked(): void {
 		$calculator = $this->createMock(StatementCalculator::class);
-		$calculator->method('balancesAsOf')->willThrowException(new \InvalidArgumentException('bad filter on oc_openregister_objects'));
+		$calculator->method('resultsBetween')->willThrowException(new \InvalidArgumentException('bad filter on oc_openregister_objects'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error');
 
-		$response = $this->controller(['asOf' => '2026-09-30'], 'director', $calculator, $logger)->balanceSheet();
+		$response = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30'], 'director', $calculator, $logger)->profitAndLoss();
 
 		self::assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'Statement unavailable']], [$response->getStatus(), $response->getData()]);
 	}
