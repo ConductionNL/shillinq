@@ -166,7 +166,17 @@
 					{
 						"key": "status",
 						"label": "Status",
-						"sortable": true
+						"sortable": true,
+						"enum": [
+							"draft",
+							"posted",
+							"reversed"
+						],
+						"enumLabels": {
+							"draft": "Draft",
+							"posted": "Posted",
+							"reversed": "Reversed"
+						}
 					}
 				]
 			}
@@ -174,10 +184,151 @@
 		{
 			"id": "WbsoDocuments",
 			"route": "/bookkeeping/documents",
-			"type": "custom",
-			"component": "WbsoDocumentsView",
-			"_note": "WBSO/SNO document list with upload (REQ-WBSO-003 / REQ-WBSO-007 / REQ-WBSO-009) read from the bespoke /api/v1/documents endpoint rather than an OpenRegister register/schema, so `type: index` has no config.register/config.schema to resolve. Like the transactions view it already renders through the shared nc-vue CnDataTable; the data source is what makes it custom.",
-			"title": "Documents"
+			"type": "index",
+			"title": "Documents",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/shillinq/api/v1/documents",
+					"rowsPath": "documents",
+					"searchFields": {
+						"documentType": {
+							"param": "type",
+							"single": true
+						},
+						"filedDate": {
+							"from": {
+								"param": "filedFrom"
+							}
+						}
+					}
+				},
+				"showTitle": true,
+				"showAdd": false,
+				"showViewAction": false,
+				"allowSavedViews": false,
+				"emptyText": "Upload the first document to track an invoice, receipt, or contract.",
+				"quickFilters": [
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Draft",
+						"filter": {
+							"status": "draft"
+						}
+					},
+					{
+						"label": "Filed",
+						"filter": {
+							"status": "filed"
+						}
+					},
+					{
+						"label": "Archived",
+						"filter": {
+							"status": "archived"
+						}
+					}
+				],
+				"filterStrip": {
+					"field": "documentType",
+					"label": "Type",
+					"allLabel": "All",
+					"options": [
+						{
+							"value": "invoice",
+							"label": "Invoice"
+						},
+						{
+							"value": "receipt",
+							"label": "Receipt"
+						},
+						{
+							"value": "contract",
+							"label": "Contract"
+						},
+						{
+							"value": "tax-form",
+							"label": "Tax Form"
+						},
+						{
+							"value": "bank-statement",
+							"label": "Bank Statement"
+						},
+						{
+							"value": "memo",
+							"label": "Memo"
+						}
+					]
+				},
+				"sidebar": {
+					"fields": {
+						"filedDate": {
+							"type": "string",
+							"title": "Filed from",
+							"facetable": true,
+							"inputControl": "date-range"
+						}
+					}
+				},
+				"columns": [
+					{
+						"key": "documentNumber",
+						"label": "Document Number",
+						"sortable": true
+					},
+					{
+						"key": "documentType",
+						"label": "Document Type",
+						"sortable": true,
+						"enum": [
+							"invoice",
+							"receipt",
+							"contract",
+							"tax-form",
+							"bank-statement",
+							"memo"
+						],
+						"enumLabels": {
+							"invoice": "Invoice",
+							"receipt": "Receipt",
+							"contract": "Contract",
+							"tax-form": "Tax Form",
+							"bank-statement": "Bank Statement",
+							"memo": "Memo"
+						}
+					},
+					{
+						"key": "documentDate",
+						"label": "Document Date",
+						"sortable": true
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"sortable": true,
+						"enum": [
+							"draft",
+							"filed",
+							"archived"
+						],
+						"enumLabels": {
+							"draft": "Draft",
+							"filed": "Filed",
+							"archived": "Archived"
+						}
+					},
+					{
+						"key": "fileReference",
+						"label": "File Reference",
+						"sortable": false,
+						"format": "uri"
+					}
+				]
+			}
 		}
 	]
 }

@@ -69,7 +69,6 @@ describe('page ids', () => {
 describe('WBSO bookkeeping views', () => {
 	it.each([
 		'src/views/bookkeeping/ChartOfAccountsView.vue',
-		'src/views/bookkeeping/DocumentsView.vue',
 	])('%s calls its plain app route, not an OCS url', (file) => {
 		const source = read(file)
 		expect(source).not.toContain('generateOcsUrl')

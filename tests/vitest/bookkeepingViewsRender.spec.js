@@ -79,8 +79,6 @@ globalThis.t = (app, text) => text
 
 const { default: ChartOfAccountsView } =
 	await import('../../src/views/bookkeeping/ChartOfAccountsView.vue')
-const { default: DocumentsView } =
-	await import('../../src/views/bookkeeping/DocumentsView.vue')
 const { default: SegmentPnLDashboard } =
 	await import('../../src/views/bookkeeping/dimensions/SegmentPnLDashboard.vue')
 
@@ -196,127 +194,6 @@ describe('ChartOfAccountsView', () => {
 
 		view.onAddAccount()
 		expect(view.$emit).toHaveBeenCalledWith('add-account')
-	})
-})
-
-describe('DocumentsView', () => {
-	beforeEach(() => {
-		axios.get.mockReset()
-	})
-
-	const rows = [
-		{
-			documentNumber: 'D-1',
-			documentType: 'tax-form',
-			documentDate: '2026-02-01',
-			status: 'filed',
-			fileReference: '/f/1',
-		},
-		{
-			documentNumber: 'D-2',
-			documentType: 'scan',
-			documentDate: '2026-02-02',
-			status: 'odd',
-			fileReference: '',
-		},
-	]
-	const filters = { status: '', type: '', filedFrom: '' }
-
-	it('renders translated types and statuses, a file link, and a dash without one', async () => {
-		const html = await render(DocumentsView, {
-			documents: rows,
-			loading: false,
-			errorMessage: '',
-			canCreate: true,
-			filters,
-		})
-		expect(html).toContain('Upload Document')
-		expect(html).toContain('<th>File Reference</th>')
-		expect(html).toContain('Tax Form')
-		expect(html).toContain('>Filed<')
-		expect(html).toMatch(
-			/<a[^>]*href="\/f\/1"[^>]*target="_blank"[^>]*rel="noopener"/,
-		)
-		expect(html).toContain('—')
-		expect(html).toContain('scan')
-	})
-
-	it('renders the loading, empty and failed states', async () => {
-		expect(
-			await render(DocumentsView, {
-				documents: [],
-				loading: true,
-				errorMessage: '',
-				canCreate: false,
-				filters,
-			}),
-		).toContain('Loading…')
-		const empty = await render(DocumentsView, {
-			documents: [],
-			loading: false,
-			errorMessage: 'Failed to load documents.',
-			canCreate: false,
-			filters,
-		})
-		expect(empty).toContain(
-			'Upload the first document to track an invoice, receipt, or contract.',
-		)
-		expect(empty).toContain('role="alert"')
-		expect(empty).not.toContain('Upload Document</button>')
-	})
-
-	it('sends only the filters that are set and reads either envelope', async () => {
-		const view = instance(DocumentsView)
-		axios.get.mockResolvedValue({
-			data: { ocs: { data: { documents: rows, canCreate: true } } },
-		})
-		await view.load()
-		expect(axios.get).toHaveBeenLastCalledWith(
-			'/index.php/apps/shillinq/api/v1/documents',
-			{ params: {} },
-		)
-		expect([view.documents, view.canCreate, view.loading]).toEqual([
-			rows,
-			true,
-			false,
-		])
-
-		view.filters = { status: 'archived', type: 'memo', filedFrom: '2026-01-01' }
-		axios.get.mockResolvedValue({ data: {} })
-		await view.load()
-		expect(axios.get).toHaveBeenLastCalledWith(
-			'/index.php/apps/shillinq/api/v1/documents',
-			{
-				params: {
-					status: 'archived',
-					type: 'memo',
-					filedFrom: '2026-01-01',
-				},
-			},
-		)
-		expect([view.documents, view.canCreate]).toEqual([[], false])
-	})
-
-	it('reports a failed load, translates and emits upload', async () => {
-		const view = instance(DocumentsView)
-		axios.get.mockRejectedValue(new Error('500'))
-		await view.load()
-		expect([view.errorMessage, view.loading]).toEqual([
-			'Failed to load documents.',
-			false,
-		])
-
-		expect(
-			['invoice', 'receipt', 'contract', 'bank-statement', 'memo', 'x'].map(
-				(type) => view.translateType(type),
-			),
-		).toEqual(['Invoice', 'Receipt', 'Contract', 'Bank Statement', 'Memo', 'x'])
-		expect([
-			view.translateStatus('draft'),
-			view.translateStatus('archived'),
-		]).toEqual(['Draft', 'Archived'])
-		view.onUpload()
-		expect(view.$emit).toHaveBeenCalledWith('upload-document')
 	})
 })
 

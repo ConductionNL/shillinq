@@ -3983,7 +3983,7 @@
 					"_fragment": "bookkeeping-wbso-sno-administratie",
 					"id": "WbsoDocuments",
 					"route": "/bookkeeping/documents",
-					"type": "custom",
+					"type": "index",
 					"title": "Documents"
 				}
 			]
