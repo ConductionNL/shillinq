@@ -367,6 +367,8 @@ API-error (network, 4xx/5xx) MUST queue for retry; operator notified.
 - **THEN** APTransaction state MUST become `in_incasso`; subsequent DunningRun
   updates for that invoice MUST FAIL with "Invoice in_incasso; dunning-actions locked".
 
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testTransferToIncassoLocksRunOnDelivery and ::testTransferToIncassoRefusesToRedispatchASealedRun (phpunit: a delivered transfer to the agency seals the DunningRun as `locked`, and a sealed run is never handed over a second time). Spec drift: the code seals the DunningRun, it does not set an APTransaction state `in_incasso`, and no code words the "Invoice in_incasso; dunning-actions locked" refusal. Not asserted: the HTTP 200 call to the agency, which only the log adapter implements here
+
 ### REQ-CCD-009: Optionele PostNL aangetekende-post SHALL send stage 4 ingebrekestelling via PostNL Track & Trace API
 
 The system SHALL satisfy this requirement: Optionele PostNL aangetekende-post SHALL send stage 4 ingebrekestelling via PostNL Track & Trace API.

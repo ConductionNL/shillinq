@@ -298,6 +298,8 @@ final class TimelineDeadLetterControllerTest extends TestCase {
 	 * stamps dispatchedAt on the source dead-letter row.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-pipelinq-integration/spec.md#scenario-an-admin-re-queues-a-dead-letter
 	 */
 	public function testRetryRequeuesAndStampsDispatchedAt(): void {
 		$store = [
