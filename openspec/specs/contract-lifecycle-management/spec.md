@@ -180,6 +180,7 @@ Rules:
    `{"kind":"object-acl","permission":"manage"}`.
 
 #### Scenario: Contract owner is notified inside the renewal decision window
+@e2e exclude covered in part by tests/Unit/Service/ContractLifecycleFragmentTest.php::testRenewalDecisionRuleNotifiesTheOwnerWithAMetadataOnlySubject (phpunit): the scheduled rule skips renewed, terminated and expired contracts, notifies the contract owner, and its nl and en subjects carry only the contract number, title and decision date. Not asserted: the 10-day lead, because the rule's filter is `renewalDecisionDate before now` (it fires once the date has passed) and the OpenRegister notification engine is not run here
 
 - **GIVEN** an `active` contract with `renewalDecisionDate` 10 days from now and `contractOwner = alice`
 - **WHEN** the scheduled rule is evaluated by the OR notification engine

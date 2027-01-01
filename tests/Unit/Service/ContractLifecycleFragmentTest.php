@@ -194,6 +194,33 @@ final class ContractLifecycleFragmentTest extends TestCase {
 	}//end testObligationDeadlineRuleReadsTheRegisterRowNotTheTask()
 
 	/**
+	 * The renewal decision rule reads the contract row, notifies the contract owner, and its subject
+	 * is available in nl and en with only contract metadata in it (REQ-CLM-004).
+	 *
+	 * @return void
+	 */
+	public function testRenewalDecisionRuleNotifiesTheOwnerWithAMetadataOnlySubject(): void {
+		$rule   = $this->load()['components']['schemas']['Contract']['x-openregister-notifications']['renewalDecisionWindow'];
+		$filter = $rule['trigger']['filter']['all'];
+
+		self::assertSame('scheduled', $rule['trigger']['type']);
+		self::assertSame(['status', 'renewalDecisionDate'], array_column($filter, 'field'));
+		self::assertSame(['renewed', 'terminated', 'expired'], $filter[0]['values']);
+		self::assertSame('field', $rule['recipients'][0]['kind']);
+		self::assertSame('contractOwner', $rule['recipients'][0]['field']);
+
+		foreach (['nl', 'en'] as $language) {
+			self::assertNotSame('', trim((string)$rule['subject'][$language]), "The $language subject must not be empty");
+			preg_match_all('/\{\{\s*([A-Za-z0-9_.]+)\s*\}\}/', (string)$rule['subject'][$language], $placeholders);
+			self::assertSame(
+				['contractNumber', 'title', 'renewalDecisionDate'],
+				$placeholders[1],
+				"The $language subject may carry only the contract number, title and decision date"
+			);
+		}
+	}//end testRenewalDecisionRuleNotifiesTheOwnerWithAMetadataOnlySubject()
+
+	/**
 	 * No legacy notification dialect (object.create / title / message) appears (gate-18).
 	 *
 	 * @return void
