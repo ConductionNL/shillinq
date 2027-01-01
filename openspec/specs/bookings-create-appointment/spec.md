@@ -21,6 +21,7 @@ This specification defines the requirements for bookings create appointment in t
 The appointment data MUST be declared as a register in `lib/Settings/bookings_register.json` per ADR-024, with the `Appointment` schema as the canonical entity. No custom PHP model, no custom database table. The register is exposed through OpenRegister's generic CRUD HTTP surface at `GET/POST /ocs/v2.php/apps/openregister/api/objects/bookings/Appointment`.
 
 #### Scenario: Admin retrieves existing appointments via the OpenRegister API
+@e2e exclude covered in part by tests/Unit/Service/BookingsCreateAppointmentFragmentTest.php::testAppointmentsAreListedThroughTheRegisterAndNoLocalRouteListsThem (phpunit): the Appointment schema is declared in the register fragment and no GET route of the app lists appointments. Not asserted: the paginated response itself, which OpenRegister produces
 
 - **GIVEN** the bookings app is installed and appointment records exist
 - **WHEN** an authenticated admin calls `GET /index.php/ocs/v2.php/apps/openregister/api/objects/bookings/Appointment?limit=20`

@@ -112,6 +112,8 @@ The system SHALL satisfy this requirement: Stock move lifecycle SHALL be `draft 
 - **WHEN** operator attempts to edit `quantity` or `unitCost`
 - **THEN** the request MUST be rejected with HTTP 409 and message "Move is locked; cancellation creates offset".
 
+@e2e exclude covered in part by tests/Unit/Lifecycle/StockMoveImmutabilityGuardTest.php::testFirstChangedLoadBearingFieldIsLogged and ::testANullProposalCountsAsAChange (phpunit: the guard the register names refuses an edit of quantity or unit cost on a locked move, and permits an unchanged or unlocked one in ::testUnlockedOrUnchangedEditsArePermitted). Not asserted: the HTTP 409 and the message text, which the engine produces
+
 #### Scenario: Cancellation creates offsetting move, not patch
 
 - **GIVEN** `StockMove SM-001` (posted) with sourceLocationId=W-01, destinationLocationId=W-02, quantity=50
