@@ -191,6 +191,29 @@ final class CommitmentLedgerTest extends TestCase {
 	}//end testCommittingRecordsTheLinesTheBudgetAndOneMovement()
 
 	/**
+	 * A commitment of EUR 75,000 on a budget with EUR 200,000 free reserves it at once, no invoice needed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md#scenario-a-commitment-reserves-budget-before-an-invoice-exists
+	 */
+	public function testACommitmentReservesBudgetBeforeAnInvoiceExists(): void {
+		$ledger = $this->ledger(
+			[
+				'CommitmentLine'   => [self::line('l-1', ['amount_excl_vat' => 7500000])],
+				'CommitmentBudget' => [self::budgetRow(['authorised_amount' => 20000000])],
+			]
+		);
+
+		$ledger->committed(['commitmentNumber' => 'V-1', 'administrationId' => 'adm-1'], 'anna');
+
+		$budget = $this->current('CommitmentBudget', 'bud-1');
+		self::assertSame(7500000, $budget['outstanding_commitments']);
+		self::assertSame(12500000, $budget['free_capacity']);
+		self::assertSame(0, $budget['realised_amount']);
+	}//end testACommitmentReservesBudgetBeforeAnInvoiceExists()
+
+	/**
 	 * A commitment entered before is not recorded again.
 	 *
 	 * @return void
