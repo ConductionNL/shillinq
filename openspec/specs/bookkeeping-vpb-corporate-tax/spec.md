@@ -68,6 +68,7 @@ Resultaat) per ondernemingsactiviteit. Per ADR-031, no PHP
 Vpb-balans service.
 
 #### Scenario: Vpb-balans matches the Vpb-pligtige postings
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingVpbCorporateTaxScenariosTest.php::testTheNetResultIsRevenueLessExpensesAndTheBalanceMustClose (phpunit): the vpbBalansFiltered aggregation declares the net result as revenue less expenses in cents over the fiscal year's periods, and the invariant activaTotal - passivaTotal - resultaatTotal == 0 per cost center with an unbalancedOndernemingsactiviteit warning when it fails; the €50 000 figure over booked postings is not asserted, the aggregation runs in OpenRegister
 
 - **GIVEN** an ondernemingsactiviteit with 5 Vpb-pligtige
   accounts + €50 000 saldo over the closed year

@@ -49,4 +49,34 @@ final class BookkeepingVpbCorporateTaxScenariosTest extends TestCase {
 		$this->assertSame(expected: ['in' => 'VpbBalansLink.accountNumbers'], actual: $aggregation['filter']['accountNumber']);
 		$this->assertSame(expected: ['VpbBalansLink.costCenterId'], actual: $aggregation['groupBy']);
 	}//end testTheFlagIsAccountMetadataAndTheAggregationReadsTheLinkedAccounts()
+
+	/**
+	 * Scenario: Vpb-balans matches the Vpb-pligtige postings.
+	 *
+	 * The net result is the revenue less the expenses of the linked accounts, in cents, and the
+	 * aggregation declares the balance invariant Activa - Passiva - Resultaat = 0 per cost center,
+	 * with a warning when it does not hold.
+	 *
+	 * @spec openspec/specs/bookkeeping-vpb-corporate-tax/spec.md#scenario-vpb-balans-matches-the-vpb-pligtige-postings
+	 *
+	 * @return void
+	 */
+	public function testTheNetResultIsRevenueLessExpensesAndTheBalanceMustClose(): void {
+		$aggregation = RegisterSchema::schema(slug: 'VpbBalansLink')['x-openregister-aggregations']['vpbBalansFiltered'];
+		$operations  = $aggregation['operations'];
+
+		$result = $operations['resultaatTotal'];
+		$this->assertSame(expected: ['sum', 'resultaatTotal', 'cents'], actual: [$result['operation'], $result['target'], $result['unit']]);
+		$this->assertStringContainsString(needle: "accountType = 'revenue' then GLLine.credit - GLLine.debit", haystack: $result['expression']);
+		$this->assertStringContainsString(needle: "accountType = 'expense' then -(GLLine.debit - GLLine.credit)", haystack: $result['expression']);
+
+		$assets      = "accountType = 'asset' then GLLine.debit - GLLine.credit";
+		$liabilities = "accountType = 'liability' or Account.accountType = 'equity' then GLLine.credit - GLLine.debit";
+		$this->assertStringContainsString(needle: $assets, haystack: $operations['activaTotal']['expression']);
+		$this->assertStringContainsString(needle: $liabilities, haystack: $operations['passivaTotal']['expression']);
+
+		$this->assertSame(expected: 'activaTotal - passivaTotal - resultaatTotal == 0', actual: $operations['balansSluit']['expression']);
+		$this->assertSame(expected: 'balansSluit == false', actual: $aggregation['warnings']['unbalancedOndernemingsactiviteit']['condition']);
+		$this->assertSame(expected: ['in' => 'FiscalPeriod.fiscalYearPeriods'], actual: $aggregation['filter']['periodId']);
+	}//end testTheNetResultIsRevenueLessExpensesAndTheBalanceMustClose()
 }//end class
