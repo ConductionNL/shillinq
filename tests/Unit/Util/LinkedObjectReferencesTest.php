@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Util;
 
 use OCA\Shillinq\Util\LinkedObjectReferences;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Behavioural tests for the linked-object reference helpers.
- *
- * @covers \OCA\Shillinq\Util\LinkedObjectReferences
  */
+#[CoversClass(\OCA\Shillinq\Util\LinkedObjectReferences::class)]
 final class LinkedObjectReferencesTest extends TestCase {
 
 	/**

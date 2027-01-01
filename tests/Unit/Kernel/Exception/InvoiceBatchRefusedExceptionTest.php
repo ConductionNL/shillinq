@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refusal carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\InvoiceBatchRefusedException::class)]
 final class InvoiceBatchRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and a catch of the parent type still matches.

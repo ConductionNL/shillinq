@@ -10,15 +10,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\CheckFields;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the field readers the rule checks share.
  *
- * @covers \OCA\Shillinq\Standards\Checks\CheckFields
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
 final class CheckFieldsTest extends TestCase {
 
 	/**

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+ * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Repair\Support;
 
 use OCA\Shillinq\Repair\Support\ArInvoiceProvenance;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The pure provenance derivation, without the repair step around it.
- *
- * @covers \OCA\Shillinq\Repair\Support\ArInvoiceProvenance
  */
+#[CoversClass(\OCA\Shillinq\Repair\Support\ArInvoiceProvenance::class)]
 final class ArInvoiceProvenanceTest extends TestCase {
 
 	/**

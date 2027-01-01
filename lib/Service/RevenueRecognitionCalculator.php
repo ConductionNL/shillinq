@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use OCA\Shillinq\Support\Cents;
  * spec-canonical field names (revisedTotalEstimatedCost, transactionPriceAllocated)
  * are kept verbatim for traceability, so LongVariable is suppressed too.
  *
- * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.LongVariable)
@@ -62,7 +62,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return int Amount in whole cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function toCents(mixed $amount): int {
 		return Cents::fromEuros(amount: $amount);
@@ -75,7 +75,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return float Money amount.
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function fromCents(int $cents): float {
 		return ($cents / 100);
@@ -93,7 +93,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return float The constrained amount (in money).
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function constrainedVariable(float $estimate, ?float $constraint): float {
 		$estimateCents = $this->toCents(amount: $estimate);
@@ -116,7 +116,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return float The total transaction price (in money).
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function totalTransactionPrice(array $price): float {
 		$fixed = $this->toCents(amount: ($price['fixedConsideration'] ?? 0));
@@ -146,7 +146,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return array<string,float> poId => allocated amount (in money).
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function allocateRelativeSsp(array $pos, float $totalPrice): array {
 		$totalCents = $this->toCents(amount: $totalPrice);
@@ -216,7 +216,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return array<string,float> poId => allocated amount (in money).
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function allocateResidual(array $reliablePos, string $residualPo, float $totalPrice): array {
 		$totalCents = $this->toCents(amount: $totalPrice);
@@ -244,7 +244,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return float Percentage of completion (0-100).
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function percentageComplete(float $actualCostToDate, float $revisedTotalEstimatedCost): float {
 		$estimateCents = $this->toCents(amount: $revisedTotalEstimatedCost);
@@ -276,7 +276,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return float Cumulative recognised revenue (in money).
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function cumulativeFromPercentage(float $percentComplete, float $allocatedPrice): float {
 		$allocatedCents = $this->toCents(amount: $allocatedPrice);
@@ -297,7 +297,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return float Gross margin as a fraction (e.g. 0.10 for 10%).
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function revisedMargin(float $allocatedPrice, float $revisedTotalEstimatedCost): float {
 		$priceCents = $this->toCents(amount: $allocatedPrice);
@@ -322,7 +322,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return array{asset:float,liability:float} The asset and liability balances (in money).
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function contractAssetLiability(float $cumulativeRecognised, float $cumulativeBilled): array {
 		$recognised = $this->toCents(amount: $cumulativeRecognised);
@@ -354,7 +354,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return float Remaining amount (in money).
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function remainingAmount(float $transactionPriceAllocated, float $cumulativeRecognised): float {
 		$allocated = $this->toCents(amount: $transactionPriceAllocated);
@@ -381,7 +381,7 @@ class RevenueRecognitionCalculator {
 	 *
 	 * @return string One of new-contract | prospective | not-distinct-cumulative.
 	 *
-	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function classifyModification(bool $addsDistinctScope, bool $pricedAtSsp, bool $priceOnly): string {
 		if ($addsDistinctScope === true && $pricedAtSsp === true) {

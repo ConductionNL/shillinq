@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for BookingReminderJob.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  */
 class BookingReminderJobTest extends TestCase {
 
@@ -89,11 +89,11 @@ class BookingReminderJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->time = $this->createMock(originalClassName: ITimeFactory::class);
-		$this->notificationService = $this->createMock(originalClassName: BookingNotificationService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->time = $this->createMock(type: ITimeFactory::class);
+		$this->notificationService = $this->createMock(type: BookingNotificationService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->time->method('getTime')->willReturn(time());
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
@@ -231,7 +231,7 @@ class BookingReminderJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-7
 	 */
 	public function testJobCanBeInstantiated(): void {
 		static::assertInstanceOf(expected: BookingReminderJob::class, actual: $this->job);
@@ -242,7 +242,7 @@ class BookingReminderJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-7
 	 */
 	public function testJobHandlesObjectServiceErrorGracefully(): void {
 		$this->job = $this->buildJob(store: $this->buildUnavailableObjectServiceStub());

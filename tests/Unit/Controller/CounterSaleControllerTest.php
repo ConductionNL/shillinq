@@ -30,17 +30,19 @@ use OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException;
 use OCA\Shillinq\Service\Payout\CounterSaleService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A counter sale: 201 with the invoice and the payment, or the refusal with its status.
  *
- * @covers \OCA\Shillinq\Controller\CounterSaleController
- * @uses   \OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-3.2
  */
+#[CoversClass(\OCA\Shillinq\Controller\CounterSaleController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException::class)]
 final class CounterSaleControllerTest extends TestCase {
 
 	/**

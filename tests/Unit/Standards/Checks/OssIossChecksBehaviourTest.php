@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\OssIossChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -17,10 +18,10 @@ use PHPUnit\Framework\TestCase;
  * Pins the threshold, per-country distribution and quarter branches of the
  * OSS checks.
  *
- * @covers \OCA\Shillinq\Standards\Checks\OssIossChecks
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\OssIossChecks::class)]
 final class OssIossChecksBehaviourTest extends TestCase {
 
 	/**

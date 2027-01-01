@@ -43,10 +43,12 @@ class SupplierInvoiceBookingGuard implements LifecycleGuardInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SupplierInvoiceChecksInterface $checks The shared supplier invoice checks.
+	 * @param SupplierInvoiceChecksInterface $checks       The shared supplier invoice checks.
+	 * @param BlockedPayeeRefusal            $blockedPayee The blocked-payee message, shared with the match guard.
 	 */
 	public function __construct(
 		private readonly SupplierInvoiceChecksInterface $checks,
+		private readonly BlockedPayeeRefusal $blockedPayee = new BlockedPayeeRefusal(),
 	) {
 
 	}//end __construct()
@@ -66,7 +68,7 @@ class SupplierInvoiceBookingGuard implements LifecycleGuardInterface {
 	 */
 	public function check(array $object, string $action, string $userId): GuardResult {
 		try {
-			$refusal = $this->refusal(invoice: $object);
+			$refusal = $this->refusalFor(invoice: $object, action: $action);
 		} catch (Throwable $e) {
 			return GuardResult::deny('The invoice cannot be booked: its checks could not be completed.');
 		}
@@ -78,6 +80,30 @@ class SupplierInvoiceBookingGuard implements LifecycleGuardInterface {
 		return GuardResult::allow();
 
 	}//end check()
+
+	/**
+	 * The refusal for the transition: every booking rule for bookWithoutOrder, only the
+	 * blocked-payee rule for the three-way match transitions (startMatching, approveMatched).
+	 *
+	 * @param array<string, mixed> $invoice The SupplierInvoice.
+	 * @param string               $action  The transition name.
+	 *
+	 * @return string|null
+	 */
+	private function refusalFor(array $invoice, string $action): string|null {
+		if ($action === 'bookWithoutOrder') {
+			return $this->refusal(invoice: $invoice);
+		}
+
+		$payee = $this->checks->payee(supplierId: (string)($invoice['supplierId'] ?? ''));
+
+		if ($payee === null) {
+			return null;
+		}
+
+		return $this->blockedPayee->forPayee(payee: $payee);
+
+	}//end refusalFor()
 
 	/**
 	 * The first reason the invoice cannot be booked, or null.
@@ -115,6 +141,11 @@ class SupplierInvoiceBookingGuard implements LifecycleGuardInterface {
 		$payee = $this->checks->payee(supplierId: (string)($invoice['supplierId'] ?? ''));
 		if ($payee === null) {
 			return 'The invoice cannot be booked: its supplier is not recognised. Choose the supplier first.';
+		}
+
+		$blocked = $this->blockedPayee->forPayee(payee: $payee);
+		if ($blocked !== null) {
+			return $blocked;
 		}
 
 		if (trim((string)($payee['defaultExpenseAccountNumber'] ?? '')) !== '') {

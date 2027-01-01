@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shillinq-delegate-signing/tasks.md#task-15
+ * @spec openspec/changes/archive/2026-06-14-shillinq-delegate-signing/tasks.md#task-15
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -217,6 +217,9 @@ class DelegateSigningMigrationRepairTest extends TestCase {
 
 	/**
 	 * Objects with a signatureFingerprint and no signingRequestRef are backfilled.
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-an-already-signed-report-keeps-its-provenance-and-stays-valid
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-accounting-status-is-never-dropped-by-the-migration
 	 */
 	public function testBackfillsLegacyObjects(): void {
 		$records = [
@@ -247,6 +250,8 @@ class DelegateSigningMigrationRepairTest extends TestCase {
 
 	/**
 	 * Objects that already have a signingRequestRef are skipped (idempotency).
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md#scenario-accounting-status-is-never-dropped-by-the-migration
 	 */
 	public function testSkipsAlreadyMigratedObjects(): void {
 		$records = [

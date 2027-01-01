@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ use Psr\Log\AbstractLogger;
  * All four lifecycle event types publish through the same adapter
  * contract. Asserts one POST per type with the fixed payload shape.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
  */
 final class CustomerBridgeLifecycleEventsTest extends TestCase {
 

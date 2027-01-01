@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -134,7 +134,7 @@ class SubsidieRepaymentGuardGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testZeroBalancePermits(): void {
-		$installments = [['state' => 'paid', 'amount' => 99], ['amount' => '0.1'], ['state' => 'open', 'amount' => -0.104], 'junk'];
+		$installments = [['status' => 'paid', 'amount' => 99], ['amount' => '0.1'], ['status' => 'open', 'amount' => -0.104], 'junk'];
 		self::assertTrue(condition: $this->check(subsidy: ['id' => 7], installments: $installments));
 		self::assertSame(
 			expected: [['setRegister', 'reg-j'], ['setSchema', 'RepaymentInstallment'], ['findAll', ['filters' => ['subsidyId' => 7]]]],
@@ -148,7 +148,7 @@ class SubsidieRepaymentGuardGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testOutstandingAndFailure(): void {
-		self::assertFalse(condition: $this->check(subsidy: ['id' => 's1'], installments: [['amount' => 12.345], ['state' => 'PAID', 'amount' => 1]]));
+		self::assertFalse(condition: $this->check(subsidy: ['id' => 's1'], installments: [['amount' => 12.345], ['status' => 'PAID', 'amount' => 1]]));
 		self::assertSame(
 			expected: [
 				'info',

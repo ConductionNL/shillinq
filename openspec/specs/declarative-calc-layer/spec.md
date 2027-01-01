@@ -20,6 +20,7 @@ per-object calculation and SHALL be relocated to `x-openregister-aggregations` o
 ADR-031 guard service instead.
 
 #### Scenario: A string-ternary calc is rewritten to JSON-AST
+@e2e exclude covered by tests/Unit/Scenario/DeclarativeCalcLayerScenariosTest.php::testRepaymentInstallmentIsOverdueIsAJsonAstOverTheEvaluatorVocabulary (phpunit)
 
 - **GIVEN** a calc `RepaymentInstallment.isOverdue` declared as the string
   `"(@self.state = 'scheduled' OR @self.state = 'overdue') AND @self.dueDate < today()"`

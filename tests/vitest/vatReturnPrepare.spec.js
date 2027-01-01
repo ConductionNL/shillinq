@@ -7,7 +7,7 @@
  * appinfo/routes.php are held to each other, and the request the dialog
  * sends is the one VATReturnController::create reads.
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-2.3
  */
 
 import fs from 'fs'

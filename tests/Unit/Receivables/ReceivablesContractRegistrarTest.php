@@ -26,11 +26,10 @@ use OCA\Shillinq\Receivables\ReceivablesContractRegistrar;
 use OCA\Shillinq\Receivables\SepaPain008Generator;
 use OCA\Shillinq\Receivables\SepaPain008Validator;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Receivables\ReceivablesContractRegistrar
- */
+#[CoversClass(\OCA\Shillinq\Receivables\ReceivablesContractRegistrar::class)]
 final class ReceivablesContractRegistrarTest extends TestCase {
 	public function testEachReceivablesContractIsBoundToItsImplementation(): void {
 		$aliases = [];

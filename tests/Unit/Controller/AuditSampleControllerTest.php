@@ -31,15 +31,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * REQ-011: the draw action, refused outside the caller's administrations.
- *
- * @covers \OCA\Shillinq\Controller\AuditSampleController
  */
+#[CoversClass(\OCA\Shillinq\Controller\AuditSampleController::class)]
 class AuditSampleControllerTest extends TestCase {
 
 	/**

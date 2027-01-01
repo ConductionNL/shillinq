@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\Relation;
 
+use OCA\Shillinq\Tests\Support\TestDoubles;
 use OCA\Shillinq\Service\Relation\RelationRecords;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
@@ -82,7 +83,7 @@ final class RelationFixture {
 	 * @return RelationRecords The records.
 	 */
 	public static function records(TestCase $test, ?array $data = null, ?array &$sink = null): RelationRecords {
-		$settings = $test->getMockBuilder(RegisterLocation::class)->disableOriginalConstructor()->getMock();
+		$settings = TestDoubles::builder($test, RegisterLocation::class)->disableOriginalConstructor()->getMock();
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
 		$sink ??= [];
 

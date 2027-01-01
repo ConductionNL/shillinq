@@ -27,16 +27,17 @@ use OCA\Shillinq\Service\BillableRateService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-BRPH-001 and REQ-BRPH-002 on the rate card Standaard 2026 of Het Anker:
  * each tier, a mid-month rate change, each "no rate" reason, a card of
  * another administration, and the RateRecord each resolution writes.
- *
- * @covers \OCA\Shillinq\Service\BillableRateService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\BillableRateService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class BillableRateServiceTest extends TestCase {
 	/**
 	 * Objects the service saved.
@@ -139,6 +140,9 @@ class BillableRateServiceTest extends TestCase {
 	 * A personal rate wins over the role rate, and the resolution is recorded.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-user-rate-overrides-role-rate
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-a-personal-rate-wins-over-the-role-rate
 	 */
 	public function testAPersonalRateWinsOverTheRoleRate(): void {
 		$answer = $this->service()->resolve(hour: $this->hour(person: 'alice', hours: 6));
@@ -175,6 +179,8 @@ class BillableRateServiceTest extends TestCase {
 	 * The role rate applies to a person without a personal rate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-the-role-rate-applies-when-the-person-has-no-personal-rate
 	 */
 	public function testTheRoleRateApplies(): void {
 		$answer = $this->service()->resolve(hour: $this->hour(person: 'bram', hours: 4.5));
@@ -215,6 +221,8 @@ class BillableRateServiceTest extends TestCase {
 	 * A rate change mid-month prices each hour by its own date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-a-rate-change-mid-month-prices-each-hour-by-its-own-date
 	 */
 	public function testAMidMonthChangePricesEachHourByItsDate(): void {
 		$service = $this->service();

@@ -8,7 +8,7 @@
  * optimistic local override, the REST endpoint builder and the
  * send-result / error mappers.
  *
- * @spec openspec/changes/add-invoice-pdf-export-with-ubl-peppol-support/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-007
+ * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-007
  */
 
 import { describe, expect, it } from 'vitest'

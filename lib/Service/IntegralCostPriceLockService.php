@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use InvalidArgumentException;
 /**
  * Side-effect-free year-end IKP definitief lock (REQ-WMO-002 §year-end lock).
  *
- * @spec openspec/changes/bookkeeping-market-government-separation/tasks.md#p1-8
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-market-government-separation/tasks.md
  */
 class IntegralCostPriceLockService {
 	/**
@@ -115,7 +115,7 @@ class IntegralCostPriceLockService {
 			'period' => (string)($input['fiscalYear'] ?? '') . '-YTD',
 			'calculatedOn' => $now,
 			'status' => 'final',
-			'componenten' => $totals->componenten(),
+			'components' => $totals->componenten(),
 			'totalCost' => round($totals->totalCost, 2),
 		] + $pricing->fields() + [
 			'compliant' => $pricing->coversCostPrice(),

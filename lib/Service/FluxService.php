@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Variance calculation + driver decomposition for continuous-close (REQ-CLS-005..007).
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Pre-existing debt (issue
  *     #506): changing this signature would ripple to callers; deferred.
@@ -93,7 +93,7 @@ class FluxService implements FluxServiceInterface {
 	 *
 	 * @return int Signed variance in cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function computeVarianceCents(int $actualCents, int $basisCents): int {
 		return ($actualCents - $basisCents);
@@ -107,7 +107,7 @@ class FluxService implements FluxServiceInterface {
 	 *
 	 * @return float The percentage variance (e.g. 0.15 for +15%).
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function computePercentageVariance(int $varianceCents, int $basisCents): float {
 		if ($basisCents === 0) {
@@ -131,7 +131,7 @@ class FluxService implements FluxServiceInterface {
 	 *
 	 * @return string One of 'immaterial', 'material', 'highly-material'.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function classifyMateriality(int $varianceCents, int $basisCents, array $policy, string $accountGroup = 'operational'): string {
 		[$absoluteThreshold, $percentageThreshold] = $this->materialityThresholds(policy: $policy, accountGroup: $accountGroup);
@@ -189,7 +189,7 @@ class FluxService implements FluxServiceInterface {
 	 *
 	 * @return int The summed contribution in cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function sumAttributionsCents(array $attributions): int {
 		$total = 0;
@@ -208,7 +208,7 @@ class FluxService implements FluxServiceInterface {
 	 *
 	 * @return float Coverage in [0, 1]; 0.0 when variance is zero.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function computeAutoExplanationCoverage(array $attributions, int $varianceCents): float {
 		if ($varianceCents === 0) {
@@ -232,7 +232,7 @@ class FluxService implements FluxServiceInterface {
 	 *
 	 * @return string One of 'open', 'auto-explained', 'escalated'.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function decideStatus(string $materiality, float $coverage): string {
 		if ($materiality === 'immaterial') {
@@ -272,7 +272,7 @@ class FluxService implements FluxServiceInterface {
 	 *   items: array<int, array<string, mixed>>
 	 * } Run summary.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function run(array $inputs): array {
 		$administrationId = (string)($inputs['administrationId'] ?? '');
@@ -438,7 +438,7 @@ class FluxService implements FluxServiceInterface {
 	 *   rows: array<int,array<string,mixed>>
 	 * } Narrative structure.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function buildNarrative(array $items, string $periodId): array {
 		$material = array_values(
@@ -488,7 +488,7 @@ class FluxService implements FluxServiceInterface {
 	 *
 	 * @return string Markdown text.
 	 *
-	 * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-21
 	 */
 	public function renderNarrativeMarkdown(array $narrative): string {
 		$periodId = (string)($narrative['periodId'] ?? '');

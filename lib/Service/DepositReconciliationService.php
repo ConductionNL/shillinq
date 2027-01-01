@@ -37,8 +37,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\DepositReconciliationServiceInterface;
 use OCA\Shillinq\Service\External\DepositPayment\DepositPaymentAdapterInterface;
+use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Kernel\Model\DepositPaymentResult;
-use OCA\Shillinq\Support\ReadsRegisterSlug;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -48,8 +49,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-006, REQ-DP-007)
  */
 class DepositReconciliationService implements DepositReconciliationServiceInterface {
-
-	use ReadsRegisterSlug;
 
 	/**
 	 * Result: the outcome was applied (state changed).
@@ -110,6 +109,10 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 	 *                                                 adapter at all. Optional so existing
 	 *                                                 call sites that pass an explicit
 	 *                                                 `pollPending($callable)` still work.
+	 * @param ?ObjectTransitionRunner $transitions Runs the BookingOrder `cancelUnpaid` transition when a
+	 *                                             deposit fails (REQ-DP-004). Optional so call sites that
+	 *                                             only reconcile deposits keep working; without it a failed
+	 *                                             deposit leaves its order untouched.
 	 *
 	 * @return void
 	 */
@@ -118,6 +121,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private ?DepositPaymentAdapterInterface $adapter = null,
+		private readonly ?ObjectTransitionRunner $transitions = null,
 	) {
 	}//end __construct()
 
@@ -150,7 +154,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 			return $early;
 		}
 
-		$registerSlug = $this->getRegisterSlug();
+		$registerSlug = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		$deposit = $this->findDepositByIntent(registerSlug: $registerSlug, paymentIntentId: $paymentIntentId);
 		$skip = $this->skipResult(deposit: $deposit, outcome: $outcome, gateway: $gateway);
@@ -158,20 +162,50 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 			return $skip;
 		}
 
-		$deposit = $this->applyOutcome(
-			deposit: $deposit,
-			report: [
-				'outcome' => $outcome,
-				'gateway' => $gateway,
-				'code' => ($error['code'] ?? null),
-				'message' => ($error['message'] ?? null),
-			]
-		);
-
+		$deposit = $this->applyOutcome(deposit: $deposit, report: $this->report(reported: ['outcome' => $outcome, 'gateway' => $gateway], error: $error));
 		$this->saveDeposit(registerSlug: $registerSlug, deposit: $deposit);
+		$this->cancelOrderOnFailure(registerSlug: $registerSlug, deposit: $deposit);
 
 		return self::RESULT_APPLIED;
 	}//end reconcile()
+
+	/**
+	 * The reported outcome as applyOutcome() reads it.
+	 *
+	 * @param array<string, string>      $reported The outcome and the gateway slug.
+	 * @param array<string, string|null> $error    Optional failure detail: code and message.
+	 *
+	 * @return array{outcome: string, gateway: string, code: string|null, message: string|null}
+	 */
+	private function report(array $reported, array $error): array {
+		return [
+			'outcome' => $reported['outcome'],
+			'gateway' => $reported['gateway'],
+			'code' => ($error['code'] ?? null),
+			'message' => ($error['message'] ?? null),
+		];
+	}//end report()
+
+	/**
+	 * Cancel the booking Order that waits on a deposit that has now failed (REQ-DP-004).
+	 *
+	 * The deposit is already saved, so a refused transition never undoes the reconciliation.
+	 *
+	 * @param string               $registerSlug The register slug.
+	 * @param array<string, mixed> $deposit      The saved deposit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-004)
+	 */
+	private function cancelOrderOnFailure(string $registerSlug, array $deposit): void {
+		if (($deposit['state'] ?? '') !== self::TARGET_STATE[self::OUTCOME_FAILED] || $this->transitions === null) {
+			return;
+		}
+
+		(new DepositOrderCancellation(objectService: $this->objectService, transitions: $this->transitions, logger: $this->logger))
+			->cancelFor(registerSlug: $registerSlug, deposit: $deposit);
+	}//end cancelOrderOnFailure()
 
 	/**
 	 * The result for an unknown outcome or an empty intent id, or null to go on.
@@ -333,7 +367,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 	 * @spec openspec/specs/bookings-deposits/spec.md (REQ-DP-007)
 	 */
 	public function pollPending(callable $statusProvider): array {
-		$registerSlug = $this->getRegisterSlug();
+		$registerSlug = RegisterSlug::fromConfig(config: $this->appConfig);
 
 		$pageSize = 200;
 		$page = 1;

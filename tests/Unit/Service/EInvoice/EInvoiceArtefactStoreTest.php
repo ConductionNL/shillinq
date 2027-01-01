@@ -32,13 +32,12 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Service\EInvoice\EInvoiceArtefactStore
- */
+#[CoversClass(\OCA\Shillinq\Service\EInvoice\EInvoiceArtefactStore::class)]
 final class EInvoiceArtefactStoreTest extends TestCase {
 
 	private IRootFolder&MockObject $root;

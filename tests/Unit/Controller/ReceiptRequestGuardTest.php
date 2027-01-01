@@ -51,18 +51,18 @@ final class ReceiptRequestGuardTest extends TestCase {
 	 * @return ReceiptRequestGuard
 	 */
 	private function guard(bool $loggedIn, string $administrationId, bool $canAccess): ReceiptRequestGuard {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($loggedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$context = $this->createMock(originalClassName: AdministrationContextServiceInterface::class);
+		$context = $this->createMock(type: AdministrationContextServiceInterface::class);
 		$context->method('canAccess')->willReturn($canAccess);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ([$key => $default, 'administrationId' => $administrationId][$key])
 		);

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/revive-gl-tax-capabilities/specs/revive-gl-tax-capabilities/spec.md
+ * @spec openspec/specs/revive-gl-tax-capabilities/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -161,6 +161,8 @@ class IntercompanyEliminationGuardTest extends TestCase {
 	 * A 1000.00 / 950.00 pair is denied from either side (REQ-GLTAX-002).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/revive-gl-tax-capabilities/spec.md#scenario-a-diverging-counter-side-is-flagged-with-its-variance
 	 */
 	public function testDivergingPairIsDeniedFromEitherSide(): void {
 		$counter = [

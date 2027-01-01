@@ -13,15 +13,16 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One VatTariff declaration, with every field the seed and the posting path use.
  *
- * @coversNothing
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversNothing]
 final class VatTariffDeclarationTest extends TestCase {
 	/**
 	 * Read a JSON file of the repository.

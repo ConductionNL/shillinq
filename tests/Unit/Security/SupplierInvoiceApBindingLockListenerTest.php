@@ -14,14 +14,14 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Listener\SupplierInvoiceApBindingLockListener;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A supplier invoice handed to accounts payable keeps its AP binding: its AP
  * transaction, administration, number, supplier and total.
- *
- * @covers \OCA\Shillinq\Listener\SupplierInvoiceApBindingLockListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\SupplierInvoiceApBindingLockListener::class)]
 final class SupplierInvoiceApBindingLockListenerTest extends TestCase {
 
 	private const HANDED = [

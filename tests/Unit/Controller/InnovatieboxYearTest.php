@@ -39,7 +39,7 @@ final class InnovatieboxYearTest extends TestCase {
 	 */
 	public function testReadsTrimmedParameters(): void {
 		$params = ['administration_id' => ' adm-1 ', 'financialYear' => ' 2025 '];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -58,7 +58,7 @@ final class InnovatieboxYearTest extends TestCase {
 	 */
 	public function testMissingParametersAreEmpty(): void {
 		$params = [];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -76,7 +76,7 @@ final class InnovatieboxYearTest extends TestCase {
 	 */
 	public function testLogContextCarriesScopeAndFailure(): void {
 		$params = ['administration_id' => 'adm-1', 'financialYear' => '2025'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

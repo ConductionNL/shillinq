@@ -30,15 +30,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 use DateTimeImmutable;
 use OCA\Shillinq\Service\Dunning\ConsumerCostHold;
 use OCA\Shillinq\Service\Dunning\CostHoldRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The consumer's collection-cost hold.
  *
- * @covers \OCA\Shillinq\Service\Dunning\ConsumerCostHold
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\Dunning\ConsumerCostHold::class)]
 final class ConsumerCostHoldTest extends TestCase {
 
 	/**

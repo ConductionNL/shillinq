@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use OCA\Shillinq\Support\Cents;
 /**
  * The checks of one VAT return, with their verdicts.
  *
- * @spec openspec/changes/tax-vat-return-from-books/specs/bookkeeping-vat-btw-filing/spec.md#requirement-checks-run-on-the-vat-return-and-block-filing-when-they-fail-req-tvrb-001
+ * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#requirement-checks-run-on-the-vat-return-and-block-filing-when-they-fail-req-tvrb-001
  */
 class VatReturnCheckService {
 
@@ -68,7 +68,7 @@ class VatReturnCheckService {
 	 *
 	 * @throws RuntimeException When the return does not exist.
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function run(string $returnId): array {
 		$vatReturn = $this->row(schema: 'BtwAangifte', id: $returnId);
@@ -111,7 +111,7 @@ class VatReturnCheckService {
 	 *
 	 * @return list<array{id:string,source:string,statement:string,blocking:bool,passed:bool,offenders:list<string>}>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.1
 	 */
 	public function blockingFailures(string $returnId): array {
 		return array_values(

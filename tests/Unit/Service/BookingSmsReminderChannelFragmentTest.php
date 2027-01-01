@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -128,6 +128,8 @@ final class BookingSmsReminderChannelFragmentTest extends TestCase {
 	 * REQ-SMS-004: fallback phone number enforces the NL/E.164 pattern.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-validate-fallback-phone-number
 	 */
 	public function testFallbackPhonePatternAcceptsNlAndE164(): void {
 		$props = $this->fragment()['components']['schemas']['BookingSmsReminderChannel']['properties'];
@@ -158,6 +160,27 @@ final class BookingSmsReminderChannelFragmentTest extends TestCase {
 			self::assertNotSame('archived', $t['from'], "Transition $name must not start from archived");
 		}
 	}//end testLifecycleIsActiveInactiveArchived()
+
+	/**
+	 * REQ-SMS-006/007: an active channel can be disabled and enabled again, and an
+	 * active or inactive one can be archived, with no way back from archived.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-disable-sms-channel-temporarily
+	 * @spec openspec/specs/notification-booking-sms-reminders/spec.md#scenario-archive-a-channel
+	 */
+	public function testAChannelCanBeDisabledReenabledAndArchived(): void {
+		$lifecycle = $this->fragment()['components']['schemas']['BookingSmsReminderChannel']['x-openregister-lifecycle'];
+
+		$edges = [];
+		foreach ($lifecycle['transitions'] as $transition) {
+			$edges[] = $transition['from'] . '>' . $transition['to'];
+		}
+
+		sort($edges);
+		self::assertSame(['active>archived', 'active>inactive', 'inactive>active', 'inactive>archived'], $edges);
+	}//end testAChannelCanBeDisabledReenabledAndArchived()
 
 	/**
 	 * REQ-SMS-009/010: rendering is declarative via x-openregister-calculations
@@ -249,6 +272,43 @@ final class BookingSmsReminderChannelFragmentTest extends TestCase {
 		self::assertSame('inactive', $bySlug['sms-twilio-nl']['status']);
 		self::assertSame('twilio', $bySlug['sms-twilio-nl']['provider']);
 	}//end testSeedsTwoExampleChannels()
+
+	/**
+	 * Scenario "Create a new SMS reminder channel": a channel is active unless
+	 * it says otherwise, takes the providers the dropdown offers, and the
+	 * scenario's own template fits one SMS.
+	 *
+	 * @return void
+	 */
+	public function testANewChannelIsActiveByDefaultAndTakesTheOfferedProviders(): void {
+		$props = $this->fragment()['components']['schemas']['BookingSmsReminderChannel']['properties'];
+
+		self::assertSame('active', $props['status']['default']);
+		self::assertSame(['messagebird', 'twilio', 'custom'], $props['provider']['enum']);
+		self::assertArrayHasKey('connectorId', $props['providerConfig']['properties']);
+
+		$template = 'Hallo {{customerName}}, herinnering: uw boeking op {{bookingDate}} om {{bookingTime}}. Ref: {{bookingRef}}';
+		self::assertLessThanOrEqual($props['messageTemplate']['maxLength'], mb_strlen($template));
+	}//end testANewChannelIsActiveByDefaultAndTakesTheOfferedProviders()
+
+	/**
+	 * Scenario "Create fallback SMS channel": two channels with different
+	 * providers exist side by side, each pointing at its own connector.
+	 *
+	 * @return void
+	 */
+	public function testTwoChannelsWithDifferentProvidersAreIndependent(): void {
+		$objects = $this->fragment()['objects'];
+		self::assertCount(2, $objects);
+
+		$providers = array_column($objects, 'provider');
+		$connectors = array_map(static fn (array $o): string => $o['providerConfig']['connectorId'], $objects);
+		$slugs = array_map(static fn (array $o): string => $o['@self']['slug'], $objects);
+
+		self::assertCount(2, array_unique($providers));
+		self::assertCount(2, array_unique($connectors));
+		self::assertCount(2, array_unique($slugs));
+	}//end testTwoChannelsWithDifferentProvidersAreIndependent()
 
 	/**
 	 * Merging the fragment onto the monolith adds the schema and concatenates

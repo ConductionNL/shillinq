@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -18,10 +19,10 @@ use PHPUnit\Framework\TestCase;
  * object, on the seed defaults and on each seeded sample (T true, F false,
  * E threw), and the seed data itself.
  *
- * @covers \OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks::class)]
 final class ChartOfAccountsChecksRegistryTest extends TestCase {
 
 	private const VERDICTS = [

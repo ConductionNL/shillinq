@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Repair\Support;
 
 use OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -131,9 +132,7 @@ final class PagedObjectService {
 	}//end findAll()
 }//end class
 
-/**
- * @covers \OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches
- */
+#[CoversClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
 final class ReadsSourceRowsInBatchesTest extends TestCase {
 
 	/**

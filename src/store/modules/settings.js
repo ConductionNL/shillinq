@@ -25,7 +25,7 @@ export const useSettingsStore = defineStore('settings', {
 		 * the hasOpenRegisters / isAdmin flags from the response.
 		 *
 		 * @return {Promise<object|null>} The settings payload, or null on error.
-		 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 		 */
 		async fetchSettings() {
 			this.loading = true
@@ -48,7 +48,7 @@ export const useSettingsStore = defineStore('settings', {
 		 *
 		 * @param {object} settings The settings to save.
 		 * @return {Promise<object|null>} The refreshed settings, or null on error.
-		 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 		 */
 		async saveSettings(settings) {
 			this.loading = true

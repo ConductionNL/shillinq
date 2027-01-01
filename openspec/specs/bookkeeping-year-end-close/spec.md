@@ -85,6 +85,7 @@ declarative — emitted via the lifecycle's CloudEvent consumed by
 the OR engine — not by a PHP `transferRetainedEarnings()` method.
 
 #### Scenario: A profitable year credits retained earnings
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingYearEndCloseScenariosTest.php::testStartingTheCloseStoresTheClosingJournalId (phpunit): beginClose moves open to closing and stores the emitted journal's id in closingJournalId; the debit and credit lines and the retained-earnings amount are not asserted there
 
 - **GIVEN** fiscal year `2026` with revenue closing balance €100,000
   and expense closing balance €70,000 (net profit €30,000)
@@ -116,6 +117,7 @@ REQ-YEC-003). The next-year `FiscalYear` record MUST be auto-created
 in state `open` if it does not yet exist.
 
 #### Scenario: Opening-balance journal carries only balance-sheet accounts
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingYearEndCloseScenariosTest.php::testCompletingTheCloseDeclaresTheOpeningJournalForTheNextYear (phpunit): the close transition is declared to post a balance-sheet-only opening journal and create the next year in state open, and openingJournalId is a nullable pointer; the posted lines are not asserted there
 
 - **GIVEN** fiscal year `2026` closing with assets €500,000,
   liabilities €200,000, equity €300,000
@@ -162,6 +164,8 @@ re-opening MUST be recorded as a CloudEvent and surfaced in the
 admin notifications stream.
 
 #### Scenario: A non-admin role cannot reopen a closed year
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingYearEndCloseScenariosTest.php::testANonAdminRoleCannotReopenAClosedYear (phpunit)
+
 
 - **GIVEN** fiscal year `2026` in state `closed`
 - **AND** an authenticated operator with `bookkeeper` role
@@ -203,6 +207,7 @@ Both pages MUST be rendered by the generic
 components — no bespoke Vue files (per ADR-024 Tier-4).
 
 #### Scenario: The detail page surfaces the close action when allowed
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingYearEndCloseScenariosTest.php::testTheDetailPageOffersTheCloseActionOnAnOpenYearBehindThePeriodGuard (phpunit)
 
 - **GIVEN** a `FiscalYear` in state `open`, all periods within it
   in state `closed` (per T3 `bookkeeping-period-close`), and an
@@ -211,6 +216,8 @@ components — no bespoke Vue files (per ADR-024 Tier-4).
 - **THEN** the `Close fiscal year` action MUST be visible.
 
 #### Scenario: The detail page hides the reopen action from non-admins
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingYearEndCloseScenariosTest.php::testTheDetailPageHidesTheReopenActionFromNonAdmins (phpunit)
+
 
 - **GIVEN** a `FiscalYear` in state `closed` and an operator with
   the `bookkeeper` role

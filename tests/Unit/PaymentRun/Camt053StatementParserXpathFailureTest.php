@@ -24,15 +24,16 @@ require_once __DIR__ . '/../Shadow/AppFunctionShadows.php';
 
 use OCA\Shillinq\PaymentRun\Camt053StatementParser;
 use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * When the Ntry lookup is not a node list the statement has no entries.
  *
- * @covers \OCA\Shillinq\PaymentRun\Camt053StatementParser
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\PaymentRun\Camt053StatementParser::class)]
 final class Camt053StatementParserXpathFailureTest extends TestCase {
 
 	private const STATEMENT = '<Document><BkToCstmrStmt><Stmt><Ntry>'

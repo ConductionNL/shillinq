@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Kernel\Model;
 
 use OCA\Shillinq\Kernel\Model\PipelinqContact;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Field coercion and round-trips of PipelinqContact.
- *
- * @covers \OCA\Shillinq\Kernel\Model\PipelinqContact
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Model\PipelinqContact::class)]
 final class PipelinqContactTest extends TestCase {
 
 	/**

@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Listener;
 
 use OCA\Shillinq\Listener\ContractObligationTaskListener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * An event without getObject() resolves to no entity.
- *
- * @covers \OCA\Shillinq\Listener\ContractObligationTaskListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\ContractObligationTaskListener::class)]
 final class ContractObligationTaskListenerCoverageTailTest extends TestCase {
 
 	/**

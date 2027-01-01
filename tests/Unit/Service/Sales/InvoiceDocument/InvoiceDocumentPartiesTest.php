@@ -54,7 +54,7 @@ class InvoiceDocumentPartiesTest extends TestCase {
 	 */
 	private function parties(bool $failing = false): InvoiceDocumentParties {
 		$schema = '';
-		$store = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$store = $this->createMock(type: ObjectServiceInterface::class);
 		$store->method('setRegister')->willReturnSelf();
 		$store->method('setSchema')->willReturnCallback(
 			static function (string $name) use (&$schema, $store): ObjectServiceInterface {
@@ -78,13 +78,13 @@ class InvoiceDocumentPartiesTest extends TestCase {
 				);
 			}
 		);
-		$location = $this->createMock(originalClassName: RegisterLocation::class);
+		$location = $this->createMock(type: RegisterLocation::class);
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 
 		return new InvoiceDocumentParties(
 			objectService: $store,
 			registerLocation: $location,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end parties()
 
@@ -170,12 +170,12 @@ class InvoiceDocumentPartiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvoiceWithoutIdsIsNotLookedUp(): void {
-		$store = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$store = $this->createMock(type: ObjectServiceInterface::class);
 		$store->expects(self::never())->method('setRegister');
 		$parties = new InvoiceDocumentParties(
 			objectService: $store,
-			registerLocation: $this->createMock(originalClassName: RegisterLocation::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			registerLocation: $this->createMock(type: RegisterLocation::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		self::assertSame(expected: ['creditor' => [], 'recipient' => [], 'layout' => [], 'language' => ''], actual: $parties->forInvoice([]));
@@ -187,11 +187,11 @@ class InvoiceDocumentPartiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStoreThatCannotBeScopedIsLogged(): void {
-		$store = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$store = $this->createMock(type: ObjectServiceInterface::class);
 		$store->method('setRegister')->willThrowException(new RuntimeException('no register'));
-		$location = $this->createMock(originalClassName: RegisterLocation::class);
+		$location = $this->createMock(type: RegisterLocation::class);
 		$location->method('getRegisterSlug')->willReturn('shillinq');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logged = [];
 		$logger->expects(self::exactly(3))->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$logged): void {

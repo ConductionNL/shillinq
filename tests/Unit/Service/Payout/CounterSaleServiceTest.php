@@ -31,19 +31,21 @@ use OCA\Shillinq\Service\Payout\CounterSaleService;
 use OCA\Shillinq\Service\Payout\PointOfSalePaymentService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-RPPO-006: a counter sale is a draft simplified invoice paid on the phone, cancelled when abandoned.
  *
- * @covers \OCA\Shillinq\Service\Payout\CounterSaleService
- * @uses   \OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException
- * @uses   \OCA\Shillinq\Service\Payout\CounterSaleSettlement
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-3.2
  */
+#[CoversClass(\OCA\Shillinq\Service\Payout\CounterSaleService::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException::class)]
+#[UsesClass(\OCA\Shillinq\Service\Payout\CounterSaleSettlement::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class CounterSaleServiceTest extends TestCase {
 
 	/**
