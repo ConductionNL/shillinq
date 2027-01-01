@@ -188,7 +188,7 @@ class DunningRunService implements DunningRunServiceInterface {
 			return null;
 		}
 
-		return $this->executeStage(administrationId: $administrationId, params: $choice);
+		return $this->recordStage(administrationId: $administrationId, params: $choice, now: $selection->now);
 	}//end tickInvoice()
 
 	/**
@@ -444,6 +444,21 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
 	 */
 	public function executeStage(string $administrationId, array $params): array {
+		return $this->recordStage(administrationId: $administrationId, params: $params, now: new DateTimeImmutable());
+	}//end executeStage()
+
+	/**
+	 * Execute one stage and record its run at the given moment: the wall clock
+	 * for the HTTP route, the tick's own moment for a tick (so a replayed or
+	 * previewed tick counts the gap to the next stage from that moment).
+	 *
+	 * @param string              $administrationId Administration scope.
+	 * @param array<string,mixed> $params           The run's params, as executeStage() takes them.
+	 * @param DateTimeImmutable   $now              The moment the run is recorded at.
+	 *
+	 * @return array<string,mixed> The executed DunningRun record.
+	 */
+	private function recordStage(string $administrationId, array $params, DateTimeImmutable $now): array {
 		$invoiceId = (string)($params['invoiceId'] ?? '');
 		if ($invoiceId === '') {
 			throw new RuntimeException('executeStage requires factuurId.');
@@ -464,11 +479,11 @@ class DunningRunService implements DunningRunServiceInterface {
 			runsSoFar: fn (): int => $this->runCount(administrationId: $administrationId, invoiceId: $invoiceId)
 		);
 		$params = $letters->address(params: $params, invoice: $invoice, find: $this->records->fetchById(...), findAll: $this->records->findAll(...));
-		$record = $letters->compose(administrationId: $administrationId, invoiceId: $invoiceId, params: $params, now: new DateTimeImmutable());
+		$record = $letters->compose(administrationId: $administrationId, invoiceId: $invoiceId, params: $params, now: $now);
 
 		$record = $this->container->get(DunningStageDispatcher::class)->dispatch(record: $record, invoice: $invoice);
 		return $this->records->saveObject(schema: 'DunningRun', data: $record);
-	}//end executeStage()
+	}//end recordStage()
 
 	/**
 	 * Create a DunningPauseDispute for an invoice (REQ-CCD-004).

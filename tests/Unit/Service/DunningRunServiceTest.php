@@ -1683,6 +1683,53 @@ final class DunningRunServiceTest extends TestCase {
 	}//end testAVoluntaryContributionGetsOneReminderAtMost()
 
 	/**
+	 * A tick records its run at the moment it runs for, so the gap to the next
+	 * stage counts from that moment, whatever the wall clock says.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
+	 */
+	public function testATickRecordsItsRunAtTheTickMoment(): void {
+		$os = $this->voluntaryStore();
+		$service = $this->makeService(os: $os);
+		$moment = new \DateTimeImmutable('2030-03-01T09:30:00Z');
+		$invoice = $this->voluntaryInvoice();
+		$invoice['id'] = 'inv-comp';
+		$invoice['contribution']['voluntary'] = false;
+
+		$first = $service->tickInvoice(administrationId: 'adm-1', invoice: $invoice, baseLadderId: 'ladder-1', params: [], now: $moment);
+		self::assertSame(1, (int)$first['stageNr']);
+		self::assertSame($moment->format(DATE_ATOM), $first['executedOn']);
+
+		$next = $service->tickInvoice(administrationId: 'adm-1', invoice: $invoice, baseLadderId: 'ladder-1', params: [], now: $moment->modify('+14 days'));
+		self::assertSame(2, (int)$next['stageNr']);
+		self::assertSame($moment->modify('+14 days')->format(DATE_ATOM), $next['executedOn']);
+	}//end testATickRecordsItsRunAtTheTickMoment()
+
+	/**
+	 * The HTTP route records its run at the wall clock, and a caller cannot
+	 * set `executedOn` through the request params.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
+	 */
+	public function testExecuteStageRecordsItsRunAtTheWallClock(): void {
+		$service = $this->makeService(os: $this->voluntaryStore());
+		$before = new \DateTimeImmutable();
+
+		$run = $service->executeStage(
+			administrationId: 'adm-1',
+			params: ['invoiceId' => 'inv-vol', 'stageNr' => 1, 'executedOn' => '2001-01-01T00:00:00+00:00']
+		);
+
+		$executedOn = new \DateTimeImmutable((string)$run['executedOn']);
+		self::assertGreaterThanOrEqual($before->getTimestamp(), $executedOn->getTimestamp());
+		self::assertLessThanOrEqual(time() + 1, $executedOn->getTimestamp());
+	}//end testExecuteStageRecordsItsRunAtTheWallClock()
+
+	/**
 	 * Asked directly, executeStage runs the first stage for a voluntary
 	 * contribution only once: a second first-stage run is refused too.
 	 *
