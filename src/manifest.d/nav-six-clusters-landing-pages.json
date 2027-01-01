@@ -392,25 +392,173 @@
 		{
 			"id": "BankingCashflowOverview",
 			"route": "/banking-cashflow/overview",
-			"type": "custom",
+			"type": "links",
 			"title": "Banking & Cashflow",
-			"component": "BankingCashflowOverview",
-			"_note": "ADR-097 Decision-4 cluster landing page (design.md §3) — see BookkeepingOverview's note for the shared pattern. Fronts the newly-created BankingCashflow cluster id (design.md §5 — neither the former 'BankingTreasury' nor 'Cashflow' id survives, REQ-NAVC-001 scenario 2).",
+			"_note": "ADR-097 Decision-4 cluster landing page, now manifest config: a links page whose sections group the cluster's children as link cards (declarative-pages-g12). See BookkeepingOverview.",
 			"config": {
-				"register": "shillinq",
-				"icon": "BankOutline"
+				"description": "Bank accounts, reconciliation, treasury and cashflow forecasting.",
+				"sections": [
+					{
+						"id": "banking",
+						"title": "Banking & Treasury",
+						"cards": [
+							{
+								"id": "Treasury",
+								"label": "Treasury",
+								"route": "TreasuryDashboard"
+							},
+							{
+								"id": "BankAccounts",
+								"label": "Bank Accounts",
+								"route": "BankAccounts"
+							},
+							{
+								"id": "CurrencyBalances",
+								"label": "Currency Balances",
+								"route": "CurrencyBalances"
+							},
+							{
+								"id": "FXRates",
+								"label": "FX Rates",
+								"route": "FXRates"
+							}
+						]
+					},
+					{
+						"id": "reconciliation",
+						"title": "Reconciliation",
+						"cards": [
+							{
+								"id": "Reconciliations",
+								"label": "Reconciliations",
+								"route": "Reconciliations"
+							},
+							{
+								"id": "VarianceReport",
+								"label": "Variance Report",
+								"route": "VarianceReport"
+							},
+							{
+								"id": "UnmatchedItems",
+								"label": "Unmatched Items",
+								"route": "UnmatchedItems"
+							}
+						]
+					},
+					{
+						"id": "cashflow",
+						"title": "Cashflow",
+						"cards": [
+							{
+								"id": "CashflowDashboard",
+								"label": "Cashflow Dashboard",
+								"route": "CashflowDashboard"
+							},
+							{
+								"id": "CashflowScenarios",
+								"label": "Scenarios",
+								"route": "CashflowScenarios"
+							}
+						]
+					}
+				]
 			}
 		},
 		{
 			"id": "TaxesOverview",
 			"route": "/taxes/overview",
-			"type": "custom",
+			"type": "links",
 			"title": "Taxes",
-			"component": "TaxesOverview",
-			"_note": "ADR-097 Decision-4 cluster landing page (design.md §3) — see BookkeepingOverview's note for the shared pattern. Fronts the renamed Taxes cluster id (formerly Belastingen, REQ-NAVC-001 scenario 2).",
+			"_note": "ADR-097 Decision-4 cluster landing page, now manifest config: a links page whose sections group the cluster's children as link cards (declarative-pages-g12). See BookkeepingOverview.",
 			"config": {
-				"register": "shillinq",
-				"icon": "PercentOutline"
+				"description": "VAT/BTW filing, KOR, income tax, deferred tax, WBSO and R&D grants.",
+				"sections": [
+					{
+						"id": "vat",
+						"title": "VAT / BTW",
+						"cards": [
+							{
+								"id": "VATReturns",
+								"label": "BTW returns",
+								"route": "VATReturns"
+							},
+							{
+								"id": "OssReturns",
+								"label": "OSS returns",
+								"route": "OssReturns"
+							}
+						]
+					},
+					{
+						"id": "kor",
+						"title": "KOR (Small Business Scheme)",
+						"cards": [
+							{
+								"id": "KorDashboard",
+								"label": "KOR dashboard",
+								"route": "KorDashboard"
+							},
+							{
+								"id": "KorAanmelding",
+								"label": "KOR registration",
+								"route": "KorDashboard",
+								"query": {
+									"status": "draft"
+								}
+							},
+							{
+								"id": "KorOpzegging",
+								"label": "KOR cancellation",
+								"route": "KorDashboard",
+								"query": {
+									"status": "ACTIEF"
+								}
+							}
+						]
+					},
+					{
+						"id": "income-tax",
+						"title": "Income Tax",
+						"cards": [
+							{
+								"id": "IbAangifte",
+								"label": "IB return",
+								"route": "IbAangifte"
+							},
+							{
+								"id": "Vpb",
+								"label": "Corporate tax (Vpb)",
+								"route": "VpbDeadlines"
+							},
+							{
+								"id": "TaxProvisions",
+								"label": "Deferred tax",
+								"route": "TaxProvisions"
+							}
+						]
+					},
+					{
+						"id": "wbso",
+						"title": "WBSO & R&D",
+						"cards": [
+							{
+								"id": "RDSubsidies",
+								"label": "R&D grants",
+								"route": "RDSubsidies"
+							},
+							{
+								"id": "WBSOActivityCodes",
+								"label": "WBSO Activity Codes",
+								"route": "WBSOActivityCodes"
+							},
+							{
+								"id": "InnovatieboxElections",
+								"label": "Innovation box",
+								"route": "InnovatieboxElections"
+							}
+						]
+					}
+				]
 			}
 		}
 	]

@@ -179,10 +179,6 @@ const BankImportPage = lazyComponent(
 	() => import('./components/settings/BankImportPage.vue'),
 	'BankImportPage',
 )
-const BankingCashflowOverview = lazyComponent(
-	() => import('./components/banking-cashflow/BankingCashflowOverview.vue'),
-	'BankingCashflowOverview',
-)
 const BankStatementWizard = lazyComponent(
 	() => import('./modals/BankStatementWizard.vue'),
 	'BankStatementWizard',
@@ -390,10 +386,6 @@ const SupplierInvoiceDetail = lazyComponent(
 const TakePaymentModal = lazyComponent(
 	() => import('./modals/TakePaymentModal.vue'),
 	'TakePaymentModal',
-)
-const TaxesOverview = lazyComponent(
-	() => import('./components/taxes/TaxesOverview.vue'),
-	'TaxesOverview',
 )
 const ThreeWayMatchIndex = lazyComponent(
 	() => import('./components/three-way-match/ThreeWayMatchIndex.vue'),
@@ -795,8 +787,6 @@ export default {
 
 	// nav-six-clusters: the 5 new cluster landing pages (design.md §3).
 	CustomRecordTypes: { kind: 'page', component: CustomRecordTypes },
-	BankingCashflowOverview: { kind: 'page', component: BankingCashflowOverview },
-	TaxesOverview: { kind: 'page', component: TaxesOverview },
 	GeneratedReportsIndex: { kind: 'page', component: GeneratedReportsIndex },
 	FinancialPivot: { kind: 'page', component: FinancialPivot },
 	BankImportPage: { kind: 'page', component: BankImportPage },
