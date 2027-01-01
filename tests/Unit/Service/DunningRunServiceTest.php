@@ -1628,7 +1628,10 @@ final class DunningRunServiceTest extends TestCase {
 	public function testAVoluntaryContributionGetsOneReminderAtMost(): void {
 		$os = $this->voluntaryStore();
 		$service = $this->makeService(os: $os);
-		$now = new \DateTimeImmutable('2026-12-31T12:00:00Z');
+		// The service stamps a run with the wall clock, and the next stage's
+		// gap counts from that stamp, so the ticks start an hour after it
+		// rather than on a fixed date that the clock has passed.
+		$now = (new \DateTimeImmutable())->modify('+1 hour');
 
 		$first = $service->tickInvoice(
 			administrationId: 'adm-1',

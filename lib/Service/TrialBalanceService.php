@@ -119,17 +119,9 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 
 		// Period movements per account (cents), and the prior-period closing
 		// balances used as opening balances (REQ-TB-002).
-		$perTransaction = [];
-		$movements = $this->movementsByAccount(administrationId: $administrationId, periodId: $periodId, byTransaction: $perTransaction);
-		$priorPeriod = (string)($filters['priorPeriodId'] ?? '');
-		$openingCents = [];
-		if ($priorPeriod !== '') {
-			$priorMovements = $this->movementsByAccount(administrationId: $administrationId, periodId: $priorPeriod);
-			foreach ($priorMovements as $account => $mv) {
-				// Prior closing = prior opening (assumed 0 at first period) + net.
-				$openingCents[$account] = ($mv['debit'] - $mv['credit']);
-			}
-		}
+		$lines = $this->linesInScope(administrationId: $administrationId, periodId: $periodId);
+		$movements = $this->movementsByAccount(lines: $lines);
+		$openingCents = $this->openingCents(administrationId: $administrationId, priorPeriodId: (string)($filters['priorPeriodId'] ?? ''));
 
 		$rows = [];
 		// Union of accounts that exist and accounts that have movements.
@@ -159,28 +151,17 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			];
 		}//end foreach
 
-		$totals = $this->calculator->totals(rows: $rows);
-
-		// Expose short `debit`/`credit` aliases alongside the canonical
-		// `totalDebit`/`totalCredit` keys (REQ-TB-002) so consumers that read the
-		// movement footing under either name resolve the same value.
-		$totals['debit'] = ($totals['totalDebit'] ?? 0);
-		$totals['credit'] = ($totals['totalCredit'] ?? 0);
-
 		$result = [
 			'data' => $rows,
 			'total' => count($rows),
-			'totals' => $totals,
+			'totals' => $this->footing(rows: $rows),
 			'isBalanced' => $this->calculator->isBalanced(rows: $rows),
 		];
 
 		// An imbalance names its delta and the lines of the transactions that
 		// do not balance (REQ-TB-003).
 		if ($result['isBalanced'] === false) {
-			$result['imbalance'] = [
-				'delta' => $this->calculator->imbalanceDelta(rows: $rows),
-				'offending' => $this->offendingPairs(byTransaction: $perTransaction),
-			];
+			$result['imbalance'] = ['delta' => $this->calculator->imbalanceDelta(rows: $rows), 'offending' => $this->offendingPairs(lines: $lines)];
 		}
 
 		return $result;
@@ -188,49 +169,120 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	}//end compute()
 
 	/**
-	 * Sum debit and credit movements per account for an administration + period.
+	 * The column totals of the rows, with short `debit`/`credit` aliases beside
+	 * the canonical `totalDebit`/`totalCredit` keys (REQ-TB-002), so consumers
+	 * that read the movement footing under either name resolve the same value.
 	 *
-	 * Resolves the administration's GLTransactions for the period, then sums the
-	 * amounts of their non-eliminated GLLine children grouped by accountNumber and
-	 * side. All arithmetic is in integer cents.
+	 * @param array<int,array<string,mixed>> $rows The trial balance rows.
+	 *
+	 * @return array<string,float> The totals.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
+	 */
+	private function footing(array $rows): array {
+		$totals = $this->calculator->totals(rows: $rows);
+		$totals['debit'] = ($totals['totalDebit'] ?? 0);
+		$totals['credit'] = ($totals['totalCredit'] ?? 0);
+
+		return $totals;
+	}//end footing()
+
+	/**
+	 * The prior period's closing balances per account, in cents, used as the
+	 * opening balances (REQ-TB-002). None without a prior period.
 	 *
 	 * @param string $administrationId Administration scope.
-	 * @param string $periodId Fiscal period.
-	 * @param array<string,array<string,mixed>>|null $byTransaction Per-transaction totals and accounts, filled when given.
+	 * @param string $priorPeriodId    The prior fiscal period; empty for none.
 	 *
-	 * @return array<string,array{debit:int,credit:int}> accountNumber => debit/credit cents.
+	 * @return array<string,int> accountNumber => closing cents.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 */
-	private function movementsByAccount(string $administrationId, string $periodId, ?array &$byTransaction = null): array {
-		$register = $this->register();
+	private function openingCents(string $administrationId, string $priorPeriodId): array {
+		if ($priorPeriodId === '') {
+			return [];
+		}
 
-		// Transactions that belong to this administration + period (REQ-TB-017 scoping).
+		$openingCents = [];
+		$priorLines = $this->linesInScope(administrationId: $administrationId, periodId: $priorPeriodId);
+		foreach ($this->movementsByAccount(lines: $priorLines) as $account => $mv) {
+			// Prior closing = prior opening (assumed 0 at first period) + net.
+			$openingCents[$account] = ($mv['debit'] - $mv['credit']);
+		}
+
+		return $openingCents;
+	}//end openingCents()
+
+	/**
+	 * The GLLines that count toward an administration's trial balance for a period.
+	 *
+	 * Resolves the administration's GLTransactions for the period, then keeps the
+	 * non-eliminated GLLines of those transactions that name an account
+	 * (REQ-TB-017 scoping).
+	 *
+	 * @param string $administrationId Administration scope.
+	 * @param string $periodId         Fiscal period.
+	 *
+	 * @return array<int,array<string,mixed>> The in-scope lines.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
+	 */
+	private function linesInScope(string $administrationId, string $periodId): array {
+		$transactionIds = $this->periodTransactionIds(administrationId: $administrationId, periodId: $periodId);
+
+		// GLLines for the period; cross-check the parent transaction is in scope.
+		$lines = $this->objectService
+			->setRegister($this->register())
+			->setSchema('GLLine')
+			->findAll(['filters' => ['periodId' => $periodId]]);
+
+		$inScope = [];
+		foreach ($lines as $rawLine) {
+			// OpenRegister's findAll() returns ObjectEntity instances; normalise.
+			$line = $this->asArray(row: $rawLine);
+			if ($this->lineInScope(line: $line, transactionIds: $transactionIds) === true) {
+				$inScope[] = $line;
+			}
+		}
+
+		return $inScope;
+	}//end linesInScope()
+
+	/**
+	 * The ids of the administration's transactions in a period, each marked
+	 * whether its lines count (REQ-TB-017 scoping).
+	 *
+	 * @param string $administrationId Administration scope.
+	 * @param string $periodId         Fiscal period.
+	 *
+	 * @return array<string,bool>
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
+	 */
+	private function periodTransactionIds(string $administrationId, string $periodId): array {
 		$transactions = $this->objectService
-			->setRegister($register)
+			->setRegister($this->register())
 			->setSchema('GLTransaction')
 			->findAll(
 				['filters' => ['administrationId' => $administrationId, 'periodId' => $periodId]]
 			);
 
-		$transactionIds = $this->transactionIds(transactions: $transactions);
+		return $this->transactionIds(transactions: $transactions);
+	}//end periodTransactionIds()
 
-		// GLLines for the period; cross-check the parent transaction is in scope.
-		$lines = $this->objectService
-			->setRegister($register)
-			->setSchema('GLLine')
-			->findAll(['filters' => ['periodId' => $periodId]]);
-
+	/**
+	 * Sum debit and credit movements per account, in integer cents.
+	 *
+	 * @param array<int,array<string,mixed>> $lines The in-scope GLLines.
+	 *
+	 * @return array<string,array{debit:int,credit:int}> accountNumber => debit/credit cents.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
+	 */
+	private function movementsByAccount(array $lines): array {
 		$byAccount = [];
-		foreach ($lines as $rawLine) {
-			// OpenRegister's findAll() returns ObjectEntity instances; normalise.
-			$line = $this->asArray(row: $rawLine);
-			if ($this->lineInScope(line: $line, transactionIds: $transactionIds) === false) {
-				continue;
-			}
-
+		foreach ($lines as $line) {
 			$this->addMovement(byAccount: $byAccount, line: $line);
-			if ($byTransaction !== null) {
-				$this->addTransactionMovement(byTransaction: $byTransaction, line: $line);
-			}
 		}
 
 		return $byAccount;
@@ -243,6 +295,8 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	 * @param array<string,mixed>                                                   $line          The GLLine.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-trial-balance/spec.md
 	 */
 	private function addTransactionMovement(array &$byTransaction, array $line): void {
 		$transactionId = (string)($line['transactionId'] ?? '');
@@ -260,15 +314,35 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	}//end addTransactionMovement()
 
 	/**
+	 * The debit and credit totals and the accounts of each transaction's lines.
+	 *
+	 * @param array<int,array<string,mixed>> $lines The in-scope GLLines.
+	 *
+	 * @return array<string,array{debit:int,credit:int,accounts:array<string,true>}>
+	 *
+	 * @spec openspec/specs/bookkeeping-trial-balance/spec.md
+	 */
+	private function transactionTotals(array $lines): array {
+		$byTransaction = [];
+		foreach ($lines as $line) {
+			$this->addTransactionMovement(byTransaction: $byTransaction, line: $line);
+		}
+
+		return $byTransaction;
+	}//end transactionTotals()
+
+	/**
 	 * The (transaction, account) pairs of every transaction whose lines do not balance.
 	 *
-	 * @param array<string,array{debit:int,credit:int,accounts:array<string,true>}> $byTransaction Totals per transaction.
+	 * @param array<int,array<string,mixed>> $lines The in-scope GLLines.
 	 *
 	 * @return array<int,array{transactionId: string, accountNumber: string}>
+	 *
+	 * @spec openspec/specs/bookkeeping-trial-balance/spec.md
 	 */
-	private function offendingPairs(array $byTransaction): array {
+	private function offendingPairs(array $lines): array {
 		$pairs = [];
-		foreach ($byTransaction as $transactionId => $totals) {
+		foreach ($this->transactionTotals(lines: $lines) as $transactionId => $totals) {
 			if ($totals['debit'] === $totals['credit']) {
 				continue;
 			}
@@ -290,6 +364,8 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	 * @param iterable<mixed> $transactions The GLTransaction records.
 	 *
 	 * @return array<string,bool>
+	 *
+	 * @spec openspec/specs/bookkeeping-trial-balance/spec.md
 	 */
 	private function transactionIds(iterable $transactions): array {
 		$transactionIds = [];
@@ -338,6 +414,8 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	 * @param array<string,bool> $transactionIds In-scope transaction ids (set membership).
 	 *
 	 * @return bool True when the line should be summed.
+	 *
+	 * @spec openspec/specs/bookkeeping-trial-balance/spec.md
 	 */
 	private function lineInScope(array $line, array $transactionIds): bool {
 		if (($line['eliminationFlag'] ?? false) === true) {
