@@ -407,10 +407,6 @@ const TaxesOverview = lazyComponent(
 	() => import('./components/taxes/TaxesOverview.vue'),
 	'TaxesOverview',
 )
-const ThreeWayMatchExceptionPanel = lazyComponent(
-	() => import('./components/three-way-match/ThreeWayMatchExceptionPanel.vue'),
-	'ThreeWayMatchExceptionPanel',
-)
 const ThreeWayMatchIndex = lazyComponent(
 	() => import('./components/three-way-match/ThreeWayMatchIndex.vue'),
 	'ThreeWayMatchIndex',
@@ -486,14 +482,6 @@ const WbsoTransactionsView = lazyComponent(
 // ThreeWayMatch. None of those concerns fit a built-in `detail` page
 // type (the OCR meter is a conditional bespoke block), so the view is
 // registered as a kind:"page" custom component.
-// bookkeeping-purchase-order-3way slice 08 (REQ-PO3W-005): the
-// ThreeWayMatchExceptionPanel renders the side-by-side PO ↔ GRN ↔
-// Invoice comparison, the human-readable divergence breakdown and the
-// three resolution dispositions (accept-with-motivation / file-dispute /
-// reject-and-block-payment). Neither the comparison block nor the
-// inline resolution form fits the built-in `detail` page type, so the
-// panel is registered as a kind:"page" custom component overlaid onto
-// the ThreeWayMatchDetail manifest page slice 01 declares.
 // bookkeeping-purchase-order-3way slice 06 (REQ-PO3W-004 / REQ-PO3W-006):
 // the three-way-match index renders per-row match-status pills and a
 // "Re-evaluate" quick-action button that calls back into the matching
@@ -680,11 +668,6 @@ export default {
 	SupplierInvoiceDetail: { kind: 'page', component: SupplierInvoiceDetail },
 
 	ThreeWayMatchIndex: { kind: 'page', component: ThreeWayMatchIndex },
-
-	ThreeWayMatchExceptionPanel: {
-		kind: 'page',
-		component: ThreeWayMatchExceptionPanel,
-	},
 
 	VendorPerformanceIndex: { kind: 'page', component: VendorPerformanceIndex },
 	VendorPerformanceDetail: { kind: 'page', component: VendorPerformanceDetail },
