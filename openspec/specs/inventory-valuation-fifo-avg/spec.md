@@ -347,6 +347,7 @@ line's unit cost. The receipt's ledger entry MUST be posted once.
 - WHEN a warehouse employee accepts a goods receipt note of 40 bags at EUR 18.50 on the goods receipt page
 - THEN the valuation report shows 40 bags worth EUR 740
 - AND the general ledger shows one GR/IR entry for the receipt
+- @e2e exclude covered in part by `tests/Unit/Service/ReceiptCostLayersFlowTest.php::testAnIssueIsCostedFromTheLayersTheReceiptsAdded` (phpunit): receiving 40 bags at EUR 18.50 through the stock move posting leaves 40 bags worth EUR 740 in the valuation. Not asserted: the GR/IR ledger entry and the goods receipt page
 
 ### Requirement: An issue is costed from the receipt layers (REQ-IRCL-002)
 
@@ -371,6 +372,7 @@ issues that were costed without those layers.
 - GIVEN a receipt posted last month without a layer and an issue costed at zero after it
 - WHEN the repair runs
 - THEN the receipt's layer exists and the issue is listed with its old and its layer-based cost
+- @e2e exclude covered by `tests/Unit/Service/Inventory/ReceiptCostLayerBackfillTest.php::testTheLayersLandAndTheUndercostedIssueIsListed` (phpunit): the replay writes the receipt layers and lists the zero-costed issue with its posted cost 0 and its layer cost 932.50; `tests/Unit/Repair/BackfillReceiptCostLayersTest.php::testAFirstRunReplaysLogsAndMarksItDone` covers the repair step that logs it
 
 ### Requirement: The valuation report has a page (REQ-IRCL-004)
 
@@ -382,3 +384,4 @@ value and unit cost per product and location on a chosen date.
 - GIVEN the flour receipts and issue above
 - WHEN the controller opens the stock valuation page for 2026-09-30
 - THEN Tarwebloem 25 kg shows 30 bags worth EUR 577.50
+- @e2e exclude covered in part by `tests/Unit/Controller/InventoryValuationReportControllerTest.php::testReportWithoutAdministrationReadsTheActiveOne` (phpunit): the controller passes 2026-09-30 to the report service and returns its 577.50 total; the figure itself is proven by `ReceiptCostLayersFlowTest::testAnIssueIsCostedFromTheLayersTheReceiptsAdded`. Not asserted: the page rendering
