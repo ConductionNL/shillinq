@@ -310,6 +310,7 @@ The data endpoints MUST live under `/api/` (`GET /api/bbv-dashboard`,
 writes go through OpenRegister's object endpoints.
 
 #### Scenario: The page route is not swallowed by JSON
+@e2e exclude covered in part by tests/Unit/Scenario/BbvDashboardPageRouteScenarioTest.php::testTheDashboardPageRouteBelongsToTheAppShellAndItsDataToApi (phpunit): the manifest declares the page route /bbv-dashboard, no server route is declared at that path, and the data route is /api/bbv-dashboard. Not asserted: the browser navigation itself and the shell fetching the endpoint
 
 - GIVEN a browser navigating to `/apps/shillinq/bbv-dashboard`
 - WHEN the page loads
@@ -460,6 +461,7 @@ data endpoints and navigate the three page routes.
 aggregation, validation and pages.
 
 #### Scenario: A developer finds the thresholds
+@e2e exclude covered by tests/Unit/Scenario/BbvDashboardPageRouteScenarioTest.php::testTheTechnicalDocNamesTheSeventyFiveAndNinetyPercentThresholds (phpunit): docs/Technical/waterschappen-bbv-variant.md names the on-track limit at 75% and the at-risk limit at 90%
 
 - GIVEN the technical doc
 - WHEN a developer looks up the compliance buckets
