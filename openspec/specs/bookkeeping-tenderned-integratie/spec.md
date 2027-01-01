@@ -102,6 +102,7 @@ The system SHALL satisfy this requirement: Proof-of-delivery (bewijsstuk) enforc
 - Audit-trail entry recorded (action: delivery-marked-complete, bewijsstuk-count: <N>, bewijsstuk-ids: […])
 
 #### Scenario: Block delivery completion without a proof document
+@e2e exclude covered in part by tests/Unit/Listener/OrderFulfilmentEvidenceListenerTest.php::testCompletionWithoutBewijsstukIsVetoed, ::testUpdateIntoCompletedWithoutBewijsstukIsVetoed and ::testCompletionWithAValidBewijsstukIsAllowed (phpunit): a write of an OrderFulfilment into completed without a bewijsstuk with a documentId is refused with the supportingDocuments error, and goes through once one is attached. Not asserted: the HTTP 422 (OpenRegister answers the refusal), a Dutch message (the refusal message is English) and the file-type list
 
 - **GIVEN** an OpdrachtUitvoering for a milestone with `status: in-progress` and no attached bewijsstukken
 - **WHEN** the contractmanager PATCHes the record to `status: completed`
@@ -133,6 +134,7 @@ An ENSIA auditor querying the audit-trail can reconstruct the full lineage: awar
 - Test: ENSIA auditor can retrieve full chain for a sample obligation in <10 seconds
 
 #### Scenario: Record an immutable audit entry on state transition
+@e2e exclude covered in part by tests/Unit/Scenario/TenderNedAuditTrailScenariosTest.php::testTheChainFromTenderToDeliveryIsAuditedAndLinked (phpunit): TenderNedProcurement, Commitment and OrderFulfilment each declare the OpenRegister audit trail and a status lifecycle, and carry the keys that link tender, obligation (with its source reference and cost centre) and delivery. Not asserted: the entry's own fields (timestamp, user, old and new value), which OpenRegister writes
 
 - **GIVEN** any state transition on a TenderNedAanbesteding, Verplichting, or OpdrachtUitvoering record
 - **WHEN** the record is saved via POST or PATCH
