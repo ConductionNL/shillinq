@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\QueryFailureLog;
 use OCA\Shillinq\Service\RegisterQuery;
 use OCA\Shillinq\Service\ShillinqRegister;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(RegisterQuery::class)]
 #[UsesClass(ShillinqRegister::class)]
 #[UsesClass(QueryFailureLog::class)]
+#[UsesClass(RegisterSlug::class)]
 final class RegisterQueryTest extends TestCase {
 
 	/**
