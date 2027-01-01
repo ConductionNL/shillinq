@@ -67,6 +67,7 @@ and controllers MAY update it; auditors only read it. The EU projects page
 and status.
 
 #### Scenario: A project leader sets up an ERDF project
+@e2e exclude covered by tests/Unit/Service/EuFondsenScenarioTest.php::testAProjectLeaderSetsUpAnErdfProject (phpunit); the register declaration is what the scenario asserts, no screen of its own
 
 - GIVEN a user with the EU project leader role
 - WHEN they create project `2021NL16RFPR007` with fund ERDF, a co-funding rate of 40% and an eligible period
@@ -186,6 +187,7 @@ transition. Its lifecycle runs `posted`, `gedeclareerd` (declare), `submitted_at
 `gecorrigeerd` (correct), and records are kept 15 years.
 
 #### Scenario: An audited expenditure is corrected
+@e2e exclude covered by tests/Unit/Service/EuFondsenScenarioTest.php::testAnAuditedExpenditureIsCorrected (phpunit); the register declaration is what the scenario asserts, no screen of its own
 
 - GIVEN an expenditure in `in_audit`
 - WHEN a correction expenditure of 42,000.00 is recorded linking it through `correctionOfExpenditureId`
@@ -215,6 +217,7 @@ and `media_evidence`, and a document SHALL carry `capturedAt`, `gpsCoordinates` 
 so a project's visibility evidence can be listed on the Supporting documents page.
 
 #### Scenario: A billboard photo for a project
+@e2e exclude covered by tests/Unit/Service/EuFondsenScenarioTest.php::testABillboardPhotoIsLinkedToAProject (phpunit); the register declaration is what the scenario asserts, no screen of its own
 
 - GIVEN an ERDF project with an EU contribution of 650,000.00
 - WHEN the project leader adds a `billboard_photo` with capture date and GPS coordinates linked to the project
