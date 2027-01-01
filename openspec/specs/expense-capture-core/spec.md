@@ -295,6 +295,7 @@ No PHP service implements transitions. Per ADR-031 and T1's REQ-JE-007
 pattern, the lifecycle is declared in the schema.
 
 #### Scenario: Posting an approved claim materialises balanced GL
+@e2e exclude partly covered by tests/Unit/Lifecycle/Action/MaterialiseExpenseClaimTest.php::testAnApprovedClaimPostsABalancedTransactionAndNamesIt (phpunit): the posted transaction balances and the claim is handed its id. That the claim's own state becomes `posted` is the declared lifecycle transition, not asserted here.
 
 - **GIVEN** an `ExpenseClaimEntry` in state `approved` with valid line items
 - **WHEN** the operator posts it

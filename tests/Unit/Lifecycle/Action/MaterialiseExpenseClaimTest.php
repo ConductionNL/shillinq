@@ -115,6 +115,36 @@ final class MaterialiseExpenseClaimTest extends TestCase {
 	}//end testTheClaimOfSDeVriesPostsItself()
 
 	/**
+	 * An approved claim posts one transaction in state posted whose debit lines equal its credit line, and the claim
+	 * is handed the new transaction's id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-posting-an-approved-claim-materialises-balanced-gl
+	 */
+	public function testAnApprovedClaimPostsABalancedTransactionAndNamesIt(): void {
+		$result = $this->action()->execute(new LifecycleActionContext($this->claim(), [], self::POST, MaterialiseGlTransactionAction::class));
+
+		$transactions = $this->savedOf(schema: 'GLTransaction');
+		$this->assertCount(1, $transactions);
+		$this->assertSame('posted', $transactions[0]['state']);
+		$debit  = 0.0;
+		$credit = 0.0;
+		foreach ($this->savedOf(schema: 'GLLine') as $line) {
+			if ($line['side'] === 'debit') {
+				$debit += (float)$line['amount'];
+				continue;
+			}
+
+			$credit += (float)$line['amount'];
+		}
+
+		$this->assertEqualsWithDelta($credit, $debit, 0.001);
+		$this->assertGreaterThan(0.0, $credit);
+		$this->assertSame($transactions[0]['id'], $result['glTransactionId']);
+	}//end testAnApprovedClaimPostsABalancedTransactionAndNamesIt()
+
+	/**
 	 * Declared `booking: journal`, the claim posts as a type 1 booking and saves the same lines as the mapper.
 	 *
 	 * @return void
