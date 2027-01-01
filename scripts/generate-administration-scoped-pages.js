@@ -3,8 +3,8 @@
  * Copyright (C) 2026 Conduction B.V.
  *
  * Generates `src/administrationScopedPages.json`: the schemas whose records
- * carry `administrationId` (the union of every `lib/Settings/register.d/`
- * fragment's properties for that schema), and the manifest index pages over
+ * carry `administrationId` (the union of the base register's and every
+ * `lib/Settings/register.d/` fragment's properties for that schema), and the manifest index pages over
  * them. `AdministrationScopedIndex.vue` scopes exactly those pages to the
  * active administration (ledger-multi-administration REQ-LMA-002).
  *
@@ -48,7 +48,11 @@ function readJsonDir(dir) {
  */
 function buildScopedPages(root) {
 	const properties = new Map()
-	for (const fragment of readJsonDir(path.join(root, 'lib/Settings/register.d'))) {
+	const base = JSON.parse(
+		fs.readFileSync(path.join(root, 'lib/Settings/shillinq_register.json'), 'utf8'),
+	)
+	const fragments = readJsonDir(path.join(root, 'lib/Settings/register.d'))
+	for (const fragment of [base, ...fragments]) {
 		const schemas = (fragment.components && fragment.components.schemas) || {}
 		for (const [name, schema] of Object.entries(schemas)) {
 			const names = properties.get(name) || new Set()

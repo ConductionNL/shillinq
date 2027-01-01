@@ -43,23 +43,10 @@ use OCA\Shillinq\Guard\UrencriteriumGuard;
 class UrencriteriumCutoverComparison {
 
 	/**
-	 * The category the guard leaves out.
-	 *
-	 * @var string
-	 */
-	private const EXCLUDED = 'excluded';
-
-	/**
-	 * The humaniq approval state of an hour that does not count.
-	 *
-	 * @var string
-	 */
-	private const REJECTED = 'rejected';
-
-	/**
 	 * Wire collaborators.
 	 *
-	 * @param UrencriteriumGuard $guard The guard both counts go through.
+	 * @param UrencriteriumGuard  $guard   The guard both counts go through.
+	 * @param HumaniqGuardRecords $mapping Maps humaniq entries to the records the guard reads.
 	 *
 	 * @return void
 	 *
@@ -67,6 +54,7 @@ class UrencriteriumCutoverComparison {
 	 */
 	public function __construct(
 		private readonly UrencriteriumGuard $guard,
+		private readonly HumaniqGuardRecords $mapping = new HumaniqGuardRecords(),
 	) {
 	}//end __construct()
 
@@ -131,45 +119,8 @@ class UrencriteriumCutoverComparison {
 	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
 	 */
 	public function asGuardRecords(array $entries): array {
-		$records = [];
-		foreach ($entries as $entry) {
-			$hours = ($entry['hours'] ?? null);
-			$counts = (is_float($hours) === true || is_int($hours) === true) && ($entry['approvalState'] ?? '') !== self::REJECTED;
-			$category = '';
-			if ($counts === false) {
-				$category = self::EXCLUDED;
-			}
-
-			$records[] = [
-				'personId' => $this->accountOf(entry: $entry),
-				'workDate' => substr((string)($entry['date'] ?? ''), 0, 10),
-				'hours' => (float)$hours,
-				'category' => $category,
-			];
-		}
-
-		return $records;
+		return $this->mapping->fromEntries(entries: $entries);
 	}//end asGuardRecords()
-
-	/**
-	 * The person of a humaniq entry as UrenRegistratie names them: their Nextcloud account.
-	 *
-	 * An entry without an account keeps its employee uuid, so it shows up as its own person.
-	 *
-	 * @param array<string, mixed> $entry The normalised humaniq entry.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
-	 */
-	private function accountOf(array $entry): string {
-		$account = trim((string)($entry['userId'] ?? ''));
-		if ($account !== '') {
-			return $account;
-		}
-
-		return (string)($entry['personId'] ?? '');
-	}//end accountOf()
 
 	/**
 	 * The people named by a set of hour records.
