@@ -79,8 +79,6 @@ globalThis.t = (app, text) => text
 
 const { default: ChartOfAccountsView } =
 	await import('../../src/views/bookkeeping/ChartOfAccountsView.vue')
-const { default: TransactionsView } =
-	await import('../../src/views/bookkeeping/TransactionsView.vue')
 const { default: DocumentsView } =
 	await import('../../src/views/bookkeeping/DocumentsView.vue')
 const { default: SegmentPnLDashboard } =
@@ -198,117 +196,6 @@ describe('ChartOfAccountsView', () => {
 
 		view.onAddAccount()
 		expect(view.$emit).toHaveBeenCalledWith('add-account')
-	})
-})
-
-describe('TransactionsView', () => {
-	beforeEach(() => {
-		axios.get.mockReset()
-	})
-
-	const rows = [
-		{
-			transactionDate: '2026-01-02',
-			transactionNumber: 'T-1',
-			transactionType: 'invoice',
-			description: 'Huur',
-			amount: 1234.5,
-			status: 'posted',
-		},
-	]
-
-	it('renders the rows with formatted amounts and translated statuses', async () => {
-		const html = await render(TransactionsView, {
-			transactions: rows,
-			loading: false,
-			errorMessage: '',
-			canCreate: true,
-			filters: { status: '', type: '', dateFrom: '', dateTo: '' },
-		})
-		expect(html).toContain('Create Transaction')
-		expect(html).toContain('<th>Transaction Date</th>')
-		expect(html).toContain('data-status="posted"')
-		expect(html).toContain('>Posted<')
-		expect(html).toContain('1.234,50')
-	})
-
-	it('renders the loading, empty and failed states', async () => {
-		const base = {
-			transactions: [],
-			canCreate: false,
-			filters: { status: '', type: '', dateFrom: '', dateTo: '' },
-		}
-		expect(
-			await render(TransactionsView, {
-				...base,
-				loading: true,
-				errorMessage: '',
-			}),
-		).toContain('Loading…')
-		const empty = await render(TransactionsView, {
-			...base,
-			loading: false,
-			errorMessage: 'Failed to load transactions.',
-		})
-		expect(empty).toContain(
-			'Create the first transaction to start posting to the books.',
-		)
-		expect(empty).toContain('role="alert"')
-		expect(empty).not.toContain('Create Transaction</button>')
-	})
-
-	it('sends only the filters that are set', async () => {
-		const view = instance(TransactionsView)
-		axios.get.mockResolvedValue({
-			data: { ocs: { data: { transactions: rows, canCreate: true } } },
-		})
-		await view.load()
-		expect(axios.get).toHaveBeenLastCalledWith(
-			'/index.php/apps/shillinq/api/v1/transactions',
-			{ params: {} },
-		)
-		expect([view.transactions, view.canCreate]).toEqual([rows, true])
-
-		view.filters = {
-			status: 'draft',
-			type: 'invoice',
-			dateFrom: '2026-01-01',
-			dateTo: '2026-12-31',
-		}
-		axios.get.mockResolvedValue({ data: { transactions: [] } })
-		await view.load()
-		expect(axios.get).toHaveBeenLastCalledWith(
-			'/index.php/apps/shillinq/api/v1/transactions',
-			{
-				params: {
-					status: 'draft',
-					type: 'invoice',
-					dateFrom: '2026-01-01',
-					dateTo: '2026-12-31',
-				},
-			},
-		)
-		expect([view.transactions, view.canCreate]).toEqual([[], false])
-	})
-
-	it('reports a failed load, formats amounts and statuses, and emits create', async () => {
-		const view = instance(TransactionsView)
-		axios.get.mockRejectedValue(new Error('500'))
-		await view.load()
-		expect([view.errorMessage, view.loading]).toEqual([
-			'Failed to load transactions.',
-			false,
-		])
-
-		expect(view.formatAmount('n/a')).toBe('n/a')
-		expect(view.formatAmount(10)).toMatch(/€\s?10,00/)
-		expect([
-			view.translateStatus('draft'),
-			view.translateStatus('reversed'),
-			view.translateStatus('odd'),
-		]).toEqual(['Draft', 'Reversed', 'odd'])
-		view.onCreate()
-		expect(view.$emit).toHaveBeenCalledWith('create-transaction')
 	})
 })
 

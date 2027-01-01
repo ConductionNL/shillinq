@@ -42,10 +42,134 @@
 		{
 			"id": "WbsoTransactions",
 			"route": "/bookkeeping/transactions",
-			"type": "custom",
-			"component": "WbsoTransactionsView",
-			"_note": "WBSO/SNO transaction list (REQ-WBSO-002 / REQ-WBSO-008) read from the bespoke /api/v1/transactions endpoint, not from an OpenRegister register/schema, so `type: index` — which resolves its rows through config.register + config.schema — has no data source to point at. The view already renders through the shared nc-vue CnDataTable, so the deviation is the data source, not the presentation.",
-			"title": "Transactions"
+			"type": "index",
+			"title": "Transactions",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/shillinq/api/v1/transactions",
+					"rowsPath": "transactions",
+					"searchFields": {
+						"transactionType": {
+							"param": "type",
+							"single": true
+						},
+						"transactionDate": {
+							"from": {
+								"param": "dateFrom"
+							},
+							"to": {
+								"param": "dateTo"
+							}
+						}
+					}
+				},
+				"showTitle": true,
+				"showAdd": false,
+				"showViewAction": false,
+				"allowSavedViews": false,
+				"emptyText": "Create the first transaction to start posting to the books.",
+				"quickFilters": [
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Draft",
+						"filter": {
+							"status": "draft"
+						}
+					},
+					{
+						"label": "Posted",
+						"filter": {
+							"status": "posted"
+						}
+					},
+					{
+						"label": "Reversed",
+						"filter": {
+							"status": "reversed"
+						}
+					}
+				],
+				"filterStrip": {
+					"field": "transactionType",
+					"label": "Type",
+					"allLabel": "All",
+					"options": [
+						{
+							"value": "invoice",
+							"label": "Invoice"
+						},
+						{
+							"value": "receipt",
+							"label": "Receipt"
+						},
+						{
+							"value": "journal-entry",
+							"label": "Journal Entry"
+						},
+						{
+							"value": "credit-note",
+							"label": "Credit Note"
+						},
+						{
+							"value": "debit-note",
+							"label": "Debit Note"
+						}
+					]
+				},
+				"sidebar": {
+					"fields": {
+						"transactionDate": {
+							"type": "string",
+							"title": "Transaction Date",
+							"facetable": true,
+							"inputControl": "date-range"
+						}
+					}
+				},
+				"columns": [
+					{
+						"key": "transactionDate",
+						"label": "Transaction Date",
+						"sortable": true
+					},
+					{
+						"key": "transactionNumber",
+						"label": "Number",
+						"sortable": true
+					},
+					{
+						"key": "transactionType",
+						"label": "Type",
+						"sortable": true
+					},
+					{
+						"key": "description",
+						"label": "Description",
+						"sortable": true
+					},
+					{
+						"key": "amount",
+						"label": "Amount",
+						"sortable": true,
+						"align": "right",
+						"formatter": "currency",
+						"formatterOptions": {
+							"currency": "EUR",
+							"decimals": 2
+						}
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"sortable": true
+					}
+				]
+			}
 		},
 		{
 			"id": "WbsoDocuments",

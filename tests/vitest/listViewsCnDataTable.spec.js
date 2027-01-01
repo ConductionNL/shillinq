@@ -2,13 +2,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
- * Unit tests for the migrate-list-views-to-cndatatable change: the five
+ * Unit tests for the migrate-list-views-to-cndatatable change: the
  * record-list views that were migrated from a hand-rolled <table> to the
  * shared nc-vue CnDataTable universal-list-widget.
  *
  *   src/views/invoice/AdminInvoiceList.vue
  *   src/views/bookkeeping/DocumentsView.vue
- *   src/views/bookkeeping/TransactionsView.vue
  *   src/components/three-way-match/ThreeWayMatchIndex.vue
  *   src/components/vendor-performance/VendorPerformanceIndex.vue
  *
@@ -26,7 +25,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ThreeWayMatchIndex from '../../src/components/three-way-match/ThreeWayMatchIndex.vue'
 import VendorPerformanceIndex from '../../src/components/vendor-performance/VendorPerformanceIndex.vue'
 import DocumentsView from '../../src/views/bookkeeping/DocumentsView.vue'
-import TransactionsView from '../../src/views/bookkeeping/TransactionsView.vue'
 import AdminInvoiceList from '../../src/views/invoice/AdminInvoiceList.vue'
 
 /** Identity translator: returns the source string (or fills {placeholders}). */
@@ -59,7 +57,6 @@ describe('migrate-list-views-to-cndatatable: CnDataTable is the list renderer', 
 	const views = [
 		['AdminInvoiceList', AdminInvoiceList],
 		['DocumentsView', DocumentsView],
-		['TransactionsView', TransactionsView],
 		['ThreeWayMatchIndex', ThreeWayMatchIndex],
 		['VendorPerformanceIndex', VendorPerformanceIndex],
 	]
@@ -98,19 +95,6 @@ describe('DocumentsView columns', () => {
 			'documentDate',
 			'status',
 			'fileReference',
-		])
-	})
-})
-
-describe('TransactionsView columns', () => {
-	it('has the date/number/type/description/amount/status columns', () => {
-		expect(columnKeys(TransactionsView)).toEqual([
-			'transactionDate',
-			'transactionNumber',
-			'transactionType',
-			'description',
-			'amount',
-			'status',
 		])
 	})
 })

@@ -435,10 +435,6 @@ const WbsoDocumentsView = lazyComponent(
 	() => import('./views/bookkeeping/DocumentsView.vue'),
 	'WbsoDocumentsView',
 )
-const WbsoTransactionsView = lazyComponent(
-	() => import('./views/bookkeeping/TransactionsView.vue'),
-	'WbsoTransactionsView',
-)
 // bookkeeping-period-close (REQ-PC-005, REQ-PC-006, REQ-PC-007 / Task 9 + 10):
 // the PeriodCloseDetail page composes the FiscalPeriod metadata header, the
 // close-task checklist (AP / AR / bank / expense claims) with inline
@@ -697,7 +693,6 @@ export default {
 
 	// bookkeeping-wbso-sno-administratie foundation views.
 	WbsoChartOfAccountsView: { kind: 'page', component: WbsoChartOfAccountsView },
-	WbsoTransactionsView: { kind: 'page', component: WbsoTransactionsView },
 	WbsoDocumentsView: { kind: 'page', component: WbsoDocumentsView },
 
 	// bookings-self-service-widget admin (REQ-WSW-009).
