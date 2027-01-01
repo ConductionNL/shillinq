@@ -126,4 +126,50 @@ final class ExpenseCaptureClaimScenariosTest extends TestCase {
 		$this->assertStringContainsString(needle: 'requireSettlementModeConsistency', haystack: $submit['requires']);
 		$this->assertArrayNotHasKey(key: 'preconditions', array: $submit);
 	}//end testTheAtLeastOneItemRuleOfASubmitIsOnlyInItsDescription()
+
+	/**
+	 * A valid mileage entry of 150 km.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function mileage(): array {
+		return [
+			'mileageNumber'    => 'MIL-2026-0001',
+			'journeyDate'      => '2026-06-01',
+			'fromLocation'     => 'Utrecht',
+			'toLocation'       => 'Amsterdam',
+			'distance'         => 150,
+			'vehicleType'      => 'car',
+			'administrationId' => '11111111-1111-4111-8111-111111111111',
+		];
+	}//end mileage()
+
+	/**
+	 * Scenario: Schema rejects negative amount.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-schema-rejects-negative-amount
+	 *
+	 * @return void
+	 */
+	public function testAReceiptWithANegativeAmountIsRefused(): void {
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'Receipt', object: ['amount' => 0] + $this->receipt()));
+
+		$this->assertArrayHasKey(key: '/amount', array: RegisterSchema::errors(slug: 'Receipt', object: ['amount' => -25.0] + $this->receipt()));
+	}//end testAReceiptWithANegativeAmountIsRefused()
+
+	/**
+	 * Scenario: Zero or negative distance is rejected.
+	 *
+	 * @spec openspec/specs/expense-capture-core/spec.md#scenario-zero-or-negative-distance-is-rejected
+	 *
+	 * @return void
+	 */
+	public function testAJourneyWithZeroOrNegativeDistanceIsRefused(): void {
+		$this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'MileageEntry', object: $this->mileage()));
+
+		foreach ([0, -5] as $distance) {
+			$errors = RegisterSchema::errors(slug: 'MileageEntry', object: ['distance' => $distance] + $this->mileage());
+			$this->assertArrayHasKey(key: '/distance', array: $errors);
+		}
+	}//end testAJourneyWithZeroOrNegativeDistanceIsRefused()
 }
