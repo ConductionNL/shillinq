@@ -47,6 +47,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
 #[UsesClass(\OCA\Shillinq\Validation\IbanValidator::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
 class DirectDebitFileServiceTest extends TestCase {
 
 	private const ADMIN = 'adm-1';
