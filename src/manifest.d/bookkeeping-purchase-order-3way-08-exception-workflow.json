@@ -314,10 +314,6 @@
 								{
 									"key": "projectCode",
 									"label": "Project"
-								},
-								{
-									"key": "statusCode",
-									"label": "Status"
 								}
 							],
 							"left": {
