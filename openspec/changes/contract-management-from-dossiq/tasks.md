@@ -6,5 +6,5 @@
 - [x] 1.4 `dossiq-procurement-system-integration` (8 scenarios).
 - [x] 1.5 `dossiq-procurement-spend-analytics-integration` (7 scenarios).
 - [x] 1.6 `contract-decision-delegation` (17 scenarios): Shillinq raises the decision request and handles the outcome; English event and route names; fail closed when decidiq does not answer.
-- [ ] 1.7 `procurement-pages` (2) and `example-set-supplier-contracts` (2).
+- [x] 1.7 `procurement-pages` (2) and `example-set-supplier-contracts` (2).
 - [ ] 1.8 Archive the change.

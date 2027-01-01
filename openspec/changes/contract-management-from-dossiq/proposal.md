@@ -81,6 +81,17 @@ Story 5522 says contract decisions still go to decidiq: Shillinq raises the requ
 
 Open for review: Dossiq moves a contract to the states `renewal-decision` and `termination-decision` while it waits. This slice does not add those states; the contract keeps its status and carries `decisionRef`, and "Decision needed" is the filter on an open `decisionRef`. The alternative is two more lifecycle states.
 
+## Slice 5: `procurement-pages` (2) and `example-set-supplier-contracts` (2)
+
+All four are dropped, each with its reason.
+
+| Dossiq scenario | Outcome | Reason |
+| --- | --- | --- |
+| An admin on the contracts list | dropped | the Contracts, Suppliers and Portal accounts page tabs belong to Dossiq's supplier portal, which story 5522 leaves in Dossiq |
+| A buyer on the contracts list | dropped | same: the admin-only Portal accounts tab and its count |
+| The contracts list (Zuiddrecht example set) | dropped | it counts the contracts and suppliers of Dossiq's Zuiddrecht example set; Shillinq's example data is its own and is not moved |
+| The status filter | dropped | it names the labels of Dossiq's `supplierContract.status`; Shillinq's contract states and labels are those of REQ-CLM-002 |
+
 ## Later slices
 
-Tasks 1.3 to 1.8 carry `dossiq-procurement-supplier-management`, `procurement-pages` and `example-set-supplier-contracts`.
+Tasks 1.3 and 1.8 carry `dossiq-procurement-supplier-management` (16 scenarios, which overlaps the `SupplierQualification` of `procurement-governance`) and the archiving of the change.
