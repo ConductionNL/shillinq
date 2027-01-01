@@ -30,7 +30,7 @@
 					"_fragment": "10-bookings-create-appointment",
 					"id": "AfspraakDetail",
 					"route": "/verkoop/afspraken/:id",
-					"type": "custom",
+					"type": "detail",
 					"title": "Appointment"
 				}
 			]
