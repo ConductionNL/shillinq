@@ -60,6 +60,12 @@ use OCA\Shillinq\Util\ObjectRows;
  * the opening balance is carried from the prior period's net GL position
  * (REQ-TB-002); the closing balance is opening + (debit - credit) (REQ-TB-003).
  *
+ * @phpstan-type TransactionTotals array<string,array{debit:int,credit:int,accounts:array<string,true>}>
+ * @phpstan-type Movements array{account:array<string,array{debit:int,credit:int}>,transaction:TransactionTotals}
+ * @phpstan-type TrialBalance array{data:array<int,array<string,mixed>>,total:int,totals:array<string,float>,isBalanced:bool}
+ * @psalm-type TransactionTotals = array<string,array{debit:int,credit:int,accounts:array<string,true>}>
+ * @psalm-type Movements = array{account:array<string,array{debit:int,credit:int}>,transaction:TransactionTotals}
+ * @psalm-type TrialBalance = array{data:array<int,array<string,mixed>>,total:int,totals:array<string,float>,isBalanced:bool}
  * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  *
  * KNOWINGLY DANGLING — do not repoint this tag until shillinq#500 is answered.
@@ -119,12 +125,12 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 
 		// Period movements per account (cents), and the prior-period closing
 		// balances used as opening balances (REQ-TB-002).
-		$perTransaction = [];
-		$movements = $this->movementsByAccount(administrationId: $administrationId, periodId: $periodId, byTransaction: $perTransaction);
+		$moved = $this->movementsByAccount(administrationId: $administrationId, periodId: $periodId);
+		$movements = $moved['account'];
 		$priorPeriod = (string)($filters['priorPeriodId'] ?? '');
 		$openingCents = [];
 		if ($priorPeriod !== '') {
-			$priorMovements = $this->movementsByAccount(administrationId: $administrationId, periodId: $priorPeriod);
+			$priorMovements = $this->movementsByAccount(administrationId: $administrationId, periodId: $priorPeriod)['account'];
 			foreach ($priorMovements as $account => $mv) {
 				// Prior closing = prior opening (assumed 0 at first period) + net.
 				$openingCents[$account] = ($mv['debit'] - $mv['credit']);
@@ -139,11 +145,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			$account = ($accounts[$accountNumber] ?? []);
 			$mv = ($movements[$accountNumber] ?? ['debit' => 0, 'credit' => 0]);
 			$opening = (int)($openingCents[$accountNumber] ?? 0);
-			$closing = $this->calculator->closingCents(
-				openingCents: $opening,
-				debitCents: $mv['debit'],
-				creditCents: $mv['credit']
-			);
+			$closing = $this->calculator->closingCents(openingCents: $opening, debitCents: $mv['debit'], creditCents: $mv['credit']);
 			$rows[] = [
 				'periodId' => $periodId,
 				'accountNumber' => (string)$accountNumber,
@@ -174,18 +176,30 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			'isBalanced' => $this->calculator->isBalanced(rows: $rows),
 		];
 
-		// An imbalance names its delta and the lines of the transactions that
-		// do not balance (REQ-TB-003).
+		return $this->withImbalance(result: $result, byTransaction: $moved['transaction']);
+
+	}//end compute()
+
+	/**
+	 * Name the delta and the lines of the transactions that do not balance, when
+	 * the trial balance does not balance (REQ-TB-003).
+	 *
+	 * @param TrialBalance      $result        The computed trial balance.
+	 * @param TransactionTotals $byTransaction Totals per transaction.
+	 *
+	 * @return array{data: array<int,array<string,mixed>>, total: int, totals: array<string,float>, isBalanced: bool,
+	 *               imbalance?: array{delta: float, offending: array<int,array<string,string>>}}
+	 */
+	private function withImbalance(array $result, array $byTransaction): array {
 		if ($result['isBalanced'] === false) {
 			$result['imbalance'] = [
-				'delta' => $this->calculator->imbalanceDelta(rows: $rows),
-				'offending' => $this->offendingPairs(byTransaction: $perTransaction),
+				'delta' => $this->calculator->imbalanceDelta(rows: $result['data']),
+				'offending' => $this->offendingPairs(byTransaction: $byTransaction),
 			];
 		}
 
 		return $result;
-
-	}//end compute()
+	}//end withImbalance()
 
 	/**
 	 * Sum debit and credit movements per account for an administration + period.
@@ -196,11 +210,10 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	 *
 	 * @param string $administrationId Administration scope.
 	 * @param string $periodId Fiscal period.
-	 * @param array<string,array<string,mixed>>|null $byTransaction Per-transaction totals and accounts, filled when given.
 	 *
-	 * @return array<string,array{debit:int,credit:int}> accountNumber => debit/credit cents.
+	 * @return Movements Cents per account number, and per transaction with the accounts it touches.
 	 */
-	private function movementsByAccount(string $administrationId, string $periodId, ?array &$byTransaction = null): array {
+	private function movementsByAccount(string $administrationId, string $periodId): array {
 		$register = $this->register();
 
 		// Transactions that belong to this administration + period (REQ-TB-017 scoping).
@@ -219,7 +232,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			->setSchema('GLLine')
 			->findAll(['filters' => ['periodId' => $periodId]]);
 
-		$byAccount = [];
+		$movements = ['account' => [], 'transaction' => []];
 		foreach ($lines as $rawLine) {
 			// OpenRegister's findAll() returns ObjectEntity instances; normalise.
 			$line = $this->asArray(row: $rawLine);
@@ -227,13 +240,10 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 				continue;
 			}
 
-			$this->addMovement(byAccount: $byAccount, line: $line);
-			if ($byTransaction !== null) {
-				$this->addTransactionMovement(byTransaction: $byTransaction, line: $line);
-			}
+			$this->addMovement(movements: $movements, line: $line);
 		}
 
-		return $byAccount;
+		return $movements;
 	}//end movementsByAccount()
 
 	/**
@@ -306,17 +316,17 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	}//end transactionIds()
 
 	/**
-	 * Add one line's amount to its account's debit or credit movement.
+	 * Add one line's amount to its account's debit or credit movement, and to its transaction's.
 	 *
-	 * @param array<string,array{debit:int,credit:int}> $byAccount Movements per account, updated.
-	 * @param array<string,mixed>                       $line      The GLLine.
+	 * @param Movements           $movements Movements per account and per transaction, updated.
+	 * @param array<string,mixed> $line      The GLLine.
 	 *
 	 * @return void
 	 */
-	private function addMovement(array &$byAccount, array $line): void {
+	private function addMovement(array &$movements, array $line): void {
 		$account = (string)($line['accountNumber'] ?? '');
-		if (isset($byAccount[$account]) === false) {
-			$byAccount[$account] = ['debit' => 0, 'credit' => 0];
+		if (isset($movements['account'][$account]) === false) {
+			$movements['account'][$account] = ['debit' => 0, 'credit' => 0];
 		}
 
 		$cents = $this->calculator->toCents(amount: ($line['amount'] ?? 0));
@@ -325,7 +335,8 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			$side = 'debit';
 		}
 
-		$byAccount[$account][$side] += $cents;
+		$movements['account'][$account][$side] += $cents;
+		$this->addTransactionMovement(byTransaction: $movements['transaction'], line: $line);
 	}//end addMovement()
 
 	/**
