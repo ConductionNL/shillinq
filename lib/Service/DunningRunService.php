@@ -188,9 +188,7 @@ class DunningRunService implements DunningRunServiceInterface {
 			return null;
 		}
 
-		$selection->params = $choice;
-
-		return $this->recordStage(run: $selection);
+		return $this->recordStage(run: $selection->withParams(params: $choice));
 	}//end tickInvoice()
 
 	/**

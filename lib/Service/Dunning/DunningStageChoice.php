@@ -145,6 +145,19 @@ final class DunningStageChoice {
 	}//end chooseDueStage()
 
 	/**
+	 * The same choice, carrying the params of the run to execute.
+	 *
+	 * @param array<string,mixed> $params The run's params, as executeStage() takes them.
+	 *
+	 * @return self
+	 */
+	public function withParams(array $params): self {
+		$this->params = $params;
+
+		return $this;
+	}//end withParams()
+
+	/**
 	 * A voluntary contribution's single reminder: refused once a run exists,
 	 * otherwise the ladder's only stage with the cost-free dispatch params.
 	 *
