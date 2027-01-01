@@ -30,7 +30,7 @@
 					"_fragment": "10-bookings-create-appointment",
 					"id": "AfspraakDetail",
 					"route": "/verkoop/afspraken/:id",
-					"type": "custom",
+					"type": "detail",
 					"title": "Appointment"
 				}
 			]
@@ -2132,6 +2132,26 @@
 		{
 			"menu": [
 				{
+					"id": "LeaseTransitions",
+					"label": "IFRS 16 transition",
+					"icon": "SwapHorizontal",
+					"route": "LeaseTransitions",
+					"order": 32
+				}
+			],
+			"pages": [
+				{
+					"_fragment": "bookkeeping-ifrs-16-lease-transition",
+					"id": "LeaseTransitions",
+					"route": "/ifrs-16/transition",
+					"type": "index",
+					"title": "IFRS 16 transition"
+				}
+			]
+		},
+		{
+			"menu": [
+				{
 					"id": "Ifrs16Leases",
 					"label": "IFRS 16 Leases",
 					"icon": "FileSign",
@@ -3138,7 +3158,7 @@
 					"_fragment": "bookkeeping-purchase-order-3way-08-exception-workflow",
 					"id": "ThreeWayMatchDetail",
 					"route": "/inkoop/3way-matches/:id",
-					"type": "custom",
+					"type": "detail",
 					"title": "3-way Match"
 				}
 			]

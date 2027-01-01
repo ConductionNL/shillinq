@@ -7152,7 +7152,9 @@
         "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.": "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.",
         "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider.": "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider.",
         "Failed to load more transactions": "Failed to load more transactions",
-        "Pipelinq contact": "Pipelinq contact"
+        "Pipelinq contact": "Pipelinq contact",
+        "Invoice against purchase order": "Invoice against purchase order",
+        "Invoice against goods receipt": "Invoice against goods receipt"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
