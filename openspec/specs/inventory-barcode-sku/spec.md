@@ -130,6 +130,7 @@ per `adr-000-data-model.md`'s top-of-file note.
 - `productSku` → `InventoryItem.sku` (many-to-one, required)
 
 #### Scenario: Barcode resolves its parent InventoryItem
+@e2e exclude covered in part by tests/Unit/Scenario/BarcodeAcceptanceScenariosTest.php::testBarcodeNamesItsParentProductAsARequiredReference (phpunit): the schema requires productId and names the register that resolves it; the expand call itself runs in OpenRegister and the spec's productSku is a read-only alias of productId
 
 - **GIVEN** a `Barcode` with `productSku: "DV-KAT-SENIOR-2KG"`
 - **AND** an `InventoryItem` with `sku: "DV-KAT-SENIOR-2KG"` exists
