@@ -358,6 +358,7 @@ with `cancelledBy = customer`. A profile of another customer MUST be
 unreachable.
 
 #### Scenario: A member cancels and says why
+@e2e exclude covered in part by tests/Unit/Service/SubscriptionCancellationServiceTest.php::testACustomerEndsTheirOwnSubscription and tests/Unit/Controller/PortalSubscriptionCancelControllerTest.php::testACustomersRequestIsPassedOnAndAnswered (phpunit): the customer's own active profile ends as the app with the reason code and the trimmed text, and the controller answers `cancelled`; the effective date in the confirmation and the staff view of the ended profile are not asserted
 
 - GIVEN the portal user of Fysio Linde B.V. with an active Maandabonnement Kracht Basis
 - WHEN they open Subscriptions in the portal, choose Cancel subscription and pick Switched provider with a short text
