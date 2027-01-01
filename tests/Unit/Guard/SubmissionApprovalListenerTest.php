@@ -60,6 +60,13 @@ final class SubmissionApprovalListenerTest extends TestCase {
 		self::assertFalse($event->isPropagationStopped());
 	}//end testApprovingADraftRecordsWhoWhenAndTheAmount()
 
+	/**
+	 * Approving a return written as 4000 whose ledger computes 8000 records 8000 as the approved amount.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md#scenario-the-computed-amount-is-what-an-approval-records
+	 */
 	public function testApprovingRecordsTheLedgerAmountNotTheWrittenOne(): void {
 		$event = $this->update(old: ['state' => 'draft', 'amount' => 4000], new: ['state' => 'approved', 'amount' => 4000]);
 		$this->listener(payable: 8000.0, fromWritten: false)->handle($event);

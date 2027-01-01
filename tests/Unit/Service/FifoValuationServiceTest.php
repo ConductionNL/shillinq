@@ -136,6 +136,49 @@ final class FifoValuationServiceTest extends TestCase {
 	}//end testFifoTwoLotSplitCogsAndResidual()
 
 	/**
+	 * An issue of 50 bags over layers of 40 at 18.50 and 40 at 19.25 costs the whole first layer and 10 of the second.
+	 *
+	 * @spec openspec/specs/inventory-valuation-fifo-avg/spec.md#scenario-selling-50-bags-across-two-layers
+	 *
+	 * @return void
+	 */
+	public function testFiftyBagsAcrossTwoLayersCostNineHundredThirtyTwoFifty(): void {
+		$os   = new InMemoryObjectService();
+		$base = [
+			'movementType' => 'receipt',
+			'itemId' => 'TARWEBLOEM-25',
+			'destinationLocationId' => 'WH-1',
+			'sourceLocationId' => null,
+			'quantity' => 40.0,
+			'lifecycleState' => 'posted',
+			'administrationId' => 'adm-1',
+		];
+		$os->seed(schema: 'StockMove', rows: [
+			$base + ['id' => 'mv-1', 'uuid' => 'uuid-mv-1', 'unitCost' => 18.5, 'postedAt' => '2026-09-01T09:00:00Z'],
+			$base + ['id' => 'mv-2', 'uuid' => 'uuid-mv-2', 'unitCost' => 19.25, 'postedAt' => '2026-09-10T09:00:00Z'],
+		]);
+
+		$result = $this->makeService(os: $os)->processStockMove(move: [
+			'id' => 'mv-3',
+			'uuid' => 'uuid-mv-3',
+			'movementType' => 'issue',
+			'itemId' => 'TARWEBLOEM-25',
+			'sourceLocationId' => 'WH-1',
+			'quantity' => 50.0,
+			'lifecycleState' => 'posted',
+			'postedAt' => '2026-09-20T09:00:00Z',
+			'administrationId' => 'adm-1',
+		]);
+
+		self::assertTrue($result['processed']);
+		self::assertSame(93250, $result['cogsCents']);
+		$basis = array_map(static fn (array $layer): array => [$layer['lotCost'], $layer['quantity']], $result['cogsBasis']);
+		self::assertSame([[18.5, 40.0], [19.25, 10.0]], $basis);
+		self::assertSame(30.0, (float)$result['valuation']['quantity']);
+		self::assertSame(577.5, (float)$result['valuation']['totalValue']);
+	}//end testFiftyBagsAcrossTwoLayersCostNineHundredThirtyTwoFifty()
+
+	/**
 	 * REQ-INV-003 idempotency: same StockMove uuid arriving twice causes
 	 * the second call to be a no-op.
 	 *
