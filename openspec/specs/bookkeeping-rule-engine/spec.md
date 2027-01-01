@@ -86,6 +86,7 @@ Overriding the existing `requires` SHALL preserve the transition's allocation-ru
 - **THEN** `validateTransaction` returns false and the post is denied, whereas a balanced transaction with complete lines is allowed
 
 #### Scenario: balance and allocation actions preserved
+@e2e exclude covered by tests/Unit/Scenario/RuleComplianceGuardFragmentScenariosTest.php::testTheGuardFragmentKeepsThePostActions and tests/Unit/Lifecycle/PostingGuardsThroughAdapterTest.php::testABalancedGlTransactionPassesThroughTheAdapter (phpunit): the merged GLTransaction.post transition requires RuleComplianceGuard::validateTransaction and keeps the StampPostingAction and the per-posting EvaluateAllocationRulesAction (keepBalanced), and through the guard an unbalanced transaction is refused
 
 - **WHEN** the guard fragment overrides `GLTransaction.post.requires`
 - **THEN** the post still enforces double-entry balance (via BalanceGuard) and the existing allocation-rule `actions` remain on the transition
