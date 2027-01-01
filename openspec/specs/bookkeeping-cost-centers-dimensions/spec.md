@@ -261,6 +261,7 @@ on the posting date. The refusal SHALL name the restriction's reason.
 
 
 #### Scenario: A bookkeeper books a sports subsidy on the wrong cost centre
+@e2e exclude covered by tests/Unit/Lifecycle/PostingRestrictionGuardTest.php::testTheSportsSubsidyOnTheWrongCostCentreIsRefusedWithTheFullMessage (phpunit); the guard refuses the post server-side, no screen of its own
 
 - GIVEN the active restriction for 4600, KP-100 and P-2026-014
 - WHEN a bookkeeper posts a journal entry with a line on 4600 for cost centre KP-100 and project P-2026-014
