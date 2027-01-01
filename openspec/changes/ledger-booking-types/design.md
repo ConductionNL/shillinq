@@ -46,6 +46,14 @@ Decided 23 Dec 2026 (coordinator, option a). A repair step (`LinkSeededVatCodes`
 
 The seeded hints now name the shipped chart's VAT ledgers: 2110 BTW-schuld for sales and 1230 BTW-vordering for purchases. The earlier hints (1512, 1520) match no VAT ledger in the shipped charts, and 1520 is "Computers en ICT-apparatuur" there. Purchase codes link the same way since task 8.4a0: a seeded purchase code that books VAT links to the one VAT control account numbered 1230. A reverse-charge code is never linked by its hint, because it also needs the ledger its owed VAT posts to and no hint names that one; it is listed for a bookkeeper to link, and the journal path refuses it by name until then.
 
+### D7b. The switch, and an administration created after setup
+
+The ARInvoice `issue` action declares `booking: journal` (task 8.3c3d2). An invoice whose tariff only an unlinked code applies is refused with a message naming that code, the tariff and the direction; a tariff that a linked code also applies books on that code. The table keeps the waiting codes (`pending`, with their tariff and direction) next to the bookable ones, so `codeFor` can name them.
+
+An administration created after the upgrade is linked when its chart is seeded (task 8.3c3d3): `seedRgsTemplate` (shipped and office charts) and `seedLegislationPack` run the same per-administration linker as the repair step (`AdministrationVatCodeLinker`) right after a successful seed, and report the result as `vatCodes` on the seed answer. A failing link is logged and never fails the seed; the repair step links on the next upgrade. An administration whose chart is imported rather than seeded still waits for the upgrade or a bookkeeper.
+
+Per shipped chart: the RGS MKB chart marks 2110 BTW-schuld as the VAT control account and links. The RGS ZZP chart carried 2110 BTW-schuld without `controlAccountFor`, so a ZZP administration seeded after the upgrade could not link; its 2110 now carries `controlAccountFor: vat` like the MKB chart (existing ZZP administrations get it from `BackfillControlAccountRoles`, which runs before the link step). The BBV chart has no output-VAT ledger: its 2110 is "Reserve infrastructuur", so the codes stay unlinked and a BBV invoice with VAT is refused naming the code until a bookkeeper links a VAT ledger. The mapper posted that VAT on the action's default account 2110, which in a BBV chart is that reserve: a finding the refusal now makes visible rather than a posting it changes silently.
+
 ## D8. Native bookings go through the same journal, one source schema at a time
 
 shillinq's own documents already post a separate VAT line (`MaterialiseGlTransactionAction`): ARInvoice credits output VAT for `vatAmount`, APInvoice debits input VAT for `taxAmount`, ExpenseClaimEntry goes through `ExpenseClaimPosting`. What they lack is the booking type, the VAT code and the ledger identity. Task 8 moves them onto `BookingJournal` without changing a single posted amount:

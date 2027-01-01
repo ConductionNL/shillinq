@@ -18,7 +18,6 @@ import LastInvoiceModal from '../../src/modals/LastInvoiceModal.vue'
 import MeterReadingImportModal from '../../src/modals/MeterReadingImportModal.vue'
 import MissedDepreciationDialog from '../../src/modals/MissedDepreciationDialog.vue'
 import PrepareVatReturnModal from '../../src/modals/PrepareVatReturnModal.vue'
-import ReopenPeriodDialog from '../../src/modals/ReopenPeriodDialog.vue'
 
 vi.mock('@nextcloud/axios', () => ({
 	default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
@@ -430,42 +429,6 @@ describe('MeterReadingImportModal', () => {
 		expect(vm.error).toBe('The readings could not be imported.')
 		expect(vm.result).toBe(null)
 		expect(vm.submitting).toBe(false)
-	})
-})
-
-describe('ReopenPeriodDialog', () => {
-	it('confirms only with a reason and while not submitting', () => {
-		const vm = instance(ReopenPeriodDialog, { submitting: false })
-		vm.onConfirm()
-		expect(vm.emitted).toEqual([])
-		vm.closeReason = '  correction  '
-		expect(vm.canConfirm).toBe(true)
-		vm.onConfirm()
-		expect(vm.emitted).toEqual([['confirm', 'correction']])
-		vm.submitting = true
-		expect(vm.canConfirm).toBe(false)
-		vm.onConfirm()
-		vm.onCancel()
-		expect(vm.emitted).toHaveLength(1)
-		vm.submitting = false
-		vm.onCancel()
-		expect(vm.emitted[1]).toEqual(['cancel'])
-	})
-
-	it('clears the reason and focuses the input on open', () => {
-		const focus = vi.fn()
-		const vm = instance(ReopenPeriodDialog, {
-			closeReason: 'old',
-			$refs: { reasonInput: { focus } },
-		})
-		vm.$nextTick = (fn) => fn()
-		ReopenPeriodDialog.watch.open.call(vm, false)
-		expect(vm.closeReason).toBe('old')
-		ReopenPeriodDialog.watch.open.call(vm, true)
-		expect(vm.closeReason).toBe('')
-		expect(focus).toHaveBeenCalledTimes(1)
-		vm.$refs = {}
-		expect(() => ReopenPeriodDialog.watch.open.call(vm, true)).not.toThrow()
 	})
 })
 

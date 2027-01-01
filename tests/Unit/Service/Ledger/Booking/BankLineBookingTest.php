@@ -76,6 +76,30 @@ final class BankLineBookingTest extends TestCase {
 	}
 
 	/**
+	 * A bank line booked by hand to 4910 with 21 percent VAT posts its VAT line on 1230.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-chart-of-accounts/spec.md#scenario-a-bank-booking-posts-its-vat-line
+	 */
+	public function testABankLineBookedToOtherCostsPostsItsVatLineOnTheInputVatAccount(): void {
+		$numbers = ['1100', '1230', '4910'];
+		$booking = new BankLineBooking(
+			ledgers: new AccountLedgers(accounts: array_map(static fn (string $n): array => ['accountNumber' => $n, 'id' => 'led-'.$n], $numbers))
+		);
+
+		$rows = $booking->ledgerRows(
+			posting: new BankPosting(line: ['amount' => -121.00], bankAccount: '1100'),
+			choice: ['accountNumber' => '4910', 'vatRate' => 21, 'vatAccountNumber' => '1230']
+		);
+
+		$this->assertSame(
+			[['4910', 'debit', 100.0, 'led-4910'], ['1230', 'debit', 21.0, 'led-1230'], ['1100', 'credit', 121.0, 'led-1100']],
+			self::shape(rows: $rows)
+		);
+	}
+
+	/**
 	 * Money received on a named output VAT code: the bank debited, revenue and output VAT credited.
 	 *
 	 * @return void

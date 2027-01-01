@@ -175,6 +175,7 @@ declared in the schema. Audit-trail-immutable per ADR-022 records
 every transition with actor, before/after, hash chain.
 
 #### Scenario: Posting a draft with all guards green succeeds
+@e2e exclude covered by tests/Unit/Scenario/GeneralLedgerPostingScenarioTest.php::testADraftWithAllGuardsGreenPostsLockedAndOnTheAuditTrail (phpunit)
 
 - **GIVEN** a balanced draft `GLTransaction` with all-`active`
   account references
@@ -210,12 +211,14 @@ appropriate scale per ISO 4217); rounding tolerance MUST be zero —
 unbalanced postings differing by €0.01 MUST fail.
 
 #### Scenario: A balanced 2-line transaction posts
+@e2e exclude covered by tests/Unit/Lifecycle/BalanceGuardTest.php::testBalancedTwoLineTransactionReturnsTrue (phpunit; the balance guard of the post transition accepts a debit of 100 against a credit of 100; the transition itself runs in OpenRegister)
 
 - **GIVEN** a draft transaction with lines `{accountNumber:"1000", side:"debit", amount:100}` and `{accountNumber:"4100", side:"credit", amount:100}`
 - **WHEN** the operator transitions to `posted`
 - **THEN** the transition MUST succeed.
 
 #### Scenario: An unbalanced 2-line transaction is rejected
+@e2e exclude proven in part by tests/Unit/Lifecycle/BalanceGuardTest.php::testUnbalancedTransactionReturnsFalse and ::testAThreeLineTransactionOneCentShortDoesNotBalance (phpunit): the guard refuses a debit of 100 against a credit of 99.99 and a transaction one cent short. Not asserted: the "transaction is not balanced" wording, which belongs to the transition
 
 - **GIVEN** a draft transaction with lines summing to debit `100`,
   credit `99.99`
@@ -224,6 +227,7 @@ unbalanced postings differing by €0.01 MUST fail.
   balanced" error.
 
 #### Scenario: A balanced N-line transaction posts
+@e2e exclude covered by tests/Unit/Lifecycle/BalanceGuardTest.php::testABalancedTransactionOfSeveralLinesReturnsTrue (phpunit; a transaction of several lines whose debits equal its credits passes the guard)
 
 - **GIVEN** a draft transaction with N ≥ 3 lines whose `side=debit`
   amounts sum equal to the `side=credit` amounts sum

@@ -155,9 +155,13 @@ const AdministrationSwitcherPage = lazyComponent(
 	() => import('./views/AdministrationSwitcherPage.vue'),
 	'AdministrationSwitcherPage',
 )
-const AfspraakDetail = lazyComponent(
-	() => import('./views/bookings/AfspraakDetail.vue'),
-	'AfspraakDetail',
+const BookingBridgeProfile = lazyComponent(
+	() => import('./components/pipelinq/BookingBridgeProfile.vue'),
+	'BookingBridgeProfile',
+)
+const BookingBridgeHistory = lazyComponent(
+	() => import('./components/pipelinq/BookingBridgeHistory.vue'),
+	'BookingBridgeHistory',
 )
 const AgreePaymentPlanModal = lazyComponent(
 	() => import('./modals/AgreePaymentPlanModal.vue'),
@@ -323,10 +327,6 @@ const PaymentRunReconcileModal = lazyComponent(
 	() => import('./modals/PaymentRunReconcileModal.vue'),
 	'PaymentRunReconcileModal',
 )
-const PeriodCloseDetail = lazyComponent(
-	() => import('./components/period-close/PeriodCloseDetail.vue'),
-	'PeriodCloseDetail',
-)
 const PickPage = lazyComponent(
 	() => import('./views/inventory/PickPage.vue'),
 	'PickPage',
@@ -431,25 +431,6 @@ const WbsoChartOfAccountsView = lazyComponent(
 	() => import('./views/bookkeeping/ChartOfAccountsView.vue'),
 	'WbsoChartOfAccountsView',
 )
-const WbsoDocumentsView = lazyComponent(
-	() => import('./views/bookkeeping/DocumentsView.vue'),
-	'WbsoDocumentsView',
-)
-const WbsoTransactionsView = lazyComponent(
-	() => import('./views/bookkeeping/TransactionsView.vue'),
-	'WbsoTransactionsView',
-)
-// bookkeeping-period-close (REQ-PC-005, REQ-PC-006, REQ-PC-007 / Task 9 + 10):
-// the PeriodCloseDetail page composes the FiscalPeriod metadata header, the
-// close-task checklist (AP / AR / bank / expense claims) with inline
-// close-assistant flags, the four lifecycle action buttons (Start close /
-// Close period / Reopen / Lock for audit) and the reopen-history audit
-// trail. The reopen flow is gated behind an isolated ReopenPeriodDialog
-// (modal isolation per hydra gate-13) that captures the mandatory
-// closeReason. Neither the lifecycle action ribbon, the bespoke AI-flag
-// pill renderer nor the reopen-history timeline fit the built-in
-// declarative `detail` page type — so the page is registered as a
-// kind:"page" custom component per ADR-024 / ADR-036.
 // bookkeeping-purchase-order-3way slice 02 (REQ-PO3W-001): the create form
 // previews the server-determined approval chain as the line total changes
 // and POSTs the normalised payload to /api/purchase-orders; the detail
@@ -517,16 +498,9 @@ const WbsoTransactionsView = lazyComponent(
 // and triggers a session-level reload — none of which is expressible in a
 // built-in page type. See AdministratieSwitcher docblock for the kind-page
 // justification per ADR-024 / ADR-036.
-// bookings-pipelinq-customer-bridge slice 06 (profile-card-ui): the
-// AfspraakDetail page fans out to /api/v1/bookings/{id} which returns
-// the Appointment AND the linked pipelinq Contact + klantbeeld history
-// in one hop (slice 05). The page then composes a read-only profile
-// card (PipelinqProfileCard) and a paginated transaction-history
-// timeline (KlantbeeldTimeline) around the standard appointment
-// summary. Neither concern fits the built-in `detail` page type
-// (single-object fetch from OR), so the page is registered as a
-// kind:"page" custom component with the same id (`AfspraakDetail`)
-// the manifest fragment now points at.
+// bookings-pipelinq-customer-bridge slice 06: the AfspraakDetail page is a
+// manifest detail page over /api/v1/bookings/{id}; the Pipelinq profile card
+// and the paged transaction history are the two widgets it mounts in its body.
 // bookings-resource-calendar (#117, REQ-006/REQ-007): the multi-resource
 // CalendarView + BookingForm pages live under src/views/bookings/. They target
 // the /api/v2/calendars REST surface (Resource / Calendar / Booking schemas in
@@ -656,7 +630,8 @@ export default {
 		kind: 'page',
 		component: BookingsConfirmationPortal,
 	},
-	AfspraakDetail: { kind: 'page', component: AfspraakDetail },
+	BookingBridgeProfile: { kind: 'section', component: BookingBridgeProfile },
+	BookingBridgeHistory: { kind: 'section', component: BookingBridgeHistory },
 	ReceiptCapture: { kind: 'page', component: ReceiptCapture },
 
 	PurchaseOrderForm: { kind: 'page', component: PurchaseOrderForm },
@@ -697,14 +672,11 @@ export default {
 
 	// bookkeeping-wbso-sno-administratie foundation views.
 	WbsoChartOfAccountsView: { kind: 'page', component: WbsoChartOfAccountsView },
-	WbsoTransactionsView: { kind: 'page', component: WbsoTransactionsView },
-	WbsoDocumentsView: { kind: 'page', component: WbsoDocumentsView },
 
 	// bookings-self-service-widget admin (REQ-WSW-009).
 	BookingWidgetKeys: { kind: 'page', component: BookingWidgetKeys },
 
 	// bookkeeping-period-close detail page (REQ-PC-005, REQ-PC-006).
-	PeriodCloseDetail: { kind: 'page', component: PeriodCloseDetail },
 
 	// add-shillinq-multi-currency Task 14: FxRates admin overlay (cron status).
 

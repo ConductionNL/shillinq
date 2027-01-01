@@ -46,8 +46,6 @@ const { default: ConfirmationPortal } =
 	await import('../../src/views/bookings/ConfirmationPortal.vue')
 const { default: CalendarPage } =
 	await import('../../src/views/bookings/CalendarPage.vue')
-const { default: AfspraakDetail } =
-	await import('../../src/views/bookings/AfspraakDetail.vue')
 
 /**
  * Render a view with its data replaced by `state`.
@@ -392,112 +390,5 @@ describe('CalendarPage', () => {
 		expect(page.selectedBookingId).toBe('b-7')
 		page.onBookingCreated()
 		expect([page.formOpen, page.gridKey]).toEqual([false, 1])
-	})
-})
-
-describe('AfspraakDetail', () => {
-	beforeEach(() => {
-		axios.get.mockReset()
-	})
-
-	it('names the booking by its appointment id, else the route id', () => {
-		expect(
-			instance(AfspraakDetail, {
-				id: 'r-1',
-				payload: { booking: { appointmentId: 'a-9' } },
-			}).bookingReference,
-		).toBe('a-9')
-		expect(instance(AfspraakDetail, { id: 'r-1' }).bookingReference).toBe('r-1')
-		expect(instance(AfspraakDetail, { id: undefined }).bookingReference).toBe('')
-	})
-
-	it('offers the back link only when the index route exists', () => {
-		expect(
-			instance(AfspraakDetail, {
-				$router: { options: { routes: [{ name: 'Afspraken' }] } },
-			}).hasIndexRoute,
-		).toBe(true)
-		expect(
-			instance(AfspraakDetail, {
-				$router: { options: { routes: [{ name: 'Other' }] } },
-			}).hasIndexRoute,
-		).toBe(false)
-		expect(instance(AfspraakDetail, { $router: undefined }).hasIndexRoute).toBe(
-			false,
-		)
-	})
-
-	it('lists the summary fields as strings, blank when absent', () => {
-		const fields = instance(AfspraakDetail, {
-			payload: { booking: { appointmentId: 'a-9', attendee: 7 } },
-		}).summaryFields
-		expect(fields.length).toBeGreaterThan(0)
-		for (const field of fields) {
-			expect(typeof field.value).toBe('string')
-		}
-		expect(fields.find((f) => f.key === 'appointmentId').value).toBe('a-9')
-		expect(
-			instance(AfspraakDetail).summaryFields.every((f) => f.value === ''),
-		).toBe(true)
-	})
-
-	it('lays the accumulated transactions over the klantbeeld', () => {
-		expect(instance(AfspraakDetail).paginatedPayload).toBe(null)
-		const bare = { booking: {} }
-		expect(instance(AfspraakDetail, { payload: bare }).paginatedPayload).toBe(
-			bare,
-		)
-
-		const view = instance(AfspraakDetail, {
-			payload: { booking: {}, klantbeeld: { limit: 2, transactions: [] } },
-			accumulatedTransactions: [{ id: 1 }],
-		})
-		expect(view.paginatedPayload.klantbeeld).toEqual({
-			limit: 2,
-			transactions: [{ id: 1 }],
-			empty: false,
-		})
-		const none = instance(AfspraakDetail, {
-			payload: { booking: {}, klantbeeld: { unavailable: true } },
-			accumulatedTransactions: [],
-		})
-		expect(none.paginatedPayload.klantbeeld.empty).toBe(false)
-		const empty = instance(AfspraakDetail, {
-			payload: { booking: {}, klantbeeld: {} },
-			accumulatedTransactions: [],
-		})
-		expect(empty.paginatedPayload.klantbeeld.empty).toBe(true)
-	})
-
-	it('has more pages only while the last batch filled its limit', () => {
-		const more = (klantbeeld, extra = {}) =>
-			instance(AfspraakDetail, { payload: { klantbeeld }, ...extra }).hasMore
-		expect(more(undefined)).toBe(false)
-		expect(more({ unavailable: true, limit: 1, transactions: [1] })).toBe(false)
-		expect(more({ limit: 2, transactions: [1, 2] })).toBe(true)
-		expect(more({ limit: 2, transactions: [1] })).toBe(false)
-		expect(more({ limit: 0, transactions: [1] })).toBe(false)
-		expect(more({ limit: 2, transactions: 'x' })).toBe(false)
-		expect(more({ limit: 2, transactions: [] }, { _lastBatchSize: 2 })).toBe(
-			true,
-		)
-	})
-
-	it('reads the pipelinq link from the settings, blank when it cannot', async () => {
-		const view = instance(AfspraakDetail)
-		axios.get.mockResolvedValueOnce({
-			data: { pipelinqBaseUrl: 'https://crm.example' },
-		})
-		await view.loadConfig()
-		expect(axios.get).toHaveBeenCalledWith(
-			'/index.php/apps/shillinq/api/settings/pipelinq',
-		)
-		expect(view.pipelinqBaseUrl).toBe('https://crm.example')
-		axios.get.mockResolvedValueOnce({ data: { baseUrl: 42 } })
-		await view.loadConfig()
-		expect(view.pipelinqBaseUrl).toBe('')
-		axios.get.mockRejectedValueOnce(new Error('down'))
-		await view.loadConfig()
-		expect(view.pipelinqBaseUrl).toBe('')
 	})
 })

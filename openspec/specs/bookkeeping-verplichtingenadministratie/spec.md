@@ -210,6 +210,8 @@ modify the toetsing engine.
 
 #### Scenario: Mandaat override is recorded as an afwijking
 
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testOverrideMandateMaterialisesAndRecordsAfwijking (phpunit): a purchase order over the free budget room under an override mandate is committed with an override reason and one Rechtmatigheidsbevinding is saved for the aggregation
+
 - GIVEN a commitment materialised under an override mandaat because `vrije_ruimte`
   was insufficient
 - WHEN the `Verplichting` is created
@@ -241,6 +243,7 @@ and remains a deliberate imperative exception.
 - **WHEN** the `verplichting-goedkeuring` entry is read
 - **THEN** its `transition` MUST equal `goedkeuren`
 - **AND** `goedkeuren` MUST exist in `x-openregister-lifecycle.transitions` with `from` `in_goedkeuring` and `to` `aangegaan`
+<!-- @e2e exclude covered by tests/Unit/Settings/CommitmentApprovalChainFragmentTest.php::testChainTargetsGoedkeurenTransition (phpunit) — the chain, now keyed commitment-approval on the Commitment schema, names goedkeuren, which runs from in_approval to committed (the English names of in_goedkeuring and aangegaan) -->
 
 #### Scenario: The chain routes by commitment amount to a single approver tier
 - **GIVEN** the declared chain sets `amountField: totaalbedrag_excl_btw`
@@ -370,12 +373,14 @@ each may own objects.
 - **GIVEN** an install carrying `Mandaat`
 - **WHEN** the repair step runs
 - **THEN** the row is renamed to `SpendingMandate`, keeping its schema id.
+<!-- @e2e exclude covered by tests/Unit/Repair/RenameCommitmentSchemasRenameTest.php::testADutchMandaatIsRenamedToSpendingMandateKeepingItsId (phpunit) — schema row 5 slugged Mandaat becomes SpendingMandate on the same id, and its objects follow -->
 
 #### Scenario: An already-English install follows behind
 
 - **GIVEN** an install carrying `Mandate`
 - **WHEN** the repair step runs
 - **THEN** the row is renamed to `SpendingMandate`.
+<!-- @e2e exclude covered by tests/Unit/Repair/RenameCommitmentSchemasRenameTest.php::testRenamesOwnSchemasRetitlesStockTitlesAndRepointsObjects (phpunit) — schema row 2 slugged Mandate becomes SpendingMandate -->
 
 #### Scenario: The seeded mandates are actually checked
 
