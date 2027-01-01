@@ -20217,6 +20217,81 @@
                     }
                 ],
                 "detailRoute": "ThreeWayMatchDetail",
+                "actions": [
+                    {
+                        "id": "accept-match-exception",
+                        "label": "Accept with motivation",
+                        "icon": "CheckCircleOutline",
+                        "type": "api-call",
+                        "url": "/apps/shillinq/api/three-way-match/exceptions/accept",
+                        "method": "POST",
+                        "params": {
+                            "administrationId": "@self.administrationId",
+                            "matchId": "@objectId"
+                        },
+                        "reason": {
+                            "field": "resolutionNotes",
+                            "label": "Motivation",
+                            "required": true
+                        },
+                        "visibleWhen": {
+                            "field": "resolutionAction",
+                            "filled": false
+                        },
+                        "successMessage": "The exception is accepted.",
+                        "errorMessage": "Could not accept the exception.",
+                        "description": "Accept the divergence and release the invoice for payment."
+                    },
+                    {
+                        "id": "dispute-match-exception",
+                        "label": "File dispute",
+                        "icon": "AlertOutline",
+                        "type": "api-call",
+                        "url": "/apps/shillinq/api/three-way-match/exceptions/dispute",
+                        "method": "POST",
+                        "params": {
+                            "administrationId": "@self.administrationId",
+                            "matchId": "@objectId"
+                        },
+                        "reason": {
+                            "field": "disputeReason",
+                            "label": "Reason for the dispute",
+                            "required": true
+                        },
+                        "visibleWhen": {
+                            "field": "resolutionAction",
+                            "filled": false
+                        },
+                        "successMessage": "The dispute is filed.",
+                        "errorMessage": "Could not file the dispute.",
+                        "description": "File a dispute with the supplier."
+                    },
+                    {
+                        "id": "reject-match-exception",
+                        "label": "Reject and block payment",
+                        "icon": "CancelOutline",
+                        "type": "api-call",
+                        "url": "/apps/shillinq/api/three-way-match/exceptions/reject",
+                        "method": "POST",
+                        "params": {
+                            "administrationId": "@self.administrationId",
+                            "matchId": "@objectId"
+                        },
+                        "reason": {
+                            "field": "rejectionReason",
+                            "label": "Reason for the rejection",
+                            "required": true
+                        },
+                        "confirm": true,
+                        "visibleWhen": {
+                            "field": "resolutionAction",
+                            "filled": false
+                        },
+                        "successMessage": "The invoice is rejected and payment is blocked.",
+                        "errorMessage": "Could not reject the invoice.",
+                        "description": "Reject the invoice and block payment."
+                    }
+                ],
                 "_note_rowRoute_overlay": "See the Receipts index — ThreeWayMatchDetail is `type:\"custom\"`, so without `rowRoute` these rows are dead on click.",
                 "description": "3-way match outcomes. Member 06 owns the matching engine.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/purchasing/overview"
