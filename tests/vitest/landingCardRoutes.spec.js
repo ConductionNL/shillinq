@@ -32,7 +32,6 @@ const pages = manifestFiles.flatMap((f) =>
 const pageIds = new Set(pages.map((p) => p.id))
 
 const landingComponents = [
-	'src/components/bookkeeping/BookkeepingOverview.vue',
 	'src/components/sales/SalesOverview.vue',
 	'src/components/purchasing/PurchasingOverview.vue',
 	'src/components/banking-cashflow/BankingCashflowOverview.vue',
@@ -40,6 +39,14 @@ const landingComponents = [
 ]
 
 describe('landing card routes', () => {
+	it('the Bookkeeping links page cards link only to page ids', () => {
+		const landing = pages.find((p) => p.id === 'BookkeepingOverview')
+		expect(landing.type).toBe('links')
+		const routes = landing.config.sections.flatMap((s) => s.cards.map((c) => c.route))
+		expect(routes.length).toBeGreaterThan(0)
+		expect(routes.filter((r) => !pageIds.has(r))).toEqual([])
+	})
+
 	it.each(landingComponents)('%s links only to page ids', (file) => {
 		const routes = [...read(file).matchAll(/route: '([^']+)'/g)].map((m) => m[1])
 		expect(routes.length).toBeGreaterThan(0)

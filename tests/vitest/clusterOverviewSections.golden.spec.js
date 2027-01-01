@@ -17,7 +17,6 @@ import fs from 'fs'
 import path from 'path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import BankingCashflowOverview from '../../src/components/banking-cashflow/BankingCashflowOverview.vue'
-import BookkeepingOverview from '../../src/components/bookkeeping/BookkeepingOverview.vue'
 import PurchasingOverview from '../../src/components/purchasing/PurchasingOverview.vue'
 import SalesOverview from '../../src/components/sales/SalesOverview.vue'
 import TaxesOverview from '../../src/components/taxes/TaxesOverview.vue'
@@ -36,7 +35,6 @@ const recorded = {}
 
 const PAGES = {
 	BankingCashflowOverview,
-	BookkeepingOverview,
 	PurchasingOverview,
 	SalesOverview,
 	TaxesOverview,
@@ -51,6 +49,23 @@ describe('cluster overview sections', () => {
 		if (!RECORD) {
 			expect(sections).toStrictEqual(golden[name])
 		}
+	})
+})
+
+describe('the Bookkeeping links page', () => {
+	it.skipIf(RECORD)('declares the sections the hand-written landing page drew', () => {
+		const fragment = JSON.parse(
+			fs.readFileSync(path.resolve(__dirname, '../../src/manifest.d/nav-six-clusters-landing-pages.json'), 'utf8'),
+		)
+		const page = fragment.pages.find((p) => p.id === 'BookkeepingOverview')
+		expect(page.type).toBe('links')
+		const strip = (text) => text.replace('shillinq:', '')
+		const expected = golden.BookkeepingOverview.map((section) => ({
+			id: section.id,
+			title: strip(section.label),
+			cards: section.cards.map((card) => ({ ...card, label: strip(card.label) })),
+		}))
+		expect(page.config.sections).toStrictEqual(expected)
 	})
 })
 

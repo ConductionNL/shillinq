@@ -1,0 +1,4 @@
+- [x] Check that `@conduction/nextcloud-vue` carries the links page sections (2.313.0-dev.67 does)
+- [x] `BookkeepingOverview`: declare as a links page with sections of cards
+- [x] Delete `BookkeepingOverview.vue` and its registry entry, and update its specs
+- [x] Write the OpenSpec change with this story's Given/When/Then as scenarios, then the tests
