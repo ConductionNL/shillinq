@@ -96,6 +96,7 @@ schattingswijziging → koersverschillen → sluiting, conform IAS 37 §84.
   garantie-reparaties) − released EUR 25K (vrijval, oude garantieperiode verstreken)
   = sluiting EUR 380K
 - **AND** zijn de bewegingen elk gekoppeld aan onderliggende `linkedJournalEntries`
+- @e2e exclude covered in part by tests/Unit/Register/ProvisionMovementClosingBalanceTest.php::testAWarrantyYearRollsForwardToTheClosingBalance (phpunit: the declared closing balance of 320K opening + 180K additions - 95K used - 25K released is 380K; with the released term removed it fails). Not covered: the 180K addition as 1.5% of the revenue and the link of each movement to its journal entries
 
 ### Requirement: REQ-PROV-005 Herstructureringsvoorziening met gedetailleerd plan (IAS 37 §72–83 / RJ 252 §327–336)
 
@@ -341,6 +342,7 @@ berekenen en bijboeken.
 - **AND** wordt GL-posting gegenereerd: DR 6900 (rente/financiële lasten) EUR
   44.640; CR Account 1901 (voorziening) EUR 44.640
 - **AND** discountedValue mutatie: EUR 1.488M + EUR 44.640 = EUR 1.532.640
+- @e2e exclude covered in part by tests/Unit/Register/ProvisionMovementClosingBalanceTest.php::testTheUnwindingOfTheDiscountIsAddedToTheClosingBalance (phpunit: an opening of 1,488,000 with an unwinding of 44,640 closes at 1,532,640; with the unwinding term removed it fails). Not covered: that the unwinding is computed as discounted value x 3% and the GL posting DR 6900 / CR 1901, which the app does not generate today
 
 ### Requirement: REQ-PROV-018 Materiaalsdrempel voor peer review
 

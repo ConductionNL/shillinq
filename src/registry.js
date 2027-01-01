@@ -199,10 +199,6 @@ const BillImportModal = lazyComponent(
 	() => import('./modals/BillImportModal.vue'),
 	'BillImportModal',
 )
-const BookingForm = lazyComponent(
-	() => import('./views/bookings/BookingForm.vue'),
-	'BookingForm',
-)
 const BookingsConfirmationPortal = lazyComponent(
 	() => import('./views/bookings/ConfirmationPortal.vue'),
 	'BookingsConfirmationPortal',
@@ -668,7 +664,6 @@ export default {
 
 	// bookings-resource-calendar custom pages (REQ-006/REQ-007).
 	BookingsCalendar: { kind: 'page', component: CalendarPage },
-	BookingsForm: { kind: 'page', component: BookingForm },
 
 	// bookkeeping-wbso-sno-administratie foundation views.
 	WbsoChartOfAccountsView: { kind: 'page', component: WbsoChartOfAccountsView },

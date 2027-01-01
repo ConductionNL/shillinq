@@ -115,6 +115,8 @@ The journal entries are batched and routed through an approval gate (optional or
   - Cr. Bank account (EUR) 1,000
 - **AND** the depreciation charge for the same period (34,300 / 36 = ~952.78) is posted by bookkeeping-fixed-assets-depreciation
 
+@e2e exclude covered in part by tests/Unit/Service/LeaseAmortizationCalculatorTest.php::testThirtySixMonthScheduleOfTheScenarioLease (phpunit: the schedule of the 36-month, EUR 1,000 a month, 4% lease splits each payment into interest and principal, carries the closing liability into the next opening and ends at zero; the first period is asserted at 112.90 interest and 887.10 principal). Not covered: the figures of period 2 as the scenario states them (opening 33,414.33), and the period-close journal entry (Dr lease interest expense, Cr lease liability, Cr bank), which no code in lib/ posts today.
+
 ### REQ-LA-004: The system SHALL track payment currency and FX rates for non-functional-currency leases
 
 The system SHALL satisfy this requirement: The system SHALL track payment currency and FX rates for non-functional-currency leases.

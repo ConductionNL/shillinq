@@ -378,6 +378,32 @@ final class AdministrationContextServiceTest extends TestCase {
 	}//end testNoMembershipDeniesAccessAndSwitch()
 
 	/**
+	 * The accessible set is the user's own memberships and nothing else, so a
+	 * journal query scoped to it never reaches another administration.
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-administratie/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheAccessibleSetHoldsOnlyTheMembershipsOfTheUser(): void {
+		$this->authenticateAs('controller');
+		$memberships = [
+			['userId' => 'controller', 'administrationId' => 'adm-werk-001', 'role' => 'controller'],
+			['userId' => 'controller', 'administrationId' => 'adm-beheer-001', 'role' => 'inkijker'],
+			['userId' => 'someone-else', 'administrationId' => 'adm-privaat-001', 'role' => 'eigenaar'],
+		];
+		$service = $this->buildService($memberships, $this->sampleAdministrations());
+
+		$accessible = $service->accessibleAdministrationIds();
+		sort($accessible);
+
+		self::assertSame(['adm-beheer-001', 'adm-werk-001'], $accessible);
+		self::assertNotContains('adm-privaat-001', $accessible);
+		self::assertFalse($service->canAccess('adm-privaat-001'));
+
+	}//end testTheAccessibleSetHoldsOnlyTheMembershipsOfTheUser()
+
+	/**
 	 * An expired membership is excluded from the accessible set (REQ-MA-003).
 	 *
 	 * @return void

@@ -378,4 +378,94 @@ final class TrialBalanceServiceTest extends TestCase {
 		self::assertSame(7000.0, $result['totals']['totalCredit']);
 
 	}//end testComputeReportsTotalsAndBalancedFlag()
+
+	/**
+	 * An imbalance names its delta to the cent and the (transaction, account) pairs that cause it (REQ-TB-003).
+	 *
+	 * @spec openspec/specs/bookkeeping-trial-balance/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnImbalanceIsReportedWithItsDeltaAndTheOffendingPairs(): void {
+		$accounts = [
+			$this->account('1000', 'Activa', 'assets', 'adm-1'),
+			$this->account('2000', 'Schulden', 'liabilities', 'adm-1'),
+			$this->account('4000', 'Omzet', 'revenue', 'adm-1'),
+		];
+		$transactions = [
+			['id' => 'txn-ok', 'administrationId' => 'adm-1', 'periodId' => '2026-Q1'],
+			['id' => 'txn-bad', 'administrationId' => 'adm-1', 'periodId' => '2026-Q1'],
+		];
+		$lines = [
+			$this->line('txn-ok', '1000', 'debit', 500.0, '2026-Q1'),
+			$this->line('txn-ok', '4000', 'credit', 500.0, '2026-Q1'),
+			$this->line('txn-bad', '1000', 'debit', 100.01, '2026-Q1'),
+			$this->line('txn-bad', '2000', 'credit', 100.0, '2026-Q1'),
+		];
+
+		$result = $this->buildService($accounts, $transactions, $lines)->compute('adm-1', '2026-Q1');
+
+		self::assertFalse($result['isBalanced']);
+		self::assertSame(0.01, $result['imbalance']['delta']);
+		self::assertSame(
+			[
+				['transactionId' => 'txn-bad', 'accountNumber' => '1000'],
+				['transactionId' => 'txn-bad', 'accountNumber' => '2000'],
+			],
+			$result['imbalance']['offending']
+		);
+
+	}//end testAnImbalanceIsReportedWithItsDeltaAndTheOffendingPairs()
+
+	/**
+	 * A balanced trial balance carries no imbalance entry (REQ-TB-003).
+	 *
+	 * @return void
+	 */
+	public function testABalancedTrialBalanceReportsNoImbalance(): void {
+		$accounts = [
+			$this->account('1000', 'Activa', 'assets', 'adm-1'),
+			$this->account('2000', 'Schulden', 'liabilities', 'adm-1'),
+		];
+		$transactions = [
+			['id' => 'txn-1', 'administrationId' => 'adm-1', 'periodId' => '2026-Q1'],
+		];
+		$lines = [
+			$this->line('txn-1', '1000', 'debit', 70.0, '2026-Q1'),
+			$this->line('txn-1', '2000', 'credit', 70.0, '2026-Q1'),
+		];
+
+		$result = $this->buildService($accounts, $transactions, $lines)->compute('adm-1', '2026-Q1');
+
+		self::assertTrue($result['isBalanced']);
+		self::assertArrayNotHasKey('imbalance', $result);
+
+	}//end testABalancedTrialBalanceReportsNoImbalance()
+
+	/**
+	 * An unbalanced ledger is flagged, and the totals differ by the imbalance to the cent.
+	 *
+	 * @spec openspec/specs/bookkeeping-trial-balance/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnImbalanceIsFlaggedAndTheTotalsDifferByTheDeltaToTheCent(): void {
+		$accounts = [
+			$this->account('1000', 'Activa', 'assets', 'adm-1'),
+			$this->account('2000', 'Schulden', 'liabilities', 'adm-1'),
+		];
+		$transactions = [
+			['id' => 'txn-1', 'administrationId' => 'adm-1', 'periodId' => '2026-Q1'],
+		];
+		$lines = [
+			$this->line('txn-1', '1000', 'debit', 7000.0, '2026-Q1'),
+			$this->line('txn-1', '2000', 'credit', 6999.99, '2026-Q1'),
+		];
+
+		$result = $this->buildService($accounts, $transactions, $lines)->compute('adm-1', '2026-Q1');
+
+		self::assertFalse($result['isBalanced']);
+		self::assertSame(1, (int)round(($result['totals']['totalDebit'] - $result['totals']['totalCredit']) * 100));
+
+	}//end testAnImbalanceIsFlaggedAndTheTotalsDifferByTheDeltaToTheCent()
 }//end class

@@ -37,6 +37,7 @@ shillinq draft can be correlated by) and MUST NOT be fabricated or guessed when 
 @e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testRequestCapturesAndPersistsExtractionId (phpunit)
 
 #### Scenario: A first-ever extraction request (no existing draft) has nothing to persist onto
+@e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testAFirstEverRequestWithNoDraftIsAcceptedAndPersistsNothing (phpunit): with no draft targeted and docudesk answering 201 with an id, the caller gets 202 accepted, there is no error in the answer and nothing is saved
 
 - **GIVEN** no shillinq draft exists yet for a `documentUri`
 - **WHEN** the operator triggers extraction and docudesk responds `201` with an id
