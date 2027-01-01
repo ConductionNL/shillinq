@@ -19,6 +19,7 @@ const MIN_DURATION_MS = 15 * 60 * 1000
  *
  * @param {object} values The page's field values.
  * @return {string} The reason, already translated, or ''.
+ * @spec openspec/changes/declarative-pages-g4b-bookings-form/specs/declarative-pages/spec.md#requirement-the-bookingsform-page-is-manifest-config-over-the-shared-form-page-type
  */
 export function bookingProblem(values) {
 	const start = new Date(values.startTime).getTime()
@@ -43,6 +44,7 @@ export function bookingProblem(values) {
  *
  * @param {object} values The page's field values.
  * @return {object} The request body; times are UTC ISO strings.
+ * @spec openspec/changes/declarative-pages-g4b-bookings-form/specs/declarative-pages/spec.md#requirement-the-bookingsform-page-is-manifest-config-over-the-shared-form-page-type
  */
 export function bookingBody(values) {
 	return {
@@ -61,6 +63,7 @@ export function bookingBody(values) {
  * @param {object} values The page's field values.
  * @param {object} route The current route; `params.calendarId` names the calendar.
  * @return {Promise<object>} The created booking.
+ * @spec openspec/changes/declarative-pages-g4b-bookings-form/specs/declarative-pages/spec.md#requirement-the-bookingsform-page-is-manifest-config-over-the-shared-form-page-type
  * @throws {Error} With the reason when the booking is invalid; the request
  *   error when the API refuses it (409 is a conflict the user may override).
  */
