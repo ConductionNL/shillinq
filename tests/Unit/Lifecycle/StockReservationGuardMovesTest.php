@@ -204,6 +204,8 @@ final class StockReservationGuardMovesTest extends TestCase {
 	/**
 	 * Reserving adds to the reservation and bumps the version.
 	 *
+	 * @spec openspec/specs/inventory-stock-movement-ledger/spec.md#scenario-concurrent-moves-on-same-source-location-trigger-collision
+	 *
 	 * @return void
 	 */
 	public function testReservingAddsToTheReservation(): void {
@@ -267,6 +269,8 @@ final class StockReservationGuardMovesTest extends TestCase {
 
 	/**
 	 * A row changed since it was read is not overwritten.
+	 *
+	 * @spec openspec/specs/inventory-stock-movement-ledger/spec.md#scenario-concurrent-moves-on-same-source-location-trigger-collision
 	 *
 	 * @return void
 	 */

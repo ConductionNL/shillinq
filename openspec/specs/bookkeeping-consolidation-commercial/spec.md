@@ -261,6 +261,7 @@ The system MUST keep a full audit trail per generated or manual `EliminationEntr
 - The system marks it `rejected`, backs it out of the consolidation, and logs the change. The period cannot close while it is not approved.
 
 #### Scenario: Closed snapshot is immutable
+@e2e exclude covered in part by tests/Unit/Lifecycle/ConsolidationGuardClosePeriodTest.php::testAPeriodWithEveryEliminationApprovedMayClose and ::testAClosedPeriodCanOnlyBeArchivedAndClosingIsGuarded (phpunit): the close transition is behind `canClosePeriod`, which passes only when every elimination is approved, and in the register a closed period can only move on to archived. Not asserted: the snapshot taken on closing, nor its 7-year retention
 
 **GIVEN:**
 - The accountant has approved every elimination and signed off.

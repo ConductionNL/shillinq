@@ -130,6 +130,25 @@ final class StockLedgerServiceTest extends TestCase {
 	}
 
 	/**
+	 * The scenario "Different locations have independent stock for the same product": each location answers its own quantity.
+	 *
+	 * @return void
+	 */
+	public function testTheSameProductHasIndependentStockPerLocation(): void {
+		$ledger = $this->ledger(
+			[
+				self::move('a1', '2026-01-01', '', 'AMS', 12),
+				self::move('r1', '2026-01-02', '', 'RTM', 30),
+				self::move('a2', '2026-01-03', 'AMS', '', 2),
+			]
+		);
+
+		self::assertSame(10.0, $ledger->quantityForLocation('adm-1', 'AMS', 'SKU-1'));
+		self::assertSame(30.0, $ledger->quantityForLocation('adm-1', 'RTM', 'SKU-1'));
+		self::assertSame(0.0, $ledger->quantityForLocation('adm-1', 'UTR', 'SKU-1'));
+	}
+
+	/**
 	 * The scenario "InventoryStock qty reconciles to StockMove balance": posted moves net to the stock, the others do not count.
 	 *
 	 * @return void
@@ -148,6 +167,51 @@ final class StockLedgerServiceTest extends TestCase {
 		);
 
 		self::assertSame(50.0, $ledger->quantityForLocation('adm-1', 'W-01', 'SKU-1'));
+	}
+
+	/**
+	 * A posted transfer takes its quantity off the source and puts it on the destination; a draft one moves nothing.
+	 *
+	 * @spec openspec/specs/inventory-multi-warehouse/spec.md#scenario-transfer-between-warehouses-with-move-ledger
+	 *
+	 * @return void
+	 */
+	public function testAPostedTransferBetweenWarehousesMovesTheQuantityFromSourceToDestination(): void {
+		$draft = self::move('t2', '2026-01-03', 'W-01', 'W-02', 30);
+		$draft['lifecycleState'] = 'draft';
+		$ledger = $this->ledger(
+			[
+				self::move('r1', '2026-01-01', '', 'W-01', 100),
+				self::move('t1', '2026-01-02', 'W-01', 'W-02', 50),
+				$draft,
+			]
+		);
+
+		self::assertSame(50.0, $ledger->quantityForLocation('adm-1', 'W-01', 'SKU-1'));
+		self::assertSame(50.0, $ledger->quantityForLocation('adm-1', 'W-02', 'SKU-1'));
+	}
+
+	/**
+	 * A transfer between two bins changes the bins by the same quantity and leaves the total untouched.
+	 *
+	 * @spec openspec/specs/inventory-multi-warehouse/spec.md#scenario-transfer-between-bins-in-same-warehouse
+	 *
+	 * @return void
+	 */
+	public function testATransferBetweenBinsKeepsTheWarehouseTotalUnchanged(): void {
+		$ledger = $this->ledger(
+			[
+				self::move('r1', '2026-01-01', '', 'W-01-Z-01-B-101', 60),
+				self::move('t1', '2026-01-02', 'W-01-Z-01-B-101', 'W-01-Z-02-B-202', 25),
+			]
+		);
+
+		$source = $ledger->quantityForLocation('adm-1', 'W-01-Z-01-B-101', 'SKU-1');
+		$destination = $ledger->quantityForLocation('adm-1', 'W-01-Z-02-B-202', 'SKU-1');
+
+		self::assertSame(35.0, $source);
+		self::assertSame(25.0, $destination);
+		self::assertSame(60.0, $source + $destination);
 	}
 
 	/**

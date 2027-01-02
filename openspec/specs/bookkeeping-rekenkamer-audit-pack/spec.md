@@ -346,6 +346,7 @@ All audit functionality MUST flow through OpenRegister's `audit-trail-immutable`
 per ADR-022. Any PR introducing these patterns MUST be rejected at code review.
 
 #### Scenario: Reviewer rejects app-local audit service
+@e2e exclude covered in part by tests/Unit/Scenario/NoAppLocalAuditServiceScenarioTest.php::testNoGenericAuditServiceOrAuditTrailMapperExistsInLib (phpunit): the app holds no AuditService, AuditTrailService, AuditLogService or audit-trail mapper in lib/. Not asserted: the review gate failing a pull request that adds one, which is a rule of the review pipeline and not behaviour of the app
 
 - **GIVEN** a PR introduces `lib/Service/AuditService.php`
 - **WHEN** the code reviewer runs `scripts/run-hydra-gates.sh`

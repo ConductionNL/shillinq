@@ -138,6 +138,8 @@ Every `InventoryStock` record MUST carry a `location` FK pointing to a Location 
 - **WHEN** an operator queries stock for `LAPTOP-DELL-XPS13` by location
 - **THEN** the system MUST return separate records per location, not aggregated.
 
+@e2e exclude covered in part by tests/Unit/Service/StockLedgerServiceTest.php::testTheSameProductHasIndependentStockPerLocation (phpunit): the ledger answers one quantity per location for the same product; the stock list page that shows the records is OpenRegister's
+
 ### REQ-IST-006: Unit cost SHALL be recorded at the time of receipt for standard costing
 
 The system SHALL satisfy this requirement: Unit cost SHALL be recorded at the time of receipt for standard costing.
