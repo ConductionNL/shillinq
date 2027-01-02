@@ -1,0 +1,182 @@
+{
+  "objects": [
+    {
+      "@self": {
+        "register": "report-templates",
+        "schema": "report-templates",
+        "slug": "statement-bbv-annual-statements"
+      },
+      "name": "BBV annual statements",
+      "slug": "statement-bbv-annual-statements",
+      "description": "The BBV annual statements (jaarstukken, programmaverantwoording) for one fiscal year, read from its BbvStatement: key facts, the programme plan (art. 8), the mandatory paragraphs (art. 9), the task-field overview with its totals, the parts of the annual accounts (art. 24) and the capitalised fixed assets (arts. 59 and 62).",
+      "app": "shillinq",
+      "formats": [
+        "csv",
+        "xlsx",
+        "ods",
+        "html",
+        "pdf"
+      ],
+      "parameters": [
+        {
+          "name": "fiscalYear",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "dataSource": {
+        "register": "shillinq",
+        "schema": "BbvStatement",
+        "filters": {
+          "fiscalYear": {
+            "$param": "fiscalYear"
+          }
+        }
+      },
+      "sections": [
+        {
+          "key": "key-facts",
+          "title": "Kerngegevens",
+          "type": "rows",
+          "columns": [
+            {
+              "field": "documentType",
+              "title": "Documenttype"
+            },
+            {
+              "field": "entityType",
+              "title": "Soort lichaam"
+            },
+            {
+              "field": "jurisdiction",
+              "title": "Jurisdictie"
+            },
+            {
+              "field": "fiscalYear",
+              "title": "Boekjaar"
+            },
+            {
+              "field": "currency",
+              "title": "Valuta"
+            },
+            {
+              "field": "parts",
+              "title": "Onderdelen"
+            }
+          ]
+        },
+        {
+          "key": "programmes",
+          "title": "Programmaplan (art. 8 BBV)",
+          "type": "rows",
+          "items": "programmePlan.programmes",
+          "columns": [
+            {
+              "field": "code",
+              "title": "Code"
+            },
+            {
+              "field": "name",
+              "title": "Programma"
+            },
+            {
+              "field": "amount",
+              "title": "Bedrag"
+            }
+          ]
+        },
+        {
+            "key": "general-items",
+            "title": "Algemene posten",
+            "type": "rows",
+            "columns": [
+                {"field": "programmePlan.generalFundingSources", "title": "Algemene dekkingsmiddelen"},
+                {"field": "programmePlan.overhead", "title": "Overhead"},
+                {"field": "programmePlan.vpbCharge", "title": "Heffing vennootschapsbelasting (VPB)"},
+                {"field": "programmePlan.unforeseen", "title": "Onvoorzien"}
+            ]
+        },
+        {
+          "key": "paragraphs",
+          "title": "Verplichte paragrafen (art. 9 BBV)",
+          "type": "rows",
+          "items": "paragraphs",
+          "columns": [
+            {
+              "field": "name",
+              "title": "Paragraaf"
+            }
+          ]
+        },
+        {
+          "key": "task-fields",
+          "title": "Overzicht taakvelden",
+          "type": "grouped",
+          "items": "taskFields",
+          "groupBy": "code",
+          "metrics": [
+            {
+              "metric": "sum",
+              "field": "estimatedRevenue",
+              "as": "Geraamde baten"
+            },
+            {
+              "metric": "sum",
+              "field": "estimatedExpense",
+              "as": "Geraamde lasten"
+            }
+          ],
+          "orderBy": "key",
+          "direction": "asc"
+        },
+        {
+          "key": "annual-accounts",
+          "title": "Jaarrekening (art. 24 BBV)",
+          "type": "rows",
+          "columns": [
+            {
+              "field": "annualAccounts.overviewRevenueExpenses",
+              "title": "Overzicht van baten en lasten"
+            },
+            {
+              "field": "annualAccounts.balance",
+              "title": "Balans"
+            },
+            {
+              "field": "annualAccounts.lawfulnessAccountability",
+              "title": "Rechtmatigheidsverantwoording"
+            },
+            {
+              "field": "annualAccounts.auditorsStatement",
+              "title": "Accountantsverklaring"
+            }
+          ]
+        },
+        {
+          "key": "fixed-assets",
+          "title": "Vaste activa (art. 59 en 62 BBV)",
+          "type": "rows",
+          "items": "fixedAssets",
+          "columns": [
+            {
+              "field": "name",
+              "title": "Actief"
+            },
+            {
+              "field": "kind",
+              "title": "Soort"
+            },
+            {
+              "field": "acquisitionCost",
+              "title": "Verkrijgingsprijs"
+            },
+            {
+              "field": "capitalised",
+              "title": "Geactiveerd"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

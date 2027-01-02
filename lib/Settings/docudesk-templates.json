@@ -851,21 +851,6 @@
       }
     },
     {
-      "templateId": "shillinq-bbv-jaarstukken",
-      "title": "BBV-jaarstukken",
-      "description": "NL public-sector BBV jaarstukken / programmaverantwoording (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object: BbvJaarstukkenReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-bbv-jaarstukken\"`; see shillinq-balans's description for the fail-closed/follow-up rationale.",
-      "register": "shillinq",
-      "reportCatalogueId": "bbv-jaarstukken",
-      "blockVocabulary": {
-        "cover": "title 'BBV-jaarstukken', documentType+subtitle, meta line",
-        "heading": "'Kerngegevens', 'Programmaplan (art. 8 BBV)', 'Verplichte paragrafen (art. 9 BBV)', 'Overzicht taakvelden', 'Jaarrekening (art. 24 BBV)', 'Vaste activa (art. 59/62 BBV)'",
-        "detailsTable": "Kerngegevens, art. 9 paragraph presence (Aanwezig/Ontbreekt), Jaarrekening component presence (Ja/Nee)",
-        "amountTable": "Programmaplan algemene posten, Vaste activa lines+total",
-        "table": "Programmaplan programme list (code/naam), Taakvelden overview (code/naam/baten/lasten + totaalrij) -- generic {styleKey, rows: [{cells: [{widthCm, cellStyle, text, textStyle, textOptions}]}]} blocks, not amountTable/detailsTable",
-        "note": "empty-state notes for programmes/taakvelden/vaste activa when absent"
-      }
-    },
-    {
       "templateId": "sales-invoice",
       "title": "Sales invoice",
       "description": "The sales invoice document (openspec/changes/sales-invoice-document, REQ-SID-002). InvoicePdfGenerator::generatePdf() hands the data of InvoiceDocumentData::assemble() to docudesk's DocumentService::generateDocument() as options.adHocData.invoiceDocument; the template is the one configured as documents_template_sales-invoice, else the single docudesk template with namespace \"shillinq\" and category \"sales-invoice\". Labels arrive already in the document language and amounts already formatted in the invoice currency, so the template holds no language and no number formatting. The variant comes from the administration's InvoiceLayout.variant (classic when unset); the QR codes are mPDF <barcode type=\"QR\"> tags over the EPC and pay link payloads, drawn only when present.",

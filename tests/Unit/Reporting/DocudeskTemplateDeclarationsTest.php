@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 class DocudeskTemplateDeclarationsTest extends TestCase {
 
 	/**
-	 * The template ids the five document reports select.
+	 * The template ids the four docudesk document reports select.
 	 *
 	 * @var list<string>
 	 */
@@ -37,7 +37,6 @@ class DocudeskTemplateDeclarationsTest extends TestCase {
 		'shillinq-winst-verlies',
 		'shillinq-jaarrekening',
 		'shillinq-management-letter',
-		'shillinq-bbv-jaarstukken',
 	];
 
 	/**
@@ -63,7 +62,7 @@ class DocudeskTemplateDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-five-new-declarations-exist-and-document-the-block-vocabulary
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#scenario-four-declarations-exist-and-document-the-block-vocabulary
 	 */
 	public function testEveryReportTemplateIsDeclaredWithItsBlockVocabulary(): void {
 		$declared = $this->declared();
