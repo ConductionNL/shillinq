@@ -1,0 +1,75 @@
+{
+    "$comment": "openspec/changes/iv3-statement-report-template (shillinq#4289). The IV3 statement as a seed object of OpenRegister's report-templates schema, so the report engine computes, exports and schedules it with the reader's rights. Lines are grouped by the task field of their account through the relation path accountRef.taskField (openregister docs/Features/report-relation-paths.md); a line whose account has no task field counts under unknown. dateField none: a GLLine has no date of its own, so periodId alone selects the lines. The figures equal the debit (expenses) and credit (revenue) columns of the Iv3ReportGenerator; Iv3StatementReportTemplateTest proves that on a fixture. The change names the differences.",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "statement-iv3-statement"
+                },
+                "name": "IV3 statement",
+                "slug": "statement-iv3-statement",
+                "app": "shillinq",
+                "description": "Expenses (debit) and revenue (credit) per BBV task field of one administration in one period, with the totals of both sides, for the IV3 statement to CBS. The task field is the one of the line's account. Elimination lines of a consolidation are left out. Counted with the rights of whoever renders the report.",
+                "parameters": [
+                    {
+                        "name": "administrationId",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "periodId",
+                        "type": "string",
+                        "required": true
+                    }
+                ],
+                "dataSource": {
+                    "register": "shillinq",
+                    "schema": "GLLine",
+                    "filters": {
+                        "administrationId": {
+                            "$param": "administrationId"
+                        },
+                        "periodId": {
+                            "$param": "periodId"
+                        },
+                        "eliminationFlag": false
+                    }
+                },
+                "dateField": "none",
+                "sections": [
+                    {
+                        "key": "taskFields",
+                        "title": "Expenses and revenue per task field",
+                        "type": "grouped",
+                        "groupBy": "accountRef.taskField",
+                        "columnBy": "side",
+                        "metric": "sum",
+                        "field": "amount"
+                    },
+                    {
+                        "key": "sides",
+                        "title": "Total per side",
+                        "type": "grouped",
+                        "groupBy": "side",
+                        "rows": [
+                            "debit",
+                            "credit"
+                        ],
+                        "metric": "sum",
+                        "field": "amount"
+                    }
+                ],
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf",
+                    "json"
+                ]
+            }
+        ]
+    }
+}
