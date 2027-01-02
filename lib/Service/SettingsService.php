@@ -1627,8 +1627,26 @@ class SettingsService implements SettingsServiceInterface {
 			return array_merge($base, $overlay);
 		}
 
+		// A list meeting a map keyed by name (some fragments write `components.objects`
+		// that way) is still one collection: append the map's values. Merging by key
+		// instead overwrote positions 0..n and dropped most seed objects (shillinq#5565).
+		if (self::isFilledList(values: $base) === true || self::isFilledList(values: $overlay) === true) {
+			return array_merge(array_values($base), array_values($overlay));
+		}
+
 		return self::deepMergeConfig(base: $base, overlay: $overlay);
 	}//end mergeShared()
+
+	/**
+	 * Whether an array is a zero-based list with at least one entry.
+	 *
+	 * @param array<mixed> $values The array.
+	 *
+	 * @return bool
+	 */
+	private static function isFilledList(array $values): bool {
+		return ($values !== [] && self::isList(values: $values) === true);
+	}//end isFilledList()
 
 	/**
 	 * Whether an array is empty or a zero-based list.
