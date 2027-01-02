@@ -209,28 +209,8 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 	private function stamp(mixed $line, array $transaction, bool $counts): bool {
 		$data = $this->rowPayload(row: $line);
 		$lineId = ObjectIdentifier::resolve(saved: $line);
-		if ($lineId === '') {
-			return false;
-		}
-
-		$accountType = $this->accountType(
-			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
-			accountNumber: (string)($data['accountNumber'] ?? '')
-		);
-		$storedType = null;
-		if ($accountType !== '') {
-			$storedType = $accountType;
-		}
-
-		$stamp = [
-			'accountClass'   => $this->accountClass(accountType: $accountType),
-			'accountType'    => $storedType,
-			'countsInResult' => $counts,
-		];
-		if (($data['accountClass'] ?? null) === $stamp['accountClass']
-			&& ($data['accountType'] ?? null) === $stamp['accountType']
-			&& ($data['countsInResult'] ?? null) === $counts
-		) {
+		$stamp = $this->stampFor(data: $data, transaction: $transaction, counts: $counts);
+		if ($lineId === '' || $this->isStamped(data: $data, stamp: $stamp) === true) {
 			return false;
 		}
 
@@ -247,6 +227,52 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 		return true;
 
 	}//end stamp()
+
+	/**
+	 * The stamp a line should carry.
+	 *
+	 * @param array<string, mixed> $data        The line's data.
+	 * @param array<string, mixed> $transaction Its transaction.
+	 * @param bool                 $counts      Whether it counts in a result.
+	 *
+	 * @return array<string, mixed> The accountClass, accountType and countsInResult.
+	 */
+	private function stampFor(array $data, array $transaction, bool $counts): array {
+		$accountType = $this->accountType(
+			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
+			accountNumber: (string)($data['accountNumber'] ?? '')
+		);
+		$storedType = null;
+		if ($accountType !== '') {
+			$storedType = $accountType;
+		}
+
+		return [
+			'accountClass'   => $this->accountClass(accountType: $accountType),
+			'accountType'    => $storedType,
+			'countsInResult' => $counts,
+		];
+
+	}//end stampFor()
+
+	/**
+	 * Whether the line already carries the stamp.
+	 *
+	 * @param array<string, mixed> $data  The line's data.
+	 * @param array<string, mixed> $stamp The stamp it should carry.
+	 *
+	 * @return bool
+	 */
+	private function isStamped(array $data, array $stamp): bool {
+		foreach ($stamp as $field => $value) {
+			if (($data[$field] ?? null) !== $value) {
+				return false;
+			}
+		}
+
+		return true;
+
+	}//end isStamped()
 
 	/**
 	 * The account type of an account number in an administration, '' when unknown.
