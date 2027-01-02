@@ -66,6 +66,7 @@ use OCA\Shillinq\Util\ObjectRows;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Reporting\GeneratedReportFileStore::class)]
 #[UsesClass(RegisterSlug::class)]
 #[UsesClass(ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\EngineTemplateReport::class)]
 final class IcpReportGeneratorTest extends TestCase {
 
 	use IcpObjectStore;

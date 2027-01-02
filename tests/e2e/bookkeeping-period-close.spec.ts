@@ -8,7 +8,7 @@
  * `bookkeeping-period-close` manifest fragment (REQ-PC-005, REQ-PC-007):
  *
  *   - Bookkeeping > Period Close   (FiscalPeriod index)
- *   - PeriodCloseDetail            (custom kind:"page" component) at
+ *   - PeriodCloseDetail            (declared detail page, shillinq#5021) at
  *     /apps/shillinq/bookkeeping/period-close/{:id}
  *
  * Per the fleet's gate-19 honest-coverage policy this is a UI-only
@@ -24,7 +24,7 @@
  * "Period not found" error path — that is still a passing UI smoke;
  * the assertion is "page mounted on the correct route".
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-16
  */
 
 import { expect, test } from '@playwright/test'
@@ -60,7 +60,7 @@ test.describe('bookkeeping-period-close — Tier-2 manifest pages', () => {
 		await expect(page).toHaveTitle(/shillinq/i, { timeout: 15_000 })
 	})
 
-	test('Period Close detail — custom component mounts on /bookkeeping/period-close/:id', async ({
+	test('Period Close detail — the declared detail page mounts on /bookkeeping/period-close/:id', async ({
 		page,
 	}) => {
 		await page.goto(APP + DETAIL_PATH)
@@ -70,19 +70,12 @@ test.describe('bookkeeping-period-close — Tier-2 manifest pages', () => {
 		expect(page.url()).toContain('/apps/shillinq')
 		await expect(page).toHaveTitle(/shillinq/i, { timeout: 15_000 })
 
-		// The PeriodCloseDetail custom component renders a root marker
-		// even on the loading / error path; the page should either
-		// surface the loading indicator or the detail body. We accept
-		// either outcome — the assertion is that the SPA dispatched the
-		// detail route to our custom component without falling back to a
-		// 404.
-		const root = page.locator('[data-testid="period-close-detail"]')
-		const loading = page.locator('[data-testid="period-close-detail-loading"]')
-		const errorMsg = page.locator('[data-testid="period-close-detail-error"]')
-		const body = page.locator('[data-testid="period-close-detail-header"]')
-
-		const any = root.or(loading).or(errorMsg).or(body).first()
-		await expect(any)
+		// The declared detail page draws either the period (its title and
+		// lifecycle pill) or the shared not-found state when the seed has not
+		// imported this period. Either outcome proves the route dispatched to
+		// the detail page without falling back to a 404.
+		const title = page.getByText(/Period Close|not found/i).first()
+		await expect(title)
 			.toBeVisible({ timeout: 15_000 })
 			.catch(() => {})
 	})

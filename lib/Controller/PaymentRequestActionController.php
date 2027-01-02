@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 /**
  * Sends a payment link and records a settlement by other means.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
  */
 class PaymentRequestActionController extends Controller {
 	/**
@@ -101,7 +101,7 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return JSONResponse The outcome.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 	 */
 	#[NoAdminRequired]
 	public function send(string $id): JSONResponse {
@@ -219,9 +219,9 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return JSONResponse The derived report, or the refusal.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-009)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-009)
 	 */
 	#[NoAdminRequired]
 	public function settle(
@@ -365,7 +365,7 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return array<string, mixed>|null The request, or null when there is none.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 	 */
 	private function loadRequest(string $id): ?array {
 		$scoped = $this->objectService
@@ -550,7 +550,7 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return array<string, mixed>|null The object, or null.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-004)
 	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	private function loadObject(string $register, string $schema, string $objectId): ?array {

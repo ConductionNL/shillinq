@@ -62,8 +62,8 @@ interface InvoiceSendingServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A watched and an unwatched send differ only in
 	 * whether a Peppol fallback mails without asking.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.1
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.1
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
 	 */
 	public function send(string $administrationId, string $invoiceId, string $via = '', bool $mailOnFallback = false): array;
 

@@ -64,7 +64,7 @@ final class LogDepositPaymentAdapterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->adapter = new LogDepositPaymentAdapter(logger: $this->logger);
 	}//end setUp()
 

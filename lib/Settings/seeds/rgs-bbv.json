@@ -6,7 +6,23 @@
     "variant": "bbv",
     "description": "Rekeningschema conform het Besluit Begroting en Verantwoording (BBV) voor Nederlandse gemeenten, waterschappen en provincies.",
     "imported": "2026-05-18T00:00:00Z",
-    "url": "https://www.bbrisbv.nl"
+    "url": "https://www.bbrisbv.nl",
+    "unmarkedPostingRoles": {
+      "output-vat": "A public body claims the VAT it pays back through the BTW-compensatiefonds (account 1150) and the chart has no account for VAT collected.",
+      "revenue": "The chart has no net-turnover account: revenue is booked on taxes, levies, subsidies and other income accounts by kind, none of which fits every sales posting.",
+      "advances": "The only advance account is for subsidies received in advance (5140), which is not a customer down payment.",
+      "bank-fees": "Bank charges have no account of their own; they are booked on the other-expenses group (7400) by the administration that wants them there.",
+      "reinvestment-reserve": "The fiscal reinvestment reserve does not apply to a public body; BBV reserves (2000 and 2100) are decided by the council.",
+      "rou-vehicles": "A public body reports under the BBV, which does not apply IFRS 16, so the chart has no right-of-use account for leased vehicles; a lease stays an operating expense.",
+      "rou-real-estate": "A public body reports under the BBV, which does not apply IFRS 16, so the chart has no right-of-use account for leased real estate; a lease stays an operating expense.",
+      "rou-IT": "A public body reports under the BBV, which does not apply IFRS 16, so the chart has no right-of-use account for leased IT; a lease stays an operating expense.",
+      "rou-other": "A public body reports under the BBV, which does not apply IFRS 16, so the chart has no right-of-use account for other leased assets; a lease stays an operating expense.",
+      "lease-liability-current": "A public body reports under the BBV, which does not apply IFRS 16, so the chart has no lease liability; lease payments are booked as expenses when due.",
+      "lease-liability-noncurrent": "A public body reports under the BBV, which does not apply IFRS 16, so the chart has no lease liability; lease payments are booked as expenses when due.",
+      "lease-restoration-obligation": "A public body reports under the BBV, which does not apply IFRS 16, so the chart has no IFRS 16 restoration obligation; a provision for it is decided under the BBV provision rules.",
+      "lease-modification-gain-loss": "A public body reports under the BBV, which does not apply IFRS 16, so the chart has no result account for lease modifications.",
+      "opening-retained-earnings": "A public body reports under the BBV, which does not apply IFRS 16, so the chart has no IFRS 16 transition, and so no opening retained-earnings catch-up; BBV reserves are decided by the council."
+    }
   },
   "accounts": [
     {
@@ -332,7 +348,8 @@
       "parentAccountNumber": "1100",
       "administrationId": "template",
       "lifecycleState": "active",
-      "description": "Te ontvangen BTW-compensatie via het BTW-compensatiefonds."
+      "description": "Te ontvangen BTW-compensatie via het BTW-compensatiefonds.",
+      "postingRole": "input-vat"
     },
     {
       "accountNumber": "2000",

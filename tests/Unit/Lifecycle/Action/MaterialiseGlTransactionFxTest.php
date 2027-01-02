@@ -131,6 +131,8 @@ final class MaterialiseGlTransactionFxTest extends TestCase {
 	 * A USD entry on a Sunday is booked at Friday's rate with the full snapshot (REQ-BFX-001).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-currency/spec.md#scenario-a-bookkeeper-posts-a-usd-supplier-invoice-on-a-sunday
 	 */
 	public function testAUsdEntryOnASundayIsBookedAtFridaysRate(): void {
 		$this->post(self::entry('usd', 1000.0));
@@ -181,6 +183,8 @@ final class MaterialiseGlTransactionFxTest extends TestCase {
 	 * A typed rate with a reason wins and is recorded as manual on the booking date (REQ-BFX-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-currency/spec.md#scenario-a-bookkeeper-books-at-the-rate-agreed-with-the-bank
 	 */
 	public function testATypedRateWinsAndIsRecordedAsManual(): void {
 		$this->post(self::entry('GBP', 20000.0, ['fxRate' => 0.9102, 'fxRateReason' => 'Termijncontract ING 2026-114']));

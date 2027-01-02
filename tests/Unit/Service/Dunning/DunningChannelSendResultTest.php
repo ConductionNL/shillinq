@@ -22,13 +22,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 
 use OCA\Shillinq\Kernel\Model\DunningChannelSendResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Shillinq\Kernel\Model\DunningChannelSendResult
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Model\DunningChannelSendResult::class)]
 class DunningChannelSendResultTest extends TestCase {
 
 	/**

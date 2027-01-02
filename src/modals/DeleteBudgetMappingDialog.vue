@@ -13,7 +13,7 @@
   collects the operator confirmation. Deletes are not soft, but the
   programme is still recoverable from the OR audit trail (slice 09).
 
-  @spec openspec/changes/bookkeeping-waterschappen-bbv-variant-07-mapping-detail/tasks.md
+  @spec openspec/changes/archive/2026-06-14-bookkeeping-waterschappen-bbv-variant-07-mapping-detail/tasks.md
 -->
 
 <template>

@@ -32,6 +32,7 @@ never reaches `/apps/shillinq/*`).
 - **THEN** the sidebar MUST include a `flow` tab and a `talk` tab (registry mode, `CnObjectSidebar`'s default `useRegistry: true`)
 
 #### Scenario: A page with a curated custom tab set is not silently changed
+@e2e exclude partly covered by tests/Unit/Settings/ConsumePlatformAbstractionsManifestTest.php::testACuratedTabSetCarriesNoRegistryLeaf (phpunit): ExpenseClaimDetail and PurchaseOrderDetail keep their own tab lists without a flow tab. The scenario's example list ["audit"] is outdated: PurchaseOrderDetail now curates approval and audit. How the sidebar renders the list is not asserted here.
 
 - **GIVEN** a detail page's manifest config declares `sidebarProps.tabs` (e.g. `PurchaseOrderDetail`'s `["audit"]`)
 - **WHEN** the page renders
@@ -44,6 +45,7 @@ shillinq MUST surface "documents lacking a source-document reference" via a
 (OpenRegister's `_isnull` REST operator). No PHP worklist service MUST be written.
 
 #### Scenario: Supplier invoices missing a source document surface in a dedicated worklist
+@e2e exclude partly covered by tests/Unit/Settings/ConsumePlatformAbstractionsManifestTest.php::testTheMissingDocumentWorklistsAreIsNullPresetsOnTheCanonicalPages (phpunit): the worklist is a menu preset on the canonical SupplierInvoices page with the sourceDocumentUri_isnull query, no longer a page of its own. That the list shows only unset documents, oldest first, is OpenRegister's behaviour and the page's sort, not asserted here.
 
 - **GIVEN** a `SupplierInvoice` object with `sourceDocumentUri` unset
 - **WHEN** the `SupplierInvoicesMissingDocument` index page loads
@@ -51,6 +53,7 @@ shillinq MUST surface "documents lacking a source-document reference" via a
 - **AND** a `SupplierInvoice` object WITH a `sourceDocumentUri` set MUST NOT appear
 
 #### Scenario: Receipts missing a source document surface in a dedicated worklist
+@e2e exclude partly covered by tests/Unit/Settings/ConsumePlatformAbstractionsManifestTest.php::testTheReceiptsWorklistTargetsARealFieldAndSortsOldestFirst and ::testTheMissingDocumentWorklistsAreIsNullPresetsOnTheCanonicalPages (phpunit): the worklist menu entry filters Receipt on `sourceDocumentUri_isnull` (a real Receipt field) and opens the Receipts index, whose default sort is `receiptDate` ascending. What the browser lists after the filter is not asserted here.
 
 - **GIVEN** a `Receipt` object with `sourceDocumentUri` unset
 - **WHEN** the `ReceiptsMissingDocument` index page loads
@@ -68,6 +71,7 @@ declarative-looking edit that has no runtime effect, and the refusal MUST be
 recorded with the concrete evidence (file:line citations) that falsified the claim.
 
 #### Scenario: Inventory quarantine status claim is refused after verification
+@e2e exclude covered in part by tests/Unit/Scenario/DispatchIgnoresStockAndProductStatusScenarioTest.php::testQuarantineLivesOnTheLotAndDispatchReadsNoStatusField (phpunit: quarantine is a value of InventoryLot.lotStatus and the dispatch service reads no status field itself; the audit step and the follow-up issue are not code)
 
 - **GIVEN** an audit claims `InventoryStock.status` mirrors `Product.status` and that a declarative `x-openregister-lifecycle` edit alone would make quarantined stock non-sellable
 - **WHEN** the claim is checked against HEAD
@@ -91,6 +95,8 @@ in the owning repository.
 - **THEN** shillinq MUST NOT commit an Endpoint/Consumer config fragment inside its own repository
 - **AND** shillinq MUST document the real path/auth shape (`docs/api/third-party-rest-access.md`) so a third-party integrator is not misled by OpenRegister's own self-generated OAS
 - **AND** the enforcement/import gaps MUST be filed as a follow-up issue in the openconnector repository
+
+@e2e exclude covered in part by tests/Unit/Scenario/ThirdPartyGatewayBoundaryScenarioTest.php::testNoGatewayEndpointOrConsumerConfigurationIsShippedAndThePathIsDocumented (phpunit: no Endpoint or Consumer fragment is shipped and docs/api/third-party-rest-access.md documents the real path; the follow-up issue in openconnector is a tracker item no test can hold)
 
 ### Requirement: REQ-CPA-005 — Evidence-bearing record types SHALL expose the files leaf on their detail pages
 
@@ -118,6 +124,7 @@ platform leaf.
 - **AND** opening it MUST show the stored file, not a broken link
 
 #### Scenario: an expense claim shows all of its receipt evidence
+@e2e exclude partly covered by tests/Unit/Settings/ConsumePlatformAbstractionsManifestTest.php::testTheExpenseClaimShowsItsReceiptFilesThroughTheFilesIntegration (phpunit): the claim page declares a files integration widget fed by the claim's receiptIds. That both images are listed is the widget's rendering and is not asserted here.
 
 - **GIVEN** an `ExpenseClaimEntry` whose `receiptIds` reference two `Receipt` objects with images
 - **WHEN** a user opens `ExpenseClaimDetail`
@@ -130,6 +137,7 @@ platform leaf.
 - **THEN** the statement files MUST be reachable from the page's files surface
 
 #### Scenario: a filed VAT return exposes its submitted attachment
+@e2e exclude partly covered by tests/Unit/Settings/ConsumePlatformAbstractionsManifestTest.php::testTheVatReturnListsItsAttachmentThroughTheFilesIntegration (phpunit): BtwAangifteDetail declares a files integration widget. That the attachment is listed is the widget's rendering and is not asserted here.
 
 - **GIVEN** a `VatReturn` in state `submitted` with `attachmentUri` set
 - **WHEN** a user opens `BtwAangifteDetail`
@@ -196,6 +204,7 @@ touched. The curated-set rule of REQ-CPA-001 holds: the leaf is added by
 editing the curated list, never by bypassing curation.
 
 #### Scenario: an expense-claim approval discussion happens on the claim
+@e2e exclude partly covered by tests/Unit/Settings/ConsumePlatformAbstractionsManifestTest.php::testTheExpenseClaimCuratesATalkTab (phpunit): the claim's curated tabs include a talk tab backed by the talk integration. That one conversation is created and reopened is Talk's behaviour and is not asserted here.
 
 - **GIVEN** `ExpenseClaimDetail` with a curated tab list that includes `talk`
 - **WHEN** an approver opens the claim and starts a conversation in the talk leaf
@@ -203,6 +212,7 @@ editing the curated list, never by bypassing curation.
 - **AND** reopening the claim MUST show the same conversation, not a new one
 
 #### Scenario: a page without curated tabs is not double-modified
+@e2e exclude partly covered by tests/Unit/Settings/ConsumePlatformAbstractionsManifestTest.php::testAPageWithoutCuratedTabsDeclaresNoTalkOrFlowOfItsOwn (phpunit): no detail page of the base manifest without `sidebarProps.tabs` declares a talk or flow integration of its own, so those tabs only come from the registry. That the manifest entry is unchanged by the change is a diff statement and is not asserted.
 
 - **GIVEN** a shillinq detail page with no `sidebarProps.tabs` override
 - **WHEN** this change is applied

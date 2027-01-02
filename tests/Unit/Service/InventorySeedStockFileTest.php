@@ -26,6 +26,7 @@ use OCA\Shillinq\Service\InventorySeedService;
 use OCA\Shillinq\Service\Seed\SeedImporter;
 use OCA\Shillinq\Service\SettingsService;
 use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,10 +34,10 @@ use Psr\Log\LoggerInterface;
  * Each of the three warehouse files that cannot be used is logged by name
  * and left out; with none left the stock seed imports nothing.
  *
- * @covers \OCA\Shillinq\Service\InventorySeedService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\InventorySeedService::class)]
 final class InventorySeedStockFileTest extends TestCase {
 
 	/**

@@ -24,15 +24,14 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\InventoryScanGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
-/**
- * @covers \OCA\Shillinq\Guard\InventoryScanGuard
- */
+#[CoversClass(\OCA\Shillinq\Guard\InventoryScanGuard::class)]
 final class InventoryScanGuardFailClosedTest extends TestCase {
 	use DelegatesObjectService;
 

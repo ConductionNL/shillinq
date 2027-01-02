@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Exception\UnratedHoursException;
 use OCA\Shillinq\Request\InvoiceGenerationRequest;
 use OCA\Shillinq\Service\Billing\PassThroughBilling;
@@ -45,36 +47,37 @@ use OCA\Shillinq\Tests\Unit\Service\Support\SeededVatTariffs;
 use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * The generator over an in-memory register holding the Renovatie Kade 12 example.
- *
- * @covers \OCA\Shillinq\Service\InvoiceGenerationService
- * @covers \OCA\Shillinq\Kernel\Exception\UnratedHoursException
- * @uses   \OCA\Shillinq\Service\BillableRateService
- * @uses   \OCA\Shillinq\Service\RateCardResolver
- * @uses   \OCA\Shillinq\Service\RetainerResolver
- * @uses   \OCA\Shillinq\Service\BillingModelEngine
- * @uses   \OCA\Shillinq\Service\InvoiceDeduplicationService
- * @uses   \OCA\Shillinq\Service\VATCalculationService
- * @uses   \OCA\Shillinq\Service\UsageRatingCalculator
- * @uses   \OCA\Shillinq\Request\InvoiceGenerationRequest
- * @uses   \OCA\Shillinq\Service\BillableInvoiceRecords
- * @uses   \OCA\Shillinq\Service\InvoiceDraft
- * @uses   \OCA\Shillinq\Service\PaymentTerm
- * @uses   \OCA\Shillinq\Service\RegisterRecordFinder
- * @uses   \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Service\RateQuery
- * @uses   \OCA\Shillinq\Service\EffectiveVersionPicker
- * @uses   \OCA\Shillinq\Service\StoredMoney
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Service\Tax\VatTariffResolver
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\InvoiceGenerationService::class)]
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\UnratedHoursException::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableRateService::class)]
+#[UsesClass(\OCA\Shillinq\Service\RateCardResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\RetainerResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillingModelEngine::class)]
+#[UsesClass(\OCA\Shillinq\Service\InvoiceDeduplicationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\VATCalculationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\UsageRatingCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Request\InvoiceGenerationRequest::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableInvoiceRecords::class)]
+#[UsesClass(\OCA\Shillinq\Service\InvoiceDraft::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentTerm::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterRecordFinder::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\RateQuery::class)]
+#[UsesClass(\OCA\Shillinq\Service\EffectiveVersionPicker::class)]
+#[UsesClass(\OCA\Shillinq\Service\StoredMoney::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Service\Tax\VatTariffResolver::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class InvoiceGenerationBillableRateTest extends TestCase {
 	use BacksObjectService;
 
@@ -223,6 +226,8 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 	 * and each line keeps its own rate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-two-people-on-one-invoice-keep-their-own-rates
 	 */
 	public function testTwoPeopleOnOneInvoiceKeepTheirOwnRates(): void {
 		$invoice = $this->service()->draftInvoice(self::request(['te-alice', 'te-bram']));
@@ -236,6 +241,67 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 		self::assertSame([6.0, 4.5], array_map(static fn (array $line): float => (float)$line['billableUnits'], $lines));
 		self::assertCount(2, $this->saved(schema: 'RateRecord'));
 	}//end testTwoPeopleOnOneInvoiceKeepTheirOwnRates()
+
+	/**
+	 * Scenario "Create Invoice for T&M Project" of invoice-from-time-and-expense: the hours
+	 * are priced from the rate schedules by person and role, and the invoice is saved as a
+	 * draft that names the billing model and the hours it bills.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/invoice-from-time-and-expense/spec.md#scenario-create-invoice-for-tm-project
+	 */
+	public function testATimeAndMaterialInvoiceIsSavedAsADraftOfItsPricedHours(): void {
+		$invoice = $this->service()->draftInvoice(self::request(['te-alice', 'te-bram']));
+
+		self::assertSame('t_and_m', $invoice['billingModel']);
+		self::assertSame('draft', $invoice['status']);
+		self::assertSame(['te-alice', 'te-bram'], $invoice['timeEntryIds']);
+
+		$saved = $this->saved(schema: 'BillableInvoice');
+		self::assertCount(1, $saved);
+		self::assertSame('draft', $saved[0]['status']);
+		self::assertSame('t_and_m', $saved[0]['billingModel']);
+		self::assertSame(['te-alice', 'te-bram'], $saved[0]['timeEntryIds']);
+		self::assertSame([13000, 12000], array_map(static fn (array $line): int => $line['rateApplied']['rateCents'], $this->lines()));
+	}//end testATimeAndMaterialInvoiceIsSavedAsADraftOfItsPricedHours()
+
+	/**
+	 * When Alice's rate goes to EUR 140 from 1 October 2026 after the draft is
+	 * written, her draft line still reads EUR 130, while her hour would now
+	 * resolve to EUR 140.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rate-card-management/spec.md#scenario-a-later-rate-change-leaves-a-drafted-line-alone
+	 */
+	public function testALaterRateChangeLeavesADraftedLineAlone(): void {
+		$this->service()->draftInvoice(self::request(['te-alice', 'te-bram']));
+		$writesBefore = count($this->lines());
+
+		$target = new ObjectSaveOptions(target: new ObjectFindTarget(register: 'shillinq', schema: 'RateSchedule'));
+		$base   = [
+			'versionId' => 'rcv-std', 'tier' => 'user', 'entityId' => 'user-alice', 'unit' => 'hourly',
+			'status' => 'active', 'administrationId' => self::ADMIN, 'expiryDate' => '2026-12-31',
+		];
+		$this->store->saveObject(array_merge($base, ['id' => 'rs-alice', 'rate' => 130, 'effectiveDate' => '2026-01-01', 'expiryDate' => '2026-09-30']), $target);
+		$this->store->saveObject(array_merge($base, ['id' => 'rs-alice-140', 'rate' => 140, 'effectiveDate' => '2026-10-01']), $target);
+
+		$rates = new BillableRateService(
+			$this->store,
+			$this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']),
+			$this->createMock(ITimeFactory::class)
+		);
+		$now = $rates->preview(
+			['personId' => 'user-alice', 'projectId' => self::PROJECT, 'date' => '2026-10-14', 'administrationId' => self::ADMIN, 'hours' => 6]
+		);
+		self::assertSame('rs-alice-140', $now['scheduleId']);
+
+		$stored = $this->store->setSchema('BillableInvoiceLine')->findAllRows();
+		self::assertSame([13000, 12000], array_map(static fn (array $line): int => $line['rateApplied']['rateCents'], $stored));
+		self::assertSame('rs-alice', $stored[0]['rateApplied']['scheduleId']);
+		self::assertCount($writesBefore, $this->lines());
+	}//end testALaterRateChangeLeavesADraftedLineAlone()
 
 	/**
 	 * An hour of a person without an assignment refuses the draft, naming her

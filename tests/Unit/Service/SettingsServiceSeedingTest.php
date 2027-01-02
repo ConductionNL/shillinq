@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-14
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -618,6 +618,25 @@ final class SettingsServiceSeedingTest extends TestCase {
 		self::assertTrue($config->lastCall['force']);
 
 	}//end testLoadConfigurationLogsWarnings()
+
+	/**
+	 * A forced re-import imports with force set and reports success with the imported version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-administration/spec.md#scenario-operator-forces-a-configuration-re-import
+	 */
+	public function testForcedLoadImportsWithForceAndReportsTheImportedVersion(): void {
+		$config = $this->configService(result: ['version' => '2.0.0']);
+
+		$result = $this->makeService(configService: $config)->loadConfigurationForced();
+
+		self::assertTrue($result['success']);
+		self::assertSame('2.0.0', $result['version']);
+		self::assertTrue($config->lastCall['force']);
+		self::assertSame('shillinq', $config->lastCall['appId']);
+
+	}//end testForcedLoadImportsWithForceAndReportsTheImportedVersion()
 
 	/**
 	 * An empty import result is the version-unchanged skip, not a failure.

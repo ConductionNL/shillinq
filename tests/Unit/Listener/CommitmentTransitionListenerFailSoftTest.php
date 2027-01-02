@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Shillinq\Listener\CommitmentTransitionListener;
 use OCA\Shillinq\Service\BudgetImpactEmitter;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use Psr\Log\LoggerInterface;
 /**
  * An emitter or schema resolver that throws is logged as a warning and
  * swallowed; a non-TenderNed commitment never reaches the emitter.
- *
- * @covers \OCA\Shillinq\Listener\CommitmentTransitionListener
  */
+#[CoversClass(\OCA\Shillinq\Listener\CommitmentTransitionListener::class)]
 final class CommitmentTransitionListenerFailSoftTest extends TestCase {
 	/**
 	 * The budget emitter.
@@ -72,9 +72,9 @@ final class CommitmentTransitionListenerFailSoftTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->emitter = $this->createMock(originalClassName: BudgetImpactEmitter::class);
-		$this->resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->emitter = $this->createMock(type: BudgetImpactEmitter::class);
+		$this->resolver = $this->createMock(type: ListenerSchemaResolver::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new CommitmentTransitionListener(
 			emitter: $this->emitter,
 			schemaResolver: $this->resolver,

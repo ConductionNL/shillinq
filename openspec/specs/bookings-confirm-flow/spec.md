@@ -22,6 +22,7 @@ This specification defines the requirements for bookings confirm flow in the Shi
 The confirmation token data MUST be declared as a register in `lib/Settings/bookings_register.json` per ADR-024, with the `ConfirmationToken` schema as the canonical entity. No custom PHP model, no custom database table. The register is exposed through OpenRegister's generic CRUD HTTP surface at `GET/POST /ocs/v2.php/apps/openregister/api/objects/bookings/ConfirmationToken`.
 
 #### Scenario: Confirmation token is created when appointment is made
+<!-- @e2e exclude partly covered by tests/Unit/Service/AppointmentConfirmationServiceTest.php::testIssueConfirmationGeneratesActiveToken and ::testAConfirmationTokenExpiresSevenDaysAfterItIsCreated (phpunit) — an active token for the appointment, a 32 character raw token, createdAt now and expiresAt seven days later. Spec drift: the stored `tokenString` is a hash, only the raw string goes into the email. Not asserted: that the appointment save triggers it (AppointmentCreatedListenerTest owns that), the 48 hour deadline -->
 
 - **GIVEN** an appointment with status `pending_confirmation` and confirmationDeadline set to 48 hours after appointment creation
 - **WHEN** the appointment is persisted to the register
@@ -125,6 +126,7 @@ When a customer redeems a confirmation token (via web link or calendar app), the
   7. Return HTTP 200 with updated appointment object
 
 #### Scenario: Token validation fails for expired token
+@e2e exclude covered by tests/Unit/Controller/ConfirmationApiControllerTest.php::testConfirmAnswersEachFailedTokenWithItsStatusAndMessage (phpunit)
 
 - **GIVEN** a confirmation token with expiresAt in the past (status: `active`)
 - **WHEN** a customer attempts to confirm using this token
@@ -134,6 +136,7 @@ When a customer redeems a confirmation token (via web link or calendar app), the
   3. NOT update the appointment status
 
 #### Scenario: Token validation fails for wrong token string
+@e2e exclude covered by tests/Unit/Controller/ConfirmationApiControllerTest.php::testConfirmAnswersEachFailedTokenWithItsStatusAndMessage (phpunit)
 
 - **GIVEN** a confirmation token with tokenString = "correct-token-hash"
 - **WHEN** a customer attempts to confirm with tokenString = "wrong-token-hash"
@@ -143,6 +146,7 @@ When a customer redeems a confirmation token (via web link or calendar app), the
   3. NOT update the appointment status
 
 #### Scenario: Token with status `redeemed` cannot be reused
+@e2e exclude covered by tests/Unit/Controller/ConfirmationApiControllerTest.php::testConfirmAnswersEachFailedTokenWithItsStatusAndMessage (phpunit)
 
 - **GIVEN** a confirmation token that has already been redeemed (status: `redeemed`)
 - **WHEN** a customer attempts to confirm again with the same token
@@ -190,6 +194,7 @@ When a customer requests a new confirmation email (e.g., "resend confirmation li
 4. Log the resend action in the appointment's auditTrail
 
 #### Scenario: Customer requests confirmation email resend
+<!-- @e2e exclude partly covered by tests/Unit/Service/AppointmentConfirmationServiceTest.php::testResendRevokesOldTokenAndIssuesNew and ::testResendIssuesATokenWithAFreshSevenDayExpiry (phpunit) — the old token is revoked and a new one with a fresh seven day expiry is issued, and by tests/Unit/Controller/ConfirmationApiGoldenTest.php::testResend (phpunit) for the 200 answer `Confirmation email resent`. Not asserted: that the mail carries the new token string (ConfirmationMailerTest) or the customer authentication -->
 
 - **GIVEN** an appointment with status `pending_confirmation` and a valid (but unacted) confirmation token
 - **AND** customer endpoint `POST /ocs/v2.php/apps/bookings/api/v1/appointments/{appointmentId}/resend-confirmation` is called
@@ -202,6 +207,7 @@ When a customer requests a new confirmation email (e.g., "resend confirmation li
   5. Return HTTP 200 with message "Confirmation email resent"
 
 #### Scenario: Revoked token is rejected on confirmation attempt
+@e2e exclude covered by tests/Unit/Controller/ConfirmationApiControllerTest.php::testConfirmAnswersEachFailedTokenWithItsStatusAndMessage (phpunit)
 
 - **GIVEN** a confirmation token with status `revoked`
 - **WHEN** a customer attempts to confirm using this token
@@ -218,6 +224,8 @@ The web confirmation portal (`src/views/ConfirmationPortal.vue`) MUST:
 6. Handle error states (expired token, invalid token, already confirmed)
 
 #### Scenario: Token is validated on portal load (dry-run)
+
+@e2e exclude covered in part by tests/Unit/Controller/ConfirmationApiControllerTest.php::testValidateReturnsMaskedAppointment and ::testValidateExpiredMapsTo403 (phpunit): the dry-run endpoint answers the appointment details for a valid token and `{ok:false,reason:expired}` for an expired one, and validating changes nothing (AppointmentConfirmationServiceTest::testValidateTokenHasNoSideEffects). Spec drift: the endpoint answers a reason code, and the message "This confirmation link is no longer valid" is drawn by the portal page, which no unit test covers
 
 - **GIVEN** a customer visits `https://myserver.nl/index.php/apps/bookings/confirm?token=abc123def456`
 - **WHEN** the portal loads
@@ -263,6 +271,8 @@ Audit entry format:
   - `details: {"tokenId": "...", "expiresAt": "...", "emailChannel": "email"}`
 
 #### Scenario: Token validation attempt is logged even on failure
+
+@e2e exclude covered in part by tests/Unit/Service/AppointmentConfirmationServiceTest.php::testAnExpiredTokenAttemptIsLoggedAsAFailedConfirmation (phpunit): a rejected attempt is logged with action `confirmation_failed`, the reason and the appointment id. Spec drift: the entry goes to the app log, not to the appointment's auditTrail, and it carries no attemptedTokenId
 
 - **GIVEN** a customer attempts to confirm with an expired token
 - **WHEN** the validation fails

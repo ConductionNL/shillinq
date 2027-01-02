@@ -36,12 +36,16 @@ anti-pattern list ("Home-grown audit trails") this is review-blocking.
 
 #### Scenario: Reviewer confirms no parallel audit storage
 
+@e2e exclude spec drift, pinned by tests/Unit/Scenario/BookkeepingRekenkamerAuditPackScenariosTest.php::testTheAppHasNoAuditMapperButShipsAuditServices (phpunit): there is no audit mapper under lib/Db, but lib/Service ships AuditExportService, AuditLedger and AuditPackageRun, so the `lib/Service/Audit*.php` half of the scenario does not hold as written
+
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `audit_*`, `event_log_*`,
   `change_log_*` or `lib/Service/Audit*.php`
 - **THEN** no such classes or files SHALL exist.
 
 #### Scenario: Every financial register declares audit on
+
+@e2e exclude a server-side schema rule with no screen of its own; covered by tests/Unit/Scenario/BookkeepingRekenkamerAuditPackScenariosTest.php::testEveryFinancialSchemaDeclaresTheAuditTrailOn (phpunit: ten financial schemas declare `x-openregister-audit-trail` with `enabled: true`, the OR-canonical form)
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
 - **WHEN** every register declared by T1 + T2 + T3 is inspected
@@ -163,6 +167,8 @@ MUST query the OR audit trail, filter out PII fields, and render an export file.
 group membership.
 
 #### Scenario: External auditor exports AP invoice audit trail for 2024
+@e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testExportReadsTheRegisterAuditTrailInsideTheWindow (phpunit: only the events inside the window are exported, with the actor and the before and after values, and an email change is dropped from them). Spec drift: the export accepts the formats csv and json only (testAnUnknownScopeOrFormatIsRefused), so `format=xlsx` is refused. Not covered: the route and the auditor group check
+
 
 - **GIVEN** an external auditor with `auditor` group membership
 - **WHEN** they call `GET /api/audit/export?from=2024-01-01&to=2024-12-31&scope=all&format=xlsx`
@@ -171,6 +177,8 @@ group membership.
   showing the export was made at 2024-05-15 10:45:00 UTC.
 
 #### Scenario: Subject access request for GDPR article 15 with PII excluded
+@e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testASubjectExportDefaultsToTheSessionUser and ::testExportReadsTheRegisterAuditTrailInsideTheWindow (phpunit: a csv subject export keeps the caller's own events and drops PII fields from the values). Not covered: the route and the 30-day window as the route passes it
+
 
 - **GIVEN** an employee requests their audit trail for a specific 30-day period
 - **WHEN** they call `GET /api/audit/export?from=2024-04-15&to=2024-05-15&scope=subject&format=csv`
@@ -178,12 +186,16 @@ group membership.
   excluding fields like email, phone, address, social security number.
 
 #### Scenario: Export audit trail is itself audited
+@e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testAnExportRequestIsRecordedAsARegisterEvent (phpunit: recordExportRequest writes a register audit event with the caller as actor and the scope and format as details). Spec drift, found by reading the code: the event action is `compliance.export_requested`, not `export_request`, and no test asserts the timestamp. Needs the spec or the action name corrected.
+
+@e2e exclude covered by tests/Unit/Service/ComplianceExportServiceTest.php::testAnExportRequestIsRecordedAsARegisterEvent (phpunit): the entry is read back from the register audit trail, which no screen shows
 
 - **GIVEN** a compliance officer exports audit data
 - **WHEN** the export API is called
-- **THEN** the export request MUST be logged in the audit trail with
-  `action: export_request`, `actor: <caller>`, `timestamp`, `scope: all`,
-  so an auditor can verify "who exported what, when".
+- **THEN** the export request MUST be logged in the register's audit trail as a
+  register event with `action: compliance.export_requested`, the caller as
+  `actor`, and the requested `scope` and `format` in its details, so an auditor
+  can verify "who exported what, when".
 
 ### REQ-RAP-006: Shillinq SHALL integrate with Nextcloud Activity app for decision lifecycle events
 
@@ -208,6 +220,7 @@ Each event MUST include:
 - A human-readable `summary` for the Nextcloud Activity UI
 
 #### Scenario: Staff member sees approval in Nextcloud Activity feed
+@e2e exclude covered in part by tests/Unit/Service/ApprovalActivityEmitterTest.php::testEmitApprovalApprovedCarriesActorAndComment (phpunit: an approval publishes one activity event carrying the approver, the object summary and the comment). Not covered: the entry as rendered in the feed, its timestamp and its link to the record.
 
 - **GIVEN** an `ApprovalRequest` approved by Manager B
 - **WHEN** Staff member A views their Activity feed (Nextcloud dashboard)
@@ -219,6 +232,8 @@ Each event MUST include:
 - **GIVEN** Staff A approves an `APInvoice` that Staff B does NOT have read access to
 - **WHEN** Staff B views the Activity feed
 - **THEN** the approval event MUST NOT appear (permission filtered by Nextcloud).
+
+@e2e exclude covered in part by tests/Unit/Service/ApprovalActivityEmitterTest.php::testAnApprovalEventIsStoredForTheApproverOnlyAgainstItsObject (phpunit): the approval event is stored for the approving user only, against its object, so no row exists in another staff member's feed. Not covered: Nextcloud's own feed filtering when Staff B opens the Activity app
 
 ### REQ-RAP-007: Bookkeeping detail pages SHALL surface an audit trail side panel via the manifest
 
@@ -298,6 +313,8 @@ The export MUST timestamp when the request was made and who fulfilled it (for
 accountability per article 5(1)(a) "transparency").
 
 #### Scenario: Employee requests their activity log (GDPR article 15)
+@e2e exclude covered in part by tests/Unit/Service/ComplianceExportServiceTest.php::testAnExplicitActorOnlyNarrowsASubjectExport (phpunit: a subject export with an explicit actor keeps only that actor's events). Not covered: the route and the line that names the requesting compliance officer with the request time
+
 
 - **GIVEN** an employee requests "show me what I changed in the past 90 days"
 - **WHEN** the compliance officer calls `GET /api/audit/export?from=...&to=...&scope=subject&actor={employee-id}`
@@ -450,11 +467,13 @@ sample size, so every visit draws the same sample. The page is read-only and sto
 its own (REQ-RAP-010); access to the administration is checked by the two endpoints.
 
 #### Scenario: The audit pack stays hidden while the feature is off
+@e2e exclude covered by tests/vitest/rekenkamerAuditPack.spec.js (vitest; the feature is declared off by default and the menu entry is shown only under `visibleIf: gov-rekenkamer`; hiding the entry is the shell's, not run here)
 - **GIVEN** the `gov-rekenkamer` feature is off (its default)
 - **WHEN** a bookkeeper opens shillinq
 - **THEN** the Bookkeeping menu SHALL NOT offer "Audit pack"
 
 #### Scenario: An auditor opens a period's audit pack
+@e2e exclude partly covered by tests/vitest/rekenkamerAuditPack.spec.js (vitest; the period page reads the sample with the period's object id as seed and sample size 25, so every visit asks for the same sample). Not asserted: the rendered totals and redacted transactions, which the endpoints' own tests cover
 - **GIVEN** an administrator turned the `gov-rekenkamer` feature on and period 2026-03 has posted transactions
 - **WHEN** the auditor opens Bookkeeping > Audit pack and picks period 2026-03
 - **THEN** the page SHALL show the period's sample with its fingerprint and the council export's totals per account and redacted transactions

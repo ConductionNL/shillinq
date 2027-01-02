@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-13
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * transitions.create.requires as
  * OCA\Shillinq\Lifecycle\IntercompanyToleranceGuard::isWithinTolerance.
  *
- * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-13
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-13
  */
 class IntercompanyToleranceGuard {
 
@@ -87,7 +87,7 @@ class IntercompanyToleranceGuard {
 	 *
 	 * @return bool True when the mismatch is within tolerance.
 	 *
-	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-intercompany-elimination/tasks.md#task-13
 	 */
 	public function isWithinTolerance(array $match): bool {
 		$status = (string)($match['matchStatus'] ?? '');

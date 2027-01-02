@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Scenarios of list-views-cndatatable that read the view sources: the five
+ * Scenarios of list-views-cndatatable that read the view sources: the
  * record-list views render through CnDataTable and the detail view keeps its
  * own line-item table.
  *
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 final class ListViewsCnDataTableScenariosTest extends TestCase
 {
     /**
-     * The five record-list views the spec names.
+     * The record-list views the spec names that still render a hand-written view.
      *
      * @return array<string,array{0:string}>
      */
@@ -41,8 +41,6 @@ final class ListViewsCnDataTableScenariosTest extends TestCase
     {
         return [
             'invoice list' => ['src/views/invoice/AdminInvoiceList.vue'],
-            'documents' => ['src/views/bookkeeping/DocumentsView.vue'],
-            'transactions' => ['src/views/bookkeeping/TransactionsView.vue'],
             'three-way match index' => ['src/components/three-way-match/ThreeWayMatchIndex.vue'],
             'vendor performance index' => ['src/components/vendor-performance/VendorPerformanceIndex.vue'],
         ];

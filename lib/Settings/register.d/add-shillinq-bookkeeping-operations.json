@@ -21,7 +21,7 @@
       "VatReturn": {
         "slug": "VatReturn",
         "icon": "FileDocumentOutline",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "title": "BTW-aangifte",
         "description": "Periodic VAT return (BTW-aangifte) per administration and period. Tracks the draft → submitted → accepted → corrected lifecycle, aggregates GL postings by VAT rate into rubrieken, and submits via the digipoort-sbr OpenConnector source. ADR-022 audit/approval, ADR-031 declarative lifecycle.",
         "x-schema-org": "schema:GovernmentService",
@@ -275,7 +275,7 @@
         },
         "x-openregister-aggregations": {
           "rubrieken": {
-            "description": "VAT buckets summed per rate (21%, 9%, 0%, verlegd/reverse-charge) over GL postings in the return period and.",
+            "description": "VAT buckets summed per rate (21%, 9%, 0%, verlegd/reverse-charge) over GL postings in the return period and. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "source": "GLLine",
             "groupBy": [
               "vatRate",
@@ -910,7 +910,7 @@
       "BbvAccountMapping": {
         "slug": "BbvAccountMapping",
         "icon": "TableArrowRight",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "BBV-toewijzing",
         "description": "Maps an RGS account to a BBV taakveld/programma/paragraaf for municipal administrations. Operator-overrideable per administration; default seeded from rgs-bbv.json. Carries bcfCompensable + compensablePercentage driving BCF claim aggregation and iv3Bucket driving IV3 export.",
         "x-schema-org": "schema:PropertyValue",
@@ -918,7 +918,9 @@
         "required": [
           "administrationId",
           "accountNumber",
-          "taskField"
+          "taskField",
+          "bcfCompensable",
+          "iv3Bucket"
         ],
         "properties": {
           "administrationId": {
@@ -995,6 +997,14 @@
           ]
         },
         "x-openregister-aggregations": {
+          "byProgramma": {
+            "field": "programmeCode",
+            "description": "Number of accounts mapped per programma code.",
+            "groupBy": [
+              "programmeCode"
+            ],
+            "metric": "count"
+          },
           "byTaakveld": {
             "description": "GL postings grouped by taakveld for programma roll-up reporting.",
             "source": "GLLine",
@@ -1007,12 +1017,64 @@
               "credit"
             ]
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "lifecycleState",
+          "initialState": "active",
+          "states": {
+            "active": {
+              "label": "Active",
+              "description": "Mapping is active and applied to new GL postings."
+            },
+            "archived": {
+              "label": "Archived",
+              "description": "Mapping is archived; no longer applied to new postings."
+            }
+          },
+          "transitions": {
+            "archive": {
+              "from": "active",
+              "to": "archived",
+              "label": "Archive mapping",
+              "description": "Deactivate this BBV account mapping."
+            },
+            "restore": {
+              "from": "archived",
+              "to": "active",
+              "label": "Restore mapping",
+              "description": "Reactivate an archived BBV account mapping."
+            }
+          },
+          "retention": {
+            "rule": "selectielijst:5.1.1"
+          },
+          "requires": {
+            "update": {
+              "approval-workflow": {
+                "condition": "bcfCompensable_changed OR taakveld_changed",
+                "description": "bcfCompensable flag flips and taakveld reassignments may require approval per administration policy."
+              }
+            }
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "BbvTaakveld": {
         "slug": "BbvTaakveld",
         "icon": "FormatListBulletedType",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "BBV-taakveld",
         "description": "Canonical BBV taakveld catalogue entry per Besluit BBV bijlage IV. Seeded from bbv-taakvelden-2024.json.",
         "x-schema-org": "schema:DefinedTerm",
@@ -1047,6 +1109,44 @@
             "example": "2024",
             "title": "BBV Version"
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "lifecycleState",
+          "initialState": "active",
+          "states": {
+            "active": {
+              "label": "Active",
+              "description": "Taakveld is current and in the active BBV catalogue."
+            },
+            "superseded": {
+              "label": "Superseded",
+              "description": "Replaced by a newer BBV catalogue revision."
+            }
+          },
+          "transitions": {
+            "supersede": {
+              "from": "active",
+              "to": "superseded",
+              "label": "Mark as superseded",
+              "description": "Mark this taakveld as replaced by a newer BBV revision."
+            }
+          },
+          "retention": {
+            "rule": "selectielijst:5.1.1"
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "BcfClaim": {
@@ -1728,12 +1828,197 @@
               "pending",
               "due",
               "overdue",
-              "paid"
+              "paid",
+              "cancelled"
             ],
             "default": "pending",
             "description": "Instalment status.",
             "title": "Status"
+          },
+          "journalEntryId": {
+            "type": "string",
+            "description": "Back-reference to the T1 JournalEntry posting the receipt of this instalment.",
+            "nullable": true,
+            "example": null,
+            "title": "Journal Entry ID"
+          },
+          "isOverdue": {
+            "type": "boolean",
+            "description": "Derived (do not set directly): true when dueDate is past and the instalment is pending, due or overdue. Materialised via x-openregister-calculations.",
+            "nullable": true,
+            "example": false,
+            "title": "Is Overdue"
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "status",
+          "initialState": "pending",
+          "states": {
+            "pending": {
+              "label": "Gepland",
+              "description": "Betaling gepland voor dueDate."
+            },
+            "due": {
+              "label": "Verschuldigd",
+              "description": "De betaaldatum is bereikt."
+            },
+            "overdue": {
+              "label": "Achterstallig",
+              "description": "dueDate verstreken zonder betaling."
+            },
+            "paid": {
+              "label": "Betaald",
+              "description": "Termijn ontvangen en geboekt."
+            },
+            "cancelled": {
+              "label": "Geannuleerd",
+              "description": "Termijn geannuleerd (bijv. herstructurering plan)."
+            }
+          },
+          "transitions": {
+            "markDue": {
+              "from": "pending",
+              "to": "due",
+              "label": "Markeer als verschuldigd",
+              "description": "Auto-transition op dueDate.",
+              "timeBased": {
+                "field": "dueDate",
+                "offsetDays": 0
+              }
+            },
+            "markPaid": {
+              "from": [
+                "pending",
+                "due"
+              ],
+              "to": "paid",
+              "label": "Markeer als betaald",
+              "description": "Registreer ontvangst van de termijn.",
+              "requires": {
+                "fields": [
+                  "paidDate"
+                ]
+              }
+            },
+            "markOverdue": {
+              "from": [
+                "pending",
+                "due"
+              ],
+              "to": "overdue",
+              "label": "Markeer als achterstallig",
+              "description": "Auto-transition op dueDate + 1 dag als nog niet betaald.",
+              "timeBased": {
+                "field": "dueDate",
+                "offsetDays": 1
+              }
+            },
+            "cancel": {
+              "from": [
+                "pending",
+                "due",
+                "overdue"
+              ],
+              "to": "cancelled",
+              "label": "Annuleer termijn",
+              "description": "Annuleer deze termijn."
+            },
+            "markPaidFromOverdue": {
+              "from": "overdue",
+              "to": "paid",
+              "label": "Markeer als betaald (was achterstallig)",
+              "description": "Registreer alsnog ontvangst van de achterstallige termijn.",
+              "requires": {
+                "fields": [
+                  "paidDate"
+                ]
+              }
+            }
+          }
+        },
+        "x-openregister-calculations": {
+          "isOverdue": {
+            "materialise": true,
+            "targetField": "isOverdue",
+            "expression": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "eq": [
+                        {
+                          "prop": "status"
+                        },
+                        {
+                          "lit": "pending"
+                        }
+                      ]
+                    },
+                    {
+                      "eq": [
+                        {
+                          "prop": "status"
+                        },
+                        {
+                          "lit": "due"
+                        }
+                      ]
+                    },
+                    {
+                      "eq": [
+                        {
+                          "prop": "status"
+                        },
+                        {
+                          "lit": "overdue"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "lt": [
+                    {
+                      "prop": "dueDate"
+                    },
+                    {
+                      "now": []
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "boolean",
+            "description": "Derived flag: true when dueDate is past and instalment is pending, due or overdue (not yet paid or cancelled). JSON-AST: and(or(status=='pending', status=='due', status=='overdue'), dueDate<now). ADR-031.",
+            "example": false
+          }
+        },
+        "x-openregister-notifications": {
+          "onOverdue": {
+            "trigger": "lifecycle.markOverdue",
+            "recipients": [
+              "subsidie-coordinator"
+            ],
+            "channels": [
+              "nc-notification",
+              "email"
+            ],
+            "template": "repayment-instalment-overdue",
+            "description": "Notify subsidie-coordinator when a repayment instalment becomes overdue +."
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_subsidie_coordinator"
+          ],
+          "read": [
+            "shillinq_subsidie_coordinator",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_subsidie_coordinator"
+          ]
         }
       }
     }

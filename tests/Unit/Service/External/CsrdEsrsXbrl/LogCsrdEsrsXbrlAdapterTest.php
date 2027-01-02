@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\CsrdEsrsXbrl;
 
 use OCA\Shillinq\Service\External\CsrdEsrsXbrl\LogCsrdEsrsXbrlAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Shillinq\Service\External\CsrdEsrsXbrl\LogCsrdEsrsXbrlAdapter
- * @uses \OCA\Shillinq\Service\External\CsrdEsrsXbrl\CsrdEsrsXbrlResult
- */
+#[CoversClass(\OCA\Shillinq\Service\External\CsrdEsrsXbrl\LogCsrdEsrsXbrlAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\CsrdEsrsXbrl\CsrdEsrsXbrlResult::class)]
 final class LogCsrdEsrsXbrlAdapterTest extends TestCase {
 
 	/**

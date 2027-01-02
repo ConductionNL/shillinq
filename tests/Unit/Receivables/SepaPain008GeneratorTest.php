@@ -26,16 +26,17 @@ use DOMDocument;
 use DOMXPath;
 use OCA\Shillinq\Receivables\SepaPain008Generator;
 use OCA\Shillinq\Receivables\SepaPain008Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SDD-012: the batch is written as a pain.008.001.02 file that passes the XSD.
- *
- * @covers \OCA\Shillinq\Receivables\SepaPain008Generator
- * @covers \OCA\Shillinq\Receivables\SepaPain008Validator
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
- * @uses   \OCA\Shillinq\Validation\IbanValidator
  */
+#[CoversClass(\OCA\Shillinq\Receivables\SepaPain008Generator::class)]
+#[CoversClass(\OCA\Shillinq\Receivables\SepaPain008Validator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
+#[UsesClass(\OCA\Shillinq\Validation\IbanValidator::class)]
 class SepaPain008GeneratorTest extends TestCase {
 
 	private const CREDITOR = [

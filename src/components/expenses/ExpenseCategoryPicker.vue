@@ -9,7 +9,7 @@
 
  Uses NcSelect with an explicit `input-label` (hydra-gate-nc-input-labels).
 
- @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
+ @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.1
 -->
 <template>
 	<NcSelect
@@ -61,7 +61,7 @@ export default {
 		 * The active categories of the administration as options.
 		 *
 		 * @return {Array<object>} The options.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.1
 		 */
 		options() {
 			return pickableCategories(this.categories, this.administrationId).map(
@@ -92,7 +92,7 @@ export default {
 		 *
 		 * @param {object} category An ExpenseCategory record.
 		 * @return {string} The text.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.1
 		 */
 		formatDisplay(category) {
 			const name = categoryName(category, getLanguage())
@@ -105,7 +105,7 @@ export default {
 		 * The translated text shown when the categories cannot be loaded.
 		 *
 		 * @return {string} The text.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.1
 		 */
 		loadFailedText() {
 			return this.t('shillinq', 'Failed to load expense categories.')
@@ -115,7 +115,7 @@ export default {
 		 * Load the administration's active categories.
 		 *
 		 * @return {Promise<void>} Resolves when loaded.
-		 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-20-expenses-category-mapping/tasks.md#task-2.1
 		 */
 		async fetchCategories() {
 			const params = { _limit: 500, active: true }

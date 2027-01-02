@@ -21,7 +21,7 @@ Partner website  ──(Bearer API key)──▶  Shillinq widget API  ──▶
                                                                        Appointment
 ```
 
-- **Read endpoints** (`services`, `slots`) return only safe-public fields — name,
+- **Read endpoints** (`services`, `slots`) return only safe-public fields. Name,
   duration, optional price, and available times. No customer data is ever returned.
 - **Write endpoint** (`appointments`) accepts customer name, email, phone, and
   notes; these are write-only and never echoed back.
@@ -32,7 +32,7 @@ Partner website  ──(Bearer API key)──▶  Shillinq widget API  ──▶
 
 An administrator opens **Settings → Widget API keys** in Shillinq, enters the
 business identifier, and clicks **Generate key**. The plaintext key is shown
-once and never re-readable — copy it immediately. Keys can be rotated (the
+once and never re-readable. Copy it immediately. Keys can be rotated (the
 previous key keeps working for a 7-day grace window) or revoked instantly.
 
 ## 2. Embed methods

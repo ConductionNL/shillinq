@@ -8,9 +8,9 @@ sidebar_position: 3
 Once a calendar exists you can browse it in the **Verkoop →
 Boekingenkalender** view. The calendar grid supports three views:
 
-- **Month** — one cell per day. Useful for an at-a-glance overview.
-- **Week** — seven columns by 24 hours, one cell per hour.
-- **Day** — vertical 24-hour view for a single day.
+- **Month**: one cell per day. Useful for an at-a-glance overview.
+- **Week**: seven columns by 24 hours, one cell per hour.
+- **Day**: vertical 24-hour view for a single day.
 
 Switch views with the buttons in the calendar header.
 
@@ -27,16 +27,16 @@ the times freely; the form enforces the rules described below.
 | Title | Free text, max 255 characters. Shown in the calendar cell. |
 | Start time | UTC datetime. The form uses the browser's `datetime-local` widget. |
 | End time | Must be strictly after the start, and the duration must be ≥15 minutes. |
-| Attendee | Free text (or a Nextcloud contact name) — max 255 characters. |
+| Attendee | Free text (or a Nextcloud contact name). Max 255 characters. |
 | Status | `pending` (default) or `confirmed`. |
 
 ### Status: pending vs confirmed
 
-- **Pending** — the booking is recorded but flagged as unconfirmed. The
+- **Pending**: the booking is recorded but flagged as unconfirmed. The
   calendar UI highlights it in red so an operator can review it. Pending
   bookings do not block the slot; the conflict check will report them as
   overlaps until they are either confirmed or cancelled.
-- **Confirmed** — the booking is live and blocks the slot. Any future
+- **Confirmed**: the booking is live and blocks the slot. Any future
   booking that overlaps a confirmed window will hit the 409 Conflict
   branch (see [Conflict resolution](./conflict-resolution.md)).
 
@@ -81,4 +81,4 @@ curl -u admin:secret \
 
 A successful POST returns HTTP 201 with the saved booking payload. A
 conflicting POST returns HTTP 409 with the list of overlapping bookings
-— see [Conflict resolution](./conflict-resolution.md).
+see [Conflict resolution](./conflict-resolution.md).

@@ -90,6 +90,7 @@ december-dip), bekende vakantieperioden, en ingeplande opdrachten.
 - **WHEN** prognose wordt berekend
 - **THEN** moet die periode op 0 uren staan
 - **AND** moet kansBehaaldNorm dienovereenkomstig dalen
+@e2e exclude partly covered by tests/Unit/Service/HoursForecastServiceTest.php::testFullMonthVakantieZeroes (phpunit: a vacation over all of August puts August on 0 hours) and tests/Unit/Service/UrenPrognoseHolidayMonthsTest.php::testHolidayMonths (phpunit: a range that starts or ends inside a month is read as a partial month). tests/Unit/Service/UrenPrognosePlannedHolidayTest.php::testPlannedHolidayLowersForecastAndChanceOfNorm (phpunit) runs this scenario's own range, 15 July to 9 August: July and August are halved, September is untouched, the year falls under 1225 hours and kansBehaaldNorm drops with it. That a partial month is cut down to the exact days that remain, rather than halved, is not built, so it is not asserted.
 
 #### Scenario: Prognose past seizoenscorrectie toe
 
@@ -111,8 +112,11 @@ handelingsperspectieven.
 
 - **GIVEN** per 30 september lopende uren 916, prognose 1180
 - **WHEN** Q3-end-batch draait
-- **THEN** moet een alert "PROGNOSE_RISICO_DROP" worden gegenereerd
+- **THEN** moet een alert van het type `FORECAST_RISK_DROP` worden gegenereerd, naast de informatieve `QUARTER_END`-alert
 - **AND** moet handelingsperspectief minimaal 3 concrete acties bevatten
+@e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testQ3EndWithForecastShortfallRaisesAlertWithActions (phpunit: 30 September is a quarter end, and 916 hours with a 1180 forecast build a `QUARTER_END` alert with its deficit and at least three actions). The alert type is `QUARTER_END`, not the `PROGNOSE_RISICO_DROP` of this scenario, and the batch that runs at quarter end is not driven.
+
+@e2e exclude a quarter-end batch rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testQuarterBatchRaisesForecastRiskDropWhenUnderNorm), tests/Unit/Service/HoursQuarterAlertRunTest.php (testAQuarterEndUnderTheNormSavesBothAlertsOnce: the daily job's run saves both alerts on 30 September and no duplicates on a second run; testAQuarterEndAtTheNormSavesOnlyTheQuarterEndAlert; testADayThatIsNotAQuarterEndSavesNothing) and tests/Unit/BackgroundJob/HoursQuarterAlertJobTest.php (phpunit)
 
 #### Scenario: Omslagalert bij ziekte
 
@@ -120,6 +124,11 @@ handelingsperspectieven.
 - **WHEN** prognose wordt herberekend
 - **THEN** moet bij omslag naar RISICO direct een alert worden gegenereerd
 - **AND** moet de alert verwijzen naar de ziekteperiode als oorzaak
+@e2e exclude partly covered by tests/Unit/Service/UrenAlertServiceTest.php::testOmslagToKritiek (phpunit: a switch to a higher severity builds an alert of urgency `CRITICAL` whose cause names the old and the new status and which carries at least three actions). That the cause names the sick period, and the switch to RISICO that the scenario describes, are not asserted.
+
+A sick day is a day registration with category `SICK`: it adds no hours, and saving it recalculates the forecast of its year.
+
+@e2e exclude an alert rule with no screen of its own; proven by tests/Unit/Service/HoursAlertServiceTest.php (testSwitchAlertNamesTheSickPeriod), tests/Unit/Service/HoursForecastRecalculationTest.php and tests/Unit/Listener/SickDayForecastListenerTest.php (phpunit)
 
 ### Requirement: REQ-URC-004 Categorisatie en wegingsregels
 
@@ -159,6 +168,9 @@ in het urencriterium, zonder dat ze tweemaal handmatig moeten worden geregistree
 - **WHEN** urencriterium-tally draait
 - **THEN** moeten die 320 uur automatisch meetellen in de BILLABLE_KLANTWERK + R_AND_D categorie
 - **AND** mag geen dubbele telling plaatsvinden met time-tracking
+@e2e exclude not built: only the category R_AND_D_WBSO exists (register.d/20-zzp-urencriterium-tracker.json, its code list pinned by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testInitialisatieReguliereOndernemerSets1225AndStandardCategories); nothing reads the WBSO administration into the tally, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-006 Verlaagd urencriterium bij arbeidsongeschiktheid
 
@@ -205,6 +217,9 @@ geacht wordt te hebben doorgewerkt tijdens 16 weken zwangerschapsverlof (Wet ZEZ
 - **AND** ondernemer kreeg ZEZ-uitkering (Zelfstandig en Zwanger)
 - **WHEN** urencriterium-tally draait
 - **THEN** moeten 16 weken * gemiddeld weekuren (op basis voorgaand jaar) worden toegevoegd als "FICTIE_ZEZ"
+@e2e exclude not built: only the category FICTION_ZEZ exists (pinned by tests/Unit/Scenario/ZzpUrencriteriumTrackerScenariosTest.php::testInitialisatieReguliereOndernemerSets1225AndStandardCategories); no code adds the 16 weeks of average hours, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-009 Agenda-import met categorie-AI
 
@@ -219,6 +234,8 @@ worden gecategoriseerd via een lokale classifier (LLM optioneel, MVP: manual con
 - **WHEN** categorie-classifier draait
 - **THEN** moeten "Klantmeeting Acme" → KLANTWERK, "Acquisitiegesprek prospect" → ACQUISITIE, "Cursus PHP" → SCHOLING worden gemarkeerd
 - **AND** moet de gebruiker per item kunnen heroverwegen voordat het definitief in tally landt
+
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it (the seven categories it would classify into are seeded, see testSevenCategoriesSeededWithGrondslag in tests/Unit/Service/ZzpUrencriteriumTrackerFragmentTest.php)
 
 ### Requirement: REQ-URC-010 Audit-vast bewijsdossier
 
@@ -236,11 +253,15 @@ Belastingdienstcontrole doorstaat, met SHA-256-hash en bewaartermijn 7 jaar
 - **AND** moet de SHA-256-hash worden opgeslagen
 - **AND** moet het document terugvindbaar zijn via bewaartermijn-index
 
+@e2e exclude partly covered by tests/Unit/Service/ZzpUrencriteriumTrackerFragmentTest.php::testAnEvidenceDossierKeepsItsHashFormatAndRetentionTerm (phpunit): the evidence record holds the hash, file, format and retention term; nothing generates the PDF or stores the hash yet (UrenEvidence is only declared in the register)
+
 #### Scenario: Bewijsdossier bij controle Belastingdienst
 
 - **GIVEN** de Belastingdienst vraagt bewijs urencriterium 2024
 - **WHEN** gebruiker zoekt op "evidence 2024"
 - **THEN** moet het systeem het bewijsdossier vinden en de SHA-256-hash valideren tegen de oorspronkelijke export
+
+@e2e exclude partly covered by tests/Unit/Service/ZzpUrencriteriumTrackerFragmentTest.php::testAnEvidenceDossierKeepsItsHashFormatAndRetentionTerm (phpunit): the record keeps the hash a control would validate against; the search and the validation are not built
 
 ### Requirement: REQ-URC-011 Integratie met IB-aangifte
 
@@ -256,6 +277,8 @@ worden doorgestuurd naar `bookkeeping-ib-aangifte-zzp`.
 - **THEN** moet IB-aangifte het criterium-bewijs ophalen via API
 - **AND** moet zelfstandigenaftrek automatisch worden toegekend
 
+@e2e exclude partly covered by tests/Unit/Service/ZzpUrencriteriumTrackerFragmentTest.php::testTheIbAangifteDeductionPointsAtTheTrackerEvidence (phpunit): the deduction record carries the evidence reference, the permitted flag and the 1225 threshold; fetching the tracker's figure through an API and granting the deduction automatically are not asserted
+
 ### Requirement: REQ-URC-012 Meerderejaarsoverzicht voor ZZP-strategie
 
 The system SHALL satisfy this requirement: REQ-URC-012 Meerderejaarsoverzicht voor ZZP-strategie.
@@ -269,6 +292,8 @@ ondernemers patronen herkennen en hun ZZP-strategie kunnen bijsturen.
 - **WHEN** "Trend uren" wordt geopend
 - **THEN** moet een grafiek 2021-2026 verschijnen met gerealiseerde uren per jaar
 - **AND** moeten jaren waarin urencriterium niet werd behaald, gemarkeerd worden met rode flag
+
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
 
 ### Requirement: REQ-URC-013 Pre-fill bron-suggesties met automatische detectie
 
@@ -286,12 +311,16 @@ ondernemers niet handmatig backfillen.
 - **THEN** moet een suggestie verschijnen "Lijkt op 1-2 uur acquisitietijd 18 mei (14 mails, 6 prospects)"
 - **AND** moet de gebruiker met één klik kunnen accepteren of weigeren
 
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
+
 #### Scenario: Factuur impliceert klantwerk-uren
 
 - **GIVEN** factuur week 22 toont 12 uur klantwerk voor Acme
 - **AND** time-tracking toont slechts 8 uur op die opdracht
 - **WHEN** reconciliatie-check draait
 - **THEN** moet flag verschijnen "Factuur impliceert 4 uur meer dan geregistreerd — controleren"
+
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
 
 ### Requirement: REQ-URC-014 Multi-onderneming consolidatie
 
@@ -307,6 +336,9 @@ conform fiscale regel dat uren-criterium per onderneming geldt.
 - **WHEN** urencriterium-toets draait
 - **THEN** moet per onderneming worden getoetst — beide individueel onder 1225
 - **AND** moet het systeem waarschuwen "Geen onderneming voldoet aan 1225-norm; zelfstandigenaftrek niet toegestaan"
+@e2e exclude not built: the tally and the Loondienst check work on one purposeNorm per year, and no code tests several businesses individually or writes this warning, so there is no behaviour to test or screen to drive yet (story shillinq#4734)
+
+@e2e exclude a tally calculation with no screen of its own; proven by tests/Unit/Service/HoursCriterionAdjustmentsTest.php (phpunit)
 
 ### Requirement: REQ-URC-015 Real-time tracking via Toggl/Harvest-integratie (Future T3)
 
@@ -321,6 +353,8 @@ Het systeem moet via OAuth integratie ondersteunen met populaire tijdregistratie
 - **WHEN** nieuwe time-entry "Klant Acme — backend dev — 1h 23m" in Toggl wordt geboekt
 - **THEN** moet die binnen 60 seconden via webhook in shillinq UrenRegistratie verschijnen
 - **AND** moet automatisch worden gecategoriseerd als BILLABLE_KLANTWERK
+
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
 
 ### Requirement: REQ-URC-016 Audit-modus voor Belastingdienst-controleur
 
@@ -337,12 +371,16 @@ voor een opgegeven periode, met volledige access-log.
 - **THEN** moet de inspecteur via een unieke URL alle 2024 registraties + categorisatie + bron-referenties + bewijsdossiers zien
 - **AND** moet elke pagina-view in access-log worden vastgelegd
 
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
+
 #### Scenario: Token-revocatie
 
 - **GIVEN** inspecteur-token is verleend, ondernemer wil herroepen
 - **WHEN** "Token revoceren" wordt geklikt
 - **THEN** moet de URL onmiddellijk ongeldig worden
 - **AND** moet de inspecteur via mail een revocatie-bevestiging ontvangen
+
+@e2e exclude not built: searched lib/ and src/ on 27 Dec 2026 and found no code for it, so the scenario waits for a story that builds it
 
 ### Requirement: REQ-URC-017 Backfill met bewijsplafond
 

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-21
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ namespace OCA\Shillinq\Service\Sms;
 /**
  * Side-effect-free eligibility gate for SMS reminder dispatch.
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-21
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-21
  */
 final class SmsOptOutPolicy {
 	/**
@@ -48,7 +48,7 @@ final class SmsOptOutPolicy {
 	 *
 	 * @return bool True when dispatch is permitted.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-21
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-21
 	 */
 	public function isSendAllowed(array $channel, array $recipient): bool {
 		$status = ($channel['status'] ?? '');
@@ -75,7 +75,7 @@ final class SmsOptOutPolicy {
 	 *
 	 * @return string|null Skip reason, or null when sending is allowed.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-32
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-32
 	 */
 	public function skipReason(array $channel, array $recipient): ?string {
 		if (($channel['status'] ?? '') !== 'active') {

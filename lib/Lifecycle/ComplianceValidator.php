@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\Support\ReadsRegisterSlug;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -53,7 +53,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  */
 class ComplianceValidator {
 
-	use ReadsRegisterSlug;
 	/**
 	 * Construct ComplianceValidator with lazy-loaded ObjectService.
 	 *
@@ -108,6 +107,56 @@ class ComplianceValidator {
 	}//end isCompliant()
 
 	/**
+	 * The per-rule outcome of every active rule for the account, for the compliance report.
+	 *
+	 * @param array<string, mixed> $account     TreasuryAccount object array.
+	 * @param string               $evaluatedAt When the rules were evaluated (ISO 8601).
+	 *
+	 * @return list<array<string, mixed>> One entry per rule: ruleNumber, ruleType, severity, status (pass|fail), evaluatedAt.
+	 *
+	 * @spec openspec/specs/bookkeeping-schatkistbankieren/spec.md
+	 */
+	public function criteriaResults(array $account, string $evaluatedAt): array {
+		$results = [];
+		foreach ($this->activeRules(administrationId: ($account['administrationId'] ?? '')) as $rule) {
+			$passed    = $this->evaluateRule(rule: $rule, account: $account);
+			$outcome   = ['status' => self::statusOf(passed: $passed), 'evaluatedAt' => $evaluatedAt];
+			$results[] = (self::summaryOf(rule: $rule) + $outcome);
+		}
+
+		return $results;
+	}//end criteriaResults()
+
+	/**
+	 * The identity of a rule as the report lists it.
+	 *
+	 * @param array<string, mixed> $rule The BankingRule.
+	 *
+	 * @return array<string, mixed> Its ruleNumber, ruleType and severity (blocking when undeclared).
+	 */
+	private static function summaryOf(array $rule): array {
+		return [
+			'ruleNumber' => ($rule['ruleNumber'] ?? 'unknown'),
+			'ruleType' => ($rule['ruleType'] ?? 'unknown'),
+			'severity' => ($rule['severity'] ?? 'blocking'),
+		];
+	}//end summaryOf()
+
+	/**
+	 * The report word for a rule outcome.
+	 *
+	 * @param bool $passed Whether the rule passed.
+	 *
+	 * @return string pass or fail.
+	 */
+	private static function statusOf(bool $passed): string {
+		return match ($passed) {
+			true => 'pass',
+			default => 'fail',
+		};
+	}//end statusOf()
+
+	/**
 	 * The active BankingRule records of the administration.
 	 *
 	 * @param mixed $administrationId The administration id.
@@ -115,18 +164,42 @@ class ComplianceValidator {
 	 * @return array<int, mixed> The rules.
 	 */
 	private function activeRules(mixed $administrationId): array {
-		return $this->objectService
-			->setRegister($this->getRegisterSlug())
-			->setSchema('BankingRule')
-			->findAll(
-				[
-					'filters' => [
-						'isActive' => true,
-						'administrationId' => $administrationId,
-					],
-				]
-			);
+		return array_map(
+			callback: static fn (mixed $rule): mixed => self::rowOf(row: $rule),
+			array: $this->findActiveRules(administrationId: $administrationId)
+		);
 	}//end activeRules()
+
+	/**
+	 * The active BankingRule rows of the administration, as OpenRegister answers them.
+	 *
+	 * @param mixed $administrationId The administration id.
+	 *
+	 * @return array<int, mixed> The rows (entities).
+	 */
+	private function findActiveRules(mixed $administrationId): array {
+		$filters = ['isActive' => true, 'administrationId' => $administrationId];
+
+		return $this->objectService
+			->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
+			->setSchema('BankingRule')
+			->findAll(['filters' => $filters]);
+	}//end findActiveRules()
+
+	/**
+	 * A found object as its payload array: OpenRegister answers entities, the rules read arrays.
+	 *
+	 * @param mixed $row An array row or an ObjectEntity.
+	 *
+	 * @return mixed The entity's payload array; any other row unchanged.
+	 */
+	private static function rowOf(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return (array)$row->jsonSerialize();
+		}
+
+		return $row;
+	}//end rowOf()
 
 	/**
 	 * Whether every blocking rule passes; no rules at all permits the
@@ -374,7 +447,7 @@ class ComplianceValidator {
 	private function lookupSiblings(array $account, array $context): array|null {
 		try {
 			$siblings = $this->objectService
-				->setRegister($this->getRegisterSlug())
+				->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
 				->setSchema('TreasuryAccount')
 				->findAll(['filters' => ['administrationId' => $account['administrationId'], 'iban' => $account['iban']]]);
 		} catch (\Throwable $e) {
@@ -385,7 +458,7 @@ class ComplianceValidator {
 			return null;
 		}
 
-		return $siblings;
+		return array_map(callback: static fn (mixed $sibling): mixed => self::rowOf(row: $sibling), array: $siblings);
 	}//end lookupSiblings()
 
 	/**

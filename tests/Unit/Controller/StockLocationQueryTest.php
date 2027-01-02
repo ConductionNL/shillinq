@@ -16,8 +16,6 @@
  *
  * @spec openspec/specs/inventory-stock-movement-ledger/spec.md
  *
- * @covers \OCA\Shillinq\Controller\StockLocationQuery
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -28,8 +26,10 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\StockLocationQuery;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Controller\StockLocationQuery::class)]
 final class StockLocationQueryTest extends TestCase {
 	private function query(array $params): StockLocationQuery {
 		$request = $this->createMock(IRequest::class);

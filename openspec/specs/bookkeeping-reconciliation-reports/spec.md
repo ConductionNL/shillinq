@@ -53,6 +53,7 @@ financial control artifact).
   statement line (UUID `line-bank-0042`)
 - **THEN** a `ReconciliationMatch` MUST record both UUIDs with
   `matchAlgorithm: "exact"` and `confidenceScore: 1.0`.
+- @e2e exclude covered in part by tests/Unit/Listener/ReconciliationMatchOutcomeTest.php::testAnAutomaticMatchIsRecordedAsExactWithBothIds (phpunit: a confirmed automatic match is stamped `matchAlgorithm: "exact"` with score 1.0 and carries the GL transaction id and the bank line id; with the algorithm changed it fails). Not covered: the open `BankReconciliation` session for the account and date, which needs OpenRegister
 
 ### REQ-REC-002: Statement balance verification SHALL be a precondition on `draft → in-progress` transition
 
@@ -140,6 +141,8 @@ the operator MUST classify the unmatched item as one of:
 Each classification MUST include an audit-trailed reason text (operator-supplied).
 
 #### Scenario: Unmatched bank line classified as timing
+@e2e exclude covered in part by tests/Unit/Service/ReconciliationResolutionServiceTest.php::testResolveMatchesReadsEachReconciliationOnTheServer (phpunit: resolving matches as `timing` stores the status and the reason on each match). Not covered: the EUR 500 bank line and that the match is then left out of the unmatched totals
+
 
 - **GIVEN** a bank statement line for €500 with no GL match
 - **WHEN** the operator classifies it as `timing` with reason
@@ -157,6 +160,8 @@ Each classification MUST include an audit-trailed reason text (operator-supplied
 - **THEN** a `ReconciliationMatch` MUST record both UUIDs with
   `matchAlgorithm: "manual"`, `confidenceScore: 1.0`, and
   `manualOverride: true`.
+
+@e2e exclude covered in part by tests/Unit/Service/Bank/ManualMatchServiceTest.php::testAManualMatchRecordsBothSidesAsAManualOverride (phpunit: the match holds the bank line and the GL transaction, `matchAlgorithm: "manual"` and `manualOverride: true`). Not asserted: `confidenceScore: 1.0`, which the match does not carry (it has a `confidence` of `manual`)
 
 ### REQ-REC-005: `ReconciliationMatch` SHALL record automatic and manual matches
 
@@ -184,6 +189,9 @@ Each classification MUST include an audit-trailed reason text (operator-supplied
 - **WHEN** the match event is received by T4
 - **THEN** a `ReconciliationMatch` MUST be recorded with `matchAlgorithm: "exact"`,
   `confidenceScore: 1.0`, and `manualOverride: false`.
+- @e2e exclude covered by tests/Unit/Listener/ReconciliationMatchOutcomeTest.php::testAnAutomaticMatchIsRecordedAsExactWithBothIds (phpunit: the stamp is `exact`, score 1.0 and `manualOverride: false`; the manual counterpart is testAManualConfirmationIsRecordedAsAManualOverride)
+
+@e2e exclude covered in part by tests/Unit/Listener/ReconciliationMatchT4StampTest.php::testAnAutomaticMatchIsStampedExactWithItsScoreAndSession (phpunit: a confirmed automatic match is stamped `matchAlgorithm: "exact"` with its score in `confidenceScoreT4`). Not asserted: the score is kept as `confidenceScoreT4`, not `confidenceScore`, and `manualOverride: false` is set by ManualMatchService, not this listener
 
 ### REQ-REC-006: Reconciliation closure SHALL require operator verification of all unmatched items
 
@@ -201,6 +209,8 @@ The system MUST surface a summary:
 The operator MUST provide a sign-off comment before closing.
 
 #### Scenario: Verification requires unmatched-item review
+@e2e exclude covered in part by tests/Unit/Guard/BankReconciliationGuardGoldenTest.php::testUnresolvedMatchRefused (phpunit: a reconciliation with unresolved matches is refused at approval and nothing is written). Not covered: the Matched / Unmatched / Variance summary line and the sign-off comment, which no guard checks
+
 
 - **GIVEN** a reconciliation with 3 matched items, 1 unmatched GL line,
   and 2 unmatched bank lines
@@ -253,6 +263,7 @@ NO `VarianceReportService.php`. Same ADR-031 anti-pattern prohibition as AR/AP.
 - **WHEN** scanned for `lib/Service/*Variance*.php`,
   `lib/Service/*Report*.php`
 - **THEN** no such files SHALL exist (other than any unrelated report services).
+- @e2e exclude covered by NoAppLocalAuditOrVarianceCodeTest::testNoVarianceReportServiceExists (phpunit): no `lib/Service/*Variance*.php` file exists; the other report services in lib/Service are unrelated to reconciliation
 
 #### Scenario: Variance aggregation excludes open reconciliations
 
@@ -341,6 +352,8 @@ T4 does not compute matches; T2 does. T4 records outcomes.
 - **THEN** T4 MUST create a `ReconciliationMatch` record with both UUIDs
   and `matchAlgorithm: "exact"` within 1 second of the event.
 
+@e2e exclude covered in part by tests/Unit/Listener/ReconciliationMatchT4StampTest.php::testAnAutomaticMatchIsStampedExactWithItsScoreAndSession (phpunit: the confirmed match is saved with both UUIDs' links and `matchAlgorithm: "exact"`; the listener stamps the T2 record in place rather than creating a second one). Not asserted: the 1 second bound
+
 ### Requirement: The unmatched items bulk actions reach the shillinq endpoint (REQ-BMM-004)
 
 The bulk actions on the unmatched items page SHALL ask for one reason and
@@ -351,6 +364,8 @@ saved and the rest of each item is kept.
 
 
 #### Scenario: A controller classifies three items as timing
+@e2e exclude covered in part by tests/Unit/Service/ReconciliationResolutionServiceTest.php::testResolveMatchesReadsEachReconciliationOnTheServer (phpunit: a bulk resolve with the reason Betaling onderweg sets timing and that reason on every match it can apply, across reconciliations, and reports the ones it cannot). Not covered: the page, where the items disappear and show on the reconciliation detail
+
 
 - GIVEN a controller on the unmatched items page with three items of one open reconciliation selected
 - WHEN they choose Classify as timing with the reason Betaling onderweg

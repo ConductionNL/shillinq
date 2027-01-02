@@ -29,6 +29,8 @@ use OCA\Shillinq\Service\Bank\InvoiceSettlementService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,12 +38,11 @@ use RuntimeException;
 /**
  * REQ-SDD-013: a succeeded collection pays its invoice through the real
  * settlement service; a rejected one keeps it open with the reason code.
- *
- * @covers \OCA\Shillinq\Lifecycle\Action\SettleDirectDebitCollectionAction
- * @covers \OCA\Shillinq\Lifecycle\Action\RecordDirectDebitRejectAction
- * @uses   \OCA\Shillinq\Service\Bank\InvoiceSettlementService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\SettleDirectDebitCollectionAction::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\RecordDirectDebitRejectAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\Bank\InvoiceSettlementService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class DirectDebitCollectionOutcomeActionsTest extends TestCase {
 
 	/**
@@ -78,7 +79,7 @@ class DirectDebitCollectionOutcomeActionsTest extends TestCase {
 				$this->ran[] = [$objectId, $action];
 			}
 		);
-		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
+		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 
 		return new SettleDirectDebitCollectionAction(
 			settlement: new InvoiceSettlementService(

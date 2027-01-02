@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "bookkeeping-programmabegroting",
     "adr": "ADR-037 modular register fragment — never edit shillinq_register.json",
-    "description": "Tier 2: BBV programmabegroting & meerjarenraming. Adds ten registers (Programmabegroting, BudgetProgramma, BudgetTaakveld, Indicator, Investering, Reserve, Voorziening, Paragraaf, Meerjarenraming, Begrotingswijziging) that operationalise the complete Dutch municipal/provincial/waterschap begrotingsproces (opstellen → behandeling → vaststelling → wijzigingen → exports) per the Besluit begroting en verantwoording. The Programmabegroting carries a declarative x-openregister-lifecycle (draft → in-behandeling → vastgesteld → superseded) whose behandel- and vaststellings-transitions are gated by OCA\\Shillinq\\Lifecycle\\ProgrammabegrotingGuard (ADR-031 exception path: cross-schema paragraaf/meerjarenraming aggregation is not yet expressible in the declarative requires clause). The Begrotingswijziging carries a draft → vastgesteld lifecycle gated by OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard (raadsbesluit FK required). Computations (sluitend-criterium struktureel/reëel flags, toezichtRegime, Programma roll-up from child Taakvelden, Investering kapitaallastenschedule, Begrotingswijziging delta stacking, iv3/EMU/JSON exports) are pure integer-cent PHP calculators in OCA\\Shillinq\\Service, tested in isolation; the x-openregister-aggregations blocks document the equivalent declarative shape. Seed objects provide a worked gemeente example (Programmabegroting 2027 with two Programma's, their Taakvelden, paragrafen, meerjarenraming and one begrotingswijziging) per design.md."
+    "description": "Tier 2: BBV programmabegroting & meerjarenraming. Adds ten registers (Programmabegroting, BudgetProgramme, BudgetTaskField, Indicator, Investering, Reserve, Voorziening, Paragraaf, Meerjarenraming, Begrotingswijziging) that operationalise the complete Dutch municipal/provincial/waterschap begrotingsproces (opstellen → behandeling → vaststelling → wijzigingen → exports) per the Besluit begroting en verantwoording. The Programmabegroting carries a declarative x-openregister-lifecycle (draft → in-behandeling → vastgesteld → superseded) whose behandel- and vaststellings-transitions are gated by OCA\\Shillinq\\Lifecycle\\ProgrammabegrotingGuard (ADR-031 exception path: cross-schema paragraaf/meerjarenraming aggregation is not yet expressible in the declarative requires clause). The Begrotingswijziging carries a draft → vastgesteld lifecycle gated by OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard (raadsbesluit FK required). Computations (sluitend-criterium struktureel/reëel flags, toezichtRegime, Programma roll-up from child Taakvelden, Investering kapitaallastenschedule, Begrotingswijziging delta stacking, iv3/EMU/JSON exports) are pure integer-cent PHP calculators in OCA\\Shillinq\\Service, tested in isolation; the x-openregister-aggregations blocks document the equivalent declarative shape. Seed objects provide a worked gemeente example (Programmabegroting 2027 with two Programma's, their Taakvelden, paragrafen, meerjarenraming and one begrotingswijziging) per design.md."
   },
   "components": {
     "schemas": {
@@ -229,12 +229,12 @@
           ]
         }
       },
-      "BudgetProgramma": {
-        "slug": "BudgetProgramma",
+      "BudgetProgramme": {
+        "slug": "BudgetProgramme",
         "icon": "ViewDashboardOutline",
         "version": "0.2.0",
         "title": "Budget programme",
-        "description": "Locally-chosen political budget structure (REQ-002). batenTotaal / lastenTotaal / saldoVoorMutaties / saldoNaMutaties are roll-up sums computed by ProgrammaAggregator from the child Taakvelden (no rounding drift, design D1). Named BudgetProgramma, not Programma: the Programma schema is the BBV reference record from the legacy register, a different record (ConductionNL/shillinq#4373).",
+        "description": "Locally-chosen political budget structure (REQ-002). batenTotaal / lastenTotaal / saldoVoorMutaties / saldoNaMutaties are roll-up sums computed by ProgrammaAggregator from the child Taakvelden (no rounding drift, design D1). Named BudgetProgramme, not Programma: the Programma schema is the BBV reference record from the legacy register, a different record (ConductionNL/shillinq#4373).",
         "x-schema-org": "schema:Plan",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
         "type": "object",
@@ -322,16 +322,16 @@
         },
         "x-openregister-aggregations": {
           "programmaRollup": {
-            "description": "Declarative shape of the Programma roll-up ProgrammaAggregator computes (REQ-002, design D1). Sums child BudgetTaakveld.revenue and BudgetTaakveld.expenses (in integer cents to avoid drift), derives saldoVoorMutaties = batenTotaal - lastenTotaal and saldoNaMutaties = saldoVoorMutaties + mutatiesReserves.",
+            "description": "Declarative shape of the Programma roll-up ProgrammaAggregator computes (REQ-002, design D1). Sums child BudgetTaskField.revenue and BudgetTaskField.expenses (in integer cents to avoid drift), derives saldoVoorMutaties = batenTotaal - lastenTotaal and saldoNaMutaties = saldoVoorMutaties + mutatiesReserves.",
             "filter": {},
             "operations": {
               "revenueTotal": {
-                "field": "BudgetTaakveld.revenue",
+                "field": "BudgetTaskField.revenue",
                 "operation": "sum",
                 "target": "revenueTotal"
               },
               "expensesTotal": {
-                "field": "BudgetTaakveld.expenses",
+                "field": "BudgetTaskField.expenses",
                 "operation": "sum",
                 "target": "expensesTotal"
               },
@@ -346,7 +346,7 @@
                 "target": "balanceAfterMovements"
               }
             },
-            "from": "BudgetTaakveld",
+            "from": "BudgetTaskField",
             "groupBy": [
               "programmeId"
             ]
@@ -366,15 +366,15 @@
         },
         "x-openregister-audit-trail": {
           "enabled": true,
-          "description": "Every create, update and delete of a BudgetProgramma is written to OpenRegister's immutable audit trail with actor and timestamp."
+          "description": "Every create, update and delete of a BudgetProgramme is written to OpenRegister's immutable audit trail with actor and timestamp."
         }
       },
-      "BudgetTaakveld": {
-        "slug": "BudgetTaakveld",
+      "BudgetTaskField": {
+        "slug": "BudgetTaskField",
         "icon": "TagOutline",
         "version": "0.2.0",
         "title": "Budget task field",
-        "description": "BBV-mandated field indeling (REQ-003). taakveldCode must match the BBVTaakveldCatalogus from bookkeeping-bbv-compliance; a taakveldCode must not span multiple programma's within one begroting (uniqueness on begrotingId + taakveldCode). Named BudgetTaakveld, not Taakveld: the Taakveld schema is the BBV reference record from the legacy register, a different record (ConductionNL/shillinq#4373).",
+        "description": "BBV-mandated field indeling (REQ-003). taakveldCode must match the BBVTaakveldCatalogus from bookkeeping-bbv-compliance; a taakveldCode must not span multiple programma's within one begroting (uniqueness on begrotingId + taakveldCode). Named BudgetTaskField, not Taakveld: the Taakveld schema is the BBV reference record from the legacy register, a different record (ConductionNL/shillinq#4373).",
         "x-schema-org": "schema:DefinedTerm",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
         "type": "object",
@@ -447,7 +447,7 @@
         },
         "x-openregister-audit-trail": {
           "enabled": true,
-          "description": "Every create, update and delete of a BudgetTaakveld is written to OpenRegister's immutable audit trail with actor and timestamp."
+          "description": "Every create, update and delete of a BudgetTaskField is written to OpenRegister's immutable audit trail with actor and timestamp."
         }
       },
       "Indicator": {
@@ -652,11 +652,11 @@
           ]
         }
       },
-      "Reserve": {
-        "slug": "Reserve",
+      "BudgetReserve": {
+        "slug": "BudgetReserve",
         "icon": "PiggyBankOutline",
         "version": "0.1.0",
-        "title": "Reserve",
+        "title": "Budget reserve",
         "description": "Reserve balance and mutations per BBV Article 44 (REQ-006). eindsaldo = beginsaldo + toevoegingen - onttrekkingen.",
         "x-schema-org": "schema:MonetaryAmount",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
@@ -733,13 +733,29 @@
             "example": "adm-gov-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a budget reserve is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
-      "Voorziening": {
-        "slug": "Voorziening",
+      "BudgetProvision": {
+        "slug": "BudgetProvision",
         "icon": "ShieldHalfFull",
         "version": "0.1.0",
-        "title": "Voorziening",
+        "title": "Budget provision",
         "description": "Provision balance and mutations per BBV Article 44 (REQ-006). eindsaldo = beginsaldo + dotaties - vrijval - aanwendingen.",
         "x-schema-org": "schema:MonetaryAmount",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
@@ -819,13 +835,29 @@
             "example": "adm-gov-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a budget provision is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
-      "Paragraaf": {
-        "slug": "Paragraaf",
+      "BudgetParagraph": {
+        "slug": "BudgetParagraph",
         "icon": "TextBoxOutline",
         "version": "0.1.0",
-        "title": "Paragraaf",
+        "title": "Budget paragraph",
         "description": "One of the seven mandated BBV paragrafen with narrative and structured kerncijfers (REQ-007). All seven are auto-created on first Programmabegroting draft; narrative must be non-empty before vaststelling.",
         "x-schema-org": "schema:Report",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
@@ -877,6 +909,22 @@
             "example": "adm-gov-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a budget paragraph is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       },
       "Meerjarenraming": {
@@ -999,11 +1047,11 @@
           ]
         }
       },
-      "Begrotingswijziging": {
-        "slug": "Begrotingswijziging",
+      "BudgetAmendment": {
+        "slug": "BudgetAmendment",
         "icon": "FileDocumentEditOutline",
         "version": "0.1.0",
-        "title": "Begrotingswijziging",
+        "title": "Budget amendment",
         "description": "Event-sourced delta amendment to a vastgestelde begroting (REQ-009). Carries a draft → vastgesteld lifecycle gated by BegrotingswijzigingGuard (raadsbesluit FK required). The current stand = vastgestelde basis + Σ(vastgestelde wijzigingen), stacked by BegrotingswijzigingStacker.",
         "x-schema-org": "schema:Action",
         "x-spec": "openspec/changes/bookkeeping-programmabegroting/specs/bookkeeping-programmabegroting/spec.md",
@@ -1113,6 +1161,22 @@
               "requires": "OCA\\Shillinq\\Lifecycle\\BegrotingswijzigingGuard::canVaststellen"
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Budget Amendment is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bbv_controller"
+          ],
+          "read": [
+            "shillinq_bbv_controller",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bbv_controller"
+          ]
         }
       }
     },
@@ -1140,7 +1204,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetProgramma",
+          "schema": "BudgetProgramme",
           "slug": "prog-veiligheid"
         },
         "budgetId": "pb-gem-2027",
@@ -1158,7 +1222,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetProgramma",
+          "schema": "BudgetProgramme",
           "slug": "prog-sociaal"
         },
         "budgetId": "pb-gem-2027",
@@ -1176,7 +1240,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetTaakveld",
+          "schema": "BudgetTaskField",
           "slug": "tv-2027-1.1"
         },
         "budgetId": "pb-gem-2027",
@@ -1190,7 +1254,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetTaakveld",
+          "schema": "BudgetTaskField",
           "slug": "tv-2027-1.2"
         },
         "budgetId": "pb-gem-2027",
@@ -1204,7 +1268,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "BudgetTaakveld",
+          "schema": "BudgetTaskField",
           "slug": "tv-2027-6.1"
         },
         "budgetId": "pb-gem-2027",
@@ -1270,7 +1334,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Reserve",
+          "schema": "BudgetReserve",
           "slug": "res-algemeen"
         },
         "budgetId": "pb-gem-2027",
@@ -1286,7 +1350,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Voorziening",
+          "schema": "BudgetProvision",
           "slug": "vz-onderhoud"
         },
         "budgetId": "pb-gem-2027",
@@ -1302,11 +1366,10 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
+          "schema": "BudgetParagraph",
           "slug": "par-2027-lokaleHeffingen"
         },
         "budgetId": "pb-gem-2027",
-        "financialYear": 2027,
         "type": "lokaleHeffingen",
         "narrative": "De lokale heffingen bestaan uit de OZB, afvalstoffenheffing en rioolheffing. De tarieven stijgen met de nominale ontwikkeling van 2%.",
         "keyFigures": {
@@ -1318,11 +1381,10 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Paragraaf",
+          "schema": "BudgetParagraph",
           "slug": "par-2027-weerstandsvermogen"
         },
         "budgetId": "pb-gem-2027",
-        "financialYear": 2027,
         "type": "weerstandsvermogenRisicobeheersing",
         "narrative": "Het weerstandsvermogen is toereikend: de weerstandsverhouding bedraagt 1,4 (ruim voldoende per IPO-kader).",
         "keyFigures": {
@@ -1370,7 +1432,7 @@
       {
         "@self": {
           "register": "shillinq",
-          "schema": "Begrotingswijziging",
+          "schema": "BudgetAmendment",
           "slug": "bw-2027-w001"
         },
         "budgetId": "pb-gem-2027",

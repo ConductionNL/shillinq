@@ -16,7 +16,7 @@
  * under "Declarative-vs-imperative decision":
  *   The x-openregister-aggregations engine does not yet support cross-schema
  *   filter joins (GLLine → Account.esaClassifier) combined with a dynamic
- *   emuInclusionRule filter from a sibling schema (WaterschapHeffingPosting).
+ *   emuInclusionRule filter from a sibling schema (WaterBoardLevyPosting).
  *   This guard provides the fallback until the engine supports the pattern.
  *
  * @category Lifecycle
@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-shillinq-emu-reporting/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-emu-reporting/tasks.md#task-11
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  * IEEE-754 rounding). Excluded lines are skipped; partial lines contribute
  * at 50% per the 2026 BBV handleiding default.
  *
- * @spec openspec/changes/add-shillinq-emu-reporting/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-emu-reporting/tasks.md#task-11
  */
 class EmuCalculator {
 	/**
@@ -68,7 +68,7 @@ class EmuCalculator {
 	 *
 	 * @return array<string,int> Sector-keyed saldo in euro-cents (e.g. ['S.1313' => 150000]).
 	 *
-	 * @spec openspec/changes/add-shillinq-emu-reporting/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-emu-reporting/tasks.md#task-11
 	 */
 	public function computeQuarterlySaldo(array $glLines, array $params): array {
 		$this->logger->debug('EmuCalculator: quarterly saldo', ['params' => $params, 'lines' => count($glLines)]);
@@ -83,7 +83,7 @@ class EmuCalculator {
 	 *
 	 * @return array<string,int> Sector-keyed saldo in euro-cents.
 	 *
-	 * @spec openspec/changes/add-shillinq-emu-reporting/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-emu-reporting/tasks.md#task-11
 	 */
 	public function computeAnnualSaldo(array $glLines, array $params): array {
 		$this->logger->debug('EmuCalculator: annual saldo', ['params' => $params, 'lines' => count($glLines)]);

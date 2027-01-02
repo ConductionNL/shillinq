@@ -32,20 +32,21 @@ use OCA\Shillinq\Service\Receivables\DirectDebitFileService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-SDD-012: generate writes the validated file onto the batch, or keeps it draft.
- *
- * @covers \OCA\Shillinq\Service\Receivables\DirectDebitFileService
- * @covers \OCA\Shillinq\Lifecycle\Action\GenerateDirectDebitFileAction
- * @uses   \OCA\Shillinq\Receivables\SepaPain008Generator
- * @uses   \OCA\Shillinq\Receivables\SepaPain008Validator
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
- * @uses   \OCA\Shillinq\Validation\IbanValidator
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Receivables\DirectDebitFileService::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\GenerateDirectDebitFileAction::class)]
+#[UsesClass(\OCA\Shillinq\Receivables\SepaPain008Generator::class)]
+#[UsesClass(\OCA\Shillinq\Receivables\SepaPain008Validator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
+#[UsesClass(\OCA\Shillinq\Validation\IbanValidator::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class DirectDebitFileServiceTest extends TestCase {
 
 	private const ADMIN = 'adm-1';
@@ -134,10 +135,9 @@ class DirectDebitFileServiceTest extends TestCase {
 					self::collection(id: 'dc-1', mandate: 'm-1', invoice: 'inv-118', amount: 750.0),
 					self::collection(id: 'dc-other', mandate: 'm-1', invoice: 'inv-118', amount: 99.0, batch: 'b-2'),
 				],
-			],
-			findAllRendersEntities: true
+			]
 		);
-		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
+		$location = $this->createConfiguredMock(type: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 
 		return new DirectDebitFileService(
 			objectService: $store,

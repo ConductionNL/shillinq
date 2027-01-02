@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ namespace OCA\Shillinq\Kernel\Model;
 /**
  * Terminal outcome of a single pipelinq timeline publish.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-08-lifecycle-events/tasks.md
  */
 enum TimelinePublishOutcome: string {
 	// The publish completed with a 2xx response.

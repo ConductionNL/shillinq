@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-11
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Daily ECB FX-rate import for the FxRate register (REQ-MC-003).
  *
- * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-11
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -101,7 +101,7 @@ class FxRateImportJob extends TimedJob {
 	 * @param LoggerInterface $logger Structured logger.
 	 * @param TreasuryRateAdapterInterface $adapter FX-spot adapter port (dormant in default deployment).
 	 *
-	 * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-11
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -121,7 +121,7 @@ class FxRateImportJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+	 * @spec openspec/specs/schema-authorization/spec.md
 	 */
 	protected function run(mixed $argument): void {
 		$this->asSystem(work: function () use ($argument): void {
@@ -139,7 +139,7 @@ class FxRateImportJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-11
 	 */
 	private function runAsJob(mixed $argument): void {
 		$this->logger->info('Shillinq: FxRateImportJob started');

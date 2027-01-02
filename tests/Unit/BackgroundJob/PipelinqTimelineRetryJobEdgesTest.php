@@ -35,6 +35,8 @@ use OCA\Shillinq\Kernel\Model\TimelineEventDto;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,11 +48,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Guards, entry shapes and failing side effects of one retry tick.
- *
- * @covers \OCA\Shillinq\BackgroundJob\PipelinqTimelineRetryJob
- * @uses   \OCA\Shillinq\Kernel\Model\TimelineEventDto
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\PipelinqTimelineRetryJob::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\TimelineEventDto::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class PipelinqTimelineRetryJobEdgesTest extends TestCase {
 
 	private const NOW = '2026-06-07T13:00:00Z';

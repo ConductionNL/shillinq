@@ -7,7 +7,7 @@
  * "Prepare return" (the index's Actions menu) saves a draft return for a
  * quarter; the index then lists it with its period, its balance and its
  * status. The spec's columns `periodEnd`, `state` and
- * `teBetalenOfTeruggave` are shown under the labels Year / # (the period),
+ * `payableOrRefund` are shown under the labels Year / # (the period),
  * Balance and Status.
  *
  * The server prepares past periods only (2020 onwards), so the quarter is one

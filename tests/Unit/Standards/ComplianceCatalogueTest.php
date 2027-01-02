@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards;
 
 use OCA\Shillinq\Standards\ComplianceCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the static, versioned ComplianceCatalogue.
- *
- * @covers \OCA\Shillinq\Standards\ComplianceCatalogue
  */
+#[CoversClass(\OCA\Shillinq\Standards\ComplianceCatalogue::class)]
 class ComplianceCatalogueTest extends TestCase {
 
 	/**

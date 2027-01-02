@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Read-only audit-trail endpoints (ledger + export envelope).
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
  */
 class ThreeWayMatchAuditController extends Controller {
 
@@ -135,7 +135,7 @@ class ThreeWayMatchAuditController extends Controller {
 	 *                      401 anonymous; 404 cross-tenant or missing
 	 *                      invoice; 500 without stack trace.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function ledger(): JSONResponse {
@@ -163,7 +163,7 @@ class ThreeWayMatchAuditController extends Controller {
 	 *                      validation; 401 anonymous; 404 cross-tenant
 	 *                      or missing invoice; 500 without stack trace.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-11-audit-trail-export/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function export(): JSONResponse {

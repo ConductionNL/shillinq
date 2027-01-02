@@ -28,6 +28,7 @@ use OCA\Shillinq\Service\InventoryGlAdjustmentPoster;
 use OCA\Shillinq\Service\NrvWriteDownService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +40,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Rounding, failed posts, blank account config and row normalisation.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\NrvWriteDownService
- * @uses   \OCA\Shillinq\Service\GlAdjustmentPosting
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\NrvWriteDownService::class)]
+#[UsesClass(\OCA\Shillinq\Service\GlAdjustmentPosting::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[UsesClass(ObjectRows::class)]
 final class NrvWriteDownServiceEdgeTest extends TestCase {
 

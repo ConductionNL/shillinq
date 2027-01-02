@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: Sustainability (ESRS & IFRS S1/S2)
-description: Sustainability reporting — the European ESRS under the CSRD and the ISSB's IFRS S1 / S2, with the 2025-2026 EU reform state.
+description: Sustainability reporting. The European ESRS under the CSRD and the ISSB's IFRS S1 / S2, with the 2025-2026 EU reform state.
 ---
 
 # Sustainability & non-financial reporting
@@ -14,7 +14,7 @@ needed when an entity is subject to both.
   (CSRD)**, Directive (EU) 2022/2464, mandates sustainability reporting for
   in-scope EU undertakings. It is operationalised by the **European Sustainability
   Reporting Standards (ESRS)**, drafted by **EFRAG** and adopted as **Commission
-  Delegated Regulation (EU) 2023/2772**. ESRS use **double materiality** — both
+  Delegated Regulation (EU) 2023/2772**. ESRS use **double materiality**. Both
   how sustainability matters affect the entity (financial materiality) *and* the
   entity's own impacts on people and environment (impact materiality).
 - **ISSB → IFRS S1/S2 (global).** The **International Sustainability Standards
@@ -24,7 +24,7 @@ needed when an entity is subject to both.
   and use **single (financial) materiality**. IFRS S2 builds on **TCFD** and uses
   SASB-derived industry metrics.
 
-:::caution The EU framework is mid-reform (state as of June 2026 — verify)
+:::caution The EU framework is mid-reform (state as of June 2026. Verify)
 - **"Stop-the-Clock" Directive (EU) 2025/794** (in force 16 Apr 2025) postponed by
   two years the CSRD application for wave-2 and wave-3 companies.
 - **Omnibus I** simplification was adopted by the Council on 24 Feb 2026 and entered
@@ -42,7 +42,7 @@ Treat scope and timelines as provisional and confirm against EFRAG / EUR-Lex
 before relying on them.
 :::
 
-## ESRS — European Sustainability Reporting Standards
+## ESRS: European Sustainability Reporting Standards
 
 Source: Commission Delegated Regulation (EU) 2023/2772, Annex I. The 12-standard
 architecture (2 cross-cutting + 10 topical) is expected to survive the simplified
@@ -70,13 +70,13 @@ Both effective for annual reporting periods beginning on or after **1 January
 
 | Standard | Title | Scope | Source |
 |---|---|---|---|
-| IFRS S1 | General Requirements for Disclosure of Sustainability-related Financial Information | All sustainability risks & opportunities material to enterprise value; governance, strategy, risk management, metrics & targets | [ifrs.org — S1](https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s1-general-requirements/) |
-| IFRS S2 | Climate-related Disclosures | Climate-specific risks & opportunities; builds on TCFD + SASB industry metrics; used alongside S1 | [ifrs.org — S2](https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s2-climate-related-disclosures/) |
+| IFRS S1 | General Requirements for Disclosure of Sustainability-related Financial Information | All sustainability risks & opportunities material to enterprise value; governance, strategy, risk management, metrics & targets | [ifrs.org. S1](https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s1-general-requirements/) |
+| IFRS S2 | Climate-related Disclosures | Climate-specific risks & opportunities; builds on TCFD + SASB industry metrics; used alongside S1 | [ifrs.org. S2](https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s2-climate-related-disclosures/) |
 
 ## Sources
 
-- [Commission Delegated Regulation (EU) 2023/2772 (ESRS) — EUR-Lex](https://eur-lex.europa.eu/eli/reg_del/2023/2772/oj)
-- [EFRAG — Sustainability Reporting](https://www.efrag.org/en/sustainability-reporting)
-- [IFRS S1 — General Requirements](https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s1-general-requirements/)
-- [IFRS S2 — Climate-related Disclosures](https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s2-climate-related-disclosures/)
-- [Omnibus / Stop-the-Clock — EP Legislative Train](https://www.europarl.europa.eu/legislative-train/package-simplification-business/file-first-omnibus-package-on-sustainability)
+- [Commission Delegated Regulation (EU) 2023/2772 (ESRS). EUR-Lex](https://eur-lex.europa.eu/eli/reg_del/2023/2772/oj)
+- [EFRAG: Sustainability Reporting](https://www.efrag.org/en/sustainability-reporting)
+- [IFRS S1: General Requirements](https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s1-general-requirements/)
+- [IFRS S2: Climate-related Disclosures](https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s2-climate-related-disclosures/)
+- [Omnibus / Stop-the-Clock: EP Legislative Train](https://www.europarl.europa.eu/legislative-train/package-simplification-business/file-first-omnibus-package-on-sustainability)

@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 require_once __DIR__ . '/../Shadow/AppFunctionShadows.php';
 
+use OCA\Shillinq\Tests\Support\DataSets;
 use OCA\Shillinq\Controller\AccountantPortalController;
 use OCA\Shillinq\Controller\AdministrationExportController;
 use OCA\Shillinq\Controller\BankStatementImportController;
@@ -34,6 +35,9 @@ use OCA\Shillinq\Controller\PaymentWebhookReceiver;
 use OCA\Shillinq\Controller\SupplierInvoiceImportController;
 use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -46,19 +50,19 @@ use ZipArchive;
  * body is '', and a missing ZIP extension, temp file or archive is refused
  * (removing the temp file it made).
  *
- * @covers \OCA\Shillinq\Controller\AccountantPortalController
- * @covers \OCA\Shillinq\Controller\AdministrationExportController
- * @covers \OCA\Shillinq\Controller\BankStatementImportController
- * @covers \OCA\Shillinq\Controller\BillingIntakeController
- * @covers \OCA\Shillinq\Controller\ExtractionRequestController
- * @covers \OCA\Shillinq\Controller\InvoiceApiController
- * @covers \OCA\Shillinq\Controller\PaymentRunController
- * @covers \OCA\Shillinq\Controller\PaymentWebhookReceiver
- * @covers \OCA\Shillinq\Controller\SupplierInvoiceImportController
- * @uses   \OCA\Shillinq\Controller\StatementBodyReader
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\AccountantPortalController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\AdministrationExportController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\BankStatementImportController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\BillingIntakeController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\ExtractionRequestController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\InvoiceApiController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\PaymentRunController::class)]
+#[CoversClass(\OCA\Shillinq\Controller\PaymentWebhookReceiver::class)]
+#[CoversClass(\OCA\Shillinq\Controller\SupplierInvoiceImportController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\StatementBodyReader::class)]
 final class ControllerBodyAndZipFaultTest extends TestCase {
 
 	/**
@@ -133,10 +137,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 *
 	 * @param class-string $class The controller class.
 	 *
-	 * @dataProvider bodyControllers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('bodyControllers')]
 	public function testAJsonBodyIsDecoded(string $class): void {
 		FunctionShadow::set('file_get_contents', static fn (string $path): string => $path === 'php://input' ? '{"amount":12,"lines":[1]}' : '');
 		$request = $this->createMock(IRequest::class);
@@ -152,10 +156,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 *
 	 * @param class-string $class The controller class.
 	 *
-	 * @dataProvider bodyControllers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('bodyControllers')]
 	public function testNonArrayParamsGiveAnEmptyBody(string $class): void {
 		$sentinel = ['__not_an_array' => true];
 		FunctionShadow::set('file_get_contents', static fn (string $path): string => '"just text"');
@@ -267,6 +271,24 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	}//end zipHelpers()
 
 	/**
+	 * The first 4 columns of zipHelpers().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function zipHelpersLeading4(): array {
+		return DataSets::leading(sets: self::zipHelpers(), count: 4);
+	}//end zipHelpersLeading4()
+
+	/**
+	 * The first 2 columns of zipHelpers().
+	 *
+	 * @return array<int|string, array<int, mixed>>
+	 */
+	public static function zipHelpersLeading2(): array {
+		return DataSets::leading(sets: self::zipHelpers(), count: 2);
+	}//end zipHelpersLeading2()
+
+	/**
 	 * The target to call a ZIP helper on: the class for the static ones, else an instance.
 	 *
 	 * @param string $class  The controller class.
@@ -288,10 +310,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 * @param string $class    The controller class.
 	 * @param string $tempFile The temp-file helper.
 	 *
-	 * @dataProvider zipHelpers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('zipHelpersLeading2')]
 	public function testAMissingZipExtensionIsRefused(string $class, string $tempFile): void {
 		$probed = [];
 		FunctionShadow::set(
@@ -322,10 +344,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 * @param string $open     The open helper (unused).
 	 * @param string $message  The refusal.
 	 *
-	 * @dataProvider zipHelpers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('zipHelpersLeading4')]
 	public function testAnUnallocatableTempFileIsRefused(string $class, string $tempFile, string $open, string $message): void {
 		FunctionShadow::set('tempnam', static fn (string $dir, string $prefix): false => false);
 
@@ -345,10 +367,10 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 * @param string $tempMsg  The temp-file refusal (unused).
 	 * @param string $message  The refusal.
 	 *
-	 * @dataProvider zipHelpers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('zipHelpers')]
 	public function testAnUnopenableArchiveIsRefusedAndRemoved(
 		string $class,
 		string $tempFile,

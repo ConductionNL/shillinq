@@ -29,6 +29,8 @@ use OCA\Shillinq\Service\Commitment\CommitmentMaterialisationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,12 +38,11 @@ use RuntimeException;
 
 /**
  * Branch tests for CommitmentMaterialisationService.
- *
- * @covers \OCA\Shillinq\Service\Commitment\CommitmentMaterialisationService
- * @uses   \OCA\Shillinq\Service\Commitment\CommitmentSource
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Commitment\CommitmentMaterialisationService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Commitment\CommitmentSource::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class CommitmentMaterialisationBranchesTest extends TestCase {
 

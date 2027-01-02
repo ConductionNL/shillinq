@@ -31,14 +31,13 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\IntegriqCloudEventPublisher;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Shillinq\Service\IntegriqCloudEventPublisher
- */
+#[CoversClass(\OCA\Shillinq\Service\IntegriqCloudEventPublisher::class)]
 final class IntegriqCloudEventPublisherTest extends TestCase {
 
 	private IAppManager&MockObject $apps;

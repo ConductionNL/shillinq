@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ use OCP\IRequest;
 /**
  * The trimmed administration and date range of one projection request.
  *
- * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
  */
 final class RevenueWindow {
 	/**
@@ -77,7 +77,7 @@ final class RevenueWindow {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
 	 */
 	public function wellFormedAdministration(): bool {
 		return preg_match('/^[A-Za-z0-9_.\\-]{1,64}$/', $this->administrationId) === 1;
@@ -90,7 +90,7 @@ final class RevenueWindow {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
 	 */
 	public static function isIsoDate(string $date): bool {
 		return preg_match(self::DATE_PATTERN, $date) === 1;

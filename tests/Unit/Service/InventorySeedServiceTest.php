@@ -24,17 +24,19 @@ use OCA\Shillinq\Service\InventorySeedService;
 use OCA\Shillinq\Service\Seed\SeedImport;
 use OCA\Shillinq\Service\Seed\SeedImporter;
 use OCA\Shillinq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Early returns and dedup keys of the inventory seeders.
- *
- * @covers \OCA\Shillinq\Service\InventorySeedService
- * @uses   \OCA\Shillinq\Service\Seed\SeedImport
- * @uses   \OCA\Shillinq\Service\Seed\SeedMessages
  */
+#[CoversClass(\OCA\Shillinq\Service\InventorySeedService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedImport::class)]
+#[UsesClass(\OCA\Shillinq\Service\Seed\SeedMessages::class)]
 final class InventorySeedServiceTest extends TestCase {
 
 	/**
@@ -115,10 +117,10 @@ final class InventorySeedServiceTest extends TestCase {
 	 * @param string $file The seed file it reads.
 	 * @param string $empty Its nothing-seeded message.
 	 *
-	 * @dataProvider fileSeeders
 	 *
 	 * @return void
 	 */
+	#[DataProvider('fileSeeders')]
 	public function testUnreadableSeedFileReturnsTheImporterError(string $method, string $file, string $empty): void {
 		$error = ['success' => false, 'message' => 'Seed file not found'];
 		$this->importer->expects(self::once())->method('read')
@@ -136,10 +138,10 @@ final class InventorySeedServiceTest extends TestCase {
 	 * @param string $file The seed file it reads.
 	 * @param string $empty Its nothing-seeded message.
 	 *
-	 * @dataProvider fileSeeders
 	 *
 	 * @return void
 	 */
+	#[DataProvider('fileSeeders')]
 	public function testEmptySeedFileSeedsNothing(string $method, string $file, string $empty): void {
 		$this->importer->method('read')->willReturn(['data' => []]);
 		$this->importer->expects(self::never())->method('import');
@@ -167,6 +169,26 @@ final class InventorySeedServiceTest extends TestCase {
 			$match(['productId' => 'p-1', 'warehouse' => 'AMS'])
 		);
 	}//end testValuationMatchKey()
+
+	/**
+	 * Barcodes are matched on barcode value and unit of measure, so a second run finds the first run's records.
+	 *
+	 * @spec openspec/specs/inventory-barcode-sku/spec.md#scenario-seed-data-is-idempotent
+	 *
+	 * @return void
+	 */
+	public function testBarcodeMatchKeyIsTheValueAndTheUnitOfMeasure(): void {
+		$import = $this->captureImport();
+		$this->importer->method('read')->willReturn(['data' => ['barcodes' => [['barcode' => '8710000000011', 'uomCode' => 'EA']]]]);
+
+		self::assertSame(['seeded' => 1], $this->service->seedInventoryBarcodes());
+		self::assertSame('Barcode', $import->value->schema);
+		self::assertSame([['barcode' => '8710000000011', 'uomCode' => 'EA']], $import->value->rows);
+		$match = $import->value->match;
+		$record = ['barcode' => '8710000000011', 'uomCode' => 'EA', 'productSku' => 'SKU-1'];
+		self::assertSame(['barcode' => '8710000000011', 'uomCode' => 'EA'], $match($record));
+		self::assertNotSame($match(['barcode' => '8710000000011', 'uomCode' => 'EA']), $match(['barcode' => '8710000000011', 'uomCode' => 'CTN']));
+	}//end testBarcodeMatchKeyIsTheValueAndTheUnitOfMeasure()
 
 	/**
 	 * The stock dedup key needs productSku and locationCode.

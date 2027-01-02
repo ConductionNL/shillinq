@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-barcode-sku/specs/inventory-barcode-sku/spec.md
+ * @spec openspec/specs/inventory-barcode-sku/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -364,6 +364,40 @@ class BarcodeLookupControllerTest extends TestCase {
 		self::assertSame('CA', $data['barcode']['uomCode']);
 
 	}//end testUomFilterSelectsCarton()
+
+	/**
+	 * REQ-SKU-009: a scanned carton GTIN-14 answers its own quantity and unit, with the
+	 * product name the POS shows beside them, without the POS naming a unit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-barcode-sku/spec.md#scenario-pos-displays-carton-quantity-correctly
+	 */
+	public function testAScannedCartonAnswersItsQuantityUnitAndProductName(): void {
+		$this->configureAppConfig(apiKey: '');
+		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->withRecords(
+			[
+				'Barcode' => $this->catFoodBarcodes(),
+				'Product' => [
+					[
+						'sku' => 'DV-KAT-SENIOR-2KG',
+						'name' => 'Dragonvale Cat Senior 2kg',
+						'category' => 'food_beverage',
+					],
+				],
+			]
+		);
+
+		$response = $this->controller()->lookup(code: '15410317126586');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		$data = $response->getData();
+		self::assertSame(4, $data['barcode']['quantity']);
+		self::assertSame('CA', $data['barcode']['uomCode']);
+		self::assertSame('Dragonvale Cat Senior 2kg', $data['product']['name']);
+
+	}//end testAScannedCartonAnswersItsQuantityUnitAndProductName()
 
 	/**
 	 * ADR-005: with an API key configured, a missing Bearer token returns 401.

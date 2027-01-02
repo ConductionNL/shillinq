@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-shillinq-bookkeeping-compliance/specs/bookkeeping-financial-statements/spec.md
+ * @spec openspec/specs/bookkeeping-financial-statements/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -55,8 +55,8 @@ class StatementManifestServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new StatementManifestService(
 			appConfig: $this->appConfig,
@@ -70,7 +70,7 @@ class StatementManifestServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-bookkeeping-compliance/specs/bookkeeping-financial-statements/spec.md (REQ-FS-002)
+	 * @spec openspec/specs/bookkeeping-financial-statements/spec.md (REQ-FS-002)
 	 */
 	public function testImportImportsAllWhenAbsent(): void {
 		$this->appConfig->method('getValueString')->willReturn('');
@@ -89,7 +89,7 @@ class StatementManifestServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-shillinq-bookkeeping-compliance/specs/bookkeeping-financial-statements/spec.md (REQ-FS-002)
+	 * @spec openspec/specs/bookkeeping-financial-statements/spec.md (REQ-FS-002)
 	 */
 	public function testImportSkipsExistingWithoutForce(): void {
 		$this->appConfig->method('getValueString')->willReturn('{"_meta":{},"sections":[]}');
@@ -129,7 +129,7 @@ class StatementManifestServiceTest extends TestCase {
 				return true;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with('Shillinq: statement manifests imported', ['imported' => 2, 'skipped' => 1]);
 		$service = new StatementManifestService(appConfig: $this->appConfig, logger: $logger);
 

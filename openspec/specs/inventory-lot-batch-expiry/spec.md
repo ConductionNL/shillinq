@@ -71,6 +71,7 @@ OpenRegister built-in fields (`id`, `uuid`, `version`, `createdAt`,
 per `adr-000-data-model.md`'s top-of-file note.
 
 #### Scenario: Schema validator accepts a minimal lot
+@e2e exclude covered by tests/Unit/Scenario/InventoryLotAcceptanceScenariosTest.php::testInventoryLotAcceptsAMinimalLot (phpunit): the real register schema accepts a lot with lotNumber, productId, quantity and lotStatus; the schema names the product field productId, where this scenario says productSku
 
 - **GIVEN** the `InventoryLot` schema is loaded
 - **WHEN** an object `{lotNumber: "LOT-2026-001", productSku: "DV-KAT-SENIOR-2KG", quantity: 240, lotStatus: "active"}` is validated
@@ -104,6 +105,7 @@ per `adr-000-data-model.md`'s top-of-file note.
   change)
 
 #### Scenario: Lot resolves its parent InventoryItem
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotSchemaDeclarationScenariosTest.php::testInventoryLotNamesItsParentProductAsARequiredReference (phpunit): the schema requires productId and names the register that resolves it; the expand call itself runs in OpenRegister and the spec's productSku is a read-only alias of productId
 
 - **GIVEN** an `InventoryLot` with `productSku: "DV-KAT-SENIOR-2KG"`
 - **AND** an `InventoryItem` with `sku: "DV-KAT-SENIOR-2KG"` exists
@@ -134,10 +136,13 @@ canonical mapping per `adr-000-data-model.md`'s existing `InventoryItem`
 entry.
 
 #### Scenario: Schema annotation surfaces in MCP discovery output
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotSchemaDeclarationScenariosTest.php::testInventoryLotDeclaresItselfAsASchemaOrgProduct (phpunit): the schema declares x-schema-org schema:Product; the discovery endpoint that exposes it runs in OpenRegister
 
 - **GIVEN** the `InventoryLot` schema is loaded
 - **WHEN** OR's MCP discovery endpoint is queried
 - **THEN** the schema's Schema.org type MUST be exposed as `schema:Product`.
+
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotAcceptanceScenariosTest.php::testInventoryLotDeclaresTheSchemaOrgProductType (phpunit: the merged register declares `schema:Product` on `InventoryLot`, under the key `x-schema-org`, where this requirement names `x-schema-org-type`). Not asserted: OpenRegister's MCP discovery endpoint returning it
 
 ### Requirement: REQ-LOT-005: Lots SHALL be returned in FEFO order (First-Expiry-First-Out) by default
 
@@ -157,6 +162,7 @@ legitimate seam" and documented in `design.md` under
 "Declarative-vs-imperative decision".
 
 #### Scenario: Three lots with different expiry dates are returned in FEFO order
+@e2e exclude covered in part by tests/Unit/Sort/FefoSortTest.php::testSortsThreeLotsAscendingExpiryDate (phpunit): FefoSort puts the earliest expiry first; no test calls the lot list endpoint, whose order comes from the API query, not from FefoSort
 
 - **GIVEN** three lots exist for SKU `DV-KAT-SENIOR-2KG` with
   `expiryDate` values `2026-06-15`, `2027-01-15`, and `2027-09-01`
@@ -167,6 +173,7 @@ legitimate seam" and documented in `design.md` under
   `2026-06-15` first, then `2027-01-15`, then `2027-09-01`.
 
 #### Scenario: Lots without expiry date sort last
+@e2e exclude covered in part by tests/Unit/Sort/FefoSortTest.php::testNullExpiryDateSortsLast and ::testMissingExpiryDateKeyTreatedAsNull (phpunit): FefoSort puts a lot without expiry after the dated one; the lot list endpoint is not called
 
 - **GIVEN** two lots exist: one with `expiryDate: "2027-01-15"` and
   one with `expiryDate: null`
@@ -197,6 +204,7 @@ Transitions:
 `expired` and `exhausted` are terminal states; no outgoing transitions.
 
 #### Scenario: Quarantining a lot prevents it from appearing in pick lists
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotLifecycleScenariosTest.php::testAnActiveLotCanBeQuarantined (phpunit): the register declares the quarantine transition from active to quarantined on lotStatus; no test runs the transition or a pick-list query
 
 - **GIVEN** lot `LOT-2025-099` is in state `active`
 - **WHEN** the operator transitions it to `quarantined`
@@ -205,6 +213,7 @@ Transitions:
   `lotStatus: active`.
 
 #### Scenario: Operator releases a quarantined lot back to active
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotLifecycleScenariosTest.php::testAQuarantinedLotCanBeReleasedBackToActive (phpunit): the register declares the release transition from quarantined to active; no test runs the transition or a pick-list query
 
 - **GIVEN** lot `LOT-2025-099` is in state `quarantined`
 - **WHEN** the operator transitions it to `active`
@@ -212,6 +221,7 @@ Transitions:
   appear in subsequent FEFO pick-list queries.
 
 #### Scenario: Transitioning to expired from an active lot with future expiry fails
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotExpiryLifecycleScenariosTest.php::testAnActiveLotCannotExpireBeforeItsExpiryDate (phpunit): the register declares the active to expired transition with its expiry-date guard and its "not yet reached" message; the guard itself runs in OpenRegister and no test saves a lot
 
 - **GIVEN** lot `LOT-2026-001` has `expiryDate: "2027-01-15"` and today
   is before that date
@@ -220,6 +230,7 @@ Transitions:
   reached" error; the lot MUST remain `active`.
 
 #### Scenario: Lot is auto-exhausted when stock movement reduces quantity to zero
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryLotExpiryLifecycleScenariosTest.php::testAnActiveLotIsExhaustedOnlyWhenNoStockIsLeft (phpunit): the register declares the active to exhausted transition and refuses it while quantity is above zero; the stock movement that triggers it, and the block on further picks, are not run
 
 - **GIVEN** lot `LOT-2026-001` has `quantity: 5`
 - **WHEN** a `StockMovement` of type `pick` reduces the lot quantity to 0
@@ -242,6 +253,7 @@ The `ExpiryAlert` schema MUST declare the following fields:
 | `notes` | string | No | Operator acknowledgement notes |
 
 #### Scenario: An approaching-expiry alert is generated for a lot nearing its expiry date
+@e2e exclude covered in part by tests/Unit/BackgroundJob/LotExpiryAlertRaisingTest.php::testALotThirtyDaysFromExpiryRaisesTheThirtyDayAlert and ::testAnAlertThatAlreadyExistsIsNotRaisedAgain (phpunit): a lot 30 days from expiry gets one approaching_expiry alert with its lot, date, status and administration, and a second sweep raises nothing; the thresholds are fixed at 30 and 7 days in the job, not read from configuration, and the sweep over the register is not run
 
 - **GIVEN** lot `LOT-2025-099` has `expiryDate: "2026-06-15"` and today
   is 2026-05-16 (30 days before expiry)
@@ -275,6 +287,7 @@ The patch is additive — existing `InventoryItem` objects remain valid
 without this field (treated as `false`).
 
 #### Scenario: Items with requiresLotTracking true cannot be received without a lot
+@e2e exclude covered in part by tests/Unit/Lifecycle/LotTrackingReceiptGuardTest.php::testRejectsTrackedSkuReceivedWithoutLot and ::testLotForDifferentSkuDoesNotSatisfyGuard (phpunit): the guard the register names on GoodsReceipt refuses a tracked product with no matching lot, with the message 'Lot number required'; saving a real GoodsReceipt through the register is not run
 
 - **GIVEN** `InventoryItem` `DV-KAT-SENIOR-2KG` has `requiresLotTracking: true`
 - **WHEN** a `GoodsReceipt` is created for that SKU without an associated
@@ -283,6 +296,7 @@ without this field (treated as `false`).
   tracked item" error.
 
 #### Scenario: Items with requiresLotTracking false can be received without a lot
+@e2e exclude covered in part by tests/Unit/Lifecycle/LotTrackingReceiptGuardTest.php::testAcceptsNonTrackedSkuReceivedWithoutLot and ::testMissingFieldDefaultsToFalse (phpunit): the guard accepts a product that does not track lots, or lacks the field; saving a real GoodsReceipt through the register is not run
 
 - **GIVEN** `InventoryItem` `VERPAKKINGSDOOS-MEDIUM` has `requiresLotTracking: false`
   (or the field is absent)

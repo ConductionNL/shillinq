@@ -25,6 +25,7 @@ use OCA\Shillinq\Controller\InventoryValuationReportController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\InventoryValuationReportService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -116,9 +117,8 @@ final class InventoryValuationReportGoldenTest extends TestCase {
 	 * @param string $error The expected error.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badInputs
 	 */
+	#[DataProvider('badInputs')]
 	public function testBadInputIsRefused(array $params, string $error): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->expects(self::never())->method('canAccess');
@@ -167,9 +167,8 @@ final class InventoryValuationReportGoldenTest extends TestCase {
 	 * @param bool $ageing Whether ageing is added.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider allowed
 	 */
+	#[DataProvider('allowed')]
 	public function testAllowedReport(array $params, array $arguments, bool $ageing): void {
 		$this->context->method('currentUserId')->willReturn('alice');
 		$this->context->method('canAccess')->willReturn(true);

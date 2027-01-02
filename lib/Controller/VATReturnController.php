@@ -498,7 +498,7 @@ class VATReturnController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -531,7 +531,7 @@ class VATReturnController extends Controller {
 	 * @throws \RuntimeException When the service refuses the state change.
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 */
 	private function submitAccessibleReturn(string $returnId, string $userId): JSONResponse {
 		try {
@@ -571,7 +571,7 @@ class VATReturnController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-3.3
 	 */
 	#[NoAdminRequired]
 	public function checks(string $returnId): JSONResponse {
@@ -612,7 +612,7 @@ class VATReturnController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-003
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]

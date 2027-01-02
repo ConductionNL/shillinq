@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-self-service-widget/specs/bookings-self-service-widget/spec.md
+ * @spec openspec/specs/bookings-self-service-widget/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -249,6 +249,24 @@ class WidgetServiceTest extends TestCase {
 	}//end testCreateAppointmentRejectsInactiveService()
 
 	/**
+	 * Scenario: Draft service is not bookable (bookings-service-catalog).
+	 *
+	 * @return void
+	 */
+	public function testCreateAppointmentRejectsDraftService(): void {
+		$draft = $this->bookableService();
+		$draft['status'] = 'draft';
+
+		$objectService = $this->buildObjectService(services: [$draft], appointments: [], saved: null);
+		$this->container->method('get')->willReturn($objectService);
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame(404, $result['code'], 'a draft service must not be bookable');
+
+	}//end testCreateAppointmentRejectsDraftService()
+
+	/**
 	 * A public service of another administration cannot be booked through
 	 * this administration's key, and nothing is saved.
 	 *
@@ -293,6 +311,52 @@ class WidgetServiceTest extends TestCase {
 		self::assertSame('slot_unavailable', $result['error']);
 
 	}//end testCreateAppointmentConflict()
+
+	/**
+	 * A booking drops the cached slots of the day it was made for, and a refused one does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-self-service-widget/spec.md
+	 */
+	public function testABookingInvalidatesTheSlotsOfItsDayOnly(): void {
+		$objectService = $this->buildObjectService(
+			services: [$this->bookableService()],
+			appointments: [],
+			saved: ['appointmentId' => 'apt-new', 'status' => 'pending_confirmation'],
+		);
+		$this->container->method('get')->willReturn($objectService);
+		$this->offerCanonicalSlot();
+		$this->slotService->expects(self::once())->method('invalidate')->with('svc-001', 'res-001', '2026-05-22');
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame(201, $result['code']);
+
+	}//end testABookingInvalidatesTheSlotsOfItsDayOnly()
+
+	/**
+	 * A booking that is refused leaves the cached slots as they are.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-self-service-widget/spec.md
+	 */
+	public function testARefusedBookingLeavesTheSlotCacheAlone(): void {
+		$objectService = $this->buildObjectService(
+			services: [$this->bookableService()],
+			appointments: [],
+			saved: null,
+		);
+		$this->container->method('get')->willReturn($objectService);
+		$this->slotService->method('getAvailableSlots')->willReturn(['slots' => []]);
+		$this->slotService->expects(self::never())->method('invalidate');
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame(409, $result['code']);
+
+	}//end testARefusedBookingLeavesTheSlotCacheAlone()
 
 	/**
 	 * A SlotService failure must DENY the booking, never permit it.
@@ -358,7 +422,7 @@ class WidgetServiceTest extends TestCase {
 		);
 		$this->offerCanonicalSlot();
 		$seen = [];
-		$links = $this->createMock(originalClassName: WithdrawalLinkService::class);
+		$links = $this->createMock(type: WithdrawalLinkService::class);
 		$links->method('forAppointment')->willReturnCallback(
 			static function (array $appointment) use (&$seen): string {
 				$seen = $appointment;
@@ -397,7 +461,7 @@ class WidgetServiceTest extends TestCase {
 			saved: ['appointmentId' => 'apt-new', 'status' => 'pending_confirmation'],
 		);
 		$this->offerCanonicalSlot();
-		$links = $this->createMock(originalClassName: WithdrawalLinkService::class);
+		$links = $this->createMock(type: WithdrawalLinkService::class);
 		$links->method('forAppointment')->willReturn(null);
 		$links->method('lastDayFor')->willReturn('2026-12-04');
 		$this->resolve(objectService: $objectService, links: $links);
@@ -543,6 +607,30 @@ class WidgetServiceTest extends TestCase {
 		self::assertArrayNotHasKey('isPublic', $list[0]);
 
 	}//end testListPublicServicesReturnsSafeSubset()
+
+	/**
+	 * A draft or archived public service is left out of the catalogue; an active one stays.
+	 *
+	 * @return void
+	 */
+	public function testListPublicServicesLeavesOutDraftAndArchivedServices(): void {
+		$active = $this->bookableService();
+		$draft = $this->bookableService();
+		$draft['@self'] = ['slug' => 'draft-cut'];
+		$draft['status'] = 'draft';
+		$archived = $this->bookableService();
+		$archived['@self'] = ['slug' => 'old-cut'];
+		$archived['status'] = 'archived';
+
+		$objectService = $this->buildObjectService(services: [$draft, $active, $archived], appointments: [], saved: null);
+		$this->container->method('get')->willReturn($objectService);
+
+		$list = $this->service->listPublicServices('salon-demo');
+
+		self::assertCount(1, $list);
+		self::assertSame('haircut', $list[0]['serviceSlug']);
+
+	}//end testListPublicServicesLeavesOutDraftAndArchivedServices()
 
 	/**
 	 * A service stored under the real schema publishes its basePrice, not 0.00.

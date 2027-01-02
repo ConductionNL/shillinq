@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/payment-run-sepa-export/specs/payment-run-sepa-export/spec.md
+ * @spec openspec/specs/payment-run-sepa-export/spec.md
  */
 
 declare(strict_types=1);
@@ -115,6 +115,8 @@ class PaymentRunReconciliationServiceTest extends TestCase {
 	 * and transitions the run to reconciled.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-full-match-transitions-the-run-to-reconciled
 	 */
 	public function testFullMatchTransitionsToReconciled(): void {
 		$captured = [];
@@ -137,6 +139,8 @@ class PaymentRunReconciliationServiceTest extends TestCase {
 	 * sets a mismatch note and does NOT set reconciledAt.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-partial-match-leaves-the-run-exported
 	 */
 	public function testPartialMatchStaysExported(): void {
 		$captured = [];
@@ -162,6 +166,8 @@ class PaymentRunReconciliationServiceTest extends TestCase {
 	 * (amount + creditor IBAN) fallback still matches both lines (full).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md#scenario-fallback-matches-on-amount-creditor-iban
 	 */
 	public function testAmountIbanFallbackMatches(): void {
 		$captured = [];

@@ -132,6 +132,31 @@ final class KnownCostScheduleExpanderTest extends TestCase {
 	}//end testIndefiniteValidToNeverTerminates()
 
 	/**
+	 * Monthly rent of EUR 850 on day 1, valid from 2024-09-01 and open ended,
+	 * is booked in full in every month of 2026, May and June included.
+	 *
+	 * @return void
+	 */
+	public function testMonthlyRentOnDayOneBooksEveryMonthOfTheYear(): void {
+		$recurring = [
+			'standardAmount' => 850.0,
+			'indexationRule' => 'FIXED',
+			'validFrom' => '2024-09-01',
+			'frequency' => 'MONTHLY',
+			'dagFromMonth' => 1,
+		];
+
+		$result = $this->expander->expand($recurring, 2026);
+
+		self::assertSame('amounts', $result['kind']);
+		self::assertCount(12, $result['monthlyCents']);
+		foreach ($result['monthlyCents'] as $monthKey => $cents) {
+			self::assertSame(85000, $cents, "month {$monthKey}");
+		}
+
+	}//end testMonthlyRentOnDayOneBooksEveryMonthOfTheYear()
+
+	/**
 	 * A cost starting mid-year is budgeted only from its start month
 	 * (REQ-BKC-006).
 	 *
@@ -202,6 +227,34 @@ final class KnownCostScheduleExpanderTest extends TestCase {
 		self::assertSame(0, $result['monthlyCents']['12']);
 
 	}//end testAnnuallyBooksWholeInAnchorMonth()
+
+	/**
+	 * An annual insurance of EUR 620 from 2024-07-01 with CPI +3.2% is EUR 639.84 in
+	 * July 2025 and stays EUR 620.00 in July 2024: no retroactive reindex (REQ-BKC-003).
+	 *
+	 * @return void
+	 */
+	public function testAnnualCpiIndexedCostIsNotReindexedRetroactively(): void {
+		$recurring = [
+			'standardAmount' => 620.0,
+			'indexationRule' => 'CPI_PAST_YEAR',
+			'cpiRatePercent' => 3.2,
+			'validFrom' => '2024-07-01',
+			'frequency' => 'ANNUALLY',
+			'monthOfYear' => 7,
+			'dagFromMonth' => 1,
+		];
+
+		$in2024 = $this->expander->expand($recurring, 2024);
+		$in2025 = $this->expander->expand($recurring, 2025);
+
+		self::assertSame('amounts', $in2025['kind']);
+		self::assertSame(63984, $in2025['monthlyCents']['07']);
+		self::assertSame(62000, $in2024['monthlyCents']['07']);
+		self::assertSame(0, $in2025['monthlyCents']['06']);
+		self::assertSame(0, $in2025['monthlyCents']['08']);
+
+	}//end testAnnualCpiIndexedCostIsNotReindexedRetroactively()
 
 	/**
 	 * REQ-BKC-010: a calendar month containing 5 weekly occurrences (5

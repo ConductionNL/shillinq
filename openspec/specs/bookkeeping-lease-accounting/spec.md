@@ -34,6 +34,7 @@ At the moment a `lease-contract` transitions from `draft` to `active`:
 The journal entry is batched and posted at month-end along with other period postings (via bookkeeping-period-close).
 
 #### Scenario: RoU asset and liability are posted on lease activation
+@e2e exclude covered by tests/Unit/Service/LeaseRecognitionServiceTest.php::testRecogniseBalances (phpunit) — a 36-month, EUR 1,000 monthly, 4% IBR lease with EUR 500 initial direct costs gets a liability of about EUR 33.9k (the "~33,800"), an RoU asset equal to that plus EUR 500, and a balanced debit RoU / credit liability entry. The exact figures are EUR 33,870.77 and EUR 34,370.77, not the scenario's rounded EUR 34,300. Not asserted: the creation of the fixed-asset record
 
 - **GIVEN** a lease-contract with:
   - commencement-date = 2024-01-15
@@ -75,6 +76,7 @@ One row per payment period (monthly, quarterly, annual, as specified by payment-
 The schedule is generated and stored when a lease transitions to `active`. It is immutable until a reassessment event (modification, indexation, extension-option change) triggers regeneration from the event date forward.
 
 #### Scenario: Payment schedule is generated for a 36-month lease
+@e2e exclude covered by tests/Unit/Service/LeaseAmortizationCalculatorTest.php::testThirtySixMonthScheduleOfTheScenarioLease (phpunit) — the schedule has 36 rows, runs from an opening liability of EUR 33,870.77 with EUR 112.90 interest and EUR 887.10 principal in period 1 to about EUR 3.32 interest and a zero closing liability in period 36. The scenario's EUR 34,300 opening liability and EUR 114.33 interest include the EUR 500 initial direct costs, which belong to the RoU asset and not to the liability, so the schedule starts from the present value. Not asserted: the storage of the rows when the lease becomes `active`
 
 - **GIVEN** the lease-contract from REQ-LA-001 (36 months, 1,000/month, 4% IBR, 34,300 opening liability)
 - **WHEN** the lease transitions to `active`
@@ -112,6 +114,8 @@ The journal entries are batched and routed through an approval gate (optional or
   - Cr. Lease liability (current) 888.62
   - Cr. Bank account (EUR) 1,000
 - **AND** the depreciation charge for the same period (34,300 / 36 = ~952.78) is posted by bookkeeping-fixed-assets-depreciation
+
+@e2e exclude covered in part by tests/Unit/Service/LeaseAmortizationCalculatorTest.php::testThirtySixMonthScheduleOfTheScenarioLease (phpunit: the schedule of the 36-month, EUR 1,000 a month, 4% lease splits each payment into interest and principal, carries the closing liability into the next opening and ends at zero; the first period is asserted at 112.90 interest and 887.10 principal). Not covered: the figures of period 2 as the scenario states them (opening 33,414.33), and the period-close journal entry (Dr lease interest expense, Cr lease liability, Cr bank), which no code in lib/ posts today.
 
 ### REQ-LA-004: The system SHALL track payment currency and FX rates for non-functional-currency leases
 
@@ -158,6 +162,8 @@ The restoration obligation is posted to a separate GL account (subtype=`lease-re
     - Dr. RoU asset 59,100
     - Cr. Lease restoration obligation 59,100
 
+@e2e exclude covered in part by tests/Unit/Service/LeaseAmortizationCalculatorTest.php::testTheRestorationObligationIsDiscountedAndAddedToTheOpeningAsset (phpunit: the obligation is discounted over the term and added to the opening RoU asset; with 75,000 at 4.5% over 5 years the PV is 75,000 / 1.045^5, about 60,184, not the ~59,100 the scenario names). Not asserted: the GL posting
+
 ### REQ-LA-006: Prepaid or accrued rent SHALL be factored into the opening RoU asset balance
 
 The system SHALL satisfy this requirement: Prepaid or accrued rent SHALL be factored into the opening RoU asset balance.
@@ -178,6 +184,8 @@ Prepaid and accrued balances are tracked in the `lease-contract` schema and reco
     - Dr. RoU asset 31,300
     - Cr. Lease liability 31,300
     - (The prepaid rent is already in the bank/cash GL from the advance payment)
+
+@e2e exclude covered in part by tests/Unit/Service/LeaseAmortizationCalculatorTest.php::testPrepaidRentReducesTheOpeningAssetButNotTheLiability (phpunit: prepaid rent of 3,000 lowers the opening RoU asset by 3,000 and leaves the liability unchanged). Not asserted: the GL posting
 
 ---
 

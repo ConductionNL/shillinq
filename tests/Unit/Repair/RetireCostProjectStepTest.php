@@ -16,8 +16,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-cost-project/tasks.md#phase-4
- * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-Rcp-005)
+ * @spec openspec/changes/archive/2026-06-14-retire-cost-project/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-retire-cost-project/specs/retire-cost-project/spec.md (REQ-Rcp-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,6 +30,7 @@ namespace OCA\Shillinq\Tests\Unit\Repair;
 use OCA\Shillinq\Repair\RetireCostProjectStep;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -194,13 +195,13 @@ class RetireCostProjectStepTest extends TestCase {
 	 * draft, active, on-hold → active
 	 * closed, archived        → archived
 	 *
-	 * @dataProvider lifecycleStateProvider
 	 *
 	 * @param string $sourceState The CostProject.lifecycleState input.
 	 * @param string $expectedState The expected AnalyticalDimension.lifecycleState.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('lifecycleStateProvider')]
 	public function testLifecycleStateMapping(string $sourceState, string $expectedState): void {
 		$source = [
 			'id' => 'cp-lc-' . $sourceState,

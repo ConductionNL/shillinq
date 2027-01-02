@@ -35,6 +35,8 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,15 +46,14 @@ use RuntimeException;
 /**
  * Pins the store-failure fallbacks of the find/findScoped/number helpers and
  * the trivial early returns of loadMeterReadings() and toCents().
- *
- * @covers \OCA\Shillinq\Service\InvoiceGenerationService
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Service\BillableRateService
- * @uses   \OCA\Shillinq\Service\RateCardResolver
- * @uses   \OCA\Shillinq\Service\RetainerResolver
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\InvoiceGenerationService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Service\BillableRateService::class)]
+#[UsesClass(\OCA\Shillinq\Service\RateCardResolver::class)]
+#[UsesClass(\OCA\Shillinq\Service\RetainerResolver::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class InvoiceGenerationServiceHelpersTest extends TestCase {
 	use BacksObjectService;

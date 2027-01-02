@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Guard;
 
 use OCA\Shillinq\Guard\CashflowRecurringGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A recurring item without validFrom is not checked against the contract window.
- *
- * @covers \OCA\Shillinq\Guard\CashflowRecurringGuard
  */
+#[CoversClass(\OCA\Shillinq\Guard\CashflowRecurringGuard::class)]
 final class CashflowRecurringGuardCoverageTailTest extends TestCase {
 
 	/**

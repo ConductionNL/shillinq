@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use OCA\Shillinq\Support\Cents;
  * no I/O). The ObjectService read is the only external dependency and is filtered by
  * administrationId (ADR-005 / ADR-022).
  *
- * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
@@ -111,7 +111,7 @@ class RevenueRecognitionService implements RevenueRecognitionServiceInterface {
 	 *
 	 * @return array{recognized:float, oneOff:float, arr:float, currency:string, lineCount:int}
 	 *
-	 * @spec openspec/changes/order-revenue-recognition-engine/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-07-22-order-revenue-recognition-engine/tasks.md
 	 */
 	public function computeRecurring(string $administrationId, string $from, string $to): array {
 		$run = new RecognitionRun();
