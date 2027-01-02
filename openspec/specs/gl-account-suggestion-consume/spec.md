@@ -120,12 +120,14 @@ matches the suggestion. This call SHALL be best-effort: a failure SHALL be logge
 block, undo, or error the already-successful local booking.
 
 #### Scenario: Booking to the suggested account still posts a correction
+@e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testConfirmPostsCorrectionWhenBookingMatchesTheSuggestion (phpunit): confirming the draft with the suggested code 4300 posts `4300` to docudesk once
 
 - **GIVEN** a draft with `docudeskExtractionId` known and suggestion `4300`
 - **WHEN** the operator books to `4300` (matching the suggestion) and saves
 - **THEN** a correction `{fields: {glAccountCode: "4300"}}` SHALL be posted to docudesk
 
 #### Scenario: Overriding the suggestion posts the operator's chosen account, not the suggestion
+@e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testConfirmPostsOverriddenCorrectionWhenExtractionIdKnown (phpunit): with suggestion 4300 and a booking to 4900, the correction posted is `4900`
 
 - **GIVEN** a draft with `docudeskExtractionId` known and suggestion `4300`
 - **WHEN** the operator books to `4900` instead and saves
@@ -157,6 +159,7 @@ cases.
 - @e2e src/modals/**/BillImportModal*.spec.js
 
 #### Scenario: docudesk unreachable — graceful degradation
+@e2e exclude partly covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testSuggestGlAccountDegradesWhenProviderUnavailable and tests/Unit/Service/Extraction/GlAccountSuggestionClientTest.php::testRequestSuggestionDegradesOnTransportFailure (phpunit): an unreachable docudesk or a missing route gives no suggestion and a 200 answer with reason `provider-unavailable`, never an exception. Not asserted: that the review step draws no suggestion block and no error dialog, which is browser-only.
 
 - **GIVEN** a draft with a known `docudeskExtractionId`
 - **WHEN** the suggestion request to docudesk fails (network error, 503, or docudesk not
