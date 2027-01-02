@@ -64,6 +64,13 @@ class FinancialDashboardTemplateRender {
 	public const PAYABLES = 'financial-open-payables';
 
 	/**
+	 * The slug of the approved supplier invoices not yet in payables.
+	 *
+	 * @var string
+	 */
+	public const SUPPLIER_INVOICES = 'financial-open-supplier-invoices';
+
+	/**
 	 * OpenRegister's register and schema of report templates.
 	 *
 	 * @var string
@@ -129,7 +136,9 @@ class FinancialDashboardTemplateRender {
 	}//end seriesForMonths()
 
 	/**
-	 * Open debtors, open creditors and the all-time cash position, from the templates read without a date window.
+	 * Open debtors, open creditors (AP transactions plus approved supplier invoices) and the all-time cash position.
+	 *
+	 * The templates are read without a date window.
 	 *
 	 * @param DateTimeImmutable $now The day the figures are for; it names the render's period only.
 	 *
@@ -146,6 +155,7 @@ class FinancialDashboardTemplateRender {
 			dashboard: $this->rendered(template: $this->installed(), period: $period),
 			receivables: $this->rendered(template: $this->installed(slug: self::RECEIVABLES), period: $period),
 			payables: $this->rendered(template: $this->installed(slug: self::PAYABLES), period: $period),
+			invoices: $this->rendered(template: $this->installed(slug: self::SUPPLIER_INVOICES), period: $period),
 		);
 	}//end pointInTime()
 

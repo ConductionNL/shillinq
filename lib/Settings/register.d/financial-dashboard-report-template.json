@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "financial-dashboard-report-template",
     "adr": "ADR-037 modular register fragment; ADR-031 schema-declarative business logic",
-    "description": "The financial dashboard as a report template on OpenRegister's engine (shillinq#4303). A seed object in OpenRegister's report-templates register, owned by shillinq. It counts posted GLLine rows, dated and filtered through their GLTransaction and classified through their Account. Turnover is the credit cell minus the debit cell of ledgerByClass row revenue, costs the debit cell minus the credit cell of row expenses, margin turnover minus costs. Cash in is the debit group of cashMovements, cash out its credit group. The section cashPosition sums the same cash lines without a date window, for the all-time cash position. Two more templates, financial-open-receivables and financial-open-payables, count and sum the open customer invoices and AP transactions per state, without a date window.",
+    "description": "The financial dashboard as a report template on OpenRegister's engine (shillinq#4303). A seed object in OpenRegister's report-templates register, owned by shillinq. It counts posted GLLine rows, dated and filtered through their GLTransaction and classified through their Account. Turnover is the credit cell minus the debit cell of ledgerByClass row revenue, costs the debit cell minus the credit cell of row expenses, margin turnover minus costs. Cash in is the debit group of cashMovements, cash out its credit group. The section cashPosition sums the same cash lines without a date window, for the all-time cash position. Two more templates, financial-open-receivables and financial-open-payables, count and sum the open customer invoices and AP transactions per state, without a date window. financial-open-supplier-invoices adds the approved supplier invoices without an AP transaction, in euro cents.",
     "spec": "openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md"
   },
   "components": {
@@ -145,7 +145,7 @@
         "name": "Open payables",
         "slug": "financial-open-payables",
         "app": "shillinq",
-        "description": "The AP transactions still to be paid, counted and summed per state: the open creditors figure of shillinq's financial dashboard. Approved supplier invoices not yet handed to payables are not in it yet.",
+        "description": "The AP transactions still to be paid, counted and summed per state: with financial-open-supplier-invoices, the open creditors figure of shillinq's financial dashboard.",
         "parameters": [],
         "dataSource": {
           "register": "shillinq",
@@ -185,6 +185,57 @@
               "issued",
               "partially-paid",
               "overdue"
+            ]
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "financial-open-supplier-invoices"
+        },
+        "name": "Approved supplier invoices not yet in payables",
+        "slug": "financial-open-supplier-invoices",
+        "app": "shillinq",
+        "description": "The approved supplier invoices that have no AP transaction yet, counted and summed in euro cents: the rest of the open creditors figure of shillinq's financial dashboard.",
+        "parameters": [],
+        "dataSource": {
+          "register": "shillinq",
+          "schema": "SupplierInvoice",
+          "filters": {
+            "statusCode": "approved"
+          }
+        },
+        "dateField": "none",
+        "sections": [
+          {
+            "key": "openAmount",
+            "title": "Open amount in euro cents",
+            "type": "grouped",
+            "groupBy": "statusCode",
+            "condition": "apTransactionId IS NULL",
+            "metric": "sum",
+            "field": "totalInclVat",
+            "rows": [
+              "approved"
+            ]
+          },
+          {
+            "key": "openCount",
+            "title": "Open invoices",
+            "type": "grouped",
+            "groupBy": "statusCode",
+            "condition": "apTransactionId IS NULL",
+            "rows": [
+              "approved"
             ]
           }
         ],

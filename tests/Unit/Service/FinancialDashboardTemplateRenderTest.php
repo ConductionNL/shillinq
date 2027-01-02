@@ -112,7 +112,7 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 						['key' => 'cashPosition', 'groups' => [['key' => 'debit', 'value' => 900], ['key' => 'credit', 'value' => 125.5]]],
 					],
 				];
-				$open = ['financial-open-receivables' => [3, 1845], 'financial-open-payables' => [1, 484]];
+				$open = ['financial-open-receivables' => [3, 1845], 'financial-open-payables' => [1, 484], 'financial-open-supplier-invoices' => [2, 12110]];
 				if (isset($open[$template['slug']]) === true) {
 					[$count, $amount] = $open[$template['slug']];
 					$render = [
@@ -172,20 +172,25 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 		$this->render([['slug' => 'other-report']])->series('2026-02-01', '2026-02-28');
 	}//end testAMissingTemplateIsReported()
 	/**
-	 * The point-in-time figures come from the three templates, each rendered over the current month.
+	 * The point-in-time figures come from the four templates, each rendered over the current month.
 	 *
 	 * @return void
 	 */
-	public function testPointInTimeFiguresComeFromTheThreeTemplates(): void {
-		$templates = [['slug' => 'financial-dashboard'], ['slug' => 'financial-open-receivables'], ['slug' => 'financial-open-payables']];
+	public function testPointInTimeFiguresComeFromTheFourTemplates(): void {
+		$templates = [
+			['slug' => 'financial-dashboard'],
+			['slug' => 'financial-open-receivables'],
+			['slug' => 'financial-open-payables'],
+			['slug' => 'financial-open-supplier-invoices'],
+		];
 
 		$figures = $this->render($templates)->pointInTime(new DateTimeImmutable('2026-04-17'));
 
-		self::assertSame(['2026-04-01..2026-04-30', '2026-04-01..2026-04-30', '2026-04-01..2026-04-30'], $this->periods);
+		self::assertSame(array_fill(0, 4, '2026-04-01..2026-04-30'), $this->periods);
 		self::assertSame(['count' => 3, 'amount' => 1845.0], $figures['openDebtors']);
-		self::assertSame(['count' => 1, 'amount' => 484.0], $figures['openCreditors']);
+		self::assertSame(['count' => 3, 'amount' => 605.1], $figures['openCreditors'], 'the AP transaction plus two invoices of 121.10 in cents');
 		self::assertSame(774.5, $figures['cashPosition']);
-	}//end testPointInTimeFiguresComeFromTheThreeTemplates()
+	}//end testPointInTimeFiguresComeFromTheFourTemplates()
 
 	/**
 	 * A missing open-items template is named, so the import can be repaired.

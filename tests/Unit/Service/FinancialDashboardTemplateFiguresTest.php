@@ -134,10 +134,11 @@ final class FinancialDashboardTemplateFiguresTest extends TestCase {
 			dashboard: $dashboard,
 			receivables: $open(['issued' => 8, 'overdue' => 2], ['issued' => 1905, 'overdue' => 3630]),
 			payables: $open(['received' => 2], ['received' => 1452]),
+			invoices: $open(['approved' => 1], ['approved' => 4840]),
 		);
 
 		self::assertSame(['count' => 10, 'amount' => 5535.0], $figures['openDebtors']);
-		self::assertSame(['count' => 2, 'amount' => 1452.0], $figures['openCreditors']);
+		self::assertSame(['count' => 3, 'amount' => 1500.4], $figures['openCreditors'], 'the invoice total is in euro cents');
 		self::assertSame(2310.0, $figures['cashPosition']);
 	}//end testPointInTimeFiguresAddUpTheOpenItemsAndTheCash()
 

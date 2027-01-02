@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Service\SupplierInvoicePayables;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -162,6 +163,24 @@ final class FinancialDashboardTemplateParityTest extends TestCase {
 	}//end keeps()
 
 	/**
+	 * Whether a row meets a section condition; only `<field> IS NULL` is read here.
+	 *
+	 * @param array<string, mixed> $row       The row.
+	 * @param string|null          $condition The condition, or null for none.
+	 *
+	 * @return bool
+	 */
+	private static function meets(array $row, ?string $condition): bool {
+		if ($condition === null) {
+			return true;
+		}
+
+		self::assertMatchesRegularExpression('/^[A-Za-z.]+ IS NULL$/', $condition);
+
+		return self::read($row, substr($condition, 0, -strlen(' IS NULL'))) === null;
+	}//end meets()
+
+	/**
 	 * A grouped section's sums (metric `sum`) or counts (no metric) for one month: group, then column when the section splits.
 	 *
 	 * A section or template with `dateField` `none`, or a null month, reads every row.
@@ -183,6 +202,7 @@ final class FinancialDashboardTemplateParityTest extends TestCase {
 			if ($inMonth === false
 				|| self::keeps($row, $template['dataSource']['filters']) === false
 				|| self::keeps($row, ($section['filters'] ?? [])) === false
+				|| self::meets($row, ($section['condition'] ?? null)) === false
 			) {
 				continue;
 			}
@@ -301,4 +321,27 @@ final class FinancialDashboardTemplateParityTest extends TestCase {
 		self::assertFalse(self::keeps(['lifecycleState' => 'paid'], $filters));
 		self::assertTrue(self::keeps(['lifecycleState' => 'overdue'], $filters));
 	}//end testAPaidInvoiceIsNoOpenReceivable()
+	/**
+	 * The supplier invoices template counts what the old payables rows counted: approved and not yet in payables.
+	 *
+	 * @return void
+	 */
+	public function testTheSupplierInvoicesTemplateGivesTheOldPayables(): void {
+		$invoices = [
+			['id' => 's1', 'statusCode' => 'approved', 'totalInclVat' => 12100, 'apTransactionId' => null],
+			['id' => 's2', 'statusCode' => 'approved', 'totalInclVat' => 4840],
+			['id' => 's3', 'statusCode' => 'approved', 'totalInclVat' => 999, 'apTransactionId' => 'ap-7'],
+			['id' => 's4', 'statusCode' => 'paid', 'totalInclVat' => 500, 'apTransactionId' => null],
+			['id' => 's5', 'statusCode' => 'received', 'totalInclVat' => 700],
+		];
+		$old = (new SupplierInvoicePayables())->rows(invoices: $invoices);
+		$template = self::template('financial-open-supplier-invoices');
+		$sections = array_column($template['sections'], null, 'key');
+
+		$cents = array_sum(self::render($template, $sections['openAmount'], null, $invoices));
+		$count = array_sum(self::render($template, $sections['openCount'], null, $invoices));
+
+		self::assertSame((float)count($old), $count);
+		self::assertEqualsWithDelta(array_sum(array_column($old, 'totalAmount')), ($cents / 100), 0.005);
+	}//end testTheSupplierInvoicesTemplateGivesTheOldPayables()
 }//end class
