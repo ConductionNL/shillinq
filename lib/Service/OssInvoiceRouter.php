@@ -36,7 +36,7 @@ namespace OCA\Shillinq\Service;
  * Pure decision logic: takes the counterparty + destination and returns a routing
  * decision, with no persistence. The caller (invoice-save) applies the decision —
  * OSS rate resolution (OssRateResolver) for `oss`, 0% reverse-charge for `icp`,
- * domestic BTW for `domestic`.
+ * a zero-rated export for `export`, domestic BTW for `domestic`.
  *
  * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md
  */
@@ -55,7 +55,7 @@ class OssInvoiceRouter {
 	 * Route an invoice on customerType + destination + VAT-ID validity (REQ-OSS-015).
 	 *
 	 * Returns a decision array:
-	 *  - route   : 'oss' | 'icp' | 'domestic'
+	 *  - route   : 'oss' | 'icp' | 'export' | 'domestic'
 	 *  - reason  : machine code for the chosen route
 	 *  - warning : optional warning code when a B2B sale is reclassified to B2C
 	 *
@@ -72,7 +72,7 @@ class OssInvoiceRouter {
 
 		// Domestic NL and non-EU destinations never enter OSS (REQ-OSS-001).
 		if ($this->rateResolver->isOssDestination(countryCode: $destinationCountry) === false) {
-			return ['route' => 'domestic', 'reason' => 'oss.route.domestic', 'warning' => null];
+			return $this->outsideOss(countryCode: $destinationCountry);
 		}
 
 		if ($type === 'b2b') {
@@ -88,4 +88,21 @@ class OssInvoiceRouter {
 		// B2C cross-border EU: OSS (REQ-OSS-015).
 		return ['route' => 'oss', 'reason' => 'oss.route.b2c', 'warning' => null];
 	}//end route()
+
+	/**
+	 * The route of a sale that does not go through OSS: an export outside the EU, else domestic.
+	 *
+	 * @param string $countryCode ISO 3166-1 alpha-2 destination country.
+	 *
+	 * @return array{route: string, reason: string, warning: ?string}
+	 *
+	 * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md
+	 */
+	private function outsideOss(string $countryCode): array {
+		if ($this->rateResolver->isNonEuDestination(countryCode: $countryCode) === true) {
+			return ['route' => 'export', 'reason' => 'oss.route.export', 'warning' => null];
+		}
+
+		return ['route' => 'domestic', 'reason' => 'oss.route.domestic', 'warning' => null];
+	}//end outsideOss()
 }//end class
