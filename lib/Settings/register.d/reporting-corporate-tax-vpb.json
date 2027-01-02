@@ -1,8 +1,5 @@
 {
     "$comment": "openspec/changes/corporate-tax-vpb-report-template (shillinq#4296). The corporate tax (Vpb) report as seed objects of OpenRegister's report-templates schema, so the report engine computes, exports and schedules it with the reader's rights. Each bucket is a total section with its own filters; net taxable income is the sum of GLLine.taxableIncomeEffect, a calculation declared here (revenue and non-deductible items add, expenses and special deductions subtract, as the removed TaxReportCalculator did). The figures equal the removed TaxReportCalculator; CorporateTaxVpbReportTemplateTest proves that on a fixture. The change names the differences.",
-    "info": {
-        "version": "0.1.0-reporting-corporate-tax-vpb"
-    },
     "components": {
         "schemas": {
             "GLLine": {

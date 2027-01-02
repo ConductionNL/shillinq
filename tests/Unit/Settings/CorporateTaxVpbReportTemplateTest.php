@@ -142,29 +142,49 @@ final class CorporateTaxVpbReportTemplateTest extends TestCase {
 	private static function evaluate(mixed $node, array $line): mixed {
 		$operator = array_key_first($node);
 		$args     = $node[$operator];
-		switch ($operator) {
-			case 'lit':
-				return $args;
-			case 'prop':
-				return ($line[$args] ?? null);
-			case 'eq':
-				return self::evaluate(node: $args[0], line: $line) === self::evaluate(node: $args[1], line: $line);
-			case 'abs':
-				return abs((float)self::evaluate(node: $args[0], line: $line));
-			case '-':
-				return (float)self::evaluate(node: $args[0], line: $line) - (float)self::evaluate(node: $args[1], line: $line);
-			case 'if':
-				$branch = $args[2];
-				if (self::evaluate(node: $args[0], line: $line) === true) {
-					$branch = $args[1];
-				}
 
-				return self::evaluate(node: $branch, line: $line);
-		}
-
-		self::fail('Operator ' . $operator . ' is not modelled by this test.');
+		return match ($operator) {
+			'lit' => $args,
+			'prop' => ($line[$args] ?? null),
+			'eq' => self::operand(args: $args, index: 0, line: $line) === self::operand(args: $args, index: 1, line: $line),
+			'abs' => abs((float)self::operand(args: $args, index: 0, line: $line)),
+			'-' => (float)self::operand(args: $args, index: 0, line: $line) - (float)self::operand(args: $args, index: 1, line: $line),
+			'if' => self::operand(args: $args, index: self::branch(args: $args, line: $line), line: $line),
+			default => self::fail('Operator ' . $operator . ' is not modelled by this test.'),
+		};
 
 	}//end evaluate()
+
+	/**
+	 * One operand of an operator, evaluated.
+	 *
+	 * @param array<int, mixed>    $args  The operands.
+	 * @param int                  $index Which one.
+	 * @param array<string, mixed> $line  The line.
+	 *
+	 * @return mixed
+	 */
+	private static function operand(array $args, int $index, array $line): mixed {
+		return self::evaluate(node: $args[$index], line: $line);
+
+	}//end operand()
+
+	/**
+	 * Which operand of an `if` applies: the second when the condition holds, else the third.
+	 *
+	 * @param array<int, mixed>    $args The operands.
+	 * @param array<string, mixed> $line The line.
+	 *
+	 * @return int
+	 */
+	private static function branch(array $args, array $line): int {
+		if (self::operand(args: $args, index: 0, line: $line) === true) {
+			return 1;
+		}
+
+		return 2;
+
+	}//end branch()
 
 	/**
 	 * Every section of the template evaluated on the selected lines.
@@ -181,24 +201,37 @@ final class CorporateTaxVpbReportTemplateTest extends TestCase {
 
 		$figures = [];
 		foreach ($template['sections'] as $section) {
-			$rows = self::matching(lines: $lines, filters: ($section['filters'] ?? []));
-			if ($section['type'] === 'total') {
-				$figures[$section['key']] = array_sum(array_column($rows, $section['field']));
-				continue;
-			}
-
-			$groups = [];
-			foreach ($rows as $row) {
-				$groups[(string)$row[$section['groupBy']]] = (($groups[(string)$row[$section['groupBy']]] ?? 0.0) + (float)$row[$section['field']]);
-			}
-
-			ksort($groups, SORT_STRING);
-			$figures[$section['key']] = $groups;
+			$figures[$section['key']] = self::section(section: $section, rows: self::matching(lines: $lines, filters: ($section['filters'] ?? [])));
 		}
 
 		return $figures;
 
 	}//end render()
+
+	/**
+	 * One section over its rows: a sum, or a sum per group.
+	 *
+	 * @param array<string, mixed>             $section The section.
+	 * @param array<int, array<string, mixed>> $rows    The rows it counts.
+	 *
+	 * @return mixed
+	 */
+	private static function section(array $section, array $rows): mixed {
+		if ($section['type'] === 'total') {
+			return array_sum(array_column($rows, $section['field']));
+		}
+
+		$groups = [];
+		foreach ($rows as $row) {
+			$key          = (string)$row[$section['groupBy']];
+			$groups[$key] = (($groups[$key] ?? 0.0) + (float)$row[$section['field']]);
+		}
+
+		ksort($groups, SORT_STRING);
+
+		return $groups;
+
+	}//end section()
 
 	/**
 	 * Both templates are report-templates objects over GLLine with their period parameter.
