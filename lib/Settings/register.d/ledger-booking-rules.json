@@ -48,7 +48,16 @@
 							"advances",
 							"bank",
 							"bank-fees",
-							"reinvestment-reserve"
+							"reinvestment-reserve",
+							"opening-retained-earnings",
+							"lease-liability-current",
+							"lease-liability-noncurrent",
+							"lease-restoration-obligation",
+							"lease-modification-gain-loss",
+							"rou-vehicles",
+							"rou-real-estate",
+							"rou-IT",
+							"rou-other"
 						],
 						"x-enum-labels": {
 							"receivables": "Receivables",
@@ -59,7 +68,16 @@
 							"advances": "Advances received",
 							"bank": "Bank",
 							"bank-fees": "Bank fees",
-							"reinvestment-reserve": "Reinvestment reserve"
+							"reinvestment-reserve": "Reinvestment reserve",
+							"opening-retained-earnings": "Opening retained earnings",
+							"lease-liability-current": "Lease liability, current",
+							"lease-liability-noncurrent": "Lease liability, non-current",
+							"lease-restoration-obligation": "Lease restoration obligation",
+							"lease-modification-gain-loss": "Lease modification gain or loss",
+							"rou-vehicles": "Right-of-use, vehicles",
+							"rou-real-estate": "Right-of-use, real estate",
+							"rou-IT": "Right-of-use, IT",
+							"rou-other": "Right-of-use, other"
 						},
 						"title": "Posting role",
 						"description": "The role this account plays in the automatic postings of its administration, such as the receivables account a sales invoice debits or the input VAT account of a purchase invoice. The chart seed sets it; the app configuration can override a role for the whole installation."

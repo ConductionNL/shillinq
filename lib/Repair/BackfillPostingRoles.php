@@ -36,6 +36,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Repair;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Migration\IOutput;
@@ -105,19 +107,31 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 	public function run(IOutput $output): void {
 		try {
 			$this->registerSlug = $this->settingsService->getRegisterSlug();
-			$marked = [];
-			foreach ($this->seedRoles() as $number => $byName) {
-				$marked = array_merge($marked, $this->markAccounts(number: (string)$number, byName: $byName));
-			}
+			$marked = $this->markAllAccounts();
 
 			array_map(static fn (string $line) => $output->info($line), $marked);
 			$this->warnUnmarkedRoles(output: $output);
+			$this->addLeaseAccounts(output: $output);
 			$output->info(sprintf('Shillinq: %d posting role account(s) marked.', count($marked)));
 		} catch (Throwable $e) {
 			$output->warning('Shillinq: marking the posting role accounts failed: ' . $e->getMessage());
 			$this->logger->warning('Shillinq: marking the posting role accounts failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end run()
+
+	/**
+	 * Mark every account that matches a seed's role account.
+	 *
+	 * @return list<string> One log line per account marked.
+	 */
+	private function markAllAccounts(): array {
+		$marked = [];
+		foreach ($this->seedRoles() as $number => $byName) {
+			$marked = array_merge($marked, $this->markAccounts(number: (string)$number, byName: $byName));
+		}
+
+		return $marked;
+	}//end markAllAccounts()
 
 	/**
 	 * Warn, per administration marked in this run, about the roles of the shipped seeds it still has no account for.
@@ -267,4 +281,38 @@ class BackfillPostingRoles extends BackfillControlAccountRoles {
 
 		return ($byName[mb_strtolower(trim((string)($account['name'] ?? '')))] ?? '');
 	}//end roleFor()
+
+	/**
+	 * Add the lease accounts of its chart seed to each administration that has none of them.
+	 *
+	 * @param IOutput $output The repair-step output.
+	 *
+	 * @return void
+	 */
+	private function addLeaseAccounts(IOutput $output): void {
+		$read = $this->readAllRows(objectService: $this->objectService, registerSlug: $this->registerSlug, schema: 'Account');
+		$save = fn (array $account) => $this->objectService->saveObject(
+			object: $account,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->registerSlug, schema: 'Account')),
+			_rbac: false,
+			_multitenancy: false
+		);
+		$backfill = new LeaseAccountBackfill(output: $output, seeds: $this->seedAccounts(), save: $save);
+		$backfill->run(rows: array_map(fn (mixed $row): array => $this->rowPayload(row: $row), $read));
+	}//end addLeaseAccounts()
+
+	/**
+	 * The accounts of every shipped seed, by seed file.
+	 *
+	 * @return array<string, list<array<string, mixed>>>
+	 */
+	private function seedAccounts(): array {
+		$seeds = [];
+		foreach (self::SEEDS as $seed) {
+			$data         = json_decode((string)file_get_contents($this->seedDirectory . '/' . $seed), true);
+			$seeds[$seed] = array_values(($data['accounts'] ?? []));
+		}
+
+		return $seeds;
+	}//end seedAccounts()
 }//end class
