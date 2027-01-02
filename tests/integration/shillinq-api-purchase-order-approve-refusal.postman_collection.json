@@ -1,0 +1,266 @@
+{
+	"info": {
+		"_postman_id": "shillinq-purchase-order-approve-refusal",
+		"name": "Shillinq purchase order approval refusal",
+		"description": "Newman test for the scenario \"A patched approval is refused\" of openspec/specs/schema-authorization/spec.md, purchase order part. Against a live stack: a draft purchase order with a non-zero total is patched to approved through the OpenRegister object API; the answer is a refusal carrying approval-chain-pending and the order stays in draft. The register is resolved from the stable slug 'shillinq'.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{admin_user}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{admin_password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "register_slug",
+			"value": "shillinq",
+			"type": "string"
+		},
+		{
+			"key": "purchase_order_uuid",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Setup: create a draft purchase order with a non-zero total",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_slug}}/PurchaseOrder",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register_slug}}",
+						"PurchaseOrder"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"poNumber\": \"PO-NEWMAN-4960\",\n  \"supplierId\": \"newman-supplier-4960\",\n  \"currency\": \"EUR\",\n  \"totalExclVat\": 100,\n  \"totalVat\": 21,\n  \"totalInclVat\": 121,\n  \"statusCode\": \"draft\",\n  \"administrationId\": \"newman-admin-4960\"\n}"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Purchase order created (200/201)', function () {",
+							"    pm.expect([200, 201]).to.include(pm.response.code);",
+							"    const body = pm.response.json();",
+							"    const uuid = body.uuid || (body['@self'] && body['@self'].uuid) || body.id;",
+							"    pm.expect(uuid).to.be.a('string').and.not.equal('');",
+							"    pm.collectionVariables.set('purchase_order_uuid', String(uuid));",
+							"    pm.expect(body.statusCode).to.equal('draft');",
+							"});"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "A patched purchase order approval is refused",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_slug}}/PurchaseOrder/{{purchase_order_uuid}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register_slug}}",
+						"PurchaseOrder",
+						"{{purchase_order_uuid}}"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"statusCode\": \"approved\"\n}"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('The patch to approved is refused (4xx)', function () {",
+							"    pm.expect(pm.response.code).to.be.within(400, 499);",
+							"});",
+							"pm.test('The refusal is approval-chain-pending', function () {",
+							"    pm.expect(pm.response.text()).to.include('approval-chain-pending');",
+							"});"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "The refused order stays in draft",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_slug}}/PurchaseOrder/{{purchase_order_uuid}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register_slug}}",
+						"PurchaseOrder",
+						"{{purchase_order_uuid}}"
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('The order is still readable (200)', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test('The order stays in draft', function () {",
+							"    pm.expect(pm.response.json().statusCode).to.equal('draft');",
+							"});"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Teardown: delete the purchase order",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_slug}}/PurchaseOrder/{{purchase_order_uuid}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register_slug}}",
+						"PurchaseOrder",
+						"{{purchase_order_uuid}}"
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Purchase order deleted (200/204)', function () {",
+							"    pm.expect([200, 204]).to.include(pm.response.code);",
+							"});"
+						]
+					}
+				}
+			]
+		}
+	]
+}
