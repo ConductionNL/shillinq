@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(LeaseRouMovements::class)]
 #[UsesClass(LeaseAmortizationCalculator::class)]
 #[UsesClass(LeaseDisclosureService::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class LeaseRouMovementsTest extends TestCase {
 
 	/**
