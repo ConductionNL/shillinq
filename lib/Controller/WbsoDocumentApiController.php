@@ -290,15 +290,27 @@ class WbsoDocumentApiController extends Controller {
 	 * @return bool
 	 */
 	private static function filedWithin(array $row, array $range): bool {
-		[$from, $to] = $range;
-		$filed       = substr((string)($row['filedAt'] ?? $row['documentDate'] ?? ''), 0, 10);
+		$filed = substr((string)($row['filedAt'] ?? $row['documentDate'] ?? ''), 0, 10);
 		if ($filed === '') {
-			return ($from === '' && $to === '');
+			return ($range[0] === '' && $range[1] === '');
 		}
 
-		return ($from === '' || $filed >= $from) && ($to === '' || $filed <= $to);
+		return self::dayWithin(day: $filed, range: $range);
 
 	}//end filedWithin()
+
+	/**
+	 * Whether a day lies within the range; an empty bound does not narrow.
+	 *
+	 * @param string                   $day   The day as YYYY-MM-DD.
+	 * @param array{0:string,1:string} $range The first and the last day, each '' when not given.
+	 *
+	 * @return bool
+	 */
+	private static function dayWithin(string $day, array $range): bool {
+		return ($range[0] === '' || $day >= $range[0]) && ($range[1] === '' || $day <= $range[1]);
+
+	}//end dayWithin()
 
 	/**
 	 * The 400 for a malformed document id.
