@@ -23,6 +23,60 @@
 						"title": "Term reason",
 						"description": "Why the contract runs for this term, for example a longer term to recover an investment.",
 						"example": "Five years to cover the implementation cost."
+					},
+					"supplierContactEmail": {
+						"type": "string",
+						"format": "email",
+						"maxLength": 320,
+						"title": "Supplier contact email",
+						"description": "Where the supplier is notified about this record, for example an ending contract or a payment term running out."
+					}
+				},
+				"x-openregister-notifications": {
+					"supplierContractExpiring": {
+						"trigger": {
+							"type": "scheduled",
+							"intervalSec": 86400,
+							"filter": {
+								"all": [
+									{
+										"field": "endDate",
+										"operator": "withinNext",
+										"value": "P90D"
+									},
+									{
+										"field": "status",
+										"operator": "notIn",
+										"values": [
+											"renewed",
+											"terminated",
+											"expired"
+										]
+									}
+								]
+							}
+						},
+						"description": "Tell the supplier that the contract ends within 90 days (adopted from Dossiq's contractExpiring).",
+						"enabled": true,
+						"channels": [
+							"email"
+						],
+						"recipients": [
+							{
+								"kind": "email",
+								"field": "supplierContactEmail"
+							}
+						],
+						"messageCategory": "service",
+						"defaultLocale": "nl",
+						"subject": {
+							"nl": "Contract {{contractNumber}} loopt af op {{endDate}}",
+							"en": "Contract {{contractNumber}} ends on {{endDate}}"
+						},
+						"message": {
+							"nl": "Uw contract {{contractNumber}} ({{title}}) loopt af op {{endDate}}. Neem contact op met uw contactpersoon als u wilt verlengen.",
+							"en": "Your contract {{contractNumber}} ({{title}}) ends on {{endDate}}. Contact your account manager if you want to renew it."
+						}
 					}
 				}
 			},
@@ -217,11 +271,97 @@
 						"default": false,
 						"title": "SLA breached",
 						"description": "Whether the delivery broke the service level agreed in the contract."
+					},
+					"onTimePoints": {
+						"type": "integer",
+						"readOnly": true,
+						"title": "On time (points)",
+						"description": "100 or 0, written by the onTimePoints calculation; declared so the value gets a column OpenRegister can aggregate."
+					},
+					"deviationPoints": {
+						"type": "integer",
+						"readOnly": true,
+						"title": "Deviation (points)",
+						"description": "100 or 0, written by the deviationPoints calculation; declared so the value gets a column OpenRegister can aggregate."
+					},
+					"slaPoints": {
+						"type": "integer",
+						"readOnly": true,
+						"title": "SLA (points)",
+						"description": "100 or 0, written by the slaPoints calculation; declared so the value gets a column OpenRegister can aggregate."
 					}
 				},
 				"x-openregister-audit-trail": {
 					"enabled": true,
 					"description": "A supplier's delivery record feeds contract performance and can be disputed, so every change is traced."
+				},
+				"x-openregister-calculations": {
+					"onTimePoints": {
+						"type": "integer",
+						"materialise": true,
+						"description": "100 when the delivery came on or before its due date, 0 when it came later; 100 without a delivery date. The average over a supplier's deliveries is its on-time percentage.",
+						"expression": {
+							"if": [
+								{
+									"lt": [
+										{
+											"prop": "dueAt"
+										},
+										{
+											"coalesce": [
+												{
+													"prop": "deliveredAt"
+												},
+												{
+													"prop": "dueAt"
+												}
+											]
+										}
+									]
+								},
+								0,
+								100
+							]
+						},
+						"dependsOn": [
+							"dueAt",
+							"deliveredAt"
+						]
+					},
+					"deviationPoints": {
+						"type": "integer",
+						"materialise": true,
+						"description": "100 when the delivery deviated from the agreement, 0 otherwise. The average over a supplier's deliveries is its deviation percentage.",
+						"expression": {
+							"if": [
+								{
+									"prop": "deviation"
+								},
+								100,
+								0
+							]
+						},
+						"dependsOn": [
+							"deviation"
+						]
+					},
+					"slaPoints": {
+						"type": "integer",
+						"materialise": true,
+						"description": "0 when the delivery broke the contract's service level, 100 otherwise. The average over a supplier's deliveries is its share within the service level.",
+						"expression": {
+							"if": [
+								{
+									"prop": "slaBreached"
+								},
+								0,
+								100
+							]
+						},
+						"dependsOn": [
+							"slaBreached"
+						]
+					}
 				}
 			},
 			"QualificationQuestionnaire": {
@@ -287,6 +427,66 @@
 				"x-openregister-audit-trail": {
 					"enabled": true,
 					"description": "The questions a supplier was qualified against must be traceable per edition."
+				}
+			},
+			"SupplierInvoice": {
+				"properties": {
+					"supplierContactEmail": {
+						"type": "string",
+						"format": "email",
+						"maxLength": 320,
+						"title": "Supplier contact email",
+						"description": "Where the supplier is notified about this record, for example an ending contract or a payment term running out."
+					}
+				},
+				"x-openregister-notifications": {
+					"supplierInvoiceDue": {
+						"trigger": {
+							"type": "scheduled",
+							"intervalSec": 86400,
+							"filter": {
+								"all": [
+									{
+										"field": "dueDate",
+										"operator": "withinNext",
+										"value": "P7D"
+									},
+									{
+										"field": "statusCode",
+										"operator": "in",
+										"values": [
+											"received",
+											"matching",
+											"matched",
+											"exception",
+											"approved"
+										]
+									}
+								]
+							}
+						},
+						"description": "Tell the supplier that an unpaid invoice falls due within 7 days (adopted from Dossiq's invoiceDue).",
+						"enabled": true,
+						"channels": [
+							"email"
+						],
+						"recipients": [
+							{
+								"kind": "email",
+								"field": "supplierContactEmail"
+							}
+						],
+						"messageCategory": "service",
+						"defaultLocale": "nl",
+						"subject": {
+							"nl": "Betaaltermijn van factuur {{invoiceNumber}} eindigt op {{dueDate}}",
+							"en": "Payment term of invoice {{invoiceNumber}} ends on {{dueDate}}"
+						},
+						"message": {
+							"nl": "De betaaltermijn van uw factuur {{invoiceNumber}} eindigt op {{dueDate}}.",
+							"en": "The payment term of your invoice {{invoiceNumber}} ends on {{dueDate}}."
+						}
+					}
 				}
 			}
 		}

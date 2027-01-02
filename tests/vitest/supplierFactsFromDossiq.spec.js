@@ -115,4 +115,37 @@ describe('supplier facts from Dossiq', () => {
 			}
 		}
 	})
+	it('derives the delivery points from the delivery instead of asking for them', () => {
+		const delivery = definitionsOf('SupplierDelivery')[0].def
+		const calculations = delivery['x-openregister-calculations']
+		expect(Object.keys(calculations).sort()).toEqual(['deviationPoints', 'onTimePoints', 'slaPoints'])
+		for (const name of Object.keys(calculations)) {
+			expect(calculations[name].materialise, name).toBe(true)
+			expect(delivery.properties[name].readOnly, name).toBe(true)
+			expect(delivery.required).not.toContain(name)
+		}
+		expect(calculations.onTimePoints.dependsOn).toEqual(['dueAt', 'deliveredAt'])
+		expect(calculations.slaPoints.expression).toEqual({ if: [{ prop: 'slaBreached' }, 0, 100] })
+	})
+
+	it('notifies the supplier about an ending contract and an invoice falling due', () => {
+		const added = (slug) => definitionsOf(slug).find(({ file }) => file.endsWith('supplier-facts-from-dossiq.json')).def
+		const contract = added('Contract')
+		const invoice = added('SupplierInvoice')
+		expect(contract.properties.supplierContactEmail.format).toBe('email')
+		expect(invoice.properties.supplierContactEmail.format).toBe('email')
+		const ending = contract['x-openregister-notifications'].supplierContractExpiring
+		const due = invoice['x-openregister-notifications'].supplierInvoiceDue
+		for (const notice of [ending, due]) {
+			expect(notice.recipients).toEqual([{ kind: 'email', field: 'supplierContactEmail' }])
+			expect(notice.channels).toEqual(['email'])
+			expect(notice.subject.nl).toBeTruthy()
+			expect(notice.subject.en).toBeTruthy()
+		}
+		expect(ending.trigger.filter.all[0]).toEqual({ field: 'endDate', operator: 'withinNext', value: 'P90D' })
+		expect(due.trigger.filter.all[0]).toEqual({ field: 'dueDate', operator: 'withinNext', value: 'P7D' })
+		// The notices of other fragments stay: this one adds its own key.
+		expect(Object.keys(contract['x-openregister-notifications'])).toEqual(['supplierContractExpiring'])
+	})
+
 })
