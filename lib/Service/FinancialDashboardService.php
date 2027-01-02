@@ -137,7 +137,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		$none = array_fill(0, count($months), null);
 		$billable = ['billable' => $none, 'nonBillable' => $none, 'pct' => $none];
 		if ($hourEntries !== null) {
-			$billable = $this->calculator->billableSeries(entries: $hourEntries, months: $months);
+			$billable = (new BillableHours())->series(entries: $hourEntries, months: $months);
 		}
 
 		return $this->seriesPayload(series: $series, billable: $billable) + ['hoursSource' => $this->hoursSource(entries: $hourEntries)];
