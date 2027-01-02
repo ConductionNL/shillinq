@@ -30,6 +30,9 @@ schedules for free (story ConductionNL/shillinq#4303).
 | Margin, margin % | turnover minus costs, over turnover | from `ledgerByClass` (see "Engine needs") |
 | Cash in, cash out | debit and credit lines on liquid accounts | `cashMovements`, groups `debit` and `credit` |
 | Monthly series | the same figures per calendar month | the same sections per month (see "Engine needs") |
+| Cash position | all posted liquid lines, all time | `cashPosition`, groups `debit` minus `credit`, with `dateField: none` |
+| Open debtors | customer invoices in `issued` or `overdue`, counted and summed | template `financial-open-receivables`: `openCount` and `openAmount` over `grossAmount` |
+| Open creditors | AP transactions in `received`, `issued`, `partially-paid` or `overdue`, plus approved supplier invoices without an AP transaction | templates `financial-open-payables` (`totalAmount`) and `financial-open-supplier-invoices` (`totalInclVat` in cents, condition `apTransactionId IS NULL`) |
 
 ## Deliberate differences
 
@@ -42,6 +45,13 @@ schedules for free (story ConductionNL/shillinq#4303).
   `GLLine` amount is never negative (the schema sets `minimum: 0`).
 - **Rounding.** The engine rounds once per section, the old code once per month figure. Totals over
   a range can differ by a cent from the sum of the rounded months.
+- **Invoice amount.** The old open debtors figure took `grossAmount` and fell back to `netAmount`
+  when an invoice had no gross amount. The template sums `grossAmount` only, so an invoice without
+  a gross amount counts in the number of open debtors but adds nothing to the amount.
+- **Handed to payables.** The old code left out a supplier invoice whose `apTransactionId` is set,
+  and counted one whose id is an empty string or an empty list. The template's condition is
+  `apTransactionId IS NULL`, so an empty string counts as handed over. The schema stores `null` for
+  an invoice that has no AP transaction.
 
 ## Engine needs (not yet in OpenRegister)
 
@@ -55,8 +65,8 @@ schedules for free (story ConductionNL/shillinq#4303).
 
 ## Out of scope
 
-The open debtors and creditors tables and the cash position per bank account are their own
-templates, in a follow-up step of the same story.
+The open debtors and creditors tables (one row per invoice) and the cash position per bank account
+stay on their own endpoints for now; only their totals in the summary come from the templates.
 
 ## As built so far
 
