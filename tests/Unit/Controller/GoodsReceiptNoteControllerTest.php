@@ -232,7 +232,7 @@ final class GoodsReceiptNoteControllerTest extends TestCase {
 		$this->withParams(['administrationId' => 'adm-1', 'poIds' => ['po-1'], 'lines' => $lines]);
 		$this->grnService->expects($this->never())->method('createGRN');
 		$this->grnService->expects($this->once())->method('createGRNWithLines')
-			->with('adm-1', $this->anything(), $lines)
+			->with('adm-1', $this->callback(static fn (array $payload): bool => $payload['lines'] === $lines))
 			->willReturn(['id' => 'grn-9', 'lines' => [['id' => 'line-1']]]);
 
 		$response = $this->controller->create();

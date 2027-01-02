@@ -126,8 +126,7 @@ interface GoodsReceiptNoteServiceInterface {
 	 * Create a GoodsReceiptNote and its received lines in one call, all or nothing.
 	 *
 	 * @param string $administrationId Administration scope (server-resolved).
-	 * @param array<string,mixed> $payload The createGRN payload.
-	 * @param array<int,mixed> $lines The lines, each an addGRNLine payload.
+	 * @param array<string,mixed> $payload The createGRN payload, with the lines (each an addGRNLine payload) under `lines`.
 	 *
 	 * @return array<string,mixed> The persisted note, with its stored lines under `lines`.
 	 *
@@ -135,7 +134,7 @@ interface GoodsReceiptNoteServiceInterface {
 	 *
 	 * @spec openspec/changes/grn-create-with-lines/specs/bookkeeping-purchase-order-3way/spec.md
 	 */
-	public function createGRNWithLines(string $administrationId, array $payload, array $lines): array;
+	public function createGRNWithLines(string $administrationId, array $payload): array;
 
 	/**
 	 * Transition the GRN to "quality_checked" (REQ-GRN-002).

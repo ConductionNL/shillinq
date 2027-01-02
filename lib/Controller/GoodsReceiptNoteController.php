@@ -379,8 +379,7 @@ class GoodsReceiptNoteController extends Controller {
 
 		return $this->grnService->createGRNWithLines(
 			administrationId: $administrationId,
-			payload: $this->createPayload(),
-			lines: $lines
+			payload: ($this->createPayload() + ['lines' => $lines])
 		);
 
 	}//end createReceipt()

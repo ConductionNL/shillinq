@@ -791,10 +791,13 @@ final class GoodsReceiptNoteServiceTest extends TestCase {
 
 		$result = $service->createGRNWithLines(
 			administrationId: 'adm-1',
-			payload: ['poIds' => ['po-1'], 'carrier' => 'PostNL'],
-			lines: [
-				['poLineId' => 'poline-1', 'quantityReceived' => 4.0, 'quantityAccepted' => 3.0, 'quantityRejected' => 1.0, 'rejectionReason' => 'dented'],
-				['poLineId' => 'poline-1', 'quantityReceived' => 0],
+			payload: [
+				'poIds' => ['po-1'],
+				'carrier' => 'PostNL',
+				'lines' => [
+					['poLineId' => 'poline-1', 'quantityReceived' => 4.0, 'quantityAccepted' => 3.0, 'quantityRejected' => 1.0, 'rejectionReason' => 'dented'],
+					['poLineId' => 'poline-1', 'quantityReceived' => 0],
+				],
 			]
 		);
 
@@ -820,10 +823,12 @@ final class GoodsReceiptNoteServiceTest extends TestCase {
 		try {
 			$service->createGRNWithLines(
 				administrationId: 'adm-1',
-				payload: ['poIds' => ['po-1']],
-				lines: [
-					['poLineId' => 'poline-1', 'quantityReceived' => 2.0],
-					['poLineId' => 'poline-1', 'quantityReceived' => 2.0, 'quantityAccepted' => 2.0, 'quantityRejected' => 1.0],
+				payload: [
+					'poIds' => ['po-1'],
+					'lines' => [
+						['poLineId' => 'poline-1', 'quantityReceived' => 2.0],
+						['poLineId' => 'poline-1', 'quantityReceived' => 2.0, 'quantityAccepted' => 2.0, 'quantityRejected' => 1.0],
+					],
 				]
 			);
 			self::fail('the second line exceeds what was received');
@@ -852,8 +857,7 @@ final class GoodsReceiptNoteServiceTest extends TestCase {
 		try {
 			$service->createGRNWithLines(
 				administrationId: 'adm-1',
-				payload: ['poIds' => ['po-1']],
-				lines: [['poLineId' => 'poline-9', 'quantityReceived' => 1.0]]
+				payload: ['poIds' => ['po-1'], 'lines' => [['poLineId' => 'poline-9', 'quantityReceived' => 1.0]]]
 			);
 		} finally {
 			self::assertSame([], $saved);
