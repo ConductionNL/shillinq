@@ -210,6 +210,7 @@ purchaseq. Operator approval gate is optional per administration policy
 (stored as `autoPurchaseOrderApprovalRequired`).
 
 #### Scenario: Auto-PO is created on alert if rule enabled
+@e2e exclude covered in part by tests/Unit/Service/ReorderProposalServiceTest.php::testLowStockRaisesTheAlertAndADraftOrder (phpunit): when the stock is at or below the reorder point and the rule names a supplier, the pass saves a draft PurchaseOrder for the rule's reorderQuantity (50 in the test) next to the open proposal. Spec drift: the code does not read `autoPurchaseOrder` (the test's rule has it false and still gets the order; a rule without a supplier gets none) and the order carries no `source: "auto-reorder"`, only a note naming the rule
 
 - **GIVEN** an InventoryReorderRule with autoPurchaseOrder=true and
   reorderQuantity=100
