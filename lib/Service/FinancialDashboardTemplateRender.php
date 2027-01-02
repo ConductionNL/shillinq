@@ -50,6 +50,20 @@ class FinancialDashboardTemplateRender {
 	public const SLUG = 'financial-dashboard';
 
 	/**
+	 * The open receivables template's slug.
+	 *
+	 * @var string
+	 */
+	public const RECEIVABLES = 'financial-open-receivables';
+
+	/**
+	 * The open payables template's slug.
+	 *
+	 * @var string
+	 */
+	public const PAYABLES = 'financial-open-payables';
+
+	/**
 	 * OpenRegister's register and schema of report templates.
 	 *
 	 * @var string
@@ -115,6 +129,27 @@ class FinancialDashboardTemplateRender {
 	}//end seriesForMonths()
 
 	/**
+	 * Open debtors, open creditors and the all-time cash position, from the templates read without a date window.
+	 *
+	 * @param DateTimeImmutable $now The day the figures are for; it names the render's period only.
+	 *
+	 * @return array{openDebtors: array{count: int, amount: float}, openCreditors: array{count: int, amount: float}, cashPosition: float}
+	 *
+	 * @throws RuntimeException When OpenRegister, the engine or a template is not installed.
+	 *
+	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function pointInTime(DateTimeImmutable $now): array {
+		$period = new ReportPeriod(from: $now->format('Y-m-01'), to: $now->format('Y-m-t'));
+
+		return $this->figures->pointInTime(
+			dashboard: $this->rendered(template: $this->installed(), period: $period),
+			receivables: $this->rendered(template: $this->installed(slug: self::RECEIVABLES), period: $period),
+			payables: $this->rendered(template: $this->installed(slug: self::PAYABLES), period: $period),
+		);
+	}//end pointInTime()
+
+	/**
 	 * Every month the range touches, as keys.
 	 *
 	 * @param string $from The first day.
@@ -135,13 +170,15 @@ class FinancialDashboardTemplateRender {
 	}//end months()
 
 	/**
-	 * The installed template.
+	 * An installed template.
+	 *
+	 * @param string $slug The template's slug.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When OpenRegister or the template is not installed.
 	 */
-	private function installed(): array {
+	private function installed(string $slug = self::SLUG): array {
 		try {
 			$objects = $this->container->get(self::OBJECT_SERVICE);
 		} catch (\Throwable $e) {
@@ -149,19 +186,19 @@ class FinancialDashboardTemplateRender {
 		}
 
 		$rows = $objects->setRegister(self::TEMPLATES)->setSchema(self::TEMPLATES)
-			->findAll(['filters' => ['slug' => self::SLUG], 'limit' => 1]);
+			->findAll(['filters' => ['slug' => $slug], 'limit' => 1]);
 		if (is_array($rows) === false) {
 			$rows = [];
 		}
 
 		foreach ($rows as $row) {
 			$template = self::toArray(row: $row);
-			if (($template['slug'] ?? null) === self::SLUG) {
+			if (($template['slug'] ?? null) === $slug) {
 				return $template;
 			}
 		}
 
-		throw new RuntimeException('The report template ' . self::SLUG . ' is not installed; reimport the shillinq register');
+		throw new RuntimeException('The report template ' . $slug . ' is not installed; reimport the shillinq register');
 	}//end installed()
 
 	/**
@@ -182,7 +219,7 @@ class FinancialDashboardTemplateRender {
 
 		$document = json_decode((string)($generator->generate(template: $template, period: $period, format: 'json')['bytes'] ?? ''), true);
 		if (is_array($document) === false) {
-			throw new RuntimeException('The report engine answered no json for ' . self::SLUG);
+			throw new RuntimeException('The report engine answered no json for ' . (string)($template['slug'] ?? self::SLUG));
 		}
 
 		return $document;

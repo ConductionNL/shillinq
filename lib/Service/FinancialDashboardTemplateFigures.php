@@ -47,12 +47,7 @@ class FinancialDashboardTemplateFigures {
 	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
 	 */
 	public function figures(array $render): array {
-		$sections = [];
-		foreach (($render['sections'] ?? []) as $section) {
-			if (is_array($section) === true && isset($section['key']) === true) {
-				$sections[(string)$section['key']] = $section;
-			}
-		}
+		$sections = self::sections(render: $render);
 
 		$ledger = self::cells(section: ($sections['ledgerByClass'] ?? []));
 		$cash = self::groups(section: ($sections['cashMovements'] ?? []));
@@ -100,6 +95,61 @@ class FinancialDashboardTemplateFigures {
 
 		return $series;
 	}//end series()
+
+	/**
+	 * The point-in-time figures: open debtors, open creditors and the all-time cash position.
+	 *
+	 * @param array<string, mixed> $dashboard   A render of the financial-dashboard template (its cashPosition section).
+	 * @param array<string, mixed> $receivables A render of the financial-open-receivables template.
+	 * @param array<string, mixed> $payables    A render of the financial-open-payables template.
+	 *
+	 * @return array{openDebtors: array{count: int, amount: float}, openCreditors: array{count: int, amount: float}, cashPosition: float}
+	 *
+	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function pointInTime(array $dashboard, array $receivables, array $payables): array {
+		$cash = self::groups(section: (self::sections(render: $dashboard)['cashPosition'] ?? []));
+
+		return [
+			'openDebtors'   => self::openItems(render: $receivables),
+			'openCreditors' => self::openItems(render: $payables),
+			'cashPosition'  => round((($cash['debit'] ?? 0.0) - ($cash['credit'] ?? 0.0)), 2),
+		];
+	}//end pointInTime()
+
+	/**
+	 * The count and amount of an open-items render: the sums of its openCount and openAmount groups.
+	 *
+	 * @param array<string, mixed> $render The render.
+	 *
+	 * @return array{count: int, amount: float}
+	 */
+	private static function openItems(array $render): array {
+		$sections = self::sections(render: $render);
+
+		return [
+			'count'  => (int)round(array_sum(self::groups(section: ($sections['openCount'] ?? [])))),
+			'amount' => round(array_sum(self::groups(section: ($sections['openAmount'] ?? []))), 2),
+		];
+	}//end openItems()
+
+	/**
+	 * The sections of a render, by key.
+	 *
+	 * @param array<string, mixed> $render The render.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function sections(array $render): array {
+		$sections = [];
+		foreach (($render['sections'] ?? []) as $section) {
+			if (is_array($section) === true && isset($section['key']) === true) {
+				$sections[(string)$section['key']] = $section;
+			}
+		}
+
+		return $sections;
+	}//end sections()
 
 	/**
 	 * A split grouped section's cells, by row then column, from its table.

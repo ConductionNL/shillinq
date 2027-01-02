@@ -115,4 +115,41 @@ final class FinancialDashboardTemplateFiguresTest extends TestCase {
 		self::assertSame([750.0, 0.0], $series['cashOut']);
 		self::assertSame([-750.0, 3060.0], $series['cashNet']);
 	}//end testSeriesListsEveryMonthInOrder()
+	/**
+	 * Open debtors and creditors add their groups up, and the cash position is debit minus credit.
+	 *
+	 * @return void
+	 */
+	public function testPointInTimeFiguresAddUpTheOpenItemsAndTheCash(): void {
+		$open = static fn (array $counts, array $amounts): array => [
+			'sections' => [
+				['key' => 'openCount', 'groups' => array_map(static fn ($k, $v): array => ['key' => $k, 'value' => $v], array_keys($counts), $counts)],
+				['key' => 'openAmount', 'groups' => array_map(static fn ($k, $v): array => ['key' => $k, 'value' => $v], array_keys($amounts), $amounts)],
+			],
+		];
+		$cash = [['key' => 'debit', 'value' => 2500.004], ['key' => 'credit', 'value' => 190]];
+		$dashboard = ['sections' => [['key' => 'cashPosition', 'groups' => $cash]]];
+
+		$figures = (new FinancialDashboardTemplateFigures())->pointInTime(
+			dashboard: $dashboard,
+			receivables: $open(['issued' => 8, 'overdue' => 2], ['issued' => 1905, 'overdue' => 3630]),
+			payables: $open(['received' => 2], ['received' => 1452]),
+		);
+
+		self::assertSame(['count' => 10, 'amount' => 5535.0], $figures['openDebtors']);
+		self::assertSame(['count' => 2, 'amount' => 1452.0], $figures['openCreditors']);
+		self::assertSame(2310.0, $figures['cashPosition']);
+	}//end testPointInTimeFiguresAddUpTheOpenItemsAndTheCash()
+
+	/**
+	 * Renders without the sections give zeros, not errors.
+	 *
+	 * @return void
+	 */
+	public function testPointInTimeFromEmptyRendersGivesZeros(): void {
+		$figures = (new FinancialDashboardTemplateFigures())->pointInTime(dashboard: [], receivables: [], payables: []);
+
+		self::assertSame(['count' => 0, 'amount' => 0.0], $figures['openDebtors']);
+		self::assertSame(0.0, $figures['cashPosition']);
+	}//end testPointInTimeFromEmptyRendersGivesZeros()
 }//end class

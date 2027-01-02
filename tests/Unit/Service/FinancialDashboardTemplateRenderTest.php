@@ -27,6 +27,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\Shillinq\Service\FinancialDashboardTemplateFigures;
 use OCA\Shillinq\Service\FinancialDashboardTemplateRender;
 use PHPUnit\Framework\TestCase;
+use DateTimeImmutable;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
@@ -108,8 +109,20 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 					'sections' => [
 						['key' => 'ledgerByClass', 'table' => ['columns' => ['t', 'credit', 'debit', 'Total'], 'rows' => [['revenue', $revenue, 0, $revenue]]]],
 						['key' => 'cashMovements', 'groups' => [['key' => 'debit', 'value' => 10], ['key' => 'credit', 'value' => 0]]],
+						['key' => 'cashPosition', 'groups' => [['key' => 'debit', 'value' => 900], ['key' => 'credit', 'value' => 125.5]]],
 					],
 				];
+				$open = ['financial-open-receivables' => [3, 1845], 'financial-open-payables' => [1, 484]];
+				if (isset($open[$template['slug']]) === true) {
+					[$count, $amount] = $open[$template['slug']];
+					$render = [
+						'sections' => [
+							['key' => 'openAmount', 'groups' => [['key' => 'issued', 'value' => ($amount - 10)], ['key' => 'overdue', 'value' => 10]]],
+							['key' => 'openCount', 'groups' => [['key' => 'issued', 'value' => ($count - 1)], ['key' => 'overdue', 'value' => 1]]],
+						],
+					];
+				}
+
 				return ['bytes' => (string)json_encode($render)];
 			}
 		);
@@ -158,4 +171,31 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 
 		$this->render([['slug' => 'other-report']])->series('2026-02-01', '2026-02-28');
 	}//end testAMissingTemplateIsReported()
+	/**
+	 * The point-in-time figures come from the three templates, each rendered over the current month.
+	 *
+	 * @return void
+	 */
+	public function testPointInTimeFiguresComeFromTheThreeTemplates(): void {
+		$templates = [['slug' => 'financial-dashboard'], ['slug' => 'financial-open-receivables'], ['slug' => 'financial-open-payables']];
+
+		$figures = $this->render($templates)->pointInTime(new DateTimeImmutable('2026-04-17'));
+
+		self::assertSame(['2026-04-01..2026-04-30', '2026-04-01..2026-04-30', '2026-04-01..2026-04-30'], $this->periods);
+		self::assertSame(['count' => 3, 'amount' => 1845.0], $figures['openDebtors']);
+		self::assertSame(['count' => 1, 'amount' => 484.0], $figures['openCreditors']);
+		self::assertSame(774.5, $figures['cashPosition']);
+	}//end testPointInTimeFiguresComeFromTheThreeTemplates()
+
+	/**
+	 * A missing open-items template is named, so the import can be repaired.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOpenItemsTemplateIsNamed(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('financial-open-payables is not installed');
+
+		$this->render([['slug' => 'financial-dashboard'], ['slug' => 'financial-open-receivables']])->pointInTime(new DateTimeImmutable('2026-04-17'));
+	}//end testAMissingOpenItemsTemplateIsNamed()
 }//end class
