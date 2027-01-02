@@ -310,6 +310,19 @@ final class KorMonitorServiceTest extends TestCase {
 	}//end testARegistrationOverridesTheSeededThreshold()
 
 	/**
+	 * A seed with no effectiveTo stays in force for the years after its own fiscal year.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenEndedSeedStaysInForceInLaterYears(): void {
+		$seeds   = [['fiscalYear' => 2026, 'thresholdAmount' => 25000, 'effectiveFrom' => '2026-01-01', 'effectiveTo' => null]];
+		$service = $this->buildService([$this->invoice('adm-1', 1000.00, '2027-03-01')], [], null, $seeds);
+
+		self::assertSame(25000.00, $service->status(administrationId: 'adm-1', year: 2027)['threshold']);
+		self::assertSame(20000.00, $service->status(administrationId: 'adm-1', year: 2025)['threshold']);
+	}//end testAnOpenEndedSeedStaysInForceInLaterYears()
+
+	/**
 	 * Status exposes optOutPermitted, false outside the lock-in opt-out window (REQ-KOR-007).
 	 *
 	 * @return void

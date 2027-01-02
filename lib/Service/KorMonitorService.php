@@ -262,7 +262,9 @@ class KorMonitorService implements KorMonitorServiceInterface {
 	}//end resolveDrempelCents()
 
 	/**
-	 * The seeded KorThreshold of the fiscal year whose effective window reaches into it (the latest start wins), or null when none does.
+	 * The seeded KorThreshold whose effective window reaches into the year (the latest start wins), or null when none does.
+	 *
+	 * Every seed is read, not only the one of the year itself: a row with no effectiveTo stays in force for the years after its own fiscal year.
 	 *
 	 * @param int $year Calendar year.
 	 *
@@ -273,7 +275,7 @@ class KorMonitorService implements KorMonitorServiceInterface {
 			$rows = ObjectRows::all(rows: $this->objectService
 				->setRegister($this->register())
 				->setSchema('KorThreshold')
-				->findAll(['filters' => ['fiscalYear' => $year]]));
+				->findAll());
 		} catch (\Throwable $e) {
 			return null;
 		}
