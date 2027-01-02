@@ -13447,7 +13447,15 @@ OC.L10N.register(
         "Failed to load more transactions": "Meer transacties laden mislukt",
         "Pipelinq contact": "Pipelinq-contact",
         "Invoice against purchase order": "Factuur tegenover inkooporder",
-        "Invoice against goods receipt": "Factuur tegenover ontvangstbon"
+        "Invoice against goods receipt": "Factuur tegenover ontvangstbon",
+        "Estimated annual liability": "Geschatte jaarlijkse belasting",
+        "Filing deadline": "Aangiftedeadline",
+        "Summaries ready": "Overzichten gereed",
+        "Tax summaries": "Belastingoverzichten",
+        "No filing deadline set": "Geen aangiftedeadline ingesteld",
+        "categories finalized": "categorieën definitief",
+        "estimated annual income tax": "geschatte inkomstenbelasting per jaar",
+        "No tax summaries yet.": "Nog geen belastingoverzichten."
     },
     "nplurals=2; plural=(n != 1);"
 )
