@@ -39,6 +39,24 @@ final class CashflowBufferAssessor {
 	public const ABOVE_BUFFER = 'ABOVE_BUFFER';
 
 	/**
+	 * The alert record of each status that has one.
+	 *
+	 * @var array<string, array{type: string, severity: string, suggestedActions: list<string>}>
+	 */
+	private const ALERTS = [
+		'CRISIS'    => [
+			'type'             => 'BUFFER_SHORTFALL',
+			'severity'         => 'RED',
+			'suggestedActions' => ['Chase open receivables', 'Postpone non-essential payments', 'Arrange a credit facility'],
+		],
+		'PRE_ALERT' => [
+			'type'             => 'PRE_ALERT',
+			'severity'         => 'YELLOW',
+			'suggestedActions' => ['Review the planned outflows of the coming weeks'],
+		],
+	];
+
+	/**
 	 * The lower and upper threshold of a buffer: 50% and 150% of it.
 	 *
 	 * @param float $buffer The calculated buffer in EUR.
@@ -58,20 +76,19 @@ final class CashflowBufferAssessor {
 	/**
 	 * The status of a week: below the lower threshold is a crisis, below the upper one a pre-alert.
 	 *
-	 * @param float $balance        The week's closing balance.
-	 * @param float $alertOndergrens The critical threshold.
-	 * @param float $alertVooralarm  The pre-alert threshold.
+	 * @param float                                           $balance The week's closing balance.
+	 * @param array{alertOndergrens: float, alertVooralarm: float} $limits  The two thresholds.
 	 *
 	 * @return string One of the status constants.
 	 *
 	 * @spec openspec/specs/bookkeeping-cashflow-13wk/spec.md#requirement-req-cf-009
 	 */
-	public function status(float $balance, float $alertOndergrens, float $alertVooralarm): string {
-		if ($balance < $alertOndergrens) {
+	public function status(float $balance, array $limits): string {
+		if ($balance < $limits['alertOndergrens']) {
 			return self::CRISIS;
 		}
 
-		if ($balance < $alertVooralarm) {
+		if ($balance < $limits['alertVooralarm']) {
 			return self::PRE_ALERT;
 		}
 
@@ -89,30 +106,14 @@ final class CashflowBufferAssessor {
 	 * @spec openspec/specs/bookkeeping-cashflow-13wk/spec.md#requirement-req-cf-009
 	 */
 	public function alert(string $status): ?array {
-		if ($status === self::CRISIS) {
-			return [
-				'type'             => 'BUFFER_SHORTFALL',
-				'severity'         => 'RED',
-				'suggestedActions' => ['Chase open receivables', 'Postpone non-essential payments', 'Arrange a credit facility'],
-			];
-		}
-
-		if ($status === self::PRE_ALERT) {
-			return [
-				'type'             => 'PRE_ALERT',
-				'severity'         => 'YELLOW',
-				'suggestedActions' => ['Review the planned outflows of the coming weeks'],
-			];
-		}
-
-		return null;
+		return self::ALERTS[$status] ?? null;
 
 	}//end alert()
 
 	/**
 	 * Set the status of every week and collect its alert under `alerts`.
 	 *
-	 * @param list<array<string,mixed>> $weeks The forecast weeks, each with `closingBalance`.
+	 * @param list<array<string,mixed>> $weeks  The forecast weeks, each with `closingBalance`.
 	 * @param float                     $buffer The calculated buffer in EUR.
 	 *
 	 * @return list<array<string,mixed>> The weeks with `bufferStatus` and `alerts`.
@@ -121,25 +122,30 @@ final class CashflowBufferAssessor {
 	 */
 	public function assess(array $weeks, float $buffer): array {
 		$limits = $this->thresholds(buffer: $buffer);
-		$result = [];
-		foreach ($weeks as $week) {
-			$status = $this->status(
-				balance: (float)($week['closingBalance'] ?? 0.0),
-				alertOndergrens: $limits['alertOndergrens'],
-				alertVooralarm: $limits['alertVooralarm']
-			);
-			$alert  = $this->alert(status: $status);
 
-			$week['bufferStatus'] = $status;
-			$week['alerts']       = [];
-			if ($alert !== null) {
-				$week['alerts'] = [$alert];
-			}
-
-			$result[]             = $week;
-		}
-
-		return $result;
+		return array_map(
+			fn (array $week): array => $this->assessWeek(week: $week, limits: $limits),
+			$weeks
+		);
 
 	}//end assess()
+
+	/**
+	 * One week with its status and alerts.
+	 *
+	 * @param array<string,mixed>                                  $week   The week.
+	 * @param array{alertOndergrens: float, alertVooralarm: float} $limits The two thresholds.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function assessWeek(array $week, array $limits): array {
+		$status = $this->status(balance: (float)($week['closingBalance'] ?? 0.0), limits: $limits);
+		$alert  = $this->alert(status: $status);
+
+		$week['bufferStatus'] = $status;
+		$week['alerts']       = array_values(array_filter([$alert]));
+
+		return $week;
+
+	}//end assessWeek()
 }//end class
