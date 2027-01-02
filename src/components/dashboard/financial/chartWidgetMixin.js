@@ -5,14 +5,11 @@
 // props from CnDashboardPage, the fetch-once data layer, the
 // trailing-12-months window and the per-widget Refresh-bus hookup.
 
+import axios from '@nextcloud/axios'
 import { subscribe, unsubscribe } from '@nextcloud/event-bus'
+import { generateUrl } from '@nextcloud/router'
 import { ref } from 'vue'
-import {
-	lastMonths,
-	monthLabel,
-	monthlyFinancialSeries,
-	monthsInRange,
-} from './financialSeries.js'
+import { lastMonths, monthLabel, monthsInRange } from './financialSeries.js'
 import { useFinancialData } from './useFinancialData.js'
 
 export const TRAILING_MONTHS = 12
@@ -92,18 +89,43 @@ export default {
 		},
 		/** @return {object|null} Shared GL-derived monthly series. */
 		glSeries() {
-			if (!this.financialData) return null
-			const { accounts, transactions, lines } = this.financialData
-			return monthlyFinancialSeries({
-				accounts,
-				transactions,
-				lines,
-				months: this.months,
-			})
+			return this.ledgerSeries
 		},
 	},
-
+	data() {
+		return { ledgerSeries: null }
+	},
+	watch: {
+		months: {
+			immediate: true,
+			handler() {
+				this.loadLedgerSeries()
+			},
+		},
+	},
 	methods: {
+		/**
+		 * Read the monthly series of the charted months from the server, where
+		 * the report engine computes it. An answer for an older range is dropped.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async loadLedgerSeries() {
+			const months = this.months
+			const key = months.join()
+			const last = months[months.length - 1]
+			const [year, month] = last.split('-').map(Number)
+			const day = String(new Date(year, month, 0).getDate()).padStart(2, '0')
+			try {
+				const response = await axios.get(
+					generateUrl('/apps/shillinq/api/dashboard/financial-series'),
+					{ params: { from: `${months[0]}-01`, to: `${last}-${day}` } },
+				)
+				if (this.months.join() === key) this.ledgerSeries = response.data
+			} catch {
+				if (this.months.join() === key) this.ledgerSeries = null
+			}
+		},
 		/**
 		 * Trigger the shared fetch-once load (no-op if already in flight).
 		 *

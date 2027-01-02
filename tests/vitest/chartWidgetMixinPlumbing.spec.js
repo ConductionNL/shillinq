@@ -103,12 +103,37 @@ describe('the shared data', () => {
 			transactions: [],
 			lines: [],
 		})
-		expect(self.glSeries).not.toBeNull()
+	})
+})
+
+describe('the ledger series', () => {
+	it('has none before the server has answered', () => {
+		expect(instance({ ledgerSeries: null }).glSeries).toBeNull()
 	})
 
-	it('has no ledger series before the data is there', () => {
-		const self = instance()
-		Object.defineProperty(self, 'financialData', { get: () => null })
+	it('reads the charted months from the series endpoint', async () => {
+		const answer = { months: ['2026-01', '2026-02', '2026-03'], revenue: [1, 2, 3] }
+		http.get.mockResolvedValue({ data: answer })
+		const self = instance({
+			ledgerSeries: null,
+			cnDashboardDateRange: ref({ from: '2026-01-15', to: '2026-03-02' }),
+		})
+
+		await self.loadLedgerSeries()
+
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/dashboard/financial-series',
+			{ params: { from: '2026-01-01', to: '2026-03-31' } },
+		)
+		expect(self.glSeries).toEqual(answer)
+	})
+
+	it('has none when the server refuses', async () => {
+		http.get.mockRejectedValue(new Error('refused'))
+		const self = instance({ ledgerSeries: { revenue: [1] } })
+
+		await self.loadLedgerSeries()
+
 		expect(self.glSeries).toBeNull()
 	})
 })
