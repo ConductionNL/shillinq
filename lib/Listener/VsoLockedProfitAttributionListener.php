@@ -82,122 +82,76 @@ final class VsoLockedProfitAttributionListener implements IEventListener {
 	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
 	 */
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatingEvent === false) {
-			return;
+		$change = ($event instanceof ObjectUpdatingEvent) ? $this->profitChange(event: $event) : null;
+		if ($change !== null && $this->refuses(change: $change) === true) {
+			$this->refuse(event: $event, change: $change);
 		}
-
-		$new = $event->getNewObject();
-		$old = $event->getOldObject();
-		if ($new === null || $old === null || $this->schemaResolver->matchesSchema(entity: $new, expectedSlug: self::SCHEMA) === false) {
-			return;
-		}
-
-		$before = ($old->getObject() ?? []);
-		$after = ($new->getObject() ?? []);
-		$changed = $this->changedKeys(before: $before, after: $after);
-		if ($changed === [] || $this->isSigning(before: $before, after: $after, changed: $changed) === true) {
-			return;
-		}
-
-		if ($this->yearLocked(before: $before, after: $after) === false) {
-			return;
-		}
-
-		$year = (int)($before['financialYear'] ?? ($after['financialYear'] ?? 0));
-		$event->setErrors(
-			[
-				'message' => $this->l10n->t(
-					'Year %1$s is VSO-locked (VSO-001). Amendments require amended aangifte + Belastingdienst approval.',
-					[(string)$year]
-				),
-				'field' => $changed[0],
-			]
-		);
-		$event->stopPropagation();
-
-		$this->recordAttempt(subject: $old, before: $before, changed: $changed);
 	}//end handle()
 
 	/**
-	 * Whether the update only signs the VSO: `vso_locked` goes from false to true and nothing else changes.
+	 * The profit attribution update an event carries, or null for another schema.
 	 *
-	 * @param array<string, mixed> $before  The attribution as stored.
-	 * @param array<string, mixed> $after   The attribution as it would be saved.
-	 * @param list<string>         $changed The fields the update changes.
+	 * @param ObjectUpdatingEvent $event The pre-save event.
+	 *
+	 * @return ProfitAttributionChange|null
+	 */
+	private function profitChange(ObjectUpdatingEvent $event): ?ProfitAttributionChange {
+		$stored = $event->getOldObject();
+		$next = $event->getNewObject();
+		if ($stored === null || $next === null || $this->schemaResolver->matchesSchema(entity: $next, expectedSlug: self::SCHEMA) === false) {
+			return null;
+		}
+
+		return new ProfitAttributionChange($stored, ($stored->getObject() ?? []), ($next->getObject() ?? []));
+	}//end profitChange()
+
+	/**
+	 * Whether the update is an amendment of a locked year: it changes something, is no signing, and the row or its year is locked.
+	 *
+	 * @param ProfitAttributionChange $change The update.
 	 *
 	 * @return bool
 	 */
-	private function isSigning(array $before, array $after, array $changed): bool {
-		return $changed === ['vso_locked']
-			&& ($before['vso_locked'] ?? false) === false
-			&& ($after['vso_locked'] ?? false) === true;
-	}//end isSigning()
-
-	/**
-	 * Whether the year of the attribution is locked: the stored row is locked, or another row of the same year is.
-	 *
-	 * @param array<string, mixed> $before The attribution as stored.
-	 * @param array<string, mixed> $after  The attribution as it would be saved.
-	 *
-	 * @return bool
-	 */
-	private function yearLocked(array $before, array $after): bool {
-		if (($before['vso_locked'] ?? false) === true) {
-			return true;
+	private function refuses(ProfitAttributionChange $change): bool {
+		if ($change->changedKeys() === [] || $change->isSigning() === true) {
+			return false;
 		}
 
-		$administrationId = (string)($before['administrationId'] ?? ($after['administrationId'] ?? ''));
-		$financialYear = (int)($before['financialYear'] ?? ($after['financialYear'] ?? 0));
-
-		return $this->vsoValidator->isYearLocked(administrationId: $administrationId, financialYear: $financialYear);
-	}//end yearLocked()
+		return $change->wasLocked() === true
+			|| $this->vsoValidator->isYearLocked(administrationId: $change->administrationId(), financialYear: $change->year());
+	}//end refuses()
 
 	/**
-	 * The fields an update changes.
+	 * Stop the save with the refusal and audit the attempt.
 	 *
-	 * @param array<string, mixed> $before The attribution as stored.
-	 * @param array<string, mixed> $after  The attribution as it would be saved.
+	 * @param ObjectUpdatingEvent     $event  The pre-save event.
+	 * @param ProfitAttributionChange $change The update.
 	 *
-	 * @return list<string>
+	 * @return void
 	 */
-	private function changedKeys(array $before, array $after): array {
-		$changed = [];
-		foreach (array_unique(array_merge(array_keys($before), array_keys($after))) as $key) {
-			if (($before[$key] ?? null) !== ($after[$key] ?? null)) {
-				$changed[] = (string)$key;
-			}
-		}
-
-		return $changed;
-	}//end changedKeys()
+	private function refuse(ObjectUpdatingEvent $event, ProfitAttributionChange $change): void {
+		$message = $this->l10n->t(
+			'Year %1$s is VSO-locked (VSO-001). Amendments require amended aangifte + Belastingdienst approval.',
+			[(string)$change->year()]
+		);
+		$event->setErrors(['message' => $message, 'field' => $change->changedKeys()[0]]);
+		$event->stopPropagation();
+		$this->recordAttempt(change: $change);
+	}//end refuse()
 
 	/**
 	 * Write the refused attempt to the audit trail of the stored attribution. A failed write is logged, never thrown.
 	 *
-	 * @param object               $subject The stored attribution.
-	 * @param array<string, mixed> $before  Its data.
-	 * @param list<string>         $changed The fields the refused update would have changed.
+	 * @param ProfitAttributionChange $change The refused update.
 	 *
 	 * @return void
 	 */
-	private function recordAttempt(object $subject, array $before, array $changed): void {
-		$context = [
-			'administrationId' => (string)($before['administrationId'] ?? ''),
-			'financialYear' => (int)($before['financialYear'] ?? 0),
-			'subject_schema' => self::SCHEMA,
-			'subject_id' => (string)$subject->getUuid(),
-			'reason' => 'vso_locked',
-			'details' => ['changed_keys' => $changed],
-		];
+	private function recordAttempt(ProfitAttributionChange $change): void {
+		$action = InnovatieboxAuditEventLoggerInterface::EVENT_PROFIT_AMENDMENT_BLOCKED;
 		try {
-			$this->auditTrail->recordObjectEvent(
-				event: new ObjectAuditEvent(object: $subject, action: InnovatieboxAuditEventLoggerInterface::EVENT_PROFIT_AMENDMENT_BLOCKED, context: $context)
-			);
+			$this->auditTrail->recordObjectEvent(event: new ObjectAuditEvent(object: $change->subject, action: $action, context: $change->auditContext()));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'VsoLockedProfitAttributionListener: failed to write the audit row',
-				['exception' => $e->getMessage()]
-			);
+			$this->logger->warning('VsoLockedProfitAttributionListener: failed to write the audit row', ['exception' => $e->getMessage()]);
 		}
 	}//end recordAttempt()
 }//end class

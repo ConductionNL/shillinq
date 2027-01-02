@@ -28,10 +28,11 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Listener\LinkedObjectsLockListener;
 use OCA\Shillinq\Listener\PaymentBlockReleaseListener;
 use OCA\Shillinq\Listener\PaymentRunLineLockListener;
+use OCA\Shillinq\Listener\VsoLockedProfitAttributionListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
- * Registers the payment controls.
+ * Registers the payment controls, and the lock on a VSO-locked profit attribution.
  *
  * @spec openspec/changes/archive/2026-11-17-enforced-schema-authorization/tasks.md#task-2.1
  */
@@ -50,5 +51,7 @@ final class PaymentControlsRegistration {
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: PaymentRunLineLockListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: LinkedObjectsLockListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: PaymentBlockReleaseListener::class);
+		// A profit attribution of a VSO-locked year cannot be amended (REQ-IBA-008).
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: VsoLockedProfitAttributionListener::class);
 	}//end register()
 }//end class
