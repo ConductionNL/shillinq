@@ -11757,7 +11757,7 @@
             "route": "/financial-statements/balance-sheet",
             "type": "dashboard",
             "title": "Balance Sheet",
-            "_note": "balance-sheet-on-the-engine task 6: every figure is OpenRegister's render of the report template statement-balance-sheet (lib/Settings/register.d/reporting-balance-sheet-template.json), one table per section, counted with the reader's rights. Exports and schedules are the engine's. The stored BalanceSheet objects and their detail page leave with the old code in task 7.",
+            "_note": "balance-sheet-on-the-engine task 6: every figure is OpenRegister's render of the report template statement-balance-sheet (lib/Settings/register.d/reporting-balance-sheet-template.json), one table per section, counted with the reader's rights. Exports and schedules are the engine's. The stored BalanceSheet objects and their detail page stay: the annual accounts (AnnualReportGuard, ConsolidationGuard) read them, so they are not this page's report code.",
             "config": {
                 "description": "The balance sheet of one administration on a balance date, from the report engine.",
                 "widgets": [

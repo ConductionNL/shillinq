@@ -3,9 +3,10 @@
 /**
  * Financial Statement Controller
  *
- * GET /api/statements/profit-and-loss and GET /api/statements/balance-sheet:
- * the statements of one administration the caller belongs to, computed from
- * posted ledger lines (reporting-financial-statements REQ-RFS-001, REQ-RFS-002).
+ * GET /api/statements/profit-and-loss: the profit and loss of one
+ * administration the caller belongs to, computed from posted ledger lines
+ * (reporting-financial-statements REQ-RFS-001). The balance sheet is the report
+ * engine's template statement-balance-sheet (balance-sheet-on-the-engine).
  *
  * @category Controller
  * @package  OCA\Shillinq\Controller
