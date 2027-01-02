@@ -98,6 +98,8 @@ leaves out.
 
 #### Scenario: An Exact Online export
 
+@e2e exclude covered in part by tests/Unit/Service/Import/ImportProfileDialectsTest.php::testExactDialectPassNormalisesTheLedgerInPlace and ::testRelationColumnsFollowEachExport (phpunit): the Exact Online profile strips the zero-padding of the ledger codes it stages and maps the relation columns of an Exact export (Name, ChamberOfCommerce, VATNumber). Not asserted: one XAF parsed with the Exact Online profile, end to end, into staged accounts, opening balance and relations
+
 - GIVEN an XAF exported from Exact Online
 - WHEN it is parsed with the Exact Online profile
 - THEN its accounts, opening balance and relations are staged

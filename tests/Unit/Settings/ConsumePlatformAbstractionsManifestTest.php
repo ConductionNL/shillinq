@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -132,4 +133,58 @@ class ConsumePlatformAbstractionsManifestTest extends TestCase {
 		}
 
 	}//end testTheMissingDocumentWorklistsAreIsNullPresetsOnTheCanonicalPages()
+
+	/**
+	 * The receipts worklist filters on a real Receipt field and opens on the index that lists the oldest receipt first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consume-platform-abstractions/spec.md#scenario-receipts-missing-a-source-document-surface-in-a-dedicated-worklist
+	 */
+	public function testTheReceiptsWorklistTargetsARealFieldAndSortsOldestFirst(): void {
+		$fragment = json_decode(
+			(string)file_get_contents(dirname(__DIR__, 3) . '/src/manifest.d/consume-platform-abstractions-missing-document-worklist.json'),
+			true,
+			flags: JSON_THROW_ON_ERROR
+		);
+		$entries  = array_column($fragment['menu'][0]['children'], null, 'id');
+		$entry    = $entries['ReceiptsMissingDocument'];
+
+		$this->assertArrayHasKey('sourceDocumentUri', RegisterSchema::schema(slug: 'Receipt')['properties']);
+		$this->assertSame('sourceDocumentUri_isnull', array_key_first($entry['query']));
+
+		$page = self::page($entry['route']);
+		$this->assertSame('Receipt', $page['config']['schema']);
+		$this->assertSame([['field' => 'receiptDate', 'order' => 'asc']], $page['config']['defaultSort']);
+
+	}//end testTheReceiptsWorklistTargetsARealFieldAndSortsOldestFirst()
+
+	/**
+	 * A detail page without a curated tab set declares no talk or flow integration of its own.
+	 *
+	 * Those two tabs come from the integration registry on such a page; a copy in
+	 * the page's own config would show them twice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consume-platform-abstractions/spec.md#scenario-a-page-without-curated-tabs-is-not-double-modified
+	 */
+	public function testAPageWithoutCuratedTabsDeclaresNoTalkOrFlowOfItsOwn(): void {
+		$manifest = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/src/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+
+		$checked = 0;
+		foreach ($manifest['pages'] as $page) {
+			if ($page['type'] !== 'detail' || isset($page['config']['sidebarProps']['tabs']) === true) {
+				continue;
+			}
+
+			$checked++;
+			$config = json_encode($page['config']);
+			$this->assertStringNotContainsString('"integrationId":"talk"', $config, $page['id'] . ' declares its own talk integration.');
+			$this->assertStringNotContainsString('"integrationId":"flow"', $config, $page['id'] . ' declares its own flow integration.');
+		}
+
+		$this->assertGreaterThan(0, $checked, 'The manifest has detail pages without a curated tab set.');
+
+	}//end testAPageWithoutCuratedTabsDeclaresNoTalkOrFlowOfItsOwn()
 }//end class
