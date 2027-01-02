@@ -36,11 +36,13 @@ final class LegacySeriesRender extends FinancialDashboardTemplateRender {
 	 * @param array<int,array<string,mixed>> $accounts     The chart of accounts.
 	 * @param array<int,array<string,mixed>> $transactions The ledger transactions.
 	 * @param array<int,array<string,mixed>> $lines        The ledger lines.
+	 * @param bool                           $unavailable  Whether OpenRegister's engine is down, so the render throws.
 	 */
 	public function __construct(
 		private readonly array $accounts=[],
 		private readonly array $transactions=[],
 		private readonly array $lines=[],
+		private readonly bool $unavailable=false,
 	) {
 	}//end __construct()
 
@@ -52,6 +54,10 @@ final class LegacySeriesRender extends FinancialDashboardTemplateRender {
 	 * @return array<string, list<mixed>>
 	 */
 	public function seriesForMonths(array $months): array {
+		if ($this->unavailable === true) {
+			throw new \RuntimeException('OpenRegister is not available to render the financial dashboard');
+		}
+
 		return (new FinancialSeriesCalculator())->monthlyFinancialSeries(
 			input: ['accounts' => $this->accounts, 'transactions' => $this->transactions, 'lines' => $this->lines, 'months' => $months]
 		);

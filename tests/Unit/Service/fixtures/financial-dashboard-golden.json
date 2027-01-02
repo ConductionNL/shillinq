@@ -1068,6 +1068,20 @@
                 "hours",
                 "2024-05-01",
                 "2026-04-30"
+            ],
+            [
+                "error",
+                "The financial dashboard template could not be rendered",
+                {
+                    "exception": {}
+                }
+            ],
+            [
+                "error",
+                "The financial dashboard template could not be rendered",
+                {
+                    "exception": {}
+                }
             ]
         ]
     }

@@ -477,7 +477,7 @@ final class FinancialDashboardServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			calculator: new FinancialSeriesCalculator(),
 			logger: $this->logger,
-			templateRender: new LegacySeriesRender(self::ACCOUNTS, self::TRANSACTIONS, self::LINES),
+			templateRender: new LegacySeriesRender(),
 		);
 
 		$result = $service->summary('2026-03-01', '2026-04-30', new DateTimeImmutable('2026-04-15'));

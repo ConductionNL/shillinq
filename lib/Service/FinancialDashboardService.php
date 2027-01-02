@@ -46,6 +46,7 @@ use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Assembles the financial-series and financial-summary endpoint payloads.
@@ -146,7 +147,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	public function series(?string $from, ?string $to, ?DateTimeImmutable $now = null): array {
 		$now = ($now ?? new DateTimeImmutable());
 		$months = $this->resolveMonths(from: (string)$from, to: (string)$to, now: $now);
-		$series = $this->templateRender->seriesForMonths(months: $months);
+		$series = $this->engineSeries(months: $months);
 		$hourEntries = $this->hourEntries(months: $months);
 		$none = array_fill(0, count($months), null);
 		$billable = ['billable' => $none, 'nonBillable' => $none, 'pct' => $none];
@@ -209,8 +210,8 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		$data = $this->withSupplierInvoices(data: $this->fetchSchemas(schemas: self::SUMMARY_SCHEMAS));
 		$hourEntries = $this->hourEntries(months: array_merge($previousMonths, $months));
 		$data['hourEntries'] = ($hourEntries ?? []);
-		$current = $this->calculator->computeRangeKpis(data: $data, months: $months);
-		$previous = $this->calculator->computeRangeKpis(data: $data, months: $previousMonths);
+		$current = $this->rangeKpis(hours: ($hourEntries ?? []), months: $months);
+		$previous = $this->rangeKpis(hours: ($hourEntries ?? []), months: $previousMonths);
 		$pointInTime = $this->calculator->computeKpis(data: $data, now: $now);
 		if ($hourEntries === null) {
 			$current = $this->withoutHours(kpis: $current);
@@ -226,6 +227,62 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		];
 
 	}//end summary()
+
+	/**
+	 * The monthly series from the engine render; flat zeros and an error log
+	 * when OpenRegister, the engine or the template is not there, so the
+	 * dashboard degrades instead of failing.
+	 *
+	 * @param array<int,string> $months The month keys, `YYYY-MM`.
+	 *
+	 * @return array<string,array<int,mixed>> The monthly series.
+	 */
+	private function engineSeries(array $months): array {
+		try {
+			return $this->templateRender->seriesForMonths(months: $months);
+		} catch (Throwable $exception) {
+			$this->logger->error('The financial dashboard template could not be rendered', ['exception' => $exception]);
+		}
+
+		$zeros = array_fill(0, count($months), 0.0);
+
+		return [
+			'months' => $months,
+			'revenue' => $zeros,
+			'costs' => $zeros,
+			'margin' => $zeros,
+			'marginPct' => array_fill(0, count($months), null),
+			'cashIn' => $zeros,
+			'cashOut' => $zeros,
+			'cashNet' => $zeros,
+		];
+
+	}//end engineSeries()
+
+	/**
+	 * The range KPIs of a month window: turnover and margin summed from the
+	 * engine render, billable hours from humaniq's entries.
+	 *
+	 * @param array<int|string,array<string,mixed>> $hours  Humaniq's hour entries.
+	 * @param array<int,string>                 $months The month keys, `YYYY-MM`.
+	 *
+	 * @return array<string,mixed> Turnover, margin, margin %, billable hours and billable %.
+	 */
+	private function rangeKpis(array $hours, array $months): array {
+		$kpis = $this->calculator->computeRangeKpis(data: ['hourEntries' => $hours], months: $months);
+		$series = $this->engineSeries(months: $months);
+		$turnover = round(array_sum($series['revenue']), 2);
+		$margin = round(array_sum($series['margin']), 2);
+		$kpis['turnover'] = $turnover;
+		$kpis['margin'] = $margin;
+		$kpis['marginPct'] = null;
+		if ($turnover > 0) {
+			$kpis['marginPct'] = round((($margin / $turnover) * 100), 2);
+		}
+
+		return $kpis;
+
+	}//end rangeKpis()
 
 	/**
 	 * Humaniq's hours over the month window, as the calculator reads them.
