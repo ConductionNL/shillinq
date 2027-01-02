@@ -131,6 +131,8 @@ final class InventoryBarcodeSeedScenariosTest extends TestCase {
 	 * A first install creates the five example barcodes of the seed file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-barcode-sku/spec.md#scenario-demo-data-is-loaded-on-installation
 	 */
 	public function testTheRepairStepCreatesTheFiveExampleBarcodes(): void {
 		$store = $this->store();

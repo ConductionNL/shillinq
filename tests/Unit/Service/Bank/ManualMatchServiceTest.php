@@ -279,7 +279,7 @@ final class ManualMatchServiceTest extends TestCase {
 		$match = $service->matchInvoices(line: $service->findLine(lineId: 'line-devries'), targetIds: ['ap-dv7781'], actor: 'bookkeeper');
 
 		self::assertSame('confirmed', $match['status']);
-		self::assertSame('confirmed', $match['state']);
+		self::assertArrayNotHasKey('state', $match);
 		self::assertSame('bookkeeper', $match['confirmedBy']);
 		self::assertFalse($match['isPartial']);
 		self::assertSame('matched', $this->stored('BankStatementLine', 'line-devries')['status']);
@@ -372,7 +372,7 @@ final class ManualMatchServiceTest extends TestCase {
 			[['4910', 'debit', 12.5], ['1100', 'credit', 12.5]],
 			array_map(static fn (array $l): array => [$l['accountNumber'], $l['side'], $l['amount']], $journal['lines'])
 		);
-		self::assertSame('gl-transaction', $match['targetType']);
+		self::assertSame('gl-transaction', $match['matchType']);
 		self::assertSame('gl-' . $match['journalEntryId'], $match['targetRefs'][0]);
 		self::assertSame('matched', $this->stored('BankStatementLine', 'line-costs')['status']);
 		$this->assertSavesAreValid();
@@ -515,10 +515,10 @@ final class ManualMatchServiceTest extends TestCase {
 
 		$match = $service->matchPaymentRequest($line, ['id' => 'pr-1', 'paymentReference' => 'VF-2026-0901'], 'bookkeeper');
 
-		self::assertSame('payment-request', $match['targetType']);
+		self::assertSame('payment-request', $match['matchType']);
 		self::assertSame(['pr-1'], $match['targetRefs']);
 		self::assertSame(1000.0, $match['matchedAmount']);
-		self::assertSame('confirmed', $match['state']);
+		self::assertArrayNotHasKey('state', $match);
 		self::assertSame('bookkeeper', $match['confirmedBy']);
 		self::assertFalse($match['isPartial']);
 		self::assertSame('Reference VF-2026-0901 quoted on the bank line.', $match['resolutionReason']);
@@ -537,7 +537,7 @@ final class ManualMatchServiceTest extends TestCase {
 
 		$match = $service->matchProviderPayout($line, ['id' => 'po-1'], 'system');
 
-		self::assertSame('provider-payout', $match['targetType']);
+		self::assertSame('provider-payout', $match['matchType']);
 		self::assertSame(['po-1'], $match['targetRefs']);
 		self::assertSame('auto', $match['confidence']);
 		self::assertSame('exact', $match['matchAlgorithm']);
@@ -583,7 +583,7 @@ final class ManualMatchServiceTest extends TestCase {
 
 		self::assertSame(['line-bank-0042'], $match['bankLineRefs']);
 		self::assertSame(['tx-gl-001'], $match['targetRefs']);
-		self::assertSame('gl-transaction', $match['targetType']);
+		self::assertSame('gl-transaction', $match['matchType']);
 		self::assertSame('manual', $match['matchAlgorithm']);
 		self::assertTrue($match['manualOverride']);
 		self::assertSame(500.0, $match['matchedAmount']);

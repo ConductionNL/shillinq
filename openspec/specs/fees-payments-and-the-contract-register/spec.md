@@ -49,7 +49,7 @@ refused at save.
 Candidate C-intake-44, the channel half.
 
 #### Scenario: The counter charges more than the website
-@e2e exclude covered in part by tests/Unit/Service/FeeScheduleMatcherTest.php::testTheCounterIsChargedTheDefaultAndTheWebItsOwnAmount (phpunit): with 245.00 for the channel web and a default of 265.00, a case through the counter matches the default entry (265.00) and the web its own (245.00). Not asserted: the payment request being raised with that amount, which other classes do
+@e2e exclude covered in part by tests/Unit/Service/FeeScheduleMatcherTest.php::testTheCounterIsChargedTheDefaultAndTheWebItsOwnAmount (phpunit) and tests/Unit/Service/FeeScheduleServiceTest.php::testTheCounterPaysTheDefaultWhenOnlyTheWebsiteHasItsOwnPrice (phpunit): with 245.00 for the channel web and a default of 265.00, a case through the counter matches the default entry (265.00) and the web its own (245.00). Not asserted: the payment request being raised with that amount, which other classes do
 
 - **GIVEN** a schedule with 245.00 for channel `web` and a default of 265.00
 - **WHEN** a case arrives through the counter
@@ -88,6 +88,7 @@ Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 - **THEN** the request reports as paid, and names the clerk, the method and the reference
 
 #### Scenario: A provider capture after a manual settlement is not lost
+@e2e exclude covered by tests/Unit/Service/PaymentSettlementServiceTest.php::testACaptureAfterACounterPaymentReportsTheOverpayment (phpunit: a settlement of 245.00 appended to a captured request is kept and the report is `overpaid` with `over` 245.0) and tests/Unit/Controller/PaymentRequestActionControllerTest.php::testACaptureAfterAManualSettlementReportsAnOverpayment (phpunit: the settle action keeps both settlements and returns the overpaid report)
 
 - **GIVEN** a request settled by hand for its full amount
 - **WHEN** the provider later reports a capture of the same amount
@@ -118,6 +119,7 @@ Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 @e2e exclude covered by tests/Unit/Service/PaymentSettlementServiceTest.php::testARequestWithNoAmountIsIndeterminateAndNotZero (phpunit)
 
 #### Scenario: Settling without an amount is refused when there is nothing to fall back on
+@e2e exclude covered by tests/Unit/Controller/PaymentRequestActionControllerTest.php::testSettlingAnUnreadableAmountIsRefusedRatherThanRecordedAsZero (phpunit: a request with no readable amount and no amount named answers 400, the message says the settlement cannot fall back to it, and nothing is saved), and ::testANamedAmountStillSettlesAgainstAnUnreadableRequest (phpunit: a clerk who names the amount is not refused))
 
 
 - **GIVEN** a request whose amount cannot be read

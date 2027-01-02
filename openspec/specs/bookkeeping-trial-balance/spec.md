@@ -130,6 +130,7 @@ report-building logic.
 - @e2e exclude covered by tests/Unit/Service/TrialBalanceServiceTest.php::testComputeReportsTotalsAndBalancedFlag (phpunit: a balanced period is computed with `isBalanced` true and equal debit and credit totals; no error is returned)
 
 #### Scenario: Imbalance is reported with delta
+@e2e exclude covered by tests/Unit/Service/TrialBalanceServiceTest.php::testAnImbalanceIsReportedWithItsDeltaAndTheOffendingPairs (phpunit)
 
 - **GIVEN** a hypothetical corrupted state where a posted
   transaction's lines no longer balance (only reachable via
