@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper::class)]
 #[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer::class)]
 #[UsesClass(PeppolOrderEnvelope::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\XmlText::class)]
 final class PeppolBisOrderMapperTest extends TestCase {
 
 	/**
