@@ -25,9 +25,12 @@ namespace OCA\Shillinq\Tests\Unit\Service\Dunning;
 
 use OCA\Shillinq\Service\Dunning\DunningStageDispatcher;
 use OCA\Shillinq\Service\Dunning\MailDunningChannelAdapter;
+use OCA\Shillinq\Service\EInvoice\ArInvoiceCiiMapper;
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
+use OCA\Shillinq\Service\EInvoice\InvoiceXmlProfile;
 use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use OCP\IAppConfig;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
@@ -98,14 +101,17 @@ final class MailDunningChannelAdapterTest extends TestCase {
 	/**
 	 * The adapter on the real PDF generator and UBL mapper.
 	 *
+	 * @param InvoiceXmlProfile|null $xmlProfile The e-invoice profile; none by default.
+	 *
 	 * @return MailDunningChannelAdapter
 	 */
-	private function adapter(): MailDunningChannelAdapter {
+	private function adapter(?InvoiceXmlProfile $xmlProfile = null): MailDunningChannelAdapter {
 		return new MailDunningChannelAdapter(
 			mailer: $this->mailer,
 			pdfGenerator: new InvoicePdfGenerator(),
 			ublMapper: new ArInvoiceUblMapper(),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			xmlProfile: $xmlProfile
 		);
 	}//end adapter()
 
@@ -175,6 +181,30 @@ final class MailDunningChannelAdapterTest extends TestCase {
 		self::assertSame('application/pdf', $this->sent['attachments'][0]['contentType']);
 		self::assertStringContainsString('2026-0412', (string)$this->sent['attachments'][0]['filename']);
 	}//end testAnAcceptedMailIsDeliveredWithTheInvoiceAttached()
+
+	/**
+	 * With the CII profile on, the reminder carries the PDF/A-3 Factur-X PDF
+	 * of the invoice, its CII attached as factur-x.xml.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/facturx-pdfa3-invoice/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-011-the-invoice-pdf-of-the-cii-profile-shall-be-pdfa-3-factur-x
+	 */
+	public function testTheCiiProfileAttachesTheFacturXPdf(): void {
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn(InvoiceXmlProfile::FACTURX_CII);
+		$profile = new InvoiceXmlProfile(ublMapper: new ArInvoiceUblMapper(), ciiMapper: new ArInvoiceCiiMapper(), appConfig: $config);
+		$this->mailer->method('send')->willReturn([]);
+
+		$result = $this->adapter(xmlProfile: $profile)->send(channel: 'EMAIL', payload: self::payload());
+
+		self::assertSame('DELIVERED', $result->deliveryStatus);
+		self::assertCount(1, $this->sent['attachments']);
+		$pdf = (string)$this->sent['attachments'][0]['content'];
+		self::assertStringContainsString('/F (factur-x.xml)', $pdf);
+		self::assertStringContainsString('<pdfaid:part>3</pdfaid:part>', $pdf);
+		self::assertSame('invoice-2026-0412-factur-x.pdf', $this->sent['attachments'][0]['filename']);
+	}//end testTheCiiProfileAttachesTheFacturXPdf()
 
 	/**
 	 * A mail server that refuses the recipient gives FAILED with the reason,

@@ -36,6 +36,7 @@ use OCA\Shillinq\Kernel\Exception\InvoiceSendRefusedException;
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\EInvoice\EInvoiceService;
 use OCA\Shillinq\Service\EInvoice\InvoiceUblFile;
+use OCA\Shillinq\Service\EInvoice\InvoiceXmlProfile;
 use OCA\Shillinq\Service\Payment\PayLinkService;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
@@ -113,6 +114,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 	 * @param LoggerInterface              $logger                A failed send, without the mail body.
 	 * @param PayLinkService|null          $payLinks              The pay link an open invoice's mail carries; without it none.
 	 * @param InvoiceUblFile|null          $ublFile               Stores the sent invoice's UBL file on it; without it none.
+	 * @param InvoiceXmlProfile|null       $xmlProfile            Picks the UBL hybrid or the PDF/A-3 Factur-X PDF; without it the UBL hybrid.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -127,6 +129,7 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?PayLinkService $payLinks = null,
 		private readonly ?InvoiceUblFile $ublFile = null,
+		private readonly ?InvoiceXmlProfile $xmlProfile = null,
 	) {
 	}//end __construct()
 
@@ -484,11 +487,14 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 
 	/**
 	 * The invoice as a PDF named `Factuur-<invoiceNumber>.pdf`, with its UBL
-	 * embedded (design D2), or null when it cannot be made.
+	 * embedded (design D2), or the PDF/A-3 Factur-X PDF with its CII when the
+	 * CII profile is on, or null when it cannot be made.
 	 *
 	 * @param array<string, mixed> $invoice The ARInvoice.
 	 *
 	 * @return array{filename: string, pdf: string}|null
+	 *
+	 * @spec openspec/changes/facturx-pdfa3-invoice/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-011-the-invoice-pdf-of-the-cii-profile-shall-be-pdfa-3-factur-x
 	 */
 	private function pdfOf(array $invoice): ?array {
 		// The UBL mapper renders issued invoices only; an overdue invoice is an
@@ -496,11 +502,12 @@ class InvoiceSendingService implements InvoiceSendingServiceInterface {
 		$asIssued = $invoice;
 		$asIssued['lifecycleState'] = ArInvoiceUblMapper::REQUIRED_LIFECYCLE_STATE;
 		try {
-			$hybrid = $this->pdfGenerator->generateHybridPdf(
-				invoice: $asIssued,
-				lines: (array)($asIssued['invoiceLines'] ?? []),
-				ublXml: $this->ublMapper->toNlciusXml(arInvoice: $asIssued)
-			);
+			$hybrid = $this->xmlProfile?->invoicePdf(arInvoice: $asIssued, generator: $this->pdfGenerator)
+				?? $this->pdfGenerator->generateHybridPdf(
+					invoice: $asIssued,
+					lines: (array)($asIssued['invoiceLines'] ?? []),
+					ublXml: $this->ublMapper->toNlciusXml(arInvoice: $asIssued)
+				);
 		} catch (Throwable $e) {
 			$this->logger->warning('Shillinq: invoice PDF not made', ['invoiceNumber' => ($invoice['invoiceNumber'] ?? ''), 'exception' => $e->getMessage()]);
 			return null;
