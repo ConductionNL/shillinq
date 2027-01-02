@@ -98,7 +98,7 @@ class VatPositionService implements VatPositionServiceInterface {
 	 *
 	 * @return float|null VAT collected minus VAT paid, or null when the return names no administration or no resolvable period.
 	 *
-	 * @spec openspec/changes/vat-threshold-on-computed-amount/specs/bookkeeping-vat-btw-filing/spec.md
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
 	public function payableOf(array $return): ?float {
 		$administrationId = (string)($return['administrationId'] ?? '');

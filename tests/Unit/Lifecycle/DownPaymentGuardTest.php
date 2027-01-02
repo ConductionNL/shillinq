@@ -88,6 +88,8 @@ final class DownPaymentGuardTest extends TestCase {
 	/**
 	 * The spec scenario: the issue is refused naming invoice 2026-0587.
 	 *
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#scenario-a-second-final-invoice-tries-the-same-deduction
+	 *
 	 * @return void
 	 */
 	public function testTheCheckRefusesASecondDeductionNamingTheFirstInvoice(): void {

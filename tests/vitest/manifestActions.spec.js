@@ -49,6 +49,17 @@ vi.mock(
 // nextcloud-vue 2.259; the dispatch lookup never renders it, and its
 // stylesheet import cannot load outside a bundler.
 vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({ default: {} }))
+// CnPageRenderer reaches CnIndexPage and CnRegisterSchemaSelect since nextcloud-vue
+// 2.313; their @nextcloud/vue imports need a browser window, and the dispatch
+// lookup never renders them.
+vi.mock(
+	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnRegisterSchemaSelect/CnRegisterSchemaSelect2.vue.js',
+	() => ({ default: {} }),
+)
+vi.mock(
+	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnIndexPage/CnIndexPage2.vue.js',
+	() => ({ default: {} }),
+)
 // CnLifecycleActions draws its buttons with NcButton and NcLoadingIcon; the button
 // list is read from its computed properties, never rendered.
 vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ default: {} }))

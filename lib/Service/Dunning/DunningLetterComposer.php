@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
+ * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCP\IAppConfig;
 /**
  * Prepares a run's letter and composes its DunningRun record.
  *
- * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
+ * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
  */
 final class DunningLetterComposer {
 	/**
@@ -173,8 +173,8 @@ final class DunningLetterComposer {
 	 *
 	 * @throws \RuntimeException When the contribution was declined or its one reminder was sent.
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-012)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-012)
 	 */
 	public function prepare(?array $invoice, array $params, callable $runsSoFar): array {
 		if ($this->voluntary->isVoluntary(invoice: $invoice) === false && $this->voluntary->isDeclined(invoice: $invoice) === false) {
@@ -197,8 +197,8 @@ final class DunningLetterComposer {
 	 *
 	 * @return array<string,mixed> The DunningRun record, not yet dispatched or saved.
 	 *
-	 * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
-	 * @spec openspec/changes/billing-inherited-defects/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-017)
+	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md (REQ-CCD-016)
 	 */
 	public function compose(string $administrationId, string $invoiceId, array $params, DateTimeImmutable $now): array {
 		$templates = ($this->templates ?? new DunningTemplateRegistry(appConfig: $this->appConfig));

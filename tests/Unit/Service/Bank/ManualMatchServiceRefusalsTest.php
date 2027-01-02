@@ -117,7 +117,6 @@ final class ManualMatchServiceRefusalsTest extends TestCase {
 				'amount'           => 100.0,
 				'currency'         => 'EUR',
 				'status'           => 'unmatched',
-				'matchState'       => 'unmatched',
 				'administrationId' => 'adm-1',
 			],
 			$fields

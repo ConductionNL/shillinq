@@ -51,7 +51,7 @@ interface ImportBatchGuardInterface {
 	 *
 	 * @return bool True only for a posted batch in an open period.
 	 *
-	 * @spec openspec/changes/administration-import-migration/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-15-administration-import-migration/tasks.md#task-3
 	 */
 	public function canReverse(array $batch, bool $periodOpen): bool;
 }//end interface

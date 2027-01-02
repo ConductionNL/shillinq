@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\ReconciliationResolutionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Shillinq\Util\ObjectRows;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An array passes through; an object serialising to a non-array is null.
- *
- * @covers \OCA\Shillinq\Service\ReconciliationResolutionService
  */
+#[CoversClass(\OCA\Shillinq\Service\ReconciliationResolutionService::class)]
 #[UsesClass(ObjectRows::class)]
 final class ReconciliationResolutionServiceCoverageTailTest extends TestCase {
 

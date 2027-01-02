@@ -1,0 +1,14 @@
+{
+  "change": "hours-criterion-adjustments",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 4734,
+  "feature_branch": "feature/4734/hours-criterion-adjustments",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "WBSO hours without double count", "status": "done"},
+    {"id": 2, "title": "ZEZ fiction hours", "status": "done"},
+    {"id": 3, "title": "Per-business check and warning", "status": "done"}
+  ]
+}

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-9
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -147,6 +147,93 @@ final class CogsPosterServiceTest extends TestCase {
 		self::assertSame('adm-1', $credit['administrationId']);
 
 	}//end testBalancedTransactionWhenAccountsConfigured()
+
+	/**
+	 * Scenario "Issue move posts COGS GL entry": an issue of 10 at 25.00 posts a
+	 * debit of 250.00 on 5100 and a credit of 250.00 on 1300, both tagged as
+	 * inventory sub-ledger lines.
+	 *
+	 * @return void
+	 */
+	public function testIssueMovePostsCogsDebitAndInventoryCreditOfTheSameAmount(): void {
+		$os = new InMemoryObjectService();
+		$service = $this->makeService(
+			os: $os,
+			config: ['register' => 'shillinq', 'cogs_account' => '5100', 'inventory_account' => '1300']
+		);
+
+		$move = [
+			'id' => 'mv-999',
+			'movementNumber' => 'SM-999',
+			'quantity' => 10.0,
+			'unitCost' => 25.0,
+			'movementType' => 'issue',
+			'postedAt' => '2026-06-01T09:00:00Z',
+			'administrationId' => 'adm-1',
+		];
+		$valuation = ['id' => 'iv-9', 'status' => 'active', 'pendingCogs' => false];
+
+		$result = $service->postCogs(move: $move, valuation: $valuation, cogsCents: 25000);
+
+		self::assertTrue($result['posted']);
+		$lines = array_values($os->setSchema('GLLine')->findAll());
+		self::assertCount(2, $lines);
+		$bySide = [];
+		foreach ($lines as $line) {
+			$bySide[$line['side']] = $line;
+			self::assertSame('inventory', $line['subLedgerType']);
+			self::assertSame(250.0, (float)$line['amount']);
+		}
+
+		self::assertSame('5100', $bySide['debit']['accountNumber']);
+		self::assertSame('1300', $bySide['credit']['accountNumber']);
+		// The spec names the move's UUID as the reference; the code references the driving valuation.
+		self::assertSame('iv-9', $bySide['debit']['subLedgerRef']);
+
+	}//end testIssueMovePostsCogsDebitAndInventoryCreditOfTheSameAmount()
+
+	/**
+	 * REQ-SPVP-008: a COGS posting reads nothing from the integration
+	 * registry or pipelinq, so an unreachable master cannot halt it. The
+	 * constructor takes only config, logger and the object service, and the
+	 * posting succeeds from the move and the local valuation alone.
+	 *
+	 * @return void
+	 */
+	public function testPostingNeedsNoRegistryAndSucceedsFromLocalData(): void {
+		$parameters = array_map(
+			static fn (\ReflectionParameter $p): string => $p->getName(),
+			(new \ReflectionClass(CogsPosterService::class))->getConstructor()->getParameters()
+		);
+		self::assertSame(['appConfig', 'logger', 'objectService'], $parameters);
+
+		$os = new InMemoryObjectService();
+		$service = $this->makeService(
+			os: $os,
+			config: ['register' => 'shillinq', 'cogs_account' => '5100', 'inventory_account' => '1300']
+		);
+
+		$result = $service->postCogs(
+			move: [
+				'id' => 'mv-9',
+				'movementNumber' => 'SM-2026-0099',
+				'itemId' => 'HP-200-B',
+				'quantity' => 3.0,
+				'movementType' => 'issue',
+				'postedAt' => '2026-06-01T09:00:00Z',
+				'administrationId' => 'adm-1',
+			],
+			valuation: ['id' => 'iv-9', 'productId' => 'HP-200-B', 'status' => 'active', 'pendingCogs' => false],
+			cogsCents: 569700
+		);
+
+		self::assertTrue($result['posted']);
+		self::assertSame(569700, $result['cogsCents']);
+		$lines = $os->setSchema('GLLine')->findAll();
+		self::assertCount(2, $lines);
+		self::assertSame(5697.0, (float)$lines[0]['amount']);
+
+	}//end testPostingNeedsNoRegistryAndSucceedsFromLocalData()
 
 	/**
 	 * REQ-INV-007 fail-soft: when accounts are not configured, no

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  * The send mails a real customer, so the administration is checked before
  * anything is read (ADR-005): an invoice of another administration is 404.
  *
- * @spec openspec/changes/sales-invoice-sending/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-2.3
  */
 class InvoiceSendingController extends Controller {
 
@@ -90,8 +90,8 @@ class InvoiceSendingController extends Controller {
 	 *                      an invoice the user may not see; 409 for an invoice
 	 *                      that is not issued.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-send-follows-the-customers-delivery-method-req-sis-002
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-an-issued-invoice-is-sent-by-email-with-its-pdf-attached-req-sis-001
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-send-follows-the-customers-delivery-method-req-sis-002
 	 */
 	#[NoAdminRequired]
 	public function send(string $id, string $administrationId = '', string $via = ''): JSONResponse {
@@ -135,8 +135,8 @@ class InvoiceSendingController extends Controller {
 	 * @return JSONResponse 202 with the queued InvoiceBatch; 400 for a bad
 	 *                      request; 404 for an administration the user may not see.
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.2
-	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-selected-invoices-are-sent-in-one-action-req-sis-003
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md#task-3.2
+	 * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-selected-invoices-are-sent-in-one-action-req-sis-003
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `resend` is a field of the request body, bound by the framework.
 	 */
@@ -179,7 +179,7 @@ class InvoiceSendingController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/sales-invoice-sending/tasks.md
+	 * @spec openspec/changes/archive/2026-11-17-sales-invoice-sending/tasks.md
 	 */
 	private function administrationRefusal(string $administrationId, string $notFound): ?JSONResponse {
 		if (preg_match(self::ID_PATTERN, $administrationId) !== 1) {

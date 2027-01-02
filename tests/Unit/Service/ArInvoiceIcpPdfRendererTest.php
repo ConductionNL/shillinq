@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-icp-opgaaf/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-icp-opgaaf/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -97,6 +97,8 @@ final class ArInvoiceIcpPdfRendererTest extends TestCase {
 	/**
 	 * Rendering an ICP-treated invoice (goods) MUST include the reverse-charge
 	 * notice, buyer VAT-ID, seller VAT-ID, and supply-type label (REQ-ICP-007).
+	 *
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md#scenario-pdf-render-succeeds-with-complete-icp-metadata
 	 *
 	 * @return void
 	 */

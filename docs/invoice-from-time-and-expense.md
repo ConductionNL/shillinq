@@ -27,7 +27,7 @@ REST API under `/apps/shillinq/api/v1/invoices/`.
 
 ## Billing operator workflow
 
-1. **Generate invoice** — Invoices → Generate invoice.
+1. **Generate invoice**: Invoices → Generate invoice.
 2. Pick `Billing model`, `Customer`, optional `Project`, and a `From`/`To`
    date range covering the time entries + expenses you want to bill.
 3. For T&M and Mixed, pick a `Rate card`; for Retainer and Mixed pick a
@@ -53,7 +53,7 @@ REST API under `/apps/shillinq/api/v1/invoices/`.
 6. **Preview PDF** opens the invoice document in a new tab (Dutch BTW
    format with header, line table, per-rate breakdown, payment terms).
 7. **Post to AR** transitions the invoice to `posted`, creates an
-   Obligation, and posts the GL entries — Debit `1130` (AR), Credit the
+   Obligation, and posts the GL entries. Debit `1130` (AR), Credit the
    revenue account (4100 T&M / 4200 fixed/milestone / 4300 retainer /
    4400 mixed), Credit `1150` (VAT Payable). A pass-through claim whose
    items now all sit on posted invoices moves to `invoiced`.
@@ -123,9 +123,9 @@ source is connected.
 
 Returns `200 OK` with the persisted invoice, or:
 
-- `422` — invalid request shape (missing `rateCardId` for `t_and_m`, etc.).
-- `409` — source ids overlap an existing draft / posted invoice.
-- `400` — other runtime error.
+- `422`: invalid request shape (missing `rateCardId` for `t_and_m`, etc.).
+- `409`: source ids overlap an existing draft / posted invoice.
+- `400`: other runtime error.
 
 ### `GET /api/v1/invoices`
 
@@ -154,11 +154,11 @@ browser print) converts to PDF; the filename is
 
 `POST /apps/shillinq/api/billing/time-intake` is a separate, authenticated
 ingress endpoint (unversioned, `time-expense-invoice-intake`) that another
-Conduction app — pipelinq, via its `time-billing-handoff-emit` change — POSTs
+Conduction app, pipelinq, via its `time-billing-handoff-emit` change, POSTs
 a batch of externally-approved time entries to. It materialises each entry
 as a `UrenRegistratie` row (stamped `externalId`/`sourceApp: "pipelinq"`/
 `sourceBatchId`) and delegates to the same `InvoiceGenerationService` above
-to draft **one T&M invoice per batch**. It is idempotent — replaying the same
+to draft **one T&M invoice per batch**. It is idempotent. Replaying the same
 `batchId` returns the existing invoice with `duplicated: true`; a `batchId`
 reused with a different payload is `409`; a time entry already billed under
 another batch is `422`.
@@ -202,23 +202,23 @@ curl -o invoice.html \
 
 ## Design notes
 
-- **Money** — every cent value is stored as `multipleOf 0.01` (Euro) and
+- **Money**: every cent value is stored as `multipleOf 0.01` (Euro) and
   reduced to integer cents inside the services. VAT uses bankers'
   rounding.
-- **Rate snapshot (D2)** — `rateApplied` carries `rateCents`, `currency`,
+- **Rate snapshot (D2)**: `rateApplied` carries `rateCents`, `currency`,
   `rateCardVersion`, `effectiveDate`. Historical invoices retain their
   original rate even if the underlying `RateCard` later changes.
-- **Retainer charge (D3)** — always a separate line; overage T&M is a
+- **Retainer charge (D3)**: always a separate line; overage T&M is a
   distinct second line so accountants see the split.
-- **Deduplication (D9)** — source-id intersection check is done at draft
+- **Deduplication (D9)**: source-id intersection check is done at draft
   time; the service refuses overlap with any draft or posted invoice in
   the same administration.
 
 ## See also
 
-- `openspec/changes/invoice-from-time-and-expense/specs/spec.md` — RFC
+- `openspec/changes/invoice-from-time-and-expense/specs/spec.md`: RFC
   2119 requirements + scenarios.
-- `openspec/changes/invoice-from-time-and-expense/design.md` — decisions
+- `openspec/changes/invoice-from-time-and-expense/design.md`: decisions
   D1–D10.
 - `lib/Service/InvoiceGenerationService.php`,
   `lib/Service/BillingModelEngine.php`, and the three resolvers.

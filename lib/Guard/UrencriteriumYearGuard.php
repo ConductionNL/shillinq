@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-14
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  *
  * Fail-closed: any unexpected exception denies the save (CWE-863).
  *
- * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-14
  */
 class UrencriteriumYearGuard implements UrencriteriumYearGuardInterface {
 
@@ -104,7 +104,7 @@ class UrencriteriumYearGuard implements UrencriteriumYearGuardInterface {
 	 *
 	 * @return bool True when the record may be saved.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-14
 	 */
 	public function validateOnSave(array $year): bool {
 		try {
@@ -148,7 +148,7 @@ class UrencriteriumYearGuard implements UrencriteriumYearGuardInterface {
 	 *
 	 * @return int One of NORM_REGULIER / NORM_AO / NORM_MEEWERK.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-14
 	 */
 	public function bepaalDoelNorm(array $profiel): int {
 		if (($profiel['arbeidsongeschikt'] ?? false) === true) {
@@ -169,7 +169,7 @@ class UrencriteriumYearGuard implements UrencriteriumYearGuardInterface {
 	 *
 	 * @return string The legal grondslag citation.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-14
 	 */
 	public function bepaalNormGrondslag(int $purposeNorm): string {
 		return match ($purposeNorm) {
@@ -195,7 +195,7 @@ class UrencriteriumYearGuard implements UrencriteriumYearGuardInterface {
 	 *
 	 * @return string One of ACHIEVED / ON_RATE / RISK / CRITICAL.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-14
 	 */
 	public function bepaalDrempelStatus(float $currentHours, float $prognose, int $norm): string {
 		if ($currentHours >= $norm) {
@@ -226,7 +226,7 @@ class UrencriteriumYearGuard implements UrencriteriumYearGuardInterface {
 	 * @return string NIET_TOEPASSELIJK when no loondienst, otherwise
 	 *                GROTENDEELS_ONDERNEMING / NIET_GROTENDEELS_ONDERNEMING.
 	 *
-	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-15
+	 * @spec openspec/changes/archive/2026-06-14-zzp-urencriterium-tracker/tasks.md#task-15
 	 */
 	public function bepaalGrotendeelsCriterium(float $enterpriseHours, float $employmentHours): string {
 		if ($employmentHours <= 0.0) {

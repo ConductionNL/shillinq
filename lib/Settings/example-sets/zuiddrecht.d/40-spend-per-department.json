@@ -1,0 +1,150 @@
+{
+	"set": "zuiddrecht",
+	"$comment": "Spending per department for the Zuiddrecht example set: supplier invoices of the last weeks in the default administration ADM-001, each tagged with the department it was spent for (costCenter; amounts in euro cents). LaunchPad's management board (LpManagement, 'Spending per department') sums totalExclVat per costCenter; LaunchPad's seed puts its reader in shillinq_auditor, which supplier invoices grant read to.",
+	"objects": [
+		{
+			"key": "supplier-invoice-si-2026-1041",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "SI-2026-1041",
+				"invoiceDate": "{{date:-38}}",
+				"totalExclVat": 18450000,
+				"totalVat": 3874500,
+				"totalInclVat": 22324500,
+				"currency": "EUR",
+				"costCenter": "Sociaal domein",
+				"statusCode": "paid",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "supplier-invoice-si-2026-1107",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "SI-2026-1107",
+				"invoiceDate": "{{date:-12}}",
+				"totalExclVat": 9720000,
+				"totalVat": 2041200,
+				"totalInclVat": 11761200,
+				"currency": "EUR",
+				"costCenter": "Sociaal domein",
+				"statusCode": "approved",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "supplier-invoice-si-2026-1052",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "SI-2026-1052",
+				"invoiceDate": "{{date:-33}}",
+				"totalExclVat": 12860000,
+				"totalVat": 2700600,
+				"totalInclVat": 15560600,
+				"currency": "EUR",
+				"costCenter": "Openbare ruimte",
+				"statusCode": "paid",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "supplier-invoice-si-2026-1115",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "SI-2026-1115",
+				"invoiceDate": "{{date:-9}}",
+				"totalExclVat": 4860000,
+				"totalVat": 1020600,
+				"totalInclVat": 5880600,
+				"currency": "EUR",
+				"costCenter": "Openbare ruimte",
+				"statusCode": "matched",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "supplier-invoice-si-2026-1063",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "SI-2026-1063",
+				"invoiceDate": "{{date:-29}}",
+				"totalExclVat": 7340000,
+				"totalVat": 1541400,
+				"totalInclVat": 8881400,
+				"currency": "EUR",
+				"costCenter": "Bedrijfsvoering",
+				"statusCode": "paid",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "supplier-invoice-si-2026-1121",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "SI-2026-1121",
+				"invoiceDate": "{{date:-6}}",
+				"totalExclVat": 2150000,
+				"totalVat": 451500,
+				"totalInclVat": 2601500,
+				"currency": "EUR",
+				"costCenter": "Bedrijfsvoering",
+				"statusCode": "approved",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "supplier-invoice-si-2026-1078",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "SI-2026-1078",
+				"invoiceDate": "{{date:-24}}",
+				"totalExclVat": 3960000,
+				"totalVat": 831600,
+				"totalInclVat": 4791600,
+				"currency": "EUR",
+				"costCenter": "Publiekszaken",
+				"statusCode": "paid",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "supplier-invoice-si-2026-1089",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "SI-2026-1089",
+				"invoiceDate": "{{date:-19}}",
+				"totalExclVat": 5480000,
+				"totalVat": 1150800,
+				"totalInclVat": 6630800,
+				"currency": "EUR",
+				"costCenter": "Ruimte en wonen",
+				"statusCode": "paid",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "supplier-invoice-si-2026-1130",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "SI-2026-1130",
+				"invoiceDate": "{{date:-3}}",
+				"totalExclVat": 1270000,
+				"totalVat": 266700,
+				"totalInclVat": 1536700,
+				"currency": "EUR",
+				"costCenter": "Ruimte en wonen",
+				"statusCode": "received",
+				"administrationId": "ADM-001"
+			}
+		}
+	]
+}

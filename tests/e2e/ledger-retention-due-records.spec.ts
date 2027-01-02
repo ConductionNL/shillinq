@@ -29,8 +29,8 @@
  *
  * Written 24 Nov 2026. Live 30 Nov 2026 (NC 34.0.6, PostgreSQL 16, OpenRegister main): 2/2.
  *
- * @spec openspec/changes/ledger-retention-due-records/specs/bookkeeping-archiefwet-retention/spec.md
- * @spec openspec/changes/ledger-retention-due-records/tasks.md
+ * @spec openspec/specs/bookkeeping-archiefwet-retention/spec.md
+ * @spec openspec/changes/archive/2026-11-24-ledger-retention-due-records/tasks.md
  *
  * @e2e bookkeeping-archiefwet-retention::a-posted-transaction-from-2018-is-due-for-destruction
  * @e2e bookkeeping-archiefwet-retention::a-recent-transaction-stays-off-the-list

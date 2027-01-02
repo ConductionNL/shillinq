@@ -27,6 +27,8 @@ use OCA\Shillinq\Repair\ResetPendingApprovalPurchaseOrders;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -125,10 +127,9 @@ final class PendingApprovalOrderStore {
 
 /**
  * The repair step moves only pending-approval orders, once.
- *
- * @covers \OCA\Shillinq\Repair\ResetPendingApprovalPurchaseOrders
- * @uses \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Repair\ResetPendingApprovalPurchaseOrders::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ResetPendingApprovalPurchaseOrdersTest extends TestCase {
 
 	/**

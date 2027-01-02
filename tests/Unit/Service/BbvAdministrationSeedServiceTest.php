@@ -25,6 +25,7 @@ use OCA\Shillinq\Service\BbvAdministrationSeedService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\Seed\SeedImporter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,9 +34,8 @@ use ReflectionMethod;
 /**
  * A missing or empty seed file is reported, an unnumbered record is skipped,
  * and a row without its dedup key never matches.
- *
- * @covers \OCA\Shillinq\Service\BbvAdministrationSeedService
  */
+#[CoversClass(\OCA\Shillinq\Service\BbvAdministrationSeedService::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class BbvAdministrationSeedServiceTest extends TestCase {
 

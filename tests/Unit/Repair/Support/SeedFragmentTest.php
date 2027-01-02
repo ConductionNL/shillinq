@@ -26,13 +26,13 @@ require_once __DIR__ . '/FunctionShadow.php';
 
 use OCA\Shillinq\Repair\Support\SeedFragment;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Shillinq\Repair\Support\SeedFragment
- *
  * @spec openspec/specs/app-administration/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Repair\Support\SeedFragment::class)]
 final class SeedFragmentTest extends TestCase {
 
 	/**

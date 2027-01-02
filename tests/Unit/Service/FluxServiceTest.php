@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-30
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use Psr\Log\NullLogger;
  * (computeVarianceCents / computePercentageVariance / classifyMateriality /
  * computeAutoExplanationCoverage / decideStatus / buildNarrative / renderers).
  *
- * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-soft-close-flux/tasks.md#task-30
  */
 final class FluxServiceTest extends TestCase {
 	/**

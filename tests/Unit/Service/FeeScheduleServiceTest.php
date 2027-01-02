@@ -221,6 +221,30 @@ final class FeeScheduleServiceTest extends TestCase {
 	}//end testAnUnpricedChannelFallsThroughToTheDefault()
 
 	/**
+	 * A website price does not apply at the counter: a case through the counter pays the default.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#scenario-the-counter-charges-more-than-the-website
+	 */
+	public function testTheCounterPaysTheDefaultWhenOnlyTheWebsiteHasItsOwnPrice(): void {
+		$service = $this->service(
+			[
+				'FeeSchedule' => [
+					$this->schedule(['id' => 'fs-default', 'amount' => 265.0]),
+					$this->schedule(['id' => 'fs-web', 'intakeChannel' => 'web', 'amount' => 245.0]),
+				],
+			]
+		);
+
+		$counter = $service->resolve($this->tuple(), 'counter', '2026-06-01');
+		$web     = $service->resolve($this->tuple(), 'web', '2026-06-01');
+
+		self::assertSame(265.0, $counter['amount']);
+		self::assertSame(245.0, $web['amount']);
+	}//end testTheCounterPaysTheDefaultWhenOnlyTheWebsiteHasItsOwnPrice()
+
+	/**
 	 * A schedule referencing a pipelinq product reads the amount FROM the product,
 	 * so the price lives in one place (ADR-107 decision 3).
 	 *
@@ -469,6 +493,8 @@ final class FeeScheduleServiceTest extends TestCase {
 	 * The fee for the object's own variant wins over the type's; another variant falls back to the type's.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-trees-on-the-felling-route
 	 */
 	public function testTheVariantsFeeWinsOverTheTypes(): void {
 		$service = $this->service(
@@ -595,12 +621,12 @@ final class FeeScheduleServiceTest extends TestCase {
 			}
 		};
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 		$service = new FeeScheduleService(
 			objectService: new DuckObjectServiceAdapter(inner: $double),
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$resolved = $service->resolveForObject(

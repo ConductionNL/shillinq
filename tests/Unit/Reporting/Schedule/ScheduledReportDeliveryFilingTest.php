@@ -26,14 +26,13 @@ use OCP\IURLGenerator;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Shillinq\Reporting\Schedule\ScheduledReportDelivery
- */
+#[CoversClass(\OCA\Shillinq\Reporting\Schedule\ScheduledReportDelivery::class)]
 class ScheduledReportDeliveryFilingTest extends TestCase {
 
 	/**

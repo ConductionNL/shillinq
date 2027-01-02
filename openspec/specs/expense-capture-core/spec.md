@@ -97,6 +97,7 @@ config.yaml `rules.specs`).
 - **WHEN** a receipt with `amount: -25.00` is saved
 - **THEN** validation MUST fail with a "non-negative amount" error.
 
+
 #### Scenario: Photo URI is required before claim submission
 
 - **GIVEN** a receipt with `photoUri: null`
@@ -130,11 +131,13 @@ Schema.org annotation: `schema:Thing` (per shillinq config.yaml).
 - **WHEN** a `MileageEntry` with `{distance: 150, vehicleType: "car", ratePerKm: 0.21}` is saved
 - **THEN** `totalAmount` MUST be auto-set to `150 × 0.21 = 31.50` EUR.
 
+
 #### Scenario: Zero or negative distance is rejected
 
 - **GIVEN** the schema
 - **WHEN** a journey with `distance: 0` is saved
 - **THEN** validation MUST fail with a "positive distance required" error.
+
 
 ### REQ-EC-004: The `PerDiem` schema SHALL capture country, nights, and auto-looked-up daily rate
 
@@ -178,6 +181,9 @@ definition in ADR-000.
 - **WHEN** a `PerDiem` with `country: "XX"` is saved
 - **THEN** validation MUST fail with an "invalid country" error.
 
+<!-- @e2e exclude spec drift, no test can hold: the PerDiem schema only requires a two-character country and nothing checks that it is a real code (a per-diem with country "XX" validates); the schema needs the rule (story ConductionNL/shillinq#4536) -->
+
+
 ### REQ-EC-005: The `ExpenseClaimEntry` schema SHALL group N receipts, mileage, and per-diem into one claim
 
 The system SHALL satisfy this requirement: The `ExpenseClaimEntry` schema SHALL group N receipts, mileage, and per-diem into one claim.
@@ -206,6 +212,8 @@ Schema.org annotation: `schema:Invoice`.
 #### Scenario: Claim auto-sums line totals
 <!-- @e2e exclude covered by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAClaimTotalIsTheSumOfItsReceiptsMileageAndPerDiem (phpunit) — the total is the claimTotalAmount aggregation declared on ExpenseClaimEntry; the test applies its sources to a receipt of 50.00, mileage of 31.50 and a per-diem of 250.00 and asserts 331.50, with another claim's receipt left out -->
 
+@e2e exclude covered in part by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testTheClaimTotalIsDeclaredAsTheSumOfItsThreeKindsOfLine (phpunit: the claimTotalAmount aggregation sums receipt, mileage and per-diem amounts into totalAmount; OpenRegister runs it, so the 331.50 total is not asserted)
+
 - **GIVEN** a claim with:
   - Receipt €50.00
   - Mileage €31.50
@@ -213,11 +221,16 @@ Schema.org annotation: `schema:Invoice`.
 - **WHEN** the claim is created
 - **THEN** `totalAmount` MUST be auto-set to €331.50.
 
+<!-- @e2e exclude spec drift, no test can hold: the ExpenseClaimEntry schema declares no calculation, so its totalAmount is only described in text and nothing sums the linked items; the schema needs the rule (story ConductionNL/shillinq#4536) -->
+
+
 #### Scenario: Empty claim is rejected
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/ExpenseClaimGuardTest.php::testRequireCostCentresAndItemsDeniesEmptyClaim (phpunit) — the submit precondition requireCostCentresAndItems refuses a claim with no receipt, mileage or per-diem and permits one with a single item (testRequireCostCentresAndItemsPermitsAClaimWithOneItem) -->
 
 - **GIVEN** a claim with no receipts, mileage, or per-diem
 - **WHEN** the operator attempts to submit
 - **THEN** validation MUST fail with a "claim must have at least one expense item" error.
+
 
 ### REQ-EC-006: `ExpenseClaimEntry` approval SHALL consume OR's approval-workflow; no app-local approval table
 
@@ -232,6 +245,7 @@ anti-pattern list.
 The `approvalState` field tracks the OR workflow's state.
 
 #### Scenario: Below-threshold claim auto-approves
+@e2e exclude partly covered by tests/Unit/Register/ExpenseApprovalThresholdsTest.php::testAClaimOfThreeHundredFiftyEuroAutoApproves and ::testTheAutoApproveBandEndsAtFiveHundredEuro (phpunit): the register declares claims up to and including EUR 500 as `auto-approve` with `approvalState: not-required`; changing the band fails the test. The draft to approved transition itself runs in OpenRegister's approval engine and is not asserted here.
 
 - **GIVEN** an administration policy "claims ≤ €500 auto-approve"
 - **WHEN** an operator submits a €350 claim
@@ -239,6 +253,7 @@ The `approvalState` field tracks the OR workflow's state.
   with `approvalState: not-required`.
 
 #### Scenario: Above-threshold claim requires approver
+@e2e exclude partly covered by tests/Unit/Register/ExpenseApprovalThresholdsTest.php::testAClaimOfFifteenHundredEuroGoesToAManager (phpunit): the register routes a EUR 1,500 claim to the manager role. The draft to submitted transition, `approvalState: pending` and the notification are OpenRegister's approval engine and are not asserted here.
 
 - **GIVEN** an administration policy "claims > €1 000 require a manager approver"
 - **WHEN** an operator submits a €1 500 claim
@@ -291,6 +306,7 @@ pattern, the lifecycle is declared in the schema.
 - **WHEN** the operator attempts to submit
 - **THEN** the transition MUST fail with a "all lines must have a cost centre" error.
 
+
 ### REQ-EC-008: Photo upload SHALL accept JPEG, PNG, and PDF file types with size limit
 
 Receipt photo upload MUST validate:
@@ -340,6 +356,7 @@ Receipt capture in foreign currency MUST:
    submission date prevents rate retroactive changes).
 
 #### Scenario: Receipt in USD auto-converts to EUR
+@e2e exclude covered in part by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAUsdReceiptConvertsToTheEuroValueOfTheDay (phpunit: 108.00 USD at the day's rate of 1/1.08 gives 100.00 EUR, and a EUR receipt keeps its amount). Not asserted: that `exchangeRate` is recorded as 1.08
 
 - **GIVEN** multi-currency rates: 2026-06-01: EUR 1.00 = USD 1.08
 - **WHEN** a receipt with `amount: 108.00 USD` and `receiptDate: "2026-06-01"` is captured
@@ -368,6 +385,7 @@ Per ADR-022, all configuration is through OR's approval-workflow UI,
 not through app-local tables.
 
 #### Scenario: Escalation chain routes to CFO for high claims
+@e2e exclude partly covered by tests/Unit/Register/ExpenseApprovalThresholdsTest.php::testAClaimOfSixThousandEuroGoesToTheCfoWithDualControl (phpunit): the register routes a EUR 6,000 claim to the cfo role with `dualControl: true`, and EUR 5,000 to the manager. The notifications and the pending state until both approve are OpenRegister's approval engine and are not asserted here.
 
 - **GIVEN** an administration policy:
   - Claims ≤ €500: auto-approve
@@ -383,6 +401,8 @@ not through app-local tables.
 - **WHEN** scanned for `lib/Db/` or `src/` code defining approval
   thresholds or escalation routing
 - **THEN** no such code SHALL exist outside `openregister` configuration.
+
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoExpenseCodeDefinesApprovalThresholdsOrEscalationRouting (phpunit)
 
 ### REQ-EC-011: Expense report aggregation SHALL group by category, cost centre, and date range
 
@@ -443,6 +463,8 @@ transition, not by imperative code.
   - Debit 4100 (Travel expense) CC100: €50
   - Debit 4300 (Mileage) CC200: €30
   - Credit 2100 (Expense payable): €80
+
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseExpenseClaimTest.php::testATwoLineClaimPostsTwoDebitLinesAndOneCredit (phpunit)
 
 ### REQ-EC-013: Manifest navigation SHALL include Receipts, Expense Claims, and Mileage Log
 

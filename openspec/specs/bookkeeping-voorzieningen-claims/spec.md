@@ -38,6 +38,8 @@ verleden gebeurtenis, waarschijnlijke uitstroom (> 50%), en betrouwbare schattin
 - **AND** wordt een suggestie gedaan om de verplichting als `contingent-liability`
   op te nemen indien probability tussen 0.05 en 0.5 ligt
 
+@e2e exclude proven in part by tests/Unit/Lifecycle/ProvisionGuardTest.php (testEmptyObligatingEventBlocksActivation, testProbabilityAtOrBelowHalfBlocksActivation, testEmptyBestEstimateRationaleBlocksActivation: a provision with no obligating event, a probability of 0.5 or lower or no best-estimate rationale is refused) (phpunit); the error message text and the contingent-liability suggestion are not asserted by any test, and the guard checks bestEstimateRationale where the scenario names recognitionRationale
+
 ### Requirement: REQ-PROV-002 Best-estimate met sensitivity bandbreedte (IAS 37 §39 / RJ 252 §306)
 
 The system SHALL satisfy this requirement: record a best estimate with a low-high sensitivity range for each provision.
@@ -94,6 +96,7 @@ schattingswijziging → koersverschillen → sluiting, conform IAS 37 §84.
   garantie-reparaties) − released EUR 25K (vrijval, oude garantieperiode verstreken)
   = sluiting EUR 380K
 - **AND** zijn de bewegingen elk gekoppeld aan onderliggende `linkedJournalEntries`
+- @e2e exclude covered in part by tests/Unit/Register/ProvisionMovementClosingBalanceTest.php::testAWarrantyYearRollsForwardToTheClosingBalance (phpunit: the declared closing balance of 320K opening + 180K additions - 95K used - 25K released is 380K; with the released term removed it fails). Not covered: the 180K addition as 1.5% of the revenue and the link of each movement to its journal entries
 
 ### Requirement: REQ-PROV-005 Herstructureringsvoorziening met gedetailleerd plan (IAS 37 §72–83 / RJ 252 §327–336)
 
@@ -116,6 +119,8 @@ en blokkeren bij ontbreken.
 - **AND** wordt suggestie gedaan om de verwachte sluiting als
   `contingent-liability` met `probabilityCategory=possible` op te nemen
 
+@e2e exclude proven in part by tests/Unit/Lifecycle/ProvisionGuardTest.php (testHerstructureringProvisionWithoutDetailFkBlocksActivation, testRestructuringProvisionWithALatePlanStillBlocksActivation, testRestructuringProvisionWithATimelyCommunicatedPlanMayActivate: no linked plan, or a plan dated after the balance date, is refused and a timely plan activates) (phpunit); the refusal message and the contingent-liability suggestion are not asserted by any test
+
 ### Requirement: REQ-PROV-006 Claims-voorziening met legal-opinion-onderbouwing (IAS 37 §37)
 
 The system SHALL satisfy this requirement: require a confidential legal-advice memo for claims and disputes provisions.
@@ -134,6 +139,8 @@ waarschijnlijkheid en bedrag.
 - **AND** is `legalAdviceMemo` verplicht; zonder file weigert het systeem opname
 - **AND** wordt het memo onder restricted access opgeslagen (alleen CFO, audit
   committee, accountant) ter bescherming van legal privilege
+
+@e2e exclude proven in part by tests/Unit/Lifecycle/ProvisionGuardTest.php (testClaimsProvisionWithoutALegalAdviceMemoStillBlocksActivation, testClaimsProvisionWithALegalAdviceMemoMayActivate: a claims provision without a legalAdviceMemo is refused and one with it activates) (phpunit); the stored amounts and the restricted access of the memo are not asserted by any test
 
 ### Requirement: REQ-PROV-007 Onderscheid voorziening versus contingent liability (IAS 37 §27–30 / RJ 252 §297–300)
 
@@ -206,6 +213,8 @@ committee vereist.
 - **THEN** vraagt het systeem een peer-reviewer en een aanvullende CFO-goedkeuring
 - **AND** wordt pas na beide goedkeuringen de status `active`
 - **AND** blijft een audit-trail met wie wanneer welke schatting heeft gewijzigd
+
+@e2e exclude proven in part by tests/Unit/Lifecycle/ProvisionGuardTest.php (testMaterialProvisionWithoutSignOffBlocksActivation, testMaterialProvisionWithSignOffActivates) and tests/Unit/Lifecycle/ProvisionGuardActivationStepsTest.php (testMaterialProvisionMissingOneSignOffIsRefused, testSignedMaterialProvisionActivates: a material provision missing the peer reviewer, the CFO approver or either date is refused) (phpunit); the audit trail of changed estimates is not asserted by any test
 
 ### Requirement: REQ-PROV-011 Jubileumvoorziening volgens CAO-bepalingen (IAS 19 / RJ 252 §360)
 
@@ -315,6 +324,8 @@ zijn aan onderliggende journaalposten in het GL voor volledige auditability.
 - **AND** beide entries linked in `provision-movement.linkedJournalEntries`
 - **AND** audit trail toont wie, wanneer, waarom deze entries zijn geboekt
 
+@e2e exclude proven in part by tests/Unit/Lifecycle/ProvisionGuardTest.php (testCompleteMovementCanClose, testMovementWithoutJournalEntriesBlocksClose: a movement closes only with at least one linked journal entry) (phpunit); no test asserts that the two general-ledger entries are generated or their accounts
+
 ### Requirement: REQ-PROV-017 Discontering unwinding als jaarlijkse rente
 
 The system SHALL satisfy this requirement: calculate and post the annual unwinding-of-discount interest automatically.
@@ -331,6 +342,7 @@ berekenen en bijboeken.
 - **AND** wordt GL-posting gegenereerd: DR 6900 (rente/financiële lasten) EUR
   44.640; CR Account 1901 (voorziening) EUR 44.640
 - **AND** discountedValue mutatie: EUR 1.488M + EUR 44.640 = EUR 1.532.640
+- @e2e exclude covered in part by tests/Unit/Register/ProvisionMovementClosingBalanceTest.php::testTheUnwindingOfTheDiscountIsAddedToTheClosingBalance (phpunit: an opening of 1,488,000 with an unwinding of 44,640 closes at 1,532,640; with the unwinding term removed it fails). Not covered: that the unwinding is computed as discounted value x 3% and the GL posting DR 6900 / CR 1901, which the app does not generate today
 
 ### Requirement: REQ-PROV-018 Materiaalsdrempel voor peer review
 
@@ -346,6 +358,8 @@ peer-review en CFO-goedkeuring voordat status=active.
 - **THEN** weigert systeem en vraagt peer-reviewer en CFO-akkoord
 - **AND** zichtbare workflow-stap in controller-dashboard
 - **AND** audit trail registreert review date en approver
+
+@e2e exclude proven in part by tests/Unit/Lifecycle/ProvisionGuardTest.php (testMaterialProvisionWithoutSignOffBlocksActivation, testRatioMaterialityTriggersSignOffGate: more than EUR 100K, or more than 1% of the prior-year balance total, is refused without sign-off) (phpunit); the dashboard step is not asserted by any test
 
 ### Requirement: REQ-PROV-019 Schattingswijziging prospectief per IAS 8
 

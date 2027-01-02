@@ -35,6 +35,8 @@ use OCA\Shillinq\Service\Import\ImportPipelineService;
 use OCA\Shillinq\Service\Import\ImportPosting;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -120,13 +122,12 @@ class FakeAccountingSourcePullEvent extends Event {
 
 /**
  * REQ-AIM-011 with a fake accounting source.
- *
- * @covers \OCA\Shillinq\Service\Import\AccountingSourceReader
- * @covers \OCA\Shillinq\Service\Import\ImportPipelineService
- * @uses \OCA\Shillinq\Service\Import\AuditfileParser
- * @uses \OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile
- * @uses \OCA\Shillinq\Service\Ledger\Booking\LedgerCodeCollisions
  */
+#[CoversClass(\OCA\Shillinq\Service\Import\AccountingSourceReader::class)]
+#[CoversClass(\OCA\Shillinq\Service\Import\ImportPipelineService::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\AuditfileParser::class)]
+#[UsesClass(\OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ledger\Booking\LedgerCodeCollisions::class)]
 final class AccountingSourceReaderTest extends TestCase {
 
 	/**

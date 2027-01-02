@@ -16,6 +16,7 @@
  */
 import fs from 'fs'
 import { createRequire } from 'module'
+import os from 'os'
 import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -70,6 +71,67 @@ beforeEach(() => {
 	resetActiveAdministration()
 })
 
+describe('the generator reads the base register as well as the fragments', () => {
+	/**
+	 * A throwaway app root with one base register, one fragment and one manifest.
+	 *
+	 * @param {object} schemas The base register's schemas.
+	 * @param {object} fragmentSchemas The fragment's schemas.
+	 * @param {Array<object>} pages The manifest's pages.
+	 * @return {string} The root.
+	 */
+	function appRoot(schemas, fragmentSchemas, pages) {
+		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scoped-pages-'))
+		fs.mkdirSync(path.join(root, 'lib/Settings/register.d'), { recursive: true })
+		fs.mkdirSync(path.join(root, 'src'), { recursive: true })
+		fs.writeFileSync(
+			path.join(root, 'lib/Settings/shillinq_register.json'),
+			JSON.stringify({ components: { schemas } }),
+		)
+		fs.writeFileSync(
+			path.join(root, 'lib/Settings/register.d/10-fragment.json'),
+			JSON.stringify({ components: { schemas: fragmentSchemas } }),
+		)
+		fs.writeFileSync(path.join(root, 'src/manifest.json'), JSON.stringify({ pages }))
+		return root
+	}
+
+	it('lists a schema that is scoped only in the base register, with its index page', () => {
+		const root = appRoot(
+			{ Reserve: { properties: { administrationId: {}, name: {} } }, Plain: { properties: { name: {} } } },
+			{},
+			[
+				{ id: 'Reserves', type: 'index', config: { schema: 'Reserve' } },
+				{ id: 'Plains', type: 'index', config: { schema: 'Plain' } },
+				{ id: 'ReserveDetail', type: 'detail', config: { schema: 'Reserve' } },
+			],
+		)
+		expect(buildScopedPages(root)).toEqual({ schemas: ['Reserve'], pages: ['Reserves'] })
+	})
+
+	it('still lists a schema that declares administrationId only in a fragment', () => {
+		const root = appRoot(
+			{ Fragmented: { properties: { name: {} } } },
+			{ Fragmented: { properties: { administrationId: {} } } },
+			[{ id: 'Fragmenteds', type: 'index', config: { schema: 'Fragmented' } }],
+		)
+		expect(buildScopedPages(root)).toEqual({ schemas: ['Fragmented'], pages: ['Fragmenteds'] })
+	})
+
+	it('lists every base-register schema that declares administrationId', () => {
+		const register = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'lib/Settings/shillinq_register.json'), 'utf8'),
+		)
+		const declared = Object.entries(register.components.schemas)
+			.filter(([, schema]) => schema.properties && 'administrationId' in schema.properties)
+			.map(([name]) => name)
+		expect(declared).toContain('Reserve')
+		for (const name of declared) {
+			expect(scopedPages.schemas).toContain(name)
+		}
+	})
+})
+
 describe('the generated list of scoped pages', () => {
 	it('is what the generator derives from the schemas and the manifest', () => {
 		const text = fs.readFileSync(
@@ -81,7 +143,8 @@ describe('the generated list of scoped pages', () => {
 
 	it('names only schemas that declare administrationId and index pages over them', () => {
 		expect(scopedPages.schemas).toContain('AdministrationMembership')
-		expect(scopedPages.schemas).not.toContain('GLTransaction')
+		expect(scopedPages.schemas).toContain('GLTransaction')
+		expect(scopedPages.schemas).not.toContain('Administration')
 		expect(scopedPages.pages.length).toBeGreaterThan(0)
 		expect(isScopedSchema(SCOPED)).toBe(true)
 		expect(isScopedSchema(UNSCOPED)).toBe(false)

@@ -30,15 +30,15 @@ use DateTimeImmutable;
 use OCA\Shillinq\BackgroundJob\DBAFlagGenerationJob;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Each detector fires on its threshold and not one step before it.
- *
- * @covers \OCA\Shillinq\BackgroundJob\DBAFlagGenerationJob
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\DBAFlagGenerationJob::class)]
 final class DBAFlagDetectorsTest extends TestCase {
 
 	/**
@@ -88,6 +88,30 @@ final class DBAFlagDetectorsTest extends TestCase {
 		self::assertFalse($this->job->detectModelovereenkomstVerlopen(validTo: '', now: $now));
 		self::assertFalse($this->job->detectModelovereenkomstVerlopen(validTo: 'soon', now: $now));
 	}//end testAnExpiredModelAgreement()
+
+	/**
+	 * Scenario: Verlopen modelovereenkomst signaleren. A model agreement that ended in 2024 is expired in 2026.
+	 *
+	 * @return void
+	 */
+	public function testAModelAgreementThatEndedInTwentyTwentyFourIsExpired(): void {
+		self::assertTrue($this->job->detectModelovereenkomstVerlopen(validTo: '2024-12-31', now: new DateTimeImmutable('2026-06-01')));
+	}//end testAModelAgreementThatEndedInTwentyTwentyFourIsExpired()
+
+	/**
+	 * Scenario: Jaarlijkse herbeoordeling. A thirteen month old intake is not overdue until thirty days after its
+	 * anniversary; after that the overdue flag is raised.
+	 *
+	 * @return void
+	 */
+	public function testAnIntakeIsOverdueThirtyDaysAfterItsAnniversary(): void {
+		$intake = '2025-01-15';
+		$anniversary = new DateTimeImmutable('2026-01-15');
+
+		self::assertFalse($this->job->detectHerbeoordelingOverdue(intakeDate: $intake, now: $anniversary->modify('+29 days')));
+		self::assertFalse($this->job->detectHerbeoordelingOverdue(intakeDate: $intake, now: $anniversary->modify('+30 days')));
+		self::assertTrue($this->job->detectHerbeoordelingOverdue(intakeDate: $intake, now: $anniversary->modify('+31 days')));
+	}//end testAnIntakeIsOverdueThirtyDaysAfterItsAnniversary()
 
 	/**
 	 * Replaceability is theoretical from eighteen months on, with a low replaceable and a high actual score.

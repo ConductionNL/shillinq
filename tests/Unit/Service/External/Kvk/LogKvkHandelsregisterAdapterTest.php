@@ -25,15 +25,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\Kvk;
 
 use OCA\Shillinq\Service\External\Kvk\KvkHandelsregisterAdapterInterface;
 use OCA\Shillinq\Service\External\Kvk\LogKvkHandelsregisterAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for LogKvkHandelsregisterAdapter.
- *
- * @covers \OCA\Shillinq\Service\External\Kvk\LogKvkHandelsregisterAdapter
- * @uses \OCA\Shillinq\Service\External\Kvk\KvkLookupResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Kvk\LogKvkHandelsregisterAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Kvk\KvkLookupResult::class)]
 class LogKvkHandelsregisterAdapterTest extends TestCase {
 
 	/**

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: BBV compliance checklist (provincies)
-description: Pre-audit checklist for the BBV compliance surface — mapping completeness, budget status hygiene, overspend resolution, and audit-trail export for Dutch provinces.
+description: Pre-audit checklist for the BBV compliance surface. Mapping completeness, budget status hygiene, overspend resolution, and audit-trail export for Dutch provinces.
 ---
 
 # BBV compliance checklist (provincies)
@@ -20,7 +20,7 @@ canonical BBV programmes used by provincies are:
 | `economie` | Economie | Economic development, tourism, employment. |
 | `bestuur` | Bestuur | Province governance, internal services. |
 
-Two operator surfaces drive compliance — the
+Two operator surfaces drive compliance. The
 [BBV Compliance Dashboard](../user-guide/bookkeeping/bbv-compliance-dashboard.md)
 and the
 [Budget-to-Programme Linker](../user-guide/bookkeeping/budget-to-programme-linker.md).
@@ -48,15 +48,15 @@ checks fails.
 - Every `provisional` budget should either become `approved` before
   the audit, or be explicitly listed as a risk in the management
   letter (with a board-approval date).
-- Apply **Budget status = amended** — every `amended` budget should
+- Apply **Budget status = amended**: every `amended` budget should
   cite the council resolution that approved the amendment in its
   `description` field.
 
 ### 1.3 No unresolved overspends
 
 - On the dashboard, scroll to the **Exceptions** block.
-- Empty state (`No overspends`) — pass; move on.
-- Non-empty — for each programme in the list, either:
+- Empty state (`No overspends`). Pass; move on.
+- Non-empty: for each programme in the list, either:
   - Re-map a misallocated GL line back to its correct programme via
     the Linker (the overspend was a misclassification, not a real
     overrun), or
@@ -70,7 +70,7 @@ checks fails.
 - Confirm the audit-team Nextcloud group has read access to the
   Shillinq app.
 - Confirm the active administration's `administrationType` is
-  `provincie` for those users — the dashboard navigation entry is
+  `provincie` for those users. The dashboard navigation entry is
   hidden otherwise (manifest `visibilityPredicate`).
 - Hand the auditor the dashboard URL plus the
   [user guide](../user-guide/bookkeeping/bbv-compliance-dashboard.md);
@@ -84,7 +84,7 @@ checks fails.
   most recent assignment with operator, timestamp, before / after
   `programmaStructure`, and source.
 - If the sidebar is empty for a line you know was edited, the
-  audit-trail plugin is misconfigured — contact your
+  audit-trail plugin is misconfigured. Contact your
   Shillinq administrator before the audit.
 
 ## 2. Handling overspends
@@ -129,13 +129,13 @@ export endpoint:
    (**Nextcloud → Administration → OpenRegister**).
 2. Navigate to **Audit trail**.
 3. Filter by:
-   - **Schema** — `GLLine`.
-   - **Action** — `update`.
-   - **Field** — `programmaStructure`.
-   - **Date range** — the fiscal year under audit.
+   - **Schema**: `GLLine`.
+   - **Action**: `update`.
+   - **Field**: `programmaStructure`.
+   - **Date range**: the fiscal year under audit.
 4. Click **Export to CSV**.
 5. The CSV columns include `objectId`, `operator`, `timestamp`,
-   `field`, `before`, `after`, `source` — exactly what an
+   `field`, `before`, `after`, `source`. Exactly what an
    auditor expects.
 
 If your province uses a separate audit data lake, see the OpenRegister
@@ -156,6 +156,6 @@ Once every check passes:
 
 - [BBV Compliance Dashboard](../user-guide/bookkeeping/bbv-compliance-dashboard.md)
 - [Budget-to-Programme Linker](../user-guide/bookkeeping/budget-to-programme-linker.md)
-- [Waterschappen BBV variant — design and operations](../Technical/waterschappen-bbv-variant.md)
+- [Waterschappen BBV variant: design and operations](../Technical/waterschappen-bbv-variant.md)
   (the sister capability for water boards; the seven-programme list
   differs but the operator flow is identical).

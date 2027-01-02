@@ -16,8 +16,6 @@
  *
  * @spec openspec/specs/inventory-valuation-fifo-avg/spec.md
  *
- * @covers \OCA\Shillinq\Controller\InventoryValuationQuery
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -28,8 +26,10 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\InventoryValuationQuery;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(\OCA\Shillinq\Controller\InventoryValuationQuery::class)]
 final class InventoryValuationQueryTest extends TestCase {
 	private function query(array $params): InventoryValuationQuery {
 		$request = $this->createMock(IRequest::class);

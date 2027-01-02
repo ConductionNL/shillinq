@@ -96,7 +96,7 @@ class FinancialDashboardController extends Controller {
 	 * @return JSONResponse The series payload.
 	 *
 	 * @spec openspec/specs/financial-dashboard-graphs/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -121,7 +121,7 @@ class FinancialDashboardController extends Controller {
 	 * @return JSONResponse The summary payload.
 	 *
 	 * @spec openspec/specs/financial-dashboard-graphs/spec.md
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 */
 	#[NoAdminRequired]
@@ -163,7 +163,7 @@ class FinancialDashboardController extends Controller {
 	 *
 	 * @return JSONResponse The endpoint payload or an error envelope.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function respond(string $endpoint): JSONResponse {
 		$refusal = $this->accessRefusal();
@@ -225,7 +225,7 @@ class FinancialDashboardController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller may proceed.
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	private function accessRefusal(): ?JSONResponse {
 		// Authentication gate — the NC SecurityMiddleware already rejects

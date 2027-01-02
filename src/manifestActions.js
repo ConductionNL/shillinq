@@ -14,10 +14,12 @@
 // So every handler is registered in both, from this one list.
 
 import { openSaveAdministrationTemplate } from './utils/administrationTemplateActions.js'
+import { openCancelAppointment } from './utils/appointmentCancelActions.js'
 import { openRepeatAppointment } from './utils/appointmentSeriesActions.js'
 import { openMissedDepreciation } from './utils/assetActions.js'
 import { openAuditSampleDraw } from './utils/auditSampleApi.js'
 import { classifyUnmatched, openBankLineMatch } from './utils/bankMatchActions.js'
+import { submitBooking } from './utils/bookingSubmit.js'
 import { openCarryOverCommitments } from './utils/commitmentYearEndApi.js'
 import { openProposeDirectDebit } from './utils/directDebitActions.js'
 import { downloadDirectDebitFile } from './utils/directDebitApi.js'
@@ -85,6 +87,8 @@ import {
 } from './utils/vatSuppletieActions.js'
 
 export const manifestActions = Object.freeze({
+	// bookings-resource-calendar REQ-007: the submit of the BookingsForm page.
+	submitBooking,
 	// The External Connections page's Add integration action leaves for
 	// integriq (adopt-connection-registry).
 	openIntegriqConnections,
@@ -183,6 +187,8 @@ export const manifestActions = Object.freeze({
 	// bookings-messages-and-embedding 1.4: New repeating appointment on
 	// Appointments.
 	openRepeatAppointment,
+	// bookings-cancellation-rules: Cancel appointment on Appointments.
+	openCancelAppointment,
 	// tax-investment-deduction-claims 2.1: Recalculate on Investment deductions.
 	openRecalculateInvestmentDeductions,
 	// budget-known-costs design.md §12: "Regenerate known costs" on

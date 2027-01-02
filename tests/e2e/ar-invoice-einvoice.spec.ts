@@ -21,7 +21,7 @@
  * Data-defensive: when the seeded ARInvoices are not present (fresh
  * administration) the list is empty — the suite skips rather than fails.
  *
- * @spec openspec/changes/add-invoice-pdf-export-with-ubl-peppol-support/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-007
+ * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#req-einv-007
  */
 
 import type { Page } from '@playwright/test'

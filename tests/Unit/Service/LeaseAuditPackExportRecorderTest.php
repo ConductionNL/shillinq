@@ -29,16 +29,18 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\Shillinq\Service\LeaseAuditPackExportRecorder;
 use OCA\Shillinq\Service\LeaseAuditPackRequest;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
- * @covers \OCA\Shillinq\Service\LeaseAuditPackExportRecorder
- * @uses \OCA\Shillinq\Service\LeaseAuditPackRequest
- * @uses \OCA\Shillinq\Support\RegisterSlug
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\LeaseAuditPackExportRecorder::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseAuditPackRequest::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class LeaseAuditPackExportRecorderTest extends TestCase {
 
 	/**
