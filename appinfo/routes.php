@@ -688,8 +688,6 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // Vpb corporate-tax statements (bookkeeping-vpb-corporate-tax,
             // REQ-VPB-009, REQ-VPB-012). Specific quarter/{quarter} segment
             // precedes the bare year route per Symfony route ordering.
-            ['name' => 'taxReport#quarter', 'url' => '/api/tax-reports/{year}/{quarter}', 'verb' => 'GET'],
-            ['name' => 'taxReport#annual', 'url' => '/api/tax-reports/{year}', 'verb' => 'GET'],
 
             // Vpb tax-payment reconciliation (bookkeeping-vpb-corporate-tax,
             // REQ-VPB-008). Per-payment {id} reconciliation against the GL.
