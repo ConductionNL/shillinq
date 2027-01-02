@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "financial-dashboard-report-template",
     "adr": "ADR-037 modular register fragment; ADR-031 schema-declarative business logic",
-    "description": "The financial dashboard as a report template on OpenRegister's engine (shillinq#4303). A seed object in OpenRegister's report-templates register, owned by shillinq. It counts posted GLLine rows, dated and filtered through their GLTransaction and classified through their Account. Turnover is the credit cell minus the debit cell of ledgerByClass row revenue, costs the debit cell minus the credit cell of row expenses, margin turnover minus costs. Cash in is the debit group of cashMovements, cash out its credit group.",
+    "description": "The financial dashboard as a report template on OpenRegister's engine (shillinq#4303). A seed object in OpenRegister's report-templates register, owned by shillinq. It counts posted GLLine rows, dated and filtered through their GLTransaction and classified through their Account. Turnover is the credit cell minus the debit cell of ledgerByClass row revenue, costs the debit cell minus the credit cell of row expenses, margin turnover minus costs. Cash in is the debit group of cashMovements, cash out its credit group. The section cashPosition sums the same cash lines without a date window, for the all-time cash position. Two more templates, financial-open-receivables and financial-open-payables, count and sum the open customer invoices and AP transactions per state, without a date window.",
     "spec": "openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md"
   },
   "components": {
@@ -55,6 +55,136 @@
             "rows": [
               "debit",
               "credit"
+            ]
+          },
+          {
+            "key": "cashPosition",
+            "title": "Cash position",
+            "type": "grouped",
+            "dateField": "none",
+            "filters": {
+              "accountRef.cashFlowCategory": "cash"
+            },
+            "groupBy": "side",
+            "metric": "sum",
+            "field": "amount",
+            "rows": [
+              "debit",
+              "credit"
+            ]
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "financial-open-receivables"
+        },
+        "name": "Open receivables",
+        "slug": "financial-open-receivables",
+        "app": "shillinq",
+        "description": "The customer invoices still to be paid, counted and summed per state: the open debtors figure of shillinq's financial dashboard.",
+        "parameters": [],
+        "dataSource": {
+          "register": "shillinq",
+          "schema": "ARInvoice",
+          "filters": {
+            "lifecycleState": [
+              "issued",
+              "overdue"
+            ]
+          }
+        },
+        "dateField": "none",
+        "sections": [
+          {
+            "key": "openAmount",
+            "title": "Open amount per state",
+            "type": "grouped",
+            "groupBy": "lifecycleState",
+            "metric": "sum",
+            "field": "grossAmount",
+            "rows": [
+              "issued",
+              "overdue"
+            ]
+          },
+          {
+            "key": "openCount",
+            "title": "Open items per state",
+            "type": "grouped",
+            "groupBy": "lifecycleState",
+            "rows": [
+              "issued",
+              "overdue"
+            ]
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "financial-open-payables"
+        },
+        "name": "Open payables",
+        "slug": "financial-open-payables",
+        "app": "shillinq",
+        "description": "The AP transactions still to be paid, counted and summed per state: the open creditors figure of shillinq's financial dashboard. Approved supplier invoices not yet handed to payables are not in it yet.",
+        "parameters": [],
+        "dataSource": {
+          "register": "shillinq",
+          "schema": "APTransaction",
+          "filters": {
+            "state": [
+              "received",
+              "issued",
+              "partially-paid",
+              "overdue"
+            ]
+          }
+        },
+        "dateField": "none",
+        "sections": [
+          {
+            "key": "openAmount",
+            "title": "Open amount per state",
+            "type": "grouped",
+            "groupBy": "state",
+            "metric": "sum",
+            "field": "totalAmount",
+            "rows": [
+              "received",
+              "issued",
+              "partially-paid",
+              "overdue"
+            ]
+          },
+          {
+            "key": "openCount",
+            "title": "Open items per state",
+            "type": "grouped",
+            "groupBy": "state",
+            "rows": [
+              "received",
+              "issued",
+              "partially-paid",
+              "overdue"
             ]
           }
         ],

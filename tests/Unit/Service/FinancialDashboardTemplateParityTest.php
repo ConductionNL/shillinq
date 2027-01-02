@@ -44,20 +44,22 @@ use ReflectionMethod;
 final class FinancialDashboardTemplateParityTest extends TestCase {
 
 	/**
-	 * The shipped template object.
+	 * A shipped template object.
+	 *
+	 * @param string $slug The template's slug.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function template(): array {
+	private static function template(string $slug = 'financial-dashboard'): array {
 		$file = __DIR__ . '/../../../lib/Settings/register.d/financial-dashboard-report-template.json';
 		$fragment = json_decode((string)file_get_contents($file), true);
 		foreach ($fragment['components']['objects'] as $object) {
-			if ($object['@self']['slug'] === 'financial-dashboard') {
+			if ($object['@self']['slug'] === $slug) {
 				return $object;
 			}
 		}
 
-		self::fail('the fragment ships no financial-dashboard template');
+		self::fail('the fragment ships no ' . $slug . ' template');
 	}//end template()
 
 	/**
@@ -136,13 +138,22 @@ final class FinancialDashboardTemplateParityTest extends TestCase {
 	 * Whether a row matches every filter.
 	 *
 	 * @param array<string, mixed> $row     The row.
-	 * @param array<string, mixed> $filters Field or path to the value it must hold.
+	 * @param array<string, mixed> $filters Field or path to the value it must hold, or to a list of values one of which it must hold.
 	 *
 	 * @return bool
 	 */
 	private static function keeps(array $row, array $filters): bool {
 		foreach ($filters as $field => $wanted) {
-			if (self::read($row, $field) !== $wanted) {
+			$value = self::read($row, $field);
+			if (is_array($wanted) === true) {
+				if (in_array($value, $wanted, true) === false) {
+					return false;
+				}
+
+				continue;
+			}
+
+			if ($value !== $wanted) {
 				return false;
 			}
 		}
@@ -151,21 +162,24 @@ final class FinancialDashboardTemplateParityTest extends TestCase {
 	}//end keeps()
 
 	/**
-	 * A grouped section's sums for one month: group, then column when the section splits.
+	 * A grouped section's sums (metric `sum`) or counts (no metric) for one month: group, then column when the section splits.
 	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $section  The section.
-	 * @param string               $month    The month, `YYYY-MM`.
+	 * A section or template with `dateField` `none`, or a null month, reads every row.
+	 *
+	 * @param array<string, mixed>            $template The template.
+	 * @param array<string, mixed>            $section  The section.
+	 * @param string|null                     $month    The month, `YYYY-MM`, or null for no date window.
+	 * @param list<array<string, mixed>>|null $rows     The rows to read; the GLLine rows when null.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function render(array $template, array $section, string $month): array {
+	private static function render(array $template, array $section, ?string $month, ?array $rows = null): array {
 		self::assertSame('grouped', $section['type']);
-		self::assertSame('sum', $section['metric']);
 
+		$dateField = ($section['dateField'] ?? $template['dateField']);
 		$cells = [];
-		foreach (self::lines() as $row) {
-			$inMonth = str_starts_with((string)self::read($row, $template['dateField']), $month);
+		foreach (($rows ?? self::lines()) as $row) {
+			$inMonth = ($month === null || $dateField === 'none' || str_starts_with((string)self::read($row, $dateField), $month));
 			if ($inMonth === false
 				|| self::keeps($row, $template['dataSource']['filters']) === false
 				|| self::keeps($row, ($section['filters'] ?? [])) === false
@@ -174,7 +188,10 @@ final class FinancialDashboardTemplateParityTest extends TestCase {
 			}
 
 			$group = (string)self::read($row, $section['groupBy']);
-			$amount = (float)self::read($row, $section['field']);
+			$amount = 1.0;
+			if (($section['metric'] ?? 'count') === 'sum') {
+				$amount = (float)self::read($row, $section['field']);
+			}
 			if (isset($section['columnBy']) === true) {
 				$column = (string)self::read($row, $section['columnBy']);
 				$cells[$group][$column] = (($cells[$group][$column] ?? 0.0) + $amount);
@@ -225,4 +242,63 @@ final class FinancialDashboardTemplateParityTest extends TestCase {
 		self::assertFalse(self::keeps($row, $template['dataSource']['filters']));
 		self::assertTrue(self::keeps(['transactionId' => ['state' => 'posted']] + $row, $template['dataSource']['filters']));
 	}//end testAnUnpostedTransactionIsNotCounted()
+	/**
+	 * The cashPosition section, read without a date window, gives the old all-time cash position.
+	 *
+	 * @return void
+	 */
+	public function testTheCashPositionSectionGivesTheOldAllTimeCash(): void {
+		$golden = json_decode((string)file_get_contents(__DIR__ . '/fixtures/financial-dashboard-golden.json'), true);
+		$template = self::template();
+		$sections = array_column($template['sections'], null, 'key');
+
+		$cash = self::render($template, $sections['cashPosition'], '2026-04');
+
+		self::assertSame('none', $sections['cashPosition']['dateField']);
+		self::assertEqualsWithDelta(
+			$golden['summaryRange']['result']['current']['cashPosition'],
+			(($cash['debit'] ?? 0.0) - ($cash['credit'] ?? 0.0)),
+			0.005
+		);
+	}//end testTheCashPositionSectionGivesTheOldAllTimeCash()
+
+	/**
+	 * The open receivables and payables templates give the old open debtors and creditors figures.
+	 *
+	 * @return void
+	 */
+	public function testTheOpenItemsTemplatesGiveTheOldCountsAndAmounts(): void {
+		$golden = json_decode((string)file_get_contents(__DIR__ . '/fixtures/financial-dashboard-golden.json'), true);
+		$current = $golden['summaryRange']['result']['current'];
+		$records = self::records();
+
+		$templates = [
+			'financial-open-receivables' => ['ARInvoice', 'openDebtors'],
+			'financial-open-payables' => ['APTransaction', 'openCreditors'],
+		];
+		foreach ($templates as $slug => [$schema, $figure]) {
+			$template = self::template($slug);
+			$sections = array_column($template['sections'], null, 'key');
+			$rows = array_values(array_filter($records[$schema], 'is_array'));
+
+			$amount = array_sum(self::render($template, $sections['openAmount'], null, $rows));
+			$count = array_sum(self::render($template, $sections['openCount'], null, $rows));
+
+			self::assertSame($schema, $template['dataSource']['schema']);
+			self::assertEqualsWithDelta($current[$figure]['amount'], $amount, 0.005, $slug . ' amount');
+			self::assertSame((float)$current[$figure]['count'], $count, $slug . ' count');
+		}
+	}//end testTheOpenItemsTemplatesGiveTheOldCountsAndAmounts()
+
+	/**
+	 * A paid invoice is not an open receivable.
+	 *
+	 * @return void
+	 */
+	public function testAPaidInvoiceIsNoOpenReceivable(): void {
+		$filters = self::template('financial-open-receivables')['dataSource']['filters'];
+
+		self::assertFalse(self::keeps(['lifecycleState' => 'paid'], $filters));
+		self::assertTrue(self::keeps(['lifecycleState' => 'overdue'], $filters));
+	}//end testAPaidInvoiceIsNoOpenReceivable()
 }//end class
