@@ -1,5 +1,5 @@
 {
-    "$comment": "DRAFT, not yet checked against the engine or the old code (shillinq#4287, openspec/changes/cash-flow-statement-template). The cash flow statement as a seed object of OpenRegister's report-templates schema. Lines are chosen by their transaction's posting date through the relation transactionId, with from and to as parameters and no date window of the engine's own (dateField none). signedAmount is positive on the credit side, so a section row is the cash effect as the removed CashFlowCalculator shows it and the cash sections are the negated balance of cash accounts. Sections select on the line's own cashFlowCategory, stamped from its account by GlLineResultStamps (unclassified when the account has none or an unknown one). The depreciation section sums the credit lines stamped depreciation (credits on accumulated depreciation accounts a fixed asset names). Still open: the negation of the cash sections and the difference row; see the proposal.",
+    "$comment": "DRAFT, not yet checked against the engine or the old code (shillinq#4287, openspec/changes/cash-flow-statement-template). The cash flow statement as a seed object of OpenRegister's report-templates schema. Lines are chosen by their transaction's posting date through the relation transactionId, with from and to as parameters and no date window of the engine's own (dateField none). signedAmount is positive on the credit side, so a section row is the cash effect as the removed CashFlowCalculator shows it and the cash sections are the negated balance of cash accounts. Sections select on the line's own cashFlowCategory, stamped from its account by GlLineResultStamps (unclassified when the account has none or an unknown one). The depreciation section sums the credit lines stamped depreciation (credits on accumulated depreciation accounts a fixed asset names). Metric sections are calculated metrics (the engine reads a metric section's expression only), to the cent; the cash change and the opening cash are minus the signed sum of the cash lines, as in CashFlowCalculator. Still open: the difference row and the parity test; see the proposal.",
     "components": {
         "schemas": {
             "GLLine": {
@@ -67,8 +67,6 @@
                         "key": "result",
                         "title": "Result",
                         "type": "metric",
-                        "metric": "sum",
-                        "field": "signedAmount",
                         "filters": {
                             "transactionId.postingDate": {
                                 "gte": {
@@ -79,14 +77,14 @@
                                 }
                             },
                             "accountClass": "pnl"
-                        }
+                        },
+                        "expression": "SUM(signedAmount)",
+                        "decimals": 2
                     },
                     {
                         "key": "depreciation",
                         "title": "Depreciation",
                         "type": "metric",
-                        "metric": "sum",
-                        "field": "signedAmount",
                         "filters": {
                             "transactionId.postingDate": {
                                 "gte": {
@@ -98,7 +96,9 @@
                             },
                             "accountClass": "balance",
                             "cashFlowCategory": "depreciation"
-                        }
+                        },
+                        "expression": "SUM(signedAmount)",
+                        "decimals": 2
                     },
                     {
                         "key": "operating",
@@ -189,8 +189,6 @@
                         "key": "cashChange",
                         "title": "Change in cash",
                         "type": "metric",
-                        "metric": "sum",
-                        "field": "signedAmount",
                         "filters": {
                             "transactionId.postingDate": {
                                 "gte": {
@@ -202,14 +200,14 @@
                             },
                             "accountClass": "balance",
                             "cashFlowCategory": "cash"
-                        }
+                        },
+                        "expression": "-SUM(signedAmount)",
+                        "decimals": 2
                     },
                     {
                         "key": "openingCash",
                         "title": "Opening cash",
                         "type": "metric",
-                        "metric": "sum",
-                        "field": "signedAmount",
                         "filters": {
                             "accountClass": "balance",
                             "transactionId.postingDate": {
@@ -218,7 +216,9 @@
                                 }
                             },
                             "cashFlowCategory": "cash"
-                        }
+                        },
+                        "expression": "-SUM(signedAmount)",
+                        "decimals": 2
                     }
                 ],
                 "formats": [
