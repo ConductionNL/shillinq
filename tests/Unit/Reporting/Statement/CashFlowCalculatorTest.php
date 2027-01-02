@@ -475,4 +475,102 @@ class CashFlowCalculatorTest extends TestCase {
 
 		self::assertSame(28000.0, $statement['totals']['cashChange']);
 	}
+
+	/**
+	 * Parity (shillinq#4287): the engine template, evaluated over the same lines stamped by GlLineResultStamps,
+	 * gives every figure the calculator gives for September year to date.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/cash-flow-statement-template/proposal.md
+	 */
+	public function testTheEngineTemplateGivesTheSameFigures(): void {
+		$base = $this->seed();
+		$rows = $base + ['GLTransaction' => $this->transactions, 'GLLine' => $this->lines];
+		$statement = $this->calculator($base)->between(self::ADM, '2026-01-01', '2026-09-30');
+
+		$saved = [];
+		$store = new InMemoryObjectServiceStub($rows, $saved, true);
+		$location = $this->createStub(RegisterLocation::class);
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+		$stamps = new \OCA\Shillinq\Service\Ledger\GlLineResultStamps($store, $location);
+		foreach ($this->transactions as $transaction) {
+			$stamps->stampTransaction((string)$transaction['id']);
+		}
+
+		$dates = array_column($this->transactions, 'postingDate', 'id');
+		$lines = [];
+		foreach ($store->setSchema('GLLine')->findAll() as $row) {
+			$line = $row->getObject();
+			$line['transactionId.postingDate'] = $dates[(string)$line['transactionId']];
+			$lines[] = $line;
+		}
+
+		$fragment = json_decode((string)file_get_contents(__DIR__.'/../../../../lib/Settings/register.d/reporting-statement-cash-flow-statement.json'), true, 512, JSON_THROW_ON_ERROR);
+		$params = ['administrationId' => self::ADM, 'from' => '2026-01-01', 'to' => '2026-09-30'];
+		$figures = [];
+		foreach ($fragment['components']['objects'][0]['sections'] as $section) {
+			$filters = $fragment['components']['objects'][0]['dataSource']['filters'] + $section['filters'];
+			$sum = 0.0;
+			foreach ($lines as $line) {
+				if (self::meetsTemplateFilters($line, $filters, $params) === true) {
+					$sum += (float)$line['signedAmount'];
+				}
+			}
+
+			$figures[$section['key']] = round(str_starts_with((string)($section['expression'] ?? ''), '-') === true ? -$sum : $sum, 2);
+		}
+
+		self::assertSame($statement['totals']['operating'], $figures['result'] + $figures['depreciation'] + $figures['operating']);
+		self::assertSame($statement['totals']['investing'], $figures['investing']);
+		self::assertSame($statement['totals']['financing'], $figures['financing']);
+		self::assertSame($statement['totals']['unclassified'], $figures['unclassified']);
+		self::assertSame($statement['totals']['cashChange'], $figures['cashChange']);
+		self::assertSame($statement['totals']['difference'], $figures['difference']);
+		self::assertSame($statement['cash']['opening'], $figures['openingCash']);
+		self::assertSame(6000.0, $figures['depreciation']);
+
+	}//end testTheEngineTemplateGivesTheSameFigures()
+
+	/**
+	 * Whether a line meets a template's filters, with its parameters bound: plain values, `in` lists and the date operators.
+	 *
+	 * @param array<string, mixed> $line    The line, its transaction's posting date under `transactionId.postingDate`.
+	 * @param array<string, mixed> $filters The data source and section filters.
+	 * @param array<string, mixed> $params  The parameter values.
+	 *
+	 * @return bool
+	 */
+	private static function meetsTemplateFilters(array $line, array $filters, array $params): bool {
+		foreach ($filters as $field => $want) {
+			$value = ($line[$field] ?? null);
+			if (is_array($want) === true && isset($want['$param']) === true) {
+				$want = $params[$want['$param']];
+			}
+
+			if (is_array($want) === false) {
+				if ($value !== $want) {
+					return false;
+				}
+
+				continue;
+			}
+
+			foreach ($want as $operator => $operand) {
+				$operand = (is_array($operand) === true && isset($operand['$param']) === true) ? $params[$operand['$param']] : $operand;
+				$meets = match ($operator) {
+					'in' => in_array($value, $operand, true),
+					'gte' => $value !== null && $value >= $operand,
+					'lte' => $value !== null && $value <= $operand,
+					'lt' => $value !== null && $value < $operand,
+				};
+				if ($meets === false) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+
+	}//end meetsTemplateFilters()
 }
