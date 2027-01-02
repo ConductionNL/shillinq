@@ -8994,7 +8994,6 @@
         "Next invoice": "Volgende factuur",
         "Cancel subscription": "Abonnement opzeggen",
         "Acknowledge order": "Order bevestigen",
-        "Acknowledged at": "Bevestigd op",
         "Acknowledged by supplier": "Bevestigd door leverancier",
         "Withdraw from the contract here": "Herroep de overeenkomst hier",
         "Invoices on the overview": "Facturen op het overzicht",
@@ -9327,7 +9326,15 @@
         "Failed to load more transactions": "Meer transacties laden mislukt",
         "Pipelinq contact": "Pipelinq-contact",
         "Invoice against purchase order": "Factuur tegenover inkooporder",
-        "Invoice against goods receipt": "Factuur tegenover ontvangstbon"
+        "Invoice against goods receipt": "Factuur tegenover ontvangstbon",
+        "Estimated annual liability": "Geschatte jaarlijkse belasting",
+        "Filing deadline": "Aangiftedeadline",
+        "Summaries ready": "Overzichten gereed",
+        "Tax summaries": "Belastingoverzichten",
+        "No filing deadline set": "Geen aangiftedeadline ingesteld",
+        "categories finalized": "categorieën definitief",
+        "estimated annual income tax": "geschatte inkomstenbelasting per jaar",
+        "No tax summaries yet.": "Nog geen belastingoverzichten."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
