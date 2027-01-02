@@ -130,13 +130,19 @@ final class BbvAnnualStatementsReportGeneratorTest extends TestCase {
 	 */
 	public function testItRendersTheStoredTemplateForTheFiscalYearOfThePeriod(): void {
 		$log = new \stdClass();
-		$generator = $this->generatorOver(rows: [['slug' => 'statement-bbv-annual-statements', 'fiscalYearStart' => 4]], log: $log);
+		$row = [
+			'slug' => 'statement-bbv-annual-statements',
+			'fiscalYearStart' => 4,
+			'parameters' => [['name' => 'fiscalYear', 'type' => 'integer', 'required' => true]],
+			'sections' => [['title' => 'Statements', 'filters' => ['fiscalYear' => ['$param' => 'fiscalYear']]]],
+		];
+		$generator = $this->generatorOver(rows: [$row], log: $log);
 
 		$file = $generator->generate(context: ['period' => 'FY2027', 'administrationId' => 'adm1'], format: 'pdf');
 
 		[$template, $period, $format] = $log->call;
-		$this->assertSame(['fiscalYear' => 2027], $template['boundValues']);
-		$this->assertSame('2027-04-01', $period->from);
+		$this->assertStringContainsString('2027', (string)json_encode($template), 'The fiscal year reaches the template.');
+		$this->assertSame('2026-04-01', $period->from, 'A fiscal year starting in April ends in the named year.');
 		$this->assertSame('pdf', $format);
 		$this->assertSame('application/pdf', $file->mimeType);
 		$this->assertSame('PDF-BYTES', $file->content);

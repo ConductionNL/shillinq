@@ -21,6 +21,8 @@ final class ReportFiscalYear {
 	}
 
 	public function period(int $year): ReportPeriod {
-		return new ReportPeriod(from: sprintf('%04d-%02d-01', $year, $this->startMonth), to: sprintf('%04d-12-31', $year));
+		$startYear = ($this->startMonth > 1) ? ($year - 1) : $year;
+
+		return new ReportPeriod(from: sprintf('%04d-%02d-01', $startYear, $this->startMonth), to: sprintf('%04d-12-31', $year));
 	}
 }
