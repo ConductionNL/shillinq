@@ -121,11 +121,77 @@ class ComplianceValidator {
 		foreach ($this->activeRules(administrationId: ($account['administrationId'] ?? '')) as $rule) {
 			$passed    = $this->evaluateRule(rule: $rule, account: $account);
 			$outcome   = ['status' => self::statusOf(passed: $passed), 'evaluatedAt' => $evaluatedAt];
+			if ($passed === false) {
+				$outcome['reason'] = $this->failureReason(rule: $rule, account: $account);
+			}
+
 			$results[] = (self::summaryOf(rule: $rule) + $outcome);
 		}
 
 		return $results;
 	}//end criteriaResults()
+
+	/**
+	 * Why a rule failed for an account, in a sentence a treasury officer can act on.
+	 *
+	 * @param array<string, mixed> $rule    The failed rule.
+	 * @param array<string, mixed> $account The treasury account.
+	 *
+	 * @return string The reason.
+	 *
+	 * @spec openspec/specs/bookkeeping-schatkistbankieren/spec.md
+	 */
+	private function failureReason(array $rule, array $account): string {
+		$criteria = ($rule['evaluationCriteria'] ?? []);
+
+		return match ($rule['ruleType'] ?? '') {
+			'iban-format' => self::ibanReason(criteria: $criteria, account: $account),
+			'approval-required' => 'The account is waiting for treasurer approval (approval status: '.($account['approvalStatus'] ?? 'pending').').',
+			'segregation' => $this->segregationReason(account: $account),
+			default => 'No check exists for rule type '.($rule['ruleType'] ?? 'unknown').', so the rule fails.',
+		};
+	}//end failureReason()
+
+	/**
+	 * Why the IBAN format rule failed.
+	 *
+	 * @param array<string, mixed> $criteria The rule's evaluation criteria.
+	 * @param array<string, mixed> $account  The treasury account.
+	 *
+	 * @return string The reason.
+	 */
+	private static function ibanReason(array $criteria, array $account): string {
+		if (($criteria['pattern'] ?? null) === null) {
+			return 'The rule has no IBAN pattern to check against.';
+		}
+
+		if (($account['iban'] ?? '') === '') {
+			return 'The account has no IBAN.';
+		}
+
+		return 'The IBAN does not match the pattern '.$criteria['pattern'].'.';
+	}//end ibanReason()
+
+	/**
+	 * Why the segregation rule failed.
+	 *
+	 * @param array<string, mixed> $account The treasury account.
+	 *
+	 * @return string The reason.
+	 */
+	private function segregationReason(array $account): string {
+		$siblings = $this->ibanSiblings(account: $account);
+		if ($siblings === null) {
+			return 'The other accounts with this IBAN could not be read, so the rule fails.';
+		}
+
+		$conflicting = $this->conflictingAccountIds(account: $account, siblings: $siblings);
+		if (count($conflicting) === 0) {
+			return 'The IBAN is used by another account in this administration.';
+		}
+
+		return 'The IBAN is also used by account '.implode(separator: ', ', array: $conflicting).'.';
+	}//end segregationReason()
 
 	/**
 	 * The identity of a rule as the report lists it.

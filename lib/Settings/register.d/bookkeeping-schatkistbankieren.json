@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "bookkeeping-schatkistbankieren",
     "adr": "ADR-037 modular register fragment — never edit shillinq_register.json; ADR-031 declarative-first; ADR-022 consume OR audit-trail / RBAC; ADR-024 register-not-table.",
-    "description": "T2 schatkistbankieren (treasury banking compliance): declarative TreasuryAccount + BankingRule + ComplianceReport registers with x-openregister-lifecycle (TreasuryAccount draft→configured→active→monitored→compliant with suspended/archived), x-openregister-calculations (ComplianceReport.complianceScore + criteriaResults weighted-rule-match), x-openregister-aggregations (by administration+period, by ruleType, aging buckets), and x-openregister-audit-trail per ADR-022. Seeds three baseline BankingRule records (rule-iban-format, rule-segregation, rule-approval-required) loaded idempotently by ConfigurationService:importFromApp. Multi-criteria compliance precondition on TreasuryAccount.activate is declared in x-openregister-lifecycle.transitions.activate.preconditions; if OR's engine cannot evaluate multi-criteria preconditions declaratively, the ADR-031 exception path is OCA\\Shillinq\\Lifecycle\\ComplianceValidator:isCompliant (single-method, registered out-of-band. Not authored by this spec by default). No PHP ComplianceService, ComplianceReportService, ComplianceScoringService, ComplianceAggregationService is shipped. Scoring and aggregation are calculation/aggregation extensions."
+    "description": "T2 schatkistbankieren (treasury banking compliance): declarative TreasuryAccount + BankingRule + ComplianceReport registers with x-openregister-lifecycle (TreasuryAccount draft→configured→active→monitored→compliant with suspended/archived), x-openregister-aggregations (by administration+period, by ruleType, aging buckets), and x-openregister-audit-trail per ADR-022. Seeds three baseline BankingRule records (rule-iban-format, rule-segregation, rule-approval-required) loaded idempotently by ConfigurationService:importFromApp. Multi-criteria compliance precondition on TreasuryAccount.activate is declared in x-openregister-lifecycle.transitions.activate.preconditions; if OR's engine cannot evaluate multi-criteria preconditions declaratively, the ADR-031 exception path is OCA\\Shillinq\\Lifecycle\\ComplianceValidator:isCompliant (single-method, registered out-of-band. Not authored by this spec by default). No PHP ComplianceService, ComplianceReportService, ComplianceScoringService, ComplianceAggregationService is shipped. Scoring and aggregation are calculation/aggregation extensions."
   },
   "components": {
     "schemas": {
@@ -220,7 +220,7 @@
                 {
                   "trigger": "x-openregister-lifecycle-action",
                   "action": "OCA\\Shillinq\\Lifecycle\\Action\\CreateComplianceReportAction",
-                  "description": "On successful activation a ComplianceReport with status=draft is generated; its complianceScore and criteriaResults are the schema's declared calculations (weighted rule-match against the BankingRule register)."
+                  "description": "On successful activation a ComplianceReport with status=draft is generated; its complianceScore and criteriaResults are written by CreateComplianceReportAction from the active BankingRules."
                 }
               ]
             },
@@ -400,7 +400,7 @@
         "icon": "FileChartOutline",
         "version": "0.1.0",
         "title": "Compliance Report",
-        "description": "Periodic compliance snapshot for schatkistbankieren reporting. ComplianceScore + criteriaResults are declarative calculations (x-openregister-calculations): weighted rule-match aggregation against the BankingRule register. Status follows draft → reviewed → approved-for-export → exported. Optional regulatoryExportFormat + regulatoryExportUri capture the docudesk handover. NO ComplianceReportService.php / ComplianceScoringService.php / ReportGeneratorService.php is shipped. Scoring is a calculation, not a service.",
+        "description": "Periodic compliance snapshot for schatkistbankieren reporting. The score and criteriaResults are written by CreateComplianceReportAction when the draft report is saved on activation: the share of passing active BankingRules, with a reason for each failed rule. Status follows draft → reviewed → approved-for-export → exported. Optional regulatoryExportFormat + regulatoryExportUri capture the docudesk handover. NO ComplianceReportService.php / ComplianceScoringService.php / ReportGeneratorService.php is shipped. Scoring is a lifecycle action, not a service.",
         "x-schema-org": "schema:Report",
         "x-spec": "openspec/changes/bookkeeping-schatkistbankieren/specs/bookkeeping-schatkistbankieren/spec.md",
         "type": "object",
@@ -444,15 +444,22 @@
           },
           "complianceScore": {
             "type": "number",
-            "description": "Automated score (0-100) from weighted BankingRule criteria match: declarative x-openregister-calculations output.",
+            "description": "Share of passing active BankingRules (0-100), written when the draft report is saved on activation. Null when no rule applied to the account; evaluationNote then says so.",
+            "nullable": true,
             "minimum": 0,
             "maximum": 100,
             "example": 80,
             "title": "Compliance Score"
           },
+          "evaluationNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Says why the report carries no score, for example that no compliance rule applied to the account.",
+            "title": "Evaluation Note"
+          },
           "criteriaResults": {
             "type": "array",
-            "description": "Per-rule evaluation result. Each entry: { ruleNumber, ruleType, severity, status: pass|fail, evaluatedAt }. Declarative x-openregister-calculations output.",
+            "description": "Per-rule evaluation result. Each entry: { ruleNumber, ruleType, severity, status: pass|fail, evaluatedAt }, and for a failed rule a reason that says why it failed. Written when the draft report is saved on activation.",
             "items": {
               "type": "object"
             },
@@ -518,36 +525,6 @@
             "description": "FK to administration.",
             "example": "adm-1",
             "title": "Administration ID"
-          }
-        },
-        "x-openregister-calculations": {
-          "complianceScore": {
-            "description": "Weighted rule-match aggregation: sums the per-rule weight contribution of every PASSING BankingRule (where isActive=true AND administrationId=@self.administrationId), scaled to 0-100. With N active rules each rule contributes 100/N points on pass and 0 on fail (uniform weighting baseline). Operator-configurable per-rule weight overrides are out of scope for the T2 baseline.",
-            "target": "complianceScore",
-            "source": "BankingRule",
-            "filter": {
-              "administrationId": "@self.administrationId",
-              "isActive": true
-            },
-            "operation": "weighted_pass_ratio",
-            "expression": "100 * (count(rules where status=pass) / count(rules where isActive=true))"
-          },
-          "criteriaResults": {
-            "description": "Per-rule evaluation status array: one entry per active BankingRule with { ruleNumber, ruleType, severity, status: pass|fail, evaluatedAt }. Evaluator: each ruleType maps to the rule's evaluationCriteria payload applied to the associated TreasuryAccount(s) for the period.",
-            "target": "criteriaResults",
-            "source": "BankingRule",
-            "filter": {
-              "administrationId": "@self.administrationId",
-              "isActive": true
-            },
-            "operation": "evaluate_each",
-            "itemShape": {
-              "ruleNumber": "BankingRule.ruleNumber",
-              "ruleType": "BankingRule.ruleType",
-              "severity": "BankingRule.severity",
-              "status": "<evaluator>",
-              "evaluatedAt": "@self.generatedAt"
-            }
           }
         },
         "x-openregister-aggregations": {

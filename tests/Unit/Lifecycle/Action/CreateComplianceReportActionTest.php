@@ -69,7 +69,7 @@ class CreateComplianceReportActionTest extends TestCase {
 	}//end testTheReportNumberFallsBackToTheAccountId()
 
 	/**
-	 * The score is the share of passing rules, and no rules means fully compliant.
+	 * The score is the share of passing rules, and no rules at all means no score.
 	 *
 	 * @return void
 	 */
@@ -77,9 +77,27 @@ class CreateComplianceReportActionTest extends TestCase {
 		$results = [['status' => 'pass'], ['status' => 'fail'], ['status' => 'pass']];
 
 		$this->assertSame(66.67, CreateComplianceReportAction::scoreOf(criteriaResults: $results));
-		$this->assertSame(100.0, CreateComplianceReportAction::scoreOf(criteriaResults: []));
+		$this->assertNull(CreateComplianceReportAction::scoreOf(criteriaResults: []));
 		$this->assertSame(0.0, CreateComplianceReportAction::scoreOf(criteriaResults: [['status' => 'fail']]));
 	}//end testTheScoreIsTheShareOfPassingRules()
+
+	/**
+	 * A report for an account no rule applies to has no score, and says no rule was evaluated.
+	 *
+	 * @return void
+	 */
+	public function testAReportWithoutRulesHasNoScoreAndSaysSo(): void {
+		$base   = ['reportNumber' => 'CR-1', 'status' => 'draft'];
+		$report = CreateComplianceReportAction::withResults(report: $base, criteriaResults: []);
+
+		$this->assertNull($report['complianceScore']);
+		$this->assertSame([], $report['criteriaResults']);
+		$this->assertSame('No compliance rule applies to this account, so no rule was evaluated and there is no score.', $report['evaluationNote']);
+
+		$scored = CreateComplianceReportAction::withResults(report: $base, criteriaResults: [['status' => 'pass']]);
+		$this->assertSame(100.0, $scored['complianceScore']);
+		$this->assertArrayNotHasKey('evaluationNote', $scored);
+	}//end testAReportWithoutRulesHasNoScoreAndSaysSo()
 
 	/**
 	 * The report carries the results and the score computed from them.
