@@ -57,3 +57,17 @@ schedules for free (story ConductionNL/shillinq#4303).
 
 The open debtors and creditors tables and the cash position per bank account are their own
 templates, in a follow-up step of the same story.
+
+## As built so far
+
+- `FinancialDashboardService::series()` renders the template once per month of the window and
+  takes its figures from `FinancialDashboardTemplateRender`; it no longer reads accounts,
+  transactions or lines itself. `summary()` sums the same monthly figures for the current and the
+  previous window (turnover and margin); billable hours stay on humaniq's entries.
+- When OpenRegister, the engine or the template is missing, both answer flat zeros and log an
+  error, as the ledger reads did, so the dashboard degrades instead of failing.
+- The chart widgets read `/api/dashboard/financial-series` instead of computing the ledger series
+  in the browser from schemas fetched with a 2,000-object limit.
+- Still on the old code: open debtors, open creditors and the cash position in `summary()`, and
+  the administration-scoped `widgetFigures()`. The template has no administration filter yet, so
+  moving those is a follow-up step of this story.
