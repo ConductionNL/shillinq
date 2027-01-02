@@ -83,6 +83,34 @@ final class LegacySeriesRender extends FinancialDashboardTemplateRender {
 	}//end pointInTime()
 
 	/**
+	 * The widget receivables as the old calculator counted them, over this
+	 * render's ARInvoice open items of one administration.
+	 *
+	 * @param string            $administrationId The administration.
+	 * @param DateTimeImmutable $now              The reference date.
+	 *
+	 * @return array{count:int,amount:float,overdueCount:int,overdueAmount:float}
+	 */
+	public function widgetReceivables(string $administrationId, DateTimeImmutable $now): array {
+		if ($this->unavailable === true) {
+			throw new \RuntimeException('OpenRegister is not available to render the financial dashboard');
+		}
+
+		$invoices = array_values(
+			array_filter(($this->openItems['ARInvoice'] ?? []), static fn (array $row): bool => (string)($row['administrationId'] ?? '') === $administrationId)
+		);
+		$open    = (new FinancialSeriesCalculator())->openArRows(invoices: $invoices, customers: [], now: $now);
+		$overdue = array_values(array_filter($open, static fn (array $row): bool => $row['overdue'] === true));
+
+		return [
+			'count' => count($open),
+			'amount' => round(array_sum(array_column($open, 'amount')), 2),
+			'overdueCount' => count($overdue),
+			'overdueAmount' => round(array_sum(array_column($overdue, 'amount')), 2),
+		];
+	}//end widgetReceivables()
+
+	/**
 	 * The monthly series for the given months.
 	 *
 	 * @param list<string> $months The months, `YYYY-MM`.

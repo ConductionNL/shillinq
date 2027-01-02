@@ -99,7 +99,7 @@ class FinancialWidgetsTest extends TestCase {
 		$container->method('get')->willReturn(new InMemoryObjectServiceStub($this->register()));
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
-		$dashboard = new FinancialDashboardService($container, $appConfig, new FinancialSeriesCalculator(), $this->createMock(LoggerInterface::class), new LegacySeriesRender());
+		$dashboard = new FinancialDashboardService($container, $appConfig, new FinancialSeriesCalculator(), $this->createMock(LoggerInterface::class), new LegacySeriesRender(openItems: ['ARInvoice' => $this->register()['ARInvoice']]));
 
 		$context = $this->createMock(AdministrationContextService::class);
 		$context->method('defaultAdministrationIdForUser')->with('director')->willReturn($administrationId);

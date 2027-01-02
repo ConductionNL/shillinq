@@ -474,7 +474,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 
 		return [
 			'revenue' => $revenue,
-			'receivables' => $this->receivablesFigure(data: $data, now: $now),
+			'receivables' => $this->receivablesFigure(administrationId: $administrationId, now: $now),
 			'cashPosition' => $this->calculator->computeKpis(data: $data, now: $now)['cashPosition'],
 			'resultByMonth' => $resultByMonth,
 			'topCustomers' => $this->topCustomers(data: $data, year: $now->format('Y')),
@@ -519,24 +519,23 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	}//end resultByMonth()
 
 	/**
-	 * Open and overdue receivables, counted and summed.
+	 * Open and overdue receivables of one administration, counted and summed
+	 * by the engine; zeros with an error log when it cannot render, so the
+	 * widget degrades instead of failing.
 	 *
-	 * @param array<string,array<int,array<string,mixed>>> $data Scoped records.
-	 * @param DateTimeImmutable                            $now  The reference date.
+	 * @param string            $administrationId The administration.
+	 * @param DateTimeImmutable $now              The reference date.
 	 *
 	 * @return array{count:int,amount:float,overdueCount:int,overdueAmount:float}
 	 */
-	private function receivablesFigure(array $data, DateTimeImmutable $now): array {
-		$openAr = $this->calculator->openArRows(invoices: $data['arInvoices'], customers: $data['customers'], now: $now);
-		$overdue = array_values(array_filter($openAr, static fn (array $row): bool => $row['overdue'] === true));
+	private function receivablesFigure(string $administrationId, DateTimeImmutable $now): array {
+		try {
+			return $this->templateRender->widgetReceivables(administrationId: $administrationId, now: $now);
+		} catch (Throwable $exception) {
+			$this->logger->error('The financial widget receivables template could not be rendered', ['exception' => $exception]);
+		}
 
-		return [
-			'count' => count($openAr),
-			'amount' => round(array_sum(array_column($openAr, 'amount')), 2),
-			'overdueCount' => count($overdue),
-			'overdueAmount' => round(array_sum(array_column($overdue, 'amount')), 2),
-		];
-
+		return ['count' => 0, 'amount' => 0.0, 'overdueCount' => 0, 'overdueAmount' => 0.0];
 	}//end receivablesFigure()
 
 	/**
