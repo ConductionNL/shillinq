@@ -7162,7 +7162,10 @@
         "No filing deadline set": "No filing deadline set",
         "categories finalized": "categories finalized",
         "estimated annual income tax": "estimated annual income tax",
-        "No tax summaries yet.": "No tax summaries yet."
+        "No tax summaries yet.": "No tax summaries yet.",
+        "Place an order": "Place an order",
+        "Order number": "Order number",
+        "Your purchase number": "Your purchase number"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -1246,7 +1246,7 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertIsArray(actual: $manifest);
 		self::assertSame(expected: 'Facturen', actual: $manifest['label']);
 		self::assertSame(
-			expected: ['salesInvoices', 'paymentRequests', 'myBilling', 'myStripCards', 'mySupportHours', 'subscriptions'],
+			expected: ['salesInvoices', 'paymentRequests', 'myOrders', 'myBilling', 'myStripCards', 'mySupportHours', 'subscriptions'],
 			actual: array_column($manifest['collections'], 'id')
 		);
 		$join = ['register' => 'shillinq', 'schema' => 'CustomerMaster', 'scopeField' => 'externalReference', 'targetField' => 'id', 'match' => 'scopeField'];
@@ -1256,12 +1256,50 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		self::assertSame(
-			expected: ['customerId', 'debtor.customerMasterId', 'externalReference', 'clientId', 'clientId', 'customerMasterId'],
+			expected: ['customerId', 'debtor.customerMasterId', 'customerReference', 'externalReference', 'clientId', 'clientId', 'customerMasterId'],
 			actual: array_column($manifest['collections'], 'scopeField')
 		);
-		self::assertSame(expected: [], actual: $manifest['actions']);
-		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['pages'], 'id'));
+		self::assertSame(expected: ['create-order'], actual: array_column($manifest['actions'], 'id'));
+		self::assertSame(expected: ['salesInvoices', 'paymentRequests', 'myOrders'], actual: array_column($manifest['pages'], 'id'));
 	}//end testTheClientManifestListsTheLinkedClientsInvoicesReadOnly()
+
+	/**
+	 * Scenario: the order page lists the client's orders, and only its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-sales-order/specs/portal-sales-order/spec.md
+	 */
+	public function testTheClientsOrdersAreScopedByItsLinkedCustomer(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$byId     = array_column($manifest['collections'], null, 'id');
+
+		self::assertSame(expected: 'SalesOrder', actual: $byId['myOrders']['schema']);
+		self::assertSame(expected: 'customerReference', actual: $byId['myOrders']['scopeField']);
+		self::assertSame(expected: 'pipelinq.clientId', actual: $byId['myOrders']['scopeClaim']);
+		self::assertSame(expected: 'externalReference', actual: $byId['myOrders']['via']['scopeField']);
+		self::assertSame(expected: ['orderNumber', 'orderDate', 'status', 'purchaseNumber', 'currency'], actual: $byId['myOrders']['fields']);
+		self::assertTrue(condition: $byId['myOrders']['listable']);
+	}//end testTheClientsOrdersAreScopedByItsLinkedCustomer()
+
+	/**
+	 * Scenario: the client places an order through a forward the server prices.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-sales-order/specs/portal-sales-order/spec.md
+	 */
+	public function testTheClientMayPlaceAnOrderWithItsLinesAndPurchaseNumber(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'client']);
+		$action   = array_column($manifest['actions'], null, 'id')['create-order'];
+
+		self::assertSame(expected: 'endpoint-forward', actual: $action['type']);
+		self::assertSame(expected: '/apps/shillinq/api/portal/orders', actual: $action['endpoint']);
+		self::assertSame(expected: 'POST', actual: $action['method']);
+		self::assertSame(expected: 'pipelinq.clientId', actual: $action['scopeClaim']);
+		self::assertSame(expected: ['lines', 'purchaseNumber', 'term'], actual: $action['fields']);
+		self::assertArrayNotHasKey(key: 'rowField', array: $action);
+	}//end testTheClientMayPlaceAnOrderWithItsLinesAndPurchaseNumber()
 
 	/**
 	 * A client-portal account reads its own payment term: the customer whose

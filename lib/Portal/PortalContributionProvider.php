@@ -716,7 +716,8 @@ class PortalContributionProvider {
 			[$this, 'withDescription'],
 			$this->invoiceCollections(collections: $manifest['collections'], scoped: [$this, 'clientScoped'])
 		);
-		$manifest['actions'] = [];
+		$manifest['collections'][] = self::CLIENT_ORDERS_COLLECTION;
+		$manifest['actions'] = self::CLIENT_ORDER_ACTIONS;
 
 		return $manifest;
 	}//end clientManifest()

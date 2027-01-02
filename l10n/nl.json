@@ -1035,6 +1035,7 @@
         "Debtor credit": "Tegoed van debiteur",
         "From request": "Uit verzoek",
         "Refunds": "Terugbetalingen",
+        "Requested": "Gevraagd",
         "Bank reference": "Bankreferentie",
         "Dutch": "Nederlands",
         "English": "Engels",
@@ -1208,6 +1209,7 @@
         "Clearing account": "Tussenrekening",
         "Line": "Regel",
         "Eligibility reasons": "Redenen van de beoordeling",
+        "Order date": "Opdrachtdatum",
         "RVO notification deadline": "Meldingstermijn RVO",
         "The reporting period is missing.": "De rapportageperiode ontbreekt.",
         "No taxonomy is effective for this period that carries the entry point %s.": "Voor deze periode geldt geen taxonomie met het entrypoint %s.",
@@ -1985,7 +1987,10 @@
         "Size": "Maat",
         "Colour": "Kleur",
         "Manufacturer": "Fabrikant",
-        "Transition date": "Overgangsdatum"
+        "Transition date": "Overgangsdatum",
+        "Place an order": "Bestelling plaatsen",
+        "Order number": "Ordernummer",
+        "Your purchase number": "Uw inkoopnummer"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

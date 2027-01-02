@@ -709,6 +709,69 @@ trait PortalContributionConstants {
 	];
 
 	/**
+	 * A client-portal account's own sales orders: a SalesOrder whose
+	 * customerReference is the customer whose externalReference is the
+	 * account's pipelinq.clientId claim (one-hop join), so an order of another
+	 * client never shows. Read on the client's order page next to the
+	 * `create-order` action.
+	 *
+	 * @spec openspec/changes/portal-sales-order/specs/portal-sales-order/spec.md
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CLIENT_ORDERS_COLLECTION = [
+		'id' => 'myOrders',
+		'register' => 'shillinq',
+		'schema' => 'SalesOrder',
+		'scopeField' => 'customerReference',
+		'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+		'via' => [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'externalReference',
+			'targetField' => 'id',
+			'match' => 'scopeField',
+		],
+		'label' => 'My orders',
+		'listable' => true,
+		'fields' => ['orderNumber', 'orderDate', 'status', 'purchaseNumber', 'currency'],
+		'fieldConfigs' => [
+			'orderNumber' => ['label' => 'Order number'],
+			'orderDate' => ['label' => 'Order date'],
+			'purchaseNumber' => ['label' => 'Your purchase number'],
+			'status' => [
+				'valueLabels' => [
+					'requested' => 'Requested',
+					'confirmed' => 'Confirmed',
+					'cancelled' => 'Cancelled',
+				],
+			],
+		],
+	];
+
+	/**
+	 * The client's order action: portaliq forwards the verified order lines
+	 * and the purchase number with the client id as `pipelinq.clientId`;
+	 * shillinq prices the lines itself and saves a requested order.
+	 *
+	 * @spec openspec/changes/portal-sales-order/specs/portal-sales-order/spec.md
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const CLIENT_ORDER_ACTIONS = [
+		[
+			'id' => 'create-order',
+			'label' => 'Place an order',
+			'type' => 'endpoint-forward',
+			'endpoint' => '/apps/shillinq/api/portal/orders',
+			'method' => 'POST',
+			'minTrust' => 'low',
+			'scopeClaim' => self::CLIENT_SCOPE_CLAIM,
+			'fields' => ['lines', 'purchaseNumber', 'term'],
+		],
+	];
+
+	/**
 	 * What the customer allowed Zuidwaard: her own CustomerConsent objects,
 	 * scoped by the customerMasterId claim, as rows with a state pill and the
 	 * switch for a consent she turns on and off herself (board
