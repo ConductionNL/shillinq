@@ -185,6 +185,28 @@ final class EngineTemplateReportTest extends TestCase {
 	}//end testADateRangeTemplateRefusesAPeriodWithoutDays()
 
 	/**
+	 * The cash flow statement is a catalogue entry on its engine template, in every engine format.
+	 *
+	 * @return void
+	 */
+	public function testTheCashFlowStatementEntryNamesItsTemplate(): void {
+		$entry = ReportCatalogue::byId('cash-flow-statement');
+
+		self::assertSame('statement-cash-flow-statement', $entry['engineTemplate']);
+		self::assertSame('statements', $entry['category']);
+		self::assertSame(EngineTemplateReport::supportedFormats(), $entry['formats']);
+
+		$row     = ['@self' => ['id' => 'uuid-cf'], 'parameters' => [['name' => 'administrationId'], ['name' => 'from'], ['name' => 'to']]];
+		$reports = ReportCatalogue::engineReports($this->container([$row]));
+		$file    = $reports['cash-flow-statement']->generate(['administrationId' => 'adm-1', 'period' => '2026'], 'pdf');
+
+		self::assertSame('uuid-cf', $this->runs[0]['templateId']);
+		self::assertSame('2026-12-31', $this->runs[0]['parameters']['to']);
+		self::assertSame('cash-flow-statement-2026.pdf', $file->fileName);
+
+	}//end testTheCashFlowStatementEntryNamesItsTemplate()
+
+	/**
 	 * A year, a quarter and a month turn into their first and last day; anything else into null.
 	 *
 	 * @return void
@@ -229,7 +251,7 @@ final class EngineTemplateReportTest extends TestCase {
 		self::assertSame([], array_values(array_diff(EngineTemplateReport::supportedFormats(), $entry['formats'])));
 
 		$reports = ReportCatalogue::engineReports($this->container([['id' => 'uuid-tb']]));
-		self::assertSame(['trial-balance'], array_keys($reports));
+		self::assertSame(['cash-flow-statement', 'trial-balance'], array_keys($reports));
 		$reports['trial-balance']->generate(['administrationId' => 'adm-1', 'period' => 'p'], 'csv');
 		self::assertSame('uuid-tb', $this->runs[0]['templateId']);
 

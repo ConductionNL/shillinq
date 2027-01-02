@@ -99,6 +99,7 @@ final class ReportCatalogue {
 			['id' => 'annual-accounts', 'label' => 'Jaarrekening', 'category' => 'statements', 'kind' => 'document', 'formats' => ['odt', 'pdf'], 'templateId' => 'shillinq-jaarrekening', 'description' => 'Titel 9 BW2 jaarrekening (balans, W&V, toelichting).'],
 			['id' => 'balance-sheet', 'label' => 'Balans', 'category' => 'statements', 'kind' => 'document', 'formats' => ['odt', 'pdf'], 'templateId' => 'shillinq-balans', 'description' => 'Balans per peildatum.'],
 			['id' => 'profit-loss', 'label' => 'Winst- en verliesrekening', 'category' => 'statements', 'kind' => 'document', 'formats' => ['odt', 'pdf'], 'templateId' => 'shillinq-winst-verlies', 'description' => 'Resultatenrekening over de periode.'],
+			['id' => 'cash-flow-statement', 'label' => 'Kasstroomoverzicht', 'category' => 'statements', 'kind' => 'data', 'formats' => ['csv', 'xlsx', 'ods', 'html', 'pdf'], 'templateId' => null, 'engineTemplate' => 'statement-cash-flow-statement', 'description' => 'Kasstromen over de periode, indirecte methode.'],
 			['id' => 'sbr-xbrl', 'label' => 'SBR/XBRL-deponering', 'category' => 'statements', 'kind' => 'data', 'formats' => ['xbrl'], 'templateId' => null, 'description' => 'SBR-jaarrekening in XBRL (KvK/Belastingdienst).'],
 
 			// --- Ledger / balances ---
