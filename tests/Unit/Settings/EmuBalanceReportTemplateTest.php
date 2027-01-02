@@ -22,13 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
-use OCA\Shillinq\Service\EmuReportingService;
+use OCA\Shillinq\Support\Cents;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 
 /**
- * The `emu-balance-report` template gives the same ten CBS rows as
- * EmuReportingService::renderCbsTussenregels() on the same fixture.
+ * The `emu-balance-report` template gives the same ten CBS rows as the
+ * removed EmuReportingService::renderCbsTussenregels() on the same fixture.
+ * That method's computation is kept below as oldRows(), unchanged, so the
+ * parity stays checkable after the app's own report code is gone.
  *
  * The test reads each metric section of the template and evaluates its
  * expression on the fixture objects in the only forms the template uses:
@@ -94,6 +95,54 @@ final class EmuBalanceReportTemplateTest extends TestCase {
 	}
 
 	/**
+	 * The ten rows the removed EmuReportingService::renderCbsTussenregels()
+	 * returned, computed as it did: amounts summed per type in cents, a
+	 * balance-decreasing adjustment negative and a balance-neutral one zero.
+	 *
+	 * @param float                            $bbvNetResult The BBV balance of income and expenses.
+	 * @param array<int, array<string, mixed>> $adjustments  The EMU adjustments.
+	 * @param float                            $emuBalance   The calculated EMU balance.
+	 *
+	 * @return array<int, array{rule: int, amount: float}>
+	 */
+	private static function oldRows(float $bbvNetResult, array $adjustments, float $emuBalance): array {
+		$cents = [];
+		foreach ($adjustments as $adjustment) {
+			$amount    = Cents::fromEuros(amount: ($adjustment['amount'] ?? 0));
+			$direction = (string)($adjustment['direction'] ?? 'balance-neutral');
+			if ($direction === 'balance-decreasing') {
+				$amount = -1 * $amount;
+			} elseif ($direction === 'balance-neutral') {
+				$amount = 0;
+			}
+
+			$type         = (string)($adjustment['type'] ?? '');
+			$cents[$type] = (($cents[$type] ?? 0) + $amount);
+		}
+
+		$sum = static fn (string $type): float => (float)(($cents[$type] ?? 0) / 100);
+
+		$amounts = [
+			$bbvNetResult,
+			$sum('elimination-withdrawal-reserve'),
+			(-1.0 * $sum('addition-gross-investment')),
+			0.0,
+			$sum('elimination-book-profit-divestment'),
+			$sum('elimination-depreciation'),
+			$sum('elimination-provision-contribution'),
+			0.0,
+			$sum('elimination-book-profit-divestment'),
+			$emuBalance,
+		];
+		$rows    = [];
+		foreach ($amounts as $i => $amount) {
+			$rows[] = ['rule' => ($i + 1), 'amount' => round($amount, 2)];
+		}
+
+		return $rows;
+	}
+
+	/**
 	 * Evaluate one metric expression of the template on the fixture.
 	 *
 	 * @param array<string, mixed>             $section     The metric section.
@@ -153,7 +202,7 @@ final class EmuBalanceReportTemplateTest extends TestCase {
 	 */
 	public function testTheTenRowsEqualTheOldFigures(): void {
 		$adjustments = self::adjustments();
-		$old         = (new EmuReportingService(new NullLogger()))->renderCbsTussenregels(
+		$old         = self::oldRows(
 			self::REPORT['municipalAccountingBalanceRevenueExpenses'],
 			$adjustments,
 			self::REPORT['emuBalanceCalculated']

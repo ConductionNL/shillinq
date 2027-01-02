@@ -345,30 +345,6 @@ class EmuReportingServiceTest extends TestCase {
 	}//end testShouldAlertSectorMacroBelowThresholdAndZeroNorm()
 
 	/**
-	 * REQ-EMU-003 / Task 29: the 10 CBS-tussenregels are rendered in order.
-	 *
-	 * @return void
-	 */
-	public function testRenderCbsTussenregelsTenRows(): void {
-		$adjustments = [
-			['type' => 'elimination-depreciation', 'direction' => 'balance-increasing', 'amount' => 1240000.0],
-			['type' => 'addition-gross-investment', 'direction' => 'balance-decreasing', 'amount' => 820000.0],
-			['type' => 'elimination-provision-contribution', 'direction' => 'balance-increasing', 'amount' => 450000.0],
-		];
-		$rows = $this->service->renderCbsTussenregels(4200000.0, $adjustments, -2300000.0);
-		self::assertCount(10, $rows);
-		// Regel 1 = BBV saldo, Regel 10 = EMU-saldo.
-		self::assertSame(1, $rows[0]['rule']);
-		self::assertSame(4200000.0, $rows[0]['amount']);
-		self::assertSame(10, $rows[9]['rule']);
-		self::assertSame(-2300000.0, $rows[9]['amount']);
-		// Regel 3 (bruto investering) negative because richting saldo-verlagend → row flipped.
-		self::assertSame(820000.0, $rows[2]['amount']);
-		// Regel 6 (afschrijving) saldo-verhogend stays positive.
-		self::assertSame(1240000.0, $rows[5]['amount']);
-	}//end testRenderCbsTussenregelsTenRows()
-
-	/**
 	 * Task 14: explicit iv3 on the item wins.
 	 *
 	 * @return void
@@ -492,20 +468,4 @@ class EmuReportingServiceTest extends TestCase {
 		self::assertSame('internal-entity', $this->service->resolveConsolidatieEmu(counterparty: ['sector' => 'S.11', 'sameLegalEntity' => true]));
 		self::assertSame('extern', $this->service->resolveConsolidatieEmu(counterparty: ['sector' => 'S.11']));
 	}//end testResolveConsolidatieEmuFromSectorAndEntity()
-
-	/**
-	 * A balance-neutral adjustment contributes nothing to its CBS row.
-	 *
-	 * @return void
-	 */
-	public function testRenderCbsTussenregelsIgnoresNeutralAdjustments(): void {
-		$adjustments = [
-			['type' => 'elimination-depreciation', 'direction' => 'balance-increasing', 'amount' => 1000.0],
-			['type' => 'elimination-depreciation', 'direction' => 'balance-neutral', 'amount' => 500.0],
-		];
-
-		$rows = $this->service->renderCbsTussenregels(0.0, $adjustments, 0.0);
-
-		self::assertSame(1000.0, $rows[5]['amount']);
-	}//end testRenderCbsTussenregelsIgnoresNeutralAdjustments()
 }//end class

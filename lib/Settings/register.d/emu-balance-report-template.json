@@ -1,6 +1,6 @@
 {
     "x-shillinq-fragment": "emu-balance-report-template",
-    "x-notes": "The EMU balance report (REQ-EMU-003) as a template in OpenRegister's report-templates register (ConductionNL/shillinq#4299). It replaces EmuReportingService::renderCbsTussenregels() and sumByType(): the same ten rows, the same signs (row 3 is the investment amount with its sign turned, as the old code does), rows 4 and 8 fixed at zero as today. Rows 1 and 10 read the EMU report object itself. Parity with the old method is proven by a fixture test (next task of the change).",
+    "x-notes": "The EMU balance report (REQ-EMU-003) as a template in OpenRegister's report-templates register (ConductionNL/shillinq#4299). It replaces EmuReportingService::renderCbsTussenregels() and sumByType(): the same ten rows, the same signs (row 3 is the investment amount with its sign turned, as the old code does), rows 4 and 8 fixed at zero as today. Rows 1 and 10 read the EMU report object itself. Parity with the old method is proven by tests/Unit/Settings/EmuBalanceReportTemplateTest.php, which keeps the old computation as a frozen copy.",
     "components": {
         "objects": [
             {
