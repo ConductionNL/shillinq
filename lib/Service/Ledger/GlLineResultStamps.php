@@ -209,7 +209,11 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 	private function stamp(mixed $line, array $transaction, bool $counts): bool {
 		$data = $this->rowPayload(row: $line);
 		$lineId = ObjectIdentifier::resolve(saved: $line);
-		$stamp = $this->stampFor(data: $data, transaction: $transaction, counts: $counts);
+		$accountType = $this->accountType(
+			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
+			accountNumber: (string)($data['accountNumber'] ?? '')
+		);
+		$stamp = $this->stampFor(accountType: $accountType, counts: $counts);
 		if ($lineId === '' || $this->isStamped(data: $data, stamp: $stamp) === true) {
 			return false;
 		}
@@ -229,19 +233,14 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 	}//end stamp()
 
 	/**
-	 * The stamp a line should carry.
+	 * The stamp a line of this account type should carry.
 	 *
-	 * @param array<string, mixed> $data        The line's data.
-	 * @param array<string, mixed> $transaction Its transaction.
-	 * @param bool                 $counts      Whether it counts in a result.
+	 * @param string $accountType The account's type, '' when unknown.
+	 * @param bool   $counts      Whether the line counts in a result.
 	 *
 	 * @return array<string, mixed> The accountClass, accountType and countsInResult.
 	 */
-	private function stampFor(array $data, array $transaction, bool $counts): array {
-		$accountType = $this->accountType(
-			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
-			accountNumber: (string)($data['accountNumber'] ?? '')
-		);
+	private function stampFor(string $accountType, bool $counts): array {
 		$storedType = null;
 		if ($accountType !== '') {
 			$storedType = $accountType;
