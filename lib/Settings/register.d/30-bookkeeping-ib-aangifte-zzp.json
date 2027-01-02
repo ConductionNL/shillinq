@@ -758,7 +758,7 @@
       "IBHeffingskortingenAlgemeen": {
         "slug": "IBHeffingskortingenAlgemeen",
         "icon": "SaleOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "IB-heffingskortingen",
         "description": "Tax credits: algemene heffingskorting (income-dependent phase-out), arbeidskorting, IACK (single parent + child <12 + working partner), ouderen- and jonggehandicaptenkorting. All tariffs read from IBTaxParameterYear.",
         "x-schema-org": "schema:MonetaryAmount",
@@ -788,9 +788,34 @@
           },
           "iack": {
             "type": "number",
-            "description": "Inkomensafhankelijke combinatiekorting (MonetaryAmount EUR).",
+            "description": "Inkomensafhankelijke combinatiekorting (MonetaryAmount EUR). Calculated from the family situation and the labour income; empty while the year's IACK parameters are not filled in.",
             "example": 0,
             "title": "Iack"
+          },
+          "taxParameterYearRef": {
+            "type": "string",
+            "description": "The IBTaxParameterYear object whose parameters the credits use.",
+            "title": "Tax Parameter Year"
+          },
+          "hasChildUnder12": {
+            "type": "boolean",
+            "description": "Whether the taxpayer has a child under 12, one of the IACK conditions.",
+            "title": "Has Child Under 12"
+          },
+          "hasWorkingPartner": {
+            "type": "boolean",
+            "description": "Whether the taxpayer has a partner who earns income, one of the IACK conditions.",
+            "title": "Has Working Partner"
+          },
+          "labourIncome": {
+            "type": "number",
+            "description": "Labour income in EUR on which the IACK builds up.",
+            "title": "Labour Income"
+          },
+          "iackGround": {
+            "type": "string",
+            "description": "Why the IACK is what it is: the missing condition when it is EUR 0.",
+            "title": "IACK Ground"
           },
           "elderlyTaxCredit": {
             "type": "number",
@@ -849,6 +874,76 @@
             "description": "AHK = max(ahkMax − ahkPhaseoutRate × (box1Inkomen − ahkPhaseoutThreshold), 0). All parameters from IBTaxParameterYear.",
             "basis": "art. 8.10 Wet IB 2001",
             "parameterSource": "IBTaxParameterYear.ahkMax,ahkPhaseoutRate,ahkPhaseoutThreshold"
+          },
+          "iack": {
+            "description": "IACK is EUR 0 unless the taxpayer has a child under 12 and a working partner. Otherwise it builds up as iackPhaseInRate × (labourIncome − iackPhaseInThreshold), at most iackMax, rounded to whole cents. Empty while the year's parameters are not filled in, so a missing figure is never shown as a credit of EUR 0.",
+            "basis": "art. 8.11 Wet IB 2001",
+            "parameterSource": "IBTaxParameterYear.iackMax,iackPhaseInRate,iackPhaseInThreshold",
+            "materialise": true,
+            "type": "number",
+            "targetField": "iack",
+            "expression": {
+              "if": [
+                {"or": [
+                  {"ne": [{"prop": "hasChildUnder12"}, {"lit": true}]},
+                  {"ne": [{"prop": "hasWorkingPartner"}, {"lit": true}]}
+                ]},
+                {"lit": 0},
+                {"if": [
+                  {"or": [
+                    {"eq": [{"prop": "@ref.taxParameters.iackPhaseInRate"}, {"lit": null}]},
+                    {"eq": [{"prop": "@ref.taxParameters.iackPhaseInThreshold"}, {"lit": null}]},
+                    {"eq": [{"prop": "@ref.taxParameters.iackMax"}, {"lit": null}]}
+                  ]},
+                  {"lit": null},
+                  {"if": [
+                    {"gte": [{"*": [{"prop": "@ref.taxParameters.iackPhaseInRate"}, {"-": [{"prop": "labourIncome"}, {"prop": "@ref.taxParameters.iackPhaseInThreshold"}]}]}, {"prop": "@ref.taxParameters.iackMax"}]},
+                    {"prop": "@ref.taxParameters.iackMax"},
+                    {"if": [
+                      {"lte": [{"prop": "labourIncome"}, {"prop": "@ref.taxParameters.iackPhaseInThreshold"}]},
+                      {"lit": 0},
+                      {"round": [{"*": [{"prop": "@ref.taxParameters.iackPhaseInRate"}, {"-": [{"prop": "labourIncome"}, {"prop": "@ref.taxParameters.iackPhaseInThreshold"}]}]}, 2]}
+                    ]}
+                  ]}
+                ]}
+              ]
+            },
+            "dependsOn": [
+              "hasChildUnder12",
+              "hasWorkingPartner",
+              "labourIncome",
+              "taxParameterYearRef"
+            ]
+          },
+          "iackGround": {
+            "description": "The log line of the IACK: the missing condition when the credit is EUR 0, else the ground it was calculated on.",
+            "materialise": true,
+            "type": "string",
+            "targetField": "iackGround",
+            "expression": {
+              "if": [
+                {"ne": [{"prop": "hasWorkingPartner"}, {"lit": true}]},
+                {"lit": "IACK ineligible: no inkomstenbelaste working partner. (IACK criterion: inkomstenbelaste partner with earned income required.)"},
+                {"if": [
+                  {"ne": [{"prop": "hasChildUnder12"}, {"lit": true}]},
+                  {"lit": "IACK ineligible: no child under 12."},
+                  {"lit": "IACK calculated from the labour income and the IACK parameters of the tax year."}
+                ]}
+              ]
+            },
+            "dependsOn": [
+              "hasChildUnder12",
+              "hasWorkingPartner"
+            ]
+          }
+        },
+        "x-openregister-references": {
+          "taxParameters": {
+            "schema": "IBTaxParameterYear",
+            "register": "shillinq",
+            "mode": "relatedObject",
+            "field": "taxParameterYearRef",
+            "nullable": true
           }
         },
         "x-openregister-audit-trail": {
@@ -1414,7 +1509,7 @@
       "IBTaxParameterYear": {
         "slug": "IBTaxParameterYear",
         "icon": "CalendarTextOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "IB-tariefparameters per jaar",
         "description": "Metadata entity holding the annually-versioned IB tariffs, franchises, rates and staffels (zelfstandigenaftrek, MKB rate, AHK/arbeidskorting/IACK, lijfrente, box-3 heffingvrij, EV-bijtelling). Decentralising these into config means annual Belastingplan updates need no code change (design D5, risk table).",
         "x-schema-org": "schema:Dataset",
@@ -1474,6 +1569,16 @@
             "type": "number",
             "description": "IACK maximum (MonetaryAmount EUR).",
             "title": "Iack Max"
+          },
+          "iackPhaseInRate": {
+            "type": "number",
+            "description": "IACK build-up rate over the labour income above the threshold, e.g. 0.1145. Taken from the Belastingplan of the year.",
+            "title": "Iack Phase In Rate"
+          },
+          "iackPhaseInThreshold": {
+            "type": "number",
+            "description": "Labour income in EUR above which the IACK builds up. Taken from the Belastingplan of the year.",
+            "title": "Iack Phase In Threshold"
           },
           "annuityRate": {
             "type": "number",

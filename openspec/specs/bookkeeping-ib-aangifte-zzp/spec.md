@@ -210,7 +210,7 @@ Algemene heffingskorting (AHK), arbeidskorting (AK), IACK (alleenstaande ouders)
 
 #### Scenario: IACK for single parent
 
-@e2e exclude spec drift, found by reading the code: no PHP in lib/ and nothing in src/ implements the IACK calculation; the register declares only the entities, fields and states. Needs a story of its own
+<!-- @e2e exclude covered by tests/Unit/Register/IbIackCalculationTest.php::testNoWorkingPartnerGivesNothingAndNamesTheGround (phpunit) — the IACK is a calculation declared on the IBHeffingskortingenAlgemeen schema; the test evaluates it for a single parent with a child under 12, no working partner and EUR 35.000 and asserts EUR 0 and the log line -->
 
 - **GIVEN** ondernemer is alleenstaande ouder with:
   - 1 child, age 6 (< 12, IACK-eligible)
@@ -222,6 +222,16 @@ Algemene heffingskorting (AHK), arbeidskorting (AK), IACK (alleenstaande ouders)
   - Since partner is not working, IACK is EUR 0 (per art. 1.2 Wet IB: requires inkomstenbelaste partner earning income)
   - Sets `IBHeffingskortingenAlgemeen.iack = 0`
   - Logs: "IACK ineligible: no inkomstenbelaste working partner. (IACK criterion: inkomstenbelaste partner with earned income required.)"
+
+#### Scenario: IACK for an eligible parent
+
+<!-- @e2e exclude covered by tests/Unit/Register/IbIackCalculationTest.php::testAnEligibleParentBuildsUpTheCreditFromTheYearsParameters (phpunit) — the test evaluates the declared IACK calculation for a parent with a child under 12 and a working partner against the IACK parameters of the tax year -->
+
+- **GIVEN** a parent with a child under 12 and a working partner who earns income
+- **AND** the IACK parameters (`iackMax`, `iackPhaseInRate`, `iackPhaseInThreshold`) of the tax year are filled in
+- **WHEN** the IACK is calculated
+- **THEN** `IBHeffingskortingenAlgemeen.iack` is the build-up rate times the labour income above the threshold, at most `iackMax`
+- **AND** the IACK stays empty, not EUR 0, while the year's parameters are not filled in
 
 ### Requirement: REQ-IB-007 XBRL instance generation per Dutch Taxonomy NT17
 
