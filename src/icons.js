@@ -208,6 +208,7 @@ import FileUploadOutline from 'vue-material-design-icons/FileUploadOutline.vue'
 import FileXmlBox from 'vue-material-design-icons/FileXmlBox.vue'
 import FilterCogOutline from 'vue-material-design-icons/FilterCogOutline.vue'
 import Finance from 'vue-material-design-icons/Finance.vue'
+import FlagOutline from 'vue-material-design-icons/FlagOutline.vue'
 import FlagVariantOutline from 'vue-material-design-icons/FlagVariantOutline.vue'
 import FlashOutline from 'vue-material-design-icons/FlashOutline.vue'
 import FlaskOutline from 'vue-material-design-icons/FlaskOutline.vue'
@@ -551,6 +552,7 @@ export default {
 	FileXmlBox,
 	FilterCogOutline,
 	Finance,
+	FlagOutline,
 	FlagVariantOutline,
 	FlashOutline,
 	FlaskOutline,
