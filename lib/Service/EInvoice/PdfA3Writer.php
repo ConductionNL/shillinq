@@ -100,9 +100,9 @@ final class PdfA3Writer {
 	 * @spec openspec/changes/facturx-pdfa3-invoice/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-011-the-invoice-pdf-of-the-cii-profile-shall-be-pdfa-3-factur-x
 	 */
 	public function write(string $contentStream, ?string $annotation, array $attachment, array $meta): string {
-		$icc = $this->resource(name: self::RESOURCES['icc']);
-		$font = $this->resource(name: self::RESOURCES['font']);
-		$metrics = json_decode($this->resource(name: self::RESOURCES['metrics']), true, 8, JSON_THROW_ON_ERROR);
+		$icc = $this->readResource(name: self::RESOURCES['icc']);
+		$font = $this->readResource(name: self::RESOURCES['font']);
+		$metrics = json_decode($this->readResource(name: self::RESOURCES['metrics']), true, 8, JSON_THROW_ON_ERROR);
 		$pdfDate = 'D:' . $meta['date']->format('YmdHis') . "+00'00'";
 		$xmp = $this->xmp(title: $meta['title'], date: $meta['date'], extra: $meta['xmp']);
 		$name = $this->pdfName(value: $attachment['filename']);
@@ -247,15 +247,17 @@ final class PdfA3Writer {
 	}//end pdfName()
 
 	/**
-	 * Read one resource file.
+	 * Read one resource file of the resource directory.
 	 *
 	 * @param string $name The file name under the resource directory.
 	 *
 	 * @return string
 	 *
 	 * @throws RuntimeException When the file is missing.
+	 *
+	 * @spec openspec/changes/facturx-pdfa3-invoice/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-011-the-invoice-pdf-of-the-cii-profile-shall-be-pdfa-3-factur-x
 	 */
-	private function resource(string $name): string {
+	public function readResource(string $name): string {
 		$dir = $this->resourceDir ?? dirname(__DIR__, 3) . '/resources/pdfa';
 		$path = $dir . '/' . $name;
 		$bytes = false;
@@ -268,5 +270,5 @@ final class PdfA3Writer {
 		}
 
 		return $bytes;
-	}//end resource()
+	}//end readResource()
 }//end class

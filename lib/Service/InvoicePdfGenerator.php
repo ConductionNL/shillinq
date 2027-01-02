@@ -115,33 +115,14 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	private const CHARSET_WINANSI = 'Windows-1252';
 
 	/**
-	 * The Factur-X XMP description (fx schema, EN 16931 conformance level)
-	 * and the PDF/A extension schema that declares it, as Factur-X 1.0 asks.
+	 * The resource file with the Factur-X XMP description (fx schema, EN 16931
+	 * conformance level) and the PDF/A extension schema that declares it, as
+	 * Factur-X 1.0 asks. It lives outside lib/ so its element text is not read
+	 * as a translatable string.
 	 *
 	 * @var string
 	 */
-	private const FACTURX_XMP = '<rdf:Description rdf:about="" xmlns:fx="urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#">'
-		. '<fx:DocumentType>INVOICE</fx:DocumentType><fx:DocumentFileName>factur-x.xml</fx:DocumentFileName>'
-		. '<fx:Version>1.0</fx:Version><fx:ConformanceLevel>EN 16931</fx:ConformanceLevel></rdf:Description>'
-		. '<rdf:Description rdf:about="" xmlns:pdfaExtension="http://www.aiim.org/pdfa/ns/extension/"'
-		. ' xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#" xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#">'
-		. '<pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType="Resource">'
-		. '<pdfaSchema:schema>Factur-X PDFA Extension Schema</pdfaSchema:schema>'
-		. '<pdfaSchema:namespaceURI>urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#</pdfaSchema:namespaceURI>'
-		. '<pdfaSchema:prefix>fx</pdfaSchema:prefix><pdfaSchema:property><rdf:Seq>'
-		. '<rdf:li rdf:parseType="Resource"><pdfaProperty:name>DocumentFileName</pdfaProperty:name>'
-		. '<pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category>'
-		. '<pdfaProperty:description>The name of the embedded XML document</pdfaProperty:description></rdf:li>'
-		. '<rdf:li rdf:parseType="Resource"><pdfaProperty:name>DocumentType</pdfaProperty:name>'
-		. '<pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category>'
-		. '<pdfaProperty:description>The type of the hybrid document in capital letters, e.g. INVOICE or ORDER</pdfaProperty:description></rdf:li>'
-		. '<rdf:li rdf:parseType="Resource"><pdfaProperty:name>Version</pdfaProperty:name>'
-		. '<pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category>'
-		. '<pdfaProperty:description>The actual version of the standard applying to the embedded XML document</pdfaProperty:description></rdf:li>'
-		. '<rdf:li rdf:parseType="Resource"><pdfaProperty:name>ConformanceLevel</pdfaProperty:name>'
-		. '<pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category>'
-		. '<pdfaProperty:description>The conformance level of the embedded XML document</pdfaProperty:description></rdf:li>'
-		. '</rdf:Seq></pdfaSchema:property></rdf:li></rdf:Bag></pdfaExtension:schemas></rdf:Description>';
+	private const FACTURX_XMP_RESOURCE = 'facturx-xmp.xml';
 
 	/**
 	 * How many invoice lines fit under the summary on the one hybrid PDF page.
@@ -345,7 +326,11 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 				'description' => 'Factur-X EN 16931 invoice (UN/CEFACT CII)',
 				'relationship' => 'Alternative',
 			],
-			meta: ['title' => $summary, 'xmp' => self::FACTURX_XMP, 'date' => ($now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')))]
+			meta: [
+				'title' => $summary,
+				'xmp' => str_replace("\n", '', $this->pdfA3Writer()->readResource(name: self::FACTURX_XMP_RESOURCE)),
+				'date' => ($now ?? new DateTimeImmutable('now', new DateTimeZone('UTC'))),
+			]
 		);
 
 		return [
