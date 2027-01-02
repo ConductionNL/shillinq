@@ -1,5 +1,5 @@
 {
-    "$comment": "DRAFT, not yet checked against the engine or the old code (shillinq#4287, openspec/changes/cash-flow-statement-template). The cash flow statement as a seed object of OpenRegister's report-templates schema. Lines are chosen by their transaction's posting date through the relation transactionId, with from and to as parameters and no date window of the engine's own (dateField none). signedAmount is positive on the credit side, so a section row is the cash effect as the removed CashFlowCalculator shows it and the cash sections are the negated balance of cash accounts. Sections select on the line's own cashFlowCategory, stamped from its account by GlLineResultStamps (unclassified when the account has none or an unknown one). Still open: the depreciation add-back (no field marks a depreciation account), the negation of the cash sections and the difference row; see the proposal.",
+    "$comment": "DRAFT, not yet checked against the engine or the old code (shillinq#4287, openspec/changes/cash-flow-statement-template). The cash flow statement as a seed object of OpenRegister's report-templates schema. Lines are chosen by their transaction's posting date through the relation transactionId, with from and to as parameters and no date window of the engine's own (dateField none). signedAmount is positive on the credit side, so a section row is the cash effect as the removed CashFlowCalculator shows it and the cash sections are the negated balance of cash accounts. Sections select on the line's own cashFlowCategory, stamped from its account by GlLineResultStamps (unclassified when the account has none or an unknown one). The depreciation section sums the credit lines stamped depreciation (credits on accumulated depreciation accounts a fixed asset names). Still open: the negation of the cash sections and the difference row; see the proposal.",
     "components": {
         "schemas": {
             "GLLine": {
@@ -10,11 +10,12 @@
                             "cash",
                             "working-capital",
                             "fixed-assets",
+                            "depreciation",
                             "financing",
                             "equity",
                             "unclassified"
                         ],
-                        "description": "The cash flow category of the line's account, as the chart of accounts said when the transaction was posted; unclassified when the account has none or an unknown one. The cash flow statement filters on it.",
+                        "description": "The cash flow category of the line's account, as the chart of accounts said when the transaction was posted; unclassified when the account has none or an unknown one, and depreciation for a credit on an accumulated depreciation account a fixed asset names. The cash flow statement filters on it.",
                         "nullable": true,
                         "example": "working-capital",
                         "title": "Cash flow category"
@@ -78,6 +79,25 @@
                                 }
                             },
                             "accountClass": "pnl"
+                        }
+                    },
+                    {
+                        "key": "depreciation",
+                        "title": "Depreciation",
+                        "type": "metric",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "transactionId.postingDate": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "to"
+                                }
+                            },
+                            "accountClass": "balance",
+                            "cashFlowCategory": "depreciation"
                         }
                     },
                     {

@@ -63,11 +63,23 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 	public const UNCLASSIFIED = 'unclassified';
 
 	/**
+	 * The stamp of a credit line on an accumulated depreciation account: depreciation the cash flow adds back.
+	 */
+	public const DEPRECIATION = 'depreciation';
+
+	/**
 	 * Account type and cash flow category per administration and account number, read once per call chain.
 	 *
 	 * @var array<string, array{type: string, cashFlowCategory: string}>
 	 */
 	private array $accounts = [];
+
+	/**
+	 * Accumulated depreciation account numbers per administration, as the fixed assets name them.
+	 *
+	 * @var array<string, array<string, true>>
+	 */
+	private array $depreciationAccounts = [];
 
 	/**
 	 * Constructor.
@@ -223,13 +235,20 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 			return false;
 		}
 
-		$account = $this->account(
-			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
-			accountNumber: (string)($data['accountNumber'] ?? '')
-		);
-		$stamp   = [
+		$administrationId = (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? ''));
+		$accountNumber    = (string)($data['accountNumber'] ?? '');
+		$account          = $this->account(administrationId: $administrationId, accountNumber: $accountNumber);
+		$category         = $account['cashFlowCategory'];
+		if ($category === 'fixed-assets'
+			&& ($data['side'] ?? '') === 'credit'
+			&& isset($this->depreciationAccounts(administrationId: $administrationId)[$accountNumber]) === true
+		) {
+			$category = self::DEPRECIATION;
+		}
+
+		$stamp = [
 			'accountClass'     => $this->accountClass(accountType: $account['type']),
-			'cashFlowCategory' => $account['cashFlowCategory'],
+			'cashFlowCategory' => $category,
 			'countsInResult'   => $counts,
 		];
 		if (($data['accountClass'] ?? null) === $stamp['accountClass']
@@ -271,6 +290,38 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 		return self::UNCLASSIFIED;
 
 	}//end cashFlowCategory()
+
+	/**
+	 * The accumulated depreciation account numbers the fixed assets of an administration name.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string, true> The account numbers, as keys.
+	 */
+	private function depreciationAccounts(string $administrationId): array {
+		if (isset($this->depreciationAccounts[$administrationId]) === false) {
+			$filters = [];
+			if ($administrationId !== '') {
+				$filters['administrationId'] = $administrationId;
+			}
+
+			$numbers = [];
+			foreach ($this->rows(schema: 'FixedAsset', filters: $filters) as $row) {
+				$asset = $this->rowPayload(row: $row);
+				foreach (['accumulatedDepreciationAccountNumber', 'accumulatedDepAccountNumber'] as $field) {
+					$number = trim((string)($asset[$field] ?? ''));
+					if ($number !== '') {
+						$numbers[$number] = true;
+					}
+				}
+			}
+
+			$this->depreciationAccounts[$administrationId] = $numbers;
+		}
+
+		return $this->depreciationAccounts[$administrationId];
+
+	}//end depreciationAccounts()
 
 	/**
 	 * The account type ('' when unknown) and cash flow category of an account number in an administration.

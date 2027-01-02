@@ -396,4 +396,38 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 		$this->assertSame('unclassified', $this->stamps()->cashFlowCategory(null));
 
 	}//end testALineCarriesItsAccountsCashFlowCategory()
+	/**
+	 * A credit on an accumulated depreciation account a fixed asset names is stamped as depreciation; a debit on it,
+	 * and a credit on another fixed asset account, stay fixed-assets.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/cash-flow-statement-template/proposal.md
+	 */
+	public function testACreditOnADepreciationAccountIsStampedAsDepreciation(): void {
+		$this->seed(
+			[
+				'Account'       => [
+					['id' => 'a', 'accountNumber' => '0290', 'accountType' => 'assets', 'cashFlowCategory' => 'fixed-assets', 'administrationId' => self::ADMIN],
+					['id' => 'b', 'accountNumber' => '0200', 'accountType' => 'assets', 'cashFlowCategory' => 'fixed-assets', 'administrationId' => self::ADMIN],
+				],
+				'FixedAsset'    => [['id' => 'fa', 'administrationId' => self::ADMIN, 'accumulatedDepreciationAccountNumber' => '0290']],
+				'GLTransaction' => [self::tx(self::TX)],
+				'GLLine'        => [
+					['id' => 'dep', 'transactionId' => self::TX, 'accountNumber' => '0290', 'side' => 'credit'],
+					['id' => 'disposal', 'transactionId' => self::TX, 'accountNumber' => '0290', 'side' => 'debit'],
+					['id' => 'sale', 'transactionId' => self::TX, 'accountNumber' => '0200', 'side' => 'credit'],
+				],
+			]
+		);
+
+		$this->stamps()->stampTransaction(self::TX);
+		$category = [];
+		foreach ($this->savedTo('GLLine') as $line) {
+			$category[$line['id']] = $line['cashFlowCategory'];
+		}
+
+		$this->assertSame(['dep' => 'depreciation', 'disposal' => 'fixed-assets', 'sale' => 'fixed-assets'], $category);
+
+	}//end testACreditOnADepreciationAccountIsStampedAsDepreciation()
 }//end class
