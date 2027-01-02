@@ -26,10 +26,12 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Kernel\Contracts\InnovatieboxAuditEventLoggerInterface;
 use OCA\Shillinq\Kernel\Contracts\VsoLockingValidatorInterface;
+use OCA\Shillinq\Listener\ProfitAttributionChange;
 use OCA\Shillinq\Listener\VsoLockedProfitAttributionListener;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -39,6 +41,7 @@ use RuntimeException;
  * A profit attribution of a VSO-locked year cannot be amended, and the attempt is audited.
  */
 #[CoversClass(VsoLockedProfitAttributionListener::class)]
+#[UsesClass(ProfitAttributionChange::class)]
 final class VsoLockedProfitAttributionListenerTest extends TestCase {
 	private const LOCKED = [
 		'administrationId' => 'adm-1',
