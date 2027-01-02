@@ -114,7 +114,7 @@ After ondernemersaftrek is calculated, the system MUST automatically compute the
 
 #### Scenario: MKB-exemption correctly applied
 
-@e2e exclude spec drift, found by reading the register and lib/: `mkbProfitExemption` declares a description and the parameter source `IBTaxParameterYear.mkbExemptionRate` (asserted by tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist) but no expression, and no code computes the MKB profit exemption, so the figures of this scenario are not calculated anywhere. Needs a story of its own
+@e2e exclude proven by tests/Unit/Register/IbAangifteCalculationsTest.php::testMkbExemptionIsTheRateTimesTheProfit (phpunit): the register's `mkbProfitExemption` and `taxableProfit` expressions run over the seeded 2026 parameters. The logging and XBRL steps are not part of this proof.
 
 - **GIVEN** winst na ondernemersaftrek = EUR 41.947
 - **WHEN** MKB-winsvrijstelling is calculated
@@ -127,7 +127,7 @@ After ondernemersaftrek is calculated, the system MUST automatically compute the
 
 #### Scenario: MKB-exemption skipped when loss
 
-@e2e exclude spec drift, found by reading the register and lib/: `mkbProfitExemption` declares a description and the parameter source `IBTaxParameterYear.mkbExemptionRate` (asserted by tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist) but no expression, and no code computes the MKB profit exemption or its loss rule, so the figures of this scenario are not calculated anywhere. Needs a story of its own
+@e2e exclude proven by tests/Unit/Register/IbAangifteCalculationsTest.php::testMkbExemptionIsSkippedForALoss (phpunit): the register's `mkbProfitExemption` expression gives 0 for a loss and `taxableProfit` keeps the loss. The logging step is not part of this proof.
 
 - **GIVEN** winst na ondernemersaftrek = EUR −3.200 (loss)
 - **WHEN** MKB-exemption calculation is attempted
@@ -195,18 +195,18 @@ Algemene heffingskorting (AHK), arbeidskorting (AK), IACK (alleenstaande ouders)
 
 #### Scenario: Algemene heffingskorting with phase-out
 
-@e2e exclude spec drift, found by reading the register and lib/: `generalTaxCredit` declares a description and the parameter source `IBTaxParameterYear.ahkMax,ahkPhaseoutRate,ahkPhaseoutThreshold` (asserted by tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist) but no expression, and no code computes the general tax credit, so the figures of this scenario are not calculated anywhere. Needs a story of its own
+@e2e exclude proven by tests/Unit/Register/IbAangifteCalculationsTest.php::testGeneralTaxCreditPhasesOut and ::testGeneralTaxCreditIsBoundedByTheMaximumAndZero (phpunit): the register's `generalTaxCredit` expression over the seeded 2026 parameters. The summary line of the UI is not part of this proof.
 
 - **GIVEN** box-1-inkomen EUR 56.000 in 2026
 - **AND** ondernemer is single (geen partner) with no eligible children (IACK criteria not met)
 - **WHEN** heffingskortingen are calculated
 - **THEN** the system:
   - Calculates AHK per formula: max(EUR 3.362 − 6.337% × (inkomen − EUR 28.406), 0) for 2026
-  - AHK = max(3.362 − 6.337% × (56.000 − 28.406), 0) = max(3.362 − 1.750, 0) = EUR 1.612
-  - Sets `IBHeffingskortingenAlgemeen.algemeneHeffingskorting = 1.612`
+  - AHK = max(3.362 − 6.337% × (56.000 − 28.406), 0) = max(3.362 − 1.749, 0) = EUR 1.613
+  - Sets `IBHeffingskortingenAlgemeen.algemeneHeffingskorting = 1.613`
   - Calculates arbeidskorting (AK) based on income tier (separate formula for 2026)
   - Sets total heffingskortingen sum
-  - Displays in UI: "Heffingskortingen: Algemene heffingskorting EUR 1.612 + Arbeidskorting EUR X = EUR Y"
+  - Displays in UI: "Heffingskortingen: Algemene heffingskorting EUR 1.613 + Arbeidskorting EUR X = EUR Y"
 
 #### Scenario: IACK for single parent
 
