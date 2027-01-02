@@ -47,6 +47,8 @@ use RuntimeException;
 
 #[CoversClass(\OCA\Shillinq\Service\EInvoice\EInvoiceService::class)]
 #[UsesClass(\OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\XmlText::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\PrecedingInvoiceReferences::class)]
 #[UsesClass(\OCA\Shillinq\Service\EInvoice\EInvoiceValidationService::class)]
 #[UsesClass(\OCA\Shillinq\Service\EInvoice\EInvoiceSend::class)]
 #[UsesClass(\OCA\Shillinq\Service\EInvoice\DebtorCheck::class)]

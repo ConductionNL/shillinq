@@ -40,9 +40,8 @@ import { lazyComponent } from '@conduction/nextcloud-vue'
 // nav-six-clusters: ADR-097 Decision-4 cluster landing pages, one per
 // top-level cluster (design.md §3). Each is a thin wrapper around the shared
 // ClusterOverview card grid (src/components/cluster-overview/
-// ClusterOverview.vue) — kind:"page" custom components, same mechanism
-// ReportingComplianceOverview above already uses; Reporting & Compliance
-// itself reuses that existing page rather than getting a new one.
+// ClusterOverview.vue) — kind:"page" custom components. Reporting &
+// Compliance is a declared links page (src/manifest.d/reporting-compliance.json).
 // budget-charts (REQ-BCH-007): the shared actual/projected/begroot
 // trend+cumulative chart, registered ONCE and consumed from TWO placements —
 // BudgetGrid's per-row inline chart (a direct .vue import, no registry
@@ -362,10 +361,6 @@ const RecurringInvoiceProfileModal = lazyComponent(
 const RelationLinkDialog = lazyComponent(
 	() => import('./modals/RelationLinkDialog.vue'),
 	'RelationLinkDialog',
-)
-const ReportingComplianceOverview = lazyComponent(
-	() => import('./components/reporting/ReportingComplianceOverview.vue'),
-	'ReportingComplianceOverview',
 )
 const SalesOverview = lazyComponent(
 	() => import('./components/sales/SalesOverview.vue'),
@@ -792,12 +787,6 @@ export default {
 		kind: 'widget',
 		component: AREInvoiceActions,
 		_note: 'Header actionsComponent, not a data widget: pairs a stateful Send e-invoice action (POST + optimistic status update + inline validation errors) with the delivery-status chip — no built-in widget performs writes.',
-	},
-
-	// reporting-compliance-consolidation: Reporting & Compliance pages.
-	ReportingComplianceOverview: {
-		kind: 'page',
-		component: ReportingComplianceOverview,
 	},
 
 	// nav-six-clusters: the 5 new cluster landing pages (design.md §3).
