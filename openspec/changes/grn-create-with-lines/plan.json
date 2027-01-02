@@ -1,0 +1,13 @@
+{
+  "change": "grn-create-with-lines",
+  "project": "shillinq",
+  "repo": "ConductionNL/shillinq",
+  "base_branch": "main",
+  "tracking_issue": 5545,
+  "feature_branch": "feature/5545/grn-create-with-lines",
+  "created": "2027-01-02",
+  "tasks": [
+    { "id": 1, "title": "create() takes lines[]", "status": "done" },
+    { "id": 2, "title": "Tests and spec delta", "status": "done" }
+  ]
+}

@@ -48,12 +48,14 @@ For opdrachtnen marked "eenmalig, totaal < €5000", a verkorte intake (3 vragen
 of 20) SHALL be offered, and risk-score SHALL be marked `VERKORT_LAGE_DREMPEL`.
 
 #### Scenario: Intake blocks first factuur
+@e2e exclude covered in part by tests/Unit/Lifecycle/DBAComplianceGuardTest.php::testCannotActivateOpdrachtWithoutCompletedIntake (phpunit): the guard refuses to activate an opdracht whose intake is DRAFT or NONE, and ::testCanActivateOpdrachtWithCompletedIntake lets a completed intake through. Not asserted: the intake form with its required fields, nor the refusal of saving a factuur, which the guard does not run
 - **GIVEN** ondernemer creates opdracht "Backend development Acme"
 - **WHEN** operator attempts to send first factuur
 - **THEN** system MUST show DBA intake form with REQUIRED fields
 - **AND** factuur MAY NOT be saved until intake is voltooid
 
 #### Scenario: Abbreviated intake for small eenmalig
+@e2e exclude covered in part by tests/Unit/Lifecycle/DBAComplianceGuardTest.php::testVerkorteIntakeAlwaysCompletable (phpunit): a verkorte intake is completable without a full score. Not asserted: the 3-question short form, the `VERKORT_LAGE_DREMPEL` band on the stored score, nor that the full assessment is not triggered
 - **GIVEN** opdracht marked "Eenmalig, totaal €3.500"
 - **WHEN** intake starts
 - **THEN** system MUST offer 3-vraag short form (instead of full 20)
@@ -190,6 +192,7 @@ Each stuk SHALL carry:
 Compleetheids-score SHALL be 0–1; missing urenstaten lower the score.
 
 #### Scenario: Compleetheids-score
+@e2e exclude covered in part by tests/Unit/Lifecycle/DBAComplianceGuardTest.php::testComputeCompletenessMissingUrenstaat (phpunit): a dossier with the agreement and the first factuur but no urenstaat lists `TIMESHEET_QUARTER` as missing. The guard scores it 0.667 (two of three required stukken), where this scenario names about 0.6. Not asserted: the message the UI shows
 - **GIVEN** opdracht has overeenkomst + facturen, NO urenstaten
 - **WHEN** compleetheid is calculated
 - **THEN** compleetheidsScore MUST be ~0.6 (60%)
@@ -322,6 +325,7 @@ the three-party relationship (ZZP–intermediair–eindklant) with separate DBA-
 per relationship.
 
 #### Scenario: Detachering via Yacht naar Belastingdienst
+@e2e exclude covered in part by tests/Unit/Controller/DBAControllerTest.php::testSetTussenkomstModePersistsBooleanFlag (phpunit): setting intermediair mode on an opdracht saves it as a real boolean on the DBAOpdracht (the field is `intermediaryMode`, not `intermediairMode`). Not built, so not asserted: the request for documentation of both relationships, the two separate risk scores and the Waadi and Wka flags
 - **GIVEN** ondernemer delivers via Yacht to Belastingdienst-eindklant
 - **WHEN** intake is started with `intermediairMode: true`
 - **THEN** system MUST request documentation of both relationships

@@ -57,6 +57,7 @@ use OCA\Shillinq\Service\PurchaseOrder\PeppolOrderEnvelope;
  */
 #[CoversClass(PurchaseOrderService::class)]
 #[UsesClass(PeppolBisOrderMapper::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\XmlText::class)]
 #[UsesClass(SupplierQualificationGuard::class)]
 #[UsesClass(FrameworkAgreementDrawdownGuard::class)]
 #[UsesClass(ApprovalActivityEmitter::class)]

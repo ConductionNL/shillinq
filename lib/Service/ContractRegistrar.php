@@ -596,7 +596,7 @@ final class ContractRegistrar {
 		SmsReminderRunnerInterface::class => SmsReminderRunner::class,
 		SoftCloseExecutorInterface::class => SoftCloseExecutor::class,
 		SourceDocumentAttachmentLookupInterface::class => UnmappedFilesPathLookup::class,
-		SpendAnalyticsServiceInterface::class => SpendAnalyticsService::class,
+		SpendAnalyticsServiceInterface::class => SpendReportEngine::class,
 		StandardsPolicyServiceInterface::class => StandardsPolicyService::class,
 		StatementIntakeServiceInterface::class => StatementIntakeService::class,
 		StatementManifestServiceInterface::class => StatementManifestService::class,

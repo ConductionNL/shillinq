@@ -50,14 +50,14 @@ where `total` equals the sum of `groups[*].amount`.
 - **WHEN** the supplier view is computed
 - **THEN** the groups SHALL be V1 = 150 and V2 = 200 (draft and voided excluded), and `total` SHALL be 350
 
-@e2e exclude covered by tests/Unit/Service/SpendAnalyticsServiceTest.php::testSpendBySupplierCorrectTotals (phpunit)
+@e2e exclude covered by tests/Unit/Service/SpendReportEngineTest.php::testSupplierViewShapesGroupsAndTotal (phpunit; the sums are the report engine's, from the spend-analytics template)
 
 #### Scenario: Spend-by-category sums debit AP expense postings per GL account
 - **GIVEN** GLLines: 4000 debit ap {60, 40}, 4100 debit ap {25}, 1600 credit ap {125}, 4000 debit ar {500}
 - **WHEN** the category view is computed
 - **THEN** the groups SHALL be 4000 = 100 and 4100 = 25 (the credit line and the AR-sub-ledger line excluded), and `total` SHALL be 125
 
-@e2e exclude covered by tests/Unit/Service/SpendAnalyticsServiceTest.php::testSpendByCategoryCorrectTotals (phpunit)
+@e2e exclude covered by tests/Unit/Service/SpendReportEngineTest.php::testGlViewsReadTheirOwnSection (phpunit; the sums are the report engine's, from the spend-analytics template)
 
 ### Requirement: REQ-SPA-003 — The system SHALL expose the spend views over a validated read-only REST endpoint
 
@@ -146,7 +146,7 @@ nothing and claims nothing false; the two alternatives each do one of those.
 #### Scenario: The GL-backed views carry the caller's administration in their filter
 - **GIVEN** the category view is computed for a member of `ADM-A`
 - **THEN** the filter sent to OpenRegister SHALL be exactly `{administrationId: ADM-A, side: debit, subLedgerType: ap}`, and no `ADM-B` row SHALL contribute to any group or total
-- @e2e exclude `/api/analytics/spend` has no frontend consumer today (API-only surface); enforced by SpendAnalyticsServiceTest::testGlBackedViewsExcludeOtherAdministrations, proven to fail with the filter term removed.
+- @e2e exclude `/api/analytics/spend` has no frontend consumer today (API-only surface); enforced by SpendReportEngineTest::testAdministrationIsBoundIntoEverySection.
 
 #### Scenario: A GL-backed view refuses while the backfill is unproven
 - **GIVEN** the `GLLine` administration backfill has not been proven complete

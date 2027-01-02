@@ -27,6 +27,7 @@ use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCA\Shillinq\Service\Tax\ReverseChargeNotice;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
@@ -38,6 +39,8 @@ use SimpleXMLElement;
 #[CoversClass(ReverseChargeNotice::class)]
 #[CoversClass(ArInvoiceUblMapper::class)]
 #[CoversClass(InvoicePdfGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\XmlText::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\PrecedingInvoiceReferences::class)]
 final class ReverseChargeNoticeTest extends TestCase {
 
 	/**
