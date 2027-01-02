@@ -15,7 +15,7 @@ The Iv3 statement is computed by shillinq's own `Iv3ReportGenerator`: it reads t
 
 To be completed with the parity test. Known so far:
 
-1. **The task field fallback.** The old code takes the line's `taskField`, else the account's, else `0.0`, in one column. The engine groups by one field path at a time, so the draft template has a section per line task field and one per account task field (`accountRef.taskField`). Whether one section can take the first non-empty of the two is the open point of this change.
+1. **The task field fallback.** The old code takes the line's `taskField`, else the account's, else `0.0`, in one column. The engine groups by one field path at a time, so the draft template has a section per line task field and one per account task field (`accountRef.taskField`). Whether one section can take the first non-empty of the two is the open point of this change: the engine's grouped section groups on one field path (`AggregationQuery::grouped` with `groupBy: {field}`, OpenRegister `lib/Search/Service/Reporting/ReportGroupedSection.php`) and has no first-non-empty grouping. The way out without an engine change is two sections with complementary filters, lines with a `taskField` grouped on it and lines without one grouped on `accountRef.taskField`, if the engine's filters can select an empty field; otherwise the fallback becomes an openregister story.
 2. **No own XML.** The Iv3 XML delivery format comes from the engine's writers or OpenRegister's mapping engine, not from shillinq.
 
 ## Out of scope
