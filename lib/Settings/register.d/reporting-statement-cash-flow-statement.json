@@ -1,0 +1,173 @@
+{
+    "$comment": "DRAFT, not yet checked against the engine or the old code (shillinq#4287, openspec/changes/cash-flow-statement-template). The cash flow statement as a seed object of OpenRegister's report-templates schema. Lines are chosen by their transaction's posting date through the relation transactionId, with from and to as parameters and no date window of the engine's own (dateField none). signedAmount is positive on the credit side, so a section row is the cash effect as the removed CashFlowCalculator shows it and the cash sections are the negated balance of cash accounts. Still open: the depreciation add-back (no field marks a depreciation account), the unclassified section, the negation of the cash sections and the difference row; see the proposal.",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "statement-cash-flow-statement"
+                },
+                "name": "Cash flow statement",
+                "slug": "statement-cash-flow-statement",
+                "app": "shillinq",
+                "description": "Cash flow of one administration between two dates by the indirect method: the result, the movements of balance accounts per cash flow section, and the change in cash. Counted with the rights of whoever renders the report.",
+                "parameters": [
+                    {
+                        "name": "administrationId",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "from",
+                        "type": "date",
+                        "required": true
+                    },
+                    {
+                        "name": "to",
+                        "type": "date",
+                        "required": true
+                    }
+                ],
+                "dataSource": {
+                    "register": "shillinq",
+                    "schema": "GLLine",
+                    "filters": {
+                        "administrationId": {
+                            "$param": "administrationId"
+                        },
+                        "countsInResult": true
+                    }
+                },
+                "dateField": "none",
+                "sections": [
+                    {
+                        "key": "result",
+                        "title": "Result",
+                        "type": "metric",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "transactionId.postingDate": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "to"
+                                }
+                            },
+                            "accountClass": "pnl"
+                        }
+                    },
+                    {
+                        "key": "operating",
+                        "title": "Cash flow from operating activities",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "transactionId.postingDate": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "to"
+                                }
+                            },
+                            "accountClass": "balance",
+                            "accountRef.cashFlowCategory": "working-capital"
+                        }
+                    },
+                    {
+                        "key": "investing",
+                        "title": "Cash flow from investing activities",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "transactionId.postingDate": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "to"
+                                }
+                            },
+                            "accountClass": "balance",
+                            "accountRef.cashFlowCategory": "fixed-assets"
+                        }
+                    },
+                    {
+                        "key": "financing",
+                        "title": "Cash flow from financing activities",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "transactionId.postingDate": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "to"
+                                }
+                            },
+                            "accountClass": "balance",
+                            "accountRef.cashFlowCategory": {
+                                "in": [
+                                    "financing",
+                                    "equity"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "key": "cashChange",
+                        "title": "Change in cash",
+                        "type": "metric",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "transactionId.postingDate": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "to"
+                                }
+                            },
+                            "accountClass": "balance",
+                            "accountRef.cashFlowCategory": "cash"
+                        }
+                    },
+                    {
+                        "key": "openingCash",
+                        "title": "Opening cash",
+                        "type": "metric",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "accountClass": "balance",
+                            "accountRef.cashFlowCategory": "cash",
+                            "transactionId.postingDate": {
+                                "lt": {
+                                    "$param": "from"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf"
+                ]
+            }
+        ]
+    }
+}
