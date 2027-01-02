@@ -92,6 +92,8 @@ Schema.org annotation: `schema:Event` (per shillinq config.yaml `rules.specs` �
 - **WHEN** destinationLocationId is provided
 - **THEN** validation MUST fail with message "Issue movement requires null destinationLocationId".
 
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveLocationRulesScenarioTest.php::testAReceiptWithASourceLocationIsRefused and ::testAnIssueWithADestinationLocationIsRefused (phpunit): the StockMove schema declares both create-time rules, a receipt with a source location and an issue with a destination location, with the spec's two messages; seen red with the receipt message changed. The refusal itself is OpenRegister's validator and is not run here
+
 ### REQ-SM-003: Stock move lifecycle SHALL be `draft → posted → cancelled` with immutability lock
 
 The system SHALL satisfy this requirement: Stock move lifecycle SHALL be `draft → posted → cancelled` with immutability lock.
@@ -107,6 +109,7 @@ The system SHALL satisfy this requirement: Stock move lifecycle SHALL be `draft 
   preserve immutability. Original move remains queryable.
 
 #### Scenario: Posted move rejects edits
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveLedgerGuardScenariosTest.php::testAPostedMoveRefusesAChangeOfQuantityOrUnitCost (phpunit): the immutability guard refuses a changed quantity or unitCost on a locked move; the HTTP 409 answer is produced by OpenRegister
 
 - **GIVEN** `StockMove` in `posted` state with `locked = true`
 - **WHEN** operator attempts to edit `quantity` or `unitCost`
@@ -206,6 +209,7 @@ GL lines reference the `StockMove` UUID via `subLedgerType: "inventory"`,
 `subLedgerRef: "<StockMove UUID>"` per T1 REQ-GL-009 pattern.
 
 #### Scenario: Issue move posts COGS GL entry
+@e2e exclude covered in part by tests/Unit/Service/CogsPosterServiceTest.php::testIssueMovePostsCogsDebitAndInventoryCreditOfTheSameAmount (phpunit): an issue of 10 at 25.00 posts a debit of 250.00 on 5100 and a credit of 250.00 on 1300, both with subLedgerType inventory. Not asserted as written: subLedgerRef is the driving valuation's id in the code, not the move's UUID
 
 - **GIVEN** StockMove SM-999 (issue, quantity=10, unitCost=25.00, movementType=issue)
 - **WHEN** transition to `posted`
@@ -227,6 +231,7 @@ The system SHALL satisfy this requirement: Audit trail with mandatory reason cod
   demo, theft, loss. Additional codes configurable per administration.
 
 #### Scenario: Reason code is mandatory on post
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveLedgerGuardScenariosTest.php::testADraftWithoutAMovementReasonCannotBePosted (phpunit): the post transition guard refuses a null or missing movementReason; the message text is produced by OpenRegister
 
 - **GIVEN** draft StockMove with `movementReason = null`
 - **WHEN** operator attempts to transition to `posted`
