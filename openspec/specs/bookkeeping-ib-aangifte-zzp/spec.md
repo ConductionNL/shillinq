@@ -454,7 +454,7 @@ The system MUST aggregate box-3 vermogen (bank/spaartegoeden, overige bezittinge
 
 #### Scenario: Box 3 with savings and investments
 
-@e2e exclude spec drift, found by reading the register and lib/: `taxableBasis` declares a description and the parameter source `IBTaxParameterYear.box3HeffingvrijVermogen` (asserted by tests/Unit/Service/IbAangifteZzpFragmentTest.php::testCalculationsAreParameterisedAndGuardSeamsExist) but no expression, and no code computes the box 3 basis, so the figures of this scenario are not calculated anywhere. Needs a story of its own
+@e2e exclude proven in part by tests/Unit/Register/IbAangifteCalculationsTest.php::testBox3BasisIsTheAssetsAboveTheTaxFreeEquity and ::testBox3BasisIsNeverNegative (phpunit): the register's `totalYieldBasis` and `taxableBasis` expressions over the seeded 2026 parameters. The return method choice, the tax liability and the aangifte summary are not part of this proof.
 
 - **GIVEN** ondernemer's 1 January 2026 balans shows:
   - Bank & spaartegoeden: EUR 28.000

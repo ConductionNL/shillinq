@@ -249,6 +249,32 @@ final class IbAangifteCalculationsTest extends TestCase {
 	}//end testGeneralTaxCreditPhasesOut()
 
 	/**
+	 * The box 3 basis of the scenario: EUR 69.000 of assets under the 2026 tax-free equity.
+	 *
+	 * @return void
+	 */
+	public function testBox3BasisIsTheAssetsAboveTheTaxFreeEquity(): void {
+		$object = ['taxReturnId' => 'r1', 'bankEnSavingsBalances' => 28000.0, 'otherAssets' => 41000.0, 'debts' => 0.0];
+
+		$yield = $this->calculate(schema: 'IBBox3Vermogen', name: 'totalYieldBasis', object: $object, year: 2026);
+		$basis = $this->calculate(schema: 'IBBox3Vermogen', name: 'taxableBasis', object: $object, year: 2026);
+
+		self::assertSame(69000.0, $yield);
+		self::assertEqualsWithDelta(69000.0 - (float) $this->parameters(year: 2026)['box3TaxExemptEquity'], $basis, 0.0001);
+	}//end testBox3BasisIsTheAssetsAboveTheTaxFreeEquity()
+
+	/**
+	 * Assets under the tax-free equity, or cancelled out by debts, give a basis of zero.
+	 *
+	 * @return void
+	 */
+	public function testBox3BasisIsNeverNegative(): void {
+		$object = ['taxReturnId' => 'r1', 'bankEnSavingsBalances' => 10000.0, 'otherAssets' => 0.0, 'debts' => 15000.0];
+
+		self::assertSame(0.0, $this->calculate(schema: 'IBBox3Vermogen', name: 'taxableBasis', object: $object, year: 2026));
+	}//end testBox3BasisIsNeverNegative()
+
+	/**
 	 * Below the threshold the credit is the maximum and far above it the credit is zero.
 	 *
 	 * @return void
