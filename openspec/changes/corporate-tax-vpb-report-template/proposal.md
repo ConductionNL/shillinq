@@ -32,4 +32,11 @@ Point 1 is settled on this branch: `GlLineResultStamps` already looks up each li
 
 ## Deliberate differences from the old output
 
-To be filled in as the template is built; each difference is named here before the PR opens.
+The templates are `corporate-tax-vpb-report` (one quarter, by `periodId`) and `corporate-tax-vpb-annual-report` (one fiscal year, by `fiscalYearId`). The four buckets are total sections with their own filters; net taxable income is the sum of the new `GLLine.taxableIncomeEffect` calculation, so no engine change was needed (open points 1 to 3 are settled this way). `TaxReportCalculatorTest`'s figures, recorded on a fixture, equal the templates' (`CorporateTaxVpbReportTemplateTest`). Differences:
+
+- **Administration and period filter.** The template selects `GLLine` on `administrationId` and `periodId` directly, not through the administration's transactions.
+- **Untagged count.** `untaggedCount` is gone: `taxTreatment` defaults to `normal`, so stored lines are never untagged.
+- **Account name, account type and treatment per account.** The per-account section gives the amount per account number only.
+- **Estimated liability.** The annual route's bracket arithmetic (19% up to 200,000, 25.8% above) is not in the templates; the engine has no bracket. It is a separate story if the report must show it.
+- **Routes.** `GET /api/tax-reports/{year}/{quarter}` and `GET /api/tax-reports/{year}` are removed, with their OpenAPI entries, Newman requests and performance budgets; callers render the templates through `POST /api/reports/generate`.
+- **Screen.** The manifest page `VpbReports` lists `QuarterlyTaxStatement` objects, which nothing stored, so it shows no engine figures yet; pointing it at the engine is the next step.

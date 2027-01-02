@@ -464,10 +464,6 @@
             "description": "POST /api/tax-payments/{id}/reconcile — reconcile a payment against the GL."
         },
         {
-            "name": "tax-report",
-            "description": "GET /api/tax-reports/{year}/{quarter} — quarterly Vpb statement. GET /api/tax-reports/{year} — annual Vpb summary."
-        },
-        {
             "name": "three-way-match",
             "description": "Three-way-match trigger endpoint."
         },
@@ -13800,111 +13796,6 @@
                         }
                     }
                 },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/tax-reports/{year}": {
-            "get": {
-                "operationId": "tax-report-annual",
-                "summary": "Return the annual Vpb summary rolling up Q1-Q4 (REQ-VPB-012)",
-                "description": "Return the annual Vpb summary rolling up Q1-Q4 (REQ-VPB-012). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "tax-report"
-                ],
-                "parameters": [
-                    {
-                        "name": "year",
-                        "in": "path",
-                        "required": true,
-                        "description": "Fiscal year (path).",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "administration_id",
-                        "in": "query",
-                        "required": false,
-                        "description": "The administration id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/tax-reports/{year}/{quarter}": {
-            "get": {
-                "operationId": "tax-report-quarter",
-                "summary": "Return the quarterly Vpb tax statement (REQ-VPB-009)",
-                "description": "Return the quarterly Vpb tax statement (REQ-VPB-009). Path parameters: - year (int) fiscal year (1900-2200). - quarter (int) quarter 1-4. Query parameter: - administration_id (required) administration scope (REQ-VPB-003). Returns HTTP 200 with the statement on success; HTTP 400 on a missing/invalid parameter; HTTP 500 (without a stack trace) on a GL fetch failure. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "tax-report"
-                ],
-                "parameters": [
-                    {
-                        "name": "year",
-                        "in": "path",
-                        "required": true,
-                        "description": "Fiscal year (path).",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "quarter",
-                        "in": "path",
-                        "required": true,
-                        "description": "Quarter (path).",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "administration_id",
-                        "in": "query",
-                        "required": false,
-                        "description": "The administration id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",
