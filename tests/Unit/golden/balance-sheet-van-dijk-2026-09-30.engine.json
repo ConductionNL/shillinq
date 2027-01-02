@@ -1,0 +1,83 @@
+{
+    "template": "statement-balance-sheet",
+    "parameters": {
+        "administrationId": "adm-van-dijk",
+        "asOf": "2026-09-30",
+        "yearStart": "2026-01-01"
+    },
+    "sections": [
+        {
+            "key": "assets",
+            "groups": [
+                {
+                    "key": "1100",
+                    "label": "Bank",
+                    "level": 1,
+                    "value": 174000
+                },
+                {
+                    "key": "Total",
+                    "label": "Total",
+                    "level": 0,
+                    "value": 174000
+                }
+            ]
+        },
+        {
+            "key": "liabilities",
+            "groups": [
+                {
+                    "key": "1600",
+                    "label": "Crediteuren",
+                    "level": 1,
+                    "value": 36000
+                },
+                {
+                    "key": "Total",
+                    "label": "Total",
+                    "level": 0,
+                    "value": 36000
+                }
+            ]
+        },
+        {
+            "key": "equity",
+            "groups": [
+                {
+                    "key": "0500",
+                    "label": "Eigen vermogen",
+                    "level": 1,
+                    "value": 90000
+                },
+                {
+                    "key": "Total",
+                    "label": "Total",
+                    "level": 0,
+                    "value": 90000
+                }
+            ]
+        },
+        {
+            "key": "unclassified",
+            "groups": []
+        },
+        {
+            "key": "result-earlier",
+            "groups": [
+                {
+                    "key": "Result of earlier years",
+                    "value": 0
+                }
+            ]
+        },
+        {
+            "key": "result-running",
+            "groups": [
+                {
+                    "key": "Result of the running fiscal year",
+                    "value": 48000
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,217 @@
+{
+    "x-shillinq-fragment": "reporting-balance-sheet-template",
+    "x-notes": "The balance sheet as a report template of OpenRegister's report engine (openspec/changes/balance-sheet-on-the-engine). Parameters: administrationId, asOf (the balance date) and yearStart (the first day of the fiscal year that asOf is in). Every section counts the ledger lines that count in the result up to asOf; a line carries accountClass, accountType, postingDate and signedAmount (credit positive). The assets section sets rollUp.sign -1 (openregister#21480), so assets read debit positive; liabilities and equity keep the credit-positive sign. A balance account whose type is none of these (an empty type included) is listed under the section unclassified, credit positive and without a roll-up: the old code placed such an account by the sign of its sum, which a section cannot do (design.md, deliberate differences). A section's postingDate filter replaces the data source's, so result-running repeats the asOf bound next to yearStart.",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "statement-balance-sheet"
+                },
+                "name": "Balance sheet",
+                "slug": "statement-balance-sheet",
+                "app": "shillinq",
+                "description": "The balance sheet of one administration at a balance date: assets, liabilities, equity, and the result of earlier years and of the running fiscal year.",
+                "parameters": [
+                    {
+                        "name": "administrationId",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "asOf",
+                        "type": "date",
+                        "required": true
+                    },
+                    {
+                        "name": "yearStart",
+                        "type": "date",
+                        "required": true
+                    }
+                ],
+                "dataSource": {
+                    "register": "shillinq",
+                    "schema": "GLLine",
+                    "filters": {
+                        "administrationId": {
+                            "$param": "administrationId"
+                        },
+                        "countsInResult": true,
+                        "postingDate": {
+                            "lte": {
+                                "$param": "asOf"
+                            }
+                        }
+                    }
+                },
+                "sections": [
+                    {
+                        "key": "assets",
+                        "title": "Assets",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "accountClass": "balance",
+                            "accountType": [
+                                "assets",
+                                "asset",
+                                "activa"
+                            ]
+                        },
+                        "rollUp": {
+                            "register": "shillinq",
+                            "schema": "Account",
+                            "key": "accountNumber",
+                            "parent": "parentAccountNumber",
+                            "label": "name",
+                            "sign": -1,
+                            "filters": {
+                                "administrationId": {
+                                    "$param": "administrationId"
+                                },
+                                "accountType": [
+                                    "assets",
+                                    "asset",
+                                    "activa"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "key": "liabilities",
+                        "title": "Liabilities",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "accountClass": "balance",
+                            "accountType": [
+                                "liabilities",
+                                "liability",
+                                "debts",
+                                "vreemd-vermogen"
+                            ]
+                        },
+                        "rollUp": {
+                            "register": "shillinq",
+                            "schema": "Account",
+                            "key": "accountNumber",
+                            "parent": "parentAccountNumber",
+                            "label": "name",
+                            "filters": {
+                                "administrationId": {
+                                    "$param": "administrationId"
+                                },
+                                "accountType": [
+                                    "liabilities",
+                                    "liability",
+                                    "debts",
+                                    "vreemd-vermogen"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "key": "equity",
+                        "title": "Equity",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "accountClass": "balance",
+                            "accountType": [
+                                "equity",
+                                "eigen-vermogen"
+                            ]
+                        },
+                        "rollUp": {
+                            "register": "shillinq",
+                            "schema": "Account",
+                            "key": "accountNumber",
+                            "parent": "parentAccountNumber",
+                            "label": "name",
+                            "filters": {
+                                "administrationId": {
+                                    "$param": "administrationId"
+                                },
+                                "accountType": [
+                                    "equity",
+                                    "eigen-vermogen"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "key": "unclassified",
+                        "title": "Unclassified",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "accountClass": "balance",
+                            "accountType": {
+                                "notIn": [
+                                    "assets",
+                                    "asset",
+                                    "activa",
+                                    "liabilities",
+                                    "liability",
+                                    "debts",
+                                    "vreemd-vermogen",
+                                    "equity",
+                                    "eigen-vermogen"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "key": "result-earlier",
+                        "title": "Result of earlier years",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "accountClass": "pnl",
+                            "postingDate": {
+                                "lt": {
+                                    "$param": "yearStart"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "key": "result-running",
+                        "title": "Result of the running fiscal year",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "signedAmount",
+                        "filters": {
+                            "accountClass": "pnl",
+                            "postingDate": {
+                                "gte": {
+                                    "$param": "yearStart"
+                                },
+                                "lte": {
+                                    "$param": "asOf"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
+            }
+        ]
+    }
+}

@@ -11755,41 +11755,408 @@
         {
             "id": "BalanceSheet",
             "route": "/financial-statements/balance-sheet",
-            "type": "index",
+            "type": "dashboard",
             "title": "Balance Sheet",
+            "_note": "balance-sheet-on-the-engine task 6: every figure is OpenRegister's render of the report template statement-balance-sheet (lib/Settings/register.d/reporting-balance-sheet-template.json), one table per section, counted with the reader's rights. Exports and schedules are the engine's. The stored BalanceSheet objects and their detail page leave with the old code in task 7.",
             "config": {
-                "register": "shillinq",
-                "schema": "BalanceSheet",
-                "columns": [
+                "description": "The balance sheet of one administration on a balance date, from the report engine.",
+                "widgets": [
                     {
-                        "key": "balanceDate",
-                        "label": "Balance Date",
-                        "sortable": true
+                        "id": "balance-parameters",
+                        "title": "Balance sheet",
+                        "type": "workspace-filter",
+                        "content": {
+                            "layout": "bar",
+                            "controls": [
+                                {
+                                    "label": "Administration",
+                                    "writes": "@workspace.administrationId",
+                                    "objectSource": {
+                                        "register": "shillinq",
+                                        "schema": "Administration",
+                                        "labelField": "name"
+                                    }
+                                },
+                                {
+                                    "label": "Balance date (YYYY-MM-DD)",
+                                    "style": "input",
+                                    "writes": "@workspace.asOf",
+                                    "submitLabel": "Show"
+                                },
+                                {
+                                    "label": "First day of the fiscal year (YYYY-MM-DD)",
+                                    "style": "input",
+                                    "writes": "@workspace.yearStart",
+                                    "submitLabel": "Show"
+                                }
+                            ]
+                        }
                     },
                     {
-                        "key": "reportId",
-                        "label": "Annual Report",
-                        "sortable": true
+                        "id": "balance-assets",
+                        "title": "Assets",
+                        "type": "object-table",
+                        "content": {
+                            "endpointSource": {
+                                "url": "/apps/openregister/api/reports/generate",
+                                "method": "POST",
+                                "params": {
+                                    "templateId": "statement-balance-sheet",
+                                    "format": "json",
+                                    "section": "assets",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
+                                    "parameters": {
+                                        "administrationId": "@workspace.administrationId",
+                                        "asOf": "@workspace.asOf",
+                                        "yearStart": "@workspace.yearStart"
+                                    }
+                                },
+                                "responsePath": "groups"
+                            },
+                            "emptyText": "No asset accounts carry a balance on this date.",
+                            "columns": [
+                                {
+                                    "key": "label",
+                                    "label": "Account"
+                                },
+                                {
+                                    "key": "value",
+                                    "label": "Amount (EUR)",
+                                    "formatter": "currency"
+                                }
+                            ],
+                            "rowRoute": "AccountLedgerLines",
+                            "rowIdField": "key"
+                        }
                     },
                     {
-                        "key": "status",
-                        "label": "Status",
-                        "sortable": true
+                        "id": "balance-liabilities",
+                        "title": "Liabilities",
+                        "type": "object-table",
+                        "content": {
+                            "endpointSource": {
+                                "url": "/apps/openregister/api/reports/generate",
+                                "method": "POST",
+                                "params": {
+                                    "templateId": "statement-balance-sheet",
+                                    "format": "json",
+                                    "section": "liabilities",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
+                                    "parameters": {
+                                        "administrationId": "@workspace.administrationId",
+                                        "asOf": "@workspace.asOf",
+                                        "yearStart": "@workspace.yearStart"
+                                    }
+                                },
+                                "responsePath": "groups"
+                            },
+                            "emptyText": "No liability accounts carry a balance on this date.",
+                            "columns": [
+                                {
+                                    "key": "label",
+                                    "label": "Account"
+                                },
+                                {
+                                    "key": "value",
+                                    "label": "Amount (EUR)",
+                                    "formatter": "currency"
+                                }
+                            ],
+                            "rowRoute": "AccountLedgerLines",
+                            "rowIdField": "key"
+                        }
                     },
                     {
-                        "key": "totalAssets",
-                        "label": "Total Assets",
-                        "sortable": true
+                        "id": "balance-equity",
+                        "title": "Equity",
+                        "type": "object-table",
+                        "content": {
+                            "endpointSource": {
+                                "url": "/apps/openregister/api/reports/generate",
+                                "method": "POST",
+                                "params": {
+                                    "templateId": "statement-balance-sheet",
+                                    "format": "json",
+                                    "section": "equity",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
+                                    "parameters": {
+                                        "administrationId": "@workspace.administrationId",
+                                        "asOf": "@workspace.asOf",
+                                        "yearStart": "@workspace.yearStart"
+                                    }
+                                },
+                                "responsePath": "groups"
+                            },
+                            "emptyText": "No equity accounts carry a balance on this date.",
+                            "columns": [
+                                {
+                                    "key": "label",
+                                    "label": "Account"
+                                },
+                                {
+                                    "key": "value",
+                                    "label": "Amount (EUR)",
+                                    "formatter": "currency"
+                                }
+                            ],
+                            "rowRoute": "AccountLedgerLines",
+                            "rowIdField": "key"
+                        }
+                    },
+                    {
+                        "id": "balance-unclassified",
+                        "title": "Unclassified",
+                        "type": "object-table",
+                        "content": {
+                            "endpointSource": {
+                                "url": "/apps/openregister/api/reports/generate",
+                                "method": "POST",
+                                "params": {
+                                    "templateId": "statement-balance-sheet",
+                                    "format": "json",
+                                    "section": "unclassified",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
+                                    "parameters": {
+                                        "administrationId": "@workspace.administrationId",
+                                        "asOf": "@workspace.asOf",
+                                        "yearStart": "@workspace.yearStart"
+                                    }
+                                },
+                                "responsePath": "groups"
+                            },
+                            "emptyText": "Every balance account has a type.",
+                            "columns": [
+                                {
+                                    "key": "label",
+                                    "label": "Account"
+                                },
+                                {
+                                    "key": "value",
+                                    "label": "Amount (EUR)",
+                                    "formatter": "currency"
+                                }
+                            ],
+                            "rowRoute": "AccountLedgerLines",
+                            "rowIdField": "key"
+                        }
+                    },
+                    {
+                        "id": "balance-result-earlier",
+                        "title": "Result of earlier years",
+                        "type": "object-table",
+                        "content": {
+                            "endpointSource": {
+                                "url": "/apps/openregister/api/reports/generate",
+                                "method": "POST",
+                                "params": {
+                                    "templateId": "statement-balance-sheet",
+                                    "format": "json",
+                                    "section": "result-earlier",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
+                                    "parameters": {
+                                        "administrationId": "@workspace.administrationId",
+                                        "asOf": "@workspace.asOf",
+                                        "yearStart": "@workspace.yearStart"
+                                    }
+                                },
+                                "responsePath": "groups"
+                            },
+                            "emptyText": "No result from earlier years.",
+                            "columns": [
+                                {
+                                    "key": "label",
+                                    "label": "Account"
+                                },
+                                {
+                                    "key": "value",
+                                    "label": "Amount (EUR)",
+                                    "formatter": "currency"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "id": "balance-result-running",
+                        "title": "Result of the running fiscal year",
+                        "type": "object-table",
+                        "content": {
+                            "endpointSource": {
+                                "url": "/apps/openregister/api/reports/generate",
+                                "method": "POST",
+                                "params": {
+                                    "templateId": "statement-balance-sheet",
+                                    "format": "json",
+                                    "section": "result-running",
+                                    "from": "@workspace.yearStart",
+                                    "to": "@workspace.asOf",
+                                    "parameters": {
+                                        "administrationId": "@workspace.administrationId",
+                                        "asOf": "@workspace.asOf",
+                                        "yearStart": "@workspace.yearStart"
+                                    }
+                                },
+                                "responsePath": "groups"
+                            },
+                            "emptyText": "No result in the running fiscal year.",
+                            "columns": [
+                                {
+                                    "key": "label",
+                                    "label": "Account"
+                                },
+                                {
+                                    "key": "value",
+                                    "label": "Amount (EUR)",
+                                    "formatter": "currency"
+                                }
+                            ]
+                        }
                     }
                 ],
-                "defaultSort": [
+                "layout": [
                     {
-                        "field": "balanceDate",
-                        "order": "desc"
+                        "id": 1,
+                        "widgetId": "balance-parameters",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 2,
+                        "showTitle": false
+                    },
+                    {
+                        "id": 2,
+                        "widgetId": "balance-assets",
+                        "gridX": 0,
+                        "gridY": 2,
+                        "gridWidth": 6,
+                        "gridHeight": 4
+                    },
+                    {
+                        "id": 3,
+                        "widgetId": "balance-liabilities",
+                        "gridX": 6,
+                        "gridY": 2,
+                        "gridWidth": 6,
+                        "gridHeight": 4
+                    },
+                    {
+                        "id": 4,
+                        "widgetId": "balance-equity",
+                        "gridX": 0,
+                        "gridY": 6,
+                        "gridWidth": 6,
+                        "gridHeight": 4
+                    },
+                    {
+                        "id": 5,
+                        "widgetId": "balance-unclassified",
+                        "gridX": 6,
+                        "gridY": 6,
+                        "gridWidth": 6,
+                        "gridHeight": 4
+                    },
+                    {
+                        "id": 6,
+                        "widgetId": "balance-result-earlier",
+                        "gridX": 0,
+                        "gridY": 10,
+                        "gridWidth": 6,
+                        "gridHeight": 4
+                    },
+                    {
+                        "id": 7,
+                        "widgetId": "balance-result-running",
+                        "gridX": 6,
+                        "gridY": 10,
+                        "gridWidth": 6,
+                        "gridHeight": 4
                     }
                 ],
-                "detailRoute": "BalanceSheetDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/balance-sheet"
+            }
+        },
+        {
+            "id": "AccountLedgerLines",
+            "route": "/ledger/account/:id",
+            "type": "dashboard",
+            "title": "Ledger lines of an account",
+            "_note": "balance-sheet-on-the-engine task 6 (REQ-RFS-003): a balance sheet row opens the posted ledger lines of its account, read as GLLine objects from OpenRegister with the reader's rights, so the drill-down needs no app endpoint. The row's key is the account number. A parent account of the roll-up lists only the lines booked on it directly.",
+            "config": {
+                "description": "The posted ledger lines booked on one account. Open a line to see its posting.",
+                "headerActions": [
+                    {
+                        "id": "account-ledger-lines-balance-sheet",
+                        "label": "Balance sheet",
+                        "type": "open-page",
+                        "target": "BalanceSheet",
+                        "icon": "ArrowLeft"
+                    }
+                ],
+                "widgets": [
+                    {
+                        "id": "account-ledger-lines",
+                        "type": "object-table",
+                        "title": "Ledger lines",
+                        "content": {
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "GLLine",
+                                "filter": {
+                                    "accountNumber": "@route.id",
+                                    "countsInResult": true
+                                }
+                            },
+                            "emptyText": "No lines are posted on this account.",
+                            "columns": [
+                                {
+                                    "key": "postingDate",
+                                    "label": "Date"
+                                },
+                                {
+                                    "key": "accountNumber",
+                                    "label": "Account"
+                                },
+                                {
+                                    "key": "description",
+                                    "label": "Description"
+                                },
+                                {
+                                    "key": "side",
+                                    "label": "D/C"
+                                },
+                                {
+                                    "key": "amount",
+                                    "label": "Amount (EUR)",
+                                    "formatter": "currency",
+                                    "formatterOptions": {
+                                        "currency": "EUR",
+                                        "decimals": 2
+                                    }
+                                },
+                                {
+                                    "key": "periodId",
+                                    "label": "Period"
+                                }
+                            ],
+                            "rowRoute": "GeneralLedgerDetail",
+                            "rowIdField": "transactionId"
+                        }
+                    }
+                ],
+                "layout": [
+                    {
+                        "id": "1",
+                        "widgetId": "account-ledger-lines",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 8
+                    }
+                ]
             }
         },
         {

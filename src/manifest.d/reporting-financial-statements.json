@@ -560,7 +560,7 @@
       "id": "ledger-lines-balance-sheet",
       "label": "Balance sheet",
       "type": "open-page",
-      "target": "FinancialStatementBalanceSheet",
+      "target": "BalanceSheet",
       "icon": "ArrowLeft"
      }
     ],

@@ -297,6 +297,7 @@ class GlLineResultStampsTest extends TestCase {
 		$this->assertSame(['pnl', true], [$lines['l1']['accountClass'], $lines['l1']['countsInResult']]);
 		$this->assertSame(['pnl', true], [$lines['l3']['accountClass'], $lines['l3']['countsInResult']]);
 		$this->assertSame(['balance', true], [$lines['l4']['accountClass'], $lines['l4']['countsInResult']]);
+		$this->assertSame(['revenue', 'assets'], [$lines['l1']['accountType'], $lines['l4']['accountType']]);
 		foreach (['l1', 'l2', 'l3', 'l4', 'l5'] as $id) {
 			$this->assertSame([], RegisterSchema::errors('GLLine', $lines[$id]), $id);
 		}
