@@ -102,24 +102,24 @@ final class ReorderPointCalculationTest extends TestCase {
 	}//end testMissingDailyUsageDefaultsToTheConservativeEstimate()
 
 	/**
-	 * With a daily usage the lead time and the safety days are multiplied by it.
+	 * With a daily usage the minimum level, the lead time and the safety days all count.
 	 *
-	 * The scenario asks for at least minimumLevel + leadTimeDays x usage (70 for 20, 5 and 10); the
-	 * declared formula leaves the minimum level out and gives 60. This asserts what is declared.
+	 * The scenario asks for at least minimumLevel + leadTimeDays x usage: 70 for 20, 5 and 10.
 	 *
 	 * @spec openspec/specs/inventory-reorder-automation/spec.md#scenario-lead-time-is-factored-into-reorder-point
 	 *
 	 * @return void
 	 */
-	public function testTheDeclaredReorderPointForADailyUsageLeavesTheMinimumLevelOut(): void {
+	public function testTheReorderPointForADailyUsageIncludesTheMinimumLevel(): void {
 		$rule = ['minimumLevel' => 20, 'leadTimeDays' => 5, 'expectedDailyUsage' => 10];
 
-		$this->assertEqualsWithDelta(60.0, $this->reorderPoint($rule), 0.001);
+		$this->assertGreaterThanOrEqual(70.0, $this->reorderPoint($rule));
+		$this->assertEqualsWithDelta(80.0, $this->reorderPoint($rule), 0.001, '20 minimum + 50 lead time + 10 of one safety day');
 		$this->assertEqualsWithDelta(
-			80.0,
+			100.0,
 			$this->reorderPoint($rule + ['safetyStockDays' => 3]),
 			0.001,
-			'three safety days at 10 a day add 30 on top of the 50 of lead time'
+			'three safety days at 10 a day add 30 on top of the 20 minimum and the 50 of lead time'
 		);
-	}//end testTheDeclaredReorderPointForADailyUsageLeavesTheMinimumLevelOut()
+	}//end testTheReorderPointForADailyUsageIncludesTheMinimumLevel()
 }//end class
