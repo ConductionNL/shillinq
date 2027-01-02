@@ -788,4 +788,35 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertEqualsWithDelta(144000.0, array_sum($figures['maturityAnalysis']), 1.0);
 
 	}//end testEveryAssetClassCarriesItsOwnWeightedAverageIbr()
+
+	/**
+	 * The narrative counts the leases in force, not the terminated ones read for the disposals.
+	 *
+	 * @return void
+	 */
+	public function testTheNarrativeCountsOnlyLeasesInForce(): void {
+		$base = [
+			'assetClass' => 'vehicle',
+			'classification' => 'IFRS16-capitalised',
+			'commencementDate' => '2023-03-01',
+			'nonCancellableTermMonths' => 24,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 1000.0,
+			'ibrPercent' => 4.0,
+			'administrationId' => 'adm-1',
+			'extensionOptions' => [],
+		];
+		$leases = [
+			array_merge($base, ['status' => 'active']),
+			array_merge($base, ['status' => 'terminated', 'terminationDate' => '2024-03-01']),
+			array_merge($base, ['status' => 'terminated', 'terminationDate' => '2024-05-01']),
+		];
+
+		$table = $this->buildService($leases)->generateForPeriod('adm-1', '2024');
+
+		self::assertStringContainsString('1 lease(s) were active or modified', $table['qualitativeNarrative']);
+		self::assertGreaterThan(0.0, $table['totalRouDisposalsInPeriod']);
+
+	}//end testTheNarrativeCountsOnlyLeasesInForce()
 }//end class

@@ -780,4 +780,88 @@ final class GoodsReceiptNoteServiceTest extends TestCase {
 
 	}//end testQualityCheckPassesAReceivedGrn()
 
+	/**
+	 * Scenario: a note and its received lines are created in one request.
+	 *
+	 * @return void
+	 */
+	public function testCreateGrnWithLinesStoresTheNoteAndEveryReceivedLine(): void {
+		$saved = [];
+		$service = $this->buildService(data: $this->lineFixture(), saved: $saved, userId: 'warehouse-01', accessibleAdministrations: ['adm-1']);
+
+		$result = $service->createGRNWithLines(
+			administrationId: 'adm-1',
+			payload: [
+				'poIds' => ['po-1'],
+				'carrier' => 'PostNL',
+				'lines' => [
+					['poLineId' => 'poline-1', 'quantityReceived' => 4.0, 'quantityAccepted' => 3.0, 'quantityRejected' => 1.0, 'rejectionReason' => 'dented'],
+					['poLineId' => 'poline-1', 'quantityReceived' => 0],
+				],
+			]
+		);
+
+		self::assertNotSame('', (string)$result['id']);
+		self::assertCount(1, $result['lines'], 'the line with nothing received is not stored');
+		self::assertSame($result['id'], $result['lines'][0]['grnId']);
+		self::assertSame(3.0, $result['lines'][0]['quantityAccepted']);
+		$schemas = array_column($saved, 'schema');
+		self::assertSame(1, count(array_keys($schemas, 'GoodsReceiptNote', true)));
+		self::assertSame(1, count(array_keys($schemas, 'GoodsReceiptLine', true)));
+
+	}//end testCreateGrnWithLinesStoresTheNoteAndEveryReceivedLine()
+
+	/**
+	 * Scenario: one failing line stores nothing and is named by its row.
+	 *
+	 * @return void
+	 */
+	public function testCreateGrnWithLinesStoresNothingWhenALineIsRefused(): void {
+		$saved = [];
+		$service = $this->buildService(data: $this->lineFixture(), saved: $saved, userId: 'warehouse-01', accessibleAdministrations: ['adm-1']);
+
+		try {
+			$service->createGRNWithLines(
+				administrationId: 'adm-1',
+				payload: [
+					'poIds' => ['po-1'],
+					'lines' => [
+						['poLineId' => 'poline-1', 'quantityReceived' => 2.0],
+						['poLineId' => 'poline-1', 'quantityReceived' => 2.0, 'quantityAccepted' => 2.0, 'quantityRejected' => 1.0],
+					],
+				]
+			);
+			self::fail('the second line exceeds what was received');
+		} catch (\RuntimeException $refusal) {
+			self::assertStringStartsWith('Line 2: ', $refusal->getMessage());
+			self::assertStringContainsString('may not exceed', $refusal->getMessage());
+		}
+
+		self::assertSame([], $saved, 'no note and no line is stored');
+
+	}//end testCreateGrnWithLinesStoresNothingWhenALineIsRefused()
+
+	/**
+	 * A line on a purchase order line of another order is refused before the note is stored.
+	 *
+	 * @return void
+	 */
+	public function testCreateGrnWithLinesRefusesALineOfAnotherPurchaseOrder(): void {
+		$saved = [];
+		$data = $this->lineFixture();
+		$data['PurchaseOrderLine'][] = ['id' => 'poline-9', 'poId' => 'po-9', 'administrationId' => 'adm-1'];
+		$service = $this->buildService(data: $data, saved: $saved, userId: 'warehouse-01', accessibleAdministrations: ['adm-1']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Line 1: Purchase order line does not belong to this GRN');
+		try {
+			$service->createGRNWithLines(
+				administrationId: 'adm-1',
+				payload: ['poIds' => ['po-1'], 'lines' => [['poLineId' => 'poline-9', 'quantityReceived' => 1.0]]]
+			);
+		} finally {
+			self::assertSame([], $saved);
+		}
+
+	}//end testCreateGrnWithLinesRefusesALineOfAnotherPurchaseOrder()
 }//end class
