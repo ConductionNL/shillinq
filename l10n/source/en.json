@@ -973,6 +973,7 @@
         "Depreciation Method": "Depreciation Method",
         "Depreciation Period (Years)": "Depreciation Period (Years)",
         "Depreciation for Year (Cents)": "Depreciation for Year (Cents)",
+        "description": "description",
         "Description": "Description",
         "Description (e.g. Hosting {month} {year})": "Description (e.g. Hosting {month} {year})",
         "Destination VAT Rate": "Destination VAT Rate",

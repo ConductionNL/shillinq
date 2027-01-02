@@ -5160,6 +5160,7 @@ OC.L10N.register(
         "Depreciation Method": "Afschrijvingsmethode",
         "Depreciation Period (Years)": "Afschrijvingstermijn Jaar",
         "Depreciation for Year (Cents)": "Afschrijving Jaar Cents",
+        "description": "omschrijving",
         "Description": "Omschrijving",
         "Description (e.g. Hosting {month} {year})": "Omschrijving (bijv. Hosting {month} {year})",
         "Destination VAT Rate": "BTW-tarief bestemmingsland",
