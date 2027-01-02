@@ -13528,7 +13528,10 @@ OC.L10N.register(
         "No filing deadline set": "Geen aangiftedeadline ingesteld",
         "categories finalized": "categorieën definitief",
         "estimated annual income tax": "geschatte inkomstenbelasting per jaar",
-        "No tax summaries yet.": "Nog geen belastingoverzichten."
+        "No tax summaries yet.": "Nog geen belastingoverzichten.",
+        "Place an order": "Bestelling plaatsen",
+        "Order number": "Ordernummer",
+        "Your purchase number": "Uw inkoopnummer"
     },
     "nplurals=2; plural=(n != 1);"
 )

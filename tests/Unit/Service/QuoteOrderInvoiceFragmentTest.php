@@ -175,6 +175,7 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 			['Quote', 'send', $prefix . 'canSendQuote'],
 			['Quote', 'accept', $prefix . 'canAcceptQuote'],
 			['SalesOrder', 'confirm', $prefix . 'canConfirmOrder'],
+			['SalesOrder', 'confirmRequest', $prefix . 'canConfirmOrder'],
 			['Delivery', 'confirm', $prefix . 'canConfirmDelivery'],
 			['Invoice', 'issue', $prefix . 'canIssueInvoice'],
 			['CreditNote', 'issue', $prefix . 'canIssueCreditNote'],
@@ -186,6 +187,62 @@ final class QuoteOrderInvoiceFragmentTest extends TestCase {
 		}
 
 	}//end testLifecycleTransitionsReferenceGuard()
+
+	/**
+	 * A portal order arrives as `requested`, and only a person moves it on: to
+	 * confirmed behind the credit check, or to cancelled. No other transition
+	 * leaves or enters `requested`, so nothing but the portal endpoint creates one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-sales-order/specs/portal-sales-order/spec.md#requirement-a-person-confirms-or-declines-a-requested-order-req-pso-002
+	 */
+	public function testARequestedOrderIsConfirmedOrDeclinedByAPerson(): void {
+		$order     = $this->fragment()['components']['schemas']['SalesOrder'];
+		$lifecycle = $order['x-openregister-lifecycle'];
+
+		self::assertContains('requested', $order['properties']['status']['enum']);
+		self::assertArrayHasKey('requested', $lifecycle['states']);
+		self::assertSame('draft', $lifecycle['initialState'], 'a back-office order still starts as draft');
+
+		$touching = [];
+		foreach ($lifecycle['transitions'] as $name => $transition) {
+			if (in_array('requested', [$transition['from'], $transition['to']], true) === true) {
+				$touching[$name] = [$transition['from'], $transition['to']];
+			}
+		}
+
+		self::assertSame(
+			['confirmRequest' => ['requested', 'confirmed'], 'declineRequest' => ['requested', 'cancelled']],
+			$touching
+		);
+
+	}//end testARequestedOrderIsConfirmedOrDeclinedByAPerson()
+
+	/**
+	 * The portal-sales-order fragment adds where an order came from and the
+	 * client's purchase number, and moves SalesOrder past the version the
+	 * lifecycle fragment sets, so an upgrade imports the new state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-sales-order/specs/portal-sales-order/spec.md#requirement-a-client-administrators-portal-order-is-stored-as-a-requested-sales-order-req-pso-001
+	 */
+	public function testAPortalOrderKnowsItsOriginAndPurchaseNumber(): void {
+		$path     = __DIR__ . '/../../../lib/Settings/register.d/portal-sales-order.json';
+		$fragment = json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+		$order    = $fragment['components']['schemas']['SalesOrder'];
+
+		self::assertSame(['backoffice', 'portal'], $order['properties']['origin']['enum']);
+		self::assertSame('backoffice', $order['properties']['origin']['default']);
+		self::assertSame('string', $order['properties']['purchaseNumber']['type']);
+		self::assertTrue(
+			version_compare($order['version'], $this->fragment()['components']['schemas']['SalesOrder']['version'], '>'),
+			'portal-sales-order must move SalesOrder past the lifecycle fragment\'s version'
+		);
+		self::assertGreaterThan(0, strcmp('portal-sales-order.json', 'bookkeeping-quote-order-invoice.json'), 'must sort after it to win the merge');
+
+	}//end testAPortalOrderKnowsItsOriginAndPurchaseNumber()
 
 	/**
 	 * A customer/contact is a Nextcloud entity referenced by FK — the fragment
