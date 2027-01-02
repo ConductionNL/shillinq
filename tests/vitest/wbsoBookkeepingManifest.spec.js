@@ -141,9 +141,10 @@ describe('WbsoDocuments page', () => {
 		})
 	})
 
-	it('offers Filed from as a one-bound date sent as filedFrom', () => {
+	it('offers the Filed date range as filedFrom and filedTo', () => {
 		expect(documents.config.sourceConfig.searchFields.filedDate).toEqual({
 			from: { param: 'filedFrom' },
+			to: { param: 'filedTo' },
 		})
 		expect(documents.config.sidebar.fields.filedDate.inputControl).toBe(
 			'date-range',

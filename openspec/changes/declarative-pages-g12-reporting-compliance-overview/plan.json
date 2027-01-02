@@ -1,0 +1,12 @@
+{
+    "change": "declarative-pages-g12-reporting-compliance-overview",
+    "repo": "ConductionNL/shillinq",
+    "tracking_issue": 5506,
+    "feature_branch": "feature/5506/declarative-pages-g12-reporting-compliance-overview",
+    "tasks": [
+        { "id": 1, "title": "Bump @conduction/nextcloud-vue to a release carrying nextcloud-vue#3767 and #3777", "status": "done" },
+        { "id": 2, "title": "Declare ReportingComplianceOverview as a dashboard/cluster page with stats widgets and link cards", "status": "todo" },
+        { "id": 3, "title": "Delete ReportingComplianceOverview, its unused CSS and specs", "status": "todo" },
+        { "id": 4, "title": "OpenSpec change and tests for both scenarios", "status": "todo" }
+    ]
+}

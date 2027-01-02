@@ -64,7 +64,7 @@ total — a wrong number that looks like a real one, which is worse than the
 cross-administration read it is meant to close.
 
 #### Scenario: Each scoped view can still return rows
-@e2e exclude covered by tests/Unit/Service/SpendAnalyticsServiceTest.php::testScopedViewsStillReturnRowsAndRealTotals (phpunit): the precondition, a register whose backfill is proven complete, cannot be set up in the e2e environment (see the reason further down)
+@e2e exclude covered by tests/Unit/Service/SpendReportEngineTest.php::testGlViewsReadTheirOwnSection (phpunit): the precondition, a register whose backfill is proven complete, cannot be set up in the e2e environment (see the reason further down)
 
 - **GIVEN** a backfilled register with GL activity in administration `adm-A`
 - **WHEN** an `adm-A` member opens the category, cost-centre and period views
@@ -88,10 +88,10 @@ already been proven complete, and the completeness gate (REQ-GLS-003) is shut
 on every environment available to the suite — while it is shut the views raise
 by design, so a Playwright assertion there would be measuring the gate, not the
 scoping. Both scenarios are enforced instead by
-`tests/Unit/Service/SpendAnalyticsServiceTest.php`
-(`testGlBackedViewsExcludeOtherAdministrations` for the negative control,
-`testScopedViewsStillReturnRowsAndRealTotals` for the positive one), each proven
-to fail with the guard removed.
+`tests/Unit/Service/SpendReportEngineTest.php`
+(`testAdministrationIsBoundIntoEverySection` for the negative control,
+`testGlViewsReadTheirOwnSection` for the positive one). The sums themselves are
+computed by the report engine from the spend-analytics template, not by this app.
 
 ⚠️ This reason was REWRITTEN. It previously read "`/api/analytics/spend` has NO
 frontend consumer", which was true when written and became FALSE the moment

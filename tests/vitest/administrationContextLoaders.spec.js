@@ -16,7 +16,6 @@ import BBVComplianceDashboard from '../../src/components/Dashboard/BBVCompliance
 import GoodsReceiptNoteForm from '../../src/components/goods-receipt-note/GoodsReceiptNoteForm.vue'
 import PurchaseOrderForm from '../../src/components/purchase-order/PurchaseOrderForm.vue'
 import GeneratedReportsIndex from '../../src/components/reporting/GeneratedReportsIndex.vue'
-import ReportingComplianceOverview from '../../src/components/reporting/ReportingComplianceOverview.vue'
 import BudgetScenarioComparison from '../../src/views/BudgetScenarioComparison.vue'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
@@ -125,31 +124,31 @@ describe.each([
 	})
 })
 
-describe('ReportingComplianceOverview loadAdministrationContext()', () => {
+describe('GeneratedReportsIndex loadAdministrationContext() for the Generate dialog', () => {
 	it('builds the options and takes the active administration', async () => {
 		answerWith(async () => ({ data: CONTEXT }))
-		const ctx = vm(ReportingComplianceOverview, {
+		const ctx = vm(GeneratedReportsIndex, {
 			activeAdministrationId: 'old',
 		})
 		await ctx.loadAdministrationContext()
-		expect([ctx.administrationOptions, ctx.activeAdministrationId]).toEqual([
-			OPTIONS,
-			'a-2',
-		])
+		expect([
+			ctx.generateAdministrationOptions,
+			ctx.activeAdministrationId,
+		]).toEqual([OPTIONS, 'a-2'])
 	})
 
 	it('empties the options on a failed read', async () => {
 		answerWith(async () => {
 			throw new Error('down')
 		})
-		const ctx = vm(ReportingComplianceOverview, {
+		const ctx = vm(GeneratedReportsIndex, {
 			activeAdministrationId: 'old',
 		})
 		await ctx.loadAdministrationContext()
-		expect([ctx.administrationOptions, ctx.activeAdministrationId]).toEqual([
-			[],
-			'old',
-		])
+		expect([
+			ctx.generateAdministrationOptions,
+			ctx.activeAdministrationId,
+		]).toEqual([[], 'old'])
 	})
 })
 

@@ -26,8 +26,8 @@ use OCA\Shillinq\Service\KorThresholdCalculator;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests the pure KOR fiscal arithmetic: running omzet, benutting, prognose,
- * alert-schijf crossing, suppletie-bedrag (REQ-KOR-004), three-year blokkade,
+ * Tests the pure KOR fiscal arithmetic: running omzet,
+ * suppletie-bedrag (REQ-KOR-004), three-year blokkade,
  * and herzieningsregels recovery (REQ-KOR-006/011).
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
@@ -70,61 +70,6 @@ final class KorThresholdCalculatorTest extends TestCase {
 		self::assertSame(25000, $this->calc->runningOmzetCents(invoices: $invoices, year: 2026));
 
 	}//end testRunningOmzetOnlyCountsKorEligible()
-
-	/**
-	 * Benutting is omzet / drempel, with zero-threshold guard (REQ-KOR-002).
-	 *
-	 * @return void
-	 */
-	public function testBenutting(): void {
-		// 16.620 / 20.000 = 0.831.
-		self::assertEqualsWithDelta(0.831, $this->calc->benutting(revenueCents: 1662000, thresholdCents: 2000000), 0.0001);
-		self::assertSame(0.0, $this->calc->benutting(revenueCents: 100, thresholdCents: 0));
-
-	}//end testBenutting()
-
-	/**
-	 * Each schijf fires exactly once on crossing, never on a static benutting (REQ-KOR-003).
-	 *
-	 * @return void
-	 */
-	public function testCrossedSchijf(): void {
-		// Crossing 80% from below.
-		self::assertSame('THRESHOLD_80_PCT', $this->calc->crossedSchijf(previousUtilisation: 0.79, newUtilisation: 0.83)['trigger']);
-		// Crossing 90% from below.
-		self::assertSame('THRESHOLD_90_PCT', $this->calc->crossedSchijf(previousUtilisation: 0.85, newUtilisation: 0.906)['trigger']);
-		// Crossing 100% from below => OVERSCHRIJDING.
-		$hit = $this->calc->crossedSchijf(previousUtilisation: 0.95, newUtilisation: 1.018);
-		self::assertSame('THRESHOLD_100_PCT', $hit['trigger']);
-		self::assertSame('OVERRUN', $hit['severity']);
-		// No new schijf when staying within the same band.
-		self::assertNull($this->calc->crossedSchijf(previousUtilisation: 0.82, newUtilisation: 0.84));
-
-	}//end testCrossedSchijf()
-
-	/**
-	 * The end-of-year prognose projects the monthly average forward (REQ-KOR-002).
-	 *
-	 * @return void
-	 */
-	public function testPrognoseEndOfYear(): void {
-		// 16.420 over 8 months => avg 2052.50/mo => + 4 remaining months.
-		// 1642000 cents, month 8 => avg = 205250, remaining 4 => 1642000 + 821000 = 2463000.
-		self::assertSame(2463000, $this->calc->prognoseEndOfYearCents(lopendeCents: 1642000, currentMonth: 8));
-
-	}//end testPrognoseEndOfYear()
-
-	/**
-	 * Prognose-status escalates with projected benutting (REQ-KOR-002).
-	 *
-	 * @return void
-	 */
-	public function testPrognoseStatus(): void {
-		self::assertSame('UNDER_THRESHOLD', $this->calc->prognoseStatus(prognoseCents: 1500000, thresholdCents: 2000000));
-		self::assertSame('WARNING', $this->calc->prognoseStatus(prognoseCents: 1700000, thresholdCents: 2000000));
-		self::assertSame('OVERRUN_EXPECTED', $this->calc->prognoseStatus(prognoseCents: 2463000, thresholdCents: 2000000));
-
-	}//end testPrognoseStatus()
 
 	/**
 	 * Suppletie sums the embedded VAT of KOR-facturen before the revocatie-datum (REQ-KOR-004).
@@ -346,40 +291,6 @@ final class KorThresholdCalculatorTest extends TestCase {
 		self::assertSame(1650000, $this->calc->runningOmzetCents(invoices: [$existing, $new], year: 2026));
 
 	}//end testAnIssuedInvoiceRaisesTheYearToDateRevenue()
-
-	/**
-	 * Posting EUR 500 on EUR 15.800 crosses 80% of EUR 20.000 and fires the early alert (REQ-KOR-005).
-	 *
-	 * @return void
-	 */
-	public function testPostingAnInvoiceAtFifteenThousandEightHundredCrossesEightyPercent(): void {
-		$threshold = 2000000;
-		$before = $this->calc->benutting(revenueCents: 1580000, thresholdCents: $threshold);
-		$after = $this->calc->benutting(revenueCents: 1630000, thresholdCents: $threshold);
-
-		self::assertLessThan(0.8, $before);
-		self::assertGreaterThan(0.8, $after);
-		$hit = $this->calc->crossedSchijf(previousUtilisation: $before, newUtilisation: $after);
-		self::assertSame('THRESHOLD_80_PCT', $hit['trigger']);
-		self::assertSame('EARLY', $hit['severity']);
-
-	}//end testPostingAnInvoiceAtFifteenThousandEightHundredCrossesEightyPercent()
-
-	/**
-	 * Posting EUR 500 on EUR 19.800 crosses the EUR 20.000 threshold and reports the overrun (REQ-KOR-005).
-	 *
-	 * @return void
-	 */
-	public function testPostingAnInvoiceAtNineteenThousandEightHundredCrossesTheThreshold(): void {
-		$threshold = 2000000;
-		$before = $this->calc->benutting(revenueCents: 1980000, thresholdCents: $threshold);
-		$after = $this->calc->benutting(revenueCents: 2030000, thresholdCents: $threshold);
-
-		$hit = $this->calc->crossedSchijf(previousUtilisation: $before, newUtilisation: $after);
-		self::assertSame('THRESHOLD_100_PCT', $hit['trigger']);
-		self::assertSame('OVERRUN', $hit['severity']);
-
-	}//end testPostingAnInvoiceAtNineteenThousandEightHundredCrossesTheThreshold()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

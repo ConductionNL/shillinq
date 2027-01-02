@@ -54,14 +54,16 @@ final class InvoiceUblFile {
 	/**
 	 * Constructor.
 	 *
-	 * @param ArInvoiceUblMapper      $ublMapper Renders the invoice as UBL.
-	 * @param ContainerInterface|null $container Hands out OpenRegister's file service.
-	 * @param LoggerInterface|null    $logger    A file that could not be stored.
+	 * @param ArInvoiceUblMapper      $ublMapper  Renders the invoice as UBL.
+	 * @param ContainerInterface|null $container  Hands out OpenRegister's file service.
+	 * @param LoggerInterface|null    $logger     A file that could not be stored.
+	 * @param InvoiceXmlProfile|null  $xmlProfile Picks UBL or Factur-X CII; without it the file is UBL.
 	 */
 	public function __construct(
 		private readonly ArInvoiceUblMapper $ublMapper,
 		private readonly ?ContainerInterface $container=null,
 		private readonly ?LoggerInterface $logger=null,
+		private readonly ?InvoiceXmlProfile $xmlProfile=null,
 	) {
 	}//end __construct()
 
@@ -93,19 +95,25 @@ final class InvoiceUblFile {
 	}//end fileNameOf()
 
 	/**
-	 * The invoice as a UBL 2.1 document. The mapper renders issued invoices;
+	 * The invoice as an XML document: NLCIUS UBL 2.1, or Factur-X EN 16931 CII
+	 * when the profile setting says so. The mappers render issued invoices;
 	 * an overdue, disputed or paid invoice is an issued one later in its life,
 	 * so its document is made as issued.
 	 *
 	 * @param array<string, mixed> $invoice The ARInvoice.
 	 *
-	 * @return string The UBL XML.
+	 * @return string The invoice XML.
 	 *
 	 * @spec openspec/changes/sales-invoice-ubl-file/specs/portal-contribution/spec.md#requirement-a-sent-sales-invoice-carries-its-ubl-file
+	 * @spec openspec/changes/facturx-cii-invoice-output/specs/bookkeeping-einvoicing-ubl-peppol/spec.md
 	 */
 	public function xmlOf(array $invoice): string {
 		$asIssued = $invoice;
 		$asIssued['lifecycleState'] = ArInvoiceUblMapper::REQUIRED_LIFECYCLE_STATE;
+
+		if ($this->xmlProfile !== null) {
+			return $this->xmlProfile->render(arInvoice: $asIssued);
+		}
 
 		return $this->ublMapper->toNlciusXml(arInvoice: $asIssued);
 	}//end xmlOf()
