@@ -29,7 +29,8 @@ namespace OCA\Shillinq\Service;
  *
  * Turnover is the credit cell minus the debit cell of the `ledgerByClass` row
  * `revenue`, costs the debit cell minus the credit cell of the row `expenses`,
- * margin turnover minus costs. Cash in is the `debit` group of `cashMovements`,
+ * margin turnover minus costs, margin % the margin over turnover (none without
+ * turnover). Cash in is the `debit` group of `cashMovements`,
  * cash out its `credit` group. Amounts are rounded once, to cents.
  *
  * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
@@ -41,7 +42,7 @@ class FinancialDashboardTemplateFigures {
 	 *
 	 * @param array<string, mixed> $render The engine's json render of the template for one period.
 	 *
-	 * @return array{revenue: float, costs: float, margin: float, cashIn: float, cashOut: float, cashNet: float}
+	 * @return array{revenue: float, costs: float, margin: float, marginPct: float|null, cashIn: float, cashOut: float, cashNet: float}
 	 *
 	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
 	 */
@@ -62,13 +63,20 @@ class FinancialDashboardTemplateFigures {
 		$cashIn = round(($cash['debit'] ?? 0.0), 2);
 		$cashOut = round(($cash['credit'] ?? 0.0), 2);
 
+		$margin = round(($revenue - $costs), 2);
+		$marginPct = null;
+		if ($revenue > 0) {
+			$marginPct = round((($margin / $revenue) * 100), 2);
+		}
+
 		return [
-			'revenue' => $revenue,
-			'costs'   => $costs,
-			'margin'  => round(($revenue - $costs), 2),
-			'cashIn'  => $cashIn,
-			'cashOut' => $cashOut,
-			'cashNet' => round(($cashIn - $cashOut), 2),
+			'revenue'   => $revenue,
+			'costs'     => $costs,
+			'margin'    => $margin,
+			'marginPct' => $marginPct,
+			'cashIn'    => $cashIn,
+			'cashOut'   => $cashOut,
+			'cashNet'   => round(($cashIn - $cashOut), 2),
 		];
 	}//end figures()
 
@@ -82,7 +90,7 @@ class FinancialDashboardTemplateFigures {
 	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
 	 */
 	public function series(array $renders): array {
-		$series = ['months' => [], 'revenue' => [], 'costs' => [], 'margin' => [], 'cashIn' => [], 'cashOut' => [], 'cashNet' => []];
+		$series = ['months' => [], 'revenue' => [], 'costs' => [], 'margin' => [], 'marginPct' => [], 'cashIn' => [], 'cashOut' => [], 'cashNet' => []];
 		foreach ($renders as $month => $render) {
 			$series['months'][] = (string)$month;
 			foreach ($this->figures(render: $render) as $key => $value) {

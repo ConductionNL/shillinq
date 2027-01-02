@@ -88,29 +88,46 @@ class FinancialDashboardTemplateRender {
 	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
 	 */
 	public function series(string $from, string $to): array {
+		return $this->seriesForMonths(months: array_keys(self::months(from: $from, to: $to)));
+	}//end series()
+
+	/**
+	 * The monthly series for the given months, as the dashboard service resolves them.
+	 *
+	 * @param list<string> $months The months, `YYYY-MM`, in order.
+	 *
+	 * @return array<string, list<mixed>>
+	 *
+	 * @throws RuntimeException When OpenRegister, the engine or the template is not installed.
+	 *
+	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function seriesForMonths(array $months): array {
 		$template = $this->installed();
 		$renders = [];
-		foreach (self::months(from: $from, to: $to) as $month => $period) {
+		foreach ($months as $month) {
+			$first = new DateTimeImmutable($month . '-01');
+			$period = new ReportPeriod(from: $first->format('Y-m-01'), to: $first->format('Y-m-t'));
 			$renders[$month] = $this->rendered(template: $template, period: $period);
 		}
 
 		return $this->figures->series(renders: $renders);
-	}//end series()
+	}//end seriesForMonths()
 
 	/**
-	 * Every month the range touches, with its period.
+	 * Every month the range touches, as keys.
 	 *
 	 * @param string $from The first day.
 	 * @param string $to   The last day.
 	 *
-	 * @return array<string, ReportPeriod>
+	 * @return array<string, true>
 	 */
 	private static function months(string $from, string $to): array {
 		$month = new DateTimeImmutable(substr($from, 0, 7) . '-01');
 		$last = new DateTimeImmutable(substr($to, 0, 7) . '-01');
 		$months = [];
 		while ($month <= $last) {
-			$months[$month->format('Y-m')] = new ReportPeriod(from: $month->format('Y-m-01'), to: $month->format('Y-m-t'));
+			$months[$month->format('Y-m')] = true;
 			$month = $month->modify('+1 month');
 		}
 

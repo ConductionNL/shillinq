@@ -135,6 +135,19 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 	}//end testEachMonthIsRenderedOverItsWholeMonth()
 
 	/**
+	 * Months the dashboard service resolved are rendered as given, gaps included.
+	 *
+	 * @return void
+	 */
+	public function testGivenMonthsAreRenderedAsGiven(): void {
+		$series = $this->render([['slug' => 'financial-dashboard']])->seriesForMonths(['2025-12', '2026-04']);
+
+		self::assertSame(['2025-12-01..2025-12-31', '2026-04-01..2026-04-30'], $this->periods);
+		self::assertSame([0.0, 360.0], $series['revenue']);
+		self::assertSame([null, 100.0], $series['marginPct']);
+	}//end testGivenMonthsAreRenderedAsGiven()
+
+	/**
 	 * A missing template says so instead of rendering nothing.
 	 *
 	 * @return void

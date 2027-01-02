@@ -75,6 +75,7 @@ final class FinancialDashboardTemplateFiguresTest extends TestCase {
 		self::assertSame(960.0, $figures['revenue']);
 		self::assertSame(300.01, $figures['costs']);
 		self::assertSame(659.99, $figures['margin']);
+		self::assertSame(68.75, $figures['marginPct']);
 		self::assertSame(500.0, $figures['cashIn']);
 		self::assertSame(120.5, $figures['cashOut']);
 		self::assertSame(379.5, $figures['cashNet']);
@@ -88,7 +89,8 @@ final class FinancialDashboardTemplateFiguresTest extends TestCase {
 	public function testAnEmptyRenderGivesZeros(): void {
 		$figures = (new FinancialDashboardTemplateFigures())->figures(['sections' => []]);
 
-		self::assertSame(['revenue' => 0.0, 'costs' => 0.0, 'margin' => 0.0, 'cashIn' => 0.0, 'cashOut' => 0.0, 'cashNet' => 0.0], $figures);
+		$zeros = ['revenue' => 0.0, 'costs' => 0.0, 'margin' => 0.0, 'marginPct' => null, 'cashIn' => 0.0, 'cashOut' => 0.0, 'cashNet' => 0.0];
+		self::assertSame($zeros, $figures);
 	}//end testAnEmptyRenderGivesZeros()
 
 	/**
@@ -108,6 +110,7 @@ final class FinancialDashboardTemplateFiguresTest extends TestCase {
 		self::assertSame([0.0, 360.0], $series['revenue']);
 		self::assertSame([750.0, 0.0], $series['costs']);
 		self::assertSame([-750.0, 360.0], $series['margin']);
+		self::assertSame([null, 100.0], $series['marginPct']);
 		self::assertSame([0.0, 3060.0], $series['cashIn']);
 		self::assertSame([750.0, 0.0], $series['cashOut']);
 		self::assertSame([-750.0, 3060.0], $series['cashNet']);
