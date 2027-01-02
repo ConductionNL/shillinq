@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// platform-custom-record-types: the shown own record types, their cards, and
+// platform-custom-record-types: the shown own record types and
 // the router guard that keeps the generic `/records/:schema` pages to them.
 
 import axios from '@nextcloud/axios'
@@ -42,34 +42,6 @@ export function isShown(types, slug) {
 	return types.some(
 		(type) => String(type.slug).toLowerCase() === slug.toLowerCase(),
 	)
-}
-
-/**
- * One card section for the own records page, a card per shown type opening
- * its list page.
- *
- * @param {Array<{slug: string, title: string, description: string}>} types The shown types.
- * @param {string} label The section label, already translated.
- * @return {Array<object>} The ClusterOverview sections; empty when no type is shown.
- * @spec openspec/specs/app-administration/spec.md#requirement-shown-record-types-have-list-and-detail-pages-req-crt-002
- */
-export function cardSections(types, label) {
-	if (types.length === 0) {
-		return []
-	}
-	return [
-		{
-			id: 'own-record-types',
-			label,
-			cards: types.map((type) => ({
-				id: type.slug,
-				label: type.title || type.slug,
-				description: type.description || '',
-				route: 'CustomRecords',
-				params: { schema: type.slug },
-			})),
-		},
-	]
 }
 
 /**

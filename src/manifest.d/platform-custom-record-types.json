@@ -48,10 +48,32 @@
 		{
 			"id": "CustomRecordTypes",
 			"route": "/records",
-			"type": "custom",
+			"type": "links",
 			"title": "Own records",
-			"component": "CustomRecordTypes",
-			"_note": "One card per shown own record type, read from GET /api/custom-record-types, and the empty state when none is shown or a typed URL named a type that is not shown (the router guard in src/utils/customRecordGuard.js sends such a URL here). Custom because the cards come from a server list rather than from fixed menu children."
+			"_note": "One card per shown own record type, read from GET /api/custom-record-types, and the empty state when none is shown or a typed URL named a type that is not shown (the router guard in src/utils/customRecordGuard.js sends such a URL here with ?unavailable=<slug>, which the notice shows). A links page with one section whose cards come from that endpoint.",
+			"config": {
+				"emptyLabel": "No own records yet",
+				"notice": {
+					"fromQuery": "unavailable",
+					"text": "The record type \"{value}\" is not available in shillinq."
+				},
+				"sections": [
+					{
+						"id": "own-record-types",
+						"title": "Own record types",
+						"emptyText": "An administrator can show record types they added to the shillinq register in Open Register, in the shillinq admin settings.",
+						"cardsFrom": {
+							"url": "/apps/shillinq/api/custom-record-types",
+							"responsePath": "types",
+							"route": "CustomRecords",
+							"param": "schema",
+							"idField": "slug",
+							"labelField": "title",
+							"descriptionField": "description"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": "CustomRecords",
