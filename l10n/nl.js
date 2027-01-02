@@ -4200,6 +4200,7 @@ OC.L10N.register(
         "First appointment": "Eerste afspraak",
         "How often": "Hoe vaak",
         "Last date": "Laatste datum",
+        "Local time, for example 2026-05-21T14:00": "Lokale tijd, bijvoorbeeld 2026-05-21T14:00",
         "New repeating appointment": "Nieuwe terugkerende afspraak",
         "Number of appointments": "Aantal afspraken",
         "On a date": "Op een datum",
@@ -13446,7 +13447,15 @@ OC.L10N.register(
         "Failed to load more transactions": "Meer transacties laden mislukt",
         "Pipelinq contact": "Pipelinq-contact",
         "Invoice against purchase order": "Factuur tegenover inkooporder",
-        "Invoice against goods receipt": "Factuur tegenover ontvangstbon"
+        "Invoice against goods receipt": "Factuur tegenover ontvangstbon",
+        "Estimated annual liability": "Geschatte jaarlijkse belasting",
+        "Filing deadline": "Aangiftedeadline",
+        "Summaries ready": "Overzichten gereed",
+        "Tax summaries": "Belastingoverzichten",
+        "No filing deadline set": "Geen aangiftedeadline ingesteld",
+        "categories finalized": "categorieën definitief",
+        "estimated annual income tax": "geschatte inkomstenbelasting per jaar",
+        "No tax summaries yet.": "Nog geen belastingoverzichten."
     },
     "nplurals=2; plural=(n != 1);"
 )
