@@ -1,0 +1,10 @@
+{
+  "change": "invoice-papers-name-their-kind",
+  "tracking_issue": 5124,
+  "feature_branch": "feature/5124/invoice-ubl-paper",
+  "tasks": [
+    {"id": 1, "title": "Decide where the UBL comes from: the released file written when the invoice is sent"},
+    {"id": 2, "title": "List it among the invoice papers with a kind portaliq can label UBL"},
+    {"id": 3, "title": "Tests"}
+  ]
+}

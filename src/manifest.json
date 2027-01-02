@@ -12484,61 +12484,129 @@
         {
             "id": "TaxFilingPrep",
             "route": "/tax-filing-prep",
-            "type": "index",
+            "type": "dashboard",
             "title": "Tax Filing Prep",
             "config": {
-                "register": "shillinq",
-                "schema": "TaxSummaryReport",
                 "description": "Tax totals per category, ready for the annual filing.",
-                "filters": [
-                    {
-                        "key": "fiscalYear",
-                        "label": "Fiscal Year"
-                    },
-                    {
-                        "key": "status",
-                        "label": "Status"
-                    }
+                "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat",
+                "_note": "The page was an index over TaxSummaryReport. The three tiles are the KPI cards of the scenario Tax filing dashboard displays estimated liability (bookkeeping-zzp-tax-regime): the estimated income tax of the current TaxEstimate, a countdown to the filing deadline of the newest active TaxRegimeConfiguration, and the finalized TaxSummaryReport rows. The table keeps the columns of the old index, newest fiscal year first. The tiles and the table are not cut to one fiscal year yet: a fiscal year is an integer, and the filter tokens (@today, @yearStart) only reach date fields.",
+                "kpiRow": [
+                    "estimated-liability",
+                    "filing-deadline",
+                    "summaries-ready"
                 ],
-                "columns": [
+                "widgets": [
                     {
-                        "key": "taxCategory",
-                        "label": "Tax Category",
-                        "sortable": true
+                        "id": "estimated-liability",
+                        "title": "Estimated annual liability",
+                        "type": "stat",
+                        "content": {
+                            "label": "Estimated annual liability",
+                            "icon": "PercentOutline",
+                            "format": {
+                                "style": "currency",
+                                "currency": "EUR",
+                                "decimals": 0
+                            },
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "TaxEstimate",
+                                "metric": "sum",
+                                "field": "estimatedIncomeTax",
+                                "filter": {
+                                    "status": "current"
+                                }
+                            },
+                            "caption": "estimated annual income tax"
+                        }
                     },
                     {
-                        "key": "grossAmount",
-                        "label": "Gross Amount (EUR)",
-                        "sortable": true
+                        "id": "filing-deadline",
+                        "title": "Filing deadline",
+                        "type": "stat",
+                        "content": {
+                            "label": "Filing deadline",
+                            "icon": "CalendarClock",
+                            "display": "countdown",
+                            "endpointSource": {
+                                "url": "/apps/openregister/api/objects/shillinq/TaxRegimeConfiguration",
+                                "params": {
+                                    "status": "active",
+                                    "_limit": 1,
+                                    "_order[filingDeadline]": "desc"
+                                }
+                            },
+                            "valueField": "results.0.filingDeadline",
+                            "countdown": {
+                                "unit": "days",
+                                "warnAt": 60,
+                                "dangerAt": 14,
+                                "emptyText": "No filing deadline set"
+                            }
+                        }
                     },
                     {
-                        "key": "deductionsAmount",
-                        "label": "Deductions (EUR)",
-                        "sortable": true
+                        "id": "summaries-ready",
+                        "title": "Summaries ready",
+                        "type": "stat",
+                        "content": {
+                            "label": "Summaries ready",
+                            "icon": "CheckCircleOutline",
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "TaxSummaryReport",
+                                "metric": "count",
+                                "filter": {
+                                    "status": "finalized"
+                                }
+                            },
+                            "caption": "categories finalized"
+                        }
                     },
                     {
-                        "key": "netAmount",
-                        "label": "Net Amount (EUR)",
-                        "sortable": true
-                    },
-                    {
-                        "key": "status",
-                        "label": "Status",
-                        "sortable": true
-                    },
-                    {
-                        "key": "snapshotDate",
-                        "label": "Snapshot Date",
-                        "sortable": true
+                        "id": "tax-summaries",
+                        "title": "Tax summaries",
+                        "type": "object-table",
+                        "content": {
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "TaxSummaryReport",
+                                "order": {
+                                    "fiscalYear": "desc"
+                                },
+                                "limit": 50
+                            },
+                            "emptyText": "No tax summaries yet.",
+                            "columns": [
+                                {
+                                    "key": "taxCategory",
+                                    "label": "Tax Category"
+                                },
+                                {
+                                    "key": "fiscalYear",
+                                    "label": "Fiscal Year"
+                                },
+                                {
+                                    "key": "grossAmount",
+                                    "label": "Gross Amount (EUR)"
+                                },
+                                {
+                                    "key": "deductionsAmount",
+                                    "label": "Deductions (EUR)"
+                                },
+                                {
+                                    "key": "netAmount",
+                                    "label": "Net Amount (EUR)"
+                                },
+                                {
+                                    "key": "status",
+                                    "label": "Status",
+                                    "widget": "badge"
+                                }
+                            ]
+                        }
                     }
-                ],
-                "defaultSort": [
-                    {
-                        "field": "taxCategory",
-                        "order": "asc"
-                    }
-                ],
-                "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
+                ]
             }
         },
         {

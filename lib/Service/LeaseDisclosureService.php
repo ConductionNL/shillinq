@@ -190,16 +190,16 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 				array_map(static fn ($row): ?array => self::leaseOf(row: $row), $leases),
 				static function ($lease): bool {
 					return is_array($lease) === true
-						&& in_array(($lease['status'] ?? ''), ['active', 'modified'], true) === true;
+						&& in_array(($lease['status'] ?? ''), ['active', 'modified', 'terminated'], true) === true;
 				}
 			)
 		);
 
-		$table = $this->aggregateFromLeases(leases: $leases);
+		$table = $this->aggregateFromLeases(leases: $leases, fiscalPeriod: $fiscalPeriod);
 		$table['fiscalPeriod'] = $fiscalPeriod;
 		$table['administrationId'] = $administrationId;
 		$table['materializedAtPeriodClose'] = true;
-		$table['qualitativeNarrative'] = $this->narrativeSeed(leaseCount: count($leases));
+		$table['qualitativeNarrative'] = $this->narrativeSeed(leaseCount: count($this->leasesInForce(leases: $leases)));
 
 		return $table;
 	}//end generateForPeriod()
@@ -316,36 +316,32 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * the liability-weighted IBR per class, and the expense breakdown. This is the
 	 * unit-testable core (no OpenRegister dependency).
 	 *
-	 * @param array<int,array<string,mixed>> $leases Active / modified LeaseContract arrays.
+	 * Leases with status `terminated` count only for the RoU additions and
+	 * disposals of the period; every other figure reads the leases that are in
+	 * force (no status, `active` or `modified`).
+	 *
+	 * @param array<int,array<string,mixed>> $leases       LeaseContract arrays.
+	 * @param string                         $fiscalPeriod The period label the additions and disposals are read for; both are 0.0 without one.
 	 *
 	 * @return array<string,mixed> Quantitative disclosure figures.
 	 *
 	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
-	public function aggregateFromLeases(array $leases): array {
-		$acc = [
-			'rouByClass' => array_fill_keys(self::ASSET_CLASSES, 0),
-			'liabilityCur' => 0,
-			'liabilityNon' => 0,
-			'maturity' => ['lt1y' => 0, 'y1to2' => 0, 'y2to3' => 0, 'y3to4' => 0, 'y4to5' => 0, 'gt5y' => 0],
-			'ibrWeighted' => array_fill_keys(self::ASSET_CLASSES, 0),
-			'ibrWeightBase' => array_fill_keys(self::ASSET_CLASSES, 0),
-			'interestCents' => 0,
-			'depCents' => 0,
-			'shortTermCents' => 0,
-			'lowValueCents' => 0,
-		];
+	public function aggregateFromLeases(array $leases, string $fiscalPeriod = ''): array {
+		$acc = $this->emptyAggregate();
 
-		foreach ($leases as $lease) {
+		foreach ($this->leasesInForce(leases: $leases) as $lease) {
 			$acc = $this->accumulateLease(acc: $acc, lease: $lease);
 		}
+
+		$movements = (new LeaseRouMovements(calculator: $this->calculator))->forPeriod(leases: $leases, fiscalPeriod: $fiscalPeriod);
 
 		return [
 			'totalRouAssetByClass' => $this->centsMapToFloat(map: $acc['rouByClass']),
 			'closingRouByClass' => $this->centsMapToFloat(map: $acc['rouByClass']),
-			'totalRouAdditionsInPeriod' => 0.0,
+			'totalRouAdditionsInPeriod' => $movements['additions'],
 			'totalRouDepreciationInPeriod' => $this->calculator->fromCents(cents: $acc['depCents']),
-			'totalRouDisposalsInPeriod' => 0.0,
+			'totalRouDisposalsInPeriod' => $movements['disposals'],
 			'totalLeaseLiabilityCurrent' => $this->calculator->fromCents(cents: $acc['liabilityCur']),
 			'totalLeaseLiabilityNoncurrent' => $this->calculator->fromCents(cents: $acc['liabilityNon']),
 			'maturityAnalysis' => $this->centsMapToFloat(map: $acc['maturity']),
@@ -357,6 +353,37 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 		];
 
 	}//end aggregateFromLeases()
+
+	/**
+	 * The running aggregate before any lease is folded in.
+	 *
+	 * @return array<string,mixed> The zeroed aggregate.
+	 */
+	private function emptyAggregate(): array {
+		return [
+			'rouByClass' => array_fill_keys(self::ASSET_CLASSES, 0),
+			'liabilityCur' => 0,
+			'liabilityNon' => 0,
+			'maturity' => ['lt1y' => 0, 'y1to2' => 0, 'y2to3' => 0, 'y3to4' => 0, 'y4to5' => 0, 'gt5y' => 0],
+			'ibrWeighted' => array_fill_keys(self::ASSET_CLASSES, 0),
+			'ibrWeightBase' => array_fill_keys(self::ASSET_CLASSES, 0),
+			'interestCents' => 0,
+			'depCents' => 0,
+			'shortTermCents' => 0,
+			'lowValueCents' => 0,
+		];
+	}//end emptyAggregate()
+
+	/**
+	 * The leases that are in force: every lease that is not `terminated`.
+	 *
+	 * @param array<int,array<string,mixed>> $leases LeaseContract arrays.
+	 *
+	 * @return array<int,array<string,mixed>> The leases in force.
+	 */
+	private function leasesInForce(array $leases): array {
+		return array_values(array_filter($leases, static fn (array $lease): bool => ($lease['status'] ?? '') !== 'terminated'));
+	}//end leasesInForce()
 
 	/**
 	 * Fold one lease's contribution into the running aggregate (REQ-LD-001).
