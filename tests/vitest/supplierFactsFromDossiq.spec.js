@@ -77,8 +77,17 @@ describe('supplier facts from Dossiq', () => {
 		expect(def.required).toEqual(['supplierId', 'supplierName', 'statusCode', 'administrationId'])
 		expect(def['x-openregister-lifecycle'].field).toBe('statusCode')
 		const added = definitionsOf('SupplierQualification').find(({ file }) => file.endsWith('supplier-facts-from-dossiq.json')).def
-		expect(Object.keys(added)).toEqual(['properties'])
+		expect(Object.keys(added).sort()).toEqual(['properties', 'x-openregister-calculations'])
 		expect(added.properties.statusCode).toBeUndefined()
+	})
+
+	it('derives the qualification standing from validUntil instead of storing it', () => {
+		const added = definitionsOf('SupplierQualification').find(({ file }) => file.endsWith('supplier-facts-from-dossiq.json')).def
+		const standing = added['x-openregister-calculations'].qualificationStanding
+		expect(standing.dependsOn).toEqual(['validUntil'])
+		const literals = JSON.stringify(standing.expression).match(/"lit":"[a-z]+"/g)
+		expect(literals).toEqual(['"lit":"expired"', '"lit":"expiring"', '"lit":"valid"'])
+		expect(added.properties.qualificationStanding).toBeUndefined()
 	})
 
 	it('declares SupplierDelivery and QualificationQuestionnaire with an audit trail, in the register', () => {

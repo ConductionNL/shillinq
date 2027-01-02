@@ -78,6 +78,86 @@
 						"title": "Qualification level",
 						"description": "How far the supplier is qualified, from basic to strategic."
 					}
+				},
+				"x-openregister-calculations": {
+					"qualificationStanding": {
+						"description": "Where the qualification stands against its validUntil date: expired once the date has passed, expiring within the next 30 days, valid otherwise, and empty without a date. Replaces Dossiq's stored qualificationStanding and validityStanding with a value derived on read (REQ-PG-009).",
+						"expression": {
+							"if": [
+								{
+									"eq": [
+										{
+											"prop": "validUntil"
+										},
+										{
+											"lit": null
+										}
+									]
+								},
+								{
+									"lit": null
+								},
+								{
+									"if": [
+										{
+											"lt": [
+												{
+													"prop": "validUntil"
+												},
+												{
+													"formatDate": [
+														{
+															"now": []
+														},
+														"Y-m-d"
+													]
+												}
+											]
+										},
+										{
+											"lit": "expired"
+										},
+										{
+											"if": [
+												{
+													"lt": [
+														{
+															"prop": "validUntil"
+														},
+														{
+															"formatDate": [
+																{
+																	"dateAdd": {
+																		"date": {
+																			"now": []
+																		},
+																		"amount": {
+																			"lit": 30
+																		},
+																		"unit": "days"
+																	}
+																},
+																"Y-m-d"
+															]
+														}
+													]
+												},
+												{
+													"lit": "expiring"
+												},
+												{
+													"lit": "valid"
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						"dependsOn": [
+							"validUntil"
+						]
+					}
 				}
 			},
 			"SupplierDelivery": {
