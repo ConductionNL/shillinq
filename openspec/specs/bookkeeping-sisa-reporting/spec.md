@@ -48,6 +48,7 @@ by OR's audit service, not by a bespoke app table.
 @e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
 
 #### Scenario: Audit event is captured when document is signed
+@e2e exclude covered in part by tests/Unit/Settings/SisaLifecycleAuditTrailTest.php::testATransitionIsAuditedByOpenRegister (phpunit): the schemas declare lifecycle transitions with the audit trail switched on. Not asserted: the one event OpenRegister shows in the sidebar audit tab, which OpenRegister produces
 
 - **GIVEN** T2 is live and `APTransaction INV-S-2026-0001` is issued
 - **WHEN** the `AuditDocument` record is inspected via `CnObjectSidebar`
@@ -83,7 +84,7 @@ The system SHALL satisfy this requirement: The `SisaReport` schema SHALL declare
 Schema.org annotation: `schema:Report`.
 
 #### Scenario: Schema validator accepts a minimal SiSa report
-@e2e exclude covered by tests/Unit/Register/SisaReportMinimalReportTest.php::testTheMinimalReportPassesValidation (phpunit): the merged SisaReport schema accepts the minimal report, and testABareDateIsNotAReportDate shows a date without a time is refused
+@e2e exclude covered by tests/Unit/Register/SisaReportMinimalReportTest.php::testTheMinimalReportPassesValidation (phpunit): the merged SisaReport schema accepts the minimal report, and testABareDateIsNotAReportDate shows a date without a time is refused; tests/Unit/Scenario/SisaReportAcceptanceScenarioTest.php::testSisaReportAcceptsAMinimalReport and ::testSisaReportRefusesAMinimalReportThatLacksARequiredField (phpunit) show the real register schema accepts the report with its required fields and refuses it without any of them
 
 - **GIVEN** the schema
 - **WHEN** `{reportNumber:"SISA-2026-ADM001", fiscalYear:2026, administrationId:"adm-1", reportDate:"2026-12-31T00:00:00Z", currency:"EUR", auditOpinion:"unqualified", complianceStatus:"compliant", lifecycleState:"draft"}` is saved
@@ -132,6 +133,7 @@ No bespoke app-local event table.
 @e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded (phpunit)
 
 #### Scenario: State change triggers audit event
+@e2e exclude covered in part by tests/Unit/Settings/SisaLifecycleAuditTrailTest.php::testATransitionIsAuditedByOpenRegister (phpunit): AuditDocument declares lifecycle transitions and switches OpenRegister's audit trail on, and ::testShillinqWritesNoAppLocalAuditEntryForThem shows no app code writes its own entry. Not asserted: the event OpenRegister records on a transition, with actor, timestamp and before and after state, which OpenRegister produces
 
 - **GIVEN** an AuditDocument in `draft` state
 - **WHEN** state transitions to `issued` by user "alice@example.com"

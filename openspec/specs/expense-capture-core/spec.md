@@ -97,6 +97,8 @@ config.yaml `rules.specs`).
 - **WHEN** a receipt with `amount: -25.00` is saved
 - **THEN** validation MUST fail with a "non-negative amount" error.
 
+@e2e exclude covered by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testAReceiptWithANegativeAmountIsRefused (phpunit)
+
 
 #### Scenario: Photo URI is required before claim submission
 
@@ -137,6 +139,8 @@ Schema.org annotation: `schema:Thing` (per shillinq config.yaml).
 - **GIVEN** the schema
 - **WHEN** a journey with `distance: 0` is saved
 - **THEN** validation MUST fail with a "positive distance required" error.
+
+@e2e exclude covered by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testAJourneyWithZeroOrNegativeDistanceIsRefused (phpunit)
 
 
 ### REQ-EC-004: The `PerDiem` schema SHALL capture country, nights, and auto-looked-up daily rate

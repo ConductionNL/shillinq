@@ -37,6 +37,7 @@ on posting SHALL generate balanced GL entries per movement type (receipt: debit 
 asset; issue: debit COGS, credit inventory asset).
 
 #### Scenario: Reviewer confirms no parallel stock_move table
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit): lib/Db holds no PHP class, no class extends a mapper or entity, and the app declares no table or migration, so no `stock_move`, `stock_transaction`, `inventory_move` or `warehouse_*` mapper can exist
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `stock_move`, `stock_transaction`,
@@ -44,11 +45,14 @@ asset; issue: debit COGS, credit inventory asset).
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: InventoryStock qty reconciles to StockMove balance
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryStockBalanceScenarioTest.php::testTheReplayedQuantityIsReceiptsMinusIssues (phpunit): the quantity StockMoveReplay reports for an item is its receipts minus its issues, whatever order the moves arrive in, under FIFO and average; the replay does not filter by warehouse or skip cancelled moves, and the InventoryStock record is kept by OpenRegister, so no test reads it
 
 - **GIVEN** InventoryStock for item SKU-001 shows quantity 50 in warehouse W-01
 - **WHEN** all posted, non-cancelled StockMoves touching W-01 are summed
   (destination minus source)
 - **THEN** the sum MUST equal 50 (allowing for rounding to 2 decimals).
+
+@e2e exclude covered by tests/Unit/Service/StockLedgerServiceTest.php::testPostedNonCancelledMovesNetToTheStockQuantity (phpunit)
 
 ### REQ-SM-002: The `StockMove` schema SHALL declare a fixed minimum field set
 
@@ -180,6 +184,8 @@ that comprise the balance. Operator can trace any quantity discrepancy to a spec
 - **THEN** the UI MUST display a list of posted, non-cancelled StockMoves: [receipt 80, transfer-in 20, issue -10, etc.]
   with cumulative running total matching the 100.
 
+@e2e exclude covered in part by tests/Unit/Service/StockLedgerServiceTest.php::testTraceLocationGolden (phpunit) and tests/Unit/Controller/StockLedgerTraceGoldenTest.php::testTrace (phpunit): the ledger lists the posted, non-cancelled moves of one location in order, each with its running total, and the controller returns that list; the screen that shows it is not asserted here
+
 ### REQ-SM-006: GL materialisation: receipt increases asset, issue decreases asset + posts COGS
 
 The system SHALL satisfy this requirement: GL materialisation: receipt increases asset, issue decreases asset + posts COGS.
@@ -277,3 +283,5 @@ Reserved stock MUST be visible to operators planning future issues or transfers:
 - **WHEN** operator views the location detail
 - **THEN** the UI MUST show "Available: 65 | Reserved: 35 | Total: 100". A collapsible
   "Reserved by" section lists 2 draft moves (Operator Smith, 3 hours ago; Operator Jones, 1 hour ago).
+
+@e2e exclude covered in part by tests/Unit/Service/StockLedgerServiceTest.php::testReservedForLocationSumsDraftIssues (phpunit): the reserved quantity of a location is the sum of its draft issues; the available figure and the "Reserved by" list on the screen are not asserted here

@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper::class)]
 #[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer::class)]
 #[UsesClass(PeppolOrderEnvelope::class)]
+#[UsesClass(\OCA\Shillinq\Service\EInvoice\XmlText::class)]
 final class PeppolBisOrderMapperTest extends TestCase {
 
 	/**
@@ -185,8 +186,9 @@ final class PeppolBisOrderMapperTest extends TestCase {
 	 * @return void
 	 */
 	public function testAQuantityThatFormatsToNothingIsWrittenAsZero(): void {
+		// The mapper formats numbers through XmlText, in the EInvoice namespace.
 		ServiceFunctionShadow::set(
-			ServiceFunctionShadow::PURCHASE_ORDER,
+			ServiceFunctionShadow::EINVOICE,
 			'number_format',
 			static fn (float $num, int $decimals = 0, ?string $point = '.', ?string $thousands = ','): string => ($decimals === 4 && $num === 2.5)
 				? ''
