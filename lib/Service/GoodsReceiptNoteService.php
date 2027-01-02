@@ -272,14 +272,7 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 	 * @throws \RuntimeException When the caller lacks access, no purchase order is given, or a line is refused.
 	 */
 	private function receivedLines(string $administrationId, array $payload): array {
-		$this->scope()->assertAccess(administrationId: $administrationId);
-		$poIds = $this->input()->poIds(rawIds: ($payload['poIds'] ?? $payload['po_ids'] ?? []));
-		if ($poIds === []) {
-			throw new RuntimeException('At least one purchase order id is required');
-		}
-
-		$this->scope()->assertPurchaseOrdersAccessible(administrationId: $administrationId, poIds: $poIds);
-		$grn = ['administrationId' => $administrationId, 'poIds' => $poIds];
+		$grn = $this->noteScope(administrationId: $administrationId, payload: $payload);
 
 		$received = [];
 		foreach (array_values((array)($payload['lines'] ?? [])) as $index => $line) {
@@ -292,6 +285,28 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 
 		return $received;
 	}//end receivedLines()
+
+	/**
+	 * The note to be, checked for access: its administration and its purchase orders.
+	 *
+	 * @param string $administrationId Administration scope (server-resolved).
+	 * @param array<string,mixed> $payload The createGRN payload.
+	 *
+	 * @return array{administrationId: string, poIds: array<int,string>}
+	 *
+	 * @throws \RuntimeException When the caller lacks access or no purchase order is given.
+	 */
+	private function noteScope(string $administrationId, array $payload): array {
+		$this->scope()->assertAccess(administrationId: $administrationId);
+		$poIds = $this->input()->poIds(rawIds: ($payload['poIds'] ?? $payload['po_ids'] ?? []));
+		if ($poIds === []) {
+			throw new RuntimeException('At least one purchase order id is required');
+		}
+
+		$this->scope()->assertPurchaseOrdersAccessible(administrationId: $administrationId, poIds: $poIds);
+
+		return ['administrationId' => $administrationId, 'poIds' => $poIds];
+	}//end noteScope()
 
 	/**
 	 * Check one line against the note's purchase orders and the quantity rules, without storing it.
