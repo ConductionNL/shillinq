@@ -22,6 +22,21 @@
             "default": "normal",
             "example": "deductible",
             "title": "Tax Treatment"
+          },
+          "accountType": {
+            "type": "string",
+            "enum": [
+              "assets",
+              "liabilities",
+              "equity",
+              "revenue",
+              "expenses"
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "description": "The type of the line's account, as the chart of accounts said when the transaction was posted. Stamped with accountClass so the corporate tax (Vpb) report template can bucket lines without reading the Account.",
+            "example": "revenue",
+            "title": "Account type"
           }
         }
       },

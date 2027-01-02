@@ -42,7 +42,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
 
 /**
- * Stamps accountClass and countsInResult on the lines of a transaction.
+ * Stamps accountClass, accountType and countsInResult on the lines of a transaction.
  */
 class GlLineResultStamps implements GlLineResultStampsInterface {
 	use ReadsSourceRowsInBatches;
@@ -209,20 +209,12 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 	private function stamp(mixed $line, array $transaction, bool $counts): bool {
 		$data = $this->rowPayload(row: $line);
 		$lineId = ObjectIdentifier::resolve(saved: $line);
-		if ($lineId === '') {
-			return false;
-		}
-
-		$stamp = [
-			'accountClass'   => $this->accountClass(
-				accountType: $this->accountType(
-					administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
-					accountNumber: (string)($data['accountNumber'] ?? '')
-				)
-			),
-			'countsInResult' => $counts,
-		];
-		if (($data['accountClass'] ?? null) === $stamp['accountClass'] && ($data['countsInResult'] ?? null) === $counts) {
+		$accountType = $this->accountType(
+			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
+			accountNumber: (string)($data['accountNumber'] ?? '')
+		);
+		$stamp = $this->stampFor(accountType: $accountType, counts: $counts);
+		if ($lineId === '' || $this->isStamped(data: $data, stamp: $stamp) === true) {
 			return false;
 		}
 
@@ -239,6 +231,47 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 		return true;
 
 	}//end stamp()
+
+	/**
+	 * The stamp a line of this account type should carry.
+	 *
+	 * @param string $accountType The account's type, '' when unknown.
+	 * @param bool   $counts      Whether the line counts in a result.
+	 *
+	 * @return array<string, mixed> The accountClass, accountType and countsInResult.
+	 */
+	private function stampFor(string $accountType, bool $counts): array {
+		$storedType = null;
+		if ($accountType !== '') {
+			$storedType = $accountType;
+		}
+
+		return [
+			'accountClass'   => $this->accountClass(accountType: $accountType),
+			'accountType'    => $storedType,
+			'countsInResult' => $counts,
+		];
+
+	}//end stampFor()
+
+	/**
+	 * Whether the line already carries the stamp.
+	 *
+	 * @param array<string, mixed> $data  The line's data.
+	 * @param array<string, mixed> $stamp The stamp it should carry.
+	 *
+	 * @return bool
+	 */
+	private function isStamped(array $data, array $stamp): bool {
+		foreach ($stamp as $field => $value) {
+			if (($data[$field] ?? null) !== $value) {
+				return false;
+			}
+		}
+
+		return true;
+
+	}//end isStamped()
 
 	/**
 	 * The account type of an account number in an administration, '' when unknown.
