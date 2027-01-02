@@ -150,6 +150,44 @@
             "nullable": true,
             "description": "Operator free text.",
             "title": "Notes"
+          },
+          "rubrieken": {
+            "type": "object",
+            "description": "The standard BTW rubrieken per Belastingdienst aangifteformulier (1a, 1b, 1c, 1d, 1e, 2a, 3a, 3b, 3c, 4a, 4b, 5a, 5b, 5c, 5d, 5e, 5f, 5g): each with omzet and btw subfields. Derived via x-openregister-aggregations from GLLine.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "revenue": {
+                  "type": "number"
+                },
+                "vat": {
+                  "type": "number"
+                }
+              }
+            },
+            "example": {
+              "1a": {
+                "revenue": 50000.0,
+                "vat": 10500.0
+              },
+              "5b": {
+                "revenue": 0,
+                "vat": -2500.0
+              }
+            },
+            "title": "Sections"
+          },
+          "digipoortMessageId": {
+            "type": "string",
+            "description": "SBR message identifier returned by Digipoort on submission.",
+            "nullable": true,
+            "title": "Digipoort Message ID"
+          },
+          "correctionOf": {
+            "type": "string",
+            "description": "FK to a prior VatReturn.id this one supersedes (only set on corrected returns).",
+            "nullable": true,
+            "title": "Correction Of"
           }
         },
         "x-openregister-lifecycle": {
@@ -280,6 +318,52 @@
               "en": "VAT return for {{periodYear}} was submitted through Digipoort"
             }
           }
+        },
+        "x-openregister-scheduled-workflows": {
+          "sbr-quarterly-submission": {
+            "name": "BTW kwartaal SBR/Digipoort indiening",
+            "description": "Submits due BTW returns for all administrations on quarterly schedule via the digipoort-sbr OpenConnector source. Per + ADR-019.",
+            "cron": "0 8 1 1,4,7,10 *",
+            "source": "digipoort-sbr",
+            "register": "shillinq",
+            "schema": "VatReturn",
+            "enabled": true,
+            "filter": {
+              "state": "draft",
+              "periodType": "quarter"
+            }
+          },
+          "sbr-monthly-submission": {
+            "name": "BTW maand SBR/Digipoort indiening",
+            "description": "Submits due BTW returns for large-operator administrations (monthly filers) via digipoort-sbr. Per + ADR-019.",
+            "cron": "0 8 1 * *",
+            "source": "digipoort-sbr",
+            "register": "shillinq",
+            "schema": "VatReturn",
+            "enabled": true,
+            "filter": {
+              "state": "draft",
+              "periodType": "month"
+            }
+          }
+        },
+        "authorization": {
+          "roles": {
+            "controller": [
+              "shillinq_controller"
+            ]
+          },
+          "create": [
+            "shillinq_vat_administrator"
+          ],
+          "read": [
+            "shillinq_vat_administrator",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_vat_administrator"
+          ]
         }
       },
       "IcpStatement": {
@@ -357,6 +441,79 @@
             "nullable": true,
             "description": "Operator free text.",
             "title": "Notes"
+          },
+          "lines": {
+            "type": "array",
+            "description": "One line per EU customer per period, derived from AR sub-ledger.",
+            "items": {
+              "type": "object",
+              "required": [
+                "vatNumber",
+                "countryCode",
+                "revenue",
+                "type"
+              ],
+              "properties": {
+                "vatNumber": {
+                  "type": "string",
+                  "description": "EU VAT number of the customer.",
+                  "example": "BE0123456789",
+                  "title": "VAT Number"
+                },
+                "countryCode": {
+                  "type": "string",
+                  "description": "ISO 3166-1 alpha-2 country code.",
+                  "minLength": 2,
+                  "maxLength": 2,
+                  "example": "BE",
+                  "title": "Country Code"
+                },
+                "revenue": {
+                  "type": "number",
+                  "description": "Net supply amount for this customer in the period.",
+                  "example": 12500.0,
+                  "title": "Revenue"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "goederen",
+                    "diensten",
+                    "driehoekshandel"
+                  ],
+                  "description": "Type of intracommunautaire prestatie.",
+                  "example": "diensten",
+                  "title": "Type"
+                }
+              }
+            },
+            "title": "Lines"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Set on transition to submitted.",
+            "nullable": true,
+            "title": "Submitted At"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Set on receipt of Belastingdienst ack.",
+            "nullable": true,
+            "title": "Accepted At"
+          },
+          "digipoortMessageId": {
+            "type": "string",
+            "description": "SBR message identifier returned by Digipoort.",
+            "nullable": true,
+            "title": "Digipoort Message ID"
+          },
+          "correctionOf": {
+            "type": "string",
+            "description": "FK to a prior IcpStatement.id this one supersedes.",
+            "nullable": true,
+            "title": "Correction Of"
           }
         },
         "x-openregister-lifecycle": {
@@ -411,6 +568,19 @@
               "credit"
             ]
           }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_vat_administrator"
+          ],
+          "read": [
+            "shillinq_vat_administrator",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_vat_administrator"
+          ]
         }
       },
       "VatCorrection": {
@@ -512,6 +682,32 @@
             "nullable": true,
             "description": "Operator free text.",
             "title": "Notes"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Set on transition to submitted.",
+            "nullable": true,
+            "title": "Submitted At"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Set on receipt of Belastingdienst ack.",
+            "nullable": true,
+            "title": "Accepted At"
+          },
+          "digipoortMessageId": {
+            "type": "string",
+            "description": "SBR message identifier returned by Digipoort.",
+            "nullable": true,
+            "title": "Digipoort Message ID"
+          },
+          "attachmentUri": {
+            "type": "string",
+            "description": "Docudesk URI of the rendered suppletie PDF.",
+            "nullable": true,
+            "title": "Attachment URI"
           }
         },
         "x-openregister-lifecycle": {
@@ -550,6 +746,19 @@
               "description": "Acknowledgement received."
             }
           }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_vat_administrator"
+          ],
+          "read": [
+            "shillinq_vat_administrator",
+            "shillinq_auditor",
+            "shillinq_bookkeeper"
+          ],
+          "update": [
+            "shillinq_vat_administrator"
+          ]
         }
       },
       "VatTariff": {
@@ -1305,6 +1514,28 @@
             "description": "selfEmployedDeduction (zelfstandigenaftrek) + (starterDeduction (startersaftrek) if qualifiesStarters) + mkbProfitExemption (MKB-winstvrijstelling).",
             "expr": "@self.selfEmployedDeduction + (@self.qualifiesStarters ? @self.starterDeduction : 0) + @self.mkbProfitExemption"
           }
+        },
+        "x-openregister-lifecycle": {
+          "field": "_meta.status",
+          "retention": {
+            "rule": "selectielijst:5.1.2",
+            "period": "P7Y",
+            "description": "Financial records retained 7 years per AWR art. 52."
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_zzp_administrator"
+          ],
+          "read": [
+            "shillinq_zzp_administrator",
+            "shillinq_bookkeeper",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_zzp_administrator",
+            "shillinq_bookkeeper"
+          ]
         }
       },
       "IbAangifteExport": {
@@ -1375,6 +1606,20 @@
             "description": "totalIncome minus allowableDeductions.",
             "expr": "@self.totalIncome - @self.allowableDeductions"
           }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_zzp_administrator"
+          ],
+          "read": [
+            "shillinq_zzp_administrator",
+            "shillinq_bookkeeper",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_zzp_administrator",
+            "shillinq_bookkeeper"
+          ]
         }
       },
       "SchatkistPosition": {

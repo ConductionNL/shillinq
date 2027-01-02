@@ -97,7 +97,7 @@ const FRAGMENT_DIR = path.join(REPO_ROOT, 'lib', 'Settings', 'register.d')
 // Lowered 51 -> 33 on 2026-10-15: the seeds a fresh install skipped now carry
 // their required fields (sales order, deposits, BCF claims, cost centres,
 // projects, intercompany, invoices, balance sheet, commitment).
-const BASELINE = 33
+const BASELINE = 23
 
 const asArray = (value) => (Array.isArray(value) ? value : [])
 

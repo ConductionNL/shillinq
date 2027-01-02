@@ -17139,28 +17139,13 @@
         },
         "personId": "Voorbeeld Personid 1",
         "year": 1,
-        "administrationId": "Voorbeeld Administrationid 1",
-        "taxYear": 2000,
-        "state": "draft",
         "exportDate": "2026-03-01",
         "totalIncome": 1.0,
         "allowableDeductions": 1.0,
         "taxableIncome": 1.0,
         "currency": "EUR",
-        "attachmentUri": "Voorbeeld Attachmenturi 1",
-        "revenue": 0.0,
-        "costs": 0.0,
-        "profit": 1.0,
-        "ytdQualifyingHours": 0.0,
-        "deductions": {
-          "selfEmployedDeductionAmount": 1.0,
-          "starterDeductionAmount": 1.0,
-          "mkbProfitExemptionAmount": 1.0,
-          "totalDeduction": 1.0
-        },
-        "generatedAt": "2026-03-01T09:00:00+00:00",
-        "exportedAt": "2026-03-01T09:00:00+00:00"
-      },
+        "attachmentUri": "Voorbeeld Attachmenturi 1"
+},
       {
         "@self": {
           "register": "shillinq",
@@ -17169,28 +17154,13 @@
         },
         "personId": "Voorbeeld Personid 2",
         "year": 2,
-        "administrationId": "Voorbeeld Administrationid 2",
-        "taxYear": 2001,
-        "state": "generated",
         "exportDate": "2026-03-02",
         "totalIncome": 2.0,
         "allowableDeductions": 2.0,
         "taxableIncome": 2.0,
         "currency": "EUR",
-        "attachmentUri": "Voorbeeld Attachmenturi 2",
-        "revenue": 1.0,
-        "costs": 1.0,
-        "profit": 2.0,
-        "ytdQualifyingHours": 1.0,
-        "deductions": {
-          "selfEmployedDeductionAmount": 2.0,
-          "starterDeductionAmount": 2.0,
-          "mkbProfitExemptionAmount": 2.0,
-          "totalDeduction": 2.0
-        },
-        "generatedAt": "2026-03-02T09:00:00+00:00",
-        "exportedAt": "2026-03-02T09:00:00+00:00"
-      },
+        "attachmentUri": "Voorbeeld Attachmenturi 2"
+},
       {
         "@self": {
           "register": "shillinq",
@@ -17199,28 +17169,13 @@
         },
         "personId": "Voorbeeld Personid 3",
         "year": 3,
-        "administrationId": "Voorbeeld Administrationid 3",
-        "taxYear": 2002,
-        "state": "exported",
         "exportDate": "2026-03-03",
         "totalIncome": 3.0,
         "allowableDeductions": 3.0,
         "taxableIncome": 3.0,
         "currency": "EUR",
-        "attachmentUri": "Voorbeeld Attachmenturi 3",
-        "revenue": 2.0,
-        "costs": 2.0,
-        "profit": 3.0,
-        "ytdQualifyingHours": 2.0,
-        "deductions": {
-          "selfEmployedDeductionAmount": 3.0,
-          "starterDeductionAmount": 3.0,
-          "mkbProfitExemptionAmount": 3.0,
-          "totalDeduction": 3.0
-        },
-        "generatedAt": "2026-03-03T09:00:00+00:00",
-        "exportedAt": "2026-03-03T09:00:00+00:00"
-      },
+        "attachmentUri": "Voorbeeld Attachmenturi 3"
+},
       {
         "@self": {
           "register": "shillinq",
@@ -17318,8 +17273,6 @@
         "periodType": "month",
         "periodYear": 1,
         "state": "draft",
-        "periodStart": "2026-03-01",
-        "periodEnd": "2026-03-01",
         "lines": [
           {
             "vatNumber": "Voorbeeld Vatnumber 1",
@@ -17347,8 +17300,6 @@
         "periodType": "quarter",
         "periodYear": 2,
         "state": "submitted",
-        "periodStart": "2026-03-02",
-        "periodEnd": "2026-03-02",
         "lines": [
           {
             "vatNumber": "Voorbeeld Vatnumber 2",
@@ -17376,8 +17327,6 @@
         "periodType": "year",
         "periodYear": 3,
         "state": "accepted",
-        "periodStart": "2026-03-03",
-        "periodEnd": "2026-03-03",
         "lines": [
           {
             "vatNumber": "Voorbeeld Vatnumber 3",
@@ -30320,10 +30269,7 @@
         },
         "orderNumber": "Voorbeeld Ordernumber 1",
         "customerReference": "Voorbeeld Customerreference 1",
-        "orderId": "Voorbeeld Orderid 1",
-        "enterpriseId": "Voorbeeld Enterpriseid 1",
         "administrationId": "Voorbeeld Administrationid 1",
-        "customerId": "Voorbeeld Customerid 1",
         "orderDate": "2026-03-01",
         "termStart": "2026-03-01",
         "status": "draft",
@@ -30340,9 +30286,8 @@
         "creditCheckResult": "passed",
         "blanketOrderFlag": false,
         "masterOrderReference": "Voorbeeld Masterorderreference 1",
-        "termEnd": "2026-03-01",
-        "contractId": "Voorbeeld Contractid 1"
-      },
+        "termEnd": "2026-03-01"
+},
       {
         "@self": {
           "register": "shillinq",
@@ -30351,10 +30296,7 @@
         },
         "orderNumber": "Voorbeeld Ordernumber 2",
         "customerReference": "Voorbeeld Customerreference 2",
-        "orderId": "Voorbeeld Orderid 2",
-        "enterpriseId": "Voorbeeld Enterpriseid 2",
         "administrationId": "Voorbeeld Administrationid 2",
-        "customerId": "Voorbeeld Customerid 2",
         "orderDate": "2026-03-02",
         "termStart": "2026-03-02",
         "status": "confirmed",
@@ -30371,9 +30313,8 @@
         "creditCheckResult": "warning",
         "blanketOrderFlag": false,
         "masterOrderReference": "Voorbeeld Masterorderreference 2",
-        "termEnd": "2026-03-02",
-        "contractId": "Voorbeeld Contractid 2"
-      },
+        "termEnd": "2026-03-02"
+},
       {
         "@self": {
           "register": "shillinq",
@@ -30382,10 +30323,7 @@
         },
         "orderNumber": "Voorbeeld Ordernumber 3",
         "customerReference": "Voorbeeld Customerreference 3",
-        "orderId": "Voorbeeld Orderid 3",
-        "enterpriseId": "Voorbeeld Enterpriseid 3",
         "administrationId": "Voorbeeld Administrationid 3",
-        "customerId": "Voorbeeld Customerid 3",
         "orderDate": "2026-03-03",
         "termStart": "2026-03-03",
         "status": "partial",
@@ -30402,9 +30340,8 @@
         "creditCheckResult": "blocked",
         "blanketOrderFlag": false,
         "masterOrderReference": "Voorbeeld Masterorderreference 3",
-        "termEnd": "2026-03-03",
-        "contractId": "Voorbeeld Contractid 3"
-      },
+        "termEnd": "2026-03-03"
+},
       {
         "@self": {
           "register": "shillinq",
@@ -30412,8 +30349,6 @@
           "slug": "salesorderline-salesorderline-1-1"
         },
         "salesOrder": "Voorbeeld Salesorder 1",
-        "lineId": "Voorbeeld Lineid 1",
-        "orderId": "Voorbeeld Orderid 1",
         "administrationId": "Voorbeeld Administrationid 1",
         "nature": "RECURRING",
         "label": "Voorbeeld Label 1",
@@ -30443,8 +30378,6 @@
           "slug": "salesorderline-salesorderline-2-2"
         },
         "salesOrder": "Voorbeeld Salesorder 2",
-        "lineId": "Voorbeeld Lineid 2",
-        "orderId": "Voorbeeld Orderid 2",
         "administrationId": "Voorbeeld Administrationid 2",
         "nature": "ONE_OFF",
         "label": "Voorbeeld Label 2",
@@ -30474,8 +30407,6 @@
           "slug": "salesorderline-salesorderline-3-3"
         },
         "salesOrder": "Voorbeeld Salesorder 3",
-        "lineId": "Voorbeeld Lineid 3",
-        "orderId": "Voorbeeld Orderid 3",
         "administrationId": "Voorbeeld Administrationid 3",
         "nature": "RECURRING",
         "label": "Voorbeeld Label 3",
@@ -34733,9 +34664,6 @@
         "periodYear": 1,
         "state": "draft",
         "correctionReason": "underreporting",
-        "originalVatReturnId": "Voorbeeld Originalvatreturnid 1",
-        "correctionAmount": 1.0,
-        "reason": "Voorbeeld Reason 1",
         "periodMonth": 1,
         "periodQuarter": 1,
         "originalReturnId": "Voorbeeld Originalreturnid 1",
@@ -34786,9 +34714,6 @@
         "periodYear": 2,
         "state": "submitted",
         "correctionReason": "overreporting",
-        "originalVatReturnId": "Voorbeeld Originalvatreturnid 2",
-        "correctionAmount": 2.0,
-        "reason": "Voorbeeld Reason 2",
         "periodMonth": 2,
         "periodQuarter": 2,
         "originalReturnId": "Voorbeeld Originalreturnid 2",
@@ -34839,9 +34764,6 @@
         "periodYear": 3,
         "state": "accepted",
         "correctionReason": "calculation-error",
-        "originalVatReturnId": "Voorbeeld Originalvatreturnid 3",
-        "correctionAmount": 3.0,
-        "reason": "Voorbeeld Reason 3",
         "periodMonth": 3,
         "periodQuarter": 3,
         "originalReturnId": "Voorbeeld Originalreturnid 3",
@@ -34933,12 +34855,7 @@
         "periodType": "month",
         "periodYear": 1,
         "state": "draft",
-        "periodStart": "2026-03-01",
-        "periodEnd": "2026-03-01",
         "rubrieken": {},
-        "dueSalesTax": 1.0,
-        "inputVat": 1.0,
-        "payableOrRefund": 1.0,
         "periodMonth": 1,
         "periodQuarter": 1,
         "amount": 1.0,
@@ -34961,12 +34878,7 @@
         "periodType": "quarter",
         "periodYear": 2,
         "state": "submitted",
-        "periodStart": "2026-03-02",
-        "periodEnd": "2026-03-02",
         "rubrieken": {},
-        "dueSalesTax": 2.0,
-        "inputVat": 2.0,
-        "payableOrRefund": 2.0,
         "periodMonth": 2,
         "periodQuarter": 2,
         "amount": 2.0,
@@ -34989,12 +34901,7 @@
         "periodType": "year",
         "periodYear": 3,
         "state": "accepted",
-        "periodStart": "2026-03-03",
-        "periodEnd": "2026-03-03",
         "rubrieken": {},
-        "dueSalesTax": 3.0,
-        "inputVat": 3.0,
-        "payableOrRefund": 3.0,
         "periodMonth": 3,
         "periodQuarter": 3,
         "amount": 3.0,
@@ -36786,7 +36693,6 @@
         "personId": "Voorbeeld Personid 1",
         "administrationId": "Voorbeeld Administrationid 1",
         "year": 1,
-        "taxYear": 2000,
         "ytdQualifyingHours": 1.0,
         "qualifies1225": false,
         "qualifiesStarters": false,
@@ -36794,18 +36700,8 @@
         "starterDeduction": 0,
         "mkbProfitExemption": 0,
         "totalAllowableDeduction": 1.0,
-        "currency": "EUR",
-        "qualifiesForHoursCriterion": true,
-        "isStarterSuccessor": false,
-        "isStarter": false,
-        "startersClaimsThisRegime": 0,
-        "taxableProfit": 1.0,
-        "selfEmployedDeductionAmount": 0.0,
-        "starterDeductionAmount": 0.0,
-        "mkbProfitExemptionPercentage": 0.0,
-        "mkbProfitExemptionAmount": 0.0,
-        "totalDeduction": 0.0
-      },
+        "currency": "EUR"
+},
       {
         "@self": {
           "register": "shillinq",
@@ -36815,7 +36711,6 @@
         "personId": "Voorbeeld Personid 2",
         "administrationId": "Voorbeeld Administrationid 2",
         "year": 2,
-        "taxYear": 2001,
         "ytdQualifyingHours": 2.0,
         "qualifies1225": false,
         "qualifiesStarters": false,
@@ -36823,18 +36718,8 @@
         "starterDeduction": 0,
         "mkbProfitExemption": 0,
         "totalAllowableDeduction": 2.0,
-        "currency": "EUR",
-        "qualifiesForHoursCriterion": false,
-        "isStarterSuccessor": false,
-        "isStarter": false,
-        "startersClaimsThisRegime": 0,
-        "taxableProfit": 2.0,
-        "selfEmployedDeductionAmount": 1.0,
-        "starterDeductionAmount": 1.0,
-        "mkbProfitExemptionPercentage": 1.0,
-        "mkbProfitExemptionAmount": 1.0,
-        "totalDeduction": 1.0
-      },
+        "currency": "EUR"
+},
       {
         "@self": {
           "register": "shillinq",
@@ -36844,7 +36729,6 @@
         "personId": "Voorbeeld Personid 3",
         "administrationId": "Voorbeeld Administrationid 3",
         "year": 3,
-        "taxYear": 2002,
         "ytdQualifyingHours": 3.0,
         "qualifies1225": false,
         "qualifiesStarters": false,
@@ -36852,18 +36736,8 @@
         "starterDeduction": 0,
         "mkbProfitExemption": 0,
         "totalAllowableDeduction": 3.0,
-        "currency": "EUR",
-        "qualifiesForHoursCriterion": true,
-        "isStarterSuccessor": false,
-        "isStarter": false,
-        "startersClaimsThisRegime": 0,
-        "taxableProfit": 3.0,
-        "selfEmployedDeductionAmount": 2.0,
-        "starterDeductionAmount": 2.0,
-        "mkbProfitExemptionPercentage": 1.0,
-        "mkbProfitExemptionAmount": 2.0,
-        "totalDeduction": 2.0
-      },
+        "currency": "EUR"
+},
       {
         "@self": {
           "register": "shillinq",
