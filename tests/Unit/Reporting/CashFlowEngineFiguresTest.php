@@ -72,6 +72,24 @@ final class CashFlowEngineFiguresTest extends TestCase {
 	}//end testBalancedFiguresGiveTheThreeBlocks()
 
 	/**
+	 * The result and the depreciation are metric sections of the template and count as operating.
+	 *
+	 * @return void
+	 */
+	public function testTheResultAndTheDepreciationCountAsOperating(): void {
+		$document = self::document(
+			metrics: ['result' => 900.0, 'depreciation' => 6000.0, 'cashChange' => 6800.0, 'difference' => 0.0, 'openingCash' => 0.0],
+			groups: ['operating' => [['key' => 'receivables', 'value' => -100.0]], 'investing' => [], 'financing' => [], 'unclassified' => []]
+		);
+
+		$blocks = (new CashFlowEngineFigures())->blocks(document: $document);
+
+		self::assertSame(expected: 6800.0, actual: $blocks['totals']['operating']);
+		self::assertSame(expected: 6800.0, actual: $blocks['summary'][0]['amount']);
+		self::assertSame(expected: 6800.0, actual: $blocks['totals']['netCashFlow']);
+	}//end testTheResultAndTheDepreciationCountAsOperating()
+
+	/**
 	 * Unclassified lines and a difference both show in the summary, with the old labels.
 	 *
 	 * @return void

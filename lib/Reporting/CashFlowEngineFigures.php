@@ -65,6 +65,11 @@ final class CashFlowEngineFigures {
 			$totals[$name] = self::round(value: array_sum(array_column($document->groups(key: $name), 'value')));
 		}
 
+		// The result and the depreciation are metric sections, and both belong to the operating activities.
+		$totals['operating'] = self::round(
+			value: ($totals['operating'] + (float)$document->metric(key: 'result') + (float)$document->metric(key: 'depreciation'))
+		);
+
 		$change     = self::round(value: (float)$document->metric(key: 'cashChange'));
 		$difference = self::round(value: (float)$document->metric(key: 'difference'));
 		$opening    = self::round(value: (float)$document->metric(key: 'openingCash'));
