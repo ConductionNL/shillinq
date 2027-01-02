@@ -56,6 +56,11 @@ class ReorderProposalService {
 	public const PAGE_SIZE = 100;
 
 	/**
+	 * The `source` an order made by the reorder pass carries, for the audit trail.
+	 */
+	public const ORDER_SOURCE = 'auto-reorder';
+
+	/**
 	 * Proposal status while the draft order waits for the buyer.
 	 */
 	public const STATUS_OPEN = 'open';
@@ -203,8 +208,8 @@ class ReorderProposalService {
 	}//end proposeForRule()
 
 	/**
-	 * Save the draft order (when the rule names a supplier) and the open
-	 * proposal that alerts on the low stock.
+	 * Save the draft order (when the rule names a supplier and asks for an
+	 * automatic purchase order) and the open proposal that alerts on the low stock.
 	 *
 	 * @param array<string,mixed> $rule    The rule.
 	 * @param array<string,mixed> $context Its stock record (present here) and the moment of the run.
@@ -221,9 +226,8 @@ class ReorderProposalService {
 		$locationCode     = (string)($context['stock']['locationCode'] ?? '');
 
 		$purchaseOrderId  = null;
-		$proposedSupplier = null;
-		if ($supplierId !== '') {
-			$proposedSupplier = $supplierId;
+		$proposedSupplier = ($supplierId !== '') ? $supplierId : null;
+		if ($supplierId !== '' && ($rule['autoPurchaseOrder'] ?? false) === true) {
 			$order = [
 				'administrationId' => $administrationId,
 				'supplierId' => $supplierId,
@@ -308,6 +312,7 @@ class ReorderProposalService {
 			'approvalChain' => [],
 			'statusCode' => 'draft',
 			'createdAt' => $createdAt,
+			'source' => self::ORDER_SOURCE,
 			'notes' => $notes,
 		];
 	}//end draftPurchaseOrder()
