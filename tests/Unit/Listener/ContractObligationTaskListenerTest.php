@@ -43,6 +43,13 @@ use Psr\Log\AbstractLogger;
  */
 final class ContractObligationTaskListenerTest extends TestCase {
 
+	/**
+	 * Which obligation events reach the bridge, what is written back and what is logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-deadline-calendar/spec.md#scenario-opzegtermijn-deadline-is-published-via-the-extended-bridge
+	 */
 	public function testOutcomes(): void {
 		$obligation = ['title' => 'Renew licence'];
 		$cases = [

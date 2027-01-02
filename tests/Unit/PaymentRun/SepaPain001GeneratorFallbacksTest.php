@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/payment-run-sepa-export/specs/payment-run-sepa-export/spec.md
+ * @spec openspec/specs/payment-run-sepa-export/spec.md
  */
 
 declare(strict_types=1);
@@ -26,18 +26,20 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\PaymentRun;
 
 use OCA\Shillinq\PaymentRun\Generator\SepaPain001Generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
 /**
  * Fallbacks of the pain.001 generator.
  *
- * @covers \OCA\Shillinq\PaymentRun\Generator\SepaPain001Generator
- * @uses   \OCA\Shillinq\PaymentRun\Generator\Pain001Document
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\PaymentRun\Generator\SepaPain001Generator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\Generator\Pain001Document::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
 final class SepaPain001GeneratorFallbacksTest extends TestCase {
 
 	/**

@@ -54,7 +54,7 @@ haalt het dossier op via de openconnector-bron en maakt:
 2. Een gekoppelde `Verplichting` met:
    - `bron: tenderned`
    - `bronReferentie: <aanbestedingId>`
-   - `status: concept` — de verplichting verbruikt nog géén budget tot
+   - `status: concept`: de verplichting verbruikt nog géén budget tot
      activering.
 
 > **Tip.** Een concept-verplichting blijft buiten de budget-impactweergave
@@ -65,8 +65,8 @@ haalt het dossier op via de openconnector-bron en maakt:
 
 Open **Inkoop → Verplichtingen** en klik op uw concept. Vul aan:
 
-- `kostenplaats` — vereist voor budget-allocatie.
-- `grootboekrekening` — vereist voor GL-koppeling.
+- `kostenplaats`: vereist voor budget-allocatie.
+- `grootboekrekening`: vereist voor GL-koppeling.
 - Optioneel: `opdrachttype` overrulen (`levering-in-fases`,
   `dienstverlening-doorlopend`, of `other`).
 
@@ -90,7 +90,7 @@ wordt EN de winnende KvK overeenkomt met de tenant-KvK
 (`gegundeLeverancier` begint met de `tenant_kvk` uit app-config), dan
 materialiseert Shillinq zelfstandig:
 
-1. Een actieve `Verplichting` (idempotent op `bronReferentie` — een
+1. Een actieve `Verplichting` (idempotent op `bronReferentie`. Een
    tweede gebeurtenis maakt geen tweede record).
 2. Een initieel mijlpaalplan (REQ-003).
 3. De `TenderNedAanbesteding`-status wordt `in-uitvoering`.
@@ -129,8 +129,8 @@ voegt bewijsstukken toe en zet `goedgekeurd: true`. Bij voltooiing:
   OpenConnector een statusupdate (`status: afgerond`) naar het publieke
   TenderNed-dossier (Aanbestedingswet 2012 art. 2.135).
 - Leveranciers (`inschrijvers`) kunnen **niet** de terugkoppeling
-  triggeren — de `TenderNedStatusSync` weigert de uitgaande call.
-- Een falende sync geeft een waarschuwing (`...niet verzonden — probeer
+  triggeren. De `TenderNedStatusSync` weigert de uitgaande call.
+- Een falende sync geeft een waarschuwing (`...niet verzonden. Probeer
   over 5 minuten opnieuw`) maar blokkeert de mijlpaalvoltooiing niet.
 
 ## 6. Mijn Contracten (REQ-008, leveranciersrol)
@@ -138,7 +138,7 @@ voegt bewijsstukken toe en zet `goedgekeurd: true`. Bij voltooiing:
 Bent u de gegunde leverancier, gebruik dan **Inkoop → Mijn Contracten**.
 Deze view filtert automatisch op `bron: tenderned` en toont de
 contracten waar uw KvK aan gekoppeld is. Per contract ziet u
-contractwaarde, looptijd, status, en — read-only — de mijlpaalplanning
+contractwaarde, looptijd, status, en, read-only, de mijlpaalplanning
 en het cashflow-prognose-overzicht (REQ-008).
 
 > De rij-niveau RBAC op `Verplichting.x-openregister-rbac` zorgt dat
@@ -149,7 +149,7 @@ en het cashflow-prognose-overzicht (REQ-008).
 
 Elke create, update en lifecycle-transitie op `TenderNedAanbesteding`,
 `Verplichting` en `OpdrachtUitvoering` wordt opgeslagen in de
-onveranderlijke audit-trail van OpenRegister (ADR-022 — geen app-lokale
+onveranderlijke audit-trail van OpenRegister (ADR-022. Geen app-lokale
 audit-tabel). Voor elk record kunt u via de detailpagina onderaan op
 **Audit-trail** klikken om de complete keten op te halen:
 import → verrijking → activering → mijlpaalvoltooiingen →
@@ -166,8 +166,8 @@ zijn structureel uitgesloten zodat de audit-trail compleet blijft.
 | **Activering geweigerd: kostenplaats en grootboekrekening ontbreken**                                    | Vul de twee velden op de verplichting en probeer opnieuw.                    |
 | **Voeg minimaal één bewijsstuk toe voordat u de oplevering als voltooid markeert.**                      | Upload het bewijsstuk via DocuDesk en koppel het aan de oplevering.          |
 | **Mijlpaaldatum valt buiten de contractlooptijd**                                                        | Pas de mijlpaaldatum aan of verleng `looptijdEind` op de verplichting.       |
-| **Statusupdate naar TenderNed niet verzonden — probeer over 5 minuten opnieuw**                          | De openconnector kan het publieke dossier niet bereiken; OpenConnector logs. |
-| **Tenant is niet de aanbestedende dienst — terugkoppeling geweigerd**                                    | Alleen de aanbestedende dienst mag de eindstatus naar TenderNed sturen.      |
+| **Statusupdate naar TenderNed niet verzonden. Probeer over 5 minuten opnieuw**                          | De openconnector kan het publieke dossier niet bereiken; OpenConnector logs. |
+| **Tenant is niet de aanbestedende dienst. Terugkoppeling geweigerd**                                    | Alleen de aanbestedende dienst mag de eindstatus naar TenderNed sturen.      |
 
 ## Referentie
 
@@ -179,5 +179,5 @@ zijn structureel uitgesloten zodat de audit-trail compleet blijft.
   `lib/Lifecycle/OpdrachtUitvoeringGuard.php`
 - Cross-app CloudEvent-emitter: `lib/Service/BudgetImpactEmitter.php`
 - Outbound sync: `lib/Integration/TenderNedStatusSync.php`
-- Aanbestedingswet 2012 — [overheid.nl](https://wetten.overheid.nl/BWBR0032203)
-- TenderNed — [tenderned.nl](https://www.tenderned.nl)
+- Aanbestedingswet 2012: [overheid.nl](https://wetten.overheid.nl/BWBR0032203)
+- TenderNed: [tenderned.nl](https://www.tenderned.nl)

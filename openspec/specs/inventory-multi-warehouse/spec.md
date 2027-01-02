@@ -43,7 +43,7 @@ at warehouse level MUST return aggregated quantities from all bins under that wa
 - **THEN** no such classes SHALL exist; Location is the single source of truth.
 
 #### Scenario: Location hierarchy supports parent-child references
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Settings/LocationSchemaTest.php::testAZoneUnderAWarehouseValidates (phpunit): a zone with a parentLocationId validates against the register schema. That the parent stays editable is not asserted.
 
 - **GIVEN** Location with id="loc-w01" (warehouse) and Location with
   id="loc-w01-z01" (zone)
@@ -71,7 +71,7 @@ The system SHALL satisfy this requirement: Location schema SHALL include hierarc
 Schema.org annotation: `schema:Place` (location is a physical/virtual place).
 
 #### Scenario: Schema validator accepts minimal warehouse location
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Settings/LocationSchemaTest.php::testAMinimalWarehouseValidates (phpunit): a warehouse with name, code, type and administration validates. The scenario writes the code field as `code` and the schema calls it `locationCode`; the test uses the schema's name.
 
 - **GIVEN** the extended Location schema
 - **WHEN** `{id: "loc-main", name: "Main Warehouse", code: "W-01", locationType: "warehouse", administrationId: "adm-1"}` is saved
@@ -84,8 +84,22 @@ Schema.org annotation: `schema:Place` (location is a physical/virtual place).
 - **WHEN** `{id: "loc-z01", name: "Receiving Zone", code: "Z-01", locationType: "zone", administrationId: "adm-1"}` is saved without parentLocationId
 - **THEN** validation MUST fail with message "Zone location requires parentLocationId".
 
+#### Scenario: A warehouse with a parent is refused
+@e2e exclude covered by tests/Unit/Register/LocationParentRequiredTest.php::testWarehouseOrInTransitWithAParentIsRefused (phpunit)
+
+- **GIVEN** the Location schema
+- **WHEN** a Location with locationType `warehouse` or `in-transit` and a parentLocationId is saved
+- **THEN** the save is refused with a message that says these types take no parent.
+
+#### Scenario: A zone with a parent still saves
+@e2e exclude covered by tests/Unit/Register/LocationParentRequiredTest.php::testAZoneWithAParentAndAParentlessWarehouseSave (phpunit)
+
+- **GIVEN** the Location schema
+- **WHEN** a zone with a parentLocationId is saved
+- **THEN** the save succeeds.
+
 #### Scenario: Location code is unique per administration
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Settings/LocationSchemaTest.php::testALocationCodeIsDeclaredUniquePerAdministration (phpunit): the register declares administrationId plus locationCode unique. That the second create is refused with the quoted message is OpenRegister's behaviour and is not asserted here.
 
 - **GIVEN** administration "adm-1" with Location code="W-01"
 - **WHEN** another Location with code="W-01" and administrationId="adm-1" is created
@@ -107,14 +121,14 @@ Deep hierarchy queries (e.g., "all bins under warehouse W-01") MUST be performan
 `(parentLocationId, locationType)` for fast hierarchy traversal.
 
 #### Scenario: Hierarchy depth validation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Guard/LocationHierarchyGuardTest.php::testValidateDepthFailsAtDepthFour (phpunit): a parent that is already at depth 3 is refused with "maximum depth of 4". The guard's message ends with a full stop and the scenario's does not.
 
 - **GIVEN** Location with locationType='warehouse'
 - **WHEN** attempting to create 5 levels deep (warehouse → z1 → z2 → z3 → z4 → z5)
 - **THEN** validation MUST fail with "Location hierarchy exceeds maximum depth of 4".
 
 #### Scenario: Warehouse descendant query
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Guard/LocationHierarchyGuardTest.php::testCountDescendantsForWarehouse (phpunit): the guard counts every zone and bin below a warehouse. The 3 zones with 10 bins each and the 50 ms bound are not asserted there.
 
 - **GIVEN** warehouse "W-01" with 3 zones (Z-01, Z-02, Z-03), each with 10 bins
 - **WHEN** querying all descendants of W-01
@@ -142,6 +156,8 @@ On inter-warehouse transfer (if `inventory-stock-movement-ledger` is present):
 - **THEN** validation MUST fail with "In-transit location must not have a parent".
 
 #### Scenario: In-transit stock visibility
+
+@e2e exclude proven in part by tests/Unit/Register/LocationStockAggregationsTest.php::testInTransitStockIsASeparateFigureFromTheRollup (phpunit: the register declares in-transit stock as its own sum, apart from the bin rollup). Not asserted: running the query against stored stock, and the field names the declaration uses against the InventoryStock properties
 
 - **GIVEN** InventoryStock with 50 units in location "IN-TRANSIT-W01-W02"
 - **WHEN** operator queries in-transit inventory
@@ -286,6 +302,8 @@ all child locations (via hierarchy traversal).
 - **THEN** locationId MUST reference bin location (not zone or warehouse).
 
 #### Scenario: Aggregation query for warehouse-level visibility
+
+@e2e exclude proven in part by tests/Unit/Register/LocationStockAggregationsTest.php::testTheWarehouseRollupSumsTheBinsBelowItPerSku (phpunit: the register declares the rollup as a per-SKU sum over the bins below the location, without in-transit stock). Not asserted: running the aggregation against stored stock, and the field names the declaration uses against the InventoryStock properties
 
 - **GIVEN** InventoryStock records scoped to multiple bins under warehouse "W-01"
 - **WHEN** operator queries stock level for "W-01"

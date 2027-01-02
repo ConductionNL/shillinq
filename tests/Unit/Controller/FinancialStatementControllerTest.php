@@ -30,22 +30,23 @@ use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Reporting\Statement\VanDijkLedger;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The statement endpoints check the caller and the administration first (REQ-RFS-001, REQ-RFS-002).
- *
- * @covers \OCA\Shillinq\Controller\FinancialStatementController
- * @uses   \OCA\Shillinq\Reporting\CashFlowCalculator
- * @uses   \OCA\Shillinq\Reporting\ProfitLossComparison
- * @uses   \OCA\Shillinq\Reporting\StatementCalculator
- * @uses   \OCA\Shillinq\Reporting\StatementPeriods
- * @uses   \OCA\Shillinq\Service\FiscalYearContextService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Kernel\Exception\StatementRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Controller\FinancialStatementController::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\CashFlowCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ProfitLossComparison::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
+#[UsesClass(\OCA\Shillinq\Service\FiscalYearContextService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\StatementRefusedException::class)]
 class FinancialStatementControllerTest extends TestCase {
 
 	/**
@@ -183,7 +184,7 @@ class FinancialStatementControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements/tasks.md#task-2.3
 	 */
 	public function testAccountLinesRefusals(): void {
-		$untouched = $this->createMock(originalClassName: StatementCalculator::class);
+		$untouched = $this->createMock(type: StatementCalculator::class);
 		$untouched->expects(self::never())->method(constraint: 'accountLines');
 		$key = '4100~2026-01-01~2026-09-30';
 

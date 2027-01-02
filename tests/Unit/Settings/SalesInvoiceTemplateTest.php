@@ -26,6 +26,7 @@ use OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentLanguage;
 use OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentRenderer;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -33,9 +34,8 @@ use RuntimeException;
 /**
  * The `sales-invoice` template in docudesk-templates.json, held to the data
  * InvoiceDocumentData assembles and the variants a layout names (REQ-SID-002).
- *
- * @covers \OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentRenderer
  */
+#[CoversClass(\OCA\Shillinq\Service\Sales\InvoiceDocument\InvoiceDocumentRenderer::class)]
 final class SalesInvoiceTemplateTest extends TestCase {
 
 	private const REGISTRY = __DIR__.'/../../../lib/Settings/docudesk-templates.json';

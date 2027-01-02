@@ -512,7 +512,7 @@ final class ObjectIdentifier {
 	 *
 	 * @return array<string,mixed>|null The record, or null when not usable.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public static function recordWithId(mixed $candidate): ?array {
 		$record = self::record(candidate: $candidate);

@@ -51,7 +51,7 @@ interface StatementParserInterface {
 	 * @return array<int,array<string,mixed>> Normalised BankStatementLine field maps.
 	 *
 	 * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md#req-br-003
-	 * @spec openspec/changes/add-shillinq-bank-reconciliation/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-bank-reconciliation/tasks.md#task-10
 	 */
 	public function parse(string $contents, string $format): array;
 }//end interface

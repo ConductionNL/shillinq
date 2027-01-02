@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -136,6 +136,49 @@ final class FifoValuationServiceTest extends TestCase {
 	}//end testFifoTwoLotSplitCogsAndResidual()
 
 	/**
+	 * An issue of 50 bags over layers of 40 at 18.50 and 40 at 19.25 costs the whole first layer and 10 of the second.
+	 *
+	 * @spec openspec/specs/inventory-valuation-fifo-avg/spec.md#scenario-selling-50-bags-across-two-layers
+	 *
+	 * @return void
+	 */
+	public function testFiftyBagsAcrossTwoLayersCostNineHundredThirtyTwoFifty(): void {
+		$os   = new InMemoryObjectService();
+		$base = [
+			'movementType' => 'receipt',
+			'itemId' => 'TARWEBLOEM-25',
+			'destinationLocationId' => 'WH-1',
+			'sourceLocationId' => null,
+			'quantity' => 40.0,
+			'lifecycleState' => 'posted',
+			'administrationId' => 'adm-1',
+		];
+		$os->seed(schema: 'StockMove', rows: [
+			$base + ['id' => 'mv-1', 'uuid' => 'uuid-mv-1', 'unitCost' => 18.5, 'postedAt' => '2026-09-01T09:00:00Z'],
+			$base + ['id' => 'mv-2', 'uuid' => 'uuid-mv-2', 'unitCost' => 19.25, 'postedAt' => '2026-09-10T09:00:00Z'],
+		]);
+
+		$result = $this->makeService(os: $os)->processStockMove(move: [
+			'id' => 'mv-3',
+			'uuid' => 'uuid-mv-3',
+			'movementType' => 'issue',
+			'itemId' => 'TARWEBLOEM-25',
+			'sourceLocationId' => 'WH-1',
+			'quantity' => 50.0,
+			'lifecycleState' => 'posted',
+			'postedAt' => '2026-09-20T09:00:00Z',
+			'administrationId' => 'adm-1',
+		]);
+
+		self::assertTrue($result['processed']);
+		self::assertSame(93250, $result['cogsCents']);
+		$basis = array_map(static fn (array $layer): array => [$layer['lotCost'], $layer['quantity']], $result['cogsBasis']);
+		self::assertSame([[18.5, 40.0], [19.25, 10.0]], $basis);
+		self::assertSame(30.0, (float)$result['valuation']['quantity']);
+		self::assertSame(577.5, (float)$result['valuation']['totalValue']);
+	}//end testFiftyBagsAcrossTwoLayersCostNineHundredThirtyTwoFifty()
+
+	/**
 	 * REQ-INV-003 idempotency: same StockMove uuid arriving twice causes
 	 * the second call to be a no-op.
 	 *
@@ -191,6 +234,63 @@ final class FifoValuationServiceTest extends TestCase {
 		self::assertSame('idempotent retry', $result['message']);
 
 	}//end testIdempotentOnRetry()
+
+	/**
+	 * An outbound issue the engine already processed is skipped when it is
+	 * triggered again: the second run posts no COGS and leaves the single
+	 * InventoryValuation snapshot as the first run left it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inventory-valuation-fifo-avg/spec.md#req-inv-003-the-system-shall-compute-fifo-valuation-on-each-stock-movement
+	 */
+	public function testAProcessedIssueTriggeredAgainIsNotDuplicated(): void {
+		$os = new InMemoryObjectService();
+		$os->seed(schema: 'StockMove', rows: [
+			[
+				'id' => 'mv-1',
+				'uuid' => 'uuid-mv-1',
+				'movementType' => 'receipt',
+				'itemId' => 'P1',
+				'destinationLocationId' => 'WH-A',
+				'quantity' => 10.0,
+				'unitCost' => 5.0,
+				'lifecycleState' => 'posted',
+				'postedAt' => '2026-04-01T09:00:00Z',
+				'administrationId' => 'adm-1',
+			],
+		]);
+
+		$service = $this->makeService(os: $os);
+		$issue = [
+			'id' => 'mv-2',
+			'uuid' => 'uuid-mv-2',
+			'movementType' => 'issue',
+			'itemId' => 'P1',
+			'sourceLocationId' => 'WH-A',
+			'quantity' => 4.0,
+			'lifecycleState' => 'posted',
+			'postedAt' => '2026-04-02T09:00:00Z',
+			'administrationId' => 'adm-1',
+		];
+
+		$first = $service->processStockMove(move: $issue);
+		self::assertTrue($first['processed']);
+		self::assertSame(2000, $first['cogsCents']);
+		$afterFirst = $os->dump(schema: 'InventoryValuation');
+		self::assertCount(1, $afterFirst);
+
+		$retry = $service->processStockMove(move: $issue);
+
+		self::assertFalse($retry['processed']);
+		self::assertSame('idempotent retry', $retry['message']);
+		self::assertSame(0, $retry['cogsCents']);
+		self::assertSame([], $retry['cogsBasis']);
+		$afterRetry = $os->dump(schema: 'InventoryValuation');
+		self::assertSame($afterFirst, $afterRetry);
+		self::assertSame(6.0, (float)$afterRetry[0]['quantity']);
+
+	}//end testAProcessedIssueTriggeredAgainIsNotDuplicated()
 
 	/**
 	 * REQ-INV-003 full-lot exhaustion: outbound takes the entire oldest

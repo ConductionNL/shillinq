@@ -29,6 +29,7 @@ use OCA\Shillinq\Service\Asset\DepreciationRun;
 use OCA\Shillinq\Service\TaxNotificationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\Job;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +38,10 @@ use RuntimeException;
 /**
  * Each job runs on its interval, hands the time factory's "now" to its
  * service, logs the counts, and contains a failing pass as one error.
- *
- * @covers \OCA\Shillinq\BackgroundJob\TaxDeadlineReminderJob
- * @covers \OCA\Shillinq\BackgroundJob\ScheduledReportJob
- * @covers \OCA\Shillinq\BackgroundJob\DepreciationRunJob
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\TaxDeadlineReminderJob::class)]
+#[CoversClass(\OCA\Shillinq\BackgroundJob\ScheduledReportJob::class)]
+#[CoversClass(\OCA\Shillinq\BackgroundJob\DepreciationRunJob::class)]
 class PassThroughJobsTest extends TestCase {
 
 	/**

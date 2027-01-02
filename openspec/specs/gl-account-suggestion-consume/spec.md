@@ -37,6 +37,7 @@ shillinq draft can be correlated by) and MUST NOT be fabricated or guessed when 
 @e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testRequestCapturesAndPersistsExtractionId (phpunit)
 
 #### Scenario: A first-ever extraction request (no existing draft) has nothing to persist onto
+@e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testAFirstEverRequestWithNoDraftIsAcceptedAndPersistsNothing (phpunit): with no draft targeted and docudesk answering 201 with an id, the caller gets 202 accepted, there is no error in the answer and nothing is saved
 
 - **GIVEN** no shillinq draft exists yet for a `documentUri`
 - **WHEN** the operator triggers extraction and docudesk responds `201` with an id
@@ -138,6 +139,8 @@ block, undo, or error the already-successful local booking.
 - **THEN** the local booking SHALL remain committed and the Save action SHALL report success
 - **AND** the failure SHALL be logged, not surfaced as an error to the operator
 
+@e2e exclude covered by tests/Unit/Service/Extraction/ExtractionDraftCommitterTest.php::testADocudeskFailureLeavesTheCommittedBookingAlone (phpunit)
+
 ### Requirement: REQ-GAC-006 — Absence of a suggestion SHALL degrade gracefully to plain manual booking
 
 The system SHALL NOT show an error and SHALL NOT crash when `docudeskExtractionId` is unknown,
@@ -168,6 +171,8 @@ cases.
 - **WHEN** the suggestion is requested
 - **THEN** docudesk's honest empty `suggestedAccounts: []` result SHALL be treated identically to
   "no suggestion available" — no fabricated suggestion SHALL ever be displayed
+
+@e2e exclude covered by tests/Unit/Controller/ExtractionRequestControllerTest.php::testSuggestGlAccountTreatsAnEmptyResultAsNoSuggestion (phpunit)
 
 ## Non-Functional Requirements
 

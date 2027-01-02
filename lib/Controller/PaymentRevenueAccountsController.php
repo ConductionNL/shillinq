@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use OCP\IRequest;
 /**
  * Admin-only read and write of the revenue-account mapping.
  *
- * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
  */
 class PaymentRevenueAccountsController extends Controller {
 	/**
@@ -62,7 +62,7 @@ class PaymentRevenueAccountsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function index(): JSONResponse {
@@ -74,7 +74,7 @@ class PaymentRevenueAccountsController extends Controller {
 	 *
 	 * @return JSONResponse The stored mapping, or 400 with nothing stored.
 	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function update(): JSONResponse {

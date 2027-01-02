@@ -30,7 +30,7 @@
 					"_fragment": "10-bookings-create-appointment",
 					"id": "AfspraakDetail",
 					"route": "/verkoop/afspraken/:id",
-					"type": "custom",
+					"type": "detail",
 					"title": "Appointment"
 				}
 			]
@@ -121,7 +121,7 @@
 					"_fragment": "10-bookings-resource-calendar",
 					"id": "BookingsForm",
 					"route": "/bookings/calendar/:calendarId/new",
-					"type": "custom",
+					"type": "form",
 					"title": "New Booking"
 				}
 			]
@@ -2132,6 +2132,26 @@
 		{
 			"menu": [
 				{
+					"id": "LeaseTransitions",
+					"label": "IFRS 16 transition",
+					"icon": "SwapHorizontal",
+					"route": "LeaseTransitions",
+					"order": 32
+				}
+			],
+			"pages": [
+				{
+					"_fragment": "bookkeeping-ifrs-16-lease-transition",
+					"id": "LeaseTransitions",
+					"route": "/ifrs-16/transition",
+					"type": "index",
+					"title": "IFRS 16 transition"
+				}
+			]
+		},
+		{
+			"menu": [
+				{
 					"id": "Ifrs16Leases",
 					"label": "IFRS 16 Leases",
 					"icon": "FileSign",
@@ -2979,7 +2999,7 @@
 					"_fragment": "bookkeeping-period-close",
 					"id": "PeriodCloseDetail",
 					"route": "/bookkeeping/period-close/:id",
-					"type": "custom",
+					"type": "detail",
 					"title": "Period Close"
 				},
 				{
@@ -3138,7 +3158,7 @@
 					"_fragment": "bookkeeping-purchase-order-3way-08-exception-workflow",
 					"id": "ThreeWayMatchDetail",
 					"route": "/inkoop/3way-matches/:id",
-					"type": "custom",
+					"type": "detail",
 					"title": "3-way Match"
 				}
 			]
@@ -3909,13 +3929,6 @@
 					"route": "/budget-mappings/:id",
 					"type": "custom",
 					"title": "Budget Mapping"
-				},
-				{
-					"_fragment": "bookkeeping-waterschappen-bbv-variant-07-mapping-detail",
-					"id": "BudgetMappingDetail",
-					"route": "/budget-mappings/by-programme/:id",
-					"type": "custom",
-					"title": "Budget Mapping"
 				}
 			]
 		},
@@ -3963,14 +3976,14 @@
 					"_fragment": "bookkeeping-wbso-sno-administratie",
 					"id": "WbsoTransactions",
 					"route": "/bookkeeping/transactions",
-					"type": "custom",
+					"type": "index",
 					"title": "Transactions"
 				},
 				{
 					"_fragment": "bookkeeping-wbso-sno-administratie",
 					"id": "WbsoDocuments",
 					"route": "/bookkeeping/documents",
-					"type": "custom",
+					"type": "index",
 					"title": "Documents"
 				}
 			]
@@ -4365,13 +4378,6 @@
 							"icon": "ClipboardCheckOutline",
 							"route": "ContractObligations",
 							"order": 20
-						},
-						{
-							"id": "ContractSpend",
-							"label": "Contract Spend",
-							"icon": "FileSign",
-							"route": "ContractSpendDashboard",
-							"order": 30
 						}
 					]
 				}
@@ -4404,13 +4410,6 @@
 					"route": "/contracts/obligations/:id",
 					"type": "detail",
 					"title": "Contract Obligation"
-				},
-				{
-					"_fragment": "contract-lifecycle-management",
-					"id": "ContractSpendDashboard",
-					"route": "/contracts/spend",
-					"type": "custom",
-					"title": "Contract Spend"
 				}
 			]
 		},
@@ -6612,6 +6611,13 @@
 							"order": 10
 						},
 						{
+							"id": "CashflowWeeks",
+							"label": "Forecast Weeks",
+							"icon": "CalendarWeekOutline",
+							"route": "CashflowWeeks",
+							"order": 15
+						},
+						{
 							"id": "CashflowRecurring",
 							"label": "Recurring Costs",
 							"icon": "Sync",
@@ -6643,6 +6649,13 @@
 				}
 			],
 			"pages": [
+				{
+					"_fragment": "zzp-cashflow-13wk",
+					"id": "CashflowWeeks",
+					"route": "/cashflow/weeks",
+					"type": "index",
+					"title": "Forecast Weeks"
+				},
 				{
 					"_fragment": "zzp-cashflow-13wk",
 					"id": "CashflowWeekDetail",

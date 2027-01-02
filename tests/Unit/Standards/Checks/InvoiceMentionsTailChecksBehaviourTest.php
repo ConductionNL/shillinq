@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,10 +18,10 @@ use PHPUnit\Framework\TestCase;
  * gives a reason, a reverse-charged line or row carries its mention, and a
  * simplified invoice still states its date, the seller's VAT id and the VAT.
  *
- * @covers \OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks::class)]
 final class InvoiceMentionsTailChecksBehaviourTest extends TestCase {
 
 	/**

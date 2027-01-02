@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,7 +48,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-11
  */
 class AppointmentCreatedListener implements IEventListener {
 	/**
@@ -74,7 +74,7 @@ class AppointmentCreatedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false) {
@@ -176,7 +176,7 @@ class AppointmentCreatedListener implements IEventListener {
 	 *
 	 * @return string The issuing user id, or 'system'.
 	 *
-	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-bookings-confirm-flow/tasks.md#task-10
 	 */
 	private function issuerOf(array $appointment, ?string $owner): string {
 		if ($owner !== null && $owner !== '') {

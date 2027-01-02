@@ -36,6 +36,7 @@ The `lease-portfolio-exemption` register records an entity's policy elections:
 The policy is portfolio-wide: all leases of a given class follow the same exemption election. Individual leases may override the policy only with documented justification (stored in the `lease-contract.classification-rationale` field).
 
 #### Scenario: Entity establishes exemption policy
+@e2e exclude partly covered by tests/Unit/Service/Ifrs16LeaseFragmentTest.php (phpunit: the register fragment declares the `LeasePortfolioExemption` schema). Not covered: the field values the scenario saves and the CFO approval, which no test asserts.
 
 - **GIVEN** an entity with many vehicle leases (some short-term rentals, some long-term) and no clear exemption policy
 - **WHEN** the lease manager drafts a policy: "Vehicles: apply short-term exemption (≤12 months). Low-value exemption: not applied (most vehicles > EUR 5K)."
@@ -63,6 +64,7 @@ No fixed-asset record is created; the GL posting is:
 - Cr. Bank (on each payment date)
 
 #### Scenario: 12-month vehicle rental qualifies for exemption
+@e2e exclude not covered, spec drift: nothing derives a lease's classification from the portfolio policy. `LeaseContractGuard` only accepts `short-term-exempt` as one of four values the user sets; no code reads `LeasePortfolioExemption`. Covered nearby: tests/Unit/Service/LeasePaymentScheduleServiceTest.php::testExemptLeaseWritesNothing (an exempt lease gets no schedule) and tests/Unit/Service/LeaseDisclosureServiceTest.php::testExemptLeaseExpenseOnly (12 x 850 straight-line, no RoU asset or liability).
 
 - **GIVEN** a lease-contract:
   - asset-class = vehicle
@@ -86,6 +88,7 @@ A lease qualifies for low-value exemption if:
 Once a lease is classified as `low-value-exempt`, all contractual payments are expensed straight-line over the lease term (same treatment as short-term exempt).
 
 #### Scenario: Low-value IT hardware lease qualifies for exemption
+@e2e exclude not covered, spec drift: nothing compares the asset's fair value with `lowValueThreshold`; the classification is set by the user. The straight-line expense and the absence of RoU and liability for a `low-value-exempt` lease are asserted in tests/Unit/Service/LeaseDisclosureServiceTest.php::testShortTermAndLowValueExpenseAreSeparateLines (36 x 50 and 12 x 25 land in the low-value total).
 
 - **GIVEN** a lease-contract:
   - asset-class = IT-hardware
@@ -109,6 +112,7 @@ Both short-term and low-value exempt leases are expensed straight-line, but the 
 This allows auditors and users to understand the mix of exempted vs. capitalized leases.
 
 #### Scenario: Disclosure table separates exemption expenses
+@e2e exclude covered by tests/Unit/Service/LeaseDisclosureServiceTest.php::testShortTermAndLowValueExpenseAreSeparateLines (phpunit) — two short-term leases total 12,000 and two low-value leases total 2,100 in their own lines, next to a capitalised lease that alone carries depreciation and liability. The counts are smaller than the scenario's 10, 20 and 5; the totals are checked, not the headcount.
 
 - **GIVEN** an entity with:
   - 10 short-term vehicle leases (total 50,000 annual expense)
@@ -133,6 +137,7 @@ All leases remain granularly auditable: a lease contract carries its classificat
 If an individual lease is classified contrary to the portfolio policy (e.g., a vehicle is marked `IFRS16-capitalised` even though the policy is to exempt short-term vehicles), the override is flagged in the classification-rationale field with a business reason. Auditors can query all overrides in one report.
 
 #### Scenario: Low-value threshold is increased mid-year
+@e2e exclude not covered, spec drift: `supersededBy` is only a schema field. Nothing creates the new policy record, keeps old leases on the old threshold or writes a reconciliation note to the disclosure table.
 
 - **GIVEN** a policy from 2024-01-01: low-value-threshold = 5,000
 - **WHEN** on 2024-07-01, the entity re-evaluates and decides to increase the threshold to 7,000 to capture more IT assets
@@ -157,6 +162,7 @@ To allow disclosure-table aggregation without app-level logic, GL accounts used 
 When a lease is classified as exempt and the first monthly posting is made, the system queries for GL accounts with the appropriate subtype. If no such account exists, an error is raised: "No GL account configured for short-term-lease-expense. Please create an account in the Chart of Accounts first."
 
 #### Scenario: Operator forgets to create exemption expense account
+@e2e exclude not covered, spec drift: no code posts exempt-lease expense to the general ledger or looks up an account with the subtype `short-term-lease-expense`, so the error message the scenario names does not exist.
 
 - **GIVEN** a short-term-exempt lease classified, first payment due on 2024-02-15
 - **WHEN** the period-end posting process runs and attempts to post:
@@ -180,6 +186,7 @@ If an exempt lease is later reclassified (e.g., a short-term lease is extended a
 4. Posts opening RoU asset and liability (catch-up adjustment)
 
 #### Scenario: Short-term lease is extended mid-term
+@e2e exclude not covered, spec drift: nothing reclassifies an exempt lease. The reassessment service only copies `classification` into its before and after snapshots and never changes it; no code reverses the earlier exempt postings or opens a fixed asset and schedule from the extension date.
 
 - **GIVEN** a short-term-exempt vehicle lease (original 12-month term, classified short-term-exempt on 2024-01-15)
 - **WHEN** on 2024-06-15 (month 5), the lessor and lessee agree to extend the term by 18 months (new total = 30 months)

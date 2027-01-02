@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: BBV Rechtmatigheidsverantwoording
-description: How the rechtmatigheidsverklaring is built — tolerance configuration, M&O findings, posting-level stamps and the aggregated rapportage at jaarrekening.
+description: How the rechtmatigheidsverklaring is built. Tolerance configuration, M&O findings, posting-level stamps and the aggregated rapportage at jaarrekening.
 ---
 
 # BBV Rechtmatigheidsverantwoording
@@ -28,7 +28,7 @@ By the end of this guide you can:
 - The active administration is BBV-eligible and has a published
   Programmaplan + Meerjarenraming for the boekjaar.
 - A `RechtmatigheidsToleranceConfig` (or whatever equivalent
-  exists in this version of Shillinq — see Section 1) is in
+  exists in this version of Shillinq. See Section 1) is in
   place for the boekjaar.
 
 ## Open the workspace
@@ -38,7 +38,7 @@ By the end of this guide you can:
 3. The view splits in three: **Tolerance**, **Postings** and
    **M&O bevindingen**.
 
-## Section 1 — Tolerance configuration
+## Section 1: Tolerance configuration
 
 The Tolerance tab carries one row per `(programma, categorie)`
 with the council's vastgestelde norms. The Kadernota
@@ -55,7 +55,7 @@ The form lets you set both as `cents` per categorie (in plaats
 van percentage) zodat de tolerantie integer-cent blijft en
 geen drijvende-komma-fouten introduceert.
 
-## Section 2 — Posting-level stamps (REQ-BBV-009) {#stamps}
+## Section 2: Posting-level stamps (REQ-BBV-009) {#stamps}
 
 Elke journaalpost krijgt automatisch een `rechtmatigheidStatus`
 stempel bij het posten. De engine evalueert de regel tegen de
@@ -75,7 +75,7 @@ De default is `compliant`. Een posting kan handmatig worden
 gestempeld door een controller met de `rechtmatigheidStatus`
 edit-permissie; de audit-trail logt de wijziging met motivatie.
 
-## Section 3 — M&O bevindingen
+## Section 3: M&O bevindingen
 
 De Misbruik & Oneigenlijk gebruik-tab is een ledger van
 operationele bevindingen die niet rechtstreeks in een
@@ -83,15 +83,15 @@ journaalpost terugkomen (bijvoorbeeld onterecht verstrekte
 subsidies, niet-naleving van een aanbestedingsregel). Elke
 bevinding heeft:
 
-- `categorie` — fraude / fouten / oneigenlijk gebruik.
-- `omvang` — geschat bedrag in cents.
-- `bron` — link naar het audit-finding-document (Docudesk).
-- `correctievoorstel` — vrije tekst.
+- `categorie`: fraude / fouten / oneigenlijk gebruik.
+- `omvang`: geschat bedrag in cents.
+- `bron`: link naar het audit-finding-document (Docudesk).
+- `correctievoorstel`: vrije tekst.
 
 De bevindingen rollen op in de rechtmatigheidsverklaring
 naast de aggregaten van Section 2.
 
-## Section 4 — Rechtmatigheidsverklaring concept
+## Section 4: Rechtmatigheidsverklaring concept
 
 De **Verklaring** action aggregeert alle vorige drie:
 
@@ -106,7 +106,7 @@ concept als agendapunt voor de college-/B&W-/DB-vergadering;
 het raadsbesluit wordt teruggesynchroniseerd naar het
 Administration-record.
 
-## Section 5 — Troubleshooting
+## Section 5: Troubleshooting
 
 ### Alle postings staan op `compliant` maar het concept laat overschrijdingen zien
 
@@ -124,7 +124,7 @@ afronding kruis-jaar consistent te maken.
 
 ### Een M&O bevinding verschijnt niet in de verklaring
 
-Status van de bevinding moet `vastgesteld` zijn — bevindingen
+Status van de bevinding moet `vastgesteld` zijn. Bevindingen
 in `concept` of `in onderzoek` worden uitgesloten van het
 rapportage-aggregaat.
 
@@ -136,9 +136,9 @@ ready voor college- of bestuursvaststelling.
 
 ## See also
 
-- [Paragrafen](./bbv-paragrafen.md) — de paragraaf
+- [Paragrafen](./bbv-paragrafen.md): de paragraaf
   Bedrijfsvoering verwijst naar deze verklaring.
-- [Meerjarenraming](./bbv-meerjarenraming.md) — de
+- [Meerjarenraming](./bbv-meerjarenraming.md): de
   budgetafwijkingen worden hier tegen vergeleken.
-- [BBV-overzicht](./bbv-compliance-overview.md) — de positie
+- [BBV-overzicht](./bbv-compliance-overview.md): de positie
   van rechtmatigheid binnen het BBV-pakket.

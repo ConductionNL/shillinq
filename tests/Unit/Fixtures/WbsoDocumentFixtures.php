@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-39
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-39
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Fixtures;
 
 /**
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-39
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-39
  *
  * @SuppressWarnings(PHPMD.StaticAccess)
  */

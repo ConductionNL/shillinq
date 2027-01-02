@@ -24,13 +24,15 @@ refetched collection cache (last-used params, current page preserved).
 
 #### Scenario: Budget BBV mapping index refreshes when a mapping changes elsewhere
 
+@e2e exclude the refetch bridge is driven by a store double, no second session is available; proven by tests/vitest/budgetBBVMappingIndexLoad.spec.js (subscribes once and mirrors the store's fresh collection into the table) (vitest)
+
 - **GIVEN** the budget BBV mapping index is open and subscribed to the `budgetBBVMapping` collection
 - **WHEN** a mapping object is created, updated or deleted by another session
 - **THEN** the liveUpdatesPlugin refetches the collection with the last-used params and the table re-renders the fresh rows and pagination without a manual reload
 
 #### Scenario: Subscription is released on unmount
 
-@e2e exclude Subscription-handle bookkeeping is internal state with no UI surface; covered by the shared library's unit tests.
+@e2e exclude Subscription-handle bookkeeping is internal state with no UI surface; proven by tests/vitest/budgetBBVMappingIndexLoad.spec.js (drops a subscription that resolves after the page was left) (vitest)
 
 - **GIVEN** the budget BBV mapping index holds a live collection subscription
 - **WHEN** the user navigates away and the component is destroyed

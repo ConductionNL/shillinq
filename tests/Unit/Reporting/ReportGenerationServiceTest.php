@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -196,6 +196,8 @@ final class ReportGenerationServiceTest extends TestCase {
 
 	/**
 	 * REQ-RVD-005: docudesk-unavailable is a visible, distinguishable outcome.
+	 *
+	 * @spec openspec/specs/reporting-report-library/spec.md#scenario-a-document-report-without-docudesk-leaves-a-record
 	 */
 	public function testDocudeskUnavailableRecordsVisibleStatusAndDistinctError(): void {
 		$objectService = new FakeRgsObjectService();

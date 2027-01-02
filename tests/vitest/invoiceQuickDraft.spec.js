@@ -42,6 +42,14 @@ describe('invoiceQuickDraft — totals', () => {
 		expect(totals.gross).toBe(326.5)
 	})
 
+	it('totals one line of 2 x 100 at 21% VAT as net 200, VAT 42, gross 242', () => {
+		expect(computeTotals([{ quantity: 2, unitPrice: 100, vatRate: 21 }])).toEqual({
+			net: 200,
+			vat: 42,
+			gross: 242,
+		})
+	})
+
 	it('treats missing/invalid fields as zero', () => {
 		expect(computeTotals([{ description: 'x' }])).toEqual({
 			net: 0,
@@ -222,6 +230,22 @@ describe('invoiceQuickDraft — preferences persistence', () => {
 			JSON.stringify(raw),
 		)
 		expect(loadQuickDraftPrefs('cust-1')).toBeNull()
+		expect(
+			globalThis.localStorage.getItem('shillinq:invoice-quick-draft:cust-1'),
+		).toBeNull()
+	})
+
+	it('keeps preferences that are 89 days old', () => {
+		saveQuickDraftPrefs('cust-1', { glAccount: '8000' })
+		const raw = JSON.parse(
+			globalThis.localStorage.getItem('shillinq:invoice-quick-draft:cust-1'),
+		)
+		raw.savedAt = Date.now() - 89 * 24 * 60 * 60 * 1000
+		globalThis.localStorage.setItem(
+			'shillinq:invoice-quick-draft:cust-1',
+			JSON.stringify(raw),
+		)
+		expect(loadQuickDraftPrefs('cust-1')).not.toBeNull()
 	})
 
 	it('never throws when localStorage is unavailable', () => {

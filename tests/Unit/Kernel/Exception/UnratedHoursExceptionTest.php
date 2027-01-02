@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use OCA\Shillinq\Kernel\Exception\UnratedHoursException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The unrated-hours sentence names each person and date once, in words.
  *
- * @covers \OCA\Shillinq\Kernel\Exception\UnratedHoursException
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\UnratedHoursException::class)]
 final class UnratedHoursExceptionTest extends TestCase {
 
 	/**

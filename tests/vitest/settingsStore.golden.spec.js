@@ -8,7 +8,7 @@
  *
  * SHILLINQ_GOLDEN_RECORD=1 rewrites the record.
  *
- * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
  */
 
 import { createPinia, setActivePinia } from 'pinia'

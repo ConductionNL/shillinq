@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-002
+ * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-002
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters, PEAR.Commenting.FunctionComment, Squiz.Commenting.VariableComment
  */
@@ -27,6 +27,8 @@ namespace OCA\Shillinq\Tests\Unit\Reporting;
 use OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator;
 use OCA\Shillinq\Reporting\ReportSection;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -176,14 +178,13 @@ final class SeamsDocumentReportGenerator extends AbstractDocumentReportGenerator
 
 /**
  * Rendering failures are named; loading answers empty instead of throwing; the register comes from app config.
- *
- * @covers \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
- * @uses   \OCA\Shillinq\Reporting\ReportSection
- * @uses   \OCA\Shillinq\Reporting\ReportCatalogue
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportSection::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportCatalogue::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class AbstractDocumentReportGeneratorSeamsTest extends TestCase {
 
 	private static function templates(): object {

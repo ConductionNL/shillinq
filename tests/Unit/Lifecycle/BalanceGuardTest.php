@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-general-ledger/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-general-ledger/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -97,6 +97,8 @@ class BalanceGuardTest extends TestCase {
 	/**
 	 * A balanced 2-line transaction returns true per REQ-GL-005.
 	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-a-balanced-2-line-transaction-posts
+	 *
 	 * @return void
 	 */
 	public function testBalancedTwoLineTransactionReturnsTrue(): void {
@@ -140,6 +142,8 @@ class BalanceGuardTest extends TestCase {
 	/**
 	 * An unbalanced transaction (debit 100, credit 99.99) returns false per REQ-GL-005.
 	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-an-unbalanced-2-line-transaction-is-rejected
+	 *
 	 * @return void
 	 */
 	public function testUnbalancedTransactionReturnsFalse(): void {
@@ -160,6 +164,8 @@ class BalanceGuardTest extends TestCase {
 	 *
 	 * IEEE-754: (float)(0.1+0.2) !== 0.3, but (int)round(0.1*100)+(int)round(0.2*100)
 	 * === (int)round(0.3*100), so the guard correctly returns true.
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-a-balanced-n-line-transaction-posts
 	 *
 	 * @return void
 	 */
@@ -266,6 +272,21 @@ class BalanceGuardTest extends TestCase {
 	}//end testAnInvoiceNeedsLinesWithNumericAmounts()
 
 	/**
+	 * Invoice 2026-0412 (lines 1,500.00 + tax 315.00) may be issued at a total of 1,815.00 and not at 1,850.00.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceIsIssuedOnlyWhenLinesAndTaxEqualTheTotal(): void {
+		$invoice = ['invoiceNumber' => '2026-0412', 'lines' => [['amount' => 1500.00]], 'taxAmount' => 315.00];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->isInvoiceBalanced($invoice + ['totalAmount' => 1815.00]), 'lines and tax add up to the total');
+		self::assertFalse($this->guard->isInvoiceBalanced($invoice + ['totalAmount' => 1850.00]), 'a total of 1,850.00 is refused');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testAnInvoiceIsIssuedOnlyWhenLinesAndTaxEqualTheTotal()
+
+	/**
 	 * Build an anonymous ObjectService stub that returns the given lines from findAll().
 	 *
 	 * @param array<mixed> $lines GL line records to return.
@@ -324,4 +345,40 @@ class BalanceGuardTest extends TestCase {
 			}//end findAll()
 		};
 	}//end buildObjectServiceStub()
+
+	/**
+	 * A transaction of three lines balances when the debits equal the credits in total.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md
+	 */
+	public function testABalancedTransactionOfSeveralLinesReturnsTrue(): void {
+		$lines = [
+			['transactionId' => 'txn-3', 'side' => 'debit',  'amount' => 100.00],
+			['transactionId' => 'txn-3', 'side' => 'credit', 'amount' => 60.00],
+			['transactionId' => 'txn-3', 'side' => 'credit', 'amount' => 40.00],
+		];
+		$this->container->method('get')->willReturn($this->buildObjectServiceStub(lines: $lines));
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->isBalanced(transactionId: 'txn-3'));
+	}//end testABalancedTransactionOfSeveralLinesReturnsTrue()
+
+	/**
+	 * A transaction of three lines that is one cent short on the credit side does not balance.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md
+	 */
+	public function testAThreeLineTransactionOneCentShortDoesNotBalance(): void {
+		$lines = [
+			['transactionId' => 'txn-4', 'side' => 'debit',  'amount' => 100.00],
+			['transactionId' => 'txn-4', 'side' => 'credit', 'amount' => 60.00],
+			['transactionId' => 'txn-4', 'side' => 'credit', 'amount' => 39.99],
+		];
+		$this->container->method('get')->willReturn($this->buildObjectServiceStub(lines: $lines));
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->isBalanced(transactionId: 'txn-4'));
+	}//end testAThreeLineTransactionOneCentShortDoesNotBalance()
 }//end class

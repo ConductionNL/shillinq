@@ -42,10 +42,10 @@
  *
  * Written 24 Nov 2026. Live 30 Nov 2026 (NC 34.0.6, PostgreSQL 16, OpenRegister main): green.
  *
- * @spec openspec/changes/ledger-group-close/specs/bookkeeping-intercompany-elimination/spec.md
- * @spec openspec/changes/ledger-group-close/specs/bookkeeping-consolidation-commercial/spec.md
- * @spec openspec/changes/ledger-group-close/specs/bookkeeping-continuous-close/spec.md
- * @spec openspec/changes/ledger-group-close/tasks.md
+ * @spec openspec/specs/bookkeeping-intercompany-elimination/spec.md
+ * @spec openspec/specs/bookkeeping-consolidation-commercial/spec.md
+ * @spec openspec/specs/bookkeeping-continuous-close/spec.md
+ * @spec openspec/changes/archive/2026-11-24-ledger-group-close/tasks.md
  *
  * @e2e bookkeeping-intercompany-elimination::matched-intercompany-sales-are-eliminated-overnight
  * @e2e bookkeeping-consolidation-commercial::a-group-of-two-administrations-is-consolidated

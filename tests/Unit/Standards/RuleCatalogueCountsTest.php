@@ -10,14 +10,14 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards;
 
 use OCA\Shillinq\Standards\RuleCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the RuleCatalogue counts: per-domain counts agree with the
  * domain filter and add up to the total, and the cache resets cleanly.
- *
- * @covers \OCA\Shillinq\Standards\RuleCatalogue
  */
+#[CoversClass(\OCA\Shillinq\Standards\RuleCatalogue::class)]
 class RuleCatalogueCountsTest extends TestCase {
 
 	/**

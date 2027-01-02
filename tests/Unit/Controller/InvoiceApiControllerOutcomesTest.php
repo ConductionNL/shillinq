@@ -35,6 +35,7 @@ use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -212,9 +213,8 @@ final class InvoiceApiControllerOutcomesTest extends TestCase {
 	 * @param string $logged The expected log line.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider draftFailures
 	 */
+	#[DataProvider('draftFailures')]
 	public function testGenerateFailureMapping(\Throwable $failure, int $status, array $data, string $logged): void {
 		$this->validGeneration();
 		$this->service->method('draftInvoice')->willThrowException($failure);
@@ -274,9 +274,8 @@ final class InvoiceApiControllerOutcomesTest extends TestCase {
 	 * @param array<string,string> $filters The expected filters.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider indexFilters
 	 */
+	#[DataProvider('indexFilters')]
 	public function testIndexFilters(array $params, array $filters): void {
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
@@ -394,9 +393,8 @@ final class InvoiceApiControllerOutcomesTest extends TestCase {
 	 * @param string $logged The expected log line.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider postFailures
 	 */
+	#[DataProvider('postFailures')]
 	public function testPostFailureMapping(\Throwable $failure, int $status, array $data, string $logged): void {
 		$this->ownInvoice();
 		$this->service->method('postInvoice')->willThrowException($failure);

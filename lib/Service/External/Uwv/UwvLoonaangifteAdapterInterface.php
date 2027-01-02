@@ -48,8 +48,8 @@
  * @link https://www.uwv.nl/werkgevers/gegevens-doorgeven-en-aanvragen/polisadministratie
  *
  * @spec openspec/specs/bookkeeping-detachering-payroll-administratie/spec.md
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/specs/req-pay-000-werkgever-setup.md
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/specs/req-pay-011-lh-aangifte.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/specs/req-pay-000-werkgever-setup.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/specs/req-pay-011-lh-aangifte.md
  */
 
 declare(strict_types=1);
@@ -77,8 +77,8 @@ namespace OCA\Shillinq\Service\External\Uwv;
  *     `Application::register()` to the openconnector-backed
  *     implementation.
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/specs/req-pay-000-werkgever-setup.md
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/specs/req-pay-011-lh-aangifte.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/specs/req-pay-000-werkgever-setup.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/specs/req-pay-011-lh-aangifte.md
  */
 interface UwvLoonaangifteAdapterInterface {
 	/**

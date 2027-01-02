@@ -87,6 +87,7 @@ Schema.org annotation: `schema:Event`.
   postageStatus with barcode + deliveredAt.
 
 #### Scenario: Dunning-run is immutable post-execution
+@e2e exclude covered in part by tests/Unit/Lifecycle/DunningGuardTest.php::testExecutedRunIsImmutable (phpunit: the guard refuses to execute a run whose state is executed). Not covered: the "Executed DunningRun cannot be amended (immutable)" message and an amend of renderedSubject or renderedBody.
 
 - **GIVEN** a DunningRun with deliveryStatus=DELIVERED
 - **WHEN** an operator attempts to amend renderedSubject or renderedBody
@@ -170,12 +171,16 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
 - **THEN** rente MUST be (€8.400 × 0.1015 × 22/365) = €51.39; tarief MUST be 0.1015;
   type MUST be HANDELSRENTE_B2B_6_119A_BW.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2bHandelsrenteIsTenPointOneFivePercentIn2026 (phpunit)
+
 #### Scenario: B2C rente calculated per art. 6:119 BW (4% per 1-1-2026)
 
 - **GIVEN** invoice €820, partyType=B2C, calculated over 31 days in 2026
 - **WHEN** wettelijkeRente is calculated with no override
 - **THEN** rente MUST be (€820 × 0.04 × 31/365) = €2.79; tarief MUST be 0.04;
   type MUST be WETTELIJKE_RENTE_B2C_6_119_BW.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cRenteIsFourPercentIn2026 (phpunit)
 
 #### Scenario: B2C incassokostenstaffel NOT calculated before day 44
 @e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cIncassokostenstaffelIsBlockedBeforeDayFortyFour (phpunit)
@@ -191,7 +196,10 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
   partial payment €3.000 received on day 50
 - **WHEN** partial-payment is booked and IncassoKostenBerekening is recalculated
 - **THEN** new calculation MUST be for remaining saldo €5.400: 15% × €2.500 (€375)
-  + 10% × €2.900 (€290) = €665 (lower than original €795).
+  + 10% × €2.500 (€250) + 5% × €400 (€20) = €645 (lower than original €795). The earlier text said
+  10% × €2.900 = €665, which does not follow the statutory slabs the original €795 uses.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testPartialPaymentRecalculatesTheStaffelOnTheRemainingSaldo (phpunit)
 
 ### REQ-CCD-004: DunningPauseDispute register SHALL pause dunning with audit-trail when invoice is disputed
 
@@ -222,6 +230,8 @@ When a DunningPauseDispute is created for a disputed invoice:
 - **THEN** no further DunningRun stage-actions SHALL execute; no IncassoKostenBerekening
   rente-accrual SHALL occur; hardDeadlineEindigt SHALL be set to (today + 60 days).
 
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testExecuteStageRefusesWhilePaused, ::testTickInvoiceSkipsWhilePaused and ::testPauseSetsSixtyDayHardDeadline (phpunit: no stage action runs and the tick does nothing while a pause is active, and the hard deadline is 60 days after the start); no test asserts that rente and incassokosten accrual stop during the pause
+
 #### Scenario: Dispute resolved with partial settlement, ladder resumes on remaining saldo
 
 - **GIVEN** the dispute from above, partial settlement agreed: €4.800 (original €8.400
@@ -231,6 +241,8 @@ When a DunningPauseDispute is created for a disputed invoice:
 - **THEN** DunningRun for that invoice MUST resume at stage 3 (not re-execute stage 1–2);
   IncassoKostenBerekening MUST recalculate on €4.800; rente SHALL resume accrual from
   pauzeEind forward.
+
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testResumePauseFlipsLifecycleState and ::testResumePauseRecordsAPartialSettlement (phpunit: resolving a pause sets its end and the settled saldo is recorded in its details); no test asserts that the run resumes at stage 3, that the costs are recalculated on the new saldo or that rente accrues again from the end of the pause
 
 ### REQ-CCD-005: APTransaction lifecycle SHALL transition overdue → dunning-driven stages via scheduled-workflow
 
@@ -258,6 +270,7 @@ not via app-local `*Job` PHP class (per ADR-031).
 - **THEN** APTransaction state MUST transition from `issued` to `overdue` automatically.
 
 #### Scenario: Stage 1 dunning-run fires on day 0 post-overdue
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testTickInvoiceEmitsRunForApplicableStage (phpunit: the tick emits a stage 1 run on the EMAIL channel for an overdue invoice). Not covered: the OpenRegister scheduled workflow itself, delivery status DELIVERED or BOUNCED, and the invoice staying overdue.
 
 - **GIVEN** invoice transitioned to `overdue` on 2026-05-21
 - **WHEN** the OR scheduled-workflow ticks on the same day
@@ -274,6 +287,7 @@ For B2C invoices, stage 3 (aanmaning) MUST include wettelijke 14-dagen-brief tex
 (Exact wording per RJ Guidance + Wet Incassokosten art. 6:96 lid 6 BW.)
 
 #### Scenario: B2C stage 3 dunning-run contains 14-dagen-brief
+@e2e exclude covered in part by tests/Unit/Lifecycle/DunningGuardTest.php::testB2cStageThreeRunWithoutFourteenDayLetterBlocked and ::testB2cStageThreeRunWithFourteenDayLetterAllowed and ::testB2bStageThreeRunNeedsNoFourteenDayLetter (phpunit: a B2C stage 3 run needs the 14-dagen letter, a B2B run does not) and tests/Unit/Service/DunningRunServiceTest.php::testSendRegisteredLetterCapturesPostNLTrackingOnRun (phpunit: a registered letter's tracking is kept on the run). Not covered: the verbatim 14-dagen text in renderedBody.
 
 - **GIVEN** invoice partyType=B2C entering stage 3 on day 30
 - **WHEN** DunningRun executes
@@ -313,6 +327,7 @@ Upon invoice-creation (if credit-score integration is enabled), the app:
 Periodic updates (e.g., monthly) refresh scores; dunning-run does NOT re-fetch.
 
 #### Scenario: UI warns on low credit score at invoice-creation
+@e2e exclude partly covered by tests/Unit/Service/Dunning/CreditScoreServiceTest.php::testLowScoreOnAFifteenThousandInvoiceWarnsAndAdvisesTheLimit (phpunit: score 2.4 and a EUR 15,000 invoice against a EUR 10,000 limit warns with the klant and score, advises deelfacturatie and returns the limit EUR 10,000). Not asserted: the screen that shows it. The shipped message reads "(2.4 op 1-10)" and carries no "Recommended credit limit" sentence, so the wording differs from this scenario.
 
 - **GIVEN** invoice for klant with CreditScore (provider=GRAYDON, score=2.4 on 1–10 scale)
 - **WHEN** operator creates a new invoice € 15.000
@@ -352,6 +367,8 @@ API-error (network, 4xx/5xx) MUST queue for retry; operator notified.
 - **THEN** APTransaction state MUST become `in_incasso`; subsequent DunningRun
   updates for that invoice MUST FAIL with "Invoice in_incasso; dunning-actions locked".
 
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testTransferToIncassoLocksRunOnDelivery and ::testTransferToIncassoRefusesToRedispatchASealedRun (phpunit: a delivered transfer to the agency seals the DunningRun as `locked`, and a sealed run is never handed over a second time). Spec drift: the code seals the DunningRun, it does not set an APTransaction state `in_incasso`, and no code words the "Invoice in_incasso; dunning-actions locked" refusal. Not asserted: the HTTP 200 call to the agency, which only the log adapter implements here
+
 ### REQ-CCD-009: Optionele PostNL aangetekende-post SHALL send stage 4 ingebrekestelling via PostNL Track & Trace API
 
 The system SHALL satisfy this requirement: Optionele PostNL aangetekende-post SHALL send stage 4 ingebrekestelling via PostNL Track & Trace API.
@@ -372,6 +389,8 @@ to dispatch via aangetekende post:
 - **THEN** letter MUST be POST'ed to PostNL API; DunningRun MUST capture barcode
   + trackingUrl; deliveryStatus MUST poll PostNL for update; upon confirmation,
   postageStatus.deliveredAt MUST be set; evidence archived.
+
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testExecuteStageRecordsTheAdaptersDeliveredStatusAndPostageEvidence (phpunit: a stage 4 run on the registered-post channel is sent once through the channel adapter, comes back DELIVERED and carries the barcode in postageStatus); the test names the channel REGISTERED_POST, not AANGETEKENDE_POST, and no test asserts the tracking URL, the polling for an update, deliveredAt or the archiving of the evidence
 
 ### REQ-CCD-010: Oninbare-afschrijving register SHALL record write-off with BTW-teruggaaf per art. 29 OB
 
@@ -420,6 +439,7 @@ the system MUST:
 4. Resume only after: customer confirms payment details OR 7-day timeout elapses.
 
 #### Scenario: Admin-error detector halts escalation on good customer
+@e2e exclude covered in part by tests/Unit/Service/DunningRunServiceTest.php::testAdminErrorDetectorFlagsGoodCustomers (phpunit: with a prior delivered run and an invalid IBAN, `detectAdminError()` flags the customer, and without a trigger it does not). Not asserted: the failed run at stage 1 with its message, the `DunningPauseDispute` and its 7-day pause
 
 - **GIVEN** customer ACME BV paid 5 invoices successfully in prior 90 days; new invoice
   has wrong IBAN entered (detected via address-parsing error during stage 1 e-mail send)
@@ -589,6 +609,8 @@ handed over for manual action or skipped.
 
 #### Scenario: The first reminder goes out without anyone acting
 
+@e2e exclude The daily job has no screen to drive. `DunningTickRunnerTest::testTheFirstReminderGoesOutWithoutAnyoneActing` (phpunit) runs the pass for the administration with dunning on and sees the invoice marked overdue and one stage 1 run, delivered by email to the customer. The Dunning runs page listing it is not driven there.
+
 - GIVEN dunning enabled for Adviesbureau Kade B.V. with ladder Standaard, and invoice 2026-0412 of Bakkerij De Korenaar B.V. due on 2026-10-15 and unpaid
 - WHEN the daily job runs on 2026-10-22
 - THEN the invoice shows state overdue
@@ -681,6 +703,8 @@ run would send, computed by the same selection as the job without writing
 anything. Enabling dunning for an administration SHALL show this list first.
 
 #### Scenario: A bookkeeper checks before switching dunning on
+
+@e2e exclude `DunningTickRunnerTest::testTheNextRunPreviewListsWhatTheJobWouldSendAndWritesNothing` (phpunit) lists what the next pass would send and writes no run. The Next run panel itself and the count of twelve rows are not driven there.
 
 - GIVEN dunning still disabled for Adviesbureau Kade B.V. and twelve overdue invoices
 - WHEN the bookkeeper opens the Next run panel on the Dunning runs page

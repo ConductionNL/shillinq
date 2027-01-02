@@ -26,21 +26,22 @@ use OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../Service/InMemoryObjectService.php';
 
 /**
  * Tests for GrantSettlement and the determine transition's action.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\GrantSettlement
- * @covers \OCA\Shillinq\Lifecycle\Action\SettleGrantAction
- * @uses   \OCA\Shillinq\Service\SubsidieVerantwoordingService
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses   \OCA\Shillinq\Service\SettingsService
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\GrantSettlement::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\Action\SettleGrantAction::class)]
+#[UsesClass(\OCA\Shillinq\Service\SubsidieVerantwoordingService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
 final class GrantSettlementTest extends TestCase {
 
 	/**

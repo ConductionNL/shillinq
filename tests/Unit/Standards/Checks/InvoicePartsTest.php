@@ -10,15 +10,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\InvoiceParts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how the lists inside a checked invoice are read.
  *
- * @covers \OCA\Shillinq\Standards\Checks\InvoiceParts
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\InvoiceParts::class)]
 final class InvoicePartsTest extends TestCase {
 
 	/**

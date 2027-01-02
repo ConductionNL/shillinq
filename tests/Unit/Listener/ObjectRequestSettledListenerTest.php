@@ -232,6 +232,7 @@ class ObjectRequestSettledListenerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-settlement/specs/object-payment-requests/spec.md (REQ-ORS-005)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-anna-gets-a-receipt-after-paying-online
 	 */
 	public function testProviderCaptureMailsTheDebtorOnce(): void {
 		$this->message->expects(self::once())->method('setTo')->with(['anna@example.nl' => 'Anna Jansen']);

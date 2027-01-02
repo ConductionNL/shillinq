@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\DunningGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,13 +34,12 @@ use RuntimeException;
  * When a transition hands over only an id, the guard reads the override, run,
  * pause or write-off itself; a failing read refuses. A B2C stage-3 run without
  * a party type takes it from the incasso cost calculation of its invoice.
- *
- * @covers \OCA\Shillinq\Lifecycle\DunningGuard
- * @uses   \OCA\Shillinq\Lifecycle\GuardObjectLookup
- * @uses   \OCA\Shillinq\Lifecycle\GuardSubject
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\DunningGuard::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\GuardObjectLookup::class)]
+#[UsesClass(\OCA\Shillinq\Lifecycle\GuardSubject::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class DunningGuardLookupTest extends TestCase {
 
 	/**

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+ * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -217,7 +217,7 @@ final class BackfillMagicAuditEntry {
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @spec openspec/changes/arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+ * @spec openspec/specs/recurring-invoicing/spec.md (REQ-RIN-011)
  */
 final class BackfillArInvoiceProvenanceTest extends TestCase {
 	private const CUSTOMER = 'contact-0001';
@@ -506,6 +506,8 @@ final class BackfillArInvoiceProvenanceTest extends TestCase {
 	 * An audit trail that cannot be read skips that draft and nothing else.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md#scenario-an-unreadable-audit-trail-skips-only-that-draft
 	 */
 	public function testAnUnreadableAuditSkipsOnlyThatDraft(): void {
 		$store = new BackfillInvoiceStore();

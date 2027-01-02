@@ -33,22 +33,24 @@ use OCA\Shillinq\Reporting\Generator\Ib47StatementReportGenerator;
 use OCA\Shillinq\Service\Ib47\Ib47BatchService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The IB47 statement generator.
  *
- * @covers \OCA\Shillinq\Reporting\Generator\Ib47StatementReportGenerator
- * @uses   \OCA\Shillinq\Service\Ib47\Ib47BatchService
- * @uses   \OCA\Shillinq\Kernel\Model\GeneratedFile
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter
- * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/changes/archive/2026-11-24-people-ib47-statement/specs/bookkeeping-detachering-payroll-administratie/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\Ib47StatementReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Service\Ib47\Ib47BatchService::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class Ib47StatementReportGeneratorTest extends TestCase {
 
 	/**
@@ -154,7 +156,7 @@ final class Ib47StatementReportGeneratorTest extends TestCase {
 			}//end saveObject()
 		};
 		$this->objects = new DuckObjectServiceAdapter(inner: $this->store);
-		$config        = $this->createMock(originalClassName: IAppConfig::class);
+		$config        = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			callback: static fn (string $app, string $key, string $default = ''): string => $default
 		);

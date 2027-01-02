@@ -21,16 +21,17 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\BudgetGridController;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A ledger group key absent from the BvA context has no account leaf rows.
- *
- * @covers \OCA\Shillinq\Controller\BudgetGridController
- * @uses   \OCA\Shillinq\Controller\BudgetGridRun
  */
+#[CoversClass(\OCA\Shillinq\Controller\BudgetGridController::class)]
+#[UsesClass(\OCA\Shillinq\Controller\BudgetGridRun::class)]
 final class BudgetGridControllerCoverageTailTest extends TestCase {
 
 	/**

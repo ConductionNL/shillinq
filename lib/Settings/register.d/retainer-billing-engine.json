@@ -553,7 +553,7 @@
       "RetainerTrueUp": {
         "slug": "RetainerTrueUp",
         "icon": "ScaleBalance",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "Retainer True-Up",
         "description": "Period-end reconciliation record per RetainerPool (Design D5). Auto-created by the period-close lifecycle hook (RetainerPool.transitions.close) or by manual operator trigger. Captures actualDrawdown vs. poolAmount, the resolved overage rate via rate-card-engine, and the resulting overageInvoiceAmount destined for adjustment-invoice generation. Operator-driven lifecycle generated → pending-approval → approved → invoiced → settled, with reversed as an out-of-band correction state. Approvals require the retainer:approve-true-up permission per ADR-023.",
         "x-schema-org": "schema:Action",
@@ -748,7 +748,18 @@
               "to": "approved",
               "label": "Goedkeuren",
               "description": "Approver advances true-up; sets approvedBy + approvalDate.",
-              "permission": "retainer:approve-true-up"
+              "permission": "retainer:approve-true-up",
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "set-fields",
+                  "description": "Stamp approvedBy=current user and approvalDate=now on the approve transition.",
+                  "actionParameters": {
+                    "approvedBy": "@currentUser",
+                    "approvalDate": "@now"
+                  }
+                }
+              ]
             },
             "invoice": {
               "from": "approved",

@@ -19,6 +19,7 @@ object SHALL carry that object in `linkedObjects` beside `subject`. A repair ste
 request with a `subject` and no `linkedObjects` a one-item list holding that subject.
 
 #### Scenario: An invoice names two cases
+@e2e exclude covered by ObjectRequestInvoiceServiceTest::testAnInvoiceNamesBothCasesOfItsRequest (phpunit): the invoice built for a request about cases c-1 and c-2 carries both references in order
 
 - GIVEN cases `c-1` and `c-2` in register `dossiq`, schema `case`
 - WHEN an invoice is written with both in `linkedObjects`
@@ -145,10 +146,13 @@ as YYYY-MM-DD. Any other historical state SHALL be refused and nothing written.
 > journal entry, because the ERP already booked it. If finance wants these booked, the import changes, not the reader.
 
 #### Scenario: A penalty paid in March is recorded as paid
+@e2e exclude covered by tests/Unit/Service/InboundPayableServiceTest.php::testAHistoricalPayoutIsRecordedWithoutBookingOrCallback (phpunit)
 
 - GIVEN dossiq migrates a payout of 1,442 euros paid on 3 March 2026 with bank reference ERP-9
 - WHEN it raises the payout with `historicalState: paid`
 - THEN shillinq stores it as paid and historical, books nothing and calls nobody back
+
+@e2e exclude covered by tests/Unit/Service/InboundPayableServiceTest.php::testAHistoricalPayoutIsRecordedWithoutBookingOrCallback (phpunit)
 
 ### Requirement: The raising app reads its payouts back (REQ-FDO-008)
 
@@ -177,13 +181,19 @@ The panel SHALL offer three more acts, each behind its own action and the caller
 Each act SHALL be refused before anything is written.
 
 #### Scenario: A handler credits an invoice raised in error
+@e2e exclude covered by tests/Unit/Service/FinancialDocumentAuthoringTest.php::testCreditingAnInvoiceIssuesTheNegativeOfItOnTheSameObjects (phpunit)
 
 - GIVEN an issued invoice of 121 euros on case `c-1`
 - WHEN the handler chooses "Credit invoice"
 - THEN an issued credit note of minus 121 euros, referring to the invoice, is linked to case `c-1`
 
+@e2e exclude covered by tests/Unit/Service/FinancialDocumentAuthoringTest.php::testCreditingAnInvoiceIssuesTheNegativeOfItOnTheSameObjects (phpunit)
+
 #### Scenario: A quote is started on a case
+@e2e exclude covered by tests/Unit/Service/FinancialDocumentAuthoringTest.php::testANewQuoteIsADraftLinkedToTheObjectWithOneLine (phpunit)
 
 - GIVEN a handler holding `quote.create`
 - WHEN they start a quote of 4,500 euros for a customer on case `c-1`
 - THEN a draft quote with one line of 4,500 euros is linked to case `c-1`
+
+@e2e exclude covered by tests/Unit/Service/FinancialDocumentAuthoringTest.php::testANewQuoteIsADraftLinkedToTheObjectWithOneLine (phpunit)

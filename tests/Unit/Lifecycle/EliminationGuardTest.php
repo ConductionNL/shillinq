@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-gr-consolidation/specs/bookkeeping-intercompany-posting.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -82,8 +82,8 @@ final class EliminationGuardTest extends TestCase {
 		parent::setUp();
 
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 

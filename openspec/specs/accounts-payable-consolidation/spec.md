@@ -58,6 +58,8 @@ account numbers, intermediary/correspondent banks) are out of scope — a future
 capability. The `bankAccount` object models SEPA IBAN/BIC only.
 
 #### Scenario: Payee distinguishes a freelancer from a supplier
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testPayeeDistinguishesAFreelancerFromASupplier (phpunit)
+
 
 - **WHEN** a freelancer (ZZP'er) record is created with `payeeType="freelancer"`
 - **AND** a utility supplier record is created with `payeeType="supplier"`
@@ -89,6 +91,8 @@ existed only as a stale generated-register entry.
 re-seeded as `Payee` objects (no production data exists).
 
 #### Scenario: No VendorFinancialProfile source remains
+@e2e exclude covered by tests/Unit/Scenario/AccountsPayableConsolidationScenariosTest.php::testNoVendorFinancialProfileSourceRemains (phpunit)
+
 
 - **WHEN** the repository is searched for a `register.d` source defining `VendorFinancialProfile`
 - **THEN** no such source file is found
@@ -124,6 +128,8 @@ in `paymentLines[]` SHALL carry `payeeId`, `payeeName`, `creditorIban`,
 - **WHEN** a `PaymentRun` object is created with two `paymentLines[]`
 - **THEN** each line carries `payeeId`, `creditorIban`, `amount`, `remittanceInfo`, and `apTransactionRef`
 - **AND** `totalAmount` equals the sum of the line amounts
+
+@e2e exclude covered in part by tests/Unit/Service/PaymentRunLinesSchemaTest.php::testEachLineCarriesPayeeIbanAmountRemittanceAndApReference (phpunit: the PaymentRun schema takes a list of at least one line, each with payeeId, creditorIban, amount and apTransactionRef required and remittanceInfo optional) and ::testTotalAmountIsARequiredNonNegativeNumber (the run has a required, non-negative totalAmount). Not asserted: that totalAmount equals the sum of the line amounts; the schema declares no calculation for it.
 
 #### Scenario: Approval gates export
 @e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAPaymentRunIsApprovedBeforeItCanBeExported (phpunit)

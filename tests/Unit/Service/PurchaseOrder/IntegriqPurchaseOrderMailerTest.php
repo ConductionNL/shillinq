@@ -26,6 +26,8 @@ use OCA\Shillinq\Service\PurchaseOrder\IntegriqPurchaseOrderMailer;
 use OCA\Shillinq\Service\PurchaseOrder\PurchaseOrderPdfRenderer;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -35,12 +37,12 @@ use RuntimeException;
  * The order goes to integriq's mail channel as a PDF to the supplier's
  * address; without integriq, without an address or on a refusal nothing is claimed.
  *
- * @covers \OCA\Shillinq\Service\PurchaseOrder\IntegriqPurchaseOrderMailer
- * @covers \OCA\Shillinq\Service\PurchaseOrder\PurchaseOrderPdfRenderer
- * @uses \OCA\Shillinq\Support\FleetAppId
  *
  * @spec openspec/changes/archive/2026-11-24-purchasing-order-dispatch-and-receipt/tasks.md#task-3.1
  */
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\IntegriqPurchaseOrderMailer::class)]
+#[CoversClass(\OCA\Shillinq\Service\PurchaseOrder\PurchaseOrderPdfRenderer::class)]
+#[UsesClass(\OCA\Shillinq\Support\FleetAppId::class)]
 final class IntegriqPurchaseOrderMailerTest extends TestCase {
 
 	/**

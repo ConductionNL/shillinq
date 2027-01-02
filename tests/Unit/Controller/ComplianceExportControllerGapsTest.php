@@ -33,6 +33,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,12 +43,12 @@ use Psr\Log\LoggerInterface;
  * the actor filter reaches the service, and a CSV export is rendered by the
  * service with a CSV content type.
  *
- * @covers \OCA\Shillinq\Controller\ComplianceExportController
  *
  * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\ComplianceExportController::class)]
 final class ComplianceExportControllerGapsTest extends TestCase {
 
 	/**

@@ -8,7 +8,7 @@
  * ids must also be unique per path: a later fragment page with the same id
  * replaces the earlier one, leaving the earlier path unroutable.
  *
- * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
+ * @spec openspec/specs/nav-clusters/spec.md#req-navc-002
  */
 
 import fs from 'fs'
@@ -69,8 +69,6 @@ describe('page ids', () => {
 describe('WBSO bookkeeping views', () => {
 	it.each([
 		'src/views/bookkeeping/ChartOfAccountsView.vue',
-		'src/views/bookkeeping/TransactionsView.vue',
-		'src/views/bookkeeping/DocumentsView.vue',
 	])('%s calls its plain app route, not an OCS url', (file) => {
 		const source = read(file)
 		expect(source).not.toContain('generateOcsUrl')

@@ -31,6 +31,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,12 +42,12 @@ use RuntimeException;
  * Tests the three payout steps: the administer gate, the service hand-off,
  * and the mapping of a refusal (400) and a failure (500, logged).
  *
- * @covers \OCA\Shillinq\Controller\InboundPayableController
- * @uses \OCA\Shillinq\Service\PaymentActionAuthorizer
- * @uses   \OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Controller\InboundPayableController::class)]
+#[UsesClass(\OCA\Shillinq\Service\PaymentActionAuthorizer::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\InboundPayableRefusedException::class)]
 final class InboundPayableControllerTest extends TestCase {
 
 	/**

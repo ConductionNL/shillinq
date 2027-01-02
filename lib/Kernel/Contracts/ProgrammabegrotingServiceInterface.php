@@ -45,7 +45,7 @@ interface ProgrammabegrotingServiceInterface {
 	 *
 	 * @return array<int,array{taskFieldCode:string,revenue:float,expenses:float}> The iv3 rows.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-28
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-28
 	 */
 	public function iv3Export(string $administrationId, string $budgetId): array;
 
@@ -57,7 +57,7 @@ interface ProgrammabegrotingServiceInterface {
 	 *
 	 * @return array<string,mixed> The JSON-serialisable export shape.
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-30
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-30
 	 */
 	public function jsonExport(string $administrationId, string $budgetId): array;
 
@@ -73,7 +73,7 @@ interface ProgrammabegrotingServiceInterface {
 	 *
 	 * @return array{budgetId:string,structurallyBalanced:bool,sluitendReëel:bool,supervisionRegime:string,jaren:array<int,array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-19
 	 */
 	public function sluitendStatus(string $administrationId, string $budgetId): array;
 }//end interface

@@ -24,19 +24,21 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One verdict per decision branch of the IFRS / US GAAP checks.
- *
- * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks
- * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions
- * @covers \OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions
- * @covers \OCA\Shillinq\Standards\Checks\UsGaapRules
- * @covers \OCA\Shillinq\Standards\Checks\StatementFields
- * @covers \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses   \OCA\Shillinq\Standards\Checks\CheckFields
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\UsGaapRules::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\StatementFields::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
 final class IfrsUsGaapChecksBranchesTest extends TestCase {
 
 	/**
@@ -81,9 +83,8 @@ final class IfrsUsGaapChecksBranchesTest extends TestCase {
 	 * @param bool                 $expected The verdict.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testBranchVerdict(string $ruleId, array $object, bool $expected): void {
 		$check = IfrsUsGaapChecks::checks()['FinancialStatement'][$ruleId];
 

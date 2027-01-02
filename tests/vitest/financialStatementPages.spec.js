@@ -121,7 +121,9 @@ describe('profit and loss page (REQ-RFS-001)', () => {
 })
 
 describe('balance sheet page (REQ-RFS-002, REQ-RFS-003)', () => {
-	const engine = manifest.pages.find((candidate) => candidate.id === 'BalanceSheet')
+	const engine = manifest.pages.find(
+		(candidate) => candidate.id === 'BalanceSheet',
+	)
 	const accountTables = [
 		'balance-assets',
 		'balance-liabilities',
@@ -132,7 +134,9 @@ describe('balance sheet page (REQ-RFS-002, REQ-RFS-003)', () => {
 	it('is the engine page, and the old statements page is gone', () => {
 		expect(page('FinancialStatementBalanceSheet')).toBeUndefined()
 		for (const id of accountTables) {
-			const table = engine.config.widgets.find((candidate) => candidate.id === id)
+			const table = engine.config.widgets.find(
+				(candidate) => candidate.id === id,
+			)
 			expect(table.content.endpointSource.params.templateId).toBe(
 				'statement-balance-sheet',
 			)
@@ -141,7 +145,9 @@ describe('balance sheet page (REQ-RFS-002, REQ-RFS-003)', () => {
 
 	it('opens the ledger lines of the account behind every account row', () => {
 		for (const id of accountTables) {
-			const table = engine.config.widgets.find((candidate) => candidate.id === id)
+			const table = engine.config.widgets.find(
+				(candidate) => candidate.id === id,
+			)
 			expect([id, table.content.rowRoute, table.content.rowIdField]).toEqual([
 				id,
 				'AccountLedgerLines',

@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ namespace OCA\Shillinq\Service\Pipelinq;
 /**
  * Three-state circuit breaker (CLOSED / OPEN / HALF_OPEN).
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
  */
 final class CircuitBreaker {
 	public const STATE_CLOSED = 'closed';
@@ -95,7 +95,7 @@ final class CircuitBreaker {
 	 *
 	 * @return string One of STATE_CLOSED, STATE_OPEN, STATE_HALF_OPEN.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function state(): string {
 		if ($this->state === self::STATE_OPEN && $this->cooldownElapsed() === true) {
@@ -110,7 +110,7 @@ final class CircuitBreaker {
 	 *
 	 * @return bool TRUE when the breaker is CLOSED or HALF_OPEN; FALSE when OPEN (fail fast).
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function allowRequest(): bool {
 		return $this->state() !== self::STATE_OPEN;
@@ -123,7 +123,7 @@ final class CircuitBreaker {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function recordSuccess(): void {
 		$this->consecutiveFailures = 0;
@@ -143,7 +143,7 @@ final class CircuitBreaker {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function recordFailure(): void {
 		$this->consecutiveFailures += 1;
@@ -169,7 +169,7 @@ final class CircuitBreaker {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-02-http-adapter-core/tasks.md
 	 */
 	public function consecutiveFailures(): int {
 		return $this->consecutiveFailures;

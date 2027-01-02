@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 
 declare(strict_types=1);
@@ -237,6 +237,35 @@ class EuExpenditureGuardTest extends TestCase {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
 		self::assertFalse($this->guard->canSubmit(euExpenditureId: 'exp-5', object: $object));
 	}//end testSubmitBlockedOnMissingEvidence()
+
+	/**
+	 * A declared personnel expenditure of 18,000.00 with its contract and salary specification is refused
+	 * at submit until its timesheet is linked, and then submits.
+	 *
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md#scenario-a-personnel-expenditure-waits-for-its-timesheet
+	 *
+	 * @return void
+	 */
+	public function testAPersonnelExpenditureWaitsForItsTimesheet(): void {
+		$world = [
+			'EuProject' => [['id' => 'eu-1', 'fonds' => 'ERDF']],
+			'EligibilityRule' => [['fonds' => 'ERDF', 'state' => 'active', 'evidenceRequired' => ['personeel' => ['contract', 'salaris_specificatie', 'urenstaat']]]],
+			'SupportingDocument' => [
+				['documentType' => 'contract'],
+				['documentType' => 'salaris_specificatie'],
+			],
+		];
+		$object = ['id' => 'exp-18k', 'euProjectId' => 'eu-1', 'costCategory' => 'personeel', 'grossAmount' => 18000.00, 'state' => 'declared'];
+
+		$this->wireObjectService($world);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->canSubmit(euExpenditureId: 'exp-18k', object: $object));
+
+		$world['SupportingDocument'][] = ['documentType' => 'urenstaat'];
+		$this->wireObjectService($world);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canSubmit(euExpenditureId: 'exp-18k', object: $object));
+	}//end testAPersonnelExpenditureWaitsForItsTimesheet()
 
 	/**
 	 * An aanbestedingsplichtige uitgave is blocked without an aanbestedingsdossier (REQ-EUF-005).

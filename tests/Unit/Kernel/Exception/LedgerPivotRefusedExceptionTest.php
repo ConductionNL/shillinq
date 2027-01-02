@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Exception\LedgerPivotRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refusal carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\LedgerPivotRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\LedgerPivotRefusedException::class)]
 final class LedgerPivotRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and older InvalidArgumentException catches still match.

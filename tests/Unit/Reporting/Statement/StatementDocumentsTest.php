@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Reporting\Statement;
 use OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator;
 use OCA\Shillinq\Reporting\ReportSection;
 use OCA\Shillinq\Reporting\StatementCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
@@ -30,19 +32,18 @@ use RuntimeException;
 
 /**
  * The documents show the figures of the on-screen statements (REQ-RFS-004).
- *
- * @covers \OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AbstractStatementReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
- * @uses   \OCA\Shillinq\Reporting\Generator\AccountBucket
- * @uses   \OCA\Shillinq\Reporting\Generator\StatementRun
- * @uses   \OCA\Shillinq\Reporting\ReportSection
- * @uses   \OCA\Shillinq\Reporting\StatementCalculator
- * @uses   \OCA\Shillinq\Reporting\StatementPeriods
- * @uses   \OCA\Shillinq\Service\FiscalYearContextService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Kernel\Exception\StatementRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AbstractStatementReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\AccountBucket::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\Generator\StatementRun::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\ReportSection::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\StatementPeriods::class)]
+#[UsesClass(\OCA\Shillinq\Service\FiscalYearContextService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\StatementRefusedException::class)]
 class StatementDocumentsTest extends TestCase {
 
 	/**

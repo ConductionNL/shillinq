@@ -29,20 +29,21 @@ use OCA\Shillinq\Service\ENSIAXmlExporter;
 use OCA\Shillinq\Service\PublicSector\EnsiaCycleSteps;
 use OCA\Shillinq\Service\PublicSector\PublicSectorRecords;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * REQ-ENSIA-011 / REQ-ENSIA-012: the findings, the statement and the XML of a
  * cycle, through the real generators over records-shaped questions.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\EnsiaCycleSteps
- * @uses   \OCA\Shillinq\Service\ENSIABevindingGenerator
- * @uses   \OCA\Shillinq\Service\ENSIAVerklaringGenerator
- * @uses   \OCA\Shillinq\Service\ENSIAXmlExporter
- * @uses   \OCA\Shillinq\PaymentRun\RenderedFile
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\EnsiaCycleSteps::class)]
+#[UsesClass(\OCA\Shillinq\Service\ENSIABevindingGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Service\ENSIAVerklaringGenerator::class)]
+#[UsesClass(\OCA\Shillinq\Service\ENSIAXmlExporter::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\RenderedFile::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class EnsiaCycleStepsTest extends TestCase {
 
 	/**

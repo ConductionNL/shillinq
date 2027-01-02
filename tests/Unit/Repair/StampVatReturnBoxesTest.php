@@ -23,16 +23,17 @@ namespace OCA\Shillinq\Tests\Unit\Repair;
 use OCA\Shillinq\Kernel\Contracts\VatLineBackfillInterface;
 use OCA\Shillinq\Repair\StampVatReturnBoxes;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The repair step names itself and never lets a backfill failure escape.
  *
- * @covers \OCA\Shillinq\Repair\StampVatReturnBoxes
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Repair\StampVatReturnBoxes::class)]
 final class StampVatReturnBoxesTest extends TestCase {
 
 	/**

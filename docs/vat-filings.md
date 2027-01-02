@@ -22,10 +22,10 @@ are immutable once submitted; rebase to draft to recompute.
 
 Navigate to **BTW-aangifte → Nieuw**. Pick:
 
-- **Administration** — which administration this return belongs to.
-- **Period** — quarter (default), month, or year.
-- **Year + period number** — e.g. 2026 + 1 = Q1 2026.
-- **Regime** — standard (21/9/0%), KOR (vrijgesteld), or
+- **Administration**: which administration this return belongs to.
+- **Period**: quarter (default), month, or year.
+- **Year + period number**: e.g. 2026 + 1 = Q1 2026.
+- **Regime**: standard (21/9/0%), KOR (vrijgesteld), or
   reverse-charge (intra-EU).
 
 The server validates that the period is not in the future and not
@@ -39,13 +39,13 @@ GL: for every transaction in the period that posts to an account where
 
 The detail page shows three sections:
 
-- **Summary** — return number, period, regime, totals, balance.
-- **Rubrieken (declarations)** — one row per `(type, rate)` bucket.
-- **Regels (lines)** — every underlying GL posting with the audit
+- **Summary**: return number, period, regime, totals, balance.
+- **Rubrieken (declarations)**: one row per `(type, rate)` bucket.
+- **Regels (lines)**: every underlying GL posting with the audit
   link to its `glTransactionId`.
 
 If you spot a posting that should not be VAT-bearing, adjust the GL
-entry — the VAT line will be re-derived on the next rebase.
+entry. The VAT line will be re-derived on the next rebase.
 
 ### 3. Submit
 
@@ -83,11 +83,11 @@ the operator's side via `VATLine.type = 'reverse-charge'` with
 
 ## FAQ
 
-**Q: A GL entry is wrong — how do I fix the return?**
+**Q: A GL entry is wrong. How do I fix the return?**
 A: Adjust the GL entry, then rebase the return (draft → re-derive).
 
 **Q: The return is already filed but I have new invoices.**
-A: Contact the Belastingdienst — Shillinq does not allow editing filed
+A: Contact the Belastingdienst. Shillinq does not allow editing filed
 returns. The new postings will appear in the next period's return.
 
 **Q: Where is the XML export?**
@@ -105,5 +105,5 @@ explicitly via `x-openregister-lifecycle.retention`.
 - Spec: `openspec/changes/bookkeeping-vat-btw-filing/specs/bookkeeping-vat-btw-filing.md`
 - Proposal: `openspec/changes/bookkeeping-vat-btw-filing/proposal.md`
 - Design: `openspec/changes/bookkeeping-vat-btw-filing/design.md`
-- Belastingdienst — Hoe vraag ik aangifte aan?:
+- Belastingdienst: Hoe vraag ik aangifte aan?:
   https://www.belastingdienst.nl

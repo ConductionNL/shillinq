@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: Cross-framework comparison
-description: Where IFRS, US GAAP, Dutch GAAP (RJ) and Dutch tax disagree — revenue, leases, inventories and development costs — the conflicts the Standards policy resolves.
+description: Where IFRS, US GAAP, Dutch GAAP (RJ) and Dutch tax disagree, revenue, leases, inventories and development costs, the conflicts the Standards policy resolves.
 ---
 
 # Cross-framework comparison
@@ -28,10 +28,10 @@ valuation decision.
 | IFRS | Single 5-step model; recognise revenue as control of goods/services transfers to the customer. | [IFRS 15](./ifrs.md#key-requirements--ifrs-15-revenue-from-contracts-with-customers) |
 | US GAAP | Substantively converged with IFRS 15 (joint FASB/IASB project); same 5-step model. | [ASC 606](./us-gaap.md#deep-dive--asc-606-revenue-from-contracts-with-customers) |
 | Dutch GAAP (RJ) | Broadly similar; risks-and-rewards / realisable-and-earned recognition. RJ 270 aligns conceptually with IFRS 15 but is less prescriptive (IFRS 15 may be elected in full). | [RJ 270](./dutch-gaap.md#deep-dive--rj-270-opbrengstverantwoording-revenue) |
-| Dutch tax | Driven by *realisatiebeginsel* + prudence; profit taken when realised/practically certain — timing can differ from commercial accounts. | [goed koopmansgebruik](./dutch-gaap.md#deep-dive--goed-koopmansgebruik-fiscal-accounting) |
+| Dutch tax | Driven by *realisatiebeginsel* + prudence; profit taken when realised/practically certain. Timing can differ from commercial accounts. | [goed koopmansgebruik](./dutch-gaap.md#deep-dive--goed-koopmansgebruik-fiscal-accounting) |
 
 > **Conflict:** IFRS and US GAAP are converged; RJ is broadly aligned. The real
-> divergence is **tax** — *goed koopmansgebruik* sets its own realisation/prudence
+> divergence is **tax**. *goed koopmansgebruik* sets its own realisation/prudence
 > timing, so commercial revenue ≠ taxable revenue.
 
 ## Leases
@@ -41,11 +41,11 @@ valuation decision.
 | IFRS | **Single lessee model**: nearly all leases on-balance-sheet as an ROU asset + lease liability (limited short-term/low-value exemptions). | [IFRS 16](./ifrs.md#key-requirements--ifrs-16-leases) |
 | US GAAP | **Dual model**: finance vs operating classification for lessees; both on balance sheet, but operating leases keep straight-line P&L expense. | [ASC 842](./us-gaap.md#deep-dive--asc-842-leases) |
 | Dutch GAAP (RJ) | Classic **operational vs financial** lease split; only financial leases are capitalised, operating leases stay off-balance-sheet. | RJ 292 |
-| Dutch tax | Follows economic ownership; classification determines capitalisation and who depreciates — generally tracks the legacy split, not IFRS 16. | goed koopmansgebruik |
+| Dutch tax | Follows economic ownership; classification determines capitalisation and who depreciates. Generally tracks the legacy split, not IFRS 16. | goed koopmansgebruik |
 
 > **Conflict (classic):** IFRS 16 puts (almost) all leases on balance sheet; US
 > GAAP (ASC 842) and RJ 292 keep the operating/financial distinction with
-> operating leases largely off-balance-sheet — materially different gross assets,
+> operating leases largely off-balance-sheet. Materially different gross assets,
 > liabilities and EBITDA.
 
 ## Inventories

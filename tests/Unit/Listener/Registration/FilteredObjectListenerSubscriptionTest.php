@@ -32,6 +32,7 @@ use OCA\Shillinq\Listener\GLTransactionComplianceCacheListener;
 use OCA\Shillinq\Listener\InvestmentAssetListener;
 use OCA\Shillinq\Listener\OssPaymentReconciliationListener;
 use OCA\Shillinq\Listener\Registration\ListenerRegistrar;
+use OCA\Shillinq\Listener\SignedContractBillingListener;
 use OCA\Shillinq\Listener\SupplierInvoiceWarningListener;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -84,7 +85,7 @@ final class FilteredObjectListenerSubscriptionTest extends TestCase {
 		(new ListenerRegistrar())->subscribe($dispatcher);
 
 		$calls = \OCA\OpenRegister\Event\ObjectEventSubscription::$calls;
-		self::assertCount(21, $calls);
+		self::assertCount(22, $calls);
 		foreach ($calls as $call) {
 			self::assertSame($dispatcher, $call[0]);
 			self::assertNull($call[3], 'No listener narrows on register slugs.');
@@ -106,6 +107,7 @@ final class FilteredObjectListenerSubscriptionTest extends TestCase {
 		self::assertSame([ObjectUpdatedEvent::class, ChartTemplateVersionListener::class, ['AdministrationTemplate']], $pick($calls[7]));
 		self::assertSame([ObjectCreatedEvent::class, WebshopOrderListener::class, ['WebshopOrder']], $pick($calls[19]));
 		self::assertSame([ObjectUpdatedEvent::class, WebshopOrderListener::class, ['WebshopOrder']], $pick($calls[20]));
+		self::assertSame([ObjectCreatedEvent::class, SignedContractBillingListener::class, ['salesContract']], $pick($calls[21]));
 
 	}//end testListenersAreSubscribedThroughOpenRegisterWithTheirSchemas()
 }//end class

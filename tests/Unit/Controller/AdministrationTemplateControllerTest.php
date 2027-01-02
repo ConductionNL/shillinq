@@ -26,16 +26,17 @@ use OCA\Shillinq\Controller\AdministrationTemplateController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\ChartTemplate\ChartTemplateService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Templates are saved and seeded only within administrations the user may use.
- *
- * @covers \OCA\Shillinq\Controller\AdministrationTemplateController
- * @uses   \OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Controller\AdministrationTemplateController::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\ChartTemplateRefusedException::class)]
 class AdministrationTemplateControllerTest extends TestCase {
 
 	private AdministrationContextService&MockObject $context;

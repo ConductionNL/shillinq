@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Tests\Unit\Repair;
 use OCA\Shillinq\Repair\RetireCostProjectStep;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Pins RetireCostProjectStep's failure paths.
- *
- * @covers \OCA\Shillinq\Repair\RetireCostProjectStep
  */
+#[CoversClass(\OCA\Shillinq\Repair\RetireCostProjectStep::class)]
 final class RetireCostProjectStepFailuresTest extends TestCase {
 
 	/**

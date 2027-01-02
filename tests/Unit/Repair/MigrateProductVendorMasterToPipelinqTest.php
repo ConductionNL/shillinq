@@ -31,6 +31,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCP\Contacts\IManager as IContactsManager;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * Pins where MigrateProductVendorMasterToPipelinq reads from.
- *
- * @covers \OCA\Shillinq\Repair\MigrateProductVendorMasterToPipelinq
  */
+#[CoversClass(\OCA\Shillinq\Repair\MigrateProductVendorMasterToPipelinq::class)]
 final class MigrateProductVendorMasterToPipelinqTest extends TestCase {
 
 	/**

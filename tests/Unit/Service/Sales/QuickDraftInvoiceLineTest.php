@@ -14,15 +14,15 @@ namespace OCA\Shillinq\Tests\Unit\Service\Sales;
 
 use OCA\Shillinq\Service\Sales\QuickDraftInvoiceService;
 use OCA\Shillinq\Kernel\Exception\QuickDraftRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The line builder before it is split into named checks.
- *
- * @covers \OCA\Shillinq\Service\Sales\QuickDraftInvoiceService
  */
+#[CoversClass(\OCA\Shillinq\Service\Sales\QuickDraftInvoiceService::class)]
 final class QuickDraftInvoiceLineTest extends TestCase {
 
 	/**
