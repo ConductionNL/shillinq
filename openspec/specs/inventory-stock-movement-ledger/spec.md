@@ -37,6 +37,7 @@ on posting SHALL generate balanced GL entries per movement type (receipt: debit 
 asset; issue: debit COGS, credit inventory asset).
 
 #### Scenario: Reviewer confirms no parallel stock_move table
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit): lib/Db holds no PHP class, no class extends a mapper or entity, and the app declares no table or migration, so no `stock_move`, `stock_transaction`, `inventory_move` or `warehouse_*` mapper can exist
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `stock_move`, `stock_transaction`,

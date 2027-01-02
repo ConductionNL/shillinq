@@ -6814,7 +6814,6 @@
         "Next invoice": "Next invoice",
         "Cancel subscription": "Cancel subscription",
         "Acknowledge order": "Acknowledge order",
-        "Acknowledged at": "Acknowledged at",
         "Acknowledged by supplier": "Acknowledged by supplier",
         "Withdraw from the contract here": "Withdraw from the contract here",
         "Invoices on the overview": "Invoices on the overview",
@@ -7155,7 +7154,15 @@
         "Failed to load more transactions": "Failed to load more transactions",
         "Pipelinq contact": "Pipelinq contact",
         "Invoice against purchase order": "Invoice against purchase order",
-        "Invoice against goods receipt": "Invoice against goods receipt"
+        "Invoice against goods receipt": "Invoice against goods receipt",
+        "Estimated annual liability": "Estimated annual liability",
+        "Filing deadline": "Filing deadline",
+        "Summaries ready": "Summaries ready",
+        "Tax summaries": "Tax summaries",
+        "No filing deadline set": "No filing deadline set",
+        "categories finalized": "categories finalized",
+        "estimated annual income tax": "estimated annual income tax",
+        "No tax summaries yet.": "No tax summaries yet."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

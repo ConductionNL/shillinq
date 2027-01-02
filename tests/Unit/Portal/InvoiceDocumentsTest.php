@@ -143,7 +143,7 @@ class InvoiceDocumentsTest extends TestCase {
 			[
 				'id' => '11',
 				'title' => 'Betaalbewijs aanbetaling VF-2026-0288',
-				'kind' => 'document',
+				'kind' => 'PDF',
 				'date' => '2026-11-07',
 				'file' => ['register' => 'shillinq', 'schema' => 'ARInvoice', 'id' => 'inv-1', 'fileId' => '11'],
 				'mimeType' => 'application/pdf',
@@ -173,7 +173,44 @@ class InvoiceDocumentsTest extends TestCase {
 		$this->assertSame(['application/pdf', 'application/xml'], array_column($entries, 'mimeType'));
 		$this->assertSame(['20', '21'], array_column($entries, 'id'));
 		$this->assertSame(['Factuur-2026-0412', 'Factuur-2026-0412'], array_column($entries, 'title'));
+		$this->assertSame(['PDF', 'UBL'], array_column($entries, 'kind'), 'each paper names its own kind');
 	}//end testASentInvoiceListsItsPdfAndItsUblFile()
+
+	/**
+	 * An invoice with no UBL file (a draft never gets one) lists no UBL kind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/invoice-papers-name-their-kind/specs/portal-contribution/spec.md#requirement-each-paper-of-an-invoice-names-its-kind
+	 */
+	public function testAnInvoiceWithoutAUblFileListsNoUblKind(): void {
+		$calls   = [];
+		$files   = [$this->node(id: 30, name: 'Factuur-2026-0413.pdf', mtime: mktime(12, 0, 0, 11, 7, 2026))];
+		$entries = (new InvoiceDocuments(container: $this->container(files: $files, calls: $calls)))->forInvoice(invoiceId: 'inv-2');
+
+		$this->assertSame(['PDF'], array_column($entries, 'kind'));
+	}//end testAnInvoiceWithoutAUblFileListsNoUblKind()
+
+	/**
+	 * The kind follows the mime type or the extension, and anything else gets no badge.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/invoice-papers-name-their-kind/specs/portal-contribution/spec.md#requirement-each-paper-of-an-invoice-names-its-kind
+	 */
+	public function testTheKindFollowsTheMimeTypeOrTheExtension(): void {
+		$calls   = [];
+		$mtime   = mktime(12, 0, 0, 11, 7, 2026);
+		$files   = [
+			$this->node(id: 1, name: 'a.pdf', mtime: $mtime, mime: 'application/octet-stream'),
+			$this->node(id: 2, name: 'b', mtime: ($mtime + 1), mime: 'text/xml'),
+			$this->node(id: 3, name: 'c.XML', mtime: ($mtime + 2), mime: 'application/octet-stream'),
+			$this->node(id: 4, name: 'd.png', mtime: ($mtime + 3), mime: 'image/png'),
+		];
+		$entries = (new InvoiceDocuments(container: $this->container(files: $files, calls: $calls)))->forInvoice(invoiceId: 'inv-3');
+
+		$this->assertSame(['PDF', 'UBL', 'UBL', 'document'], array_column($entries, 'kind'));
+	}//end testTheKindFollowsTheMimeTypeOrTheExtension()
 
 	/**
 	 * A failing read, no OpenRegister, no id and anything but a file answer nothing.
