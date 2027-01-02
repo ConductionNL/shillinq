@@ -30,6 +30,8 @@
                         "required": true
                     }
                 ],
+                "dateField": "postingDate",
+                "cumulative": true,
                 "dataSource": {
                     "register": "shillinq",
                     "schema": "GLLine",

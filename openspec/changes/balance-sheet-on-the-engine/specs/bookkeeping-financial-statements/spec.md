@@ -19,6 +19,13 @@ Shillinq SHALL ship the balance sheet as the report template `statement-balance-
 - **WHEN** the tree is searched for `BalanceSheetReportGenerator` and the balance sheet part of `StatementCalculator`
 - **THEN** they no longer exist, their routes are removed or answer from the engine render, and gate-119's count for the app is not higher
 
+#### Scenario: Lines stored in an earlier year count on the balance date
+@e2e exclude covered by tests/Unit/Reporting/Statement/BalanceSheetTemplatePeriodTest.php (phpunit: the template declares `dateField: postingDate` and `cumulative: true`, no section opts out, and the result sections keep their own bounds); a render against real books needs the engine's cumulative period (ConductionNL/openregister#22343)
+- **GIVEN** books whose ledger lines were stored in earlier years than the fiscal year of the balance date
+- **WHEN** the template renders for a balance date
+- **THEN** every counting line posted up to and including that date is counted, whenever it was stored
+- **AND** the running result still counts only the lines posted from the first day of the fiscal year
+
 ### Requirement: A ledger line carries its posting date
 
 Every counting ledger line SHALL carry its transaction's posting date as `postingDate` (YYYY-MM-DD), stamped with `accountClass` and `countsInResult`, so a report can count lines up to a date without reading their transactions.

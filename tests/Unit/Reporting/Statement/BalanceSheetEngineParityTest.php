@@ -31,6 +31,10 @@ use PHPUnit\Framework\TestCase;
  * Nextcloud with OpenRegister, kept in ENGINE. `tests/parity/balance-sheet-engine.py`
  * seeds the books, renders the template and rewrites that file.
  *
+ * Both sides are checked-in files, so this test cannot fail when the template
+ * changes: only a new run of that script on a live stack shows it. The
+ * template's own shape is held by BalanceSheetTemplatePeriodTest.
+ *
  * @spec openspec/changes/balance-sheet-on-the-engine/tasks.md#task-5
  */
 class BalanceSheetEngineParityTest extends TestCase {
