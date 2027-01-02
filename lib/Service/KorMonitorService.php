@@ -79,7 +79,7 @@ class KorMonitorService implements KorMonitorServiceInterface {
 	 * @spec openspec/specs/bookkeeping-kor-kleine-ondernemersregeling/spec.md
 	 */
 	public function status(string $administrationId, int $year): array {
-		$thresholdCents = $this->resolveDrempelCents(administrationId: $administrationId);
+		$thresholdCents = $this->resolveDrempelCents(administrationId: $administrationId, year: $year);
 		$invoices = $this->fetchKorInvoices(administrationId: $administrationId, year: $year);
 
 		$revenueCents = $this->calculator->runningOmzetCents(invoices: $invoices, year: $year);
@@ -227,16 +227,18 @@ class KorMonitorService implements KorMonitorServiceInterface {
 	}//end lastMonthWithOmzet()
 
 	/**
-	 * Resolve the configured KOR threshold for an administration, in cents (REQ-KOR-002).
+	 * Resolve the KOR threshold for an administration and year, in cents (REQ-KOR-002).
 	 *
-	 * Defaults to EUR 20.000 when no ACTIEF KORRegistration overrides thresholdYear.
+	 * An ACTIEF KORRegistration with thresholdYear overrides the seeded KorThreshold
+	 * of the year; the EUR 20.000 fallback applies only when no seed is readable.
 	 *
 	 * @param string $administrationId Administration scope.
+	 * @param int    $year             Calendar year the threshold must be in force for.
 	 *
 	 * @return int Threshold in cents.
 	 */
-	private function resolveDrempelCents(string $administrationId): int {
-		$default = $this->calculator->toCents(amount: 20000);
+	private function resolveDrempelCents(string $administrationId, int $year): int {
+		$default = $this->calculator->toCents(amount: ($this->seededThreshold(year: $year) ?? 20000));
 
 		try {
 			$registrations = ObjectRows::all(rows: $this->objectService
@@ -258,6 +260,38 @@ class KorMonitorService implements KorMonitorServiceInterface {
 
 		return $default;
 	}//end resolveDrempelCents()
+
+	/**
+	 * The seeded KorThreshold of the fiscal year whose effective window reaches into it (the latest start wins), or null when none does.
+	 *
+	 * @param int $year Calendar year.
+	 *
+	 * @return float|int|null The amount in EUR.
+	 */
+	private function seededThreshold(int $year): float|int|null {
+		try {
+			$rows = ObjectRows::all(rows: $this->objectService
+				->setRegister($this->register())
+				->setSchema('KorThreshold')
+				->findAll(['filters' => ['fiscalYear' => $year]]));
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		$latestFrom = '';
+		$amount     = null;
+		foreach ($rows as $row) {
+			$from = (string)($row['effectiveFrom'] ?? '');
+			$to   = (string)($row['effectiveTo'] ?? '');
+			$fits = ($from !== '' && $from <= $year.'-12-31' && ($to === '' || $to >= $year.'-01-01'));
+			if ($fits === true && $from > $latestFrom && isset($row['thresholdAmount']) === true) {
+				$latestFrom = $from;
+				$amount     = $row['thresholdAmount'];
+			}
+		}
+
+		return $amount;
+	}//end seededThreshold()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
