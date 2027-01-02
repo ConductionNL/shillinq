@@ -567,7 +567,11 @@
                     "WBSOTag",
                     "WebshopChannel",
                     "WebshopOrder",
-                    "Withdrawal"
+                    "Withdrawal",
+                    "Tender",
+                    "TenderQuestion",
+                    "Bid",
+                    "AwardCriterion"
                 ]
             }
         }
