@@ -242,7 +242,6 @@ use OCA\Shillinq\Kernel\Contracts\SuspenseAgeingServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TaskFieldRealisationInterface;
 use OCA\Shillinq\Kernel\Contracts\TaxNotificationServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TaxPaymentReconciliationServiceInterface;
-use OCA\Shillinq\Kernel\Contracts\TaxReportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TenderNedStatusSyncInterface;
 use OCA\Shillinq\Kernel\Contracts\ThreeWayMatchingEngineInterface;
 use OCA\Shillinq\Kernel\Contracts\TimeIntakeServiceInterface;
@@ -610,7 +609,6 @@ final class ContractRegistrar {
 		TaskFieldRealisationInterface::class => TaskFieldRealisation::class,
 		TaxNotificationServiceInterface::class => TaxNotificationService::class,
 		TaxPaymentReconciliationServiceInterface::class => TaxPaymentReconciliationService::class,
-		TaxReportServiceInterface::class => TaxReportService::class,
 		TenderNedStatusSyncInterface::class => TenderNedStatusSync::class,
 		ThreeWayMatchingEngineInterface::class => ThreeWayMatchingEngine::class,
 		TimeIntakeServiceInterface::class => TimeIntakeService::class,

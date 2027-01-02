@@ -31,6 +31,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TaxPaymentReconciliationServiceInterface;
+use OCA\Shillinq\Support\Cents;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
@@ -64,12 +65,10 @@ class TaxPaymentReconciliationService implements TaxPaymentReconciliationService
 	 * Construct the service with lazy DI of OpenRegister's ObjectService.
 	 *
 	 * @param IAppConfig $appConfig App config for the register slug.
-	 * @param TaxReportCalculator $calculator Pure-logic cents helper (reused for precision).
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly TaxReportCalculator $calculator,
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
@@ -92,14 +91,14 @@ class TaxPaymentReconciliationService implements TaxPaymentReconciliationService
 
 		[$glCents, $count] = $this->paymentGlMovement(payment: $payment);
 
-		$paymentCents = $this->calculator->toCents(amount: ($payment['amount'] ?? 0));
+		$paymentCents = Cents::fromEuros(amount: ($payment['amount'] ?? 0));
 		$varianceCents = ($glCents - $paymentCents);
 
 		return [
 			'matched' => ($count > 0 && $varianceCents === 0),
-			'paymentAmount' => $this->calculator->fromCents(cents: $paymentCents),
-			'glAmount' => $this->calculator->fromCents(cents: $glCents),
-			'variance' => $this->calculator->fromCents(cents: $varianceCents),
+			'paymentAmount' => ($paymentCents / 100.0),
+			'glAmount' => ($glCents / 100.0),
+			'variance' => ($varianceCents / 100.0),
 			'glLineCount' => $count,
 		];
 
@@ -176,7 +175,7 @@ class TaxPaymentReconciliationService implements TaxPaymentReconciliationService
 				continue;
 			}
 
-			$cents += $this->calculator->toCents(amount: ($line['amount'] ?? 0));
+			$cents += Cents::fromEuros(amount: ($line['amount'] ?? 0));
 			$count++;
 		}
 
