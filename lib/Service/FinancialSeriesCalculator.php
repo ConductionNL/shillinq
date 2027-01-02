@@ -362,73 +362,8 @@ class FinancialSeriesCalculator {
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
 	public function billableSeries(array $entries, array $months): array {
-		$hours = $this->hoursByMonth(entries: $entries);
-		$totalByMonth    = $hours['total'];
-		$billableByMonth = $hours['billable'];
-
-		$billable = [];
-		$nonBillable = [];
-		$pct = [];
-		foreach ($months as $key) {
-			$total = ($totalByMonth[$key] ?? 0.0);
-			$bill = ($billableByMonth[$key] ?? 0.0);
-			$billable[] = $this->round2(value: $bill);
-			$nonBillable[] = $this->round2(value: $total - $bill);
-			$pct[] = $this->percentOf(part: $bill, whole: $total);
-		}
-
-		return [
-			'billable' => $billable,
-			'nonBillable' => $nonBillable,
-			'pct' => $pct,
-		];
-
+		return (new BillableHours())->series(entries: $entries, months: $months);
 	}//end billableSeries()
-
-	/**
-	 * Total and billable hours per month; an entry without a readable date is skipped.
-	 *
-	 * @param array<int,array<string,mixed>> $entries Hour entries.
-	 *
-	 * @return array{total: array<string,float>, billable: array<string,float>}
-	 *
-	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
-	 */
-	private function hoursByMonth(array $entries): array {
-		$byMonth = ['total' => [], 'billable' => []];
-		foreach ($entries as $entry) {
-			$key = $this->monthKey(dateStr: ($entry['date'] ?? null));
-			if ($key === null) {
-				continue;
-			}
-
-			$hours = $this->toFloat(value: $entry['hours'] ?? null);
-			$byMonth['total'][$key] = (($byMonth['total'][$key] ?? 0.0) + $hours);
-			if ($this->isBillable(entry: $entry) === true) {
-				$byMonth['billable'][$key] = (($byMonth['billable'][$key] ?? 0.0) + $hours);
-			}
-		}
-
-		return $byMonth;
-	}//end hoursByMonth()
-
-	/**
-	 * Whether an hour entry is billable: its own `billable` flag when it has
-	 * one, else a `recognisedRate` above zero.
-	 *
-	 * @param array<string,mixed> $entry The hour entry.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
-	 */
-	private function isBillable(array $entry): bool {
-		if (array_key_exists('billable', $entry) === true) {
-			return ($entry['billable'] === true);
-		}
-
-		return ($this->toFloat(value: $entry['recognisedRate'] ?? null) > 0);
-	}//end isBillable()
 
 	/**
 	 * Open-receivables table rows from ARInvoice objects, sorted by due date
