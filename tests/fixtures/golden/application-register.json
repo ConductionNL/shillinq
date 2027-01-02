@@ -2539,13 +2539,6 @@
     [
         "registerServiceAlias",
         [
-            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\TaxReportServiceInterface'",
-            "'OCA\\\\Shillinq\\\\Service\\\\TaxReportService'"
-        ]
-    ],
-    [
-        "registerServiceAlias",
-        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\TenderNedStatusSyncInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\TenderNedStatusSync'"
         ]
