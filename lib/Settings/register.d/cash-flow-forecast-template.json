@@ -1,0 +1,177 @@
+{
+    "x-shillinq-fragment": "cash-flow-forecast-template",
+    "x-notes": "The 13-week cash flow forecast as a template in OpenRegister's report-templates register (ConductionNL/shillinq#4304). The engine computes the figures and writes the csv, xlsx, ods, html and pdf exports; shillinq carries no report code for it. The weeks, the top 5 customers and the recurring costs are its three lists; the scenario overlay of the old PDF is a deliberate difference, named in the change. Parity with the previous CashflowReport output is proven by a fixture test (next task of the change).",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "cash-flow-forecast"
+                },
+                "name": "Cash flow forecast",
+                "slug": "cash-flow-forecast",
+                "app": "shillinq",
+                "description": "The 13-week cash flow forecast of one horizon: the weekly inflows, outflows, net movement and closing balance with their totals, the five customers with the largest open receivables, and the recurring costs of the administration.",
+                "parameters": [
+                    {
+                        "name": "horizonId",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "administrationId",
+                        "type": "string",
+                        "required": true
+                    }
+                ],
+                "dataSource": {
+                    "register": "shillinq",
+                    "schema": "CashflowWeek",
+                    "filters": {
+                        "horizonId": {
+                            "$param": "horizonId"
+                        }
+                    }
+                },
+                "sections": [
+                    {
+                        "key": "totalInflows",
+                        "title": "Total inflows",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "inflows_total"
+                    },
+                    {
+                        "key": "totalOutflows",
+                        "title": "Total outflows",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "outflows_total"
+                    },
+                    {
+                        "key": "totalNetMovement",
+                        "title": "Net movement over the horizon",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "netMovement"
+                    },
+                    {
+                        "key": "weeks",
+                        "title": "Weeks",
+                        "type": "rows",
+                        "columns": [
+                            {
+                                "field": "weekNumber",
+                                "title": "Week"
+                            },
+                            {
+                                "field": "weekStart",
+                                "title": "Starts"
+                            },
+                            {
+                                "field": "openingBalance",
+                                "title": "Opening balance"
+                            },
+                            {
+                                "field": "inflows_total",
+                                "title": "Inflows"
+                            },
+                            {
+                                "field": "outflows_total",
+                                "title": "Outflows"
+                            },
+                            {
+                                "field": "netMovement",
+                                "title": "Net movement"
+                            },
+                            {
+                                "field": "closingBalance",
+                                "title": "Closing balance"
+                            },
+                            {
+                                "field": "bufferStatus",
+                                "title": "Buffer status"
+                            }
+                        ],
+                        "sort": {
+                            "field": "weekNumber",
+                            "direction": "asc"
+                        },
+                        "limit": 13
+                    },
+                    {
+                        "key": "topCustomers",
+                        "title": "Top 5 customers by open receivables",
+                        "type": "grouped",
+                        "schema": "CashflowARProjection",
+                        "filters": {
+                            "horizonId": {
+                                "$param": "horizonId"
+                            }
+                        },
+                        "groupBy": "customerId",
+                        "metric": "sum",
+                        "field": "outstandingAmount",
+                        "orderBy": "value",
+                        "direction": "desc",
+                        "limit": 5,
+                        "other": false
+                    },
+                    {
+                        "key": "recurringCosts",
+                        "title": "Recurring costs",
+                        "type": "rows",
+                        "schema": "CashflowRecurring",
+                        "filters": {
+                            "administrationId": {
+                                "$param": "administrationId"
+                            }
+                        },
+                        "columns": [
+                            {
+                                "field": "label",
+                                "title": "Label"
+                            },
+                            {
+                                "field": "category",
+                                "title": "Category"
+                            },
+                            {
+                                "field": "direction",
+                                "title": "Direction"
+                            },
+                            {
+                                "field": "frequency",
+                                "title": "Frequency"
+                            },
+                            {
+                                "field": "standardAmount",
+                                "title": "Amount"
+                            },
+                            {
+                                "field": "validFrom",
+                                "title": "Valid from"
+                            },
+                            {
+                                "field": "validTo",
+                                "title": "Valid to"
+                            }
+                        ],
+                        "sort": {
+                            "field": "label",
+                            "direction": "asc"
+                        }
+                    }
+                ],
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
+            }
+        ]
+    }
+}

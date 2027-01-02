@@ -28,7 +28,6 @@ use OCA\Shillinq\Service\BudgetGridReader;
 use OCA\Shillinq\Service\BudgetProjectionReader;
 use OCA\Shillinq\Service\BudgetScenarioReader;
 use OCA\Shillinq\Service\BudgetVsActualsReader;
-use OCA\Shillinq\Service\CashflowExportService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -59,7 +58,6 @@ final class BudgetReaderRegisterQueryTest extends TestCase {
 			'budget projection'    => [BudgetProjectionReader::class, 'BudgetProjectionReader'],
 			'budget scenario'      => [BudgetScenarioReader::class, 'BudgetScenarioReader'],
 			'budget vs actuals'    => [BudgetVsActualsReader::class, 'BudgetVsActualsReader'],
-			'cashflow export'      => [CashflowExportService::class, 'CashflowExportService'],
 		];
 
 	}//end readers()

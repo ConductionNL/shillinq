@@ -39,7 +39,7 @@
  * no `status` property at all, and `GLTransaction.state` is
  * `draft|posted|reversed` — there is no `committed` state anywhere in the
  * ledger, so that filter would match nothing for every value, silently (the
- * failure mode {@see CashflowExportService} documents for `filters.id`).
+ * failure mode the retired cash flow export service documented for `filters.id`).
  * Commitments in this application live in the verplichtingenadministratie:
  * `CommitmentLine` carries `programme`, `financialYear`, `administrationId`
  * and `remaining_committed`, which is precisely the "active contracts and
