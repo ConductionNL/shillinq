@@ -793,24 +793,9 @@
       ]
     },
     {
-      "templateId": "shillinq-balans",
-      "title": "Balans",
-      "description": "Balance sheet per peildatum (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object: BalanceSheetReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-balans\"` in docudesk's own `template` register and fails closed with a diagnostic until that Template's Twig/HTML content is authored (hrmq `hrmq-docudesk-documents` precedent: template content authoring is a docudesk-side follow-up, not part of the consumption leaf). This entry documents the ReportSection block tree BalanceSheetReportGenerator hands to `DocumentService:generateDocument` via `options.adHocData.report`, so a template author knows what to render.",
-      "register": "shillinq",
-      "reportCatalogueId": "balance-sheet",
-      "blockVocabulary": {
-        "cover": "title 'Balans', subtitle, meta line (Periode/Administratie/Gegenereerd)",
-        "heading": "'Activa', 'Passiva', 'Balanscontrole'",
-        "amountTable": "Activa lines+total, Eigen vermogen lines+total, Schulden lines+total, Recapitulatie passiva lines+total -- each {labelHead, amountHead, lines: [{label, amount, bold?}], total: {label, amount}|null, currency}",
-        "text": "'Eigen vermogen' / 'Schulden' subheadings (style: amountBold)",
-        "detailsTable": "Balanscontrole key/value rows (Aantal grootboekrekeningen, Totaal activa, Totaal passiva, Verschil, Balans sluit aan)",
-        "note": "empty-state ('Er zijn geen grootboekrekeningen gevonden...') when no accounts"
-      }
-    },
-    {
       "templateId": "shillinq-winst-verlies",
       "title": "Winst- en verliesrekening",
-      "description": "Profit-and-loss account over the period (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object: ProfitLossReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-winst-verlies\"`; see shillinq-balans's description for the fail-closed/follow-up rationale.",
+      "description": "Profit-and-loss account over the period (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object: ProfitLossReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-winst-verlies\"`; the generator fails closed with a diagnostic until that Template's Twig/HTML content is authored in docudesk, a docudesk-side follow-up.",
       "register": "shillinq",
       "reportCatalogueId": "profit-loss",
       "blockVocabulary": {
@@ -823,7 +808,7 @@
     {
       "templateId": "shillinq-jaarrekening",
       "title": "Jaarrekening",
-      "description": "Titel 9 BW2 jaarrekening: kerngegevens, balans, W&V, toelichting (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object. AnnualAccountsReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-jaarrekening\"`; see shillinq-balans's description for the fail-closed/follow-up rationale.",
+      "description": "Titel 9 BW2 jaarrekening: kerngegevens, balans, W&V, toelichting (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object. AnnualAccountsReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-jaarrekening\"`; the generator fails closed with a diagnostic until that Template's Twig/HTML content is authored in docudesk, a docudesk-side follow-up.",
       "register": "shillinq",
       "reportCatalogueId": "annual-accounts",
       "blockVocabulary": {
@@ -838,7 +823,7 @@
     {
       "templateId": "shillinq-management-letter",
       "title": "Management letter",
-      "description": "Bevindingenrapport from RuleAuditService's compliance audit (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object: ManagementLetterReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-management-letter\"`; see shillinq-balans's description for the fail-closed/follow-up rationale.",
+      "description": "Bevindingenrapport from RuleAuditService's compliance audit (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object: ManagementLetterReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-management-letter\"`; the generator fails closed with a diagnostic until that Template's Twig/HTML content is authored in docudesk, a docudesk-side follow-up.",
       "register": "shillinq",
       "reportCatalogueId": "management-letter",
       "blockVocabulary": {
@@ -853,7 +838,7 @@
     {
       "templateId": "shillinq-bbv-jaarstukken",
       "title": "BBV-jaarstukken",
-      "description": "NL public-sector BBV jaarstukken / programmaverantwoording (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object: BbvJaarstukkenReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-bbv-jaarstukken\"`; see shillinq-balans's description for the fail-closed/follow-up rationale.",
+      "description": "NL public-sector BBV jaarstukken / programmaverantwoording (openspec/changes/reports-via-docudesk). NOT yet a live docudesk Template object: BbvJaarstukkenReportGenerator:selectTemplate looks up `namespace: \"shillinq\", category: \"shillinq-bbv-jaarstukken\"`; the generator fails closed with a diagnostic until that Template's Twig/HTML content is authored in docudesk, a docudesk-side follow-up.",
       "register": "shillinq",
       "reportCatalogueId": "bbv-jaarstukken",
       "blockVocabulary": {
@@ -931,7 +916,7 @@
     {
       "templateId": "steekproef-werkpapier",
       "title": "Steekproef-werkpapier",
-      "description": "Working paper over a reproducible sample of posted GL transactions (bookkeeping-rekenkamer-audit-pack REQ-REK-002/REQ-REK-004), NOT yet a live docudesk Template object (see shillinq-balans for the fail-closed/follow-up rationale). The data is the answer of GET /api/audit/sample (TransactionSampleService::sample): the header carries periodId, administrationId, sampleSize, seed and seedHash so a reviewer can redraw the same sample; the body lists results in position order, each with its lines.",
+      "description": "Working paper over a reproducible sample of posted GL transactions (bookkeeping-rekenkamer-audit-pack REQ-REK-002/REQ-REK-004), NOT yet a live docudesk Template object (the generator fails closed with a diagnostic until its Twig/HTML content is authored in docudesk). The data is the answer of GET /api/audit/sample (TransactionSampleService::sample): the header carries periodId, administrationId, sampleSize, seed and seedHash so a reviewer can redraw the same sample; the body lists results in position order, each with its lines.",
       "register": "shillinq",
       "namespace": "shillinq",
       "category": "steekproef-werkpapier",
@@ -960,7 +945,7 @@
     {
       "templateId": "raadsleden-export",
       "title": "Ledenraadpleging-rapport",
-      "description": "Council members' (raadsleden) report of a period's posted transactions without personal details (bookkeeping-rekenkamer-audit-pack REQ-REK-003/REQ-REK-004), named by the ledenraadpleging aggregation in register.d/add-shillinq-rekenkamer-audit-pack.json as shillinq/raadsleden-export. NOT yet a live docudesk Template object (see shillinq-balans for the fail-closed/follow-up rationale). The data is the answer of GET /api/audit/council-export (CouncilExportService::export), already redacted: descriptions arrive as sha256: hashes and source/sub-ledger references as [REDACTED], so the template renders what it is given and holds no redaction of its own.",
+      "description": "Council members' (raadsleden) report of a period's posted transactions without personal details (bookkeeping-rekenkamer-audit-pack REQ-REK-003/REQ-REK-004), named by the ledenraadpleging aggregation in register.d/add-shillinq-rekenkamer-audit-pack.json as shillinq/raadsleden-export. NOT yet a live docudesk Template object (the generator fails closed with a diagnostic until its Twig/HTML content is authored in docudesk). The data is the answer of GET /api/audit/council-export (CouncilExportService::export), already redacted: descriptions arrive as sha256: hashes and source/sub-ledger references as [REDACTED], so the template renders what it is given and holds no redaction of its own.",
       "register": "shillinq",
       "namespace": "shillinq",
       "category": "raadsleden-export",

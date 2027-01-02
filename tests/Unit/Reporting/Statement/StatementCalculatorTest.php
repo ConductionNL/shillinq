@@ -113,83 +113,6 @@ class StatementCalculatorTest extends TestCase {
 	}
 
 	/**
-	 * The balance sheet at the end of September carries the running result
-	 * of 48,000 in equity and balances; stored balances are ignored.
-	 *
-	 * @return void
-	 */
-	public function testTheBalanceSheetCarriesTheRunningResultAndBalances(): void {
-		$sheet = VanDijkLedger::calculator($this, VanDijkLedger::rows())->balancesAsOf(VanDijkLedger::ADM, '2026-09-30');
-
-		self::assertSame(['1100 Bank' => 174000.0], self::amounts($sheet['assets']));
-		self::assertSame(['1600 Crediteuren' => 36000.0], self::amounts($sheet['liabilities']));
-		self::assertSame(['0500 Eigen vermogen' => 90000.0, StatementCalculator::RUNNING_RESULT_LABEL => 48000.0], self::amounts($sheet['equity']));
-		self::assertSame(
-			['assets' => 174000.0, 'liabilities' => 36000.0, 'equity' => 138000.0, 'liabilitiesAndEquity' => 174000.0, 'difference' => 0.0],
-			$sheet['totals']
-		);
-		self::assertSame('2026-01-01', $sheet['fiscalYearStart']);
-		self::assertFalse($sheet['yearClosed']);
-		self::assertSame(['from' => '2026-01-01', 'to' => '2026-09-30'], ['from' => $sheet['assets'][0]['from'], 'to' => $sheet['assets'][0]['to']]);
-	}
-
-	/**
-	 * A transaction posted after the date is left out of the balance sheet.
-	 *
-	 * @return void
-	 */
-	public function testAPostingAfterTheDateIsLeftOut(): void {
-		$calculator = VanDijkLedger::calculator($this, VanDijkLedger::rows());
-
-		self::assertSame(174000.0, $calculator->balancesAsOf(VanDijkLedger::ADM, '2026-09-30')['totals']['assets']);
-		self::assertSame(179000.0, $calculator->balancesAsOf(VanDijkLedger::ADM, '2026-10-02')['totals']['assets']);
-	}
-
-	/**
-	 * At the end of a closed year the closing entry has moved the result into
-	 * equity, so there is no running result line.
-	 *
-	 * @return void
-	 */
-	public function testAClosedYearEndHasNoRunningResultLine(): void {
-		$sheet = VanDijkLedger::calculator($this, VanDijkLedger::rows())->balancesAsOf(VanDijkLedger::ADM, '2025-12-31');
-
-		self::assertTrue($sheet['yearClosed']);
-		self::assertSame(['0500 Eigen vermogen' => 90000.0], self::amounts($sheet['equity']));
-		self::assertSame(0.0, $sheet['totals']['difference']);
-	}
-
-	/**
-	 * Inside a closed year, before its closing entry, the result to that date
-	 * still shows, so the sheet balances.
-	 *
-	 * @return void
-	 */
-	public function testInsideAClosedYearBeforeItsClosingEntryTheResultStillShows(): void {
-		$sheet = VanDijkLedger::calculator($this, VanDijkLedger::rows())->balancesAsOf(VanDijkLedger::ADM, '2025-09-30');
-
-		self::assertTrue($sheet['yearClosed']);
-		self::assertSame(['0500 Eigen vermogen' => 50000.0, StatementCalculator::RUNNING_RESULT_LABEL => 30000.0], self::amounts($sheet['equity']));
-		self::assertSame(80000.0, $sheet['totals']['assets']);
-		self::assertSame(0.0, $sheet['totals']['difference']);
-	}
-
-	/**
-	 * An earlier year never closed shows its result as its own equity line.
-	 *
-	 * @return void
-	 */
-	public function testAnEarlierYearNeverClosedShowsAsItsOwnEquityLine(): void {
-		$sheet = VanDijkLedger::calculator($this, VanDijkLedger::rows(closed2025: false))->balancesAsOf(VanDijkLedger::ADM, '2026-09-30');
-
-		self::assertSame(
-			['0500 Eigen vermogen' => 50000.0, StatementCalculator::EARLIER_RESULT_LABEL => 40000.0, StatementCalculator::RUNNING_RESULT_LABEL => 48000.0],
-			self::amounts($sheet['equity'])
-		);
-		self::assertSame(0.0, $sheet['totals']['difference']);
-	}
-
-	/**
 	 * A fiscal year starting in July starts the running result on 1 July.
 	 *
 	 * @return void
@@ -218,21 +141,16 @@ class StatementCalculatorTest extends TestCase {
 		$calculator = VanDijkLedger::calculator($this, $rows);
 
 		self::assertSame(180100.0, $calculator->resultsBetween(VanDijkLedger::ADM, '2026-01-01', '2026-09-30')['totals']['revenue']);
-		self::assertSame(174100.0, $calculator->balancesAsOf(VanDijkLedger::ADM, '2026-09-30')['totals']['assets']);
 	}
 
 	/**
-	 * An administration without lines gets empty sections and a zero running result.
+	 * An administration without lines gets empty sections and a zero result.
 	 *
 	 * @return void
 	 */
 	public function testAnEmptyAdministration(): void {
 		$calculator = VanDijkLedger::calculator($this, VanDijkLedger::rows());
 
-		$sheet = $calculator->balancesAsOf('adm-empty', '2026-09-30');
-		self::assertSame([], $sheet['assets']);
-		self::assertSame([StatementCalculator::RUNNING_RESULT_LABEL => 0.0], self::amounts($sheet['equity']));
-		self::assertSame(0.0, $sheet['totals']['difference']);
 		self::assertSame(['revenue' => 0.0, 'expense' => 0.0, 'result' => 0.0], $calculator->resultsBetween('adm-empty', '2026-01-01', '2026-09-30')['totals']);
 	}
 }

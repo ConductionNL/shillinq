@@ -29,7 +29,6 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator;
-use OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator;
 use OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator;
 use OCA\Shillinq\Reporting\Generator\CbcXmlGenerator;
 use OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator;
@@ -57,7 +56,6 @@ use ReflectionClass;
  * Every concrete generator answers one catalogue entry, in formats it offers.
  */
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator::class)]
-#[CoversClass(\OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\GirXmlGenerator::class)]
@@ -84,7 +82,6 @@ class ReportGeneratorCatalogueContractTest extends TestCase {
 	 */
 	private const GENERATORS = [
 		AnnualAccountsReportGenerator::class,
-		BalanceSheetReportGenerator::class,
 		BbvJaarstukkenReportGenerator::class,
 		CbcXmlGenerator::class,
 		GeneralLedgerReportGenerator::class,

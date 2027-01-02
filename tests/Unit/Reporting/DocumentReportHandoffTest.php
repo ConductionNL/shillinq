@@ -31,7 +31,6 @@ namespace OCA\Shillinq\Tests\Unit\Reporting;
 
 use OCA\Shillinq\Reporting\DocudeskUnavailableException;
 use OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator;
-use OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator;
 use OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator;
 use OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator;
 use OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator;
@@ -223,7 +222,6 @@ final class HandoffEmptyObjectService {
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator::class)]
-#[CoversClass(\OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\ManagementLetterReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\ProfitLossReportGenerator::class)]
@@ -291,7 +289,7 @@ final class DocumentReportHandoffTest extends TestCase {
 	}//end container()
 
 	/**
-	 * The five document generators with their titles, catalogue labels and
+	 * The four document generators with their titles, catalogue labels and
 	 * templates.
 	 *
 	 * @return array<string, array{0: class-string, 1: string, 2: string, 3: string, 4: string}>
@@ -299,7 +297,6 @@ final class DocumentReportHandoffTest extends TestCase {
 	public static function generators(): array {
 		return [
 			'annual accounts' => [AnnualAccountsReportGenerator::class, 'annual-accounts', 'Jaarrekening', 'Jaarrekening', 'tpl-jaarrekening'],
-			'balance sheet' => [BalanceSheetReportGenerator::class, 'balance-sheet', 'Balans', 'Balans', 'tpl-balans'],
 			'profit and loss' => [
 				ProfitLossReportGenerator::class,
 				'profit-loss',
@@ -371,14 +368,14 @@ final class DocumentReportHandoffTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEditableFormatMapsToOdfAndAnUnscopedReportIsNamedAfterItsType(): void {
-		$generator = new BalanceSheetReportGenerator($this->container());
+		$generator = new ProfitLossReportGenerator($this->container());
 
 		$file = $generator->generate([], 'odt');
 
 		$this->assertSame('odf', $this->documents->calls[0][1]['format']);
 		$this->assertSame('system', $this->documents->calls[0][1]['userId']);
 		$this->assertSame(
-			['balance-sheet.odt', 'application/vnd.oasis.opendocument.text', 'odt'],
+			['profit-loss.odt', 'application/vnd.oasis.opendocument.text', 'odt'],
 			[$file->fileName, $file->mimeType, $file->format]
 		);
 

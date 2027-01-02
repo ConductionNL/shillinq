@@ -10,9 +10,10 @@
     { "id": 1, "title": "1. Write the OpenSpec change for this report", "status": "done" },
     { "id": 2, "title": "2. A ledger line carries its transaction's posting date", "status": "done" },
     { "id": 3, "title": "3. A repair step that stamps the posting date on existing books", "status": "done" },
-    { "id": 4, "title": "4. Define the template statement-balance-sheet", "status": "todo" },
-    { "id": 5, "title": "5. Parity test: old code against the template on a fixture", "status": "todo" },
-    { "id": 6, "title": "6. Point the screen, route, exports and schedules at the engine", "status": "todo" },
-    { "id": 7, "title": "7. Remove the old classes, routes and tests", "status": "todo" }
+    { "id": 4, "title": "4. Define the template statement-balance-sheet", "status": "done" },
+    { "id": 5, "title": "5. Parity test: old code against the template on a fixture", "status": "done" },
+    { "id": 6, "title": "6. Point the screen, route, exports and schedules at the engine", "status": "done" },
+    { "id": 7, "title": "7. Remove the old classes, routes and tests", "status": "done" },
+    { "id": 8, "title": "8. Archive this change into the specs once merged", "status": "todo" }
   ]
 }

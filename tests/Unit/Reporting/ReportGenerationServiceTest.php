@@ -126,7 +126,7 @@ final class ThrowingGenerator implements ReportGeneratorInterface {
 	}//end __construct()
 
 	public static function reportType(): string {
-		return 'balance-sheet';
+		return 'profit-loss';
 	}//end reportType()
 
 	public static function supportedFormats(): array {
@@ -144,7 +144,7 @@ final class ThrowingGenerator implements ReportGeneratorInterface {
 final class ContextEchoGenerator implements ReportGeneratorInterface {
 
 	public static function reportType(): string {
-		return 'balance-sheet';
+		return 'profit-loss';
 	}//end reportType()
 
 	public static function supportedFormats(): array {
@@ -204,16 +204,16 @@ final class ReportGenerationServiceTest extends TestCase {
 		$generator = new ThrowingGenerator(new DocudeskUnavailableException('docudesk not installed'));
 		$service = $this->service($generator, $objectService);
 
-		$result = $service->generate('balance-sheet', '2026', 'admin-1', 'pdf');
+		$result = $service->generate('profit-loss', '2026', 'admin-1', 'pdf');
 
 		$this->assertSame('docudesk-unavailable', $result['error']);
 		$this->assertArrayHasKey('record', $result);
 
 		$this->assertCount(1, $objectService->saved, 'A GeneratedReport record must be saved for a docudesk-unavailable attempt.');
 		$this->assertSame('unavailable', $objectService->saved[0]['object']['status']);
-		$this->assertSame('balance-sheet', $objectService->saved[0]['object']['reportType']);
+		$this->assertSame('profit-loss', $objectService->saved[0]['object']['reportType']);
 		$this->assertSame('GeneratedReport', $objectService->saved[0]['schema']);
-		$this->assertSame('Balans', $objectService->saved[0]['object']['reportLabel'], 'labelled from the catalogue');
+		$this->assertSame('Winst- en verliesrekening', $objectService->saved[0]['object']['reportLabel'], 'labelled from the catalogue');
 		$this->assertSame('statements', $objectService->saved[0]['object']['category']);
 		$this->assertSame('pdf', $objectService->saved[0]['object']['format']);
 		$this->assertSame('alice', $objectService->saved[0]['object']['generatedBy']);
@@ -228,7 +228,7 @@ final class ReportGenerationServiceTest extends TestCase {
 		$generator = new ThrowingGenerator(new \RuntimeException('template lookup exploded'));
 		$service = $this->service($generator, $objectService);
 
-		$result = $service->generate('balance-sheet', '2026', 'admin-1', 'pdf');
+		$result = $service->generate('profit-loss', '2026', 'admin-1', 'pdf');
 
 		$this->assertSame('generation-failed', $result['error']);
 		$this->assertCount(0, $objectService->saved, 'A generic generation failure must not write a GeneratedReport record.');
@@ -243,16 +243,16 @@ final class ReportGenerationServiceTest extends TestCase {
 		$service = $this->service(new ContextEchoGenerator(), new FakeRgsObjectService());
 
 		$subject = ['returnId' => 'cbc-2026', 'period' => '1999', 'administrationId' => 'other'];
-		$result  = $service->generateForRecord('balance-sheet', '2026', 'admin-1', $subject);
+		$result  = $service->generateForRecord('profit-loss', '2026', 'admin-1', $subject);
 
 		$this->assertSame('generation-failed', $result['error']);
 		$this->assertSame(
-			['reportType' => 'balance-sheet', 'period' => '2026', 'administrationId' => 'admin-1', 'returnId' => 'cbc-2026'],
+			['reportType' => 'profit-loss', 'period' => '2026', 'administrationId' => 'admin-1', 'returnId' => 'cbc-2026'],
 			json_decode($result['message'], true)
 		);
 		$this->assertSame(
-			['reportType' => 'balance-sheet', 'period' => '2026', 'administrationId' => 'admin-1'],
-			json_decode($service->generate('balance-sheet', '2026', 'admin-1', 'pdf')['message'], true),
+			['reportType' => 'profit-loss', 'period' => '2026', 'administrationId' => 'admin-1'],
+			json_decode($service->generate('profit-loss', '2026', 'admin-1', 'pdf')['message'], true),
 			'without a subject the context is as before'
 		);
 	}//end testTheSubjectReachesTheGenerator()
@@ -265,7 +265,7 @@ final class ReportGenerationServiceTest extends TestCase {
 		$generator = new ThrowingGenerator(new \RuntimeException('the generator must not run'));
 		$service = $this->service($generator, $objectService);
 
-		$result = $service->generate('balance-sheet', '2026', '  ', 'pdf');
+		$result = $service->generate('profit-loss', '2026', '  ', 'pdf');
 
 		$this->assertSame('missing-administration', $result['error']);
 		$this->assertCount(0, $objectService->saved);

@@ -28,12 +28,12 @@ use PHPUnit\Framework\TestCase;
 class DocudeskTemplateDeclarationsTest extends TestCase {
 
 	/**
-	 * The template ids the five document reports select.
+	 * The template ids the four document reports select. The balance sheet is
+	 * rendered by the report engine (balance-sheet-on-the-engine) and has none.
 	 *
 	 * @var list<string>
 	 */
 	private const REPORT_TEMPLATES = [
-		'shillinq-balans',
 		'shillinq-winst-verlies',
 		'shillinq-jaarrekening',
 		'shillinq-management-letter',

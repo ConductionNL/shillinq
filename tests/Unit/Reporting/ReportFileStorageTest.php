@@ -74,7 +74,7 @@ final class ReportFileStorageTest extends TestCase {
 			}
 
 			public static function reportType(): string {
-				return 'balance-sheet';
+				return 'profit-loss';
 			}
 
 			public static function supportedFormats(): array {
@@ -87,9 +87,9 @@ final class ReportFileStorageTest extends TestCase {
 		};
 		$property = (new ReflectionClass($service))->getProperty('generators');
 		$property->setAccessible(true);
-		$property->setValue($service, ['balance-sheet' => $generator]);
+		$property->setValue($service, ['profit-loss' => $generator]);
 
-		return $service->generate('balance-sheet', '2026', 'adm-1', 'pdf', 'alice');
+		return $service->generate('profit-loss', '2026', 'adm-1', 'pdf', 'alice');
 
 	}//end generate()
 
@@ -115,7 +115,7 @@ final class ReportFileStorageTest extends TestCase {
 			[
 				'folder /home/Shillinq/Reports/adm-1',
 				'file /home/Shillinq/Reports/adm-1/balans.pdf (bytes)',
-				'assign 42 files shillinq-report:balance-sheet',
+				'assign 42 files shillinq-report:profit-loss',
 				'create-tag shillinq-period:2026',
 				'assign 42 files shillinq-period:2026',
 				'warning ReportGenerationService: failed to apply system tag',

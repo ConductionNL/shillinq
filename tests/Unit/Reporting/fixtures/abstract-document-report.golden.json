@@ -1,7 +1,7 @@
 {
     "pdfSystemUser": {
         "outcome": {
-            "fileName": "balance-sheet-2026-Q1-adm-1.pdf",
+            "fileName": "profit-loss-2026-Q1-adm-1.pdf",
             "mimeType": "application\/pdf",
             "format": "pdf",
             "content": "BYTES"
@@ -15,7 +15,7 @@
                 "adHocData": {
                     "report": {
                         "title": "Balans",
-                        "subtitle": "Balans",
+                        "subtitle": "Winst- en verliesrekening",
                         "blocks": [
                             {
                                 "type": "cover",
@@ -51,7 +51,7 @@
                         ]
                     },
                     "meta": {
-                        "reportType": "balance-sheet",
+                        "reportType": "profit-loss",
                         "period": "2026-Q1",
                         "administrationId": "adm-1",
                         "generatedAt": "<masked>"
@@ -63,7 +63,7 @@
     },
     "odtNamedUser": {
         "outcome": {
-            "fileName": "balance-sheet-2026-Q1-adm-1.odt",
+            "fileName": "profit-loss-2026-Q1-adm-1.odt",
             "mimeType": "application\/vnd.oasis.opendocument.text",
             "format": "odt",
             "content": "ODT"
@@ -77,7 +77,7 @@
                 "adHocData": {
                     "report": {
                         "title": "Balans",
-                        "subtitle": "Balans",
+                        "subtitle": "Winst- en verliesrekening",
                         "blocks": [
                             {
                                 "type": "cover",
@@ -113,7 +113,7 @@
                         ]
                     },
                     "meta": {
-                        "reportType": "balance-sheet",
+                        "reportType": "profit-loss",
                         "period": "2026-Q1",
                         "administrationId": "adm-1",
                         "generatedAt": "<masked>"
@@ -125,7 +125,7 @@
     },
     "unknownFormat": {
         "outcome": {
-            "fileName": "balance-sheet.odt",
+            "fileName": "profit-loss.odt",
             "mimeType": "application\/vnd.oasis.opendocument.text",
             "format": "odt",
             "content": "X"
@@ -139,7 +139,7 @@
                 "adHocData": {
                     "report": {
                         "title": "Balans",
-                        "subtitle": "Balans",
+                        "subtitle": "Winst- en verliesrekening",
                         "blocks": [
                             {
                                 "type": "cover",
@@ -173,7 +173,7 @@
                         ]
                     },
                     "meta": {
-                        "reportType": "balance-sheet",
+                        "reportType": "profit-loss",
                         "period": "",
                         "administrationId": "",
                         "generatedAt": "<masked>"
@@ -186,7 +186,7 @@
     "noTemplates": {
         "outcome": {
             "exception": "RuntimeException",
-            "message": "No docudesk template found for \"balance-sheet\" in namespace \"shillinq\" (category \"shillinq-balans\"); generation is refused."
+            "message": "No docudesk template found for \"profit-loss\" in namespace \"shillinq\" (category \"shillinq-winst-verlies\"); generation is refused."
         },
         "call": null,
         "loads": 0
@@ -194,14 +194,14 @@
     "twoTemplates": {
         "outcome": {
             "exception": "RuntimeException",
-            "message": "Multiple docudesk templates (tpl-1, tpl-2, ?) for \"balance-sheet\" in namespace \"shillinq\"; generation is refused (never guess between templates that produce official documents)."
+            "message": "Multiple docudesk templates (tpl-1, tpl-2, ?) for \"profit-loss\" in namespace \"shillinq\"; generation is refused (never guess between templates that produce official documents)."
         },
         "call": null,
         "loads": 0
     },
     "selfIdTemplate": {
         "outcome": {
-            "fileName": "balance-sheet-2026-Q1-adm-1.pdf",
+            "fileName": "profit-loss-2026-Q1-adm-1.pdf",
             "mimeType": "application\/pdf",
             "format": "pdf",
             "content": "X"
@@ -215,7 +215,7 @@
                 "adHocData": {
                     "report": {
                         "title": "Balans",
-                        "subtitle": "Balans",
+                        "subtitle": "Winst- en verliesrekening",
                         "blocks": [
                             {
                                 "type": "cover",
@@ -251,7 +251,7 @@
                         ]
                     },
                     "meta": {
-                        "reportType": "balance-sheet",
+                        "reportType": "profit-loss",
                         "period": "2026-Q1",
                         "administrationId": "adm-1",
                         "generatedAt": "<masked>"
@@ -272,7 +272,7 @@
     "emptyContent": {
         "outcome": {
             "exception": "RuntimeException",
-            "message": "Docudesk returned no document content for \"balance-sheet\"."
+            "message": "Docudesk returned no document content for \"profit-loss\"."
         },
         "call": {
             "templateId": "tpl-1",
@@ -283,7 +283,7 @@
                 "adHocData": {
                     "report": {
                         "title": "Balans",
-                        "subtitle": "Balans",
+                        "subtitle": "Winst- en verliesrekening",
                         "blocks": [
                             {
                                 "type": "cover",
@@ -319,7 +319,7 @@
                         ]
                     },
                     "meta": {
-                        "reportType": "balance-sheet",
+                        "reportType": "profit-loss",
                         "period": "2026-Q1",
                         "administrationId": "adm-1",
                         "generatedAt": "<masked>"

@@ -140,7 +140,7 @@ final class SeamsDocumentReportGenerator extends AbstractDocumentReportGenerator
 	}//end __construct()
 
 	public static function reportType(): string {
-		return 'balance-sheet';
+		return 'profit-loss';
 	}//end reportType()
 
 	protected function documentTitle(): string {
@@ -190,7 +190,7 @@ final class AbstractDocumentReportGeneratorSeamsTest extends TestCase {
 	private static function templates(): object {
 		return new class {
 			public function getTemplatesByNamespace(string $namespace): array {
-				return [['id' => 'tpl-1', 'category' => 'shillinq-balans']];
+				return [['id' => 'tpl-1', 'category' => 'shillinq-winst-verlies']];
 			}
 		};
 	}//end templates()
@@ -246,7 +246,7 @@ final class AbstractDocumentReportGeneratorSeamsTest extends TestCase {
 		$generator = new SeamsDocumentReportGenerator(new SeamsMapContainer(), $documents, self::templates());
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Docudesk returned no document content for "balance-sheet".');
+		$this->expectExceptionMessage('Docudesk returned no document content for "profit-loss".');
 		$generator->generate([], 'pdf');
 	}//end testAnEmptyRenderIsRefused()
 
@@ -257,7 +257,7 @@ final class AbstractDocumentReportGeneratorSeamsTest extends TestCase {
 		$file = $generator->generate(['administrationId' => 'Gemeente Voorbeeld', 'period' => '2026 Q1'], 'odt');
 
 		$this->assertSame('BYTES', $file->content);
-		$this->assertSame('balance-sheet-2026-Q1-Gemeente-Voorbeeld.odt', $file->fileName);
+		$this->assertSame('profit-loss-2026-Q1-Gemeente-Voorbeeld.odt', $file->fileName);
 		$this->assertSame('tpl-1', $documents->calls[0][0]);
 		$this->assertSame(
 			[['type' => 'note', 'text' => 'Geen posten in deze periode.']],

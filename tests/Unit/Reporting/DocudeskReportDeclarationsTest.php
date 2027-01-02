@@ -32,7 +32,9 @@ use PHPUnit\Framework\TestCase;
 class DocudeskReportDeclarationsTest extends TestCase {
 
 	/**
-	 * The five document reports each have a docudesk template declaration that documents its block vocabulary.
+	 * The four document reports each have a docudesk template declaration that documents its block vocabulary.
+	 *
+	 * The balance sheet is rendered by the report engine (balance-sheet-on-the-engine), so it has none.
 	 *
 	 * @return void
 	 */
@@ -45,7 +47,6 @@ class DocudeskReportDeclarationsTest extends TestCase {
 		}
 
 		$expected = [
-			'shillinq-balans' => 'balance-sheet',
 			'shillinq-winst-verlies' => 'profit-loss',
 			'shillinq-jaarrekening' => 'annual-accounts',
 			'shillinq-management-letter' => 'management-letter',
@@ -57,6 +58,8 @@ class DocudeskReportDeclarationsTest extends TestCase {
 			self::assertSame('shillinq', $templates[$templateId]['register'] ?? null, $templateId);
 			self::assertNotEmpty($templates[$templateId]['blockVocabulary'] ?? null, $templateId . ' block vocabulary');
 		}
+
+		self::assertArrayNotHasKey('shillinq-balans', $templates);
 	}//end testEachDocumentReportDeclaresItsBlockVocabulary()
 
 	/**

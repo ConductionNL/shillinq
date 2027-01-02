@@ -164,14 +164,14 @@ final class FixtureDocumentReportGenerator extends AbstractDocumentReportGenerat
 		$this->docudeskUp = $docudeskUp;
 		$this->fakeDocumentService = $fakeDocumentService ?? new FakeAdrgDocumentService();
 		$this->fakeTemplateService = $fakeTemplateService ?? new FakeAdrgTemplateService([
-			['id' => 'tpl-1', 'category' => 'shillinq-balans'],
+			['id' => 'tpl-1', 'category' => 'shillinq-winst-verlies'],
 		]);
 		$this->configuredId = $configuredId;
 
 	}//end __construct()
 
 	public static function reportType(): string {
-		return 'balance-sheet';
+		return 'profit-loss';
 	}//end reportType()
 
 	protected function documentTitle(): string {
@@ -224,7 +224,7 @@ final class FixtureDocumentReportGenerator extends AbstractDocumentReportGenerat
 final class ContainerBackedDocumentReportGenerator extends AbstractDocumentReportGenerator {
 
 	public static function reportType(): string {
-		return 'balance-sheet';
+		return 'profit-loss';
 	}//end reportType()
 
 	protected function documentTitle(): string {
@@ -326,7 +326,7 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 			$this->fail('Expected a RuntimeException for zero matching templates.');
 		} catch (\RuntimeException $e) {
 			$this->assertStringContainsString('shillinq', $e->getMessage());
-			$this->assertStringContainsString('shillinq-balans', $e->getMessage());
+			$this->assertStringContainsString('shillinq-winst-verlies', $e->getMessage());
 		}
 
 		$this->assertNull($documentService->lastCall, 'generateDocument() must not be called when no template matches.');
@@ -341,8 +341,8 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 	public function testMultipleMatchingTemplatesFailsClosed(): void {
 		$documentService = new FakeAdrgDocumentService();
 		$templateService = new FakeAdrgTemplateService([
-			['id' => 'tpl-1', 'category' => 'shillinq-balans'],
-			['id' => 'tpl-2', 'category' => 'shillinq-balans'],
+			['id' => 'tpl-1', 'category' => 'shillinq-winst-verlies'],
+			['id' => 'tpl-2', 'category' => 'shillinq-winst-verlies'],
 		]);
 		$generator = new FixtureDocumentReportGenerator(true, $documentService, $templateService);
 
@@ -366,7 +366,7 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 	public function testConfiguredTemplateIdWinsOverDiscovery(): void {
 		$documentService = new FakeAdrgDocumentService();
 		$templateService = new FakeAdrgTemplateService([
-			['id' => 'discovered-id', 'category' => 'shillinq-balans'],
+			['id' => 'discovered-id', 'category' => 'shillinq-winst-verlies'],
 		]);
 		$generator = new FixtureDocumentReportGenerator(
 			true,
@@ -400,7 +400,7 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 	public function testEveryResolutionGoesThroughTheInjectedContainer(): void {
 		$documentService = new FakeAdrgDocumentService(['content' => 'FROM-THE-CONTAINER']);
 		$templateService = new FakeAdrgTemplateService([
-			['id' => 'tpl-1', 'category' => 'shillinq-balans'],
+			['id' => 'tpl-1', 'category' => 'shillinq-winst-verlies'],
 		]);
 
 		$appManager = $this->createMock(IAppManager::class);
@@ -477,14 +477,14 @@ final class AbstractDocumentReportGeneratorTest extends TestCase {
 				$context,
 				'pdf',
 				[
-					['id' => 'tpl-1', 'category' => 'shillinq-balans'],
-					['@self' => ['id' => 'tpl-2'], 'category' => 'shillinq-balans'],
-					['category' => 'shillinq-balans'],
+					['id' => 'tpl-1', 'category' => 'shillinq-winst-verlies'],
+					['@self' => ['id' => 'tpl-2'], 'category' => 'shillinq-winst-verlies'],
+					['category' => 'shillinq-winst-verlies'],
 				],
 				['content' => 'X'],
 			],
-			'selfIdTemplate' => [$context, 'pdf', [['@self' => ['id' => 'tpl-s'], 'category' => 'shillinq-balans']], ['content' => 'X']],
-			'idlessTemplate' => [$context, 'pdf', [['category' => 'shillinq-balans']], ['content' => 'X']],
+			'selfIdTemplate' => [$context, 'pdf', [['@self' => ['id' => 'tpl-s'], 'category' => 'shillinq-winst-verlies']], ['content' => 'X']],
+			'idlessTemplate' => [$context, 'pdf', [['category' => 'shillinq-winst-verlies']], ['content' => 'X']],
 			'emptyContent' => [$context, 'pdf', [], ['content' => '']],
 		];
 

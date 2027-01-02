@@ -39,15 +39,15 @@ use Throwable;
  * not reversed), dates each by its transaction's `postingDate`, and sums
  * `signedAmount` (credit positive) per account. Stored account balances are
  * never read. `resultsBetween` covers the profit and loss accounts of a date
- * range; `balancesAsOf` covers the balance accounts up to a date and adds the
- * running result of the fiscal year to equity, so the sheet balances.
+ * range. The balance sheet is the report engine's `statement-balance-sheet`
+ * template (balance-sheet-on-the-engine), not a method here.
  *
  * Reads are cached per administration for the life of the request, so a
  * comparison column or a second statement does not read the ledger again.
  *
  * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Profit and loss, balance sheet and cash flow movements share one ledger read.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Profit and loss, account lines and cash flow movements share one ledger read.
  */
 class StatementCalculator {
 
@@ -65,16 +65,6 @@ class StatementCalculator {
 	 * A trial balance line's object id, the key its row route carries.
 	 */
 	private const OBJECT_ID_KEY = '/^[A-Za-z0-9-]{1,64}$/';
-
-	/**
-	 * The equity line carrying the result of the fiscal year so far.
-	 */
-	public const RUNNING_RESULT_LABEL = 'Resultaat lopend boekjaar';
-
-	/**
-	 * The equity line carrying results of earlier years not yet closed.
-	 */
-	public const EARLIER_RESULT_LABEL = 'Onverdeeld resultaat voorgaande boekjaren';
 
 	/**
 	 * Account types read as revenue or expense (Dutch accepted on read).
@@ -192,106 +182,6 @@ class StatementCalculator {
 			],
 		];
 	}//end resultsBetween()
-
-	/**
-	 * The balance sheet at the end of a date.
-	 *
-	 * Balance accounts carry every counting line up to and including the
-	 * date. Equity gains a "Resultaat lopend boekjaar" line with the profit
-	 * and loss from the start of the fiscal year to the date; it is left out
-	 * only when that year is closed and its closing entries have already
-	 * brought the result to zero. Profit and loss left over from earlier
-	 * years that were never closed shows as its own equity line, so assets
-	 * always equal liabilities plus equity.
-	 *
-	 * @param string $administrationId The administration, already checked for access.
-	 * @param string $asOf             The date, YYYY-MM-DD.
-	 *
-	 * @return array<string, mixed> asOf, fiscalYearStart, yearClosed, assets, liabilities, equity and totals.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
-	 */
-	public function balancesAsOf(string $administrationId, string $asOf): array {
-		$yearStart = $this->fiscalYearStart(administrationId: $administrationId, asOf: $asOf);
-		$sections = $this->balanceSheetSections(administrationId: $administrationId, range: ['from' => $yearStart, 'to' => $asOf]);
-
-		$yearClosed = $this->yearClosed(administrationId: $administrationId, asOf: $asOf);
-		$earlier = $this->resultTotal(administrationId: $administrationId, from: '', to: self::dayBefore(date: $yearStart));
-		if (abs($earlier) >= 0.005) {
-			$sections['equity'][] = ['accountNumber' => null, 'label' => self::EARLIER_RESULT_LABEL, 'amount' => $earlier, 'from' => null, 'to' => null];
-		}
-
-		$running = $this->resultTotal(administrationId: $administrationId, from: $yearStart, to: $asOf);
-		if ($yearClosed === false || abs($running) >= 0.005) {
-			$sections['equity'][] = [
-				'accountNumber' => null,
-				'label' => self::RUNNING_RESULT_LABEL,
-				'amount' => $running,
-				'from' => $yearStart,
-				'to' => $asOf,
-			];
-		}
-
-		$assets = $this->total(rows: $sections['assets']);
-		$liabilities = $this->total(rows: $sections['liabilities']);
-		$equity = $this->total(rows: $sections['equity']);
-
-		return [
-			'administrationId' => $administrationId,
-			'asOf' => $asOf,
-			'fiscalYearStart' => $yearStart,
-			'yearClosed' => $yearClosed,
-			'assets' => $sections['assets'],
-			'liabilities' => $sections['liabilities'],
-			'equity' => $sections['equity'],
-			'totals' => [
-				'assets' => $assets,
-				'liabilities' => $liabilities,
-				'equity' => $equity,
-				'liabilitiesAndEquity' => self::round(value: ($liabilities + $equity)),
-				'difference' => self::round(value: ($assets - $liabilities - $equity)),
-			],
-		];
-	}//end balancesAsOf()
-
-	/**
-	 * The balance accounts placed in the assets, liabilities and equity
-	 * sections, each with its counting lines up to and including the date.
-	 *
-	 * @param string                $administrationId The administration, already checked for access.
-	 * @param array<string, string> $range            from (the fiscal year start) and to (the date).
-	 *
-	 * @return array<string, list<array<string, mixed>>> assets, liabilities and equity rows.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
-	 */
-	private function balanceSheetSections(string $administrationId, array $range): array {
-		$sums = $this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'balance', 'from' => '', 'to' => $range['to']]);
-
-		$sections = ['assets' => [], 'liabilities' => [], 'equity' => []];
-		foreach ($sums as $number => $signed) {
-			// Numeric account numbers come back from array keys as int.
-			$account = (string)$number;
-			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(
-				layout: ['types' => self::BALANCE_TYPES, 'bySign' => ['liabilities', 'assets']],
-				account: ['type' => $type, 'signed' => $signed]
-			);
-			$amount = $signed;
-			if ($section === 'assets') {
-				$amount = -$signed;
-			}
-
-			$sections[$section][] = $this->row(
-				administrationId: $administrationId,
-				account: $account,
-				amount: $amount,
-				range: $range
-			);
-		}
-
-		return $sections;
-	}//end balanceSheetSections()
 
 	/**
 	 * The first day of the fiscal year the date falls in.
@@ -731,41 +621,6 @@ class StatementCalculator {
 	}//end sumPerAccount()
 
 	/**
-	 * The result (credit positive) of the profit and loss lines in a range.
-	 *
-	 * @param string $administrationId The administration.
-	 * @param string $from             First date, inclusive; empty for no lower bound.
-	 * @param string $to               Last date, inclusive.
-	 *
-	 * @return float The result.
-	 */
-	private function resultTotal(string $administrationId, string $from, string $to): float {
-		$window = ['class' => 'pnl', 'from' => $from, 'to' => $to];
-
-		return self::round(value: array_sum($this->sumPerAccount(administrationId: $administrationId, window: $window)));
-	}//end resultTotal()
-
-	/**
-	 * Whether a closed fiscal year of the administration contains the date.
-	 *
-	 * @param string $administrationId The administration.
-	 * @param string $asOf             The date.
-	 *
-	 * @return bool True when that year is closed.
-	 */
-	private function yearClosed(string $administrationId, string $asOf): bool {
-		foreach ($this->read(schema: 'FiscalYear', filters: ['administrationId' => $administrationId]) as $year) {
-			$start = substr((string)($year['startDate'] ?? ''), 0, 10);
-			$end = substr((string)($year['endDate'] ?? ''), 0, 10);
-			if ($start !== '' && $end !== '' && $start <= $asOf && $asOf <= $end) {
-				return ($year['state'] ?? '') === 'closed';
-			}
-		}
-
-		return false;
-	}//end yearClosed()
-
-	/**
 	 * The lines that count, dated by their posted transaction (cached).
 	 *
 	 * @param string $administrationId The administration.
@@ -1024,17 +879,6 @@ class StatementCalculator {
 	private function total(array $rows): float {
 		return self::round(value: array_sum(array_column($rows, 'amount')));
 	}//end total()
-
-	/**
-	 * The day before a date.
-	 *
-	 * @param string $date YYYY-MM-DD.
-	 *
-	 * @return string YYYY-MM-DD.
-	 */
-	private static function dayBefore(string $date): string {
-		return (new DateTimeImmutable($date, new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');
-	}//end dayBefore()
 
 	/**
 	 * Round to cents, without negative zero.

@@ -3,9 +3,10 @@
 /**
  * Financial Statement Controller
  *
- * GET /api/statements/profit-and-loss and GET /api/statements/balance-sheet:
- * the statements of one administration the caller belongs to, computed from
- * posted ledger lines (reporting-financial-statements REQ-RFS-001, REQ-RFS-002).
+ * GET /api/statements/profit-and-loss: the profit and loss of one
+ * administration the caller belongs to, computed from posted ledger lines
+ * (reporting-financial-statements REQ-RFS-001). The balance sheet is the report
+ * engine's template statement-balance-sheet (balance-sheet-on-the-engine).
  *
  * @category Controller
  * @package  OCA\Shillinq\Controller
@@ -104,27 +105,6 @@ class FinancialStatementController extends Controller {
 			}
 		);
 	}//end profitAndLoss()
-
-	/**
-	 * The balance sheet at the end of `asOf`.
-	 *
-	 * @return JSONResponse The statement, or an error.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) StatementPeriods is pure period arithmetic; it holds no state.
-	 */
-	#[NoAdminRequired]
-	public function balanceSheet(): JSONResponse {
-		return $this->answer(
-			compute: function (string $administrationId): array {
-				$asOf = StatementPeriods::day(value: (string)$this->request->getParam('asOf', ''));
-				StatementPeriods::date(date: $asOf, field: 'asOf');
-
-				return $this->calculator->balancesAsOf(administrationId: $administrationId, asOf: $asOf);
-			}
-		);
-	}//end balanceSheet()
 
 	/**
 	 * The cash flow statement of `from` to `to`, by the indirect method.

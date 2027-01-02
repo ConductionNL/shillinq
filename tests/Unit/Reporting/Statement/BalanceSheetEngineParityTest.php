@@ -45,6 +45,11 @@ class BalanceSheetEngineParityTest extends TestCase {
 	public const ENGINE = __DIR__ . '/../../golden/balance-sheet-van-dijk-2026-09-30.engine.json';
 
 	/**
+	 * The old code's balance sheet for the same books, pinned before that code was removed.
+	 */
+	public const GOLDEN = __DIR__ . '/../../golden/balance-sheet-van-dijk-2026-09-30.json';
+
+	/**
 	 * Every account row of a part has the same amount in the engine render.
 	 *
 	 * @return void
@@ -107,7 +112,7 @@ class BalanceSheetEngineParityTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function old(): array {
-		return json_decode((string)file_get_contents(BalanceSheetParityGoldenTest::GOLDEN), true, 512, JSON_THROW_ON_ERROR);
+		return json_decode((string)file_get_contents(self::GOLDEN), true, 512, JSON_THROW_ON_ERROR);
 
 	}//end old()
 
