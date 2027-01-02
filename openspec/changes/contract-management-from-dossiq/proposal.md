@@ -48,7 +48,7 @@ Dossiq's spec is a contract with launchpad and the future financeq: Dossiq emits
 | A slot resolves at runtime | adopted | REQ-CLM-015 |
 | A Mercell bid-received event updates the Tender | left to the tender change | it is a bid event of a tender, so it belongs to `tender-management`; a later slice of ConductionNL/shillinq#5521 adds it |
 | A slot mapping is editable in the register file alone | adopted | REQ-CLM-015 |
-| Entering a KvK number auto-populates the supplier | left to the supplier slice | it enriches the supplier register, which the supplier-management slice reconciles |
+| Entering a KvK number auto-populates the supplier | adopted in slice 6 | REQ-PG-010, on the `company-register` slot of REQ-CLM-015 |
 | A failed TenderNed publication surfaces as a task | adopted, generalised | REQ-CLM-015, "A failed outbound dispatch surfaces as a task" (a Nextcloud task through REQ-CLM-003's bridge, since Shillinq has no case task register) |
 | Non-admin users do not see the Integrations entry | adopted | REQ-CLM-015 |
 | Admin users land on the shared integration UI | adopted | REQ-CLM-015 |
@@ -92,6 +92,31 @@ All four are dropped, each with its reason.
 | The contracts list (Zuiddrecht example set) | dropped | it counts the contracts and suppliers of Dossiq's Zuiddrecht example set; Shillinq's example data is its own and is not moved |
 | The status filter | dropped | it names the labels of Dossiq's `supplierContract.status`; Shillinq's contract states and labels are those of REQ-CLM-002 |
 
+## Slice 6: `dossiq-procurement-supplier-management` (16 scenarios)
+
+Shillinq has no `Supplier` schema of its own. A supplier is the `supplierId` on a `SupplierQualification` (REQ-PG-002 and REQ-PG-003) and on its purchase orders and invoices, and the counterparty is a Nextcloud contact. So the scenarios about a Dossiq `Supplier` are adopted onto `SupplierQualification`, or dropped when they belong to Dossiq's case management or supplier portal.
+
+| Dossiq scenario | Outcome | Where or why |
+| --- | --- | --- |
+| A supplier is created via OR's generic API | adopted | REQ-PG-006, on `SupplierQualification` |
+| Reviewer confirms no parallel storage | adopted | REQ-PG-006 |
+| A supplier-onboarding case shows up in my-work | dropped | onboarding as a Dossiq case type; Shillinq gates a supplier with its qualification (REQ-PG-002) |
+| The supplier register is reachable from the onboarding case sidebar | dropped | same: it needs a Dossiq case |
+| A direct write to `state: "excluded"` is rejected | adopted, generalised | REQ-PG-007, for `qualified`: the guarded state Shillinq has; Shillinq's lifecycle has `revoked` and no `excluded` |
+| Exclusion requires a documented decision | dropped | it needs an `excluded` state that the qualification lifecycle does not have; `revoked` is terminal today. Add it in its own change if a buyer asks for it |
+| A qualification questionnaire is reused across suppliers | dropped | each qualification states its own `requiredDocuments` (REQ-PG-002); a shared questionnaire schema is a new model that the gate does not need |
+| An expiring certificate fires a renewal notification | adopted | REQ-PG-008, merged with the three-reminders scenario |
+| An expiring qualification fires three reminders | adopted | REQ-PG-008 |
+| A scorecard recomputes on the next delivery | adopted | REQ-PG-009 |
+| Reviewer scans for the aggregation anti-pattern | adopted | REQ-PG-009 |
+| A portal user updates their own bank account | dropped | the supplier portal stays in Dossiq (story 5522 does not move `supplier-portal`), and citizen-facing and external access belongs to Portaliq (ADR-108) |
+| A portal user attempts to read another supplier | dropped | same |
+| A portal user attempts to set their own qualificationLevel | dropped | same |
+| The supplier index lists active suppliers | dropped | Dossiq's supplier navigation; Shillinq's own pages are manifest config |
+| An admin-only menu entry is hidden for a non-admin | dropped | the `Qualification questionnaires` entry belongs to the questionnaire schema that is not adopted |
+
+The scenario "Entering a KvK number auto-populates the supplier" of the system-integration spec, left to this slice by slice 3, is adopted as REQ-PG-010 on the `company-register` slot of REQ-CLM-015.
+
 ## Later slices
 
-Tasks 1.3 and 1.8 carry `dossiq-procurement-supplier-management` (16 scenarios, which overlaps the `SupplierQualification` of `procurement-governance`) and the archiving of the change.
+Task 1.8 archives the change once the PR is merged.
