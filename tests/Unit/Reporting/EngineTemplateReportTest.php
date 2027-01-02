@@ -179,9 +179,29 @@ final class EngineTemplateReportTest extends TestCase {
 		self::assertSame([], array_values(array_diff(EngineTemplateReport::supportedFormats(), $entry['formats'])));
 
 		$reports = ReportCatalogue::engineReports($this->container([['id' => 'uuid-tb']]));
-		self::assertSame(['trial-balance'], array_keys($reports));
+		self::assertSame(['trial-balance', 'general-ledger'], array_keys($reports));
 		$reports['trial-balance']->generate(['administrationId' => 'adm-1', 'period' => 'p'], 'csv');
 		self::assertSame('uuid-tb', $this->runs[0]['templateId']);
 
 	}//end testTheTrialBalanceEntryNamesItsTemplate()
+
+	/**
+	 * The general ledger's catalogue entry names its template and renders through the engine.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/general-ledger-report-template/specs/reporting-report-library/spec.md
+	 */
+	public function testTheGeneralLedgerEntryNamesItsTemplate(): void {
+		$entry = ReportCatalogue::byId('general-ledger');
+
+		self::assertSame('statement-general-ledger-report', $entry['engineTemplate']);
+		self::assertSame([], array_values(array_diff(EngineTemplateReport::supportedFormats(), $entry['formats'])));
+
+		$reports = ReportCatalogue::engineReports($this->container([['id' => 'uuid-gl']]));
+		$file = $reports['general-ledger']->generate(['administrationId' => 'adm-1', 'period' => '2026-Q1'], 'xlsx');
+		self::assertSame('uuid-gl', $this->runs[0]['templateId']);
+		self::assertSame('general-ledger-2026-Q1.xlsx', $file->fileName);
+
+	}//end testTheGeneralLedgerEntryNamesItsTemplate()
 }//end class

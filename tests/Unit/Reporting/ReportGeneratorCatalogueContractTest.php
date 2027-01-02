@@ -32,7 +32,6 @@ use OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator;
 use OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator;
 use OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator;
 use OCA\Shillinq\Reporting\Generator\CbcXmlGenerator;
-use OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator;
 use OCA\Shillinq\Reporting\Generator\GirXmlGenerator;
 use OCA\Shillinq\Reporting\Generator\Ib47StatementReportGenerator;
 use OCA\Shillinq\Reporting\Generator\IcpReportGenerator;
@@ -59,7 +58,6 @@ use ReflectionClass;
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\BalanceSheetReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\BbvJaarstukkenReportGenerator::class)]
-#[CoversClass(\OCA\Shillinq\Reporting\Generator\GeneralLedgerReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\GirXmlGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\IcpReportGenerator::class)]
 #[CoversClass(\OCA\Shillinq\Reporting\Generator\Iv3ReportGenerator::class)]
@@ -87,7 +85,6 @@ class ReportGeneratorCatalogueContractTest extends TestCase {
 		BalanceSheetReportGenerator::class,
 		BbvJaarstukkenReportGenerator::class,
 		CbcXmlGenerator::class,
-		GeneralLedgerReportGenerator::class,
 		GirXmlGenerator::class,
 		Ib47StatementReportGenerator::class,
 		IcpReportGenerator::class,
