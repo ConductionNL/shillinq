@@ -273,8 +273,7 @@ verified by PHPUnit against `BudgetVsActualsReader`/`Calculator`, mirroring
   `BudgetLine` batch — 5 total, not scaling with the number of months,
   accounts, or `LedgerGroup`s in scope
 
-call-counting mock of `ObjectServiceInterface`, mirroring
-`budget-projection-engine`'s own §8 query-budget regression test
+@e2e exclude covered by tests/Unit/Service/BudgetVsActualsReaderTest.php::testCallCountDoesNotScaleWithDataVolume (phpunit: a call-counting ObjectService double sees exactly 5 findAll calls with 20 extra accounts, transactions and lines over two months) and tests/Unit/Service/BudgetVsActualsReaderTest.php::testFullReadStaysWithinFiveFindAllCalls (phpunit)
 
 #### Scenario: The declarative aggregation hazard is checked, not assumed
 
@@ -325,7 +324,7 @@ bytes) — or, if forced to land before that, the schema/service tasks
 - **WHEN** `node tests/check-manifest-budget.js` executes
 - **THEN** it exits 0, and the reported total does not exceed the budget
 
-`node tests/check-manifest-budget.js` in CI
+@e2e exclude a build-time size check with no page of its own; covered by tests/check-manifest-budget.js (node, run in CI), which exits 0 and prints PASS with the total under the budget
 
 ### Requirement: REQ-BCS-011 — Non-goals
 
@@ -346,4 +345,4 @@ repo scope, out of bounds for this app-repo change).
   chart component is present — only the schema, migrator, PHP roll-up
   service, and the 6 minimal pages named in REQ-BCS-009
 
-inspection
+@e2e exclude a review-time assertion about one archived change's diff, not behaviour the app has; no test of the running app can prove or disprove it
