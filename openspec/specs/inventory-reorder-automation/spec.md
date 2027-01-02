@@ -158,7 +158,7 @@ The reorder-point threshold MUST be computed to prevent stock depletion
 during the supplier lead-time window:
 
 ```
-reorderPoint = (expectedDailyUsage × leadTimeDays) + safetyStock
+reorderPoint = minimumLevel + (expectedDailyUsage × leadTimeDays) + safetyStock
 ```
 
 Where:
@@ -173,7 +173,7 @@ If `expectedDailyUsage` is not available, `reorderPoint` defaults to
 may override reorderPoint manually in the UI.
 
 #### Scenario: Lead time is factored into reorder point
-@e2e exclude spec drift, asserted as declared by tests/Unit/Register/ReorderPointCalculationTest.php::testTheDeclaredReorderPointForADailyUsageLeavesTheMinimumLevelOut (phpunit): with a daily usage the declared `reorderPointCalculated` is usage x lead time plus usage x safety days, so 10 x 5 + 10 x 1 = 60, not the 70 this scenario requires, because `minimumLevel` is left out of that branch.
+@e2e exclude covered by tests/Unit/Register/ReorderPointCalculationTest.php::testTheReorderPointForADailyUsageIncludesTheMinimumLevel (phpunit): with a daily usage the declared `reorderPointCalculated` is minimumLevel + usage x lead time + usage x safety days, so 20 + 10 x 5 + 10 x 1 = 80, at least the 70 this scenario requires
 
 - **GIVEN** a rule with leadTimeDays=5, minimumLevel=20, and expectedDailyUsage=10
 - **WHEN** reorderPoint is calculated

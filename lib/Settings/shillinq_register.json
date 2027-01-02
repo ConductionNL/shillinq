@@ -9773,7 +9773,7 @@
       "InventoryReorderRule": {
         "slug": "InventoryReorderRule",
         "icon": "CartArrowDown",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "Inventory Reorder Rule",
         "description": "Per-item, per-location reorder policy declaring min/max stock levels, lead-time-aware reorder-point thresholds, low-stock alert policy, and optional auto-purchase-order generation. Reorder decision logic is fully declarative via x-openregister-lifecycle, x-openregister-aggregations, and x-openregister-notifications per ADR-031 and ADR-022. No PHP InventoryReorderService: all reorder triggers and alert dispatch are schema-driven.",
         "x-schema-org": "schema:Thing",
@@ -10112,7 +10112,7 @@
           "reorderPointCalculated": {
             "materialise": true,
             "targetField": "reorderPointCalculated",
-            "description": "Computes the lead-time-aware reorder point. JSON-AST: if(expectedDailyUsage != null, expectedDailyUsage*coalesce(leadTimeDays,7) + expectedDailyUsage*coalesce(safetyStockDays,1), minimumLevel + coalesce(leadTimeDays,7)*5 + 10).",
+            "description": "Computes the lead-time-aware reorder point. JSON-AST: if(expectedDailyUsage != null, minimumLevel + expectedDailyUsage*coalesce(leadTimeDays,7) + expectedDailyUsage*coalesce(safetyStockDays,1), minimumLevel + coalesce(leadTimeDays,7)*5 + 10).",
             "expression": {
               "if": [
                 {
@@ -10127,6 +10127,9 @@
                 },
                 {
                   "+": [
+                    {
+                      "prop": "minimumLevel"
+                    },
                     {
                       "*": [
                         {
