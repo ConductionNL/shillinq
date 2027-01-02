@@ -291,12 +291,14 @@ Audit trail is immutable per T2 spec; transitions are reversible (e.g., active �
 but audit events are never deleted.
 
 #### Scenario: Audit trail records compliance check on activation
+@e2e exclude covered in part by tests/Unit/Scenario/SchatkistAuditedTransitionsScenariosTest.php::testActivatingAConfiguredAccountIsAnAuditedTransition (phpunit: activation is the declared configured to active transition on a schema with the audit trail on). Not asserted: the audit event payload, as OpenRegister writes it
 
 - **GIVEN** a `TreasuryAccount` transitioning `configured → active`
 - **WHEN** the transition succeeds with all rules passing
 - **THEN** an audit event MUST be recorded with `{ timestamp, actor, beforeState: "configured", afterState: "active", complianceCheckResults: { rulesPassed: 5, rulesFailed: 0 } }`.
 
 #### Scenario: Audit trail records blocking reason on suspension
+@e2e exclude covered in part by tests/Unit/Scenario/SchatkistAuditedTransitionsScenariosTest.php::testSuspendingAnActiveAccountIsAnAuditedTransition (phpunit: suspension is the declared active to suspended transition on a schema with the audit trail on). Not asserted: the blocking reason in the audit event, as OpenRegister writes it
 
 - **GIVEN** a `TreasuryAccount` transitioning `active → suspended` due to rule violation
 - **WHEN** the transition occurs

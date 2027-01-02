@@ -29,6 +29,8 @@ The appointment data MUST be declared as a register in `lib/Settings/bookings_re
 
 #### Scenario: Third-party system confirms Appointment schema is in the OR catalog
 
+@e2e exclude covered in part by tests/Unit/Service/BookingsCreateAppointmentFragmentTest.php::testFragmentDeclaresBookingSchemas (phpunit): the register fragment declares the Appointment schema (with Service and Resource), which is what OpenRegister's discovery lists. The discovery endpoint itself is OpenRegister's and is not tested in this repo
+
 - **GIVEN** the bookings app
 - **WHEN** the OR discovery endpoint is queried for registered schemas
 - **THEN** the `Appointment` schema from the bookings register MUST be enumerated
