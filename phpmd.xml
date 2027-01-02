@@ -93,6 +93,9 @@
         array) are pure functions of their arguments on the same testable claim
         as (f): final, NO constructor, NO properties, NO collaborators. Remove an
         entry if that stops being true.
+        Support\ThresholdUtilisation (share of a limit used, its year-end projection
+        and the alert band crossed) is the same kind: final, NO constructor, NO
+        properties, NO collaborators.
         (p) The controllers' request value objects PayrollScope, OssReturnRequest,
         OssRateQuery and DeadlineCategoryChange are category (a): final, a
         private constructor, built only by their static factory from the request
@@ -199,6 +202,7 @@
                 OCA\Shillinq\Kernel\Model\KlantbeeldTransaction,
                 OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult,
                 OCA\Shillinq\Support\Cents,
+                OCA\Shillinq\Support\ThresholdUtilisation,
                 OCA\Shillinq\Mcp\McpResult,
                 PhpOffice\PhpWord\Shared\Converter,
                 PhpOffice\PhpWord\Settings,

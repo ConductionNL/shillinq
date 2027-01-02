@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Support\ThresholdUtilisation;
 
 /**
  * Side-effect-free KOR fiscal arithmetic helper.
@@ -159,97 +160,6 @@ class KorThresholdCalculator {
 		$leveringsDatum = (string)($invoice['leveringsDatum'] ?? ($invoice['invoiceDate'] ?? ''));
 		return (substr($leveringsDatum, 0, 4) === (string)$year);
 	}//end isKorEligible()
-
-	/**
-	 * Compute threshold-benutting as a fraction (REQ-KOR-002).
-	 *
-	 * @param int $revenueCents Running KOR revenue in cents.
-	 * @param int $thresholdCents Threshold in cents (EUR 20.000 => 2_000_000).
-	 *
-	 * @return float Benutting fraction (0..1+); zero when the threshold is zero.
-	 *
-	 * @spec openspec/specs/bookkeeping-kor-kleine-ondernemersregeling/spec.md
-	 */
-	public function benutting(int $revenueCents, int $thresholdCents): float {
-		if ($thresholdCents <= 0) {
-			return 0.0;
-		}
-
-		return ($revenueCents / $thresholdCents);
-	}//end benutting()
-
-	/**
-	 * Project end-of-year revenue from the year-to-date monthly average (REQ-KOR-002).
-	 *
-	 * Prognose = lopende + (maandgemiddelde * resterende maanden), where the average
-	 * is over the elapsed months (1..currentMonth). Returns cents.
-	 *
-	 * @param int $lopendeCents Running revenue in cents.
-	 * @param int $currentMonth Current calendar month (1..12).
-	 *
-	 * @return int Projected end-of-year revenue in cents.
-	 *
-	 * @spec openspec/specs/bookkeeping-kor-kleine-ondernemersregeling/spec.md
-	 */
-	public function prognoseEndOfYearCents(int $lopendeCents, int $currentMonth): int {
-		$month = max(1, min(12, $currentMonth));
-		$avg = intdiv($lopendeCents, $month);
-		$remaining = (12 - $month);
-		return ($lopendeCents + ($avg * $remaining));
-	}//end prognoseEndOfYearCents()
-
-	/**
-	 * Resolve the prognose-status from the projected benutting (REQ-KOR-002).
-	 *
-	 * @param int $prognoseCents Projected end-of-year revenue in cents.
-	 * @param int $thresholdCents Threshold in cents.
-	 *
-	 * @return string ONDER_DREMPEL | WAARSCHUWING | OVERSCHRIJDING_VERWACHT.
-	 *
-	 * @spec openspec/specs/bookkeeping-kor-kleine-ondernemersregeling/spec.md
-	 */
-	public function prognoseStatus(int $prognoseCents, int $thresholdCents): string {
-		$b = $this->benutting(revenueCents: $prognoseCents, thresholdCents: $thresholdCents);
-		if ($b >= 1.0) {
-			return 'OVERRUN_EXPECTED';
-		}
-
-		if ($b >= 0.8) {
-			return 'WARNING';
-		}
-
-		return 'UNDER_THRESHOLD';
-	}//end prognoseStatus()
-
-	/**
-	 * Determine which alert-schijf a benutting newly crosses (REQ-KOR-003).
-	 *
-	 * Returns the highest schijf that is reached at the new benutting but was NOT
-	 * yet reached at the previous benutting, so each schijf fires exactly once as
-	 * revenue climbs. Returns null when no new schijf is crossed.
-	 *
-	 * @param float $previousUtilisation Benutting before the posting.
-	 * @param float $newUtilisation Benutting after the posting.
-	 *
-	 * @return array{trigger:string,severity:string}|null The crossed schijf or null.
-	 *
-	 * @spec openspec/specs/bookkeeping-kor-kleine-ondernemersregeling/spec.md
-	 */
-	public function crossedSchijf(float $previousUtilisation, float $newUtilisation): ?array {
-		$schijven = [
-			['threshold' => 1.0, 'trigger' => 'THRESHOLD_100_PCT', 'severity' => 'OVERRUN'],
-			['threshold' => 0.9, 'trigger' => 'THRESHOLD_90_PCT', 'severity' => 'CRITICAL'],
-			['threshold' => 0.8, 'trigger' => 'THRESHOLD_80_PCT', 'severity' => 'EARLY'],
-		];
-
-		foreach ($schijven as $schijf) {
-			if ($newUtilisation >= $schijf['threshold'] && $previousUtilisation < $schijf['threshold']) {
-				return ['trigger' => $schijf['trigger'], 'severity' => $schijf['severity']];
-			}
-		}
-
-		return null;
-	}//end crossedSchijf()
 
 	/**
 	 * Compute the suppletie-amount on mid-year overschrijding (REQ-KOR-004).
@@ -484,7 +394,7 @@ class KorThresholdCalculator {
 			$result[$lidstaat] = [
 				'revenue' => $this->fromCents(cents: $revenueCents),
 				'threshold' => $this->fromCents(cents: $thresholdCents),
-				'benutting' => round($this->benutting(revenueCents: $revenueCents, thresholdCents: $thresholdCents), 4),
+				'benutting' => round(ThresholdUtilisation::fraction(totalCents: $revenueCents, limitCents: $thresholdCents), 4),
 			];
 		}
 

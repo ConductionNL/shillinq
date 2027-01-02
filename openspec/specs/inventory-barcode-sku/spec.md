@@ -27,6 +27,7 @@ OpenRegister's generic CRUD HTTP surface; shillinq adds a focused barcode
 lookup endpoint for POS/scanning use cases.
 
 #### Scenario: Warehouse manager retrieves barcode list via the OpenRegister API
+@e2e exclude covered by tests/Unit/Scenario/InventoryBarcodeReadPathScenarioTest.php::testTheDemoDataSeedsBarcodesIntoTheShillinqRegister and ::testNoShillinqSideBarcodeListPathExists (phpunit): the demo data seeds barcodes into the shillinq register and nothing in shillinq lists them; the list call itself runs in OpenRegister and is not run
 
 - **GIVEN** shillinq is installed and the `Barcode` register is seeded with demo data
 - **WHEN** an authenticated warehouse manager calls

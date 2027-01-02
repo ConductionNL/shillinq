@@ -12,7 +12,6 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { reportViews } from '../../src/components/reporting/reportViews.js'
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '../../src')
 
@@ -55,33 +54,47 @@ describe('Reporting & Compliance overview navigation', () => {
 			.flatMap((fragment) => fragment.menu ?? [])
 			.find((item) => item.id === 'ReportingCompliance' && item.route)
 		expect(routed.route).toBe('ReportingComplianceOverview')
-		expect(pages.get(routed.route)).toMatchObject({
+		const overview = pages.get(routed.route)
+		expect(overview).toMatchObject({
 			route: '/reporting-compliance',
-			component: 'ReportingComplianceOverview',
+			type: 'links',
 		})
+		expect(overview.component).toBeUndefined()
 	})
 
 	it('has every report card name a page that exists', () => {
 		const { pages } = effective()
-		const missing = reportViews
-			.map((view) => view.route || view.id)
+		const cards = pages.get('ReportingComplianceOverview').config.cards
+		const missing = cards
+			.map((card) => card.route)
 			.filter((name) => !pages.has(name))
-		expect(reportViews.length).toBeGreaterThan(0)
+		expect(cards.length).toBeGreaterThan(0)
 		expect(missing).toEqual([])
 	})
 
 	it('links "View generated reports" to the generated-reports page', () => {
 		const { pages } = effective()
-		const source = readFileSync(
-			join(SRC, 'components/reporting/ReportingComplianceOverview.vue'),
-			'utf8',
-		)
-		expect(source).toMatch(
-			/data-testid="reporting-overview-generated-link"\s+:to="\{ name: 'GeneratedReportsIndex' \}">\s*\{\{ t\('shillinq', 'View generated reports'\) \}\}/,
+		const overview = pages.get('ReportingComplianceOverview')
+		expect(overview.config.cards).toContainEqual(
+			expect.objectContaining({
+				label: 'View generated reports',
+				route: 'GeneratedReportsIndex',
+			}),
 		)
 		expect(pages.get('GeneratedReportsIndex')).toMatchObject({
 			route: '/reporting-compliance/generated',
 			component: 'GeneratedReportsIndex',
 		})
+	})
+
+	it('opens every catalogue report in the Generate dialog of the generated-reports page', () => {
+		const { pages } = effective()
+		const generate = pages
+			.get('ReportingComplianceOverview')
+			.config.cards.filter((card) => card.query?.generate)
+		expect(generate.length).toBeGreaterThan(0)
+		for (const card of generate) {
+			expect(card.route).toBe('GeneratedReportsIndex')
+		}
 	})
 })

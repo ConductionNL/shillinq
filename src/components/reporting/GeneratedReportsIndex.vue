@@ -188,23 +188,37 @@
 				</a>
 			</template>
 		</CnDataTable>
+
+		<GenerateReportDialog
+			v-if="generateReport"
+			:report="generateReport"
+			:format="(generateReport.formats || [])[0]"
+			:administrationOptions="generateAdministrationOptions"
+			:defaultAdministrationId="activeAdministrationId"
+			@close="closeGenerate"
+			@generated="onGenerated" />
 	</div>
 </template>
 
 <script>
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { showError } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import GenerateReportDialog from '../../modals/GenerateReportDialog.vue'
 import {
+	administrationOptions as administrationChoices,
 	administrationLabel,
 	fetchAdministrationContext,
 } from '../../utils/administrationContext.js'
+import { reportToGenerate } from '../../utils/reportToGenerate.js'
 
 export default {
 	name: 'GeneratedReportsIndex',
 	components: {
 		CnDataTable,
+		GenerateReportDialog,
 	},
 
 	data() {
@@ -217,6 +231,9 @@ export default {
 			categoryFilter: '',
 			periodFilter: '',
 			administrationFilter: '',
+			generateReport: null,
+			generateAdministrationOptions: [],
+			activeAdministrationId: '',
 		}
 	},
 
@@ -302,13 +319,26 @@ export default {
 		},
 	},
 
+	/**
+	 * Loads the page's data and opens the dialog a `?generate=<id>` link names.
+	 *
+	 * @return {Promise<void>}
+	 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+	 */
 	async created() {
 		await this.loadAdministrationContext()
 		await this.loadGenerated()
+		await this.openGenerateFromLink()
 	},
 
 	methods: {
 		t,
+		/**
+		 * Loads the generated reports.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+		 */
 		async loadGenerated() {
 			this.loading = true
 			this.error = ''
@@ -339,6 +369,7 @@ export default {
 		 * Best-effort administration names so the administration column +
 		 * filter read names instead of raw ids. A failure is non-fatal: the
 		 * column falls back to the raw administrationId.
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
 		 */
 		async loadAdministrationContext() {
 			try {
@@ -348,9 +379,56 @@ export default {
 					names[a.administrationId] = administrationLabel(a)
 				}
 				this.administrationNames = names
-			} catch (e) {
+				this.generateAdministrationOptions = administrationChoices(context)
+				this.activeAdministrationId = context?.activeAdministrationId || ''
+			} catch {
 				this.administrationNames = {}
+				this.generateAdministrationOptions = []
 			}
+		},
+
+		/**
+		 * Opens the Generate dialog for the report a `?generate=<id>` link names,
+		 * the link each catalogue card on the Reporting & Compliance page carries.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+		 */
+		async openGenerateFromLink() {
+			try {
+				this.generateReport = await reportToGenerate(
+					this.$route?.query?.generate,
+				)
+			} catch {
+				this.generateReport = null
+				showError(this.t('shillinq', 'Failed to load the report catalogue'))
+			}
+		},
+
+		/**
+		 * Closes the Generate dialog and drops `?generate` from the address, so a reload does not reopen it.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+		 */
+		closeGenerate() {
+			this.generateReport = null
+			if (this.$route?.query?.generate) {
+				const query = { ...this.$route.query }
+				delete query.generate
+				this.$router.replace({ query })
+			}
+		},
+
+		/**
+		 * The report was generated: close the dialog and show the new row.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+		 */
+		async onGenerated() {
+			this.closeGenerate()
+			await this.loadGenerated()
 		},
 
 		downloadUrl(row) {
@@ -372,13 +450,20 @@ export default {
 			return this.administrationNames[administrationId] || administrationId
 		},
 
+		/**
+		 * A date for the list, as the reader's locale writes it.
+		 *
+		 * @param {string} iso The date as the server sends it.
+		 * @return {string} The local date, or the value itself when it does not parse.
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+		 */
 		formatDate(iso) {
 			if (!iso) {
 				return '—'
 			}
 			try {
 				return new Date(iso).toLocaleString()
-			} catch (e) {
+			} catch {
 				return iso
 			}
 		},

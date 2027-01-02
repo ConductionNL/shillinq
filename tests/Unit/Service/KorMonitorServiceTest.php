@@ -73,11 +73,12 @@ final class KorMonitorServiceTest extends TestCase {
 	 * @param array<int,array<string,mixed>> $invoices ARInvoice records.
 	 * @param array<int,array<string,mixed>> $registrations KORRegistration records.
 	 * @param KorThresholdCalculator|null      $calculator    The calculator; the real one by default.
+	 * @param array<int,array<string,mixed>> $thresholds KorThreshold seed rows.
 	 *
 	 * @return KorMonitorService
 	 */
-	private function buildService(array $invoices, array $registrations, ?KorThresholdCalculator $calculator = null): KorMonitorService {
-		$stub = new class($invoices, $registrations) {
+	private function buildService(array $invoices, array $registrations, ?KorThresholdCalculator $calculator = null, array $thresholds = []): KorMonitorService {
+		$stub = new class($invoices, $registrations, $thresholds) {
 
 			/**
 			 * Data sets keyed by schema slug.
@@ -98,9 +99,11 @@ final class KorMonitorServiceTest extends TestCase {
 			 *
 			 * @param array<int,array<string,mixed>> $invoices ARInvoice records.
 			 * @param array<int,array<string,mixed>> $registrations KORRegistration records.
+			 * @param array<int,array<string,mixed>> $thresholds KorThreshold seed rows.
 			 */
-			public function __construct(array $invoices, array $registrations) {
+			public function __construct(array $invoices, array $registrations, array $thresholds = []) {
 				$this->data = [
+					'KorThreshold' => $thresholds,
 					'ARInvoice' => $invoices,
 					'KORRegistration' => $registrations,
 				];
@@ -275,6 +278,49 @@ final class KorMonitorServiceTest extends TestCase {
 		self::assertEqualsWithDelta(0.4, $result['thresholdUtilisation'], 0.0001);
 
 	}//end testRegistrationDrempelOverride()
+
+	/**
+	 * The threshold is the seeded one whose effective window covers the year, so a change of the limit is a new row.
+	 *
+	 * @return void
+	 */
+	public function testTheThresholdInForceForTheYearComesFromTheSeeds(): void {
+		$seeds = [
+			['fiscalYear' => 2026, 'thresholdAmount' => 20000, 'effectiveFrom' => '2026-01-01', 'effectiveTo' => '2026-12-31'],
+			['fiscalYear' => 2027, 'thresholdAmount' => 25000, 'effectiveFrom' => '2027-01-01', 'effectiveTo' => null],
+		];
+		$invoices = [$this->invoice('adm-1', 1000.00, '2026-03-01'), $this->invoice('adm-1', 1000.00, '2027-03-01')];
+		$service  = $this->buildService($invoices, [], null, $seeds);
+
+		self::assertSame(20000.00, $service->status(administrationId: 'adm-1', year: 2026)['threshold']);
+		self::assertSame(25000.00, $service->status(administrationId: 'adm-1', year: 2027)['threshold']);
+	}//end testTheThresholdInForceForTheYearComesFromTheSeeds()
+
+	/**
+	 * A registration's own threshold still overrides the seeded one.
+	 *
+	 * @return void
+	 */
+	public function testARegistrationOverridesTheSeededThreshold(): void {
+		$seeds         = [['fiscalYear' => 2026, 'thresholdAmount' => 25000, 'effectiveFrom' => '2026-01-01', 'effectiveTo' => null]];
+		$registrations = [['administrationId' => 'adm-1', 'status' => 'ACTIEF', 'thresholdYear' => 10000]];
+		$service       = $this->buildService([$this->invoice('adm-1', 1000.00, '2026-03-01')], $registrations, null, $seeds);
+
+		self::assertSame(10000.00, $service->status(administrationId: 'adm-1', year: 2026)['threshold']);
+	}//end testARegistrationOverridesTheSeededThreshold()
+
+	/**
+	 * A seed with no effectiveTo stays in force for the years after its own fiscal year.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenEndedSeedStaysInForceInLaterYears(): void {
+		$seeds   = [['fiscalYear' => 2026, 'thresholdAmount' => 25000, 'effectiveFrom' => '2026-01-01', 'effectiveTo' => null]];
+		$service = $this->buildService([$this->invoice('adm-1', 1000.00, '2027-03-01')], [], null, $seeds);
+
+		self::assertSame(25000.00, $service->status(administrationId: 'adm-1', year: 2027)['threshold']);
+		self::assertSame(20000.00, $service->status(administrationId: 'adm-1', year: 2025)['threshold']);
+	}//end testAnOpenEndedSeedStaysInForceInLaterYears()
 
 	/**
 	 * Status exposes optOutPermitted, false outside the lock-in opt-out window (REQ-KOR-007).
