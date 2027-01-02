@@ -103,7 +103,7 @@ final class ReportCatalogue {
 
 			// --- Ledger / balances ---
 			['id' => 'trial-balance', 'label' => 'Proef- en saldibalans', 'category' => 'ledger', 'kind' => 'data', 'formats' => ['csv', 'xlsx', 'ods', 'html', 'pdf'], 'templateId' => null, 'engineTemplate' => 'statement-trial-balance', 'description' => 'Saldibalans van alle grootboekrekeningen.'],
-			['id' => 'general-ledger', 'label' => 'Grootboekkaarten', 'category' => 'ledger', 'kind' => 'data', 'formats' => ['csv'], 'templateId' => null, 'description' => 'Grootboekmutaties per rekening.'],
+			['id' => 'general-ledger', 'label' => 'Grootboekkaarten', 'category' => 'ledger', 'kind' => 'data', 'formats' => ['csv', 'xlsx', 'ods', 'html', 'pdf'], 'templateId' => null, 'engineTemplate' => 'statement-general-ledger-report', 'description' => 'Grootboekmutaties per rekening.'],
 
 			// --- Audit files / e-invoicing ---
 			['id' => 'saft', 'label' => 'SAF-T auditbestand', 'category' => 'audit-file', 'kind' => 'data', 'formats' => ['xml'], 'templateId' => null, 'description' => 'OECD SAF-T fiscaal auditbestand.'],

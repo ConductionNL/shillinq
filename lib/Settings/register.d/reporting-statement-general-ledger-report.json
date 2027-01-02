@@ -1,0 +1,97 @@
+{
+    "$comment": "openspec/changes/general-ledger-report-template (shillinq#4286). The general ledger report as a seed object of OpenRegister's report-templates schema (openregister rapportage-bi-export), so the report engine computes, exports and schedules it with the reader's rights. OpenRegister skips an object whose register is missing, so on an OpenRegister without report templates nothing is imported. dateField none (openregister#21551): a GLLine has no date of its own, so periodId alone selects the lines. The lines section lists every line of the removed GeneralLedgerReportGenerator, and the accounts section gives each card's debit and credit totals, whose difference is the card's closing running balance; GeneralLedgerReportTemplateTest proves that on a fixture. The change names the differences: no running balance per line, amount and side instead of debit and credit columns, the order within a card, the period filter, the date and the account name.",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "statement-general-ledger-report"
+                },
+                "name": "General ledger",
+                "slug": "statement-general-ledger-report",
+                "app": "shillinq",
+                "description": "Every ledger line of one administration in one period, listed per account, with the debit and credit total of each account. Counted and listed with the rights of whoever renders the report.",
+                "parameters": [
+                    {
+                        "name": "administrationId",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "periodId",
+                        "type": "string",
+                        "required": true
+                    }
+                ],
+                "dataSource": {
+                    "register": "shillinq",
+                    "schema": "GLLine",
+                    "filters": {
+                        "administrationId": {
+                            "$param": "administrationId"
+                        },
+                        "periodId": {
+                            "$param": "periodId"
+                        }
+                    }
+                },
+                "dateField": "none",
+                "sections": [
+                    {
+                        "key": "lines",
+                        "title": "Ledger lines per account",
+                        "type": "rows",
+                        "columns": [
+                            {
+                                "field": "accountNumber",
+                                "title": "Account"
+                            },
+                            {
+                                "field": "lineNumber",
+                                "title": "Line"
+                            },
+                            {
+                                "field": "transactionId",
+                                "title": "Transaction"
+                            },
+                            {
+                                "field": "description",
+                                "title": "Description"
+                            },
+                            {
+                                "field": "side",
+                                "title": "Side"
+                            },
+                            {
+                                "field": "amount",
+                                "title": "Amount"
+                            }
+                        ],
+                        "sort": {
+                            "field": "accountNumber",
+                            "direction": "asc"
+                        },
+                        "limit": 50000
+                    },
+                    {
+                        "key": "accounts",
+                        "title": "Debit and credit per account",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "columnBy": "side",
+                        "metric": "sum",
+                        "field": "amount"
+                    }
+                ],
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf"
+                ]
+            }
+        ]
+    }
+}

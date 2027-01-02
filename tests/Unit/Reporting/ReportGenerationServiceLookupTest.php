@@ -170,9 +170,9 @@ final class FixedTrialBalanceGenerator implements ReportGeneratorInterface {
  * A logger that keeps the warnings.
  */
 /**
- * A general-ledger generator with a fixed answer, for the discovery test.
+ * A rule-audit generator with a fixed answer, for the discovery test.
  */
-final class FixedGeneralLedgerGenerator implements ReportGeneratorInterface {
+final class FixedRuleAuditGenerator implements ReportGeneratorInterface {
 
 	/**
 	 * @var list<string> The formats asked for.
@@ -183,7 +183,7 @@ final class FixedGeneralLedgerGenerator implements ReportGeneratorInterface {
 	 * @return string
 	 */
 	public static function reportType(): string {
-		return 'general-ledger';
+		return 'rule-audit';
 	}//end reportType()
 
 	/**
@@ -394,13 +394,13 @@ final class ReportGenerationServiceLookupTest extends TestCase {
 	}//end testWithoutAnObjectServiceTheRecordIsAnsweredUnsaved()
 
 	public function testTheGeneratorsAreDiscoveredOnceThroughTheContainer(): void {
-		$generator = new FixedGeneralLedgerGenerator();
+		$generator = new FixedRuleAuditGenerator();
 		$asked     = [];
-		$classes   = ['\\OCA\\Shillinq\\Reporting\\Generator\\GeneralLedgerReportGenerator' => $generator];
+		$classes   = ['\\OCA\\Shillinq\\Reporting\\Generator\\RuleAuditReportGenerator' => $generator];
 		$service   = $this->service($this->container(new FakeLookupObjectService(), $classes, $asked), null, null, null);
 
-		$service->generate('general-ledger', '2026', 'adm-1', 'csv');
-		$service->generate('general-ledger', '2027', 'adm-1', 'csv');
+		$service->generate('rule-audit', '2026', 'adm-1', 'csv');
+		$service->generate('rule-audit', '2027', 'adm-1', 'csv');
 
 		$this->assertSame(['csv', 'csv'], $generator->formats);
 		$generators = array_values(array_filter($asked, static fn (string $id): bool => str_contains($id, '\\Generator\\')));
