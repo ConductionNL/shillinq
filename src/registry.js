@@ -254,10 +254,6 @@ const CountPage = lazyComponent(
 	() => import('./views/inventory/CountPage.vue'),
 	'CountPage',
 )
-const CustomRecordTypes = lazyComponent(
-	() => import('./components/custom-records/CustomRecordTypes.vue'),
-	'CustomRecordTypes',
-)
 const DeadlineCalendarSettings = lazyComponent(
 	() => import('./views/DeadlineCalendarSettings.vue'),
 	'DeadlineCalendarSettings',
@@ -791,7 +787,6 @@ export default {
 
 	// nav-six-clusters: the 5 new cluster landing pages (design.md §3).
 	BookkeepingOverview: { kind: 'page', component: BookkeepingOverview },
-	CustomRecordTypes: { kind: 'page', component: CustomRecordTypes },
 	SalesOverview: { kind: 'page', component: SalesOverview },
 	PurchasingOverview: { kind: 'page', component: PurchasingOverview },
 	BankingCashflowOverview: { kind: 'page', component: BankingCashflowOverview },

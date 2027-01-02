@@ -5408,7 +5408,7 @@
 					"_fragment": "platform-custom-record-types",
 					"id": "CustomRecordTypes",
 					"route": "/records",
-					"type": "custom",
+					"type": "links",
 					"title": "Own records"
 				},
 				{
@@ -5934,7 +5934,7 @@
 					"_fragment": "reporting-compliance",
 					"id": "ReportingComplianceOverview",
 					"route": "/reporting-compliance",
-					"type": "custom",
+					"type": "links",
 					"title": "Reporting & Compliance"
 				},
 				{

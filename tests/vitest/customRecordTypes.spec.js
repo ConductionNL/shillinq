@@ -9,15 +9,18 @@
  */
 
 import axios from '@nextcloud/axios'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import ClusterOverview from '../../src/components/cluster-overview/ClusterOverview.vue'
 import fragment from '../../src/manifest.d/platform-custom-record-types.json'
 import {
-	cardSections,
 	customRecordGuard,
 	fetchShownTypes,
 	isShown,
 } from '../../src/utils/customRecordTypes.js'
+
+const root = resolve(__dirname, '../..')
 
 const PARKING = {
 	slug: 'parkeerplaats',
@@ -27,40 +30,6 @@ const PARKING = {
 }
 
 describe('own record type cards', () => {
-	it('draws one card per shown type, opening its list page', () => {
-		expect(
-			cardSections(
-				[PARKING, { slug: 'voertuig', title: '', description: '' }],
-				'Own record types',
-			),
-		).toEqual([
-			{
-				id: 'own-record-types',
-				label: 'Own record types',
-				cards: [
-					{
-						id: 'parkeerplaats',
-						label: 'Parkeerplaats',
-						description: 'Rented parking spaces',
-						route: 'CustomRecords',
-						params: { schema: 'parkeerplaats' },
-					},
-					{
-						id: 'voertuig',
-						label: 'voertuig',
-						description: '',
-						route: 'CustomRecords',
-						params: { schema: 'voertuig' },
-					},
-				],
-			},
-		])
-	})
-
-	it('draws no section when nothing is shown', () => {
-		expect(cardSections([], 'Own record types')).toEqual([])
-	})
-
 	it('links a card with its route params', () => {
 		expect(
 			ClusterOverview.methods.cardTo({
@@ -148,6 +117,46 @@ describe('the own records guard', () => {
 	})
 })
 
+describe('the own records page', () => {
+	const page = fragment.pages.find((p) => p.id === 'CustomRecordTypes')
+
+	it('is a links page, declared without a component of its own', () => {
+		expect(page.type).toBe('links')
+		expect(page.component).toBeUndefined()
+		expect(existsSync(resolve(root, 'src/components/custom-records/CustomRecordTypes.vue'))).toBe(false)
+		expect(readFileSync(resolve(root, 'src/registry.js'), 'utf8')).not.toMatch(/CustomRecordTypes/)
+	})
+
+	it('draws one card per shown type from the endpoint, each opening its list page', () => {
+		expect(page.config.sections).toHaveLength(1)
+		expect(page.config.sections[0].cardsFrom).toEqual({
+			url: '/apps/shillinq/api/custom-record-types',
+			responsePath: 'types',
+			route: 'CustomRecords',
+			param: 'schema',
+			idField: 'slug',
+			labelField: 'title',
+			descriptionField: 'description',
+		})
+	})
+
+	it('says so when no type is shown, and when a typed URL named one that is not', () => {
+		expect(page.config.sections[0].emptyText).toMatch(/administrator can show record types/)
+		expect(page.config.emptyLabel).toBe('No own records yet')
+		expect(page.config.notice).toEqual({
+			fromQuery: 'unavailable',
+			text: 'The record type "{value}" is not available in shillinq.',
+		})
+	})
+
+	it('is the page the guard sends a refused URL to, with the slug in the query', async () => {
+		const guard = customRecordGuard(async () => [])
+		await expect(
+			guard({ name: 'CustomRecords', params: { schema: 'Invoice' } }),
+		).resolves.toEqual({ name: page.id, query: { unavailable: 'Invoice' } })
+	})
+})
+
 describe('the own records fragment', () => {
 	it('routes the list and detail pages by the schema in the address', () => {
 		const pages = Object.fromEntries(
@@ -155,9 +164,9 @@ describe('the own records fragment', () => {
 		)
 		expect(pages.CustomRecordTypes).toMatchObject({
 			route: '/records',
-			type: 'custom',
-			component: 'CustomRecordTypes',
+			type: 'links',
 		})
+		expect(pages.CustomRecordTypes.component).toBeUndefined()
 		expect(pages.CustomRecords).toMatchObject({
 			route: '/records/:schema',
 			type: 'index',
