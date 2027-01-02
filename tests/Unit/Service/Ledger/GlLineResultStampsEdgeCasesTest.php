@@ -30,13 +30,14 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the result stamps on GL lines.
  */
 #[CoversClass(\OCA\Shillinq\Service\Ledger\GlLineResultStamps::class)]
-#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
+#[UsesTrait(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class GlLineResultStampsEdgeCasesTest extends TestCase {
 
