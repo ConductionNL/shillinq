@@ -228,7 +228,14 @@
               "to": "cancelled",
               "label": "Cancel mandate",
               "description": "Operator cancels the mandate with a recorded cancellationReason. Future-dated scheduled collections are cancelled automatically.",
-              "requires": "OCA\\Shillinq\\Lifecycle\\MandateGuard::canCancel"
+              "requires": "OCA\\Shillinq\\Lifecycle\\MandateGuard::canCancel",
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\CancelMandateCollectionsAction",
+                  "description": "Cancel every scheduled collection of the mandate that is still to be collected."
+                }
+              ]
             },
             "suspend": {
               "from": "active",
@@ -249,6 +256,9 @@
               "description": "Automated transition after 36 months of inactivity, driven by the daily MandateDormancyExpiryJob.",
               "requires": "OCA\\Shillinq\\Lifecycle\\MandateGuard::canExpire"
             }
+          },
+          "preconditions": {
+            "save": "OCA\\Shillinq\\Guard\\MandateReferenceGuard::validateOnSave"
           }
         },
         "x-openregister-audit-trail": {
@@ -351,7 +361,8 @@
               "presented",
               "succeeded",
               "rejected",
-              "refunded"
+              "refunded",
+              "cancelled"
             ],
             "description": "Collection lifecycle status.",
             "title": "Status"
@@ -397,6 +408,10 @@
               "label": "Scheduled",
               "description": "Created and awaiting inclusion in a pain.008 batch."
             },
+            "cancelled": {
+              "label": "Cancelled",
+              "description": "Terminal. The collection was withdrawn before submission, for example because its mandate was cancelled."
+            },
             "submitted": {
               "label": "Submitted",
               "description": "Included in a batch submitted to the bank."
@@ -423,6 +438,12 @@
             }
           },
           "transitions": {
+            "cancel": {
+              "from": "scheduled",
+              "to": "cancelled",
+              "label": "Cancel collection",
+              "description": "Withdraws a collection that is not yet in a batch. Done automatically for the future collections of a cancelled mandate."
+            },
             "submit": {
               "from": "scheduled",
               "to": "submitted",

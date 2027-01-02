@@ -62,7 +62,7 @@ Schema.org annotation: `schema:FinancialProduct` or `schema:BankAccount`.
 - **THEN** the save MUST fail with error code `sdd.mandate.scheme.mismatch` because SDD B2B is reserved for business debtors.
 
 #### Scenario: Duplicate mandate reference is rejected
-<!-- @e2e exclude spec drift, found by reading the code: nothing in lib/ or tests/ mentions `sdd.mandate.reference.duplicate`, and the register fragment declares no uniqueness on `mandateReference`, so a second mandate with the same reference is saved. Needs a story of its own -->
+<!-- @e2e exclude covered by tests/Unit/Guard/MandateReferenceGuardTest.php::testASecondMandateWithTheSameReferenceIsRefused (phpunit) — the SepaMandate save precondition refuses a second mandate with the same reference for the same creditor, and logs `sdd.mandate.reference.duplicate` -->
 
 - **GIVEN** a mandate with `mandateReference: MAND-2026-0042` already active for the same creditor identifier
 - **WHEN** a bookkeeper attempts to register a second mandate with the same reference
@@ -249,7 +249,7 @@ The `DirectDebitBatch` schema SHALL declare:
 - **THEN** the resulting pain.008 MUST validate against the published `pain.008.001.02.xsd`, MUST include exactly one `PmtInf` block per unique `(scheme, sequenceType, requestedCollectionDate)` tuple, MUST carry the creditor identifier with `SchmeNm/Prtry: SEPA`, and MUST carry `CtrlSum: 247.50` with `NbOfTxs: 3`.
 
 #### Scenario: Mandate signed after collection date fails generation
-<!-- @e2e exclude spec drift, found by reading the code: nothing in lib/ or tests/ mentions `sdd.mandate.signed.after.collection`, and neither the batch service nor the pain.008 generator compares a mandate's `signedAt` with the collection date. Needs a story of its own -->
+<!-- @e2e exclude covered by tests/Unit/Service/Receivables/DirectDebitFileServiceTest.php::testAMandateSignedAfterTheCollectionDateRefusesTheBatch (phpunit) — generating a batch whose collection is dated before its mandate's signedAt throws with `sdd.mandate.signed.after.collection` naming the mandate -->
 
 - **GIVEN** any collection in a batch references a mandate where `signedAt: 2026-07-20`
 - **WHEN** the collection's `requestedCollectionDate: 2026-07-15` (before signing)
@@ -331,7 +331,7 @@ automatically mark mandates as `expired` after 36 months of inactivity
 per the rulebook.
 
 #### Scenario: Mandate cancellation blocks future collections
-<!-- @e2e exclude partly covered by tests/Unit/Lifecycle/MandateGuardTest.php::testCancelRequiresReason and tests/Unit/Lifecycle/SequenceTypeGuardTest.php::testBlockingMandateStatesRefuseCollection (phpunit) — a cancel needs a reason, and a cancelled mandate refuses a new collection. Spec drift: the register's cancel transition says scheduled collections are cancelled automatically, but no action in lib/ does it -->
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/MandateGuardTest.php::testCancelRequiresReason and tests/Unit/Lifecycle/CancelMandateCollectionsActionTest.php::testOnlyTheFutureScheduledCollectionsOfTheMandateAreCancelled (phpunit) — a cancel needs a reason, and the cancel transition cancels every future scheduled collection of the mandate and leaves past, submitted and other mandates' collections alone -->
 
 - **GIVEN** an active recurring mandate
 - **WHEN** the bookkeeper cancels it with reason "Klant heeft opgezegd op 2026-05-21"

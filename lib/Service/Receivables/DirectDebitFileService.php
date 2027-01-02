@@ -53,6 +53,13 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 	private const READ_LIMIT = 5000;
 
 	/**
+	 * The error code of a collection dated before its mandate was signed.
+	 *
+	 * @var string
+	 */
+	public const SIGNED_AFTER_COLLECTION = 'sdd.mandate.signed.after.collection';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface        $objectService    OpenRegister's object service.
@@ -83,7 +90,7 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 	public function generate(array $batch): array {
 		$batchId = ObjectIdentifier::resolve(saved: $batch);
 		$administrationId = (string)($batch['administrationId'] ?? '');
-		$collections = $this->collectionsOf(batchId: $batchId, administrationId: $administrationId);
+		$collections = $this->checkedCollections(batchId: $batchId, administrationId: $administrationId);
 		$creditor = $this->creditor(administrationId: $administrationId, collections: $collections);
 
 		$file = $this->generator->render(batch: $batch, collections: $collections, creditor: $creditor);
@@ -99,6 +106,67 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 		return $batch;
 
 	}//end generate()
+
+	/**
+	 * The batch's collections, refused when a mandate was signed after its collection date.
+	 *
+	 * @param string $batchId          The batch id.
+	 * @param string $administrationId The administration.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @throws RuntimeException When a collection is dated before its mandate was signed.
+	 */
+	private function checkedCollections(string $batchId, string $administrationId): array {
+		$collections = $this->collectionsOf(batchId: $batchId, administrationId: $administrationId);
+		$signedLate = self::signedAfterCollection(collections: $collections);
+		if ($signedLate !== []) {
+			throw new RuntimeException(self::SIGNED_AFTER_COLLECTION . ': ' . implode(' ', $signedLate));
+		}
+
+		return $collections;
+
+	}//end checkedCollections()
+
+	/**
+	 * A line for each collection whose mandate was signed after the collection date.
+	 *
+	 * @param list<array<string, mixed>> $collections The collections with their mandates.
+	 *
+	 * @return list<string>
+	 */
+	private static function signedAfterCollection(array $collections): array {
+		$lines = [];
+		foreach ($collections as $collection) {
+			$line = self::signedLateLine(collection: $collection);
+			if ($line !== '') {
+				$lines[] = $line;
+			}
+		}
+
+		return $lines;
+
+	}//end signedAfterCollection()
+
+	/**
+	 * The refusal line of a collection dated before its mandate was signed, else an empty string.
+	 *
+	 * @param array<string, mixed> $collection The collection with its mandate.
+	 *
+	 * @return string
+	 */
+	private static function signedLateLine(array $collection): string {
+		$signedAt = substr((string)($collection['mandate']['signedAt'] ?? ''), 0, 10);
+		$due = substr((string)($collection['requestedCollectionDate'] ?? ''), 0, 10);
+		if ($signedAt === '' || $due === '' || $signedAt <= $due) {
+			return '';
+		}
+
+		$reference = (string)($collection['mandate']['mandateReference'] ?? '');
+
+		return 'Mandate ' . $reference . ' was signed on ' . $signedAt . ', after the collection date ' . $due . '.';
+
+	}//end signedLateLine()
 
 	/**
 	 * The stored file of a generated batch as a download, or null without one.
@@ -150,7 +218,7 @@ class DirectDebitFileService implements DirectDebitFileServiceInterface {
 			filters: ['administrationId' => $administrationId, 'submittedInBatchId' => $batchId]
 		);
 		foreach ($rows as $collection) {
-			if ((string)($collection['submittedInBatchId'] ?? '') !== $batchId) {
+			if ((string)($collection['submittedInBatchId'] ?? '') !== $batchId || (string)($collection['status'] ?? '') === 'cancelled') {
 				continue;
 			}
 
