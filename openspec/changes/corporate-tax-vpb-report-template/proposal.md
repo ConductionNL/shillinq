@@ -22,6 +22,9 @@ For one administration and one period (a quarter; the annual figure sums the fou
 
 ## Open points for the build
 
+Point 1 is settled on this branch: `GlLineResultStamps` already looks up each line's account type to set `accountClass`, so it now stamps `accountType` on the line as well (read-only, nullable, declared in `bookkeeping-vpb-corporate-tax.json`). The `StampGlLineResults` repair step runs on every repair and fills it on lines posted before this change. The template can then group by `accountType` and `taxTreatment` on `GLLine` alone.
+
+
 1. **The bucket depends on the Account's type.** A `GLLine` carries `accountNumber`, not `accountType`. The template needs the engine to group or filter by a field of the related `Account`, or the line has to carry the type. There is a precedent for the second: `reporting-segment-results.json` adds `accountClass`, `countsInResult` and `signedAmount` to `GLLine` for the segment report. The next step is to check whether the engine can group by a related `Account` field after openregister#17174, and otherwise add `accountType` to `GLLine` the same way, set when the line is posted and backfilled by a repair step.
 2. **The transaction filter.** The old code keeps only lines of transactions of the administration. The template filters `GLLine` on `administrationId` and `periodId`, as the trial balance does; a difference, if any, is named here.
 3. **Estimated liability.** The bracket arithmetic (19% and 25.8% around 200,000) needs the engine's arithmetic between metrics (openregister#17178) with a conditional; if the engine cannot express a bracket, the liability stays a named difference.

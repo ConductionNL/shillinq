@@ -42,7 +42,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
 
 /**
- * Stamps accountClass and countsInResult on the lines of a transaction.
+ * Stamps accountClass, accountType and countsInResult on the lines of a transaction.
  */
 class GlLineResultStamps implements GlLineResultStampsInterface {
 	use ReadsSourceRowsInBatches;
@@ -213,16 +213,24 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 			return false;
 		}
 
+		$accountType = $this->accountType(
+			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
+			accountNumber: (string)($data['accountNumber'] ?? '')
+		);
+		$storedType = null;
+		if ($accountType !== '') {
+			$storedType = $accountType;
+		}
+
 		$stamp = [
-			'accountClass'   => $this->accountClass(
-				accountType: $this->accountType(
-					administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
-					accountNumber: (string)($data['accountNumber'] ?? '')
-				)
-			),
+			'accountClass'   => $this->accountClass(accountType: $accountType),
+			'accountType'    => $storedType,
 			'countsInResult' => $counts,
 		];
-		if (($data['accountClass'] ?? null) === $stamp['accountClass'] && ($data['countsInResult'] ?? null) === $counts) {
+		if (($data['accountClass'] ?? null) === $stamp['accountClass']
+			&& ($data['accountType'] ?? null) === $stamp['accountType']
+			&& ($data['countsInResult'] ?? null) === $counts
+		) {
 			return false;
 		}
 

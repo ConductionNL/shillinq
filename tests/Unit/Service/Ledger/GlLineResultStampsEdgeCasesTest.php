@@ -189,7 +189,7 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 	}//end testAnUnknownOrEmptyTransactionStampsNothing()
 
 	/**
-	 * The patch adds the two stamps to the line's id and changes nothing else; a line without an id is skipped.
+	 * The patch adds the three stamps to the line's id and changes nothing else; a line without an id is skipped.
 	 *
 	 * @return void
 	 */
@@ -207,9 +207,9 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 
 		$this->assertSame(1, $this->stamps()->stampTransaction(self::TX));
 		// The store merges a patch into the stored line, so the line comes back
-		// whole with the two stamps added and nothing else changed.
+		// whole with the three stamps added and nothing else changed.
 		$this->assertEquals(
-			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'countsInResult' => true]],
+			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'accountType' => 'revenue', 'countsInResult' => true]],
 			$this->savedTo('GLLine')
 		);
 		$this->assertFalse($this->stamps()->stampLine(['transactionId' => self::TX, 'accountNumber' => '8000']));
@@ -217,7 +217,7 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 	}//end testThePatchAddsOnlyTheStampsAndSkipsALineWithoutAnId()
 
 	/**
-	 * A line whose class matches but whose count flag differs is patched; one matching both is not.
+	 * A line whose class and type match but whose count flag differs is patched; one matching all three is not.
 	 *
 	 * @return void
 	 */
@@ -227,8 +227,8 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 				'Account'       => [['id' => 'a', 'accountNumber' => '1000', 'accountType' => 'assets', 'administrationId' => self::ADMIN]],
 				'GLTransaction' => [self::tx(self::TX)],
 				'GLLine'        => [
-					['id' => 'ok', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true],
-					['id' => 'stale', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => false],
+					['id' => 'ok', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'accountType' => 'assets', 'countsInResult' => true],
+					['id' => 'stale', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'accountType' => 'assets', 'countsInResult' => false],
 				],
 			]
 		);
