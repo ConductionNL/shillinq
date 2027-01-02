@@ -40,6 +40,7 @@ generic object surface (ADR-022).
 | `tags` | array | No | Free-form repository facets |
 
 #### Scenario: Operator lists contracts via the OpenRegister API
+@e2e exclude covered by tests/Unit/Register/ContractListedThroughRegisterApiTest.php::testContractsAreListedThroughTheRegisterApiWithoutAnAppEndpoint (phpunit)
 
 - **GIVEN** shillinq is installed with the contract-lifecycle-management fragment
 - **WHEN** an authenticated operator with access lists objects of the `Contract` schema through OpenRegister's standard object API

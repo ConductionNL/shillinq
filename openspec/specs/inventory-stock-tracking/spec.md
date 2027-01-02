@@ -68,14 +68,14 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `createdAt`, `updatedAt
 - **THEN** validation MUST fail with a required-field error.
 
 #### Scenario: quantityAvailable is computed correctly
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered in part by tests/Unit/Register/InventoryStockQuantityStatesTest.php::testAvailableIsOnHandMinusReservedAndLeavesInTransitOut (phpunit): the declared expression gives 75 for 100 on hand and 25 reserved. Not asserted: the retrieved response; the register materialises the figure on save, so it is stored and not computed per read
 
 - **GIVEN** a stock record with `quantityOnHand: 100` and `quantityReserved: 25`
 - **WHEN** the record is retrieved
 - **THEN** the response MUST include `quantityAvailable: 75` (computed on-the-fly, not stored).
 
 #### Scenario: Uniqueness constraint on (product, location, organizationId)
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered in part by tests/Unit/Register/InventoryStockQuantityStatesTest.php::testOneStockRecordExistsPerProductLocationAndAdministration (phpunit): the register declares product, location and administration unique together. Not asserted: the refusal of a second record, which is OpenRegister's behaviour
 
 - **GIVEN** organization `org-1` has a stock record for product `LAPTOP-001` in location `Amsterdam Warehouse`
 - **WHEN** attempting to create another record in `org-1` for the same (product, location) pair
@@ -178,7 +178,7 @@ The uniqueness constraint (REQ-IST-002) includes `organizationId`: different org
 The `quantityAvailable` field is **computed and read-only**: `quantityOnHand - quantityReserved`. It MUST NOT be stored; it MUST be calculated on every retrieval to ensure consistency.
 
 #### Scenario: Available quantity reflects current state
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered in part by tests/Unit/Register/InventoryStockQuantityStatesTest.php::testAvailableFollowsTheCurrentReservation and ::testAvailableIsReadOnlyAndRecalculatedOnSave (phpunit): the declared expression gives 70 for 30 reserved, and the figure is read-only and recalculated on every save. Not asserted: a query after an update
 
 - **GIVEN** a stock record with `quantityOnHand: 100` and `quantityReserved: 25`
 - **WHEN** the reservation is updated to `quantityReserved: 30`

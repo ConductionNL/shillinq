@@ -4200,6 +4200,7 @@ OC.L10N.register(
         "First appointment": "Eerste afspraak",
         "How often": "Hoe vaak",
         "Last date": "Laatste datum",
+        "Local time, for example 2026-05-21T14:00": "Lokale tijd, bijvoorbeeld 2026-05-21T14:00",
         "New repeating appointment": "Nieuwe terugkerende afspraak",
         "Number of appointments": "Aantal afspraken",
         "On a date": "Op een datum",
