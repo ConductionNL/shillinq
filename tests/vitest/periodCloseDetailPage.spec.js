@@ -44,11 +44,11 @@ describe('period close detail page', () => {
 		['close-period', 'close', 'closing'],
 		['reopen-period', 'reopen', 'closed'],
 		['lock-audit', 'lock-audit', 'closed'],
-	])('offers %s as a confirmed ribbon action in its own state', (id, verb, state) => {
+	])('offers %s as a confirmed header action in its own state', (id, verb, state) => {
 		const entry = action(id)
 		expect(entry.type).toBe('api-call')
 		expect(entry.method).toBe('POST')
-		expect(entry.ribbon).toBe(true)
+		expect(entry).not.toHaveProperty('ribbon')
 		expect(entry.confirm).toBe(true)
 		expect(entry.refresh).toBe(true)
 		expect(entry.url).toBe(`${BASE}/${verb}${ADMINISTRATION}`)

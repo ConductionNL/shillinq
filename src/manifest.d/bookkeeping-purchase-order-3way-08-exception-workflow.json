@@ -135,7 +135,6 @@
 						"label": "Accept with motivation",
 						"type": "api-call",
 						"method": "POST",
-						"ribbon": true,
 						"confirm": true,
 						"url": "/apps/shillinq/api/three-way-match/exceptions/accept",
 						"payload": {
@@ -166,7 +165,6 @@
 						"label": "File dispute (UBL CreditNote)",
 						"type": "api-call",
 						"method": "POST",
-						"ribbon": true,
 						"confirm": true,
 						"url": "/apps/shillinq/api/three-way-match/exceptions/dispute",
 						"payload": {
@@ -197,7 +195,6 @@
 						"label": "Reject and block payment",
 						"type": "api-call",
 						"method": "POST",
-						"ribbon": true,
 						"confirm": true,
 						"url": "/apps/shillinq/api/three-way-match/exceptions/reject",
 						"payload": {

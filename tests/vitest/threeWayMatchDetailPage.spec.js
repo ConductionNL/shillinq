@@ -37,11 +37,11 @@ describe('3-way match detail page', () => {
 		['accept-exception', 'accept', 'resolutionNotes'],
 		['dispute-exception', 'dispute', 'disputeReason'],
 		['reject-exception', 'reject', 'rejectionReason'],
-	])('offers %s as a ribbon action that posts the match with a required reason', (id, verb, field) => {
+	])('offers %s as a header action that posts the match with a required reason', (id, verb, field) => {
 		const entry = action(id)
 		expect(entry.type).toBe('api-call')
 		expect(entry.method).toBe('POST')
-		expect(entry.ribbon).toBe(true)
+		expect(entry).not.toHaveProperty('ribbon')
 		expect(entry.confirm).toBe(true)
 		expect(entry.url).toBe(`/apps/shillinq/api/three-way-match/exceptions/${verb}`)
 		expect(entry.payload).toEqual({
