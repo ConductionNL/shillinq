@@ -83,7 +83,7 @@
 				},
 				"body": {
 					"mode": "raw",
-					"raw": "{\n  \"poNumber\": \"PO-NEWMAN-4960\",\n  \"supplierId\": \"newman-supplier-4960\",\n  \"currency\": \"EUR\",\n  \"totalExclVat\": 100,\n  \"totalVat\": 21,\n  \"totalInclVat\": 121,\n  \"statusCode\": \"draft\",\n  \"administrationId\": \"newman-admin-4960\"\n}"
+					"raw": "{\n  \"poNumber\": \"PO-NEWMAN-4960\",\n  \"supplierId\": \"8f1c6a52-7d3e-4b1a-9c2e-4960a1b2c3d4\",\n  \"currency\": \"EUR\",\n  \"totalExclVat\": 100,\n  \"totalVat\": 21,\n  \"totalInclVat\": 121,\n  \"statusCode\": \"draft\",\n  \"administrationId\": \"8f1c6a52-7d3e-4b1a-9c2e-4960a1b2c3d5\"\n}"
 				}
 			},
 			"event": [
@@ -150,8 +150,8 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('The patch to approved is refused (4xx)', function () {",
-							"    pm.expect(pm.response.code).to.be.within(400, 499);",
+							"pm.test('The patch to approved is refused (422)', function () {",
+							"    pm.expect(pm.response.code).to.equal(422);",
 							"});",
 							"pm.test('The refusal is approval-chain-pending', function () {",
 							"    pm.expect(pm.response.text()).to.include('approval-chain-pending');",
