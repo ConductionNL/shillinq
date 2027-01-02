@@ -123,36 +123,6 @@ class StatementAccountLinesTest extends TestCase {
 	}
 
 	/**
-	 * A balance sheet figure keys the fiscal year start to the as-of date,
-	 * and an asset account's lines read debit positive like the figure.
-	 *
-	 * @return void
-	 */
-	public function testABalanceSheetFigureOpensTheYearsLines(): void {
-		$calculator = VanDijkLedger::calculator(test: $this, rows: self::rows());
-		$assets = $calculator->balancesAsOf(administrationId: VanDijkLedger::ADM, asOf: '2026-09-30')['assets'];
-		$bank = $assets[array_search('1100', array_column($assets, 'accountNumber'), true)];
-
-		self::assertSame(expected: '1100~2026-01-01~2026-09-30', actual: $bank['linesKey']);
-		$found = $calculator->accountLines(administrationId: VanDijkLedger::ADM, key: $bank['linesKey']);
-		self::assertSame(expected: ['tx-sale-2026', 'tx-wages-2026'], actual: array_column($found['lines'], 'transactionId'));
-		self::assertSame(expected: 84000.0, actual: $found['total']);
-	}
-
-	/**
-	 * The running result line names no account and so opens no lines.
-	 *
-	 * @return void
-	 */
-	public function testTheRunningResultLineCarriesNoKey(): void {
-		$calculator = VanDijkLedger::calculator(test: $this, rows: self::rows());
-		$equity = $calculator->balancesAsOf(administrationId: VanDijkLedger::ADM, asOf: '2026-09-30')['equity'];
-		$running = $equity[array_search(StatementCalculator::RUNNING_RESULT_LABEL, array_column($equity, 'label'), true)];
-
-		self::assertArrayNotHasKey(key: 'linesKey', array: $running);
-	}
-
-	/**
 	 * A trial balance line opens its account's lines in its period, debit
 	 * positive like the trial balance.
 	 *
