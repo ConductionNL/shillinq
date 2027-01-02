@@ -7155,7 +7155,8 @@
         "Failed to load more transactions": "Failed to load more transactions",
         "Pipelinq contact": "Pipelinq contact",
         "Invoice against purchase order": "Invoice against purchase order",
-        "Invoice against goods receipt": "Invoice against goods receipt"
+        "Invoice against goods receipt": "Invoice against goods receipt",
+        "Year %1$s is VSO-locked (VSO-001). Amendments require amended aangifte + Belastingdienst approval.": "Year %1$s is VSO-locked (VSO-001). Amendments require amended aangifte + Belastingdienst approval."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

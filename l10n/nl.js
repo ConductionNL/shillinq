@@ -13447,7 +13447,8 @@ OC.L10N.register(
         "Failed to load more transactions": "Meer transacties laden mislukt",
         "Pipelinq contact": "Pipelinq-contact",
         "Invoice against purchase order": "Factuur tegenover inkooporder",
-        "Invoice against goods receipt": "Factuur tegenover ontvangstbon"
+        "Invoice against goods receipt": "Factuur tegenover ontvangstbon",
+        "Year %1$s is VSO-locked (VSO-001). Amendments require amended aangifte + Belastingdienst approval.": "Jaar %1$s is VSO-vergrendeld (VSO-001). Wijzigingen vereisen een gewijzigde aangifte + goedkeuring van de Belastingdienst."
     },
     "nplurals=2; plural=(n != 1);"
 )
