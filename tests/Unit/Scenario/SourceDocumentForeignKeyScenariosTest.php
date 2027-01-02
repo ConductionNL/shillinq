@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 final class SourceDocumentForeignKeyScenariosTest extends TestCase {
 
 	/**
-	 * The registers of the spec's contract table that declare the field.
+	 * The registers of the spec's contract table.
 	 *
 	 * @return array<string,array{0:string}>
 	 */
@@ -40,6 +40,7 @@ final class SourceDocumentForeignKeyScenariosTest extends TestCase {
 			'APInvoice'     => ['APInvoice'],
 			'ARInvoice'     => ['ARInvoice'],
 			'BankStatement' => ['BankStatement'],
+			'PaymentRun'    => ['PaymentRun'],
 		];
 	}//end registers()
 
