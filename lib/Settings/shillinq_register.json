@@ -13039,7 +13039,7 @@
         "icon": "ClipboardCheckOutline",
         "version": "0.1.0",
         "title": "Compliance Report",
-        "description": "Periodic compliance snapshot for schatkistbankieren treasury accounts. Carries automated compliance score (x-openregister-calculations), per-rule evaluation results, and regulatory export status. No ComplianceScoringService.php: scoring is declarative per ADR-031.",
+        "description": "Periodic compliance snapshot for schatkistbankieren treasury accounts. Carries the compliance score and per-rule evaluation results that the report action computes, and the regulatory export status.",
         "x-schema-org": "schema:Report",
         "type": "object",
         "required": [
@@ -13079,13 +13079,13 @@
             "type": "number",
             "minimum": 0,
             "maximum": 100,
-            "description": "Automated compliance score (0-100) computed by x-openregister-calculations. No ComplianceScoringService.php: declarative per ADR-031 D5.",
+            "description": "Compliance score (0-100) computed by the report action when the report is generated.",
             "readOnly": true,
             "title": "Compliance Score"
           },
           "criteriaResults": {
             "type": "array",
-            "description": "Per-rule evaluation results computed by x-openregister-calculations. Each entry: { ruleNumber, ruleName, ruleType, passed, severity, reason }. No ComplianceReportService.php: declarative per ADR-031 D4.",
+            "description": "Per-rule evaluation results computed by the report action when the report is generated. Each entry: { ruleNumber, ruleName, ruleType, passed, severity, reason }.",
             "readOnly": true,
             "items": {
               "type": "object",
@@ -13161,35 +13161,9 @@
             "title": "Administration ID"
           }
         },
-        "x-openregister-calculations": {
-          "complianceScore": {
-            "description": "Weighted rule-match aggregation. Evaluates all active BankingRule records for administrationId. Score = (passing rules / total active rules) * 100. Per ADR-031 declarative-vs-imperative decision D5: no PHP scoring service.",
-            "formula": "COUNT(activeRules WHERE passed = true) / COUNT(activeRules) * 100",
-            "type": "number",
-            "source": "BankingRule",
-            "filter": "administrationId = @self.administrationId AND isActive = true",
-            "metric": "passRate",
-            "scale": 100
-          },
-          "criteriaResults": {
-            "description": "Per-rule evaluation status for each active BankingRule in the administration. Per ADR-031 declarative-vs-imperative decision D4: no ComplianceReportService.php.",
-            "formula": "EVAL_ALL(BankingRule WHERE administrationId = @self.administrationId AND isActive = true)",
-            "type": "array",
-            "source": "BankingRule",
-            "filter": "administrationId = @self.administrationId AND isActive = true",
-            "output": [
-              "ruleNumber",
-              "name",
-              "ruleType",
-              "passed",
-              "severity",
-              "reason"
-            ]
-          }
-        },
         "x-openregister-aggregations": {
           "byAdministrationAndPeriod": {
-            "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with compliance score averages and account counts. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
+            "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with the report count and the average compliance score. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",
             "groupBy": [
               "administrationId",
               "reportPeriod"
@@ -13197,63 +13171,21 @@
             "metrics": [
               {
                 "metric": "count",
-                "field": "reportNumber",
-                "as": "totalAccounts"
+                "as": "totalReports"
               },
               {
-                "metric": "average",
+                "metric": "avg",
                 "field": "complianceScore",
                 "as": "averageScore"
-              },
-              {
-                "metric": "average",
-                "field": "complianceScore",
-                "as": "compliancePercentage"
               }
             ]
           },
-          "byRuleType": {
-            "description": "Pass/fail counts grouped by ruleType across all criteriaResults. Identifies systematically failing rules.",
-            "sourceField": "criteriaResults",
-            "groupBy": "ruleType",
-            "operations": {
-              "passCount": {
-                "field": "passed",
-                "operation": "count",
-                "condition": "passed = true"
-              },
-              "failCount": {
-                "field": "passed",
-                "operation": "count",
-                "condition": "passed = false"
-              }
-            }
-          },
-          "agingByLastCompliance": {
-            "description": "Groups accounts by time since last compliant date into 0-30, 31-60, 60+ day buckets to surface accounts requiring revalidation.",
-            "join": {
-              "schema": "TreasuryAccount",
-              "condition": "TreasuryAccount.id = @self.treasuryAccountId"
-            },
-            "operations": {
-              "freshCount": {
-                "field": "reportNumber",
-                "operation": "count",
-                "condition": "daysSinceCompliant <= 30",
-                "description": "Accounts compliant within last 30 days."
-              },
-              "agingCount": {
-                "field": "reportNumber",
-                "operation": "count",
-                "condition": "daysSinceCompliant > 30 AND daysSinceCompliant <= 60",
-                "description": "Accounts 31-60 days since last compliance check."
-              },
-              "staleCount": {
-                "field": "reportNumber",
-                "operation": "count",
-                "condition": "daysSinceCompliant > 60",
-                "description": "Accounts over 60 days since last compliance check: highest risk."
-              }
+          "reportsPerMonth": {
+            "description": "How many compliance reports were generated each month, so an account that has not been checked for a while shows as a gap.",
+            "metric": "count",
+            "groupBy": {
+              "field": "generatedAt",
+              "bucket": "month"
             }
           }
         },
