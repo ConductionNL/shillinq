@@ -233,6 +233,88 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 	}//end createGRN()
 
 	/**
+	 * Create a GoodsReceiptNote and its received lines in one call, all or nothing.
+	 *
+	 * Every line with a quantity received above 0 is validated before anything
+	 * is stored, so a refused line leaves no note behind; the refusal names the
+	 * row (1-based) and the reason. Lines with no quantity received are skipped.
+	 *
+	 * @param string $administrationId Administration scope (server-resolved).
+	 * @param array<string,mixed> $payload The createGRN payload.
+	 * @param array<int,mixed> $lines The lines, each an addGRNLine payload.
+	 *
+	 * @return array<string,mixed> The persisted note, with its stored lines under `lines`.
+	 *
+	 * @throws \RuntimeException When the note or a line is refused (a line refusal starts "Line {row}: ").
+	 *
+	 * @spec openspec/changes/grn-create-with-lines/specs/bookkeeping-purchase-order-3way/spec.md
+	 */
+	public function createGRNWithLines(string $administrationId, array $payload, array $lines): array {
+		$this->scope()->assertAccess(administrationId: $administrationId);
+		$poIds = $this->input()->poIds(rawIds: ($payload['poIds'] ?? $payload['po_ids'] ?? []));
+		if ($poIds === []) {
+			throw new RuntimeException('At least one purchase order id is required');
+		}
+
+		$this->scope()->assertPurchaseOrdersAccessible(administrationId: $administrationId, poIds: $poIds);
+
+		$received = [];
+		foreach (array_values($lines) as $index => $line) {
+			$line = (array)$line;
+			if ($this->input()->quantity(value: ($line['quantityReceived'] ?? $line['quantity_received'] ?? 0)) <= 0.0) {
+				continue;
+			}
+
+			try {
+				$this->assertGrnLineValid(administrationId: $administrationId, poIds: $poIds, payload: $line);
+			} catch (RuntimeException $refusal) {
+				throw new RuntimeException('Line ' . ($index + 1) . ': ' . $refusal->getMessage(), 0, $refusal);
+			}
+
+			$received[] = $line;
+		}
+
+		$grn = $this->createGRN(administrationId: $administrationId, payload: $payload);
+		$grnId = (string)($grn['id'] ?? ($grn['@self']['id'] ?? ''));
+
+		$stored = [];
+		foreach ($received as $line) {
+			$stored[] = $this->addGRNLine(administrationId: $administrationId, grnId: $grnId, payload: $line);
+		}
+
+		$grn['lines'] = $stored;
+
+		return $grn;
+	}//end createGRNWithLines()
+
+	/**
+	 * Check one line against the note's purchase orders and the quantity rules, without storing it.
+	 *
+	 * @param string $administrationId Administration scope (server-resolved).
+	 * @param array<int,string> $poIds The purchase orders of the note to be.
+	 * @param array<string,mixed> $payload The line payload.
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException When the line is refused.
+	 *
+	 * @spec openspec/changes/grn-create-with-lines/specs/bookkeeping-purchase-order-3way/spec.md
+	 */
+	private function assertGrnLineValid(string $administrationId, array $poIds, array $payload): void {
+		$this->requireGrnPoLineId(administrationId: $administrationId, grn: ['poIds' => $poIds], payload: $payload);
+
+		$quantityReceived = $this->input()->quantity(value: ($payload['quantityReceived'] ?? $payload['quantity_received'] ?? 0));
+		$this->validateGrnLineQuantities(
+			quantities: [
+				'received' => $quantityReceived,
+				'accepted' => $this->input()->quantity(value: ($payload['quantityAccepted'] ?? $payload['quantity_accepted'] ?? $quantityReceived)),
+				'rejected' => $this->input()->quantity(value: ($payload['quantityRejected'] ?? $payload['quantity_rejected'] ?? 0)),
+			],
+			rejectionReason: trim((string)($payload['rejectionReason'] ?? $payload['rejection_reason'] ?? ''))
+		);
+	}//end assertGrnLineValid()
+
+	/**
 	 * Append a GoodsReceiptLine to an existing GRN.
 	 *
 	 * Validates that the PO line belongs to one of the GRN's po_ids[] and
