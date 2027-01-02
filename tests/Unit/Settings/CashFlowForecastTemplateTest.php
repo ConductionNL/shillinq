@@ -203,6 +203,7 @@ final class CashFlowForecastTemplateTest extends TestCase {
 			foreach (($page['config']['actions'] ?? []) as $candidate) {
 				if (($candidate['id'] ?? '') === 'export-cashflow-pdf') {
 					$action = $candidate;
+					$this->assertSame('CashflowHorizonDetail', $page['id'], 'Export PDF sits on the horizon detail page');
 				}
 			}
 		}
@@ -214,10 +215,12 @@ final class CashFlowForecastTemplateTest extends TestCase {
 			[
 				'templateId' => 'cash-flow-forecast',
 				'format' => 'pdf',
+				'dateRange' => ['from' => '@object.horizonStart', 'to' => '@object.horizonEnd'],
 				'parameters' => ['horizonId' => '@object.horizonId', 'administrationId' => '@object.administrationId'],
 			],
 			$action['payload']
 		);
+		$this->assertArrayHasKey('dateRange', $action['payload'], 'the engine refuses a generate request without a reporting period');
 		foreach (self::template()['parameters'] ?? [] as $parameter) {
 			if (($parameter['required'] ?? false) === true) {
 				$this->assertArrayHasKey($parameter['name'], $action['payload']['parameters']);

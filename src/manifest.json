@@ -18687,6 +18687,10 @@
                         "payload": {
                             "templateId": "cash-flow-forecast",
                             "format": "pdf",
+                            "dateRange": {
+                                "from": "@object.horizonStart",
+                                "to": "@object.horizonEnd"
+                            },
                             "parameters": {
                                 "horizonId": "@object.horizonId",
                                 "administrationId": "@object.administrationId"
