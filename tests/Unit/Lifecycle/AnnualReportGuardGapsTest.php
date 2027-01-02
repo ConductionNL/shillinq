@@ -173,7 +173,7 @@ final class AnnualReportGuardGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testVaststellenLooksUpReportWhenFlagMissing(): void {
-		$this->seed(['AnnualReport' => ['junk', ['id' => 'ar-2', 'auditorsStatementRequired' => false]]]);
+		$this->seed(['AnnualReport' => ['junk', ['id' => 'ar-2', 'auditorsStatementRequired' => false, 'decisionOutcome' => 'approved']]]);
 
 		self::assertTrue($this->guard(register: '')->canVaststellen(annualReportId: 'ar-2', object: ['id' => 'ar-2']));
 		self::assertSame([['AnnualReport', ['filters' => ['id' => 'ar-2']]]], $this->calls);
@@ -190,7 +190,7 @@ final class AnnualReportGuardGapsTest extends TestCase {
 		$this->seed(
 			[
 				'AnnualReport' => [
-					['id' => 'ar-3', 'auditorsStatementRequired' => true, 'auditorsStatementStatus' => 'met-beperking'],
+					['id' => 'ar-3', 'auditorsStatementRequired' => true, 'auditorsStatementStatus' => 'met-beperking', 'decisionOutcome' => 'approved'],
 				],
 			]
 		);
@@ -199,7 +199,7 @@ final class AnnualReportGuardGapsTest extends TestCase {
 		self::assertFalse(
 			$this->guard()->canVaststellen(
 				annualReportId: 'ar-3',
-				object: ['auditorsStatementRequired' => true, 'auditorsStatementStatus' => 'afkeurend']
+				object: ['auditorsStatementRequired' => true, 'auditorsStatementStatus' => 'afkeurend', 'decisionOutcome' => 'approved']
 			)
 		);
 		self::assertCount(1, $this->calls);
@@ -232,4 +232,29 @@ final class AnnualReportGuardGapsTest extends TestCase {
 
 		self::assertFalse($this->guard()->canVaststellen(annualReportId: 'ar-5'));
 	}//end testVaststellenLookupFailureFailsClosedAndLogs()
+
+	/**
+	 * Scenario "Adoption is gated on the decidesk outcome": a pending, rejected or
+	 * missing decisionOutcome refuses vaststellen even when no verklaring is required;
+	 * only approved lets it through.
+	 *
+	 * @return void
+	 */
+	public function testVaststellenIsGatedOnTheDecisionOutcome(): void {
+		foreach ([['decisionOutcome' => 'pending'], ['decisionOutcome' => 'rejected'], ['decisionOutcome' => null], []] as $outcome) {
+			self::assertFalse(
+				$this->guard()->canVaststellen(
+					annualReportId: 'ar-6',
+					object: (['auditorsStatementRequired' => false] + $outcome)
+				)
+			);
+		}
+
+		self::assertTrue(
+			$this->guard()->canVaststellen(
+				annualReportId: 'ar-6',
+				object: ['auditorsStatementRequired' => false, 'decisionOutcome' => 'approved']
+			)
+		);
+	}//end testVaststellenIsGatedOnTheDecisionOutcome()
 }//end class

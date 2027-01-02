@@ -206,7 +206,7 @@ final class ListenerNonArrayPayloadTest extends TestCase {
 		$created = new ObjectCreatedEvent(self::entity());
 
 		self::assertNull(self::invoke(self::listener(TenderNedAwardDetectedListener::class, ['schemaResolver' => $this->resolver('TenderNedProcurement')]), 'tenderPayload', self::entity()));
-		self::assertNull(self::invoke(self::listener(ACMReportSignTransitionListener::class, ['schemaResolver' => $this->resolver('AcmReport')]), 'signedReport', self::transitioned('sign', 'signed', 'AcmReport')));
+		self::assertNull(self::invoke(self::listener(ACMReportSignTransitionListener::class, ['schemaResolver' => $this->resolver('AcmReport')]), 'signedReport', self::transitioned('requestSignature', 'signed', 'AcmReport')));
 		self::assertNull(self::invoke(self::listener(AnnualReportSignoffRequestListener::class), 'opgemaaktReport', self::transitioned('opmaken', 'opgemaakt', 'AnnualReport')));
 		self::assertNull(self::invoke(self::listener(BookingCreatedTimelinePublishListener::class, ['schemaResolver' => $this->resolver('appointment')]), 'createdAppointment', $created));
 		self::assertNull(self::invoke(self::listener(CommitmentTransitionListener::class, ['schemaResolver' => $this->resolver('commitment')]), 'extractActivatedCommitment', $created));

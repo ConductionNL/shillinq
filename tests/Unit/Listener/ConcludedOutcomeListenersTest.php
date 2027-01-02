@@ -260,7 +260,7 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 	 *
 	 * @return SigningConcludedListener The listener.
 	 */
-	private function signing(array $store, ?array $returned = null, bool $failWrite = false): SigningConcludedListener {
+	private function signing(array $store, ?array $returned = null, bool $failWrite = false, ?\OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface $transitions = null): SigningConcludedListener {
 		$service = $this->createMock(SigningDelegationService::class);
 		$service->method('onSigningCallback')->willReturnCallback(
 			function (...$args) use ($returned) {
@@ -274,7 +274,7 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 			}
 		);
 
-		return new SigningConcludedListener($this->settings(), $service, $this->logger(), $this->objectService($store, $failWrite));
+		return new SigningConcludedListener($this->settings(), $service, $this->logger(), $this->objectService($store, $failWrite), $transitions);
 
 	}//end signing()
 
@@ -407,6 +407,43 @@ final class ConcludedOutcomeListenersTest extends TestCase {
 		);
 
 	}//end testSignedPersistsMirrorAndGate()
+
+	/**
+	 * A signed ACMReport fires `sign`; a declined or expired one fires `signatureRefused`.
+	 *
+	 * @return void
+	 */
+	public function testAConcludedSignatureAdvancesTheAcmReport(): void {
+		foreach ([['signed', 'sign'], ['declined', 'signatureRefused'], ['expired', 'signatureRefused']] as [$status, $action]) {
+			$runner = $this->createMock(\OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface::class);
+			$runner->expects($this->once())->method('runAsSystem')->with('acm-1', $action);
+
+			$this->signing(['ACMReport' => ['acm-1' => ['id' => 'acm-1']]], null, false, $runner)->handle(
+				new SigningConcludedEvent(['subjectId' => 'acm-1', 'subjectSchema' => 'ACMReport', 'status' => $status])
+			);
+		}
+	}//end testAConcludedSignatureAdvancesTheAcmReport()
+
+	/**
+	 * Other subjects fire no transition, and a refused transition is fail-soft.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAnAcmReportAdvancesAndARefusalIsFailSoft(): void {
+		$never = $this->createMock(\OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface::class);
+		$never->expects($this->never())->method('runAsSystem');
+		$this->signing(['AnnualReport' => ['sub-1' => ['id' => 'sub-1']]], null, false, $never)->handle(
+			new SigningConcludedEvent(['subjectId' => 'sub-1'])
+		);
+
+		$throws = $this->createMock(\OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface::class);
+		$throws->expects($this->once())->method('runAsSystem')->willThrowException(new \RuntimeException('guard refused'));
+		$this->signing(['ACMReport' => ['acm-2' => ['id' => 'acm-2']]], null, false, $throws)->handle(
+			new SigningConcludedEvent(['subjectId' => 'acm-2', 'subjectSchema' => 'ACMReport'])
+		);
+
+		self::assertContains('warning SigningConcludedListener: ACMReport transition refused (fail-soft)', $this->messages());
+	}//end testOnlyAnAcmReportAdvancesAndARefusalIsFailSoft()
 
 	/**
 	 * The mirror comes from what the service returns; signedDocumentRef only

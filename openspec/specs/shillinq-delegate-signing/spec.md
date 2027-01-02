@@ -89,13 +89,13 @@ integration exception path; it owns no signing engine, PKI material, or local tr
 
 @e2e exclude covered by tests/Unit/Service/Signing/SigningDelegationServiceTest.php::testRequestSignatureWritesStatusRequestedOnHandled and ::testRequestSignatureFailsClosedWhenNotHandled and tests/Unit/Service/Signing/SigningFailsClosedTest.php::testASignatureRequestWithoutFilinqThrows (phpunit: a handled event sets the request reference and `requested`, an unhandled one throws, and an absent signing app throws without dispatching). The code now delegates to filinq and its `DocumentSigningRequestedEvent`; this scenario still names docudesk.
 
-#### Scenario: The ACMReport `sign` transition is the production trigger that reaches requestSignature()
+#### Scenario: The ACMReport `requestSignature` transition is the production trigger that reaches requestSignature()
 
 - **GIVEN** an `ACMReport` in state `draft`
-- **WHEN** it transitions via the declarative `sign` action to `ready-for-submission`
-- **THEN** OpenRegister fires `ObjectTransitionedEvent`, `ACMReportSignTransitionListener` filters to schema `ACMReport` + action `sign`, calls `SigningDelegationService::requestSignature()`, and persists the returned `signingRequestRef` + `signingStatus = requested` back onto the object; a repeated transition delivery, or an object whose `signingStatus` is already `requested` / `in-progress` / `signed`, MUST NOT raise a duplicate docudesk request
+- **WHEN** it transitions via the declarative `requestSignature` action to `awaiting-signature`
+- **THEN** OpenRegister fires `ObjectTransitionedEvent`, `ACMReportSignTransitionListener` filters to schema `ACMReport` + action `requestSignature`, calls `SigningDelegationService::requestSignature()`, and persists the returned `signingRequestRef` + `signingStatus = requested` back onto the object; a repeated transition delivery, or an object whose `signingStatus` is already `requested` / `in-progress` / `signed`, MUST NOT raise a duplicate docudesk request
 
-@e2e exclude covered by tests/Unit/Listener/ACMReportSignTransitionListenerTest.php::testSignTransitionCallsRequestSignatureAndPersists, ::testNonSignActionIsIgnored, ::testNonAcmReportSchemaIsIgnored, ::testAlreadyRequestedStatusSkipsDuplicateRequest (phpunit)
+@e2e exclude covered by tests/Unit/Listener/ACMReportSignTransitionListenerTest.php::testSignTransitionCallsRequestSignatureAndPersists (the `requestSignature` action), ::testNonSignActionIsIgnored, ::testNonAcmReportSchemaIsIgnored, ::testAlreadyRequestedStatusSkipsDuplicateRequest (phpunit)
 
 #### Scenario: The concluded signing outcome is consumed by a listener and drives the local GL consequence
 @e2e exclude covered by tests/Unit/Service/Signing/SigningDelegationServiceTest.php::testOnSigningCallbackSignedWritesFieldsAndFiresConsequence and ::testOnSigningCallbackIsIdempotent, and tests/Unit/AppInfo/SigningDelegationRegistrationTest.php::testEachListenerIsBoundToItsOwnEvent (phpunit: a signed outcome writes the fields and fires the consequence once, a repeat is a no-op, the listener is registered)
@@ -152,9 +152,12 @@ The transitions that previously fired on a local signing/approval write MUST ins
 **gated on the consumed outcome**, while the transition *definitions* are retained (so
 deep-links, existing reports, and the accounting consequence keep working):
 
-- `ACMReport.sign` (`draft → ready-for-submission`): guarded by `signingStatus == signed`
-  (document) and/or the concerncontroller `decisionOutcome == approved` (governance) —
-  **not** by a local `signatureFingerprint` write.
+- `ACMReport.requestSignature` (`draft → awaiting-signature`) raises the signature request.
+  `ACMReport.sign` (`awaiting-signature → ready-for-submission`) fires when the signing
+  outcome arrives and is guarded by `signingStatus == signed` (document) and/or the
+  concerncontroller `decisionOutcome == approved` (governance) — **not** by a local
+  `signatureFingerprint` write. A declined or expired signature fires `signatureRefused`
+  (`awaiting-signature → draft`).
 - `AnnualReport.vaststellen` (`in-review → vastgesteld`) and `vaststellenZonderReview`
   (`opgemaakt → vastgesteld`): guarded by the adoption `decisionOutcome == approved`.
 - `ActuarialValuation` approval: guarded by `decisionOutcome == approved`.
@@ -168,6 +171,7 @@ A finance object MUST NOT self-advance these transitions while the consumed outc
 - **GIVEN** an `ACMReport` in `draft` with `signingStatus = requested` and `decisionOutcome = pending`
 - **WHEN** a transition to `ready-for-submission` is attempted
 - **THEN** it MUST be rejected; only a `signed` signing status and/or an `approved` decision outcome permits the transition
+- @e2e exclude server-side lifecycle guard with no screen of its own; covered by tests/Unit/Lifecycle/AcmReportSigningGuardTest.php::testAReportWithoutAConcludedSignatureCannotSign and ::testASignedOrApprovedReportMaySign, and tests/Unit/Listener/ConcludedOutcomeListenersTest.php::testAConcludedSignatureAdvancesTheAcmReport (phpunit)
 
 #### Scenario: Adoption is gated on the decidesk outcome
 @e2e exclude no test asserts this yet and the rule is not built: `AnnualReportGuard::canVaststellen`, which both `vaststellen` transitions require, checks the auditor's statement only and never reads `decisionOutcome`, so a report with a pending decision can be determined
@@ -175,6 +179,7 @@ A finance object MUST NOT self-advance these transitions while the consumed outc
 - **GIVEN** an `AnnualReport` in `in-review` with `decisionOutcome = pending`
 - **WHEN** `vaststellen` is attempted
 - **THEN** it MUST be rejected; the transition to `vastgesteld` is permitted only when the adoption `decisionOutcome == approved`
+- @e2e exclude server-side lifecycle guard with no screen of its own; covered by tests/Unit/Lifecycle/AnnualReportGuardGapsTest.php::testVaststellenIsGatedOnTheDecisionOutcome (phpunit)
 
 ### Requirement: REQ-SIGN-004 — The local PKI signing handler SHALL be removed and replaced by the docudesk delegation
 

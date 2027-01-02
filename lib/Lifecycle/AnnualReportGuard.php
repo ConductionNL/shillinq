@@ -159,7 +159,8 @@ class AnnualReportGuard {
 	public function canVaststellen(string $annualReportId, ?array $object = null): bool {
 		try {
 			$report = $this->reportForVaststelling(annualReportId: $annualReportId, object: $object);
-			if ($report === null) {
+			// Adoption is outcome-driven: nobody can determine a report on a decision still pending or rejected.
+			if ($report === null || ($report['decisionOutcome'] ?? null) !== 'approved') {
 				return false;
 			}
 

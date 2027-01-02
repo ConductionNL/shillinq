@@ -213,7 +213,7 @@ class AnnualReportGuardTest extends TestCase {
 		self::assertTrue(
 			$this->guard->canVaststellen(
 				annualReportId: 'r-7',
-				object: ['auditorsStatementRequired' => false]
+				object: ['auditorsStatementRequired' => false, 'decisionOutcome' => 'approved']
 			)
 		);
 
@@ -232,6 +232,7 @@ class AnnualReportGuardTest extends TestCase {
 				object: [
 					'auditorsStatementRequired' => true,
 					'auditorsStatementStatus' => 'goedkeurend',
+					'decisionOutcome' => 'approved',
 				]
 			)
 		);
@@ -270,6 +271,7 @@ class AnnualReportGuardTest extends TestCase {
 				object: [
 					'auditorsStatementRequired' => true,
 					'auditorsStatementStatus' => 'samenstelling',
+					'decisionOutcome' => 'approved',
 				]
 			)
 		);

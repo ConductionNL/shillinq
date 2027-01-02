@@ -64,7 +64,7 @@ use Throwable;
 
 /**
  * Raises the docudesk document-signing request when an ACMReport
- * transitions through its `sign` action (REQ-SIGN-001).
+ * transitions through its `requestSignature` action (REQ-SIGN-001).
  *
  * @implements IEventListener<Event>
  *
@@ -79,9 +79,9 @@ class ACMReportSignTransitionListener implements IEventListener {
 
 	/**
 	 * The `x-openregister-lifecycle` transition action id
-	 * (`draft` -> `ready-for-submission`) that raises the request.
+	 * (`draft` -> `awaiting-signature`) that raises the request.
 	 */
-	private const ACTION = 'sign';
+	private const ACTION = 'requestSignature';
 
 	/**
 	 * The signingStatus values that must never trigger a duplicate outbound
