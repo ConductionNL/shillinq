@@ -701,11 +701,23 @@
             },
             "title": "Investeringsaftrek"
           },
+          "profitAfterDeduction": {
+            "type": "number",
+            "description": "Profit after the entrepreneur deduction; the base of the MKB exemption. Negative for a loss (MonetaryAmount EUR).",
+            "example": 41947.0,
+            "title": "Winst Na Ondernemersaftrek"
+          },
           "mkbProfitExemption": {
             "type": "number",
             "description": "MKB-winstvrijstelling = winst na ondernemersaftrek × rate (MonetaryAmount EUR).",
             "example": 5618.05,
             "title": "Mkb Winstvrijstelling"
+          },
+          "taxableProfit": {
+            "type": "number",
+            "description": "Profit after the entrepreneur deduction minus the MKB exemption (MonetaryAmount EUR).",
+            "example": 36328.73,
+            "title": "Belastbare Winst"
           },
           "totalDeduction": {
             "type": "number",
@@ -728,7 +740,13 @@
           "mkbProfitExemption": {
             "description": "MKB-winstvrijstelling rate is read from IBTaxParameterYear.mkbExemptionRate for the belastingjaar; no rate is hard-coded (design D5). Not applied when winst < 0.",
             "basis": "art. 3.79a Wet IB 2001",
-            "parameterSource": "IBTaxParameterYear.mkbExemptionRate"
+            "parameterSource": "IBTaxParameterYear.mkbExemptionRate",
+            "expr": "max(0, @self.profitAfterDeduction) * lookup(IBTaxParameterYear, fiscalYear == IBAangifte[@self.taxReturnId].taxYear).mkbExemptionRate"
+          },
+          "taxableProfit": {
+            "description": "Profit after the entrepreneur deduction minus the MKB exemption; a loss stays as it is, so it remains available for carry-over.",
+            "basis": "art. 3.79a Wet IB 2001",
+            "expr": "@self.profitAfterDeduction - @self.mkbProfitExemption"
           }
         },
         "x-openregister-audit-trail": {
@@ -773,6 +791,12 @@
             "type": "string",
             "description": "FK to the owning IBAangifte.",
             "title": "Aangifte ID"
+          },
+          "box1Income": {
+            "type": "number",
+            "description": "Box 1 income the general tax credit phases out against (MonetaryAmount EUR).",
+            "example": 56000.0,
+            "title": "Inkomen Box 1"
           },
           "generalTaxCredit": {
             "type": "number",
@@ -848,7 +872,8 @@
           "generalTaxCredit": {
             "description": "AHK = max(ahkMax − ahkPhaseoutRate × (box1Inkomen − ahkPhaseoutThreshold), 0). All parameters from IBTaxParameterYear.",
             "basis": "art. 8.10 Wet IB 2001",
-            "parameterSource": "IBTaxParameterYear.ahkMax,ahkPhaseoutRate,ahkPhaseoutThreshold"
+            "parameterSource": "IBTaxParameterYear.ahkMax,ahkPhaseoutRate,ahkPhaseoutThreshold",
+            "expr": "max(lookup(IBTaxParameterYear, fiscalYear == IBAangifte[@self.taxReturnId].taxYear).ahkMax - lookup(IBTaxParameterYear, fiscalYear == IBAangifte[@self.taxReturnId].taxYear).ahkPhaseoutRate * max(@self.box1Income - lookup(IBTaxParameterYear, fiscalYear == IBAangifte[@self.taxReturnId].taxYear).ahkPhaseoutThreshold, 0), 0)"
           }
         },
         "x-openregister-audit-trail": {
@@ -1205,7 +1230,7 @@
           },
           "taxExemptEquity": {
             "type": "number",
-            "description": "Tax-free allowance from IBTaxParameterYear.box3HeffingvrijVermogen (MonetaryAmount EUR).",
+            "description": "Tax-free allowance from IBTaxParameterYear.box3TaxExemptEquity (MonetaryAmount EUR).",
             "example": 57684.0,
             "title": "Heffingvrij Vermogen"
           },
@@ -1253,7 +1278,13 @@
           "taxableBasis": {
             "description": "belastbareGrondslag = max(totaalRendementsgrondslag − box3HeffingvrijVermogen, 0). System computes both forfait and werkelijk rendement and selects the lower for the taxpayer (design D8).",
             "basis": "Overbruggingswet box 3 / hoofdstuk 5 Wet IB 2001",
-            "parameterSource": "IBTaxParameterYear.box3HeffingvrijVermogen"
+            "parameterSource": "IBTaxParameterYear.box3TaxExemptEquity",
+            "expr": "max(@self.totalYieldBasis - lookup(IBTaxParameterYear, fiscalYear == IBAangifte[@self.taxReturnId].taxYear).box3TaxExemptEquity, 0)"
+          },
+          "totalYieldBasis": {
+            "description": "totaalRendementsgrondslag = bank and savings balances + other assets - debts, as of the reference date.",
+            "basis": "Overbruggingswet box 3 / hoofdstuk 5 Wet IB 2001",
+            "expr": "@self.bankEnSavingsBalances + @self.otherAssets - @self.debts"
           }
         },
         "x-openregister-audit-trail": {
