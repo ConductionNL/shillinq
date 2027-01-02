@@ -180,6 +180,7 @@ visible in history.
 The system SHALL satisfy this requirement: Variable rendering in email subject and body.
 
 #### Scenario: Dispatch confirmation with variables substituted
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testAConfirmationIsRenderedFromTheBookingFields (phpunit: the subject and the body render with the booking's reference, name, date and time substituted); sending the rendered email is REQ-BET-010's scenario
 
 **GIVEN** a published `BookingConfirmationTemplate` with:
 - Subject: `"Boeking bevestigd: {{ booking.bookingRef }}"`
@@ -262,6 +263,7 @@ At publication, the system uses the new version for future dispatches.
 The system SHALL satisfy this requirement: Cancellation template with optional reason.
 
 #### Scenario: Include booking cancellation reason in email
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testACancellationNamesItsReason (phpunit: the cancellation body renders the booking's reference and its reason); that `cancellationReasonRequired` refuses a cancellation without a reason is not asserted
 
 **GIVEN** a `BookingCancellationTemplate` with:
 - `cancellationReasonRequired: true`
