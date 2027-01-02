@@ -32,3 +32,13 @@ Every counting ledger line SHALL carry its transaction's posting date as `postin
 - **GIVEN** a line stamped with `accountClass` and `countsInResult` but no `postingDate`
 - **WHEN** its transaction is stamped again
 - **THEN** the line gets its posting date and nothing else changes
+
+### Requirement: A balance sheet account figure opens the lines of its account
+
+Each account row of the engine balance sheet SHALL open the posted ledger lines of that account, read as GLLine objects from OpenRegister with the reader's rights, so the drill-down of REQ-RFS-003 stays without an app endpoint. The row's key SHALL be the account number. A parent account of the roll-up SHALL list only the lines booked on it directly.
+
+#### Scenario: An account row opens its ledger lines
+- **GIVEN** the balance sheet shows account 1300 under Assets
+- **WHEN** the user opens that row
+- **THEN** the page AccountLedgerLines opens for account 1300 and lists the counting GLLine objects booked on it that the user may read
+- **AND** each line opens its transaction
