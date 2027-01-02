@@ -213,25 +213,68 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 			return false;
 		}
 
-		$accountType = $this->accountType(
-			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
-			accountNumber: (string)($data['accountNumber'] ?? '')
-		);
+		$accountType = $this->lineAccountType(data: $data, transaction: $transaction);
 		$stamp       = [
 			'accountClass'   => $this->accountClass(accountType: $accountType),
 			'accountType'    => $accountType,
 			'countsInResult' => $counts,
 			'postingDate'    => self::postingDate(transaction: $transaction),
 		];
-
-		if (($data['accountClass'] ?? null) === $stamp['accountClass']
-			&& ($data['accountType'] ?? null) === $accountType
-			&& ($data['countsInResult'] ?? null) === $counts
-			&& ($data['postingDate'] ?? null) === $stamp['postingDate']
-		) {
+		if (self::carries(data: $data, stamp: $stamp) === true) {
 			return false;
 		}
 
+		$this->patchLine(lineId: $lineId, stamp: $stamp);
+
+		return true;
+
+	}//end stamp()
+
+	/**
+	 * The account type of a line's account, in its transaction's administration
+	 * (else the line's own).
+	 *
+	 * @param array<string, mixed> $data        The line's payload.
+	 * @param array<string, mixed> $transaction Its transaction.
+	 *
+	 * @return string The accountType, '' when unknown.
+	 */
+	private function lineAccountType(array $data, array $transaction): string {
+		return $this->accountType(
+			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
+			accountNumber: (string)($data['accountNumber'] ?? '')
+		);
+
+	}//end lineAccountType()
+
+	/**
+	 * Whether a line already carries every value of a stamp.
+	 *
+	 * @param array<string, mixed> $data  The line's payload.
+	 * @param array<string, mixed> $stamp The stamp it should carry.
+	 *
+	 * @return bool True when nothing needs patching.
+	 */
+	private static function carries(array $data, array $stamp): bool {
+		foreach ($stamp as $field => $value) {
+			if (($data[$field] ?? null) !== $value) {
+				return false;
+			}
+		}
+
+		return true;
+
+	}//end carries()
+
+	/**
+	 * Write a stamp onto one GLLine, outside the caller's rights (a repair or listener write).
+	 *
+	 * @param string               $lineId The line's id.
+	 * @param array<string, mixed> $stamp  The stamp.
+	 *
+	 * @return void
+	 */
+	private function patchLine(string $lineId, array $stamp): void {
 		$this->objectService->patchObject(
 			new ObjectPatch(
 				objectId: $lineId,
@@ -242,9 +285,7 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 			_multitenancy: false
 		);
 
-		return true;
-
-	}//end stamp()
+	}//end patchLine()
 
 	/**
 	 * The transaction's posting date as a line carries it, so a report can

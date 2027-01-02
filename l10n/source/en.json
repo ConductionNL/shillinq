@@ -7159,7 +7159,19 @@
         "Failed to load more transactions": "Failed to load more transactions",
         "Pipelinq contact": "Pipelinq contact",
         "Invoice against purchase order": "Invoice against purchase order",
-        "Invoice against goods receipt": "Invoice against goods receipt"
+        "Invoice against goods receipt": "Invoice against goods receipt",
+        "Balance date (YYYY-MM-DD)": "Balance date (YYYY-MM-DD)",
+        "Every balance account has a type.": "Every balance account has a type.",
+        "First day of the fiscal year (YYYY-MM-DD)": "First day of the fiscal year (YYYY-MM-DD)",
+        "No asset accounts carry a balance on this date.": "No asset accounts carry a balance on this date.",
+        "No equity accounts carry a balance on this date.": "No equity accounts carry a balance on this date.",
+        "No liability accounts carry a balance on this date.": "No liability accounts carry a balance on this date.",
+        "No result from earlier years.": "No result from earlier years.",
+        "No result in the running fiscal year.": "No result in the running fiscal year.",
+        "Result of earlier years": "Result of earlier years",
+        "Result of the running fiscal year": "Result of the running fiscal year",
+        "The balance sheet of one administration on a balance date, from the report engine.": "The balance sheet of one administration on a balance date, from the report engine.",
+        "Unclassified": "Unclassified"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

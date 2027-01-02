@@ -9330,7 +9330,19 @@
         "Failed to load more transactions": "Meer transacties laden mislukt",
         "Pipelinq contact": "Pipelinq-contact",
         "Invoice against purchase order": "Factuur tegenover inkooporder",
-        "Invoice against goods receipt": "Factuur tegenover ontvangstbon"
+        "Invoice against goods receipt": "Factuur tegenover ontvangstbon",
+        "Balance date (YYYY-MM-DD)": "Balansdatum (JJJJ-MM-DD)",
+        "Every balance account has a type.": "Elke balansrekening heeft een soort.",
+        "First day of the fiscal year (YYYY-MM-DD)": "Eerste dag van het boekjaar (JJJJ-MM-DD)",
+        "No asset accounts carry a balance on this date.": "Geen activarekening heeft op deze datum een saldo.",
+        "No equity accounts carry a balance on this date.": "Geen rekening van het eigen vermogen heeft op deze datum een saldo.",
+        "No liability accounts carry a balance on this date.": "Geen passivarekening heeft op deze datum een saldo.",
+        "No result from earlier years.": "Geen resultaat uit eerdere jaren.",
+        "No result in the running fiscal year.": "Geen resultaat in het lopende boekjaar.",
+        "Result of earlier years": "Resultaat voorgaande boekjaren",
+        "Result of the running fiscal year": "Resultaat lopend boekjaar",
+        "The balance sheet of one administration on a balance date, from the report engine.": "De balans van één administratie op een balansdatum, uit de rapportage-engine.",
+        "Unclassified": "Niet ingedeeld"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
