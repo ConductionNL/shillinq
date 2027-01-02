@@ -322,6 +322,8 @@ Transitions:
 - **THEN** `status` MUST become `adjusted` and the audit trail MUST
   record the actor, timestamp, and before/after snapshot.
 
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryValuationMethodScenariosTest.php::testAManualCorrectionMovesAnActiveValuationToAdjusted (phpunit): the register declares the active to adjusted transition and its way back; the audit trail entry is OpenRegister's behaviour and is not asserted here
+
 #### Scenario: Archiving a non-empty valuation is blocked
 
 - **GIVEN** `InventoryValuation` for `KP-A4-500` with `quantity = 200`
@@ -329,6 +331,8 @@ Transitions:
 - **WHEN** the operator attempts the `obsolete` transition
 - **THEN** the lifecycle engine MUST reject the transition with a
   "non-zero stock" guard error.
+
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationMethodScenariosTest.php::testMarkingAStockedValuationObsoleteIsRefused (phpunit)
 
 ### Requirement: An accepted receipt adds its cost layer (REQ-IRCL-001)
 
