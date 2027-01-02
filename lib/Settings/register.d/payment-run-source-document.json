@@ -1,0 +1,38 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "payment-run-source-document",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Gives PaymentRun the document attachment reference the other bookkeeping schemas already carry, so the generated payment run file is kept with the run (REQ-DA-001). Moves PaymentRun to 0.6.0 (after bookkeeping-accounts-payable-core, 0.5.0).",
+    "spec": "openspec/specs/bookkeeping-document-attachment-integration/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "PaymentRun": {
+        "version": "0.6.0",
+        "properties": {
+          "sourceDocumentUri": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^(docudesk://attachments/[a-f0-9-]{36}/.+|(?!docudesk:)[A-Za-z][A-Za-z0-9+.-]*:.+)$",
+            "description": "docudesk FK URI per bookkeeping-document-attachment-integration. Points to the generated payment run file (SEPA pain.001 XML) kept for the archive.",
+            "nullable": true,
+            "example": "docudesk://attachments/0d4e9c7f-1a2b-4c3d-9e8f-aabbccddeeff/payment-run-2026-12.xml",
+            "title": "Payment Run File"
+          },
+          "sourceDocumentApp": {
+            "type": "string",
+            "enum": [
+              "docudesk",
+              "external"
+            ],
+            "nullable": true,
+            "description": "Origin app of the source document URI: docudesk for an attachment in docudesk, external for a stable URI elsewhere that the bookkeeping flow does not resolve.",
+            "title": "Source Document App"
+          }
+        }
+      }
+    }
+  }
+}
