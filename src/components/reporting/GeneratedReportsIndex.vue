@@ -450,6 +450,13 @@ export default {
 			return this.administrationNames[administrationId] || administrationId
 		},
 
+		/**
+		 * A date for the list, as the reader's locale writes it.
+		 *
+		 * @param {string} iso The date as the server sends it.
+		 * @return {string} The local date, or the value itself when it does not parse.
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+		 */
 		formatDate(iso) {
 			if (!iso) {
 				return '—'
