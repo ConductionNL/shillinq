@@ -1,0 +1,126 @@
+{
+    "x-shillinq-fragment": "emu-balance-report-template",
+    "x-notes": "The EMU balance report (REQ-EMU-003) as a template in OpenRegister's report-templates register (ConductionNL/shillinq#4299). It replaces EmuReportingService::renderCbsTussenregels() and sumByType(): the same ten rows, the same signs (row 3 is the investment amount with its sign turned, as the old code does), rows 4 and 8 fixed at zero as today. Rows 1 and 10 read the EMU report object itself. Parity with the old method is proven by tests/Unit/Settings/EmuBalanceReportTemplateTest.php, which keeps the old computation as a frozen copy.",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "emu-balance-report"
+                },
+                "name": "EMU balance report",
+                "slug": "emu-balance-report",
+                "app": "shillinq",
+                "description": "The ten intermediate rows of the CBS quarterly EMU survey for one EMU report, from the BBV balance of income and expenses to the EMU balance. Rows 2 to 9 add up the report's EMU adjustments per type, counting a balance-decreasing adjustment negative and a balance-neutral one not at all.",
+                "parameters": [
+                    {
+                        "name": "reportId",
+                        "type": "string",
+                        "required": true
+                    }
+                ],
+                "dataSource": {
+                    "register": "shillinq",
+                    "schema": "EMUAdjustment",
+                    "filters": {
+                        "reportId": {
+                            "$param": "reportId"
+                        }
+                    }
+                },
+                "sections": [
+                    {
+                        "key": "bbvResult",
+                        "title": "1. Balance of income and expenses (BBV)",
+                        "type": "metric",
+                        "expression": "SUM(municipalAccountingBalanceRevenueExpenses)",
+                        "decimals": 2,
+                        "schema": "EMUReport",
+                        "filters": {
+                            "id": {
+                                "$param": "reportId"
+                            }
+                        }
+                    },
+                    {
+                        "key": "reserveMovements",
+                        "title": "2. Movements in reserves",
+                        "type": "metric",
+                        "expression": "SUM(amount, type='elimination-withdrawal-reserve' AND direction='balance-increasing') - SUM(amount, type='elimination-withdrawal-reserve' AND direction='balance-decreasing')",
+                        "decimals": 2
+                    },
+                    {
+                        "key": "grossInvestments",
+                        "title": "3. Gross investments in tangible fixed assets",
+                        "type": "metric",
+                        "expression": "SUM(amount, type='addition-gross-investment' AND direction='balance-decreasing') - SUM(amount, type='addition-gross-investment' AND direction='balance-increasing')",
+                        "decimals": 2
+                    },
+                    {
+                        "key": "thirdPartyContributions",
+                        "title": "4. Contributions from third parties to investments",
+                        "type": "metric",
+                        "expression": "0",
+                        "decimals": 2
+                    },
+                    {
+                        "key": "divestments",
+                        "title": "5. Divestments",
+                        "type": "metric",
+                        "expression": "SUM(amount, type='elimination-book-profit-divestment' AND direction='balance-increasing') - SUM(amount, type='elimination-book-profit-divestment' AND direction='balance-decreasing')",
+                        "decimals": 2
+                    },
+                    {
+                        "key": "depreciation",
+                        "title": "6. Depreciation",
+                        "type": "metric",
+                        "expression": "SUM(amount, type='elimination-depreciation' AND direction='balance-increasing') - SUM(amount, type='elimination-depreciation' AND direction='balance-decreasing')",
+                        "decimals": 2
+                    },
+                    {
+                        "key": "provisionContributions",
+                        "title": "7. Contributions to provisions charged to operations",
+                        "type": "metric",
+                        "expression": "SUM(amount, type='elimination-provision-contribution' AND direction='balance-increasing') - SUM(amount, type='elimination-provision-contribution' AND direction='balance-decreasing')",
+                        "decimals": 2
+                    },
+                    {
+                        "key": "provisionWithdrawals",
+                        "title": "8. Withdrawals from provisions through operations",
+                        "type": "metric",
+                        "expression": "0",
+                        "decimals": 2
+                    },
+                    {
+                        "key": "divestmentResult",
+                        "title": "9. Book profit or loss on divestments",
+                        "type": "metric",
+                        "expression": "SUM(amount, type='elimination-book-profit-divestment' AND direction='balance-increasing') - SUM(amount, type='elimination-book-profit-divestment' AND direction='balance-decreasing')",
+                        "decimals": 2
+                    },
+                    {
+                        "key": "emuBalance",
+                        "title": "10. EMU balance",
+                        "type": "metric",
+                        "expression": "SUM(emuBalanceCalculated)",
+                        "decimals": 2,
+                        "schema": "EMUReport",
+                        "filters": {
+                            "id": {
+                                "$param": "reportId"
+                            }
+                        }
+                    }
+                ],
+                "formats": [
+                    "pdf",
+                    "xlsx",
+                    "ods",
+                    "csv",
+                    "html"
+                ]
+            }
+        ]
+    }
+}

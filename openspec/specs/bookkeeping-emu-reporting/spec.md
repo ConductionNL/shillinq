@@ -166,7 +166,7 @@ The system SHALL satisfy this requirement: REQ-EMU-003 EMU-saldo per CBS-templat
 Het berekende EMU-saldo MOET worden gepresenteerd in het exacte format van de CBS-enquête EMU (kwartaalenquête overheidsfinanciën decentrale overheden), inclusief alle verplichte tussenregels.
 
 #### Scenario: Indeling volgt CBS-template kwartaal-EMU 2026
-@e2e exclude partly covered by tests/Unit/Service/EmuReportingServiceTest.php::testRenderCbsTussenregelsTenRows (phpunit) — the ten tussenregels are rendered in order from the BBV saldo to the EMU saldo, with the depreciation and investment amounts on their rows. Not asserted: the export file itself and the link of each line to its `EMUAdjustment` records
+@e2e exclude partly covered by tests/Unit/Settings/EmuBalanceReportTemplateTest.php::testTheTenRowsEqualTheOldFigures (phpunit): the emu-balance-report template's ten rows, from the BBV balance to the EMU balance, equal the old computation on a fixture with every adjustment type and direction, and testTheExportActionsRenderTheTemplateForTheReturn pins the export to the engine. Not asserted: the rendered export file itself and the link of each line to its `EMUAdjustment` records
 
 - **GIVEN** een berekend EMU-saldo
 - **WHEN** de gebruiker de aangifte exporteert
