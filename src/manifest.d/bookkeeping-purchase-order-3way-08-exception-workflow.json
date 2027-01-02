@@ -4,16 +4,358 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "bookkeeping-purchase-order-3way-08-exception-workflow",
 		"adr": "ADR-037 modular manifest fragment — never edit src/manifest.json",
-		"description": "Slice 08 of the bookkeeping-purchase-order-3way chain wires the rich ThreeWayMatchExceptionPanel Vue view onto the ThreeWayMatchDetail manifest page so the crediteuren-administrateur can run the resolution workflow (accept-with-motivation / file-dispute / reject-and-block-payment) inline on the detail surface. The plain generated detail page lives in slice 01's fragment; this fragment overlays a kind=page custom component that adds the side-by-side PO/GRN/Invoice comparison, the divergence breakdown and the three action buttons. Registered as kind=page custom component in src/registry.js."
+		"description": "Slice 08 of the bookkeeping-purchase-order-3way chain: the ThreeWayMatchDetail page as a declared detail page (shillinq#5021). The match's fields, two compare widgets (invoice against the purchase order and against the goods receipt, each side read off the match's own ids) and the three dispositions as ribbon api-call actions beside the status pill, each with its required reason, shown only while the match is unresolved. The server still decides every disposition (ADR-005). This page replaces the plain detail page of src/manifest.json by id."
 	},
 	"pages": [
 		{
 			"id": "ThreeWayMatchDetail",
 			"route": "/inkoop/3way-matches/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "3-way Match",
-			"component": "ThreeWayMatchExceptionPanel",
-			"_note": "The page is a side-by-side reconciliation of THREE different objects (purchase order, goods receipt note, supplier invoice) with the per-field divergence computed across them (REQ-PO3W-005). `type: detail` is bound to a single register/schema/:id triple and renders that object's fields; it has no comparison view across three schemas. On top of that the three dispositions (accept with motivation, file dispute, reject and block payment) POST to /api/three-way-match/exceptions/{accept,dispute,reject} sharing one motivation input, which config.lifecycleActions — a per-transition button on the object itself — cannot express."
+			"config": {
+				"register": "shillinq",
+				"auditTrail": true,
+				"schema": "ThreeWayMatch",
+				"fields": [
+					{
+						"key": "invoiceId",
+						"label": "Invoice",
+						"type": "string"
+					},
+					{
+						"key": "matchedPoIds",
+						"label": "Matched POs",
+						"type": "array"
+					},
+					{
+						"key": "matchedGrnIds",
+						"label": "Matched GRNs",
+						"type": "array"
+					},
+					{
+						"key": "matchStatus",
+						"label": "Match Status",
+						"type": "string"
+					},
+					{
+						"key": "divergenceDetails",
+						"label": "Divergence",
+						"type": "array"
+					},
+					{
+						"key": "resolvedBy",
+						"label": "Resolved By",
+						"type": "string"
+					},
+					{
+						"key": "resolutionAction",
+						"label": "Resolution Action",
+						"type": "string"
+					},
+					{
+						"key": "resolutionNotes",
+						"label": "Resolution Notes",
+						"type": "string"
+					},
+					{
+						"key": "createdAt",
+						"label": "Created",
+						"type": "datetime"
+					},
+					{
+						"key": "resolvedAt",
+						"label": "Resolved",
+						"type": "datetime"
+					},
+					{
+						"key": "costCenter",
+						"label": "Cost Centre",
+						"type": "string"
+					},
+					{
+						"key": "projectCode",
+						"label": "Project",
+						"type": "string"
+					},
+					{
+						"key": "administrationId",
+						"label": "Administration",
+						"type": "string"
+					}
+				],
+				"lifecycleActions": true,
+				"indexRoute": "ThreeWayMatches",
+				"sidebarProps": {
+					"tabs": [
+						{
+							"id": "audit",
+							"label": "Audit Trail",
+							"icon": "History",
+							"order": 90,
+							"widgets": [
+								{
+									"type": "data",
+									"componentName": "openregister-audit-trail",
+									"props": {
+										"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+										"collapsed": true
+									}
+								}
+							]
+						}
+					]
+				},
+				"documentationUrl": "https://shillinq.conduction.nl/user-guide/purchasing/overview",
+				"statusPill": {
+					"field": "matchStatus",
+					"colorMap": {
+						"exception_price": "warning",
+						"exception_quantity": "warning",
+						"exception_date": "warning",
+						"exception_missing_grn": "warning",
+						"exception_missing_po": "warning",
+						"fraud_alert": "error",
+						"auto_approved": "success",
+						"within_tolerance": "success"
+					},
+					"labels": {
+						"exception_price": "Price exception",
+						"exception_quantity": "Quantity exception",
+						"exception_date": "Delivery date exception",
+						"exception_missing_grn": "GRN missing",
+						"exception_missing_po": "PO missing",
+						"fraud_alert": "Fraud alert",
+						"auto_approved": "Auto approved",
+						"within_tolerance": "Within tolerance"
+					}
+				},
+				"headerActions": [
+					{
+						"id": "accept-exception",
+						"label": "Accept with motivation",
+						"type": "api-call",
+						"method": "POST",
+						"ribbon": true,
+						"confirm": true,
+						"url": "/apps/shillinq/api/three-way-match/exceptions/accept",
+						"payload": {
+							"matchId": "@objectId",
+							"administrationId": "@object.administrationId"
+						},
+						"reason": {
+							"label": "Motivation / reason",
+							"required": true,
+							"field": "resolutionNotes"
+						},
+						"refresh": true,
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "resolvedAt",
+									"op": "empty"
+								},
+								{
+									"field": "resolutionAction",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "dispute-exception",
+						"label": "File dispute (UBL CreditNote)",
+						"type": "api-call",
+						"method": "POST",
+						"ribbon": true,
+						"confirm": true,
+						"url": "/apps/shillinq/api/three-way-match/exceptions/dispute",
+						"payload": {
+							"matchId": "@objectId",
+							"administrationId": "@object.administrationId"
+						},
+						"reason": {
+							"label": "Motivation / reason",
+							"required": true,
+							"field": "disputeReason"
+						},
+						"refresh": true,
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "resolvedAt",
+									"op": "empty"
+								},
+								{
+									"field": "resolutionAction",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "reject-exception",
+						"label": "Reject and block payment",
+						"type": "api-call",
+						"method": "POST",
+						"ribbon": true,
+						"confirm": true,
+						"url": "/apps/shillinq/api/three-way-match/exceptions/reject",
+						"payload": {
+							"matchId": "@objectId",
+							"administrationId": "@object.administrationId"
+						},
+						"reason": {
+							"label": "Motivation / reason",
+							"required": true,
+							"field": "rejectionReason"
+						},
+						"refresh": true,
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "resolvedAt",
+									"op": "empty"
+								},
+								{
+									"field": "resolutionAction",
+									"op": "empty"
+								}
+							]
+						},
+						"variant": "error"
+					}
+				],
+				"widgets": [
+					{
+						"id": "match-data",
+						"type": "data",
+						"title": "3-way Match",
+						"icon": "ScaleBalance",
+						"content": {
+							"columns": 2,
+							"include": [
+								"invoiceId",
+								"matchedPoIds",
+								"matchedGrnIds",
+								"matchStatus",
+								"divergenceDetails",
+								"resolvedBy",
+								"resolutionAction",
+								"resolutionNotes",
+								"createdAt",
+								"resolvedAt",
+								"costCenter",
+								"projectCode",
+								"administrationId"
+							]
+						}
+					},
+					{
+						"id": "invoice-vs-po",
+						"type": "compare",
+						"title": "Invoice against purchase order",
+						"content": {
+							"fields": [
+								{
+									"key": "supplierId",
+									"label": "Supplier"
+								},
+								{
+									"key": "totalExclVat",
+									"label": "Amount (excl. VAT)"
+								},
+								{
+									"key": "totalVat",
+									"label": "VAT"
+								},
+								{
+									"key": "totalInclVat",
+									"label": "Amount (incl. VAT)"
+								},
+								{
+									"key": "currency",
+									"label": "Currency"
+								},
+								{
+									"key": "costCenter",
+									"label": "Cost Centre"
+								},
+								{
+									"key": "projectCode",
+									"label": "Project"
+								}
+							],
+							"left": {
+								"register": "shillinq",
+								"schema": "SupplierInvoice",
+								"id": "@object.invoiceId"
+							},
+							"right": {
+								"register": "shillinq",
+								"schema": "PurchaseOrder",
+								"id": "@object.matchedPoIds"
+							}
+						}
+					},
+					{
+						"id": "invoice-vs-grn",
+						"type": "compare",
+						"title": "Invoice against goods receipt",
+						"content": {
+							"fields": [
+								{
+									"key": "administrationId",
+									"label": "Administration"
+								},
+								{
+									"key": "costCenter",
+									"label": "Cost Centre"
+								},
+								{
+									"key": "projectCode",
+									"label": "Project"
+								}
+							],
+							"left": {
+								"register": "shillinq",
+								"schema": "SupplierInvoice",
+								"id": "@object.invoiceId"
+							},
+							"right": {
+								"register": "shillinq",
+								"schema": "GoodsReceiptNote",
+								"id": "@object.matchedGrnIds"
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "match-data",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					},
+					{
+						"id": "2",
+						"widgetId": "invoice-vs-po",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 6,
+						"gridHeight": 5
+					},
+					{
+						"id": "3",
+						"widgetId": "invoice-vs-grn",
+						"gridX": 6,
+						"gridY": 6,
+						"gridWidth": 6,
+						"gridHeight": 5
+					}
+				]
+			}
 		}
 	]
 }

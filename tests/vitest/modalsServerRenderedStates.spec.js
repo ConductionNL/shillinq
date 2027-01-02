@@ -58,8 +58,6 @@ const { default: PaymentRunReconcileModal } =
 	await import('../../src/modals/PaymentRunReconcileModal.vue')
 const { default: RefundPaidModal } =
 	await import('../../src/modals/RefundPaidModal.vue')
-const { default: ReopenPeriodDialog } =
-	await import('../../src/modals/ReopenPeriodDialog.vue')
 const { default: MissedDepreciationDialog } =
 	await import('../../src/modals/MissedDepreciationDialog.vue')
 const { default: BookingNotificationConfigModal } =
@@ -332,68 +330,6 @@ describe('RefundPaidModal rendered by the server', () => {
 			'Fill in the bank reference and choose the bank account.',
 		)
 		expect(http.post).not.toHaveBeenCalled()
-	})
-})
-
-describe('ReopenPeriodDialog template', () => {
-	const globals = { t: (app, text) => text }
-
-	it('renders nothing while closed', async () => {
-		const view = await renderWithStandIns(ReopenPeriodDialog, {
-			globals,
-			props: { open: false },
-		})
-		expect(view.html).not.toContain('reopen-period-dialog')
-	})
-
-	it('names the period and keeps reopen off until a reason is typed', async () => {
-		const view = await renderWithStandIns(ReopenPeriodDialog, {
-			globals,
-			props: { open: true, periodName: '2026-10' },
-		})
-		const html = flat(view.html)
-		expect(html).toContain('Reopening period:<strong>2026-10</strong>')
-		expect(html).toContain(
-			'placeholder="e.g. Adjusting journal for tax authority correction"',
-		)
-		expect(html).toMatch(
-			/disabled data-testid="reopen-period-dialog-confirm">Reopen</,
-		)
-		expect(html).toContain(
-			'class="reopen-period-dialog__btn" data-testid="reopen-period-dialog-cancel">Cancel</button>',
-		)
-		expect(html).not.toContain('reopen-period-dialog-error')
-
-		const typed = await renderWithStandIns(ReopenPeriodDialog, {
-			globals,
-			props: { open: true },
-			data: { closeReason: 'Correction' },
-		})
-		expect(flat(typed.html)).toMatch(
-			/--primary" data-testid="reopen-period-dialog-confirm">Reopen</,
-		)
-		expect(typed.html).not.toContain('Reopening period:')
-	})
-
-	it('locks the form and says Working… while submitting, with the error shown', async () => {
-		const view = await renderWithStandIns(ReopenPeriodDialog, {
-			globals,
-			props: { open: true, submitting: true, error: 'Period is locked' },
-			data: { closeReason: 'Correction' },
-		})
-		const html = flat(view.html)
-		expect(html).toMatch(
-			/disabled data-testid="reopen-period-dialog-reason"[^>]*>Correction<\/textarea>/,
-		)
-		expect(html).toMatch(
-			/disabled data-testid="reopen-period-dialog-cancel">Cancel</,
-		)
-		expect(html).toMatch(
-			/disabled data-testid="reopen-period-dialog-confirm">Working…</,
-		)
-		expect(html).toMatch(
-			/data-testid="reopen-period-dialog-error">Period is locked</,
-		)
 	})
 })
 

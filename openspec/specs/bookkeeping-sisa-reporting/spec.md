@@ -84,10 +84,10 @@ The system SHALL satisfy this requirement: The `SisaReport` schema SHALL declare
 Schema.org annotation: `schema:Report`.
 
 #### Scenario: Schema validator accepts a minimal SiSa report
-@e2e exclude covered by tests/Unit/Scenario/SisaReportAcceptanceScenarioTest.php::testSisaReportAcceptsAMinimalReport and ::testSisaReportRefusesAMinimalReportThatLacksARequiredField (phpunit): the real register schema accepts the report with its required fields and refuses it without any of them. The schema takes `reportDate` as a date-time, where this scenario writes the plain date 2026-12-31, so the test saves 2026-12-31T00:00:00+00:00
+@e2e exclude covered by tests/Unit/Register/SisaReportMinimalReportTest.php::testTheMinimalReportPassesValidation (phpunit): the merged SisaReport schema accepts the minimal report, and testABareDateIsNotAReportDate shows a date without a time is refused; tests/Unit/Scenario/SisaReportAcceptanceScenarioTest.php::testSisaReportAcceptsAMinimalReport and ::testSisaReportRefusesAMinimalReportThatLacksARequiredField (phpunit) show the real register schema accepts the report with its required fields and refuses it without any of them
 
 - **GIVEN** the schema
-- **WHEN** `{reportNumber:"SISA-2026-ADM001", fiscalYear:2026, administrationId:"adm-1", reportDate:"2026-12-31", currency:"EUR", auditOpinion:"unqualified", complianceStatus:"compliant", lifecycleState:"draft"}` is saved
+- **WHEN** `{reportNumber:"SISA-2026-ADM001", fiscalYear:2026, administrationId:"adm-1", reportDate:"2026-12-31T00:00:00Z", currency:"EUR", auditOpinion:"unqualified", complianceStatus:"compliant", lifecycleState:"draft"}` is saved
 - **THEN** validation MUST pass.
 
 #### Scenario: Audit opinion is calculated from findings

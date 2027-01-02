@@ -229,6 +229,7 @@
       "administrationId": "template",
       "lifecycleState": "active",
       "description": "Af te dragen BTW aan de Belastingdienst.",
+      "controlAccountFor": "vat",
       "postingRole": "output-vat"
     },
     {

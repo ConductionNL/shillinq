@@ -221,6 +221,48 @@ final class GoodsReceiptNoteControllerTest extends TestCase {
 	}//end testCreateValidReturns201()
 
 	/**
+	 * A create request that carries lines stores the note and its lines through one service call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/grn-create-with-lines/specs/bookkeeping-purchase-order-3way/spec.md
+	 */
+	public function testCreateWithLinesStoresThemTogether(): void {
+		$lines = [['poLineId' => 'pol-1', 'quantityReceived' => 2]];
+		$this->withParams(['administrationId' => 'adm-1', 'poIds' => ['po-1'], 'lines' => $lines]);
+		$this->grnService->expects($this->never())->method('createGRN');
+		$this->grnService->expects($this->once())->method('createGRNWithLines')
+			->with('adm-1', $this->callback(static fn (array $payload): bool => $payload['lines'] === $lines))
+			->willReturn(['id' => 'grn-9', 'lines' => [['id' => 'line-1']]]);
+
+		$response = $this->controller->create();
+
+		self::assertSame(Http::STATUS_CREATED, $response->getStatus());
+		self::assertSame('grn-9', $response->getData()['id']);
+
+	}//end testCreateWithLinesStoresThemTogether()
+
+	/**
+	 * A refused line answers 400 with the row in the message, and the request stores nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/grn-create-with-lines/specs/bookkeeping-purchase-order-3way/spec.md
+	 */
+	public function testCreateWithARefusedLineNamesTheRow(): void {
+		$this->withParams(['administrationId' => 'adm-1', 'poIds' => ['po-1'], 'lines' => [['poLineId' => 'x']]]);
+		$this->grnService->method('createGRNWithLines')->willThrowException(
+			new \RuntimeException('Line 3: rejectionReason is required when quantityRejected > 0')
+		);
+
+		$response = $this->controller->create();
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertStringStartsWith('Line 3: ', $response->getData()['error']);
+
+	}//end testCreateWithARefusedLineNamesTheRow()
+
+	/**
 	 * An anonymous caller cannot append a GRN line (HTTP 401).
 	 *
 	 * @return void

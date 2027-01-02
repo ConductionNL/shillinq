@@ -239,6 +239,8 @@ class TrialBalanceCalculator {
 	 * @param array<int,array<string,mixed>> $rows Per-account rows with debitMovement + creditMovement.
 	 *
 	 * @return float The debit minus the credit total.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 */
 	public function imbalanceDelta(array $rows): float {
 		[$debit, $credit] = $this->movementCents(rows: $rows);

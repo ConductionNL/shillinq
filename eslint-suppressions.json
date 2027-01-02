@@ -70,11 +70,6 @@
       "count": 2
     }
   },
-  "src/components/period-close/PeriodCloseDetail.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
   "src/components/pipelinq/KlantbeeldTimeline.vue": {
     "vue/custom-event-name-casing": {
       "count": 1
@@ -86,11 +81,6 @@
     }
   },
   "src/components/purchase-order/PurchaseOrderForm.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "src/components/reporting/GeneratedReportsIndex.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
@@ -196,14 +186,6 @@
       "count": 2
     }
   },
-  "src/views/bookings/AfspraakDetail.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "eqeqeq": {
-      "count": 1
-    }
-  },
   "src/views/bookings/BookingForm.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -220,22 +202,6 @@
     }
   },
   "src/views/bookkeeping/ChartOfAccountsView.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "vue/custom-event-name-casing": {
-      "count": 1
-    }
-  },
-  "src/views/bookkeeping/DocumentsView.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "vue/custom-event-name-casing": {
-      "count": 1
-    }
-  },
-  "src/views/bookkeeping/TransactionsView.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     },

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
  */
 #[CoversClass(\OCA\Shillinq\PaymentPlan\PaymentPlanService::class)]
 #[UsesClass(\OCA\Shillinq\PaymentPlan\PaymentPlanAllocator::class)]
+#[UsesClass(\OCA\Shillinq\PaymentPlan\PaymentPlanInvoiceChecks::class)]
 #[UsesClass(\OCA\Shillinq\PaymentPlan\PaymentPlanMailer::class)]
 #[UsesClass(\OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException::class)]
 #[UsesClass(\OCA\Shillinq\PaymentPlan\PaymentPlanSchedule::class)]

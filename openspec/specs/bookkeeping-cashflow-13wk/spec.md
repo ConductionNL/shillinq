@@ -102,7 +102,7 @@ The `CashflowWeek` register SHALL declare one record per calendar week in the ho
 | `outflows_totaal` | float | Yes | SUM of all outflows |
 | `nettoMutatie` | float | Yes | `inflows_totaal - outflows_totaal` |
 | `eindSaldo` | float | Yes | `openingSaldo + nettoMutatie` |
-| `bufferStatus` | enum | No | One of `BOVEN_BUFFER`, `VOORALARM`, `CRISIS` (per buffer policy) |
+| `bufferStatus` | enum | No | One of `ABOVE_BUFFER`, `PRE_ALERT`, `CRISIS` (per buffer policy) |
 | `alerts` | array (objects) | No | Array of alert records (see REQ-CF-005) |
 | `administrazioneId` | string (FK) | Yes | FK to Administration |
 
@@ -306,15 +306,14 @@ The system MUST project quarterly BTW settlements on the following hardcoded Dut
 BTW amount is projected based on the current year's cumulative turnover and VAT rate (21% standard; 9% reduced; 0% exempt — per onderneming configuration or AR turnover split).
 
 #### Scenario: Q2 BTW due July 31
-@e2e exclude not covered by app code: tests/Unit/Service/CashflowAggregationLogicTest.php::testBtwQuarterlyDueDates (phpunit) only checks the 30 April, 31 July, 31 October and 31 January dates with a helper inside the test class, so it asserts no code of the app, and no service in lib/ fills `outflows_btw_afdracht` for the week of a due date; the EUR 4,820 in week 31 is not asserted
+@e2e exclude covered by tests/Unit/Service/QuarterlyVatProjectionTest.php::testTheLiabilityLandsInTheWeekOfItsDueDate (phpunit): QuarterlyVatProjection puts the EUR 4,820 in the week that holds 31 July; the UI shows it through the schema column.
 
 
 - **GIVEN** `CashflowForecastHorizon` spanning May–August 2026
 - **AND** projected Q2 BTW liability = €4.820 (based on Apr–Jun turnover)
 - **WHEN** horizon for week-31 (July 26 – August 1) is computed
-- **THEN** `CashflowWeek` for week-31 SHALL include €4.820 in `outflows_btw_afdracht`
+- **THEN** `CashflowWeek` for week-31 SHALL include €4.820 in `outflows_vat_remittance`
 
-@e2e exclude covered in part by tests/Unit/Service/CashflowForecastFragmentTest.php::testWeekDeclaresApVatAndIbOutflowColumns (phpunit): the week schema declares outflows_vat_remittance as a number. tests/Unit/Service/CashflowAggregationLogicTest.php::testBtwQuarterlyDueDates and ::testBtwAmountAt21Pct only run date and percentage arithmetic written inside the test class, so no app code projects the EUR 4,820 into week 31 and the scenario is not asserted
 
 ### Requirement: REQ-CF-008: VA IB/VPB aanslag projection on peilmaanden
 
@@ -362,23 +361,23 @@ The operator SHALL configure a `CashflowBufferPolicy` record defining the minimu
 - `alertOndergrens` = buffer × 50% (red critical: "crisis mode — immediate action required")
 
 #### Scenario: Buffer-onderschrijding within 4 weeks
-@e2e exclude not covered by app code: tests/Unit/Service/CashflowAggregationLogicTest.php::testBufferStatusClassifier (phpunit) runs a classifier written inside the test class, so it asserts no code of the app, and no service computes `bufferStatus` or writes the alert record. The example also disagrees with the spec's own thresholds: a saldo of EUR 4,800 against a buffer of EUR 5,200 is above the 50% ondergrens (EUR 2,600), so it would not be `CRISIS`; the spec needs a fix before a test can pin it
+@e2e exclude covered by tests/Unit/Service/CashflowBufferAssessorTest.php::testAWeekBelowHalfTheBufferIsACrisisWithARedAlert (phpunit): CashflowBufferAssessor gives the status and the alert record.
 
 
 - **GIVEN** buffer policy "min 1 month vaste kosten" = €5.200
-- **AND** week-24 saldo projection = €4.800
+- **AND** week-24 saldo projection = €2.000 (below the 50% ondergrens of €2.600)
 - **WHEN** `CashflowWeek` for week-24 is computed
 - **THEN** `bufferStatus` SHALL be `CRISIS`
-- **AND** an alert record SHALL be added: `{type: "BUFFER_ONDERSCHRIJDING", severity: "RED", suggestedActions: [...]}`
+- **AND** an alert record SHALL be added: `{type: "BUFFER_SHORTFALL", severity: "RED", suggestedActions: [...]}`
 
 #### Scenario: Vooralarm (yellow alert)
-@e2e exclude not covered by app code: tests/Unit/Service/CashflowAggregationLogicTest.php::testBufferStatusClassifier (phpunit) runs a classifier written inside the test class, so it asserts no code of the app, and its status for the case is `PRE_ALERT`, not `VOORALARM`. No service computes `bufferStatus` or draws the yellow alert
+@e2e exclude covered by tests/Unit/Service/CashflowBufferAssessorTest.php::testBetweenTheBufferAndItsPreAlertLevelIsAPreAlert (phpunit): CashflowBufferAssessor gives the pre-alert status and the yellow alert.
 
 
 - **GIVEN** buffer policy €5.200 with vooralarm at €7.800 (150%)
 - **AND** week-23 saldo = €7.500
 - **WHEN** `CashflowWeek` for week-23 is computed
-- **THEN** `bufferStatus` SHALL be `VOORALARM`
+- **THEN** `bufferStatus` SHALL be `PRE_ALERT`
 - **AND** a yellow alert SHALL appear
 
 ### Requirement: REQ-CF-010: Crisis-mode activation at predicted negative saldo within 4 weeks
@@ -574,7 +573,7 @@ The cashflow dashboard MUST display:
 
 1. **13-week bar chart**: X-axis = week number (w18–w30), Y-axis = EUR. Bars stacked: inflows (green), outflows (red). Net saldo as line graph (overlay).
 2. **Buffer zone**: Horizontal band or line marking the configured buffer threshold + vooralarm threshold.
-3. **Alerts**: Weeks with CRISIS or VOORALARM status highlighted (red or yellow background).
+3. **Alerts**: Weeks with CRISIS or PRE_ALERT status highlighted (red or yellow background).
 4. **Detail breakdown**: Clicking a week shows: AR inflows (by customer), AP outflows (by creditor), recurring costs, taxes.
 5. **Scenario switcher**: Dropdown to switch between "Baseline" and named scenarios.
 6. **Export to PDF**: Button to generate bank-meeting summary (see REQ-CF-016).
