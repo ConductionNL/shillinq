@@ -199,7 +199,7 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 		$table['fiscalPeriod'] = $fiscalPeriod;
 		$table['administrationId'] = $administrationId;
 		$table['materializedAtPeriodClose'] = true;
-		$table['qualitativeNarrative'] = $this->narrativeSeed(leaseCount: count($leases));
+		$table['qualitativeNarrative'] = $this->narrativeSeed(leaseCount: count($this->leasesInForce(leases: $leases)));
 
 		return $table;
 	}//end generateForPeriod()
@@ -341,11 +341,7 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 			'lowValueCents' => 0,
 		];
 
-		foreach ($leases as $lease) {
-			if ((string)($lease['status'] ?? '') === 'terminated') {
-				continue;
-			}
-
+		foreach ($this->leasesInForce(leases: $leases) as $lease) {
 			$acc = $this->accumulateLease(acc: $acc, lease: $lease);
 		}
 
@@ -368,6 +364,17 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 		];
 
 	}//end aggregateFromLeases()
+
+	/**
+	 * The leases that are in force: every lease that is not `terminated`.
+	 *
+	 * @param array<int,array<string,mixed>> $leases LeaseContract arrays.
+	 *
+	 * @return array<int,array<string,mixed>> The leases in force.
+	 */
+	private function leasesInForce(array $leases): array {
+		return array_values(array_filter($leases, static fn (array $lease): bool => ($lease['status'] ?? '') !== 'terminated'));
+	}//end leasesInForce()
 
 	/**
 	 * Fold one lease's contribution into the running aggregate (REQ-LD-001).

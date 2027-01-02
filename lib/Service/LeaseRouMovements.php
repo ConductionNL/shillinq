@@ -91,28 +91,11 @@ class LeaseRouMovements {
 		$bounds = $this->periodBounds(fiscalPeriod: $fiscalPeriod);
 		$additions = 0;
 		$disposals = 0;
-		if ($bounds === null) {
-			return ['additions' => 0.0, 'disposals' => 0.0];
-		}
-
-		foreach ($leases as $lease) {
-			if ((string)($lease['classification'] ?? '') !== 'IFRS16-capitalised') {
-				continue;
-			}
-
-			$rows = $this->calculator->buildSchedule(lease: $lease);
-			if ($rows === []) {
-				continue;
-			}
-
-			$commenced = $this->day(value: ($lease['commencementDate'] ?? null));
-			if ($commenced !== null && $this->within(day: $commenced, bounds: $bounds) === true) {
-				$additions += $this->calculator->toCents(amount: $rows[0]['openingRouAsset']);
-			}
-
-			$terminated = $this->day(value: ($lease['terminationDate'] ?? ($lease['endDate'] ?? null)));
-			if ((string)($lease['status'] ?? '') === 'terminated' && $terminated !== null && $this->within(day: $terminated, bounds: $bounds) === true) {
-				$disposals += $this->carryingCents(lease: $lease, rows: $rows, terminated: $terminated);
+		if ($bounds !== null) {
+			foreach ($leases as $lease) {
+				[$added, $disposed] = $this->movementOf(lease: $lease, bounds: $bounds);
+				$additions += $added;
+				$disposals += $disposed;
 			}
 		}
 
@@ -123,24 +106,55 @@ class LeaseRouMovements {
 	}//end forPeriod()
 
 	/**
+	 * One lease's addition and disposal in the period, in cents.
+	 *
+	 * @param array<string,mixed>              $lease  The LeaseContract array.
+	 * @param array{from: string, to: string} $bounds The period bounds.
+	 *
+	 * @return array{0: int, 1: int} The RoU added and the RoU disposed of.
+	 */
+	private function movementOf(array $lease, array $bounds): array {
+		$rows = [];
+		if ((string)($lease['classification'] ?? '') === 'IFRS16-capitalised') {
+			$rows = $this->calculator->buildSchedule(lease: $lease);
+		}
+
+		$added = 0;
+		$disposed = 0;
+		if ($rows !== []) {
+			$commenced = $this->day(value: ($lease['commencementDate'] ?? null));
+			if ($this->within(day: $commenced, bounds: $bounds) === true) {
+				$added = $this->calculator->toCents(amount: $rows[0]['openingRouAsset']);
+			}
+
+			$terminated = $this->day(value: ($lease['terminationDate'] ?? ($lease['endDate'] ?? null)));
+			if ($terminated !== null && (string)($lease['status'] ?? '') === 'terminated' && $this->within(day: $terminated, bounds: $bounds) === true) {
+				$disposed = $this->carryingCents(lease: $lease, terminated: $terminated);
+			}
+		}
+
+		return [$added, $disposed];
+	}//end movementOf()
+
+	/**
 	 * The RoU carrying amount of a lease on a date, in cents: the closing RoU of
 	 * the last payment period that ended on or before it.
 	 *
-	 * @param array<string,mixed>            $lease      The LeaseContract array.
-	 * @param array<int,array<string,mixed>> $rows       Its amortization schedule.
-	 * @param DateTimeImmutable              $terminated The termination date.
+	 * @param array<string,mixed> $lease      The LeaseContract array.
+	 * @param DateTimeImmutable   $terminated The termination date.
 	 *
 	 * @return int Cents.
 	 */
-	private function carryingCents(array $lease, array $rows, DateTimeImmutable $terminated): int {
+	private function carryingCents(array $lease, DateTimeImmutable $terminated): int {
+		$rows = $this->calculator->buildSchedule(lease: $lease);
 		$commenced = $this->day(value: ($lease['commencementDate'] ?? null));
-		if ($commenced === null || $terminated <= $commenced) {
-			return $this->calculator->toCents(amount: $rows[0]['openingRouAsset']);
+		$months = 0;
+		if ($commenced !== null && $terminated > $commenced) {
+			$diff = $commenced->diff($terminated);
+			$months = (($diff->y * 12) + $diff->m);
 		}
 
 		$perYear = max(1, $this->calculator->periodsPerYear(paymentFrequency: (string)($lease['paymentFrequency'] ?? 'monthly')));
-		$diff = $commenced->diff($terminated);
-		$months = (($diff->y * 12) + $diff->m);
 		$elapsed = min(count($rows), intdiv($months * $perYear, 12));
 		if ($elapsed <= 0) {
 			return $this->calculator->toCents(amount: $rows[0]['openingRouAsset']);
@@ -169,12 +183,16 @@ class LeaseRouMovements {
 	/**
 	 * Whether a day lies in the bounds, both ends included.
 	 *
-	 * @param DateTimeImmutable                $day    The day.
+	 * @param DateTimeImmutable|null          $day    The day.
 	 * @param array{from: string, to: string} $bounds The period bounds.
 	 *
 	 * @return bool
 	 */
-	private function within(DateTimeImmutable $day, array $bounds): bool {
+	private function within(?DateTimeImmutable $day, array $bounds): bool {
+		if ($day === null) {
+			return false;
+		}
+
 		$stamp = $day->format('Y-m-d');
 
 		return $stamp >= $bounds['from'] && $stamp <= $bounds['to'];

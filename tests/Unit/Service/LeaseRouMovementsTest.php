@@ -27,6 +27,8 @@ use OCA\Shillinq\Service\LeaseDisclosureService;
 use OCA\Shillinq\Service\LeaseRouMovements;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,6 +37,9 @@ use Psr\Log\LoggerInterface;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(LeaseRouMovements::class)]
+#[UsesClass(LeaseAmortizationCalculator::class)]
+#[UsesClass(LeaseDisclosureService::class)]
 final class LeaseRouMovementsTest extends TestCase {
 
 	/**
