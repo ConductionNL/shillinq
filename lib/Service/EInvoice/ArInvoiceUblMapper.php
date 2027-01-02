@@ -68,6 +68,18 @@ final class ArInvoiceUblMapper {
 	public const REQUIRED_LIFECYCLE_STATE = 'issued';
 
 	/**
+	 * Constructor.
+	 *
+	 * @param XmlText                    $xml        Escapes text and formats numbers.
+	 * @param PrecedingInvoiceReferences $references Reads the preceding invoices (BG-3).
+	 */
+	public function __construct(
+		private readonly XmlText $xml=new XmlText(),
+		private readonly PrecedingInvoiceReferences $references=new PrecedingInvoiceReferences(),
+	) {
+	}//end __construct()
+
+	/**
 	 * Map a persisted ARInvoice into a NLCIUS-restricted UBL 2.1 Invoice XML string.
 	 *
 	 * @param array<string,mixed> $arInvoice The persisted ARInvoice record (EN 16931
@@ -113,7 +125,7 @@ final class ArInvoiceUblMapper {
 
 		$paymentTerms = trim((string)($arInvoice['paymentTerms'] ?? ''));
 		if ($paymentTerms !== '') {
-			$xml .= '<cac:PaymentTerms>' . $this->element(name: 'cbc:Note', value: $paymentTerms) . '</cac:PaymentTerms>';
+			$xml .= '<cac:PaymentTerms>' . $this->xml->element(name: 'cbc:Note', value: $paymentTerms) . '</cac:PaymentTerms>';
 		}
 
 		return $xml;
@@ -133,12 +145,12 @@ final class ArInvoiceUblMapper {
 			. ' xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"'
 			. ' xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">';
 
-		$xml .= $this->element(name: 'cbc:CustomizationID', value: self::CUSTOMIZATION_ID);
-		$xml .= $this->element(name: 'cbc:ProfileID', value: self::PROFILE_ID);
-		$xml .= $this->element(name: 'cbc:ID', value: (string)($arInvoice['invoiceNumber'] ?? ''));
-		$xml .= $this->element(name: 'cbc:IssueDate', value: (string)($arInvoice['invoiceDate'] ?? ''));
-		$xml .= $this->element(name: 'cbc:DueDate', value: (string)($arInvoice['dueDate'] ?? ''));
-		$xml .= $this->element(
+		$xml .= $this->xml->element(name: 'cbc:CustomizationID', value: self::CUSTOMIZATION_ID);
+		$xml .= $this->xml->element(name: 'cbc:ProfileID', value: self::PROFILE_ID);
+		$xml .= $this->xml->element(name: 'cbc:ID', value: (string)($arInvoice['invoiceNumber'] ?? ''));
+		$xml .= $this->xml->element(name: 'cbc:IssueDate', value: (string)($arInvoice['invoiceDate'] ?? ''));
+		$xml .= $this->xml->element(name: 'cbc:DueDate', value: (string)($arInvoice['dueDate'] ?? ''));
+		$xml .= $this->xml->element(
 			name: 'cbc:InvoiceTypeCode',
 			value: (string)($arInvoice['invoiceTypeCode'] ?? '380')
 		);
@@ -146,16 +158,16 @@ final class ArInvoiceUblMapper {
 		// before the currency (tax-icp-and-reverse-charge REQ-ICR-001).
 		$reverseCharge = (new ReverseChargeNotice())->forInvoice(invoice: $arInvoice);
 		if ($reverseCharge !== null) {
-			$xml .= $this->element(name: 'cbc:Note', value: $reverseCharge['noticeNl']);
+			$xml .= $this->xml->element(name: 'cbc:Note', value: $reverseCharge['noticeNl']);
 		}
 
-		$xml .= $this->element(name: 'cbc:DocumentCurrencyCode', value: $currency);
+		$xml .= $this->xml->element(name: 'cbc:DocumentCurrencyCode', value: $currency);
 
 		// BT-10 Buyer reference: the reference the customer gave the invoice,
 		// in UBL order after the currency. No reference, no element (REQ-EINV-010).
 		$buyerReference = trim((string)($arInvoice['customerReference'] ?? ''));
 		if ($buyerReference !== '') {
-			$xml .= $this->element(name: 'cbc:BuyerReference', value: $buyerReference);
+			$xml .= $this->xml->element(name: 'cbc:BuyerReference', value: $buyerReference);
 		}
 
 		return $xml;
@@ -207,21 +219,11 @@ final class ArInvoiceUblMapper {
 	 */
 	private function billingReferences(array $arInvoice): string {
 		$xml = '';
-		foreach ((array)($arInvoice['precedingInvoiceReferences'] ?? []) as $reference) {
-			if (is_array($reference) === false) {
-				continue;
-			}
-
-			$number = trim((string)($reference['reference'] ?? ''));
-			if ($number === '') {
-				continue;
-			}
-
+		foreach ($this->references->forInvoice(arInvoice: $arInvoice) as $reference) {
 			$xml .= '<cac:BillingReference><cac:InvoiceDocumentReference>';
-			$xml .= $this->element(name: 'cbc:ID', value: $number);
-			$issueDate = trim((string)($reference['issueDate'] ?? ''));
-			if ($issueDate !== '') {
-				$xml .= $this->element(name: 'cbc:IssueDate', value: $issueDate);
+			$xml .= $this->xml->element(name: 'cbc:ID', value: $reference['number']);
+			if ($reference['issueDate'] !== '') {
+				$xml .= $this->xml->element(name: 'cbc:IssueDate', value: $reference['issueDate']);
 			}
 
 			$xml .= '</cac:InvoiceDocumentReference></cac:BillingReference>';
@@ -247,27 +249,27 @@ final class ArInvoiceUblMapper {
 
 		$xml = '<cac:AccountingSupplierParty><cac:Party>';
 		if ($identifier !== '') {
-			$xml .= $this->element(name: 'cbc:EndpointID', value: $identifier);
+			$xml .= $this->xml->element(name: 'cbc:EndpointID', value: $identifier);
 		}
 
-		$xml .= '<cac:PartyName>' . $this->element(name: 'cbc:Name', value: $name) . '</cac:PartyName>';
+		$xml .= '<cac:PartyName>' . $this->xml->element(name: 'cbc:Name', value: $name) . '</cac:PartyName>';
 		if ($address !== '') {
 			$xml .= '<cac:PostalAddress>'
-				. $this->element(name: 'cbc:StreetName', value: $address)
-				. '<cac:Country>' . $this->element(name: 'cbc:IdentificationCode', value: $countryCode) . '</cac:Country>'
+				. $this->xml->element(name: 'cbc:StreetName', value: $address)
+				. '<cac:Country>' . $this->xml->element(name: 'cbc:IdentificationCode', value: $countryCode) . '</cac:Country>'
 				. '</cac:PostalAddress>';
 		}
 
 		if ($vatId !== '') {
 			$xml .= '<cac:PartyTaxScheme>'
-				. $this->element(name: 'cbc:CompanyID', value: $vatId)
-				. '<cac:TaxScheme>' . $this->element(name: 'cbc:ID', value: 'VAT') . '</cac:TaxScheme>'
+				. $this->xml->element(name: 'cbc:CompanyID', value: $vatId)
+				. '<cac:TaxScheme>' . $this->xml->element(name: 'cbc:ID', value: 'VAT') . '</cac:TaxScheme>'
 				. '</cac:PartyTaxScheme>';
 		}
 
-		$xml .= '<cac:PartyLegalEntity>' . $this->element(name: 'cbc:RegistrationName', value: $name);
+		$xml .= '<cac:PartyLegalEntity>' . $this->xml->element(name: 'cbc:RegistrationName', value: $name);
 		if ($taxRegId !== '') {
-			$xml .= $this->element(name: 'cbc:CompanyID', value: $taxRegId);
+			$xml .= $this->xml->element(name: 'cbc:CompanyID', value: $taxRegId);
 		}
 
 		$xml .= '</cac:PartyLegalEntity>';
@@ -297,23 +299,23 @@ final class ArInvoiceUblMapper {
 		}
 
 		if ($endpointId !== '') {
-			$xml .= $this->element(name: 'cbc:EndpointID', value: $endpointId);
+			$xml .= $this->xml->element(name: 'cbc:EndpointID', value: $endpointId);
 		}
 
-		$xml .= '<cac:PartyName>' . $this->element(name: 'cbc:Name', value: $customerId) . '</cac:PartyName>';
+		$xml .= '<cac:PartyName>' . $this->xml->element(name: 'cbc:Name', value: $customerId) . '</cac:PartyName>';
 		if ($address !== '') {
-			$xml .= '<cac:PostalAddress>' . $this->element(name: 'cbc:StreetName', value: $address) . '</cac:PostalAddress>';
+			$xml .= '<cac:PostalAddress>' . $this->xml->element(name: 'cbc:StreetName', value: $address) . '</cac:PostalAddress>';
 		}
 
 		if ($vatId !== '') {
 			$xml .= '<cac:PartyTaxScheme>'
-				. $this->element(name: 'cbc:CompanyID', value: $vatId)
-				. '<cac:TaxScheme>' . $this->element(name: 'cbc:ID', value: 'VAT') . '</cac:TaxScheme>'
+				. $this->xml->element(name: 'cbc:CompanyID', value: $vatId)
+				. '<cac:TaxScheme>' . $this->xml->element(name: 'cbc:ID', value: 'VAT') . '</cac:TaxScheme>'
 				. '</cac:PartyTaxScheme>';
 		}
 
 		if ($legalRegId !== '') {
-			$xml .= '<cac:PartyLegalEntity>' . $this->element(name: 'cbc:CompanyID', value: $legalRegId) . '</cac:PartyLegalEntity>';
+			$xml .= '<cac:PartyLegalEntity>' . $this->xml->element(name: 'cbc:CompanyID', value: $legalRegId) . '</cac:PartyLegalEntity>';
 		}
 
 		$xml .= '</cac:Party></cac:AccountingCustomerParty>';
@@ -349,20 +351,20 @@ final class ArInvoiceUblMapper {
 			$xml .= $this->amount(name: 'cbc:TaxableAmount', value: $taxableAmount, currency: $currency);
 			$xml .= $this->amount(name: 'cbc:TaxAmount', value: $taxAmount, currency: $currency);
 			$xml .= '<cac:TaxCategory>';
-			$xml .= $this->element(name: 'cbc:ID', value: $category);
+			$xml .= $this->xml->element(name: 'cbc:ID', value: $category);
 			if ($rate !== null) {
-				$xml .= $this->element(name: 'cbc:Percent', value: $this->number(value: (float)$rate));
+				$xml .= $this->xml->element(name: 'cbc:Percent', value: $this->xml->number(value: (float)$rate));
 			}
 
 			// A reverse-charge group names its exemption reason (EN 16931
 			// BR-IC-10, BR-AE-10; tax-icp-and-reverse-charge REQ-ICR-001).
 			$exemption = (ReverseChargeNotice::CATEGORIES[strtoupper($category)] ?? null);
 			if ($exemption !== null) {
-				$xml .= $this->element(name: 'cbc:TaxExemptionReasonCode', value: $exemption['code']);
-				$xml .= $this->element(name: 'cbc:TaxExemptionReason', value: $exemption['reason']);
+				$xml .= $this->xml->element(name: 'cbc:TaxExemptionReasonCode', value: $exemption['code']);
+				$xml .= $this->xml->element(name: 'cbc:TaxExemptionReason', value: $exemption['reason']);
 			}
 
-			$xml .= '<cac:TaxScheme>' . $this->element(name: 'cbc:ID', value: 'VAT') . '</cac:TaxScheme>';
+			$xml .= '<cac:TaxScheme>' . $this->xml->element(name: 'cbc:ID', value: 'VAT') . '</cac:TaxScheme>';
 			$xml .= '</cac:TaxCategory>';
 			$xml .= '</cac:TaxSubtotal>';
 		}//end foreach
@@ -398,22 +400,22 @@ final class ArInvoiceUblMapper {
 		$vatRate = $line['vatRate'] ?? null;
 
 		$xml = '<cac:InvoiceLine>';
-		$xml .= $this->element(name: 'cbc:ID', value: $lineId);
-		$xml .= '<cbc:InvoicedQuantity unitCode="' . $this->attr(value: $unitCode) . '">'
-			. $this->number(value: $quantity)
+		$xml .= $this->xml->element(name: 'cbc:ID', value: $lineId);
+		$xml .= '<cbc:InvoicedQuantity unitCode="' . $this->xml->attr(value: $unitCode) . '">'
+			. $this->xml->number(value: $quantity)
 			. '</cbc:InvoicedQuantity>';
 		$xml .= $this->amount(name: 'cbc:LineExtensionAmount', value: $netAmount, currency: $currency);
 
 		$xml .= '<cac:Item>';
-		$xml .= $this->element(name: 'cbc:Name', value: $itemName);
+		$xml .= $this->xml->element(name: 'cbc:Name', value: $itemName);
 		$xml .= $this->sellersItemIdentification(line: $line);
 		$xml .= '<cac:ClassifiedTaxCategory>';
-		$xml .= $this->element(name: 'cbc:ID', value: $vatCat);
+		$xml .= $this->xml->element(name: 'cbc:ID', value: $vatCat);
 		if ($vatRate !== null) {
-			$xml .= $this->element(name: 'cbc:Percent', value: $this->number(value: ((float)$vatRate * 100)));
+			$xml .= $this->xml->element(name: 'cbc:Percent', value: $this->xml->number(value: ((float)$vatRate * 100)));
 		}
 
-		$xml .= '<cac:TaxScheme>' . $this->element(name: 'cbc:ID', value: 'VAT') . '</cac:TaxScheme>';
+		$xml .= '<cac:TaxScheme>' . $this->xml->element(name: 'cbc:ID', value: 'VAT') . '</cac:TaxScheme>';
 		$xml .= '</cac:ClassifiedTaxCategory>';
 		$xml .= '</cac:Item>';
 
@@ -439,7 +441,7 @@ final class ArInvoiceUblMapper {
 			return '';
 		}
 
-		return '<cac:SellersItemIdentification>' . $this->element(name: 'cbc:ID', value: $code) . '</cac:SellersItemIdentification>';
+		return '<cac:SellersItemIdentification>' . $this->xml->element(name: 'cbc:ID', value: $code) . '</cac:SellersItemIdentification>';
 	}//end sellersItemIdentification()
 
 	/**
@@ -452,68 +454,6 @@ final class ArInvoiceUblMapper {
 	 * @return string
 	 */
 	private function amount(string $name, float $value, string $currency): string {
-		return '<' . $name . ' currencyID="' . $this->attr(value: $currency) . '">' . $this->money(amount: $value) . '</' . $name . '>';
+		return '<' . $name . ' currencyID="' . $this->xml->attr(value: $currency) . '">' . $this->xml->money(amount: $value) . '</' . $name . '>';
 	}//end amount()
-
-	/**
-	 * Render a single text element with proper XML escaping.
-	 *
-	 * @param string $name Qualified element name (e.g. cbc:ID).
-	 * @param string $value Text content.
-	 *
-	 * @return string
-	 */
-	private function element(string $name, string $value): string {
-		return '<' . $name . '>' . $this->escape(value: $value) . '</' . $name . '>';
-	}//end element()
-
-	/**
-	 * Escape a value for an XML attribute (entities + quotes).
-	 *
-	 * @param string $value Raw value.
-	 *
-	 * @return string
-	 */
-	private function attr(string $value): string {
-		return htmlspecialchars($value, ENT_QUOTES | ENT_XML1, 'UTF-8');
-	}//end attr()
-
-	/**
-	 * Escape a value for an XML text node.
-	 *
-	 * @param string $value Raw value.
-	 *
-	 * @return string
-	 */
-	private function escape(string $value): string {
-		return htmlspecialchars($value, ENT_NOQUOTES | ENT_XML1, 'UTF-8');
-	}//end escape()
-
-	/**
-	 * Render a money amount as a UBL-conform decimal string (2 fraction digits).
-	 *
-	 * @param float $amount Amount in the invoice currency.
-	 *
-	 * @return string
-	 */
-	private function money(float $amount): string {
-		return number_format($amount, 2, '.', '');
-	}//end money()
-
-	/**
-	 * Render a numeric value as a UBL-conform decimal string (up to 4 fraction
-	 * digits, trimmed of trailing zeros).
-	 *
-	 * @param float $value Numeric value.
-	 *
-	 * @return string
-	 */
-	private function number(float $value): string {
-		$formatted = rtrim(rtrim(number_format($value, 4, '.', ''), '0'), '.');
-		if ($formatted === '' || $formatted === '-') {
-			return '0';
-		}
-
-		return $formatted;
-	}//end number()
 }//end class

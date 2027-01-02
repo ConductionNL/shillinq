@@ -62,4 +62,38 @@ final class InventoryCycleCountScenariosTest extends TestCase {
 			self::assertNotContains($field, $schema['required']);
 		}
 	}//end testCountLineVarianceIsCalculatedNotStored()
+
+	/**
+	 * Scenario: Variance fields null until count is entered.
+	 *
+	 * A line created from the stock snapshot carries only what is known at that
+	 * point. The counted and variance fields are optional, nullable and have no
+	 * default, so they stay empty, and the reason flag defaults to false.
+	 *
+	 * @return void
+	 */
+	public function testVarianceFieldsStayEmptyUntilTheCountIsEntered(): void {
+		$line = [
+			'lineId'           => 'CC-2026-05-00001-001',
+			'countId'          => 'CC-2026-05-00001',
+			'sku'              => 'SKU-1',
+			'locationId'       => 'loc-1',
+			'expectedQuantity' => 50,
+			'unitCost'         => 4.5,
+			'expectedValue'    => 225,
+			'administrationId' => 'adm-1',
+		];
+
+		self::assertSame([], RegisterSchema::errors(slug: 'InventoryCycleCountLine', object: $line));
+
+		$schema = RegisterSchema::schema(slug: 'InventoryCycleCountLine');
+		foreach (['countedQuantity', 'countedValue', 'quantityVariance', 'valueVariance'] as $field) {
+			self::assertNotContains($field, $schema['required'], $field . ' is not required');
+			self::assertTrue($schema['properties'][$field]['nullable'], $field . ' is nullable');
+			self::assertArrayNotHasKey('default', $schema['properties'][$field], $field . ' has no default');
+		}
+
+		self::assertNotContains('requiresReason', $schema['required']);
+		self::assertFalse($schema['properties']['requiresReason']['default']);
+	}//end testVarianceFieldsStayEmptyUntilTheCountIsEntered()
 }//end class

@@ -86,7 +86,7 @@ class MatchPaymentPosting {
 	 * @spec openspec/changes/ledger-booking-types/tasks.md#task-8
 	 */
 	public function post(array $match, array $controls): ?string {
-		$side = (self::SIDES[(string) ($match['targetType'] ?? '')] ?? null);
+		$side = (self::SIDES[(string) ($match['matchType'] ?? '')] ?? null);
 		if ($side === null || (string) ($match['paymentJournalEntryId'] ?? '') !== '') {
 			return null;
 		}
@@ -96,7 +96,7 @@ class MatchPaymentPosting {
 		$posting  = new BankPosting(
 			line: $line,
 			bankAccount: $this->matches->bankLedgerAccount(line: $line),
-			controlAccount: (string) $controls[(string) $match['targetType']]
+			controlAccount: (string) $controls[(string) $match['matchType']]
 		);
 		$rows     = $this->bookingFor(line: $line)->paymentRows(posting: $posting, shares: $shares);
 
@@ -153,7 +153,7 @@ class MatchPaymentPosting {
 	 * @return list<array<string,mixed>>
 	 */
 	private function shares(array $line, array $match): array {
-		$side     = self::SIDES[(string) $match['targetType']];
+		$side     = self::SIDES[(string) $match['matchType']];
 		$invoices = $this->invoices(schema: $side['schema'], ids: (array) ($match['targetRefs'] ?? []));
 
 		return (new PaymentShares(field: $side['field']))->overInvoices(lineAmount: (float) ($line['amount'] ?? 0), invoices: $invoices);

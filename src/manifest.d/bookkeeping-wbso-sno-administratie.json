@@ -199,6 +199,9 @@
 						"filedDate": {
 							"from": {
 								"param": "filedFrom"
+							},
+							"to": {
+								"param": "filedTo"
 							}
 						}
 					}

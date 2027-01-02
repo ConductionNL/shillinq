@@ -157,6 +157,8 @@ On inter-warehouse transfer (if `inventory-stock-movement-ledger` is present):
 
 #### Scenario: In-transit stock visibility
 
+@e2e exclude proven in part by tests/Unit/Register/LocationStockAggregationsTest.php::testInTransitStockIsASeparateFigureFromTheRollup (phpunit: the register declares in-transit stock as its own sum, apart from the bin rollup). Not asserted: running the query against stored stock, and the field names the declaration uses against the InventoryStock properties
+
 - **GIVEN** InventoryStock with 50 units in location "IN-TRANSIT-W01-W02"
 - **WHEN** operator queries in-transit inventory
 - **THEN** result MUST show this as "in-transit" separate from received stock in
@@ -300,6 +302,8 @@ all child locations (via hierarchy traversal).
 - **THEN** locationId MUST reference bin location (not zone or warehouse).
 
 #### Scenario: Aggregation query for warehouse-level visibility
+
+@e2e exclude proven in part by tests/Unit/Register/LocationStockAggregationsTest.php::testTheWarehouseRollupSumsTheBinsBelowItPerSku (phpunit: the register declares the rollup as a per-SKU sum over the bins below the location, without in-transit stock). Not asserted: running the aggregation against stored stock, and the field names the declaration uses against the InventoryStock properties
 
 - **GIVEN** InventoryStock records scoped to multiple bins under warehouse "W-01"
 - **WHEN** operator queries stock level for "W-01"

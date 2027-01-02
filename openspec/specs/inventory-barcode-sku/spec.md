@@ -27,6 +27,7 @@ OpenRegister's generic CRUD HTTP surface; shillinq adds a focused barcode
 lookup endpoint for POS/scanning use cases.
 
 #### Scenario: Warehouse manager retrieves barcode list via the OpenRegister API
+@e2e exclude covered by tests/Unit/Scenario/InventoryBarcodeReadPathScenarioTest.php::testTheDemoDataSeedsBarcodesIntoTheShillinqRegister and ::testNoShillinqSideBarcodeListPathExists (phpunit): the demo data seeds barcodes into the shillinq register and nothing in shillinq lists them; the list call itself runs in OpenRegister and is not run
 
 - **GIVEN** shillinq is installed and the `Barcode` register is seeded with demo data
 - **WHEN** an authenticated warehouse manager calls
@@ -315,6 +316,8 @@ the `quantity` and `uomCode` fields in the lookup response.
 - **THEN** the response includes `quantity: 4` and `uomCode: "CA"`
 - **AND** the POS UX displays `"4× CA | [product name]"`
 
+@e2e exclude covered in part by tests/Unit/Controller/BarcodeLookupControllerTest.php::testAScannedCartonAnswersItsQuantityUnitAndProductName (phpunit: scanning the carton GTIN-14 without naming a unit answers quantity 4, uomCode CA and the product name). The POS screen that shows "4× CA | [product name]" is pipelinq's, not shillinq's, so its display is not asserted here
+
 ### REQ-SKU-010: The system SHALL provide manifest navigation for barcode management
 
 Manifest entries MUST be added to `src/manifest.json` to expose the
@@ -354,6 +357,8 @@ initial app installation or when `APP_ENV=development`.
 - **THEN** the 5 example barcode records MUST be created in the `Barcode` register
 - **AND** the product references (SKUs) MUST resolve to existing `InventoryItem` records
 
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryBarcodeSeedScenariosTest.php::testTheRepairStepCreatesTheFiveExampleBarcodes (phpunit: a first run of the seed imports the five example barcodes of the real seed file into the Barcode schema). That the SKUs resolve to InventoryItem records is not asserted: productSku is a deprecated alias of productId on the Barcode schema
+
 #### Scenario: Seed data is idempotent
 
 @e2e exclude covered by tests/Unit/Scenario/InventoryBarcodeSeedScenariosTest.php::testSeedingAgainCreatesNoDuplicateBarcode (phpunit): the real seed file is imported twice into an object store; the second run skips all five barcodes and keeps an edit, and testTheSameBarcodeInAnotherUnitIsNotSkipped pins the (barcode, uomCode) key
@@ -361,6 +366,7 @@ initial app installation or when `APP_ENV=development`.
 - **GIVEN** demo data has been loaded
 - **WHEN** the repair step is executed again
 - **THEN** no duplicate barcodes MUST be created (check by barcode value + UoM)
+- @e2e exclude covered by `tests/Unit/Service/InventorySeedServiceTest.php::testBarcodeMatchKeyIsTheValueAndTheUnitOfMeasure` (phpunit); backend behaviour with no browser surface. The seeder matches an existing record on barcode value and unit of measure, so a second run finds the first run's records
 
 ## Non-Requirements
 

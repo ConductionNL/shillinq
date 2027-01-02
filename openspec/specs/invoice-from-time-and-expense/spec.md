@@ -47,6 +47,8 @@ The `Invoice` register (from `obligation-financial-administration`) MUST be exte
 - **AND** service generates Invoice with billingModel=t_and_m, rateCardId=rate-consulting, timeEntryIds populated
 - **AND** invoice is persisted with status=draft
 
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationBillableRateTest.php::testATimeAndMaterialInvoiceIsSavedAsADraftOfItsPricedHours (phpunit)
+
 #### Scenario: Create Invoice for Fixed-Fee Project
 
 - **GIVEN** a fixed-fee engagement for €50,000
@@ -125,6 +127,8 @@ A new `InvoiceGenerationService.php` MUST provide the following methods:
 - **WHEN** validateInvoice() is called
 - **THEN** validation fails with error "Source ID time-002 is already in posted invoice 2026-001"
 - **AND** draftInvoice() returns error; invoice is not created
+
+@e2e exclude covered in part by tests/Unit/Service/InvoiceGenerationRechargeTest.php::testOnlyTheOverlappingTimeEntryIsNamedInTheRefusal (phpunit: with a posted invoice billing te-0 and te-1, a draft request for te-1 and te-3 is refused with a conflict that names the posted invoice and te-1 but not te-3, and no invoice is saved). The code has no separate validateInvoice() and words the conflict as 'Conflict: source ids already invoiced', not 'Source ID ... is already in posted invoice'
 
 #### Scenario: Post Invoice Creates Obligation
 

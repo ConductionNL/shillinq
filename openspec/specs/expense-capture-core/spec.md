@@ -97,6 +97,8 @@ config.yaml `rules.specs`).
 - **WHEN** a receipt with `amount: -25.00` is saved
 - **THEN** validation MUST fail with a "non-negative amount" error.
 
+@e2e exclude covered by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testAReceiptWithANegativeAmountIsRefused (phpunit)
+
 
 #### Scenario: Photo URI is required before claim submission
 
@@ -137,6 +139,8 @@ Schema.org annotation: `schema:Thing` (per shillinq config.yaml).
 - **GIVEN** the schema
 - **WHEN** a journey with `distance: 0` is saved
 - **THEN** validation MUST fail with a "positive distance required" error.
+
+@e2e exclude covered by tests/Unit/Scenario/ExpenseCaptureClaimScenariosTest.php::testAJourneyWithZeroOrNegativeDistanceIsRefused (phpunit)
 
 
 ### REQ-EC-004: The `PerDiem` schema SHALL capture country, nights, and auto-looked-up daily rate
@@ -245,6 +249,7 @@ anti-pattern list.
 The `approvalState` field tracks the OR workflow's state.
 
 #### Scenario: Below-threshold claim auto-approves
+@e2e exclude partly covered by tests/Unit/Register/ExpenseApprovalThresholdsTest.php::testAClaimOfThreeHundredFiftyEuroAutoApproves and ::testTheAutoApproveBandEndsAtFiveHundredEuro (phpunit): the register declares claims up to and including EUR 500 as `auto-approve` with `approvalState: not-required`; changing the band fails the test. The draft to approved transition itself runs in OpenRegister's approval engine and is not asserted here.
 
 - **GIVEN** an administration policy "claims ≤ €500 auto-approve"
 - **WHEN** an operator submits a €350 claim
@@ -252,6 +257,7 @@ The `approvalState` field tracks the OR workflow's state.
   with `approvalState: not-required`.
 
 #### Scenario: Above-threshold claim requires approver
+@e2e exclude partly covered by tests/Unit/Register/ExpenseApprovalThresholdsTest.php::testAClaimOfFifteenHundredEuroGoesToAManager (phpunit): the register routes a EUR 1,500 claim to the manager role. The draft to submitted transition, `approvalState: pending` and the notification are OpenRegister's approval engine and are not asserted here.
 
 - **GIVEN** an administration policy "claims > €1 000 require a manager approver"
 - **WHEN** an operator submits a €1 500 claim
@@ -383,6 +389,7 @@ Per ADR-022, all configuration is through OR's approval-workflow UI,
 not through app-local tables.
 
 #### Scenario: Escalation chain routes to CFO for high claims
+@e2e exclude partly covered by tests/Unit/Register/ExpenseApprovalThresholdsTest.php::testAClaimOfSixThousandEuroGoesToTheCfoWithDualControl (phpunit): the register routes a EUR 6,000 claim to the cfo role with `dualControl: true`, and EUR 5,000 to the manager. The notifications and the pending state until both approve are OpenRegister's approval engine and are not asserted here.
 
 - **GIVEN** an administration policy:
   - Claims ≤ €500: auto-approve

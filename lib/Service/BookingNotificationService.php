@@ -392,7 +392,8 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	}//end recordReminderSent()
 
 	/**
-	 * All channels failed — record final failure.
+	 * All channels failed — record final failure on the last channel tried, the one value the
+	 * register's channel enum accepts (a joined list such as email/sms would be refused).
 	 *
 	 * @param NotificationDispatch $dispatch The notification to one recipient.
 	 * @param array{retryCount: int, reason: string} $outcome The failed attempts and why the last channel failed.
@@ -400,8 +401,9 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @return void
 	 */
 	private function recordAllChannelsFailed(NotificationDispatch $dispatch, array $outcome): void {
+		$channels = array_values(array: $dispatch->channels());
 		$this->recordAuditTrail(
-			notification: $dispatch->auditRecord(channel: implode(separator: '/', array: $dispatch->channels()), retryCount: $outcome['retryCount']),
+			notification: $dispatch->auditRecord(channel: (string)($channels[(count(value: $channels) - 1)] ?? 'email'), retryCount: $outcome['retryCount']),
 			status: 'failed',
 			reason: $outcome['reason']
 		);

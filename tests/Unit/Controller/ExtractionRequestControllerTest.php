@@ -467,6 +467,35 @@ final class ExtractionRequestControllerTest extends TestCase {
 	}//end testRequestCapturesAndPersistsExtractionId()
 
 	/**
+	 * A first-ever extraction request targets no draft: docudesk answers 201 with an id, the caller gets 202 and
+	 * nothing is written, with no error for the missing draft.
+	 *
+	 * @return void
+	 * @spec openspec/specs/gl-account-suggestion-consume/spec.md#scenario-a-first-ever-extraction-request-no-existing-draft-has-nothing-to-persist-onto
+	 */
+	public function testAFirstEverRequestWithNoDraftIsAcceptedAndPersistsNothing(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, mixed $default = null): mixed {
+				return match ($key) {
+					'documentUri' => 'docudesk://attachments/x/invoice.pdf',
+					'docType' => 'supplier-invoice',
+					default => $default,
+				};
+			}
+		);
+		$this->extractionClient->method('requestExtraction')->willReturn(
+			['success' => true, 'statusCode' => 201, 'error' => null, 'extractionId' => 'ext-777']
+		);
+
+		$response = $this->buildController()->request();
+
+		self::assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		self::assertTrue($response->getData()['accepted']);
+		self::assertArrayNotHasKey('error', $response->getData());
+		self::assertSame([], $this->savedObjects);
+	}//end testAFirstEverRequestWithNoDraftIsAcceptedAndPersistsNothing()
+
+	/**
 	 * Confirm() rejects an unknown/missing schema before touching OR.
 	 *
 	 * @return void
@@ -573,6 +602,42 @@ final class ExtractionRequestControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 
 	}//end testConfirmPostsOverriddenCorrectionWhenExtractionIdKnown()
+
+	/**
+	 * REQ-GAC-005: booking to the SAME account docudesk suggested still
+	 * posts that code back as a correction when the draft carries a known
+	 * docudeskExtractionId.
+	 *
+	 * @spec openspec/specs/gl-account-suggestion-consume/spec.md#scenario-booking-to-the-suggested-account-still-posts-a-correction
+	 *
+	 * @return void
+	 */
+	public function testConfirmPostsCorrectionWhenBookingMatchesTheSuggestion(): void {
+		$this->stubRows['SupplierInvoice'] = [
+			[
+				'id' => 'draft-1',
+				'administrationId' => 'adm-1',
+				'glAccount' => '',
+				'docudeskExtractionId' => 'ext-123',
+				'suggestedGlAccount' => ['code' => '4300', 'label' => 'Kantoorkosten'],
+				'fieldConfidence' => [],
+				'humanCorrected' => [],
+				'extractionStatus' => 'pending-review',
+			],
+		];
+
+		$this->request->method('getParams')->willReturn(['glAccount' => '4300', 'id' => 'draft-1']);
+
+		$this->suggestionClient->expects(self::once())
+			->method('postCorrection')
+			->with('ext-123', '4300', null)
+			->willReturn(['success' => true, 'statusCode' => 200, 'error' => null]);
+
+		$response = $this->buildController()->confirm(id: 'draft-1', schema: 'SupplierInvoice');
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame('4300', $this->savedObjects[0]['object']['glAccount']);
+
+	}//end testConfirmPostsCorrectionWhenBookingMatchesTheSuggestion()
 
 	/**
 	 * REQ-GAC-005: a docudesk-side correction-post failure never blocks or
