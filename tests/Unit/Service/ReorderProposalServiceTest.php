@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter::class)]
 #[UsesClass(\OCA\Shillinq\Service\PurchaseOrderApprovalTiers::class)]
 #[UsesClass(\OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer::class)]
+#[UsesClass(\OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
