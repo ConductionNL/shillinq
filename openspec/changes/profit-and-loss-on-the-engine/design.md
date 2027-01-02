@@ -61,3 +61,33 @@ total.
   difference in the engine or a column the widget computes; that is decided when the screen is built.
 - `StatementPeriods::comparisonRange` steps back by whole months for a month-aligned period, as the
   engine's `compareWithPreviousPeriod` does; the parity test covers a quarter and a year to date.
+
+## The screen's reads (worked out 2 January 2027, not built yet)
+
+Each stat widget on `FinancialStatementProfitLoss` becomes an engine read, as
+OpenRegister's `docs/Features/report-template-json.md` describes it:
+
+```json
+"endpointSource": {
+  "url": "/apps/openregister/api/reports/generate",
+  "method": "POST",
+  "params": {
+    "templateId": "statement-profit-and-loss-statement",
+    "format": "json",
+    "section": "revenue",
+    "from": "@workspace.dateFrom",
+    "to": "@workspace.dateTo"
+  },
+  "responsePath": "groups"
+}
+```
+
+The comparison columns read the same section with `"period": "previous-period"` or `"previous-year"`
+(openregister#21500, closed). A section's total is its group with key `Total`; the result section has
+one group, `Result`.
+
+Open: the template's required parameter `administrationId`. The old endpoint took the active
+administration on the server. No manifest in shillinq has a workspace value for it (only
+`@object.administrationId` on detail pages), so the page cannot pass it yet. Either the workspace
+gets the active administration as a value, or the template takes the reader's active administration
+as a parameter default. That is decided, with the library version it needs, before the screen is built.
