@@ -458,11 +458,13 @@ A Dutch portal MUST read them in Dutch and an English one in English. Identifier
 tones MUST NOT be translated.
 
 #### Scenario: Wilma Brands reads her invoices in English
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheInvoiceCardReadsInTheLanguageOfTheRequest (phpunit: with an English catalogue the card reads "Invoices" and "All invoices" and an issued invoice "Unpaid"); the test picks the language through the l10n factory, so reading `?lang=en` from the request is not asserted
 - GIVEN a portal with locales nl and en
 - WHEN the overview is read with `?lang=en`
 - THEN the invoice card reads "Invoices" and "All invoices", and an unpaid invoice reads "Unpaid"
 
 #### Scenario: The same card in Dutch
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheInvoiceCardReadsInTheLanguageOfTheRequest (phpunit: with the Dutch catalogue the card reads "Facturen" and "Alle facturen" and an issued invoice "Open")
 - GIVEN the same portal
 - WHEN the overview is read in Dutch
 - THEN the card reads "Facturen" and "Alle facturen", and an unpaid invoice reads "Open"
