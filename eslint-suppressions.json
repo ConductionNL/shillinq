@@ -40,11 +40,6 @@
       "count": 4
     }
   },
-  "src/components/goods-receipt-note/GoodsReceiptNoteForm.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 4
-    }
-  },
   "src/components/inventory/BarcodeScanner.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
