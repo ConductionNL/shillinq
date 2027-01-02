@@ -83,9 +83,10 @@ The system SHALL satisfy this requirement: The `SisaReport` schema SHALL declare
 Schema.org annotation: `schema:Report`.
 
 #### Scenario: Schema validator accepts a minimal SiSa report
+@e2e exclude covered by tests/Unit/Register/SisaReportMinimalReportTest.php::testTheMinimalReportPassesValidation (phpunit): the merged SisaReport schema accepts the minimal report, and testABareDateIsNotAReportDate shows a date without a time is refused
 
 - **GIVEN** the schema
-- **WHEN** `{reportNumber:"SISA-2026-ADM001", fiscalYear:2026, administrationId:"adm-1", reportDate:"2026-12-31", currency:"EUR", auditOpinion:"unqualified", complianceStatus:"compliant", lifecycleState:"draft"}` is saved
+- **WHEN** `{reportNumber:"SISA-2026-ADM001", fiscalYear:2026, administrationId:"adm-1", reportDate:"2026-12-31T00:00:00Z", currency:"EUR", auditOpinion:"unqualified", complianceStatus:"compliant", lifecycleState:"draft"}` is saved
 - **THEN** validation MUST pass.
 
 #### Scenario: Audit opinion is calculated from findings
