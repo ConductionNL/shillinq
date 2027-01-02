@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\PurchaseOrder;
 
+use OCA\Shillinq\Service\EInvoice\XmlText;
+
 /**
  * Stateless PO → UBL 2.1 Order document mapper (Peppol BIS Ordering 3.0).
  *
@@ -49,6 +51,16 @@ final class PeppolBisOrderMapper {
 	 * @var string
 	 */
 	private const PROFILE_ID = 'urn:fdc:peppol.eu:poacc:bis:order_only:3';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param XmlText $xml Escapes text and formats numbers.
+	 */
+	public function __construct(
+		private readonly XmlText $xml=new XmlText(),
+	) {
+	}//end __construct()
 
 	/**
 	 * Map a persisted PurchaseOrder into a UBL 2.1 Order XML string.
@@ -88,8 +100,8 @@ final class PeppolBisOrderMapper {
 	 */
 	private function totalAndLines(array $purchaseOrder, string $currency): string {
 		$xml = '<cac:AnticipatedMonetaryTotal>';
-		$xml .= '<cbc:PayableAmount currencyID="' . $this->attr(value: $currency) . '">'
-			. $this->money(amount: (float)($purchaseOrder['totalAmount'] ?? 0))
+		$xml .= '<cbc:PayableAmount currencyID="' . $this->xml->attr(value: $currency) . '">'
+			. $this->xml->money(amount: (float)($purchaseOrder['totalAmount'] ?? 0))
 			. '</cbc:PayableAmount>';
 		$xml .= '</cac:AnticipatedMonetaryTotal>';
 
@@ -119,18 +131,18 @@ final class PeppolBisOrderMapper {
 			. ' xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"'
 			. ' xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">';
 
-		$xml .= $this->element(name: 'cbc:CustomizationID', value: self::CUSTOMIZATION_ID);
-		$xml .= $this->element(name: 'cbc:ProfileID', value: self::PROFILE_ID);
-		$xml .= $this->element(name: 'cbc:ID', value: (string)($purchaseOrder['poNumber'] ?? ''));
-		$xml .= $this->element(name: 'cbc:IssueDate', value: $issueDate);
-		$xml .= $this->element(name: 'cbc:OrderTypeCode', value: '220');
+		$xml .= $this->xml->element(name: 'cbc:CustomizationID', value: self::CUSTOMIZATION_ID);
+		$xml .= $this->xml->element(name: 'cbc:ProfileID', value: self::PROFILE_ID);
+		$xml .= $this->xml->element(name: 'cbc:ID', value: (string)($purchaseOrder['poNumber'] ?? ''));
+		$xml .= $this->xml->element(name: 'cbc:IssueDate', value: $issueDate);
+		$xml .= $this->xml->element(name: 'cbc:OrderTypeCode', value: '220');
 
 		$notes = trim((string)($purchaseOrder['notes'] ?? ''));
 		if ($notes !== '') {
-			$xml .= $this->element(name: 'cbc:Note', value: $notes);
+			$xml .= $this->xml->element(name: 'cbc:Note', value: $notes);
 		}
 
-		return $xml . $this->element(name: 'cbc:DocumentCurrencyCode', value: $currency);
+		return $xml . $this->xml->element(name: 'cbc:DocumentCurrencyCode', value: $currency);
 	}//end header()
 
 	/**
@@ -146,8 +158,8 @@ final class PeppolBisOrderMapper {
 		[$scheme, $identifier] = $this->splitParticipantId(participantId: $participantId);
 
 		return '<' . $tag . '><cac:Party>'
-			. '<cbc:EndpointID schemeID="' . $this->attr(value: $scheme) . '">'
-			. $this->escape(value: $identifier) . '</cbc:EndpointID>'
+			. '<cbc:EndpointID schemeID="' . $this->xml->attr(value: $scheme) . '">'
+			. $this->xml->escape(value: $identifier) . '</cbc:EndpointID>'
 			. '<cac:PartyName><cbc:Name>' . $name . '</cbc:Name></cac:PartyName>'
 			. '</cac:Party></' . $tag . '>';
 	}//end party()
@@ -169,12 +181,12 @@ final class PeppolBisOrderMapper {
 
 		$xml = '<cac:Contract>';
 		if ($costCenter !== '') {
-			$xml .= $this->element(name: 'cbc:ID', value: $costCenter);
+			$xml .= $this->xml->element(name: 'cbc:ID', value: $costCenter);
 		}
 
 		if ($projectCode !== '') {
 			$xml .= '<cac:ContractDocumentReference>'
-				. $this->element(name: 'cbc:ID', value: $projectCode)
+				. $this->xml->element(name: 'cbc:ID', value: $projectCode)
 				. '</cac:ContractDocumentReference>';
 		}
 
@@ -198,23 +210,23 @@ final class PeppolBisOrderMapper {
 
 		$xml = '<cac:OrderLine>';
 		$xml .= '<cac:LineItem>';
-		$xml .= $this->element(name: 'cbc:ID', value: (string)$lineNumber);
-		$xml .= '<cbc:Quantity unitCode="EA">' . $this->number(value: $quantity) . '</cbc:Quantity>';
-		$xml .= '<cbc:LineExtensionAmount currencyID="' . $this->attr(value: $currency) . '">'
-			. $this->money(amount: $lineTotal)
+		$xml .= $this->xml->element(name: 'cbc:ID', value: (string)$lineNumber);
+		$xml .= '<cbc:Quantity unitCode="EA">' . $this->xml->number(value: $quantity) . '</cbc:Quantity>';
+		$xml .= '<cbc:LineExtensionAmount currencyID="' . $this->xml->attr(value: $currency) . '">'
+			. $this->xml->money(amount: $lineTotal)
 			. '</cbc:LineExtensionAmount>';
 
 		$xml .= '<cac:Price>';
-		$xml .= '<cbc:PriceAmount currencyID="' . $this->attr(value: $currency) . '">'
-			. $this->money(amount: $unitPrice)
+		$xml .= '<cbc:PriceAmount currencyID="' . $this->xml->attr(value: $currency) . '">'
+			. $this->xml->money(amount: $unitPrice)
 			. '</cbc:PriceAmount>';
 		$xml .= '</cac:Price>';
 
 		$xml .= '<cac:Item>';
 		$xml .= '<cac:SellersItemIdentification>'
-			. $this->element(name: 'cbc:ID', value: $productCode)
+			. $this->xml->element(name: 'cbc:ID', value: $productCode)
 			. '</cac:SellersItemIdentification>';
-		$xml .= $this->element(name: 'cbc:Name', value: $productCode);
+		$xml .= $this->xml->element(name: 'cbc:Name', value: $productCode);
 		$xml .= '</cac:Item>';
 
 		$xml .= '</cac:LineItem>';
@@ -251,66 +263,4 @@ final class PeppolBisOrderMapper {
 
 		return [$scheme, $id];
 	}//end splitParticipantId()
-
-	/**
-	 * Render a single text element with proper XML escaping.
-	 *
-	 * @param string $name Qualified element name (e.g. cbc:ID).
-	 * @param string $value Text content.
-	 *
-	 * @return string
-	 */
-	private function element(string $name, string $value): string {
-		return '<' . $name . '>' . $this->escape(value: $value) . '</' . $name . '>';
-	}//end element()
-
-	/**
-	 * Escape a value for an XML attribute (entities + quotes).
-	 *
-	 * @param string $value Raw value.
-	 *
-	 * @return string
-	 */
-	private function attr(string $value): string {
-		return htmlspecialchars($value, ENT_QUOTES | ENT_XML1, 'UTF-8');
-	}//end attr()
-
-	/**
-	 * Escape a value for an XML text node.
-	 *
-	 * @param string $value Raw value.
-	 *
-	 * @return string
-	 */
-	private function escape(string $value): string {
-		return htmlspecialchars($value, ENT_NOQUOTES | ENT_XML1, 'UTF-8');
-	}//end escape()
-
-	/**
-	 * Render a money amount as a UBL-conform decimal string (2 fraction digits).
-	 *
-	 * @param float $amount Amount in euro.
-	 *
-	 * @return string
-	 */
-	private function money(float $amount): string {
-		return number_format($amount, 2, '.', '');
-	}//end money()
-
-	/**
-	 * Render a numeric value as a UBL-conform decimal string (up to 4 fraction
-	 * digits, trimmed of trailing zeros except the integer marker).
-	 *
-	 * @param float $value Numeric value.
-	 *
-	 * @return string
-	 */
-	private function number(float $value): string {
-		$formatted = rtrim(rtrim(number_format($value, 4, '.', ''), '0'), '.');
-		if ($formatted === '' || $formatted === '-') {
-			return '0';
-		}
-
-		return $formatted;
-	}//end number()
 }//end class

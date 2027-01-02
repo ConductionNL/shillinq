@@ -1,0 +1,55 @@
+{
+  "invoiceNumber": "2026-0042",
+  "customerId": "DEB-0001",
+  "buyerName": "Stadtwerke Köln GmbH",
+  "invoiceDate": "2026-06-10",
+  "dueDate": "2026-07-10",
+  "netAmount": 1000.0,
+  "vatAmount": 210.0,
+  "grossAmount": 1210.0,
+  "currency": "EUR",
+  "lifecycleState": "issued",
+  "sellerName": "Shillinq Consultancy B.V.",
+  "sellerIdentifier": "NL809876543B01",
+  "sellerVatId": "NL809876543B01",
+  "sellerTaxRegId": "12340099",
+  "sellerAddress": "Hoofdstraat 1, 1000 AA Amsterdam",
+  "sellerCountryCode": "NL",
+  "buyerVatId": "DE123456789",
+  "buyerLegalRegId": "HRB 12345",
+  "buyerAddress": "Parkgürtel 24, 50823 Köln",
+  "buyerPeppolParticipantId": "9930:DE123456789",
+  "customerReference": "PO-7781",
+  "paymentTerms": "net 30",
+  "vatBreakdown": [
+    {
+      "category": "S",
+      "taxableAmount": 1000.0,
+      "taxAmount": 210.0,
+      "rate": 21
+    }
+  ],
+  "invoiceLines": [
+    {
+      "lineId": "1",
+      "quantity": 2.0,
+      "unitCode": "HUR",
+      "netAmount": 600.0,
+      "itemName": "Consultancy hours",
+      "netPrice": 300.0,
+      "vatCategory": "S",
+      "vatRate": 0.21,
+      "sellersItemId": "CONS-H"
+    },
+    {
+      "lineId": "2",
+      "quantity": 1.0,
+      "unitCode": "C62",
+      "netAmount": 400.0,
+      "itemName": "Travel expenses",
+      "netPrice": 400.0,
+      "vatCategory": "S",
+      "vatRate": 0.21
+    }
+  ]
+}
