@@ -109,7 +109,6 @@ class FinancialDashboardTemplateFigures {
 	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
 	 */
 	public function pointInTime(array $dashboard, array $receivables, array $payables, array $invoices = []): array {
-		$cash = self::groups(section: (self::sections(render: $dashboard)['cashPosition'] ?? []));
 		$transactions = self::openItems(render: $payables);
 		$approved = self::openItems(render: $invoices);
 
@@ -119,9 +118,24 @@ class FinancialDashboardTemplateFigures {
 				'count'  => ($transactions['count'] + $approved['count']),
 				'amount' => round(($transactions['amount'] + ($approved['amount'] / 100)), 2),
 			],
-			'cashPosition'  => round((($cash['debit'] ?? 0.0) - ($cash['credit'] ?? 0.0)), 2),
+			'cashPosition'  => $this->cashPosition(render: $dashboard),
 		];
 	}//end pointInTime()
+
+	/**
+	 * The all-time cash position of a dashboard render: its cashPosition section's debit minus credit.
+	 *
+	 * @param array<string, mixed> $render A render of a financial dashboard template.
+	 *
+	 * @return float
+	 *
+	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function cashPosition(array $render): float {
+		$cash = self::groups(section: (self::sections(render: $render)['cashPosition'] ?? []));
+
+		return round((($cash['debit'] ?? 0.0) - ($cash['credit'] ?? 0.0)), 2);
+	}//end cashPosition()
 
 	/**
 	 * The receivables figure of the dashboard widgets, from a render of the

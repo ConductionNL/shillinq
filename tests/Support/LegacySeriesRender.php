@@ -133,6 +133,30 @@ final class LegacySeriesRender extends FinancialDashboardTemplateRender {
 	}//end widgetSeries()
 
 	/**
+	 * One administration's cash position as the old calculator computed it, over this render's ledger rows of that administration.
+	 *
+	 * @param string            $administrationId The administration.
+	 * @param DateTimeImmutable $now              The reference date.
+	 *
+	 * @return float
+	 */
+	public function widgetCashPosition(string $administrationId, DateTimeImmutable $now): float {
+		if ($this->unavailable === true) {
+			throw new \RuntimeException('OpenRegister is not available to render the financial dashboard');
+		}
+
+		$own = static fn (array $rows): array => array_values(
+			array_filter($rows, static fn (array $row): bool => (string)($row['administrationId'] ?? '') === $administrationId)
+		);
+		$kpis = (new FinancialSeriesCalculator())->computeKpis(
+			data: ['accounts' => $own($this->accounts), 'transactions' => $own($this->transactions), 'lines' => $own($this->lines)],
+			now: $now
+		);
+
+		return $kpis['cashPosition'];
+	}//end widgetCashPosition()
+
+	/**
 	 * The monthly series for the given months.
 	 *
 	 * @param list<string> $months The months, `YYYY-MM`.

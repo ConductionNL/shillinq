@@ -202,6 +202,28 @@ class FinancialDashboardTemplateRender {
 	}//end widgetSeries()
 
 	/**
+	 * One administration's all-time cash position, from the cashPosition section of its ledger template.
+	 *
+	 * @param string            $administrationId The administration.
+	 * @param DateTimeImmutable $now              The reference date.
+	 *
+	 * @return float
+	 *
+	 * @throws RuntimeException When OpenRegister, the engine or the template is not installed.
+	 *
+	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function widgetCashPosition(string $administrationId, DateTimeImmutable $now): float {
+		$period   = new ReportPeriod(from: $now->format('Y-m-01'), to: $now->format('Y-m-t'));
+		$template = $this->bound(
+			template: $this->installed(slug: self::WIDGET_DASHBOARD),
+			values: ['administrationId' => $administrationId]
+		);
+
+		return $this->figures->cashPosition(render: $this->rendered(template: $template, period: $period));
+	}//end widgetCashPosition()
+
+	/**
 	 * One administration's open and overdue receivables, rendered over the
 	 * current month; overdue is judged against the render date.
 	 *

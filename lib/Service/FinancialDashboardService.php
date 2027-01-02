@@ -475,7 +475,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		return [
 			'revenue' => $revenue,
 			'receivables' => $this->receivablesFigure(administrationId: $administrationId, now: $now),
-			'cashPosition' => $this->calculator->computeKpis(data: $data, now: $now)['cashPosition'],
+			'cashPosition' => $this->widgetCashPosition(administrationId: $administrationId, now: $now),
 			'resultByMonth' => $resultByMonth,
 			'topCustomers' => $this->topCustomers(data: $data, year: $now->format('Y')),
 		];
@@ -538,6 +538,25 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 
 		return ['months' => $months, 'revenue' => $zeros, 'margin' => $zeros];
 	}//end widgetSeries()
+
+	/**
+	 * One administration's cash position from the engine; zero with an error
+	 * log when it cannot render, so the widget degrades.
+	 *
+	 * @param string            $administrationId The administration.
+	 * @param DateTimeImmutable $now              The reference date.
+	 *
+	 * @return float
+	 */
+	private function widgetCashPosition(string $administrationId, DateTimeImmutable $now): float {
+		try {
+			return $this->templateRender->widgetCashPosition(administrationId: $administrationId, now: $now);
+		} catch (Throwable $exception) {
+			$this->logger->error('The financial widget cash position could not be rendered', ['exception' => $exception]);
+		}
+
+		return 0.0;
+	}//end widgetCashPosition()
 
 	/**
 	 * Open and overdue receivables of one administration, counted and summed

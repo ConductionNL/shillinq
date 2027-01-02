@@ -275,4 +275,17 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 		self::assertSame(['2026-03', '2026-04'], $series['months']);
 		self::assertSame([0.0, 360.0], $series['revenue']);
 	}//end testWidgetSeriesBindsTheAdministrationAndRendersEachMonth()
+
+	/**
+	 * The widget cash position binds the administration and reads the all-time cash section.
+	 *
+	 * @return void
+	 */
+	public function testWidgetCashPositionBindsTheAdministration(): void {
+		$cash = $this->render([['slug' => 'financial-widget-dashboard']])->widgetCashPosition('adm-1', new DateTimeImmutable('2026-04-17'));
+
+		self::assertSame([['administrationId' => 'adm-1']], $this->bound);
+		self::assertSame(['2026-04-01..2026-04-30'], $this->periods);
+		self::assertSame(774.5, $cash);
+	}//end testWidgetCashPositionBindsTheAdministration()
 }//end class
