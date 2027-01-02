@@ -149,6 +149,56 @@ final class EngineTemplateReportTest extends TestCase {
 	}//end testItRendersTheTemplateWithTheAdministrationAndPeriod()
 
 	/**
+	 * A template that declares `from` and `to` also gets the period's first and last day.
+	 *
+	 * @return void
+	 */
+	public function testADateRangeTemplateGetsThePeriodsDays(): void {
+		$row    = ['@self' => ['id' => 'uuid-cf'], 'parameters' => [['name' => 'administrationId'], ['name' => 'from'], ['name' => 'to']]];
+		$report = new EngineTemplateReport('cash-flow-statement', 'statement-cash-flow-statement', $this->container([$row]));
+
+		$report->generate(['administrationId' => 'adm-1', 'period' => '2026-Q3'], 'csv');
+
+		$expected = ['administrationId' => 'adm-1', 'periodId' => '2026-Q3', 'from' => '2026-07-01', 'to' => '2026-09-30'];
+		self::assertSame($expected, $this->runs[0]['parameters']);
+
+	}//end testADateRangeTemplateGetsThePeriodsDays()
+
+	/**
+	 * A date-range template refuses a period it cannot turn into days, before anything renders.
+	 *
+	 * @return void
+	 */
+	public function testADateRangeTemplateRefusesAPeriodWithoutDays(): void {
+		$row    = ['@self' => ['id' => 'uuid-cf'], 'parameters' => [['name' => 'from'], ['name' => 'to']]];
+		$report = new EngineTemplateReport('cash-flow-statement', 'statement-cash-flow-statement', $this->container([$row]));
+
+		try {
+			$report->generate(['administrationId' => 'adm-1', 'period' => 'last-week'], 'csv');
+			self::fail('a period without days must be refused');
+		} catch (RuntimeException $e) {
+			self::assertStringContainsString('statement-cash-flow-statement', $e->getMessage());
+		}
+
+		self::assertSame([], $this->runs);
+
+	}//end testADateRangeTemplateRefusesAPeriodWithoutDays()
+
+	/**
+	 * A year, a quarter and a month turn into their first and last day; anything else into null.
+	 *
+	 * @return void
+	 */
+	public function testThePeriodWindow(): void {
+		self::assertSame(['from' => '2026-01-01', 'to' => '2026-12-31'], EngineTemplateReport::periodWindow(period: '2026'));
+		self::assertSame(['from' => '2026-10-01', 'to' => '2026-12-31'], EngineTemplateReport::periodWindow(period: '2026-Q4'));
+		self::assertSame(['from' => '2028-02-01', 'to' => '2028-02-29'], EngineTemplateReport::periodWindow(period: '2028-02'));
+		self::assertNull(EngineTemplateReport::periodWindow(period: '2026-13'));
+		self::assertNull(EngineTemplateReport::periodWindow(period: ''));
+
+	}//end testThePeriodWindow()
+
+	/**
 	 * Without the renderer or without the installed template a render fails with a reason.
 	 *
 	 * @return void

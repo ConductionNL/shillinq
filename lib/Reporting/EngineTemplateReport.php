@@ -151,50 +151,122 @@ final class EngineTemplateReport implements ReportGeneratorInterface {
 
 	/**
 	 * The renderer's options: the template, the format, and the administration
-	 * and period as parameters. The template has no date window, so the
-	 * relative period narrows nothing.
+	 * and period as parameters. A template that declares `from` and `to`
+	 * parameters also gets the period's first and last day, so a date-range
+	 * template renders from the same catalogue request. The engine's relative
+	 * period narrows nothing: the templates have no date window of their own.
 	 *
 	 * @param array<string, mixed> $context The request.
 	 * @param string               $format  The format.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the template needs dates and the period names none.
 	 */
 	private function runOptions(array $context, string $format): array {
+		$template   = $this->templateRow();
+		$period     = (string)($context['period'] ?? '');
+		$parameters = [
+			'administrationId' => (string)($context['administrationId'] ?? ''),
+			'periodId' => $period,
+		];
+		$declared = $template['parameters'];
+		if (in_array('from', $declared, true) === true && in_array('to', $declared, true) === true) {
+			$window = self::periodWindow(period: $period);
+			if ($window === null) {
+				$reason = 'The report template %s needs a period of a year, quarter or month, such as 2026, 2026-Q3 or 2026-07.';
+				throw new RuntimeException(sprintf($reason, $this->template));
+			}
+
+			$parameters += $window;
+		}
+
 		return [
-			'templateId' => $this->templateId(),
+			'templateId' => $template['id'],
 			'period' => 'previous-month',
 			'format' => $format,
-			'parameters' => [
-				'administrationId' => (string)($context['administrationId'] ?? ''),
-				'periodId' => (string)($context['period'] ?? ''),
-			],
+			'parameters' => $parameters,
 		];
 
 	}//end runOptions()
 
 	/**
-	 * The installed template's id.
+	 * The first and last day of a report period (2026, 2026-Q3 or 2026-07).
 	 *
-	 * @return string
+	 * @param string $period The report period.
+	 *
+	 * @return array{from: string, to: string}|null Null when it is none of the three.
+	 *
+	 * @spec openspec/changes/cash-flow-statement-template/specs/bookkeeping-financial-statements/spec.md#requirement-the-cash-flow-statement-is-a-report-template-on-the-engine-req-rcf-005
+	 */
+	public static function periodWindow(string $period): ?array {
+		$period = trim($period);
+		$months = null;
+		if (preg_match('/^(\d{4})-Q([1-4])$/', $period, $match) === 1) {
+			$months = [(int)$match[1], ((int)$match[2] * 3) - 2, 3];
+		} else if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $period, $match) === 1) {
+			$months = [(int)$match[1], (int)$match[2], 1];
+		} else if (preg_match('/^\d{4}$/', $period) === 1) {
+			$months = [(int)$period, 1, 12];
+		}
+
+		if ($months === null) {
+			return null;
+		}
+
+		$first = new \DateTimeImmutable(sprintf('%04d-%02d-01', $months[0], $months[1]), new \DateTimeZone('UTC'));
+		$last  = $first->modify('+' . $months[2] . ' months')->modify('-1 day');
+
+		return ['from' => $first->format('Y-m-d'), 'to' => $last->format('Y-m-d')];
+
+	}//end periodWindow()
+
+	/**
+	 * The installed template's id and the names of the parameters it declares.
+	 *
+	 * @return array{id: string, parameters: array<int, string>}
 	 *
 	 * @throws RuntimeException When the template is not installed.
 	 */
-	private function templateId(): string {
+	private function templateRow(): array {
 		$rows = $this->container->get(self::OBJECTS)
 			->setRegister(self::TEMPLATE_REGISTER)
 			->setSchema(self::TEMPLATE_REGISTER)
 			->findAll(['limit' => 1, 'filters' => ['slug' => $this->template]]);
 
 		foreach ((array)$rows as $row) {
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = (array)$row->jsonSerialize();
+			}
+
 			$id = self::rowId(row: $row);
 			if ($id !== '') {
-				return $id;
+				return ['id' => $id, 'parameters' => self::parameterNames(row: (array)$row)];
 			}
 		}
 
 		throw new RuntimeException(sprintf('The report template %s is not installed.', $this->template));
 
-	}//end templateId()
+	}//end templateRow()
+
+	/**
+	 * The names of the parameters a template object declares.
+	 *
+	 * @param array<string, mixed> $row The template object.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function parameterNames(array $row): array {
+		$names = [];
+		foreach ((array)($row['parameters'] ?? []) as $parameter) {
+			if (is_array($parameter) === true && is_string($parameter['name'] ?? null) === true) {
+				$names[] = $parameter['name'];
+			}
+		}
+
+		return $names;
+
+	}//end parameterNames()
 
 	/**
 	 * A found object's id, whether it came back as an array or an entity.
