@@ -212,6 +212,7 @@ final class WbsoDocumentApiControllerTest extends TestCase {
 			['documentNumber' => 'OLD', 'filedAt' => '2026-01-01T08:00:00'],
 			['documentNumber' => 'ON', 'filedAt' => '2026-12-10T17:00:00'],
 			['documentNumber' => 'NEW', 'filedAt' => '2026-12-11T00:00:00'],
+			['documentNumber' => 'UNDATED'],
 		]);
 
 		$data = $this->controller->index()->getData();

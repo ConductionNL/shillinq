@@ -97,7 +97,7 @@ class WbsoDocumentApiController extends Controller {
 			return $rows;
 		}
 
-		return $this->listing(rows: $this->filedSince(rows: $this->withStatus(rows: $rows)));
+		return $this->listing(rows: $this->filedWithinRange(rows: $this->withStatus(rows: $rows)));
 
 	}//end index()
 
@@ -264,7 +264,7 @@ class WbsoDocumentApiController extends Controller {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
-	private function filedSince(array $rows): array {
+	private function filedWithinRange(array $rows): array {
 		$filedFrom = (string)$this->request->getParam('filedFrom', '');
 		$filedTo   = (string)$this->request->getParam('filedTo', '');
 		if ($filedFrom === '' && $filedTo === '') {
@@ -274,23 +274,27 @@ class WbsoDocumentApiController extends Controller {
 		return array_values(
 			array_filter(
 				$rows,
-				static fn (array $row): bool => self::filedWithin(row: $row, from: $filedFrom, to: $filedTo)
+				static fn (array $row): bool => self::filedWithin(row: $row, range: [$filedFrom, $filedTo])
 			)
 		);
 
-	}//end filedSince()
+	}//end filedWithinRange()
 
 	/**
-	 * Whether a document was filed (or dated) within the bounds, by date; an empty bound does not narrow.
+	 * Whether a document was filed (or dated) within the range, by date. An empty bound does not narrow;
+	 * a document with no date is in no range that has a bound.
 	 *
-	 * @param array<string,mixed> $row  The document.
-	 * @param string              $from The first day, or ''.
-	 * @param string              $to   The last day, or ''.
+	 * @param array<string,mixed> $row   The document.
+	 * @param array{0:string,1:string} $range The first and the last day, each '' when not given.
 	 *
 	 * @return bool
 	 */
-	private static function filedWithin(array $row, string $from, string $to): bool {
-		$filed = substr((string)($row['filedAt'] ?? $row['documentDate'] ?? ''), 0, 10);
+	private static function filedWithin(array $row, array $range): bool {
+		[$from, $to] = $range;
+		$filed       = substr((string)($row['filedAt'] ?? $row['documentDate'] ?? ''), 0, 10);
+		if ($filed === '') {
+			return ($from === '' && $to === '');
+		}
 
 		return ($from === '' || $filed >= $from) && ($to === '' || $filed <= $to);
 
