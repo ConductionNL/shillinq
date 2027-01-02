@@ -1,0 +1,71 @@
+{
+ "$comment": "openspec/changes/iv3-statement-report-template (shillinq#4289). The Iv3 statement as a seed object of OpenRegister's report-templates schema, so the report engine computes, exports and schedules it with the reader's rights. Expenses are the debit side and revenue the credit side of the GLLine amounts per task field, for one administration and one period, without elimination lines. dateField none: a GLLine has no date of its own, so periodId alone selects the lines. A line without its own taskField falls back to its account's task field through the accountRef relation path.",
+ "components": {
+  "objects": [
+   {
+    "@self": {
+     "register": "report-templates",
+     "schema": "report-templates",
+     "slug": "statement-iv3-statement"
+    },
+    "name": "Iv3 statement",
+    "slug": "statement-iv3-statement",
+    "app": "shillinq",
+    "description": "Expenses and revenue per task field of one administration in one period, as the Iv3 information delivery counts them. Elimination lines of a consolidation are left out. Counted with the rights of whoever renders the report.",
+    "parameters": [
+     {
+      "name": "administrationId",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "periodId",
+      "type": "string",
+      "required": true
+     }
+    ],
+    "dataSource": {
+     "register": "shillinq",
+     "schema": "GLLine",
+     "filters": {
+      "administrationId": {
+       "$param": "administrationId"
+      },
+      "periodId": {
+       "$param": "periodId"
+      },
+      "eliminationFlag": false
+     }
+    },
+    "dateField": "none",
+    "sections": [
+     {
+      "key": "taskFields",
+      "title": "Expenses and revenue per task field",
+      "type": "grouped",
+      "groupBy": "taskField",
+      "columnBy": "side",
+      "metric": "sum",
+      "field": "amount"
+     },
+     {
+      "key": "taskFieldsByAccount",
+      "title": "Per task field of the account",
+      "type": "grouped",
+      "groupBy": "accountRef.taskField",
+      "columnBy": "side",
+      "metric": "sum",
+      "field": "amount"
+     }
+    ],
+    "formats": [
+     "csv",
+     "xlsx",
+     "ods",
+     "html",
+     "pdf"
+    ]
+   }
+  ]
+ }
+}
