@@ -15,7 +15,6 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { reportViews } from '../../src/components/reporting/reportViews.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (path) => readFileSync(resolve(root, path), 'utf8')
@@ -28,7 +27,14 @@ describe('one VAT return page (#1717)', () => {
 	})
 
 	it('has no reporting card that opens BtwAangiften', () => {
-		expect(reportViews.map((view) => view.id)).not.toContain('BtwAangiften')
+		const fragment = JSON.parse(read('src/manifest.d/reporting-compliance.json'))
+		const page = fragment.pages.find(
+			(one) => one.id === 'ReportingComplianceOverview',
+		)
+		const cards = page.config.cards
+		expect(cards.length).toBeGreaterThan(0)
+		expect(cards.map((card) => card.id)).not.toContain('BtwAangiften')
+		expect(cards.map((card) => card.route)).not.toContain('BtwAangiften')
 	})
 
 	it('has no Taxes card that opens BtwAangiften, and keeps the VATReturns card', () => {

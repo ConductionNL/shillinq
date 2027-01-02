@@ -1,12 +1,7 @@
 <?php
 
 /**
- * Minimal stub of ReportTemplateGenerator for static analysis, mirroring the signatures on openregister main
- * (lib/Search/Service/Reporting/ReportTemplateGenerator.php). Not loaded at runtime.
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * Minimal unit-test stub of an OpenRegister report class; the real one runs inside a deployed Nextcloud.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -16,13 +11,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+/**
+ * Stub: the generator; tests subclass it to answer a fixed document.
+ */
 class ReportTemplateGenerator {
 	/**
-	 * @param array<string, mixed> $template
+	 * @param array<string,mixed> $template The template.
+	 * @param ReportPeriod        $period   The period.
+	 * @param string              $format   The format.
 	 *
-	 * @return array{mime: string, filename: string, bytes: string}
+	 * @return array{mime:string,filename:string,bytes:string}
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
-		return ["mime" => "", "filename" => "", "bytes" => ""];
-	}
-}
+		return ["mime" => "application/json", "filename" => "report.json", "bytes" => "{}"];
+	}//end generate()
+}//end class

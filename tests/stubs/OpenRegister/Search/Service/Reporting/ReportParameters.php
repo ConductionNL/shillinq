@@ -1,12 +1,7 @@
 <?php
 
 /**
- * Minimal stub of ReportParameters for static analysis, mirroring the signatures on openregister main
- * (lib/Search/Service/Reporting/ReportParameters.php). Not loaded at runtime.
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * Minimal unit-test stub of an OpenRegister report class; the real one runs inside a deployed Nextcloud.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -16,17 +11,37 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-final class ReportParameters {
+/**
+ * Stub: swaps every {"$param": name} marker in the sections for the supplied value.
+ */
+class ReportParameters {
 	/**
-	 * @param array<string, mixed> $template
-	 * @param array<string, mixed> $values
+	 * @param array<string,mixed> $template The template.
+	 * @param array<string,mixed> $values   The values.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string,mixed>
 	 */
 	public function bind(array $template, array $values): array {
-		// Records the bound values so a test can see what a caller bound.
-		$template['boundValues'] = $values;
+		$template["sections"] = $this->swap(node: $template["sections"], values: $values);
 
 		return $template;
-	}
-}
+	}//end bind()
+
+	/**
+	 * @param mixed               $node   A node.
+	 * @param array<string,mixed> $values The values.
+	 *
+	 * @return mixed
+	 */
+	private function swap(mixed $node, array $values): mixed {
+		if (is_array($node) === false) {
+			return $node;
+		}
+
+		if (isset($node["\$param"]) === true) {
+			return $values[$node["\$param"]];
+		}
+
+		return array_map(fn (mixed $child): mixed => $this->swap(node: $child, values: $values), $node);
+	}//end swap()
+}//end class
