@@ -38,7 +38,7 @@ use Throwable;
  * Saves the order a client administrator placed in the portal.
  *
  * The caller has verified the portal assertion. The client is found by the
- * assertion's client id as a CustomerMaster `externalReference`, the lines are
+ * assertion's `clientId` claim as a CustomerMaster `externalReference`, the lines are
  * priced from shillinq's own catalogue, and one SalesOrder is saved in state
  * `requested` for a person to confirm or decline.
  *
@@ -55,6 +55,12 @@ class PortalSalesOrderService {
 	public const DOWNSTREAM_ERROR = 'downstream_error';
 
 	private const MAX_PURCHASE_NUMBER = 100;
+
+	/**
+	 * The claim that carries the client's pipelinq id: portaliq puts the value of the
+	 * action's `scopeClaim` (`pipelinq.clientId`) in the assertion under its bare name.
+	 */
+	private const CLIENT_ID_CLAIM = 'clientId';
 
 	/**
 	 * Constructor.
@@ -89,7 +95,7 @@ class PortalSalesOrderService {
 	 * @spec openspec/changes/portal-sales-order/specs/portal-sales-order/spec.md#requirement-a-client-administrators-portal-order-is-stored-as-a-requested-sales-order-req-pso-001
 	 */
 	public function place(array $claims, array $lines, string $purchaseNumber, string $term=PortalOrderPricing::TERM_MONTHLY): array {
-		$clientId = trim((string)($claims['organisation'] ?? ''));
+		$clientId = trim((string)($claims[self::CLIENT_ID_CLAIM] ?? ''));
 		if ((string)($claims['audience'] ?? '') !== 'client' || $clientId === '') {
 			return ['status' => self::FORBIDDEN];
 		}

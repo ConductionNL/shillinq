@@ -46,7 +46,7 @@ final class PortalSalesOrderServiceTest extends TestCase {
 
 	private const STORAGE = 'b6f1c2d0-0000-4000-8000-000000000001';
 
-	private const CLAIMS = ['audience' => 'client', 'organisation' => 'pipelinq-client-noorderwaard', 'sub' => 'sanne'];
+	private const CLAIMS = ['audience' => 'client', 'organisation' => 'org-portal', 'clientId' => 'pipelinq-client-noorderwaard', 'sub' => 'sanne'];
 
 	/**
 	 * The object service double.
@@ -169,8 +169,8 @@ final class PortalSalesOrderServiceTest extends TestCase {
 		$this->customers = $customers;
 
 		$service = $this->service();
-		$otherAudience = $service->place(claims: ['audience' => 'customer', 'organisation' => 'x'], lines: [], purchaseNumber: '');
-		$noClientId    = $service->place(claims: ['audience' => 'client', 'organisation' => ' '], lines: [], purchaseNumber: '');
+		$otherAudience = $service->place(claims: ['audience' => 'customer', 'clientId' => 'x'], lines: [], purchaseNumber: '');
+		$noClientId    = $service->place(claims: ['audience' => 'client', 'organisation' => 'org-portal', 'clientId' => ' '], lines: [], purchaseNumber: '');
 		$this->assertSame(expected: PortalSalesOrderService::FORBIDDEN, actual: $otherAudience['status']);
 		$this->assertSame(expected: PortalSalesOrderService::FORBIDDEN, actual: $noClientId['status']);
 	}//end testAnotherAudienceIsForbidden()

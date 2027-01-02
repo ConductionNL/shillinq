@@ -38,7 +38,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Shillinq\Controller\PortalSalesOrderController::class)]
 final class PortalSalesOrderControllerTest extends TestCase {
 
-	private const CLIENT = ['audience' => 'client', 'organisation' => 'noorderwaard'];
+	private const CLIENT = ['audience' => 'client', 'clientId' => 'noorderwaard'];
 
 	/**
 	 * The service double.
