@@ -97,7 +97,9 @@ Waterschapsbelastingen consist of three distinct heffingen:
 `watersysteemheffing`, `zuiveringsheffing`, and
 `verontreinigingsheffing`. Each MUST be expressible as a posting
 type via a `WaterBoardLevyPosting` register with fields:
-`heffingType` (enum), `aanslagJaar` (integer),
+`levyType` (enum: `waterSystemLevy`, `purificationLevy`,
+`pollutionLevy`; stored values are English, the Dutch names above
+are their labels), `aanslagJaar` (integer),
 `tariefGrondslag` (string — the canonical grondslag e.g.
 "vervuilingseenheden"), `tarief` (number ≥ 0), `aanslagBedrag`
 (number ≥ 0), `journalEntryId` (FK to the materialised journal).
@@ -110,7 +112,7 @@ REQ-GL-001.
 - **GIVEN** the waterschap administration with the heffing-posting
   schema declared
 - **WHEN** a `WaterBoardLevyPosting` with
-  `heffingType: 'zuiveringsheffing'`, `aanslagBedrag: 1500.00` is
+  `levyType: 'purificationLevy'`, `aanslagBedrag: 1500.00` is
   saved with `state: 'posted'`
 - **THEN** a `JournalEntry` of subtype `manual` MUST be
   materialised with a balanced 2-line GLTransaction; **AND** the

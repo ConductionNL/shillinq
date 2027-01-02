@@ -615,6 +615,11 @@ class RenameDutchValueDecisions
             'provincie' => 'province',
             'waterschap' => 'waterAuthority',
         ],
+        'levyType' => [
+            'watersysteemheffing' => 'waterSystemLevy',
+            'zuiveringsheffing' => 'purificationLevy',
+            'verontreinigingsheffing' => 'pollutionLevy',
+        ],
     ];
 
     /**

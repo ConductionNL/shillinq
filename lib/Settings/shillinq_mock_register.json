@@ -35886,7 +35886,7 @@
           "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-1-1"
         },
-        "levyType": "watersysteemheffing",
+        "levyType": "waterSystemLevy",
         "assessmentYear": 1,
         "rateBasis": "Voorbeeld Ratebasis 1",
         "rate": 0.0,
@@ -35905,7 +35905,7 @@
           "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-2-2"
         },
-        "levyType": "zuiveringsheffing",
+        "levyType": "purificationLevy",
         "assessmentYear": 2,
         "rateBasis": "Voorbeeld Ratebasis 2",
         "rate": 1.0,
@@ -35924,7 +35924,7 @@
           "schema": "WaterBoardLevyPosting",
           "slug": "waterschapheffingposting-waterschapheffingposting-3-3"
         },
-        "levyType": "verontreinigingsheffing",
+        "levyType": "pollutionLevy",
         "assessmentYear": 3,
         "rateBasis": "Voorbeeld Ratebasis 3",
         "rate": 2.0,
