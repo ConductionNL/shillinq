@@ -34,6 +34,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\KorMonitorServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Support\ThresholdUtilisation;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
@@ -86,13 +87,13 @@ class KorMonitorService implements KorMonitorServiceInterface {
 		$perMonth = $this->monthlyBreakdown(invoices: $invoices, year: $year);
 
 		$currentMonth = $this->lastMonthWithOmzet(perMonth: $perMonth);
-		$prognoseCents = $this->calculator->prognoseEndOfYearCents(
-			lopendeCents: $revenueCents,
+		$prognoseCents = ThresholdUtilisation::projectYearEnd(
+			totalCents: $revenueCents,
 			currentMonth: $currentMonth
 		);
 
-		$benutting = $this->calculator->benutting(revenueCents: $revenueCents, thresholdCents: $thresholdCents);
-		$schijf = $this->calculator->crossedSchijf(previousUtilisation: 0.0, newUtilisation: $benutting);
+		$benutting = ThresholdUtilisation::fraction(totalCents: $revenueCents, limitCents: $thresholdCents);
+		$schijf = ThresholdUtilisation::crossedBand(previousUsed: 0.0, newUsed: $benutting);
 
 		return [
 			'administrationId' => $administrationId,
@@ -102,9 +103,9 @@ class KorMonitorService implements KorMonitorServiceInterface {
 			'thresholdUtilisation' => round($benutting, 4),
 			'perMonth' => $perMonth,
 			'forecastYearEnd' => $this->calculator->fromCents(cents: $prognoseCents),
-			'prognoseStatus' => $this->calculator->prognoseStatus(
-				prognoseCents: $prognoseCents,
-				thresholdCents: $thresholdCents
+			'prognoseStatus' => ThresholdUtilisation::projectedStatus(
+				projectedCents: $prognoseCents,
+				limitCents: $thresholdCents
 			),
 			'severity' => ($schijf['severity'] ?? null),
 			'trigger' => ($schijf['trigger'] ?? null),
