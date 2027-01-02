@@ -225,30 +225,12 @@ class ReorderProposalService {
 		$productId        = (string)($context['stock']['productId'] ?? '');
 		$locationCode     = (string)($context['stock']['locationCode'] ?? '');
 
-		$purchaseOrderId  = null;
 		$proposedSupplier = null;
 		if ($supplierId !== '') {
 			$proposedSupplier = $supplierId;
 		}
 
-		if ($supplierId !== '' && ($rule['autoPurchaseOrder'] ?? false) === true) {
-			$order = [
-				'administrationId' => $administrationId,
-				'supplierId' => $supplierId,
-				'productId' => $productId,
-				'quantity' => $reorderQuantity,
-				'unitPrice' => (float)($context['stock']['unitCost'] ?? 0),
-				'createdAt' => $context['now']->format(DATE_ATOM),
-				'notes' => sprintf(
-					'Proposed by reorder rule %s: %s on hand at %s, reorder point %s.',
-					(string)$rule['id'],
-					$this->number(value: $onHand),
-					$locationCode,
-					$this->number(value: $reorderPoint)
-				),
-			];
-			$purchaseOrderId = $this->save(schema: 'PurchaseOrder', object: $this->draftPurchaseOrder(order: $order));
-		}
+		$purchaseOrderId = $this->saveAutomaticOrder(rule: $rule, context: $context);
 
 		$this->save(
 			schema: 'ReorderProposal',
@@ -268,6 +250,64 @@ class ReorderProposalService {
 			]
 		);
 	}//end raiseProposal()
+
+	/**
+	 * Save the draft order of a rule that asks for an automatic purchase order and names a supplier.
+	 *
+	 * @param array<string,mixed> $rule    The rule.
+	 * @param array<string,mixed> $context Its stock record and the moment of the run.
+	 *
+	 * @return string|null The saved order's id, or null when the rule makes no automatic order.
+	 */
+	private function saveAutomaticOrder(array $rule, array $context): ?string {
+		$supplierId = trim((string)($rule['supplierId'] ?? ''));
+		if ($supplierId === '' || ($rule['autoPurchaseOrder'] ?? false) !== true) {
+			return null;
+		}
+
+		$order = $this->draftPurchaseOrder(order: $this->orderInput(rule: $rule, context: $context));
+		$order['source'] = self::ORDER_SOURCE;
+
+		return $this->save(schema: 'PurchaseOrder', object: $order);
+	}//end saveAutomaticOrder()
+
+	/**
+	 * What the draft order of a rule is made from.
+	 *
+	 * @param array<string,mixed> $rule    The rule.
+	 * @param array<string,mixed> $context Its stock record and the moment of the run.
+	 *
+	 * @return array<string,mixed> See draftPurchaseOrder().
+	 */
+	private function orderInput(array $rule, array $context): array {
+		return [
+			'administrationId' => (string)$rule['administrationId'],
+			'supplierId' => trim((string)$rule['supplierId']),
+			'productId' => (string)($context['stock']['productId'] ?? ''),
+			'quantity' => (float)$rule['reorderQuantity'],
+			'unitPrice' => (float)($context['stock']['unitCost'] ?? 0),
+			'createdAt' => $context['now']->format(DATE_ATOM),
+			'notes' => $this->orderNote(rule: $rule, stock: $context['stock']),
+		];
+	}//end orderInput()
+
+	/**
+	 * Why the order was proposed.
+	 *
+	 * @param array<string,mixed> $rule  The rule.
+	 * @param array<string,mixed> $stock Its stock record.
+	 *
+	 * @return string
+	 */
+	private function orderNote(array $rule, array $stock): string {
+		return sprintf(
+			'Proposed by reorder rule %s: %s on hand at %s, reorder point %s.',
+			(string)$rule['id'],
+			$this->number(value: (float)($stock['quantityOnHand'] ?? 0)),
+			(string)($stock['locationCode'] ?? ''),
+			$this->number(value: (float)($rule['reorderPoint'] ?? 0))
+		);
+	}//end orderNote()
 
 	/**
 	 * The draft PurchaseOrder proposed for a buyer to complete.
@@ -316,7 +356,6 @@ class ReorderProposalService {
 			'approvalChain' => [],
 			'statusCode' => 'draft',
 			'createdAt' => $createdAt,
-			'source' => self::ORDER_SOURCE,
 			'notes' => $notes,
 		];
 	}//end draftPurchaseOrder()
