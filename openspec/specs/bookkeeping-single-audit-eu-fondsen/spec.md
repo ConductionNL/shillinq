@@ -119,6 +119,7 @@ of payment; travel needs invoice and attendance list; indirect costs need none. 
 error in the check refuses the transition.
 
 #### Scenario: A personnel expenditure waits for its timesheet
+@e2e exclude covered by tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testAPersonnelExpenditureWaitsForItsTimesheet (phpunit)
 
 - GIVEN a declared personnel expenditure of 18,000.00 with a contract and a salary specification linked
 - WHEN the controller submits it
@@ -200,6 +201,7 @@ evidence URI). Controllers, project leaders and the certifying authority MAY cre
 entries; no role MAY update or delete one.
 
 #### Scenario: An entry cannot be changed
+@e2e exclude covered in part by tests/Unit/Lifecycle/EuFondsenGuardsTest.php::testAuditTrailIsAppendOnlyInOpenRegister (phpunit: the AuditTrail schema declares appendOnly; the refusal of an update or delete itself is OpenRegister's ObjectService, not this app's code)
 
 - GIVEN an audit-trail entry of event type `certification`
 - WHEN a controller tries to update or delete it

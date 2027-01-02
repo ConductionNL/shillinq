@@ -360,6 +360,29 @@ final class ReorderProposalServiceTest extends TestCase {
 	}//end testStockReachingTheReorderPointRaisesAProposalAndOneAboveDoesNot()
 
 	/**
+	 * Stock that falls from 55 to 48 against a reorder point of 50 raises the
+	 * low-stock proposal on the next pass, and not before.
+	 *
+	 * @spec openspec/specs/inventory-reorder-automation/spec.md#scenario-aggregation-evaluates-on-every-quantity-change
+	 *
+	 * @return void
+	 */
+	public function testStockFallingBelowTheReorderPointRaisesTheProposalOnTheNextPass(): void {
+		$service = $this->service(
+			['InventoryReorderRule' => [$this->rule(['reorderPoint' => 50])], 'InventoryStock' => [$this->stock(['quantityOnHand' => 55])]]
+		);
+
+		$before = $service->proposeAll(now: $this->now());
+		self::assertSame(0, $before['proposed']);
+
+		$this->store->data['InventoryStock'][0]['quantityOnHand'] = 48;
+		$after = $service->proposeAll(now: $this->now());
+
+		self::assertSame(1, $after['proposed']);
+		self::assertContains('ReorderProposal', array_column($this->store->saved, 0));
+	}//end testStockFallingBelowTheReorderPointRaisesTheProposalOnTheNextPass()
+
+	/**
 	 * An empty register setting reads and writes the shillinq register.
 	 *
 	 * @return void

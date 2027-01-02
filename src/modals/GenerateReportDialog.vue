@@ -3,13 +3,14 @@
 
 <!--
  GenerateReportDialog — modal isolation of the report-generation flow
- (reporting-compliance-consolidation). Triggered by the "Generate" button
- on a report card in ReportingComplianceOverview.vue. Collects the period,
+ (reporting-compliance-consolidation). Opened by GeneratedReportsIndex.vue
+ for the report a `?generate=<id>` link names (each catalogue card of the
+ declared Reporting & Compliance page carries one). Collects the period,
  administration and output format the report needs, then POSTs
  /api/reporting/generate.
 
  Modal isolation per hydra gate-13: the dialog lives in its own .vue file
- under src/modals/ and is imported by ReportingComplianceOverview.vue. It
+ under src/modals/ and is imported by GeneratedReportsIndex.vue. It
  must never be inlined into the parent.
 
  Unlike a pure presentation dialog the generate flow owns its own network
