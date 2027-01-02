@@ -51,6 +51,8 @@ final class ProfitAttributionChange {
 	 * The fields the update changes.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
 	 */
 	public function changedKeys(): array {
 		$keys = array_unique(array_merge(array_keys($this->before), array_keys($this->after)));
@@ -62,6 +64,8 @@ final class ProfitAttributionChange {
 	 * Whether the update only signs the VSO: `vso_locked` goes from false to true and nothing else changes.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
 	 */
 	public function isSigning(): bool {
 		return $this->changedKeys() === ['vso_locked']
@@ -73,6 +77,8 @@ final class ProfitAttributionChange {
 	 * Whether the stored row is VSO-locked itself.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
 	 */
 	public function wasLocked(): bool {
 		return ($this->before['vso_locked'] ?? false) === true;
@@ -82,6 +88,8 @@ final class ProfitAttributionChange {
 	 * The administration of the attribution.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
 	 */
 	public function administrationId(): string {
 		return (string)($this->before['administrationId'] ?? ($this->after['administrationId'] ?? ''));
@@ -91,6 +99,8 @@ final class ProfitAttributionChange {
 	 * The fiscal year of the attribution.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
 	 */
 	public function year(): int {
 		return (int)($this->before['financialYear'] ?? ($this->after['financialYear'] ?? 0));
@@ -100,6 +110,8 @@ final class ProfitAttributionChange {
 	 * The audit context of a refused attempt.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
 	 */
 	public function auditContext(): array {
 		return [

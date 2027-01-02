@@ -82,7 +82,7 @@ final class VsoLockedProfitAttributionListener implements IEventListener {
 	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
 	 */
 	public function handle(Event $event): void {
-		$change = ($event instanceof ObjectUpdatingEvent) ? $this->profitChange(event: $event) : null;
+		$change = $this->profitChange(event: $event);
 		if ($change !== null && $this->refuses(change: $change) === true) {
 			$this->refuse(event: $event, change: $change);
 		}
@@ -91,11 +91,15 @@ final class VsoLockedProfitAttributionListener implements IEventListener {
 	/**
 	 * The profit attribution update an event carries, or null for another schema.
 	 *
-	 * @param ObjectUpdatingEvent $event The pre-save event.
+	 * @param Event $event The event.
 	 *
 	 * @return ProfitAttributionChange|null
 	 */
-	private function profitChange(ObjectUpdatingEvent $event): ?ProfitAttributionChange {
+	private function profitChange(Event $event): ?ProfitAttributionChange {
+		if ($event instanceof ObjectUpdatingEvent === false) {
+			return null;
+		}
+
 		$stored = $event->getOldObject();
 		$next = $event->getNewObject();
 		if ($stored === null || $next === null || $this->schemaResolver->matchesSchema(entity: $next, expectedSlug: self::SCHEMA) === false) {
@@ -124,12 +128,16 @@ final class VsoLockedProfitAttributionListener implements IEventListener {
 	/**
 	 * Stop the save with the refusal and audit the attempt.
 	 *
-	 * @param ObjectUpdatingEvent     $event  The pre-save event.
+	 * @param Event                   $event  The pre-save event a change was read from.
 	 * @param ProfitAttributionChange $change The update.
 	 *
 	 * @return void
 	 */
-	private function refuse(ObjectUpdatingEvent $event, ProfitAttributionChange $change): void {
+	private function refuse(Event $event, ProfitAttributionChange $change): void {
+		if ($event instanceof ObjectUpdatingEvent === false) {
+			return;
+		}
+
 		$message = $this->l10n->t(
 			'Year %1$s is VSO-locked (VSO-001). Amendments require amended aangifte + Belastingdienst approval.',
 			[(string)$change->year()]
