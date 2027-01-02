@@ -50,6 +50,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Reporting\Generator;
 
 use OCA\Shillinq\Reporting\CashFlowCalculator;
+use OCA\Shillinq\Reporting\CashFlowEngineStatement;
 use OCA\Shillinq\Reporting\CashFlowStatementRecord;
 use OCA\Shillinq\Reporting\ReportSection;
 use Throwable;
@@ -294,9 +295,9 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-3.2
 	 */
 	private function buildCashFlow(ReportSection $section, array $statement, array $context, string $currency): void {
-		$calculator = $this->resolve(class: CashFlowCalculator::class);
+		$calculator = $this->resolve(class: CashFlowEngineStatement::class);
 		$window = $this->cashFlowWindow(statement: $statement, context: $context);
-		if ($calculator instanceof CashFlowCalculator === false || $window === null) {
+		if ($calculator instanceof CashFlowEngineStatement === false || $window === null) {
 			return;
 		}
 

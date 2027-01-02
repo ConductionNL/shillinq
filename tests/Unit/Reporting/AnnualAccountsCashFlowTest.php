@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Reporting;
 
-use OCA\Shillinq\Reporting\CashFlowCalculator;
+use OCA\Shillinq\Reporting\CashFlowEngineStatement;
 use OCA\Shillinq\Reporting\CashFlowStatementRecord;
 use OCA\Shillinq\Reporting\Generator\AnnualAccountsReportGenerator;
 use OCA\Shillinq\Reporting\ReportSection;
@@ -74,13 +74,13 @@ class AnnualAccountsCashFlowTest extends TestCase {
 	/**
 	 * Build the document over a register and the given cash flow calculator.
 	 *
-	 * @param CashFlowCalculator|null       $calculator The calculator, or null when it cannot be resolved.
+	 * @param CashFlowEngineStatement|null       $calculator The calculator, or null when it cannot be resolved.
 	 * @param InMemoryObjectServiceStub     $objects    The register.
 	 * @param CashFlowStatementRecord|null  $record     The record keeper, or null for the real one over the register.
 	 *
 	 * @return array<int, array<string, mixed>> The document's blocks.
 	 */
-	private function build(?CashFlowCalculator $calculator, InMemoryObjectServiceStub $objects, ?CashFlowStatementRecord $record = null): array {
+	private function build(?CashFlowEngineStatement $calculator, InMemoryObjectServiceStub $objects, ?CashFlowStatementRecord $record = null): array {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnArgument(2);
 		$record ??= new CashFlowStatementRecord(new RegisterBinding(objectService: $objects, appConfig: $config), $this->createMock(LoggerInterface::class));
@@ -90,7 +90,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 			static function (string $id) use ($objects, $calculator, $record): object {
 				return match (true) {
 					$id === 'OCA\\OpenRegister\\Service\\ObjectService' => $objects,
-					$id === CashFlowCalculator::class && $calculator !== null => $calculator,
+					$id === CashFlowEngineStatement::class && $calculator !== null => $calculator,
 					$id === CashFlowStatementRecord::class => $record,
 					default => throw new RuntimeException('no ' . $id),
 				};
@@ -135,7 +135,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAnnualAccountsCarryAndKeepThePagesCashFlow(): void {
-		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator = $this->getMockBuilder(CashFlowEngineStatement::class)->disableOriginalConstructor()->getMock();
 		$calculator->expects(self::once())->method('between')->with('adm-1', '2025-01-01', '2025-12-31')->willReturn(self::flow());
 		$objects = new InMemoryObjectServiceStub([
 			'FinancialStatement' => [['id' => 'fs-1', 'administrationId' => 'adm-1', 'currency' => 'EUR', 'reportingPeriodStart' => '2025-01-01', 'reportingPeriodEnd' => '2025-12-31']],
@@ -170,7 +170,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedRecordLeavesTheDocumentStanding(): void {
-		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator = $this->getMockBuilder(CashFlowEngineStatement::class)->disableOriginalConstructor()->getMock();
 		$calculator->method('between')->willReturn(self::flow());
 		$record = $this->getMockBuilder(CashFlowStatementRecord::class)->disableOriginalConstructor()->getMock();
 		$record->expects(self::once())->method('store')
@@ -201,7 +201,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 		$flow['unclassified'] = ['rows' => [['label' => '1900 Overig', 'amount' => 500.0]], 'total' => 500.0];
 		$flow['totals']['unclassified'] = 500.0;
 		$flow['totals']['difference'] = 0.01;
-		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator = $this->getMockBuilder(CashFlowEngineStatement::class)->disableOriginalConstructor()->getMock();
 		$calculator->method('between')->willReturn($flow);
 		$objects = new InMemoryObjectServiceStub([
 			'FinancialStatement' => [['id' => 'fs-1', 'currency' => 'EUR', 'reportingPeriodStart' => '2025-01-01', 'reportingPeriodEnd' => '2025-12-31']],
@@ -221,7 +221,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingCalculationIsNoted(): void {
-		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator = $this->getMockBuilder(CashFlowEngineStatement::class)->disableOriginalConstructor()->getMock();
 		$calculator->method('between')->willThrowException(new RuntimeException('register down'));
 		$objects = new InMemoryObjectServiceStub([
 			'FinancialStatement' => [['id' => 'fs-1', 'reportingPeriodStart' => '2025-01-01', 'reportingPeriodEnd' => '2025-12-31']],
@@ -240,7 +240,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReconciliationLinesAreNamedAndTheRecordKeepsTheCurrency(): void {
-		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator = $this->getMockBuilder(CashFlowEngineStatement::class)->disableOriginalConstructor()->getMock();
 		$calculator->method('between')->willReturn(self::flow());
 		$objects = new InMemoryObjectServiceStub([
 			'FinancialStatement' => [['id' => 'fs-1', 'administrationId' => 'adm-1', 'currency' => 'USD', 'reportingPeriodStart' => '2025-01-01', 'reportingPeriodEnd' => '2025-12-31']],
@@ -259,7 +259,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingPeriodEndNoSection(): void {
-		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator = $this->getMockBuilder(CashFlowEngineStatement::class)->disableOriginalConstructor()->getMock();
 		$calculator->expects(self::never())->method('between');
 		$noEnd = new InMemoryObjectServiceStub(['FinancialStatement' => [['id' => 'fs-1', 'administrationId' => 'adm-1', 'reportingPeriodStart' => '2025-01-01']]]);
 
@@ -272,7 +272,7 @@ class AnnualAccountsCashFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoPeriodNoSection(): void {
-		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator = $this->getMockBuilder(CashFlowEngineStatement::class)->disableOriginalConstructor()->getMock();
 		$calculator->expects(self::never())->method('between');
 		$objects = new InMemoryObjectServiceStub(['FinancialStatement' => [['id' => 'fs-1', 'reportingPeriodEnd' => '2025-12-31']]]);
 
