@@ -1,0 +1,352 @@
+{
+    "$comment": "openspec/changes/corporate-tax-vpb-report-template (shillinq#4296). The corporate tax (Vpb) report as seed objects of OpenRegister's report-templates schema, so the report engine computes, exports and schedules it with the reader's rights. Each bucket is a total section with its own filters; net taxable income is the sum of GLLine.taxableIncomeEffect, a calculation declared here (revenue and non-deductible items add, expenses and special deductions subtract, as the removed TaxReportCalculator did). The figures equal the removed TaxReportCalculator; CorporateTaxVpbReportTemplateTest proves that on a fixture. The change names the differences.",
+    "info": {
+        "version": "0.1.0-reporting-corporate-tax-vpb"
+    },
+    "components": {
+        "schemas": {
+            "GLLine": {
+                "x-openregister-calculations": {
+                    "taxableIncomeEffect": {
+                        "expression": {
+                            "if": [
+                                {
+                                    "eq": [
+                                        {
+                                            "prop": "taxTreatment"
+                                        },
+                                        {
+                                            "lit": "special"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "-": [
+                                        {
+                                            "lit": 0
+                                        },
+                                        {
+                                            "abs": [
+                                                {
+                                                    "prop": "amount"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "if": [
+                                        {
+                                            "eq": [
+                                                {
+                                                    "prop": "taxTreatment"
+                                                },
+                                                {
+                                                    "lit": "nonDeductible"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "abs": [
+                                                {
+                                                    "prop": "amount"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "if": [
+                                                {
+                                                    "eq": [
+                                                        {
+                                                            "prop": "accountType"
+                                                        },
+                                                        {
+                                                            "lit": "revenue"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "abs": [
+                                                        {
+                                                            "prop": "amount"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "if": [
+                                                        {
+                                                            "eq": [
+                                                                {
+                                                                    "prop": "accountType"
+                                                                },
+                                                                {
+                                                                    "lit": "expenses"
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "-": [
+                                                                {
+                                                                    "lit": 0
+                                                                },
+                                                                {
+                                                                    "abs": [
+                                                                        {
+                                                                            "prop": "amount"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "lit": 0
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        "type": "number",
+                        "materialise": true,
+                        "description": "The line's effect on net taxable income: revenue and non-deductible items add, operating expenses and special deductions subtract, any other line is 0. Uses the stamped accountType and the line's taxTreatment, on the absolute amount."
+                    }
+                },
+                "properties": {
+                    "taxableIncomeEffect": {
+                        "type": "number",
+                        "nullable": true,
+                        "readOnly": true,
+                        "title": "Taxable income effect",
+                        "example": -250.0,
+                        "description": "The line's signed effect on net taxable income for the corporate tax (Vpb) report. Calculated when the line is saved, so the sum over a period is its net taxable income."
+                    }
+                }
+            }
+        },
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "corporate-tax-vpb-report"
+                },
+                "name": "Corporate tax (Vpb) report",
+                "slug": "corporate-tax-vpb-report",
+                "app": "shillinq",
+                "description": "Revenue, operating expenses, non-deductible items, special deductions and net taxable income of one administration in one quarter, with the amount per account. Counted with the rights of whoever renders the report.",
+                "parameters": [
+                    {
+                        "name": "administrationId",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "periodId",
+                        "type": "string",
+                        "required": true
+                    }
+                ],
+                "dataSource": {
+                    "register": "shillinq",
+                    "schema": "GLLine",
+                    "filters": {
+                        "administrationId": {
+                            "$param": "administrationId"
+                        },
+                        "periodId": {
+                            "$param": "periodId"
+                        },
+                        "eliminationFlag": false
+                    }
+                },
+                "dateField": "none",
+                "sections": [
+                    {
+                        "key": "revenue",
+                        "title": "Revenue",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "amount",
+                        "filters": {
+                            "accountType": "revenue",
+                            "taxTreatment": [
+                                "normal",
+                                "deductible"
+                            ]
+                        }
+                    },
+                    {
+                        "key": "operatingExpenses",
+                        "title": "Operating expenses",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "amount",
+                        "filters": {
+                            "accountType": "expenses",
+                            "taxTreatment": [
+                                "normal",
+                                "deductible"
+                            ]
+                        }
+                    },
+                    {
+                        "key": "nonOperating",
+                        "title": "Non-deductible items",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "amount",
+                        "filters": {
+                            "taxTreatment": "nonDeductible"
+                        }
+                    },
+                    {
+                        "key": "specialDeductions",
+                        "title": "Special deductions",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "amount",
+                        "filters": {
+                            "taxTreatment": "special"
+                        }
+                    },
+                    {
+                        "key": "netTaxableIncome",
+                        "title": "Net taxable income",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "taxableIncomeEffect"
+                    },
+                    {
+                        "key": "accounts",
+                        "title": "Amount per account",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "amount"
+                    }
+                ],
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf",
+                    "json"
+                ]
+            },
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "corporate-tax-vpb-annual-report"
+                },
+                "name": "Corporate tax (Vpb) report, year",
+                "slug": "corporate-tax-vpb-annual-report",
+                "app": "shillinq",
+                "description": "The same figures over a whole fiscal year of one administration. Counted with the rights of whoever renders the report.",
+                "parameters": [
+                    {
+                        "name": "administrationId",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "fiscalYearId",
+                        "type": "string",
+                        "required": true
+                    }
+                ],
+                "dataSource": {
+                    "register": "shillinq",
+                    "schema": "GLLine",
+                    "filters": {
+                        "administrationId": {
+                            "$param": "administrationId"
+                        },
+                        "fiscalYearId": {
+                            "$param": "fiscalYearId"
+                        },
+                        "eliminationFlag": false
+                    }
+                },
+                "dateField": "none",
+                "sections": [
+                    {
+                        "key": "revenue",
+                        "title": "Revenue",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "amount",
+                        "filters": {
+                            "accountType": "revenue",
+                            "taxTreatment": [
+                                "normal",
+                                "deductible"
+                            ]
+                        }
+                    },
+                    {
+                        "key": "operatingExpenses",
+                        "title": "Operating expenses",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "amount",
+                        "filters": {
+                            "accountType": "expenses",
+                            "taxTreatment": [
+                                "normal",
+                                "deductible"
+                            ]
+                        }
+                    },
+                    {
+                        "key": "nonOperating",
+                        "title": "Non-deductible items",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "amount",
+                        "filters": {
+                            "taxTreatment": "nonDeductible"
+                        }
+                    },
+                    {
+                        "key": "specialDeductions",
+                        "title": "Special deductions",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "amount",
+                        "filters": {
+                            "taxTreatment": "special"
+                        }
+                    },
+                    {
+                        "key": "netTaxableIncome",
+                        "title": "Net taxable income",
+                        "type": "total",
+                        "metric": "sum",
+                        "field": "taxableIncomeEffect"
+                    },
+                    {
+                        "key": "accounts",
+                        "title": "Amount per account",
+                        "type": "grouped",
+                        "groupBy": "accountNumber",
+                        "metric": "sum",
+                        "field": "amount"
+                    }
+                ],
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf",
+                    "json"
+                ]
+            }
+        ]
+    }
+}
