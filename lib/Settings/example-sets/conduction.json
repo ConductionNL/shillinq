@@ -5020,5 +5020,26 @@
 				"administrationId": "ADM-001"
 			}
 		}
+	],
+	"changes": [
+		{
+			"key": "cd-customer-noorderwaard-client-link",
+			"optional": true,
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"object": "cd-customer-noorderwaard",
+			"lookups": {
+				"client": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"customerNumber": "{{cast:noorderwaard.identifier}}"
+					}
+				}
+			},
+			"set": {
+				"externalReference": "{{lookup:client}}"
+			}
+		}
 	]
 }
