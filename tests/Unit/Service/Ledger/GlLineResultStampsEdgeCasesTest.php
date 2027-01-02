@@ -189,7 +189,7 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 	}//end testAnUnknownOrEmptyTransactionStampsNothing()
 
 	/**
-	 * The patch adds the two stamps to the line's id and changes nothing else; a line without an id is skipped.
+	 * The patch adds the three stamps to the line's id and changes nothing else; a line without an id is skipped.
 	 *
 	 * @return void
 	 */
@@ -207,9 +207,10 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 
 		$this->assertSame(1, $this->stamps()->stampTransaction(self::TX));
 		// The store merges a patch into the stored line, so the line comes back
-		// whole with the two stamps added and nothing else changed.
+		// whole with the three stamps added and nothing else changed. The
+		// account has no cash flow category, so the line is unclassified.
 		$this->assertEquals(
-			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'countsInResult' => true]],
+			[['id' => 'l1', 'transactionId' => self::TX, 'accountNumber' => '8000', 'amount' => 10.0, 'accountClass' => 'pnl', 'cashFlowCategory' => 'unclassified', 'countsInResult' => true]],
 			$this->savedTo('GLLine')
 		);
 		$this->assertFalse($this->stamps()->stampLine(['transactionId' => self::TX, 'accountNumber' => '8000']));
@@ -217,18 +218,18 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 	}//end testThePatchAddsOnlyTheStampsAndSkipsALineWithoutAnId()
 
 	/**
-	 * A line whose class matches but whose count flag differs is patched; one matching both is not.
+	 * A line whose class and category match but whose count flag differs is patched; one matching all three is not.
 	 *
 	 * @return void
 	 */
 	public function testOnlyALineWithAStaleStampIsPatched(): void {
 		$this->seed(
 			[
-				'Account'       => [['id' => 'a', 'accountNumber' => '1000', 'accountType' => 'assets', 'administrationId' => self::ADMIN]],
+				'Account'       => [['id' => 'a', 'accountNumber' => '1000', 'accountType' => 'assets', 'cashFlowCategory' => 'cash', 'administrationId' => self::ADMIN]],
 				'GLTransaction' => [self::tx(self::TX)],
 				'GLLine'        => [
-					['id' => 'ok', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true],
-					['id' => 'stale', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => false],
+					['id' => 'ok', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'cashFlowCategory' => 'cash', 'countsInResult' => true],
+					['id' => 'stale', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'cashFlowCategory' => 'cash', 'countsInResult' => false],
 				],
 			]
 		);
@@ -359,4 +360,40 @@ class GlLineResultStampsEdgeCasesTest extends TestCase {
 		$this->assertSame([], $this->saved);
 
 	}//end testAReversalAlsoRestampsTheTransactionItReverses()
+	/**
+	 * A line carries its account's cash flow category, normalised; an unknown or missing one stamps as unclassified,
+	 * and a line stamped before the category existed is patched once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/cash-flow-statement-template/proposal.md
+	 */
+	public function testALineCarriesItsAccountsCashFlowCategory(): void {
+		$this->seed(
+			[
+				'Account'       => [
+					['id' => 'a', 'accountNumber' => '1300', 'accountType' => 'assets', 'cashFlowCategory' => ' Working-Capital ', 'administrationId' => self::ADMIN],
+					['id' => 'b', 'accountNumber' => '0100', 'accountType' => 'assets', 'cashFlowCategory' => 'goodwill', 'administrationId' => self::ADMIN],
+					['id' => 'c', 'accountNumber' => '1000', 'accountType' => 'assets', 'cashFlowCategory' => 'cash', 'administrationId' => self::ADMIN],
+				],
+				'GLTransaction' => [self::tx(self::TX)],
+				'GLLine'        => [
+					['id' => 'wc', 'transactionId' => self::TX, 'accountNumber' => '1300'],
+					['id' => 'odd', 'transactionId' => self::TX, 'accountNumber' => '0100'],
+					['id' => 'old', 'transactionId' => self::TX, 'accountNumber' => '1000', 'accountClass' => 'balance', 'countsInResult' => true],
+					['id' => 'none', 'transactionId' => self::TX, 'accountNumber' => '9999'],
+				],
+			]
+		);
+
+		$this->assertSame(4, $this->stamps()->stampTransaction(self::TX));
+		$category = [];
+		foreach ($this->savedTo('GLLine') as $line) {
+			$category[$line['id']] = $line['cashFlowCategory'];
+		}
+
+		$this->assertSame(['wc' => 'working-capital', 'odd' => 'unclassified', 'old' => 'cash', 'none' => 'unclassified'], $category);
+		$this->assertSame('unclassified', $this->stamps()->cashFlowCategory(null));
+
+	}//end testALineCarriesItsAccountsCashFlowCategory()
 }//end class

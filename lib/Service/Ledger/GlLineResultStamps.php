@@ -42,7 +42,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
 
 /**
- * Stamps accountClass and countsInResult on the lines of a transaction.
+ * Stamps accountClass, cashFlowCategory and countsInResult on the lines of a transaction.
  */
 class GlLineResultStamps implements GlLineResultStampsInterface {
 	use ReadsSourceRowsInBatches;
@@ -53,11 +53,21 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 	public const PNL_ACCOUNT_TYPES = ['revenue', 'expenses'];
 
 	/**
-	 * Account type per administration and account number, read once per call chain.
-	 *
-	 * @var array<string, string>
+	 * The cash flow categories an account can carry; any other value stamps as unclassified.
 	 */
-	private array $accountTypes = [];
+	public const CASH_FLOW_CATEGORIES = ['cash', 'working-capital', 'fixed-assets', 'financing', 'equity'];
+
+	/**
+	 * The stamp of a line whose account has no known cash flow category.
+	 */
+	public const UNCLASSIFIED = 'unclassified';
+
+	/**
+	 * Account type and cash flow category per administration and account number, read once per call chain.
+	 *
+	 * @var array<string, array{type: string, cashFlowCategory: string}>
+	 */
+	private array $accounts = [];
 
 	/**
 	 * Constructor.
@@ -213,16 +223,19 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 			return false;
 		}
 
-		$stamp = [
-			'accountClass'   => $this->accountClass(
-				accountType: $this->accountType(
-					administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
-					accountNumber: (string)($data['accountNumber'] ?? '')
-				)
-			),
-			'countsInResult' => $counts,
+		$account = $this->account(
+			administrationId: (string)($transaction['administrationId'] ?? ($data['administrationId'] ?? '')),
+			accountNumber: (string)($data['accountNumber'] ?? '')
+		);
+		$stamp   = [
+			'accountClass'     => $this->accountClass(accountType: $account['type']),
+			'cashFlowCategory' => $account['cashFlowCategory'],
+			'countsInResult'   => $counts,
 		];
-		if (($data['accountClass'] ?? null) === $stamp['accountClass'] && ($data['countsInResult'] ?? null) === $counts) {
+		if (($data['accountClass'] ?? null) === $stamp['accountClass']
+			&& ($data['cashFlowCategory'] ?? null) === $stamp['cashFlowCategory']
+			&& ($data['countsInResult'] ?? null) === $counts
+		) {
 			return false;
 		}
 
@@ -241,33 +254,55 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 	}//end stamp()
 
 	/**
-	 * The account type of an account number in an administration, '' when unknown.
+	 * The cash flow category a line of this account carries: the account's own when known, else unclassified.
+	 *
+	 * @param mixed $category The account's cashFlowCategory.
+	 *
+	 * @return string One of CASH_FLOW_CATEGORIES, or UNCLASSIFIED.
+	 *
+	 * @spec openspec/changes/cash-flow-statement-template/proposal.md
+	 */
+	public function cashFlowCategory(mixed $category): string {
+		$normalised = strtolower(trim((string)($category ?? '')));
+		if (in_array($normalised, self::CASH_FLOW_CATEGORIES, true) === true) {
+			return $normalised;
+		}
+
+		return self::UNCLASSIFIED;
+
+	}//end cashFlowCategory()
+
+	/**
+	 * The account type ('' when unknown) and cash flow category of an account number in an administration.
 	 *
 	 * @param string $administrationId The administration.
 	 * @param string $accountNumber    The account number.
 	 *
-	 * @return string The accountType.
+	 * @return array{type: string, cashFlowCategory: string} The account's type and category.
 	 */
-	private function accountType(string $administrationId, string $accountNumber): string {
+	private function account(string $administrationId, string $accountNumber): array {
 		$key = $administrationId . '|' . $accountNumber;
-		if (isset($this->accountTypes[$key]) === false) {
+		if (isset($this->accounts[$key]) === false) {
 			$filters = ['accountNumber' => $accountNumber];
 			if ($administrationId !== '') {
 				$filters['administrationId'] = $administrationId;
 			}
 
-			$rows = $this->rows(schema: 'Account', filters: $filters);
-			$type = '';
+			$rows    = $this->rows(schema: 'Account', filters: $filters);
+			$payload = [];
 			if ($rows !== []) {
-				$type = (string)($this->rowPayload(row: $rows[0])['accountType'] ?? '');
+				$payload = $this->rowPayload(row: $rows[0]);
 			}
 
-			$this->accountTypes[$key] = $type;
+			$this->accounts[$key] = [
+				'type'             => (string)($payload['accountType'] ?? ''),
+				'cashFlowCategory' => $this->cashFlowCategory(category: ($payload['cashFlowCategory'] ?? null)),
+			];
 		}
 
-		return $this->accountTypes[$key];
+		return $this->accounts[$key];
 
-	}//end accountType()
+	}//end account()
 
 	/**
 	 * One transaction by id, null when it cannot be read.
