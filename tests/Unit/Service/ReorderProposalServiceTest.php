@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter::class)]
 #[UsesClass(\OCA\Shillinq\Service\PurchaseOrderApprovalTiers::class)]
 #[UsesClass(\OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer::class)]
+#[UsesClass(\OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
@@ -260,7 +261,7 @@ final class ReorderProposalServiceTest extends TestCase {
 			'reorderQuantity' => 50,
 			'minimumLevel' => 5,
 			'maximumLevel' => 100,
-			'autoPurchaseOrder' => false,
+			'autoPurchaseOrder' => true,
 			'lifecycleState' => 'active',
 			'administrationId' => 'adm-1',
 		];
@@ -318,6 +319,7 @@ final class ReorderProposalServiceTest extends TestCase {
 			$order['lines']
 		);
 		self::assertSame('Proposed by reorder rule rule-1: 8 on hand at WH-1, reorder point 10.', $order['notes']);
+		self::assertSame('auto-reorder', $order['source']);
 
 		self::assertSame(
 			[
@@ -338,6 +340,25 @@ final class ReorderProposalServiceTest extends TestCase {
 			$this->store->saved[1][1]
 		);
 	}//end testLowStockRaisesTheAlertAndADraftOrder()
+
+	/**
+	 * A rule that does not ask for an automatic purchase order only proposes: the open proposal
+	 * names the supplier, and no order is saved.
+	 *
+	 * @spec openspec/specs/inventory-reorder-automation/spec.md#scenario-auto-po-is-created-on-alert-if-rule-enabled
+	 *
+	 * @return void
+	 */
+	public function testARuleWithoutAutoPurchaseOrderOnlyProposes(): void {
+		$service = $this->service(['InventoryReorderRule' => [$this->rule(['autoPurchaseOrder' => false])], 'InventoryStock' => [$this->stock()]]);
+
+		$service->proposeAll(now: $this->now());
+
+		self::assertSame(['ReorderProposal'], array_column($this->store->saved, 0));
+		self::assertArrayNotHasKey('PurchaseOrder', $this->store->data);
+		$proposal = $this->store->saved[0][1];
+		self::assertSame(['sup-1', null, 'open'], [$proposal['supplierId'], $proposal['purchaseOrderId'], $proposal['statusCode']]);
+	}//end testARuleWithoutAutoPurchaseOrderOnlyProposes()
 
 	/**
 	 * Stock that has just reached the reorder point raises a proposal; one unit above it raises nothing.

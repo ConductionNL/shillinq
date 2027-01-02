@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "reorder-auto-po-flag",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Gives PurchaseOrder the source that says how the order came about, so an order the reorder pass makes is marked auto-reorder in the audit trail (REQ-IRA-006). Moves PurchaseOrder to 0.4.0 (after purchasing-supplier-acknowledgement, 0.3.0).",
+    "spec": "openspec/specs/inventory-reorder-automation/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "PurchaseOrder": {
+        "version": "0.4.0",
+        "properties": {
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "How the order came about. The reorder pass writes auto-reorder; an order a person makes leaves it empty.",
+            "example": "auto-reorder",
+            "title": "Source"
+          }
+        }
+      }
+    }
+  }
+}
