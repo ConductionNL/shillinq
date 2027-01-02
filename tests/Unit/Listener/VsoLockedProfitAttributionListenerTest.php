@@ -202,9 +202,29 @@ final class VsoLockedProfitAttributionListenerTest extends TestCase {
 	 */
 	public function testSigningTheVsoIsAllowed(): void {
 		$open = ['vso_locked' => false] + self::LOCKED;
+		$this->audit->expects(self::never())->method('recordObjectEvent');
 
-		self::assertSame([], $this->update($open, ['vso_locked' => true] + $open)->getErrors());
+		foreach ([false, true] as $yearLockedByRows) {
+			$this->yearLockedByRows = $yearLockedByRows;
+			$event = $this->update($open, ['vso_locked' => true] + $open);
+			self::assertSame([], $event->getErrors());
+			self::assertFalse($event->isPropagationStopped());
+		}
 	}//end testSigningTheVsoIsAllowed()
+
+	/**
+	 * A signing that also changes a value is an amendment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
+	 */
+	public function testASigningThatAlsoChangesAValueIsRefused(): void {
+		$this->yearLockedByRows = true;
+		$open = ['vso_locked' => false] + self::LOCKED;
+
+		self::assertNotSame([], $this->update($open, ['vso_locked' => true, 'kwalificerende_winst_voor_nexus' => 5] + $open)->getErrors());
+	}//end testASigningThatAlsoChangesAValueIsRefused()
 
 	/**
 	 * A year locked by another row of the same year refuses an amendment of a row that is not locked itself.

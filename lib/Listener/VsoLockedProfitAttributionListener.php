@@ -95,7 +95,11 @@ final class VsoLockedProfitAttributionListener implements IEventListener {
 		$before = ($old->getObject() ?? []);
 		$after = ($new->getObject() ?? []);
 		$changed = $this->changedKeys(before: $before, after: $after);
-		if ($changed === [] || $this->yearLocked(before: $before, after: $after) === false) {
+		if ($changed === [] || $this->isSigning(before: $before, after: $after, changed: $changed) === true) {
+			return;
+		}
+
+		if ($this->yearLocked(before: $before, after: $after) === false) {
 			return;
 		}
 
@@ -113,6 +117,21 @@ final class VsoLockedProfitAttributionListener implements IEventListener {
 
 		$this->recordAttempt(subject: $old, before: $before, changed: $changed);
 	}//end handle()
+
+	/**
+	 * Whether the update only signs the VSO: `vso_locked` goes from false to true and nothing else changes.
+	 *
+	 * @param array<string, mixed> $before  The attribution as stored.
+	 * @param array<string, mixed> $after   The attribution as it would be saved.
+	 * @param list<string>         $changed The fields the update changes.
+	 *
+	 * @return bool
+	 */
+	private function isSigning(array $before, array $after, array $changed): bool {
+		return $changed === ['vso_locked']
+			&& ($before['vso_locked'] ?? false) === false
+			&& ($after['vso_locked'] ?? false) === true;
+	}//end isSigning()
 
 	/**
 	 * Whether the year of the attribution is locked: the stored row is locked, or another row of the same year is.
