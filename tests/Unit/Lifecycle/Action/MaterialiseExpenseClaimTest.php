@@ -450,4 +450,39 @@ final class MaterialiseExpenseClaimTest extends TestCase {
 			$lines
 		);
 	}//end testATwoLineClaimPostsTwoDebitLinesAndOneCredit()
+
+	/**
+	 * A reimbursable claim of 500.00 split over two cost centres (300.00 and 200.00) posts one line per cost centre and one 500.00 line on the payable account.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expense-reimbursement-or-passthrough/spec.md#scenario-reimbursable-claim-materialises-gl-entry
+	 */
+	public function testAReimbursableClaimSplitOverTwoCostCentresPostsBothAndThePayable(): void {
+		$claim = ['receiptIds' => ['r-a', 'r-b'], 'mileageIds' => [], 'settlementMode' => 'reimbursable'] + $this->claim();
+		$receipt = static fn (string $id, float $amount, string $centre): array => [
+			'id' => $id, 'receiptNumber' => strtoupper($id), 'description' => 'Trein', 'amount' => $amount, 'amountInBaseCurrency' => $amount,
+			'vatAmount' => 0.0, 'category' => 'travel-public', 'costCentreCode' => $centre, 'administrationId' => 'adm-1',
+		];
+		$action = $this->action(extra: ['Receipt' => [$receipt('r-a', 300.0, 'CC100'), $receipt('r-b', 200.0, 'CC200')]]);
+
+		$action->execute(
+			new LifecycleActionContext(
+				$claim,
+				[],
+				self::POST + ['settlementMode' => 'reimbursable', 'backReferenceField' => 'glReimbursableTransactionId'],
+				MaterialiseGlTransactionAction::class
+			)
+		);
+
+		$this->assertCount(1, $this->savedOf(schema: 'GLTransaction'));
+		$lines = array_map(
+			static fn (array $line): array => [$line['accountNumber'], $line['side'], $line['amount'], ($line['costCenterCode'] ?? '')],
+			$this->savedOf(schema: 'GLLine')
+		);
+		$this->assertSame(
+			[['4510', 'debit', 300.0, 'CC100'], ['4510', 'debit', 200.0, 'CC200'], ['2200', 'credit', 500.0, '']],
+			$lines
+		);
+	}//end testAReimbursableClaimSplitOverTwoCostCentresPostsBothAndThePayable()
 }//end class

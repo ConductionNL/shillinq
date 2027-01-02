@@ -873,7 +873,7 @@ class BookingNotificationServiceTest extends TestCase {
 				'retryCount' => 1,
 			];
 			if ($outcome === 'failed') {
-				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'The sms adapter answered HTTP 503', 'retryCount' => 2]);
+				$expected = array_replace($expected, ['channel' => 'sms', 'status' => 'failed', 'failureReason' => 'The sms adapter answered HTTP 503', 'retryCount' => 2]);
 			}
 
 			self::assertSame($expected, $row);

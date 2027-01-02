@@ -29,7 +29,7 @@ detailed sub-requirements (REQ-CDC-001 … REQ-CDC-007) below are normative —
 synced from the archived `compliance-deadline-calendar` change.
 
 #### Scenario: A filing deadline appears on the calendar and reminds the user
-@e2e exclude covered in part by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testVatReturnDeadlineIsPublishedAndLinkedToTheReturn and tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testReminderFiresExactlyOnceWithinLeadTime (phpunit): a VAT return's filing deadline is published as a VEVENT, and a deadline inside the lead time raises exactly one notification. The two halves run in separate tests, not in one run of the calendar and reminder jobs
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testAFilingDeadlineAppearsOnTheCalendarAndRemindsTheUser (phpunit): one service runs the calendar job and the reminder job over a 2026-Q1 BTW-aangifte; the deadline is published as a VEVENT on 2026-04-30 and exactly one notification is raised on 2026-04-23, inside the 10-day filing lead time
 
 - GIVEN a BTW-aangifte for period 2026-Q1 with a derivable filing due date and the
   filing category enabled
@@ -143,7 +143,7 @@ rows or re-implements backend resolution. The existing VTODO task creation MUST
 continue to work; the VEVENT publication is additive alongside it.
 
 #### Scenario: Opzegtermijn deadline is published via the extended bridge
-@e2e exclude covered in part by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testContractDeadlinesAreDelegatedToTheBridge (phpunit): a contract deadline listed by the ObligationTaskBridge is published as a VEVENT and the service never reads ContractObligation itself. Not asserted: the bridge listing the deadline on create or update of an obligation, and the existing VTODO
+@e2e exclude covered by tests/Unit/Listener/ContractObligationTaskListenerTest.php::testOutcomes and tests/Unit/Service/ObligationTaskBridgeTest.php::testCreateTaskAlsoPublishesDeadlineVevent (phpunit): a created or updated ContractObligation is handed to the ObligationTaskBridge, and the bridge writes the VTODO and, in addition, the deadline VEVENT for 2026-06-01; the calendar service never reads ContractObligation itself (ComplianceDeadlineCalendarServiceTest::testContractDeadlinesAreDelegatedToTheBridge)
 
 - GIVEN a `ContractObligation` with an opzegtermijn deadline of 2026-06-01
 - WHEN the obligation is created/updated

@@ -480,6 +480,8 @@ GIVEN: Operator with inventory_operator role attempts a receive operation
 WHEN: Sync runs
 THEN: Server returns 403 "Permission denied: receive requires warehouse_manager role"
 
+@e2e exclude proven in part by tests/Unit/Service/InventoryMobileScannerPermissionMatrixTest.php::testACallerWithoutTheOperationsRoleIsRejectedAndAudited (phpunit: each operation names its own role, a caller without it is rejected for permission and nothing moves). Not asserted: the HTTP 403 status and the wording of the user-facing message
+
 ---
 
 ### Requirement: REQ-PERM-002: Audit Trail
@@ -496,6 +498,8 @@ Every operation (receive, transfer, pick, count) MUST be logged in the audit tra
 GIVEN: Staff receives 50 units at 14:23
 WHEN: Audit trail is queried
 THEN: Record shows "Receive | user: john.smith | WIDGET-001 | WH-A1 | qty: 50 | system_confirmed: 14:23:05"
+
+@e2e exclude proven in part by tests/Unit/Service/InventoryMobileScannerPermissionMatrixTest.php::testTheOperationsOwnRoleIsAcceptedAndTheAuditRowNamesWhatChanged (phpunit: the sync batch row names the operation, user, SKU, location, quantity and times). Not asserted: the audit trail query and its rendered line
 
 ---
 

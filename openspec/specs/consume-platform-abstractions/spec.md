@@ -53,6 +53,7 @@ shillinq MUST surface "documents lacking a source-document reference" via a
 - **AND** a `SupplierInvoice` object WITH a `sourceDocumentUri` set MUST NOT appear
 
 #### Scenario: Receipts missing a source document surface in a dedicated worklist
+@e2e exclude partly covered by tests/Unit/Settings/ConsumePlatformAbstractionsManifestTest.php::testTheReceiptsWorklistTargetsARealFieldAndSortsOldestFirst and ::testTheMissingDocumentWorklistsAreIsNullPresetsOnTheCanonicalPages (phpunit): the worklist menu entry filters Receipt on `sourceDocumentUri_isnull` (a real Receipt field) and opens the Receipts index, whose default sort is `receiptDate` ascending. What the browser lists after the filter is not asserted here.
 
 - **GIVEN** a `Receipt` object with `sourceDocumentUri` unset
 - **WHEN** the `ReceiptsMissingDocument` index page loads
@@ -70,6 +71,7 @@ declarative-looking edit that has no runtime effect, and the refusal MUST be
 recorded with the concrete evidence (file:line citations) that falsified the claim.
 
 #### Scenario: Inventory quarantine status claim is refused after verification
+@e2e exclude covered in part by tests/Unit/Scenario/DispatchIgnoresStockAndProductStatusScenarioTest.php::testQuarantineLivesOnTheLotAndDispatchReadsNoStatusField (phpunit: quarantine is a value of InventoryLot.lotStatus and the dispatch service reads no status field itself; the audit step and the follow-up issue are not code)
 
 - **GIVEN** an audit claims `InventoryStock.status` mirrors `Product.status` and that a declarative `x-openregister-lifecycle` edit alone would make quarantined stock non-sellable
 - **WHEN** the claim is checked against HEAD
@@ -210,6 +212,7 @@ editing the curated list, never by bypassing curation.
 - **AND** reopening the claim MUST show the same conversation, not a new one
 
 #### Scenario: a page without curated tabs is not double-modified
+@e2e exclude partly covered by tests/Unit/Settings/ConsumePlatformAbstractionsManifestTest.php::testAPageWithoutCuratedTabsDeclaresNoTalkOrFlowOfItsOwn (phpunit): no detail page of the base manifest without `sidebarProps.tabs` declares a talk or flow integration of its own, so those tabs only come from the registry. That the manifest entry is unchanged by the change is a diff statement and is not asserted.
 
 - **GIVEN** a shillinq detail page with no `sidebarProps.tabs` override
 - **WHEN** this change is applied

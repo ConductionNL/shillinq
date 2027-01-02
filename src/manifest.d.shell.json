@@ -121,7 +121,7 @@
 					"_fragment": "10-bookings-resource-calendar",
 					"id": "BookingsForm",
 					"route": "/bookings/calendar/:calendarId/new",
-					"type": "custom",
+					"type": "form",
 					"title": "New Booking"
 				}
 			]
