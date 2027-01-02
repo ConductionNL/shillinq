@@ -1,0 +1,228 @@
+<?php
+
+/**
+ * Parity between the financial dashboard code and its engine report template.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2027 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+ *
+ * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Service;
+
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+
+/**
+ * Renders the `financial-dashboard` template's sections over the golden fixture
+ * of FinancialDashboardGoldenTest, month by month, and checks revenue, costs,
+ * margin, cash in and cash out against the figures the old code produced
+ * (`seriesRange`). The sections are read from the shipped fragment and
+ * evaluated with the engine's meaning of a grouped section: rows filtered by
+ * the data source and section filters, dated by `dateField`, summed per
+ * `groupBy` value and split by `columnBy`, reading `relation.field` through the
+ * related object.
+ *
+ * The fixture's accounts gain what the template reads and the old code guessed:
+ * an `accountRef` on each line and `cashFlowCategory: cash` on the bank and cash
+ * accounts. Billable hours come from humaniq and are out of the template.
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
+ */
+final class FinancialDashboardTemplateParityTest extends TestCase {
+
+	/**
+	 * The shipped template object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function template(): array {
+		$file = __DIR__ . '/../../../lib/Settings/register.d/financial-dashboard-report-template.json';
+		$fragment = json_decode((string)file_get_contents($file), true);
+		foreach ($fragment['components']['objects'] as $object) {
+			if ($object['@self']['slug'] === 'financial-dashboard') {
+				return $object;
+			}
+		}
+
+		self::fail('the fragment ships no financial-dashboard template');
+	}//end template()
+
+	/**
+	 * The golden fixture's records, as the old code read them.
+	 *
+	 * @return array<string, list<mixed>>
+	 */
+	private static function records(): array {
+		$m = new ReflectionMethod(FinancialDashboardGoldenTest::class, 'records');
+		$m->setAccessible(true);
+		return $m->invoke(null);
+	}//end records()
+
+	/**
+	 * The GLLine rows with their relations resolved to the related objects.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function lines(): array {
+		$records = self::records();
+		$accounts = [];
+		foreach ($records['Account'] as $account) {
+			if (is_object($account) === true && method_exists($account, 'jsonSerialize') === true) {
+				$account = $account->jsonSerialize();
+			}
+
+			if (is_array($account) === false || isset($accounts[$account['accountNumber']]) === true) {
+				continue;
+			}
+
+			$category = 'operating';
+			if (in_array(($account['accountSubType'] ?? null), ['bank', 'cash'], true) === true) {
+				$category = 'cash';
+			}
+
+			$accounts[$account['accountNumber']] = $account + ['cashFlowCategory' => $category];
+		}
+
+		$transactions = [];
+		foreach ($records['GLTransaction'] as $transaction) {
+			$transactions[$transaction['id']] ??= $transaction;
+		}
+
+		$lines = [];
+		foreach ($records['GLLine'] as $line) {
+			$line['accountRef'] = $accounts[$line['accountNumber']];
+			$line['transactionId'] = $transactions[$line['transactionId']];
+			$lines[] = $line;
+		}
+
+		return $lines;
+	}//end lines()
+
+	/**
+	 * A field of a row, reading `relation.field` through the related object.
+	 *
+	 * @param array<string, mixed> $row   The row.
+	 * @param string               $field The field or relation path.
+	 *
+	 * @return mixed
+	 */
+	private static function read(array $row, string $field): mixed {
+		$value = $row;
+		foreach (explode('.', $field) as $part) {
+			if (is_array($value) === false) {
+				return null;
+			}
+
+			$value = ($value[$part] ?? null);
+		}
+
+		return $value;
+	}//end read()
+
+	/**
+	 * Whether a row matches every filter.
+	 *
+	 * @param array<string, mixed> $row     The row.
+	 * @param array<string, mixed> $filters Field or path to the value it must hold.
+	 *
+	 * @return bool
+	 */
+	private static function keeps(array $row, array $filters): bool {
+		foreach ($filters as $field => $wanted) {
+			if (self::read($row, $field) !== $wanted) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end keeps()
+
+	/**
+	 * A grouped section's sums for one month: group, then column when the section splits.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $section  The section.
+	 * @param string               $month    The month, `YYYY-MM`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function render(array $template, array $section, string $month): array {
+		self::assertSame('grouped', $section['type']);
+		self::assertSame('sum', $section['metric']);
+
+		$cells = [];
+		foreach (self::lines() as $row) {
+			$inMonth = str_starts_with((string)self::read($row, $template['dateField']), $month);
+			if ($inMonth === false
+				|| self::keeps($row, $template['dataSource']['filters']) === false
+				|| self::keeps($row, ($section['filters'] ?? [])) === false
+			) {
+				continue;
+			}
+
+			$group = (string)self::read($row, $section['groupBy']);
+			$amount = (float)self::read($row, $section['field']);
+			if (isset($section['columnBy']) === true) {
+				$column = (string)self::read($row, $section['columnBy']);
+				$cells[$group][$column] = (($cells[$group][$column] ?? 0.0) + $amount);
+				continue;
+			}
+
+			$cells[$group] = (($cells[$group] ?? 0.0) + $amount);
+		}
+
+		return $cells;
+	}//end render()
+
+	/**
+	 * Revenue, costs, margin, cash in and cash out per month equal the old code's figures.
+	 *
+	 * @return void
+	 */
+	public function testTheTemplateGivesTheOldMonthlyFigures(): void {
+		$golden = json_decode((string)file_get_contents(__DIR__ . '/fixtures/financial-dashboard-golden.json'), true);
+		$old = $golden['seriesRange']['result'];
+		$template = self::template();
+		$sections = array_column($template['sections'], null, 'key');
+
+		foreach ($old['months'] as $i => $month) {
+			$ledger = self::render($template, $sections['ledgerByClass'], $month);
+			$cash = self::render($template, $sections['cashMovements'], $month);
+
+			$revenue = (($ledger['revenue']['credit'] ?? 0.0) - ($ledger['revenue']['debit'] ?? 0.0));
+			$costs = (($ledger['expenses']['debit'] ?? 0.0) - ($ledger['expenses']['credit'] ?? 0.0));
+
+			self::assertEqualsWithDelta($old['revenue'][$i], $revenue, 0.005, 'revenue ' . $month);
+			self::assertEqualsWithDelta($old['costs'][$i], $costs, 0.005, 'costs ' . $month);
+			self::assertEqualsWithDelta($old['margin'][$i], ($revenue - $costs), 0.005, 'margin ' . $month);
+			self::assertEqualsWithDelta($old['cashIn'][$i], ($cash['debit'] ?? 0.0), 0.005, 'cash in ' . $month);
+			self::assertEqualsWithDelta($old['cashOut'][$i], ($cash['credit'] ?? 0.0), 0.005, 'cash out ' . $month);
+		}
+	}//end testTheTemplateGivesTheOldMonthlyFigures()
+
+	/**
+	 * A line on an unposted transaction is not counted.
+	 *
+	 * @return void
+	 */
+	public function testAnUnpostedTransactionIsNotCounted(): void {
+		$template = self::template();
+		$row = ['transactionId' => ['state' => 'draft', 'postingDate' => '2026-04-02'], 'amount' => 5];
+
+		self::assertFalse(self::keeps($row, $template['dataSource']['filters']));
+		self::assertTrue(self::keeps(['transactionId' => ['state' => 'posted']] + $row, $template['dataSource']['filters']));
+	}//end testAnUnpostedTransactionIsNotCounted()
+}//end class
