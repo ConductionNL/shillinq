@@ -36,6 +36,7 @@ use OCP\Dashboard\IAPIWidgetV2;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use OCA\Shillinq\Tests\Support\LegacySeriesRender;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -98,7 +99,7 @@ class FinancialWidgetsTest extends TestCase {
 		$container->method('get')->willReturn(new InMemoryObjectServiceStub($this->register()));
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
-		$dashboard = new FinancialDashboardService($container, $appConfig, new FinancialSeriesCalculator(), $this->createMock(LoggerInterface::class));
+		$dashboard = new FinancialDashboardService($container, $appConfig, new FinancialSeriesCalculator(), $this->createMock(LoggerInterface::class), new LegacySeriesRender());
 
 		$context = $this->createMock(AdministrationContextService::class);
 		$context->method('defaultAdministrationIdForUser')->with('director')->willReturn($administrationId);

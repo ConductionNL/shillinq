@@ -35,6 +35,8 @@ use OCA\Shillinq\Service\FinancialSeriesCalculator;
 use OCA\Shillinq\Service\HumaniqHoursReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\Shillinq\Service\FinancialDashboardTemplateRender;
+use OCA\Shillinq\Tests\Support\LegacySeriesRender;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -174,6 +176,7 @@ final class FinancialDashboardServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			calculator: new FinancialSeriesCalculator(),
 			logger: $this->logger,
+			templateRender: new LegacySeriesRender(self::ACCOUNTS, self::TRANSACTIONS, self::LINES),
 		);
 
 	}//end buildService()
@@ -339,28 +342,21 @@ final class FinancialDashboardServiceTest extends TestCase {
 	}//end testSeriesReturnsMonthlySeriesOverExplicitRange()
 
 	/**
-	 * series() fetches each schema exactly once and NEVER passes a limit —
-	 * the regression guard for the client's 2000-object `_limit` truncation.
+	 * series() reads no ledger schema itself: the figures come from the engine
+	 * render, and only humaniq's hours are read for the resolved window.
 	 *
 	 * @return void
 	 */
-	public function testSeriesFetchesEachSchemaOnceWithoutAnyLimit(): void {
+	public function testSeriesReadsNoLedgerSchemaItself(): void {
 		$stub = $this->buildObjectServiceStub($this->fixtureRecords());
 		$service = $this->buildService($stub);
 
 		$service->series('2026-02-01', '2026-04-30');
 
-		$schemas = array_column($stub->calls, 'schema');
-		sort($schemas);
-		$this->assertSame(['Account', 'GLLine', 'GLTransaction'], $schemas);
+		$this->assertSame([], $stub->calls);
 		$this->assertSame([['2026-02-01', '2026-04-30']], $this->hourReads);
 
-		foreach ($stub->calls as $call) {
-			$this->assertArrayNotHasKey('limit', $call['params']);
-			$this->assertArrayNotHasKey('_limit', $call['params']);
-		}
-
-	}//end testSeriesFetchesEachSchemaOnceWithoutAnyLimit()
+	}//end testSeriesReadsNoLedgerSchemaItself()
 
 	/**
 	 * series() falls back to the trailing 12 months when no range is given.
@@ -380,24 +376,31 @@ final class FinancialDashboardServiceTest extends TestCase {
 	}//end testSeriesFallsBackToTrailingTwelveMonthsWithoutRange()
 
 	/**
-	 * A failing schema resolves to an empty list (and an error log) instead
-	 * of blanking the whole payload — per-schema resilience like the client.
+	 * series() asks the engine render for exactly the resolved months and passes
+	 * its figures through with the hours beside them.
 	 *
 	 * @return void
 	 */
-	public function testSeriesToleratesOneFailingSchema(): void {
-		$stub = $this->buildObjectServiceStub($this->fixtureRecords(), ['GLLine']);
-		$service = $this->buildService($stub);
-
-		$this->logger->expects($this->once())->method('error');
+	public function testSeriesTakesItsFiguresFromTheEngineRender(): void {
+		$render = $this->createMock(FinancialDashboardTemplateRender::class);
+		$render->expects($this->once())->method('seriesForMonths')->with(['2026-02', '2026-03', '2026-04'])->willReturn(
+			['months' => ['2026-02', '2026-03', '2026-04'], 'revenue' => [1.0, 2.0, 3.0], 'costs' => [0.0, 0.0, 0.0], 'margin' => [1.0, 2.0, 3.0], 'marginPct' => [null, null, null], 'cashIn' => [0.0, 0.0, 0.0], 'cashOut' => [0.0, 0.0, 0.0], 'cashNet' => [0.0, 0.0, 0.0]]
+		);
+		$this->container->method('get')->willReturn($this->hoursReader(self::HOUR_ENTRIES));
+		$service = new FinancialDashboardService(
+			container: $this->container,
+			appConfig: $this->appConfig,
+			calculator: new FinancialSeriesCalculator(),
+			logger: $this->logger,
+			templateRender: $render,
+		);
 
 		$result = $service->series('2026-02-01', '2026-04-30');
 
-		// No GL lines means flat-zero money series, but hours still flow.
-		$this->assertSame([0.0, 0.0, 0.0], $result['revenue']);
+		$this->assertSame([1.0, 2.0, 3.0], $result['revenue']);
 		$this->assertSame([0.0, 0.0, 30.0], $result['billableHours']);
 
-	}//end testSeriesToleratesOneFailingSchema()
+	}//end testSeriesTakesItsFiguresFromTheEngineRender()
 
 	/**
 	 * summary() returns current + previousPeriod where the previous window
@@ -474,6 +477,7 @@ final class FinancialDashboardServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			calculator: new FinancialSeriesCalculator(),
 			logger: $this->logger,
+			templateRender: new LegacySeriesRender(self::ACCOUNTS, self::TRANSACTIONS, self::LINES),
 		);
 
 		$result = $service->summary('2026-03-01', '2026-04-30', new DateTimeImmutable('2026-04-15'));
@@ -554,6 +558,7 @@ final class FinancialDashboardServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			calculator: new FinancialSeriesCalculator(),
 			logger: $this->logger,
+			templateRender: new LegacySeriesRender(self::ACCOUNTS, self::TRANSACTIONS, self::LINES),
 		);
 
 		$result = $service->series('2026-02-01', '2026-04-30');

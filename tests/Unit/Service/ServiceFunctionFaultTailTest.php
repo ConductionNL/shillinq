@@ -40,6 +40,7 @@ use OCP\IConfig;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use OCA\Shillinq\Tests\Support\LegacySeriesRender;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -241,6 +242,7 @@ final class ServiceFunctionFaultTailTest extends TestCase {
 			appConfig: $this->createMock(IAppConfig::class),
 			calculator: $calculator,
 			logger: $this->createMock(LoggerInterface::class),
+			templateRender: new LegacySeriesRender(),
 		);
 
 		$summary = $service->summary(null, null, new DateTimeImmutable('2026-06-15'));

@@ -64,18 +64,6 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	private const FALLBACK_MONTHS = 12;
 
 	/**
-	 * Schemas the monthly series endpoint consumes, keyed by the bag key the
-	 * calculator expects (mirrors useFinancialData.js SCHEMAS).
-	 *
-	 * @var array<string,string>
-	 */
-	private const SERIES_SCHEMAS = [
-		'accounts' => 'Account',
-		'transactions' => 'GLTransaction',
-		'lines' => 'GLLine',
-	];
-
-	/**
 	 * The invoice states that count as invoiced for the top-customers widget.
 	 *
 	 * @var array<int,string>
@@ -130,12 +118,14 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	 * @param IAppConfig $appConfig App config for the register slug.
 	 * @param FinancialSeriesCalculator $calculator Pure financial-series arithmetic (port of financialSeries.js).
 	 * @param LoggerInterface $logger Nextcloud logger.
+	 * @param FinancialDashboardTemplateRender $templateRender Renders the financial-dashboard template through OpenRegister's report engine.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
 		private readonly FinancialSeriesCalculator $calculator,
 		private readonly LoggerInterface $logger,
+		private readonly FinancialDashboardTemplateRender $templateRender,
 	) {
 	}//end __construct()
 
@@ -156,10 +146,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	public function series(?string $from, ?string $to, ?DateTimeImmutable $now = null): array {
 		$now = ($now ?? new DateTimeImmutable());
 		$months = $this->resolveMonths(from: (string)$from, to: (string)$to, now: $now);
-		$data = $this->fetchSchemas(schemas: self::SERIES_SCHEMAS);
-		$series = $this->calculator->monthlyFinancialSeries(
-			input: ['accounts' => $data['accounts'], 'transactions' => $data['transactions'], 'lines' => $data['lines'], 'months' => $months]
-		);
+		$series = $this->templateRender->seriesForMonths(months: $months);
 		$hourEntries = $this->hourEntries(months: $months);
 		$none = array_fill(0, count($months), null);
 		$billable = ['billable' => $none, 'nonBillable' => $none, 'pct' => $none];

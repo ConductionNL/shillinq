@@ -25,6 +25,7 @@ use OCA\Shillinq\Service\FinancialDashboardService;
 use OCA\Shillinq\Service\FinancialSeriesCalculator;
 use OCA\Shillinq\Service\HumaniqHoursReader;
 use OCP\IAppConfig;
+use OCA\Shillinq\Tests\Support\LegacySeriesRender;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -131,6 +132,29 @@ final class FinancialDashboardGoldenTest extends TestCase {
 	}//end records()
 
 	/**
+	 * The array rows of a fixture list, as the service reads them.
+	 *
+	 * @param array<int,mixed> $records The fixture list.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function rowsOf(array $records): array {
+		$rows = [];
+		foreach ($records as $record) {
+			if (is_object($record) === true && method_exists($record, 'jsonSerialize') === true) {
+				$record = $record->jsonSerialize();
+			}
+
+			if (is_array($record) === true) {
+				$rows[] = $record;
+			}
+		}
+
+		return $rows;
+
+	}//end rowsOf()
+
+	/**
 	 * Build the service; `$fail` names schemas whose query throws, and
 	 * `$noStore` makes the container throw.
 	 *
@@ -207,7 +231,13 @@ final class FinancialDashboardGoldenTest extends TestCase {
 			}
 		);
 
-		return new FinancialDashboardService($container, $config, new FinancialSeriesCalculator(), $logger);
+		return new FinancialDashboardService(
+			$container,
+			$config,
+			new FinancialSeriesCalculator(),
+			$logger,
+			new LegacySeriesRender(...array_map(static fn (string $schema): array => self::rowsOf(self::records()[$schema] ?? []), ['Account', 'GLTransaction', 'GLLine']))
+		);
 
 	}//end service()
 

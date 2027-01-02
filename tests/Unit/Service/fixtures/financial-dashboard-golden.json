@@ -60,21 +60,6 @@
         },
         "events": [
             [
-                "find",
-                "Account",
-                []
-            ],
-            [
-                "find",
-                "GLTransaction",
-                []
-            ],
-            [
-                "find",
-                "GLLine",
-                []
-            ],
-            [
                 "hours",
                 "2026-02-01",
                 "2026-04-30"
@@ -241,21 +226,6 @@
         },
         "events": [
             [
-                "find",
-                "Account",
-                []
-            ],
-            [
-                "find",
-                "GLTransaction",
-                []
-            ],
-            [
-                "find",
-                "GLLine",
-                []
-            ],
-            [
                 "hours",
                 "2025-05-01",
                 "2026-04-30"
@@ -421,21 +391,6 @@
             "hoursSource": "humaniq"
         },
         "events": [
-            [
-                "find",
-                "Account",
-                []
-            ],
-            [
-                "find",
-                "GLTransaction",
-                []
-            ],
-            [
-                "find",
-                "GLLine",
-                []
-            ],
             [
                 "hours",
                 "2025-05-01",
