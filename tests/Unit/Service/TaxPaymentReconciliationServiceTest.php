@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\TaxPaymentReconciliationService;
-use OCA\Shillinq\Service\TaxReportCalculator;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -86,7 +85,6 @@ final class TaxPaymentReconciliationServiceTest extends TestCase {
 	private function buildService(object $store): TaxPaymentReconciliationService {
 		return new TaxPaymentReconciliationService(
 			appConfig: $this->appConfig,
-			calculator: new TaxReportCalculator(),
 			objectService: new DuckObjectServiceAdapter($store),
 		);
 

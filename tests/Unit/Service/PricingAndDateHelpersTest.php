@@ -25,14 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\Payout\CounterSaleSettlement;
 use OCA\Shillinq\Service\Relation\RelationReportQuery;
 use OCA\Shillinq\Service\StockMoveReplay;
-use OCA\Shillinq\Service\TaxReportCalculator;
 use OCA\Shillinq\Service\UnitCostPricing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Covers UnitCostPricing::coversCostPrice, RelationReportQuery::inRange, StockMoveReplay::postedAtOf,
- * CounterSaleSettlement::isDraftSale and TaxReportCalculator::isTaxRelevant.
+ * CounterSaleSettlement::isDraftSale.
  */
 final class PricingAndDateHelpersTest extends TestCase {
 
@@ -91,15 +90,5 @@ final class PricingAndDateHelpersTest extends TestCase {
 		$this->assertFalse(CounterSaleSettlement::isDraftSale(['counterSale' => false, 'lifecycleState' => 'draft']));
 		$this->assertFalse(CounterSaleSettlement::isDraftSale(['counterSale' => 'true', 'lifecycleState' => 'draft']));
 		$this->assertFalse(CounterSaleSettlement::isDraftSale([]));
-	}
-
-	public function testOnlyRevenueAndExpenseAccountsAreTaxRelevant(): void {
-		$calculator = (new ReflectionClass(TaxReportCalculator::class))->newInstanceWithoutConstructor();
-
-		$this->assertTrue($calculator->isTaxRelevant('revenue'));
-		$this->assertTrue($calculator->isTaxRelevant('expenses'));
-		$this->assertFalse($calculator->isTaxRelevant('assets'));
-		$this->assertFalse($calculator->isTaxRelevant('liabilities'));
-		$this->assertFalse($calculator->isTaxRelevant(''));
 	}
 }

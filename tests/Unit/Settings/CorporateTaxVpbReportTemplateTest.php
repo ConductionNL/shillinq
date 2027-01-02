@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The corporate tax (Vpb) report templates give the figures TaxReportCalculator gave.
+ * The corporate tax (Vpb) report templates give the figures the removed TaxReportCalculator gave.
  *
  * The fragment's sections and its `taxableIncomeEffect` calculation are evaluated
  * here with the operators of OpenRegister's CalculationEvaluator (if, eq, lit, prop,
@@ -27,11 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
-use OCA\Shillinq\Service\TaxReportCalculator;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Old calculator against the shipped templates, on one fixture.
+ * The shipped templates against the figures the removed calculator produced on this fixture.
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class CorporateTaxVpbReportTemplateTest extends TestCase {
 
@@ -51,8 +52,10 @@ final class CorporateTaxVpbReportTemplateTest extends TestCase {
 			['accountNumber' => '4100', 'accountName' => 'Gifts', 'accountType' => 'expenses', 'taxTreatment' => 'nonDeductible', 'amount' => 50],
 			['accountNumber' => '8100', 'accountName' => 'Dividend', 'accountType' => 'revenue', 'taxTreatment' => 'special', 'amount' => 75.5],
 			['accountNumber' => '1000', 'accountName' => 'Bank', 'accountType' => 'assets', 'taxTreatment' => 'normal', 'amount' => 999],
-			['accountNumber' => '8000', 'accountName' => 'Sales', 'accountType' => 'revenue', 'taxTreatment' => 'normal', 'amount' => 40, 'eliminationFlag' => true],
-			['accountNumber' => '8000', 'accountName' => 'Sales', 'accountType' => 'revenue', 'taxTreatment' => 'normal', 'amount' => 10, 'administrationId' => 'other'],
+			['accountNumber' => '8000', 'accountName' => 'Sales', 'accountType' => 'revenue', 'taxTreatment' => 'normal',
+				'amount' => 40, 'eliminationFlag' => true],
+			['accountNumber' => '8000', 'accountName' => 'Sales', 'accountType' => 'revenue', 'taxTreatment' => 'normal',
+				'amount' => 10, 'administrationId' => 'other'],
 		];
 
 		return array_map(static fn (array $row): array => $row + $base, $rows);
@@ -60,7 +63,9 @@ final class CorporateTaxVpbReportTemplateTest extends TestCase {
 	}//end lines()
 
 	/**
-	 * The fragment's first template.
+	 * One of the fragment's templates.
+	 *
+	 * @param int $index The template's place in the fragment.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -82,10 +87,13 @@ final class CorporateTaxVpbReportTemplateTest extends TestCase {
 	 */
 	private static function source(array $template, string $param, string $value): array {
 		$params = ['administrationId' => 'a1', $param => $value];
-		$filters = array_map(
-			static fn (mixed $filter): mixed => (is_array($filter) === true && isset($filter['$param']) === true) ? $params[$filter['$param']] : $filter,
-			$template['dataSource']['filters']
-		);
+		$filters = [];
+		foreach ($template['dataSource']['filters'] as $field => $filter) {
+			$filters[$field] = $filter;
+			if (is_array($filter) === true && isset($filter['$param']) === true) {
+				$filters[$field] = $params[$filter['$param']];
+			}
+		}
 
 		return self::matching(lines: self::lines(), filters: $filters);
 
@@ -106,7 +114,12 @@ final class CorporateTaxVpbReportTemplateTest extends TestCase {
 				static function (array $line) use ($filters): bool {
 					foreach ($filters as $field => $want) {
 						$have = ($line[$field] ?? null);
-						if (is_array($want) === true ? in_array($have, $want, true) === false : $have !== $want) {
+						$allowed = [$want];
+						if (is_array($want) === true) {
+							$allowed = $want;
+						}
+
+						if (in_array($have, $allowed, true) === false) {
 							return false;
 						}
 					}
@@ -141,7 +154,10 @@ final class CorporateTaxVpbReportTemplateTest extends TestCase {
 			case '-':
 				return (float)self::evaluate(node: $args[0], line: $line) - (float)self::evaluate(node: $args[1], line: $line);
 			case 'if':
-				$branch = self::evaluate(node: $args[0], line: $line) === true ? $args[1] : $args[2];
+				$branch = $args[2];
+				if (self::evaluate(node: $args[0], line: $line) === true) {
+					$branch = $args[1];
+				}
 
 				return self::evaluate(node: $branch, line: $line);
 		}
@@ -184,6 +200,11 @@ final class CorporateTaxVpbReportTemplateTest extends TestCase {
 
 	}//end render()
 
+	/**
+	 * Both templates are report-templates objects over GLLine with their period parameter.
+	 *
+	 * @return void
+	 */
 	public function testTheTemplatesAreShippedForTheEngine(): void {
 		foreach ([0 => ['corporate-tax-vpb-report', 'periodId'], 1 => ['corporate-tax-vpb-annual-report', 'fiscalYearId']] as $index => [$slug, $param]) {
 			$template = self::template(index: $index);
@@ -199,29 +220,37 @@ final class CorporateTaxVpbReportTemplateTest extends TestCase {
 
 	}//end testTheTemplatesAreShippedForTheEngine()
 
+	/**
+	 * The buckets, net taxable income and the amount per account equal the removed calculator's.
+	 *
+	 * @return void
+	 */
 	public function testTheTemplateGivesTheOldFigures(): void {
 		$template = self::template();
 		$new      = self::render(template: $template, lines: self::source(template: $template, param: 'periodId', value: '2026-Q1'));
 
-		$calculator = new TaxReportCalculator();
-		$old        = $calculator->aggregate(rows: self::matching(lines: self::lines(), filters: ['administrationId' => 'a1', 'eliminationFlag' => false]));
+		// Recorded from TaxReportCalculator::aggregate() (removed in this change) on the
+		// a1 lines of the fixture without the elimination line and the other administration.
+		$old = [
+			'revenue' => 1200.1,
+			'operatingExpenses' => 300.25,
+			'nonOperating' => 50.0,
+			'specialDeductions' => 75.5,
+			'netTaxableIncome' => 874.35,
+			'accounts' => ['1000' => 999.0, '4000' => 300.25, '4100' => 50.0, '8000' => 1200.1, '8100' => 75.5],
+		];
 
-		self::assertEqualsWithDelta($old['revenue'], $new['revenue'], 0.001);
-		self::assertEqualsWithDelta($old['operatingExpenses'], $new['operatingExpenses'], 0.001);
-		self::assertEqualsWithDelta($old['nonOperating'], $new['nonOperating'], 0.001);
-		self::assertEqualsWithDelta($old['specialDeductions'], $new['specialDeductions'], 0.001);
-		self::assertEqualsWithDelta($old['netTaxableIncome'], $new['netTaxableIncome'], 0.001);
-		self::assertEqualsWithDelta(1200.10, $new['revenue'], 0.001);
-
-		$oldAccounts = [];
-		foreach ($old['breakdown'] as $entry) {
-			$oldAccounts[(string)$entry['accountNumber']] = $entry['amount'];
+		foreach ($old as $key => $expected) {
+			self::assertEqualsWithDelta($expected, $new[$key], 0.001, $key);
 		}
-
-		self::assertEqualsWithDelta($oldAccounts, $new['accounts'], 0.001);
 
 	}//end testTheTemplateGivesTheOldFigures()
 
+	/**
+	 * The annual template selects on the fiscal year.
+	 *
+	 * @return void
+	 */
 	public function testTheAnnualTemplateReadsTheWholeFiscalYear(): void {
 		$template = self::template(index: 1);
 		$new      = self::render(template: $template, lines: self::source(template: $template, param: 'fiscalYearId', value: 'fy26'));
