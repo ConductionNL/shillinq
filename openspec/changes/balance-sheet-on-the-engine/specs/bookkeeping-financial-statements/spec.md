@@ -35,7 +35,7 @@ Every counting ledger line SHALL carry its transaction's posting date as `postin
 
 ### Requirement: A balance sheet account figure opens the lines of its account
 
-Each account row of the engine balance sheet SHALL open the posted ledger lines of that account, read as GLLine objects from OpenRegister with the reader's rights, so the drill-down of REQ-RFS-003 stays without an app endpoint. The row's key SHALL be the account number. A parent account of the roll-up SHALL list only the lines booked on it directly.
+Each account row of the engine balance sheet SHALL open the posted ledger lines of that account, read as GLLine objects from OpenRegister with the reader's rights, so the drill-down of REQ-RFS-003 stays without an app endpoint. The row's key SHALL be the account number. A parent account of the roll-up SHALL list only the lines booked on it directly. This is a deliberate difference from the old drill-down: the page lists every counting line of the account that the reader may read, not yet narrowed to the balance sheet's administration and balance date, because those workspace values do not travel with the route. Narrowing them follows in its own story.
 
 #### Scenario: An account row opens its ledger lines
 - **GIVEN** the balance sheet shows account 1300 under Assets

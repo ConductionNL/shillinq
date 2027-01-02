@@ -155,6 +155,58 @@ describe('balance sheet page (REQ-RFS-002)', () => {
 	})
 })
 
+describe('engine balance sheet drill-down (balance-sheet-on-the-engine)', () => {
+	const engine = manifest.pages.find(
+		(candidate) => candidate.id === 'BalanceSheet',
+	)
+	const accountTables = [
+		'balance-assets',
+		'balance-liabilities',
+		'balance-equity',
+		'balance-unclassified',
+	]
+
+	it('reads every account table from the statement-balance-sheet template', () => {
+		for (const id of accountTables) {
+			const table = engine.config.widgets.find(
+				(candidate) => candidate.id === id,
+			)
+			expect(table.content.endpointSource.params.templateId).toBe(
+				'statement-balance-sheet',
+			)
+		}
+	})
+
+	it('opens the ledger lines of the account behind every account row', () => {
+		for (const id of accountTables) {
+			const table = engine.config.widgets.find(
+				(candidate) => candidate.id === id,
+			)
+			expect([id, table.content.rowRoute, table.content.rowIdField]).toEqual([
+				id,
+				'AccountLedgerLines',
+				'key',
+			])
+		}
+		const lines = manifest.pages.find(
+			(candidate) => candidate.id === 'AccountLedgerLines',
+		)
+		expect(lines.route).toBe('/ledger/account/:id')
+		const table = lines.config.widgets.find(
+			(candidate) => candidate.id === 'account-ledger-lines',
+		)
+		expect(table.content.source).toEqual({
+			register: 'shillinq',
+			schema: 'GLLine',
+			filter: { accountNumber: '@route.id', countsInResult: true },
+		})
+		expect([table.content.rowRoute, table.content.rowIdField]).toEqual([
+			'GeneralLedgerDetail',
+			'transactionId',
+		])
+	})
+})
+
 describe('every figure opens the lines behind it (REQ-RFS-003)', () => {
 	const tables = [
 		['FinancialStatementProfitLoss', 'profit-loss-revenue-accounts'],
