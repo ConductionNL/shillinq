@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use OCP\IUserSession;
 /**
  * Authentication and role checks for the WBSO API.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
  */
 final class WbsoCallerCheck {
 	/**
@@ -52,7 +52,7 @@ final class WbsoCallerCheck {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function authenticationRefusal(): ?JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -71,7 +71,7 @@ final class WbsoCallerCheck {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function roleRefusal(array $roles, string $refusal): ?JSONResponse {
 		if ($this->rbac->hasAny($roles) === false) {

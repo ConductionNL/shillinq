@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Tests\Support\NewClientService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\BookingNotificationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
@@ -35,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for BookingNotificationService.
  *
- * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-16
  */
 class BookingNotificationServiceTest extends TestCase {
 
@@ -75,9 +76,9 @@ class BookingNotificationServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig
 			->method('getValueString')
@@ -137,7 +138,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	public function testRenderTemplateSubstitutesBookingVariables(): void {
 		$template = [
@@ -162,11 +163,61 @@ class BookingNotificationServiceTest extends TestCase {
 	}//end testRenderTemplateSubstitutesBookingVariables()
 
 	/**
+	 * A confirmation template renders its subject and body from the booking's fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-email-templates/spec.md#scenario-dispatch-confirmation-with-variables-substituted
+	 */
+	public function testAConfirmationIsRenderedFromTheBookingFields(): void {
+		$template = [
+			'subject' => 'Boeking bevestigd: {{ booking.bookingRef }}',
+			'body' => 'Hallo {{ booking.customerName }}, uw boeking op {{ booking.bookingDate }} om {{ booking.bookingTime }} is geconfirmeerd.',
+		];
+		$booking = [
+			'customerName' => 'Femke Jansen',
+			'bookingRef' => 'BK20260521042',
+			'bookingDate' => '22 mei 2026',
+			'bookingTime' => '10:00',
+		];
+
+		$rendered = $this->service->renderTemplate(template: $template, booking: $booking, recipient: []);
+
+		static::assertSame(expected: 'Boeking bevestigd: BK20260521042', actual: $rendered['subject']);
+		static::assertSame(
+			expected: 'Hallo Femke Jansen, uw boeking op 22 mei 2026 om 10:00 is geconfirmeerd.',
+			actual: $rendered['body']
+		);
+	}//end testAConfirmationIsRenderedFromTheBookingFields()
+
+	/**
+	 * A cancellation template carries the booking's cancellation reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notification-booking-email-templates/spec.md#scenario-include-booking-cancellation-reason-in-email
+	 */
+	public function testACancellationNamesItsReason(): void {
+		$template = [
+			'subject' => 'Geannuleerd',
+			'body' => "Uw boeking {{ booking.bookingRef }} is geannuleerd.\nReden: {{ booking.cancellationReason }}",
+		];
+		$booking = ['bookingRef' => 'BK20260521042', 'cancellationReason' => 'Customer requested'];
+
+		$rendered = $this->service->renderTemplate(template: $template, booking: $booking, recipient: []);
+
+		static::assertSame(
+			expected: "Uw boeking BK20260521042 is geannuleerd.\nReden: Customer requested",
+			actual: $rendered['body']
+		);
+	}//end testACancellationNamesItsReason()
+
+	/**
 	 * Missing template variables render as empty string, not error.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	public function testRenderTemplateMissingVariableRendersEmpty(): void {
 		$template = [
@@ -189,7 +240,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	public function testRenderTemplateSubstitutesRecipientVariables(): void {
 		$template = [
@@ -212,7 +263,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-3
 	 */
 	public function testRenderTemplateSystemAppName(): void {
 		$template = ['subject' => '{{ system.appName }}', 'body' => ''];
@@ -231,7 +282,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionTrueReturnsTrue(): void {
 		$result = $this->service->evaluateCondition(condition: 'true', booking: []);
@@ -243,7 +294,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionEmptyReturnsTrue(): void {
 		$result = $this->service->evaluateCondition(condition: '', booking: []);
@@ -255,7 +306,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionFalseReturnsFalse(): void {
 		$result = $this->service->evaluateCondition(condition: 'false', booking: []);
@@ -267,7 +318,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionStringEquality(): void {
 		$booking = ['status' => 'confirmed'];
@@ -290,7 +341,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateConditionNumericGreaterThan(): void {
 		$trueResult = $this->service->evaluateCondition(
@@ -311,7 +362,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateRecipientRulesSkipsWhenConditionFalse(): void {
 		$rules = [
@@ -328,7 +379,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-4
 	 */
 	public function testEvaluateRecipientRulesIncludesWhenConditionTrue(): void {
 		$rules = [
@@ -346,7 +397,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function testIsRateLimitedReturnsFalseOnServiceError(): void {
 		$this->rebuildServiceWith($this->refusingObjectService('Service unavailable'));
@@ -368,7 +419,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function testIsRateLimitedReturnsFalseForEmptyIds(): void {
 		$result = $this->service->isRateLimited(bookingId: '', organizerId: '');
@@ -380,7 +431,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-9
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-9
 	 */
 	public function testIsDuplicateReturnsFalseOnServiceError(): void {
 		$this->rebuildServiceWith($this->refusingObjectService('Service unavailable'));
@@ -403,7 +454,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-13
 	 */
 	public function testIsOptedOutReturnsFalseOnServiceError(): void {
 		$this->rebuildServiceWith($this->refusingObjectService('Service unavailable'));
@@ -425,7 +476,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-13
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-13
 	 */
 	public function testIsOptedOutReturnsFalseWhenNoRecord(): void {
 		// phpcs:disable
@@ -456,14 +507,15 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-5
 	 */
 	public function testSendViaOpenconnectorReturnsFalseOnException(): void {
 		// phpcs:disable CustomSn.Functions.NamedParameters
-		$clientService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['newClient'])->getMock();
+		$clientService = new NewClientService(static function (): never {
+			throw new \RuntimeException('timeout');
+		});
 		$this->container->method('get')->willReturn($clientService);
 		// phpcs:enable CustomSn.Functions.NamedParameters
-		$clientService->method('newClient')->willThrowException(new \RuntimeException('timeout'));
 
 		$this->logger->expects(static::once())->method('warning');
 
@@ -475,7 +527,7 @@ class BookingNotificationServiceTest extends TestCase {
 			templateId: 'tmpl-1'
 		);
 
-		static::assertFalse(condition: $result);
+		static::assertSame(expected: 'timeout', actual: $result);
 	}//end testSendViaOpenconnectorReturnsFalseOnException()
 
 	/**
@@ -709,11 +761,11 @@ class BookingNotificationServiceTest extends TestCase {
 					return $this->client;
 				}//end newClient()
 			};
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->with('OCP\Http\Client\IClientService')->willReturn($clientService);
 			$service = new BookingNotificationService(container: $container, appConfig: $this->appConfig, logger: $this->logger, objectService: $this->createMock(ObjectServiceInterface::class));
 
-			self::assertSame($sent, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
+			self::assertSame($sent === true ? null : 'The sms adapter answered HTTP ' . $status, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
 			self::assertSame(
 				[
 					[
@@ -783,11 +835,10 @@ class BookingNotificationServiceTest extends TestCase {
 					};
 				}//end post()
 			};
-			$clientService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['newClient'])->getMock();
-			$clientService->method('newClient')->willReturn($client);
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$clientService = new NewClientService(static fn (): object => $client);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->willReturn($clientService);
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(type: LoggerInterface::class);
 			$logger->expects($outcome === 'failed' ? static::once() : static::never())->method('error')->with(
 				'Shillinq: all notification channels failed',
 				['bookingId' => 'b-1', 'recipient' => 'a@example.com']
@@ -807,6 +858,8 @@ class BookingNotificationServiceTest extends TestCase {
 			self::assertCount(1, $store->saves);
 			[$register, $schema, $row] = $store->saves[0];
 			self::assertSame(['shillinq', 'NotificationDelivery'], [$register, $schema]);
+			self::assertNotSame('', (string)$row['sentAt'], 'the audit row carries its sentAt timestamp');
+			self::assertNotFalse(\DateTimeImmutable::createFromFormat(\DATE_ATOM, (string)$row['sentAt']));
 			unset($row['sentAt']);
 			$expected = [
 				'triggerName' => 'Bevestiging',
@@ -820,7 +873,7 @@ class BookingNotificationServiceTest extends TestCase {
 				'retryCount' => 1,
 			];
 			if ($outcome === 'failed') {
-				$expected = array_replace($expected, ['channel' => 'email/sms', 'status' => 'failed', 'failureReason' => 'all channels exhausted', 'retryCount' => 2]);
+				$expected = array_replace($expected, ['channel' => 'sms', 'status' => 'failed', 'failureReason' => 'The sms adapter answered HTTP 503', 'retryCount' => 2]);
 			}
 
 			self::assertSame($expected, $row);
@@ -833,7 +886,7 @@ class BookingNotificationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookings-notification-triggers/tasks.md#task-8
 	 */
 	public function testRecordAuditTrailLogsErrorOnServiceThrow(): void {
 		$this->rebuildServiceWith($this->refusingObjectService('DB unavailable'));

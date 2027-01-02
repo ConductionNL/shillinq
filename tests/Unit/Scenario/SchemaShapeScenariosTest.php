@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Scenario;
 
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -179,6 +180,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: Product registers no longer present in shillinq.
      *
      * @return void
+     *
+     * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md#scenario-product-registers-no-longer-present-in-shillinq
      */
     public function testTheMergedRegisterDeclaresNoProductSchemas(): void
     {
@@ -193,6 +196,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: Uniqueness now keyed by productId.
      *
      * @return void
+     *
+     * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md#scenario-uniqueness-now-keyed-by-productid
      */
     public function testInventoryStockIsUniquePerProductIdLocationAndAdministration(): void
     {
@@ -214,10 +219,22 @@ class SchemaShapeScenariosTest extends TestCase
             true,
             flags: JSON_THROW_ON_ERROR
         );
+        $fragment = json_decode(
+            (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/register.d/bookkeeping-sbr-xbrl-reporting.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
 
-        foreach (['XBRLTaxonomy', 'SBRDocumentType', 'XBRLMapping'] as $slug) {
+        foreach (['XBRLTaxonomy', 'XBRLMapping'] as $slug) {
             $this->assertArrayHasKey(key: $slug, array: $base['components']['schemas'], message: "$slug is declared");
         }
+
+        $this->assertArrayHasKey(
+            key: 'SBRDocumentType',
+            array: $fragment['components']['schemas'],
+            message: 'SBRDocumentType is declared in its register.d fragment only'
+        );
+        $this->assertArrayNotHasKey(key: 'SBRDocumentType', array: $base['components']['schemas']);
     }
 
     /**
@@ -253,9 +270,8 @@ class SchemaShapeScenariosTest extends TestCase
      * @param string $slug The schema slug.
      *
      * @return void
-     *
-     * @dataProvider payrollRestrictedSchemas
      */
+    #[DataProvider('payrollRestrictedSchemas')]
     public function testOnlyAuthorisedRolesReadTheDeclarations(string $slug): void
     {
         $authorization = RegisterSchema::schema(slug: $slug)['authorization'];
@@ -424,9 +440,8 @@ class SchemaShapeScenariosTest extends TestCase
      * @param string $reference  The owner's reference property.
      *
      * @return void
-     *
-     * @dataProvider inverseArrays
      */
+    #[DataProvider('inverseArrays')]
     public function testTheInverseSideIsAnArrayOfOwnerReferences(string $slug, string $property, string $owner, string $reference): void
     {
         $inverse = $this->rawSchema(slug: $slug)['properties'][$property];
@@ -499,9 +514,33 @@ class SchemaShapeScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: A relatedObject FK read is converted to @ref mode relatedObject.
+     *
+     * @return void
+     */
+    public function testDepreciationBookValueReadsItsAssetThroughARelatedObjectReference(): void
+    {
+        $schedule = $this->rawSchema(slug: 'DepreciationSchedule');
+        $asset = $schedule['x-openregister-references']['asset'];
+
+        $this->assertSame(expected: 'FixedAsset', actual: $asset['schema']);
+        $this->assertSame(expected: 'relatedObject', actual: $asset['mode']);
+        $this->assertSame(expected: 'assetRef', actual: $asset['field']);
+
+        $calc = $schedule['x-openregister-calculations']['bookValue'];
+        $this->assertTrue(condition: $calc['materialise']);
+        $this->assertSame(
+            expected: ['-' => [['prop' => '@ref.asset.acquisitionCost'], ['prop' => 'accumulatedDepreciation']]],
+            actual: $calc['expression']
+        );
+    }
+
+    /**
      * Scenario: The generic Payment schema carries a marker.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-schema-markers/spec.md#scenario-the-generic-payment-schema-carries-a-marker
      */
     public function testTheBasePaymentSchemaCarriesASchemaOrgMarker(): void
     {
@@ -520,6 +559,8 @@ class SchemaShapeScenariosTest extends TestCase
      * Scenario: The IFRS 15 Contract is marked schema:Contract.
      *
      * @return void
+     *
+     * @spec openspec/specs/semantic-schema-markers/spec.md#scenario-the-ifrs-15-contract-is-marked-schema-contract
      */
     public function testTheIfrs15ContractIsMarkedSchemaContractLikeTheClmContract(): void
     {
@@ -533,6 +574,53 @@ class SchemaShapeScenariosTest extends TestCase
         $this->assertSame(expected: 'schema:Contract', actual: $marker, message: 'not schema:CreativeWork');
         $this->assertSame(expected: $marker, actual: $this->rawSchema(slug: 'RevenueContract')['x-schema-org'], message: 'the merge keeps it');
         $this->assertSame(expected: $this->rawSchema(slug: 'Contract')['x-schema-org'], actual: $marker, message: 'consistent with the CLM Contract marker');
+    }
+
+    /**
+     * Scenario: All markers are prefixed CURIEs.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/semantic-schema-markers/spec.md#scenario-all-markers-are-prefixed-curies
+     */
+    public function testEveryXSchemaOrgMarkerIsAPrefixedCurieAndTheQuoteOrderInvoiceOnesAreSchemaTypes(): void
+    {
+        $settings = dirname(__DIR__, 3) . '/lib/Settings';
+        $files = array_merge([$settings . '/shillinq_register.json'], glob($settings . '/register.d/*.json') ?: []);
+        $markers = [];
+        $collect = static function (mixed $node, string $file) use (&$collect, &$markers): void {
+            if (is_array($node) === false) {
+                return;
+            }
+
+            foreach ($node as $key => $value) {
+                if ($key === 'x-schema-org' && is_string($value) === true) {
+                    $markers[] = [$file, $value];
+                }
+
+                $collect($value, $file);
+            }
+        };
+        foreach ($files as $file) {
+            $collect(json_decode((string)file_get_contents($file), true, flags: JSON_THROW_ON_ERROR), basename($file));
+        }
+
+        $this->assertNotEmpty(actual: $markers, message: 'the register declares markers');
+        foreach ($markers as [$file, $marker]) {
+            $this->assertMatchesRegularExpression(
+                pattern: '/^([A-Za-z][A-Za-z0-9_-]*:[A-Za-z][A-Za-z0-9_]*|ns#[A-Za-z][A-Za-z0-9_]*)$/',
+                string: $marker,
+                message: $file . ' carries a bare or malformed marker: ' . $marker
+            );
+        }
+
+        $quote = array_values(array_unique(array_column(
+            array_filter($markers, static fn (array $m): bool => $m[0] === 'bookkeeping-quote-order-invoice.json'),
+            1
+        )));
+        foreach (['schema:Offer', 'schema:Order', 'schema:ParcelDelivery', 'schema:Invoice'] as $expected) {
+            $this->assertContains(needle: $expected, haystack: $quote, message: 'quote-order-invoice carries ' . $expected);
+        }
     }
 
     /**

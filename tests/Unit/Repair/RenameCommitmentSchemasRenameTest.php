@@ -366,9 +366,35 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 		);
 		$this->assertContains('info: RenameCommitmentSchemas: "Verplichting" -> "Commitment".', $this->said);
 		$this->assertContains('info: RenameCommitmentSchemas: "Mandate" -> "SpendingMandate".', $this->said);
-		$this->assertSame('info: RenameCommitmentSchemas: renamed 3 of 8 schema slug(s).', end($this->said));
+		$this->assertSame('info: RenameCommitmentSchemas: renamed 3 of 11 schema slug(s).', end($this->said));
 
 	}//end testRenamesOwnSchemasRetitlesStockTitlesAndRepointsObjects()
+
+	/**
+	 * An install still carrying the Dutch `Mandaat` lands on `SpendingMandate`, on the same schema row.
+	 *
+	 * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md
+	 *
+	 * @return void
+	 */
+	public function testADutchMandaatIsRenamedToSpendingMandateKeepingItsId(): void {
+		$this->registerSchemas = ['["5"]'];
+		$this->tables = [
+			'openregister_schemas' => [
+				['id' => 5, 'slug' => 'Mandaat', 'title' => 'Mandaat'],
+			],
+			'openregister_objects' => [
+				['id' => 'o1', 'schema' => 'Mandaat'],
+			],
+		];
+
+		$this->runStep();
+
+		$this->assertSame(['5' => 'SpendingMandate'], $this->column('openregister_schemas', 'slug'));
+		$this->assertSame(['o1' => 'SpendingMandate'], $this->column('openregister_objects', 'schema'));
+		$this->assertContains('info: RenameCommitmentSchemas: "Mandaat" -> "SpendingMandate".', $this->said);
+
+	}//end testADutchMandaatIsRenamedToSpendingMandateKeepingItsId()
 
 	/**
 	 * When the old and the new slug both exist the pair is refused, not merged.
@@ -398,7 +424,7 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 			. 'Refusing to merge them automatically — resolve the duplicate by hand.',
 			$this->said
 		);
-		$this->assertSame('info: RenameCommitmentSchemas: renamed 0 of 8 schema slug(s).', end($this->said));
+		$this->assertSame('info: RenameCommitmentSchemas: renamed 0 of 11 schema slug(s).', end($this->said));
 
 	}//end testRefusesToMergeWhenBothSlugsExist()
 
@@ -425,7 +451,7 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 
 		$this->assertSame(['7' => 'OrderFulfilment'], $this->column('openregister_schemas', 'slug'));
 		$this->assertSame(['7' => 'OpdrachtUitvoering'], $this->column('openregister_schemas', 'title'));
-		$this->assertSame('info: RenameCommitmentSchemas: renamed 1 of 8 schema slug(s).', end($this->said));
+		$this->assertSame('info: RenameCommitmentSchemas: renamed 1 of 11 schema slug(s).', end($this->said));
 
 	}//end testATitleFailureIsLoggedAndAMissingObjectsTableIsSkipped()
 
@@ -501,7 +527,7 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 
 		$this->assertSame(['7' => 'OrderFulfilment'], $this->column('openregister_schemas', 'slug'));
 		$this->assertSame(['1' => 'OpdrachtUitvoering'], $this->column('openregister_objects', 'schema'));
-		$this->assertSame('info: RenameCommitmentSchemas: renamed 1 of 8 schema slug(s).', end($this->said));
+		$this->assertSame('info: RenameCommitmentSchemas: renamed 1 of 11 schema slug(s).', end($this->said));
 
 	}//end testAFailedObjectRepointIsLogged()
 }//end class

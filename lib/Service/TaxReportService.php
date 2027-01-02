@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-22
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use OCP\IAppConfig;
  * posting. The annual roll-up (REQ-VPB-012) sums the four quarters and estimates
  * the Vpb liability.
  *
- * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-22
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-22
  */
 class TaxReportService implements TaxReportServiceInterface {
 	/**
@@ -81,7 +81,7 @@ class TaxReportService implements TaxReportServiceInterface {
 	 *                             specialDeductions, netTaxableIncome,
 	 *                             untaggedCount and breakdown.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-22
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-22
 	 */
 	public function computeQuarter(string $administrationId, int $fiscalYear, int $quarter): array {
 		$periodId = $fiscalYear . '-Q' . $quarter;
@@ -116,7 +116,7 @@ class TaxReportService implements TaxReportServiceInterface {
 	 *                             specialDeductions, netTaxableIncome,
 	 *                             untaggedCount and estimatedLiability.
 	 *
-	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-25
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-vpb-corporate-tax/tasks.md#task-25
 	 */
 	public function computeAnnual(string $administrationId, int $fiscalYear): array {
 		$quarters = $this->quarterStatements(administrationId: $administrationId, fiscalYear: $fiscalYear);

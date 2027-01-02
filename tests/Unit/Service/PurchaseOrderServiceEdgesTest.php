@@ -393,6 +393,25 @@ final class PurchaseOrderServiceEdgesTest extends TestCase {
 	}//end testRequisitionPolicyChecksTheRequisitionStatus()
 
 	/**
+	 * With the requisition policy unset or off, a PO with no requisition is
+	 * created as before.
+	 *
+	 * @return void
+	 */
+	public function testRequisitionPolicyIsInertByDefault(): void {
+		foreach ([[], ['require_approved_requisition_for_po' => 'false']] as $config) {
+			$os = new InMemoryObjectServiceStub();
+			$service = $this->buildService(objectService: $os, config: $config);
+
+			$po = $service->createPurchaseOrder(administrationId: 'adm-1', payload: $this->payload());
+
+			self::assertSame(100.0, $po['totalAmount']);
+			self::assertCount(1, $os->saved);
+		}
+
+	}//end testRequisitionPolicyIsInertByDefault()
+
+	/**
 	 * Creating a PO numbers it after this year's existing POs, emits one
 	 * approval_requested Activity, and a failing notification is logged
 	 * without aborting the creation.
@@ -484,7 +503,7 @@ final class PurchaseOrderServiceEdgesTest extends TestCase {
 				'AdministrationMembership' => [['administrationId' => 'adm-1', 'role' => 'teamleider', 'userId' => 'tl-1']],
 			]
 		);
-		$this->logger = $this->createStub(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->buildService(objectService: $os)->createPurchaseOrder(
 			administrationId: 'adm-1',
 			payload: $this->payload(extra: ['frameworkAgreementId' => '', 'notes' => 'Back entrance'])

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/compliance-deadline-calendar/specs/compliance-deadline-calendar/spec.md#req-cdc-001
+ * @spec openspec/specs/compliance-deadline-calendar/spec.md#req-cdc-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,6 +41,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -833,6 +834,7 @@ class ComplianceDeadlineCalendarServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-integration-leaves-consume/tasks.md
+	 * @spec openspec/specs/compliance-deadline-calendar/spec.md#scenario-btw-filing-deadline-appears-on-the-calendar
 	 */
 	public function testVatReturnDeadlineIsPublishedAndLinkedToTheReturn(): void {
 		$return = [
@@ -1215,6 +1217,33 @@ class ComplianceDeadlineCalendarServiceTest extends TestCase {
 	}//end testReminderFiresExactlyOnceWithinLeadTime()
 
 	/**
+	 * One run of the calendar job and the reminder job over a BTW-aangifte for
+	 * 2026-Q1: the deadline appears as a VEVENT on the app calendar and the
+	 * user is notified once, inside the 10-day filing lead time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-deadline-calendar/spec.md#scenario-a-filing-deadline-appears-on-the-calendar-and-reminds-the-user
+	 */
+	public function testAFilingDeadlineAppearsOnTheCalendarAndRemindsTheUser(): void {
+		$service = $this->buildService(
+			recordsBySchema: ['BtwAangifte' => [$this->vatReturn()]],
+		);
+
+		$published = $service->publishForUser(userId: 'alice');
+		$reminded  = $service->dispatchDueReminders(now: new DateTimeImmutable('2026-04-23'));
+
+		self::assertSame('ok', $published['status']);
+		self::assertCount(1, $this->calendarStub->writes);
+		self::assertStringContainsString('UID:btw-filing:vatreturn-2026-Q1', $this->calendarStub->writes[0][1]);
+		self::assertStringContainsString('DTSTART;VALUE=DATE:20260430', $this->calendarStub->writes[0][1]);
+		self::assertSame(1, $reminded);
+		self::assertCount(1, $this->notified);
+		self::assertSame(['alice', 'btw-filing:vatreturn-2026-Q1'], [$this->notified[0][0], $this->notified[0][1]]);
+
+	}//end testAFilingDeadlineAppearsOnTheCalendarAndRemindsTheUser()
+
+	/**
 	 * REQ-CDC-007 scenario 2 — a disabled category raises no reminder
 	 * (AR due dates are off by default).
 	 *
@@ -1438,10 +1467,10 @@ class ComplianceDeadlineCalendarServiceTest extends TestCase {
 	 *
 	 * @param string $mode How the CalDAV backend resolves.
 	 *
-	 * @dataProvider missingCalDavBackends
 	 *
 	 * @return void
 	 */
+	#[DataProvider('missingCalDavBackends')]
 	public function testMissingCalDavBackendStillPublishes(string $mode): void {
 		$debug = [];
 		$this->logger->method('debug')->willReturnCallback(

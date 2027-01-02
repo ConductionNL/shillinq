@@ -41,7 +41,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
  */
 
 declare(strict_types=1);
@@ -70,7 +70,7 @@ namespace OCA\Shillinq\Service\External\CcmRuleEngine;
  *     is at parity (DSL grammar, AST cache, latency SLA per REQ-CCM-002:
  *     ≤100ms p95 sync).
  *
- * @spec openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md
  */
 interface CcmRuleEngineAdapterInterface {
 	/**

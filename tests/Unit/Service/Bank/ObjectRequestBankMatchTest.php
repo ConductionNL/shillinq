@@ -241,7 +241,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 			'id' => 'line-1', 'lineId' => 'L-1', 'statementId' => 'stmt-1', 'lineNumber' => 1, 'valueDate' => '2026-10-05',
 			'amount' => $amount, 'currency' => 'EUR', 'remittanceInfo' => $remittance, 'narrative' => $remittance,
 			'endToEndRef' => 'E2E-778', 'counterpartyName' => 'A. Jansen',
-			'status' => 'unmatched', 'matchState' => 'unmatched', 'administrationId' => 'adm-1',
+			'status' => 'unmatched', 'administrationId' => 'adm-1',
 		];
 		$this->store->setSchema('BankStatementLine')->saveObject($line);
 		$entity = new ObjectEntity();
@@ -289,6 +289,8 @@ final class ObjectRequestBankMatchTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-settlement/specs/object-payment-requests/spec.md (REQ-ORS-004)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-larpinq-sees-the-registration-paid
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-transfer-with-the-reference-and-the-full-amount-is-matched
 	 */
 	public function testConfirmedMatchSettlesAndBooksOnce(): void {
 		$this->given([self::request('pr-1', 'WC26-0042')]);
@@ -335,6 +337,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-object-request-settlement/specs/object-payment-requests/spec.md (REQ-ORS-003)
+	 * @spec openspec/specs/object-payment-requests/spec.md#scenario-a-transfer-for-less-waits-for-the-bookkeeper
 	 */
 	public function testAPartialAmountWaitsForTheBookkeeper(): void {
 		$this->given([self::request('pr-1', 'WC26-0042')]);
@@ -451,7 +454,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 		$matches = $this->savesOf(schema: 'ReconciliationMatch');
 		self::assertCount(expectedCount: 1, haystack: array_unique(array: array_column(array: $matches, column_key: 'matchId')));
 		self::assertSame(expected: 'provider-payout', actual: $matches[0]['matchType']);
-		self::assertSame(expected: 'provider-payout', actual: $matches[0]['targetType']);
+		self::assertArrayNotHasKey(key: 'targetType', array: $matches[0]);
 		self::assertSame(expected: ['po-1'], actual: $matches[0]['targetRefs']);
 		self::assertSame(expected: 'auto', actual: $matches[0]['confidence']);
 		self::assertSame(expected: 585.49, actual: $matches[0]['matchedAmount']);

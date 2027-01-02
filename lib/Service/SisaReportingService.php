@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-sisa-reporting/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-sisa-reporting/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ namespace OCA\Shillinq\Service;
  * the fallback. canBeFinalized() is the lifecycle precondition guard
  * referenced in the SisaReport finalize transition.
  *
- * @spec openspec/changes/bookkeeping-sisa-reporting/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-sisa-reporting/tasks.md#task-12
  */
 class SisaReportingService {
 	/**
@@ -53,7 +53,7 @@ class SisaReportingService {
 	 *
 	 * @return string One of: unqualified, qualified, adverse, disclaimer.
 	 *
-	 * @spec openspec/changes/bookkeeping-sisa-reporting/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-sisa-reporting/tasks.md#task-12
 	 */
 	public function calculateAuditOpinion(array $sisaReport): string {
 		$overdueCount = (int)($sisaReport['remediationOverdueCount'] ?? 0);
@@ -89,7 +89,7 @@ class SisaReportingService {
 	 *
 	 * @return bool True when finalization is permitted.
 	 *
-	 * @spec openspec/changes/bookkeeping-sisa-reporting/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-sisa-reporting/tasks.md#task-12
 	 */
 	public function canBeFinalized(array $sisaReport): bool {
 		return empty($sisaReport['reportDate']) === false

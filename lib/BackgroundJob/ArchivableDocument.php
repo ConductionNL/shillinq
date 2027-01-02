@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-29
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-29
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Shillinq\BackgroundJob;
 /**
  * A filed Document row's identity and filing date.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-29
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-29
  */
 final class ArchivableDocument {
 	/**
@@ -69,7 +69,7 @@ final class ArchivableDocument {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-29
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/tasks.md#task-29
 	 */
 	public function isIdentified(): bool {
 		return $this->documentId !== '' && $this->administrationId !== '';

@@ -102,6 +102,8 @@ class NoParallelStorageScenariosTest extends TestCase
      * database mapper, and no table or migration is declared.
      *
      * @return void
+     *
+     * @spec openspec/specs/wbso-uren-tagging-and-export/spec.md#scenario-reviewer-confirms-no-parallel-wbso-table
      */
     public function testTheAppOwnsNoDatabaseLayerForAnyDomain(): void {
         $this->assertSame(expected: [], actual: $this->dbFiles(), message: 'lib/Db must hold no PHP class');
@@ -149,5 +151,44 @@ class NoParallelStorageScenariosTest extends TestCase
         }
 
         $this->assertSame(expected: [], actual: $named, message: 'no lib/Db class may be named for an approval concept');
+    }
+
+    /**
+     * Scenario: Reviewer confirms no app-local escalation table.
+     *
+     * No expense source file under lib/ or src/ defines an escalation, a dual-control
+     * rule, an approval chain or an auto-approve tier: that routing is OpenRegister
+     * configuration, not app code. (A guard that reads a policy's threshold and defers
+     * to the OpenRegister approval gate is not routing, so it is not matched.)
+     *
+     * @return void
+     *
+     * @spec openspec/specs/expense-capture-core/spec.md#scenario-reviewer-confirms-no-app-local-escalation-table
+     */
+    public function testNoExpenseCodeDefinesApprovalThresholdsOrEscalationRouting(): void
+    {
+        $offending = [];
+        $inspected = 0;
+        foreach (['lib', 'src'] as $directory) {
+            $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::ROOT . '/' . $directory));
+            foreach ($iterator as $file) {
+                if ($file->isFile() === false || preg_match(pattern: '/\.(php|vue|js)$/', subject: $file->getFilename()) !== 1) {
+                    continue;
+                }
+
+                if (preg_match(pattern: '/expense/i', subject: $file->getFilename()) !== 1) {
+                    continue;
+                }
+
+                $inspected++;
+                $source = (string) file_get_contents($file->getPathname());
+                if (preg_match(pattern: '/escalat|dual.?control|approval_?chain|auto_?approve|cfo/i', subject: $source) === 1) {
+                    $offending[] = substr($file->getPathname(), (strlen(self::ROOT) + 1));
+                }
+            }
+        }
+
+        $this->assertGreaterThan(minimum: 0, actual: $inspected, message: 'the scan must find the expense source files');
+        $this->assertSame(expected: [], actual: $offending, message: 'no expense code may define auto-approval tiers or escalation routing');
     }
 }

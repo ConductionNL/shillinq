@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * computed, the return is not submitted.
  *
  * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
- * @spec openspec/changes/vat-threshold-on-computed-amount/specs/bookkeeping-vat-btw-filing/spec.md
+ * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
  */
 class VatSubmissionGuard {
 	/**
@@ -76,20 +76,35 @@ class VatSubmissionGuard {
 	 * @spec openspec/changes/submission-approval-evidence/design.md#d3-the-guard-checks-the-recorded-amount
 	 */
 	public function requireApproval(array $return): bool {
-		try {
-			$computed = $this->returns->payableOf(return: $return);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'VatSubmissionGuard: the return amount could not be computed, denying submit (fail-closed)',
-				['exception' => $e->getMessage()]
-			);
-			return false;
+		// No threshold means no approval is needed, so the amount is not computed.
+		if (($return['approvalThreshold'] ?? null) === null) {
+			return true;
 		}
 
+		$computed = $this->computedAmount(return: $return);
 		if ($computed === null) {
 			return false;
 		}
 
 		return (new ApprovalThreshold())->allows(subject: array_merge($return, ['amount' => $computed]), amountField: 'amount');
 	}//end requireApproval()
+
+	/**
+	 * The amount the ledger computes for a return, or null when it cannot (fail-closed).
+	 *
+	 * @param array<string, mixed> $return The VatReturn data.
+	 *
+	 * @return float|null The payable amount, null when the ledger fails or has none.
+	 */
+	private function computedAmount(array $return): ?float {
+		try {
+			return $this->returns->payableOf(return: $return);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'VatSubmissionGuard: the return amount could not be computed, denying submit (fail-closed)',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end computedAmount()
 }//end class

@@ -18,8 +18,7 @@
  * ARRAYS, while the deployed engine answers `list<ObjectEntity>`.
  *
  * So the promotion path is driven here through the CONTROLLER — the surface
- * that turns a throwable into a status code — over a store constructed with
- * `findAllRendersEntities: true`, the shape
+ * that turns a throwable into a status code — over a store that, by default, answers the shape
  * `RenderObject::renderEntities(): @psalm-return list<ObjectEntity>` really
  * returns. `ObjectEntity` does not implement `ArrayAccess`, so a consumer
  * that subscripts a row fatals; a test that cannot see that shape cannot see
@@ -185,7 +184,7 @@ final class BudgetScenarioControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-24-budget-scenarios/specs/budget-scenarios/spec.md#req-bsc-002
 	 */
 	public function testPromoteAnswers200AndDemotesThePreviousDefaultOnEngineShapedRows(): void {
-		[$controller, $store] = $this->buildController(findAllRendersEntities: true);
+		[$controller, $store] = $this->buildController();
 
 		$response = $controller->promote(scenarioId: 'scn-b');
 
@@ -275,8 +274,7 @@ final class BudgetScenarioControllerTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn('shillinq');
 
 		$store = new InMemoryObjectServiceStub(
-			data: ['BudgetScenario' => $this->seedScenarios()],
-			findAllRendersEntities: true
+			data: ['BudgetScenario' => $this->seedScenarios()]
 		);
 
 		$userSession = $this->createMock(IUserSession::class);

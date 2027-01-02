@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\DestructionScheduleGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -28,9 +29,8 @@ use Psr\Log\LoggerInterface;
  * Records on the destruction schedule: what may still be changed or
  * deleted, which state arrows exist and who may take them, the seven-year
  * retention floor and the audit event a transition writes.
- *
- * @covers \OCA\Shillinq\Lifecycle\DestructionScheduleGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\DestructionScheduleGuard::class)]
 final class DestructionScheduleGuardTest extends TestCase {
 
 	private const OFFICER = ['actorRoles' => ['bookkeeper', 'compliance-officer'], 'now' => '2026-06-01'];

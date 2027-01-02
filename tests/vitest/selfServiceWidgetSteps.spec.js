@@ -211,6 +211,54 @@ describe('SelfServiceWidget labels', () => {
 		vm.notes = ''
 		expect(vm.detailsValid).toBe(true)
 	})
+
+	it('refuses an email without a domain suffix until a valid one is entered', () => {
+		const vm = widget({ customerName: 'Alice', email: 'alice@invalid' })
+
+		expect(vm.detailsValid).toBe(false)
+		expect(vm.errors.email).toBe('Please enter a valid email address')
+
+		vm.email = 'alice@example.org'
+		expect(vm.detailsValid).toBe(true)
+		expect(vm.errors.email).toBe('')
+	})
+
+	it('offers no date before today', async () => {
+		vi.useFakeTimers({ toFake: ['Date'] })
+		vi.setSystemTime(new Date('2026-05-21T09:30:00Z'))
+		try {
+			expect(widget().todayIso).toBe('2026-05-21')
+			expect(await render({ step: 'datetime' })).toContain('min="2026-05-21"')
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('shows the email error in the language of the supplied translations', () => {
+		const vm = widget({
+			customerName: 'Alice',
+			email: 'alice@invalid',
+			translations: {
+				'Please enter a valid email address': 'Voer een geldig e-mailadres in',
+			},
+		})
+
+		expect(vm.detailsValid).toBe(false)
+		expect(vm.errors.email).toBe('Voer een geldig e-mailadres in')
+		expect(vm.errors.name).toBe('')
+	})
+
+	it('accepts a Dutch number in international format and keeps it as typed', () => {
+		const vm = widget({
+			customerName: 'Alice',
+			email: 'alice@example.org',
+			phone: '+31612345678',
+		})
+
+		expect(vm.detailsValid).toBe(true)
+		expect(vm.errors.phone).toBe('')
+		expect(vm.phone).toBe('+31612345678')
+	})
 })
 
 describe('SelfServiceWidget loadServices', () => {
@@ -318,5 +366,32 @@ describe('SelfServiceWidget loadServices', () => {
 		expect(chosen.step).toBe('datetime')
 		expect(requests).toHaveLength(1)
 		expect(requests[0][0]).toContain('/api/widget/')
+	})
+})
+
+describe('SelfServiceWidget earliest bookable date', () => {
+	const zone = process.env.TZ
+
+	afterEach(() => {
+		vi.useRealTimers()
+		if (zone === undefined) {
+			delete process.env.TZ
+		} else {
+			process.env.TZ = zone
+		}
+	})
+
+	it("follows the visitor's local day just after midnight", () => {
+		process.env.TZ = 'Europe/Amsterdam'
+		vi.useFakeTimers()
+		vi.setSystemTime(new Date('2026-05-20T22:30:00Z'))
+		expect(widget().todayIso).toBe('2026-05-21')
+	})
+
+	it('keeps today selectable late in the evening west of UTC', () => {
+		process.env.TZ = 'America/New_York'
+		vi.useFakeTimers()
+		vi.setSystemTime(new Date('2026-05-22T03:30:00Z'))
+		expect(widget().todayIso).toBe('2026-05-21')
 	})
 })

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -168,7 +169,7 @@ class InvoiceDeduplicationService {
 				->findAll(['filters' => $filters]);
 
 			if (is_array($rs) === true) {
-				return $rs;
+				return ObjectRows::all(rows: $rs);
 			}
 
 			return [];

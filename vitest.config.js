@@ -41,12 +41,15 @@ module.exports = {
 		// pinia 3 is Vue-3 native and no longer routes through `vue-demi`, so
 		// the Vue-2.7 shim pin that used to live here (and its `inline` entry)
 		// is gone with it — vue-demi is no longer in the dependency graph at all.
+		// @nextcloud/vue and the page library are inlined so Vite handles the
+		// stylesheets their components import ("Unknown file extension .css"
+		// otherwise); a spec that renders them runs in jsdom.
 		// @nextcloud/dialogs is loaded for real where a test needs its builder
 		// contract (importWizardPicker.spec.js). Inlined, so that test can
 		// stand in for the @nextcloud/vue components its dialog would render.
 		server: {
 			deps: {
-				inline: [/@nextcloud\/dialogs/],
+				inline: [/@nextcloud\/dialogs/, /@nextcloud\/vue/, /@conduction\/nextcloud-vue/],
 			},
 		},
 	},

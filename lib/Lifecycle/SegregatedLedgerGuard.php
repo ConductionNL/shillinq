@@ -28,7 +28,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCA\Shillinq\Support\Cents;
  * x-openregister-lifecycle transitions.close.requires as
  * OCA\Shillinq\Lifecycle\SegregatedLedgerGuard::canClose.
  *
- * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+ * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 class SegregatedLedgerGuard {
 	/**
@@ -82,7 +82,7 @@ class SegregatedLedgerGuard {
 	 *
 	 * @return bool True when the ledger reconciles and may close.
 	 *
-	 * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
 	 */
 	public function canClose(string $segregatedLedgerId, ?array $object = null): bool {
 		try {

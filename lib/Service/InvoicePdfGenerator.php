@@ -228,7 +228,7 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 *                                                                                      The `pdf` key carries the raw PDF binary (not base64).
 	 *
 	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
+	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
 	 */
 	public function generateHybridPdf(
 		array $invoice,
@@ -379,7 +379,7 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 *
 	 * @return string The content-stream text block, or '' without lines.
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
+	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
 	 */
 	private function lineTextStream(array $lines, string $currency): string {
 		$text = '';
@@ -457,7 +457,7 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 *
 	 * @return array{number:int,description:string,quantity:float,price:float,amount:float,vatRate:float}
 	 *
-	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
+	 * @spec openspec/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-009-the-hybrid-pdf-shall-print-the-arinvoices-own-lines
 	 */
 	private function normaliseLine(array $line): array {
 		$price = (float)($line['netPrice'] ?? 0);

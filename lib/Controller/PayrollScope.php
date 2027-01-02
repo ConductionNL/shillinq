@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCP\IRequest;
  * validation only; it says nothing about whether the caller may see the
  * administration.
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  */
 final class PayrollScope {
 	/**
@@ -58,7 +58,7 @@ final class PayrollScope {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public static function forPeriod(IRequest $request): self {
 		$administrationId = self::scopeParam(request: $request, name: 'administration_id');
@@ -74,7 +74,7 @@ final class PayrollScope {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public static function forEmployeePeriod(IRequest $request): self {
 		$administrationId = self::scopeParam(request: $request, name: 'administration_id');
@@ -95,7 +95,7 @@ final class PayrollScope {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function administrationId(): string {
 		return $this->values['administration_id'];
@@ -106,7 +106,7 @@ final class PayrollScope {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function employeeId(): string {
 		return $this->values['werknemer_id'] ?? '';
@@ -117,7 +117,7 @@ final class PayrollScope {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function periodId(): string {
 		return $this->values['periode_id'];
@@ -128,7 +128,7 @@ final class PayrollScope {
 	 *
 	 * @return string|null The message, or null when every value is valid.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function firstBlank(): string|null {
 		foreach ($this->values as $name => $value) {
@@ -147,7 +147,7 @@ final class PayrollScope {
 	 *
 	 * @return array<string,string>
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function logContext(\Throwable $e): array {
 		return [

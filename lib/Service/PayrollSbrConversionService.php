@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\Shillinq\Service;
 /**
  * Pure SBR/XBRL conversion for LHAfdracht payloads (REQ-PAY-011).
  *
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  */
 class PayrollSbrConversionService {
 
@@ -60,7 +60,7 @@ class PayrollSbrConversionService {
 	 *
 	 * @return array<string,mixed> The SBR/XBRL instance hand-off payload.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function toSbrInstancePayload(array $lhRemittance): array {
 		$employerId = (string)($lhRemittance['employerId'] ?? '');
@@ -94,7 +94,7 @@ class PayrollSbrConversionService {
 	 *
 	 * @return array<string,mixed> A copy with sbrInstanceRef stamped.
 	 *
-	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function stampInstanceRef(array $lhRemittance): array {
 		$employerId = (string)($lhRemittance['employerId'] ?? '');

@@ -85,6 +85,7 @@ v2, etc.) SHALL be seeded. Operators MAY upload custom models.
 - **WHEN** compliance-scan runs
 - **THEN** a flag MUST be generated: "MODELOVEREENKOMST_VERLOPEN"
 - **AND** user MUST receive advisory to select current modelovereenkomst
+@e2e exclude a detection rule with no screen of its own; the flag half is proven by tests/Unit/BackgroundJob/DBAFlagDetectorsTest.php::testAModelAgreementThatEndedInTwentyTwentyFourIsExpired (a 2024 end date is expired in 2026); the advisory text belongs to the flag's suggestion (phpunit)
 
 ### Requirement: REQ-DBA-003: Risk-score on three pillars + Deliveroo criteria (0–100, four bands)
 
@@ -105,12 +106,14 @@ if the calculation engine cannot express the logic, a single-method PHP helper
 - **WHEN** risk-score is calculated
 - **THEN** gezagsverhouding subtotal MUST be >15 of 20
 - **AND** total score MUST fall into HOOG bracket (75+)
+@e2e exclude a scoring rule with no screen of its own; proven by tests/Unit/Scenario/DbaScoringScenariosTest.php::testDailyInstructionsAndPresenceScoreHighAuthority (gezag subtotal above 15 of 20, total 75 or more, band HIGH) (phpunit)
 
 #### Scenario: Low score for specialist with own clients
 - **GIVEN** intake indicates specialist work + multiple clients + own marketing
 - **WHEN** score is calculated
 - **THEN** Deliveroo-criteria subtotal MUST be <5 of 20
 - **AND** total score MUST fall into LAAG bracket (<25)
+@e2e exclude a scoring rule with no screen of its own; proven by tests/Unit/Scenario/DbaScoringScenariosTest.php::testSpecialistWithOwnClientsScoresLow (Deliveroo subtotal under 5, total under 25, band LOW) (phpunit)
 
 ### Requirement: REQ-DBA-004: Periodieke monitoring on factuurpatronen
 
@@ -127,6 +130,7 @@ The system MUST detect:
 - **THEN** flag MUST be generated: `FACTUURFREQUENTIE_LIJKT_OP_LOON`
 - **AND** suggestion MUST be: "Vary invoice amount based on actual hours; invoice per deliverable"
 - **AND** flag status MUST be MIDDEN, with note: "Maandfacturatie met vast bedrag oogt als loon"
+@e2e exclude a detection rule with no screen of its own; proven by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testSixMonthlyInvoicesOnTheFirstAtAboutFourThousandAreFlagged (six invoices on the 1st at EUR 4.000 within 2% are detected, a sixth at EUR 5.200 is not) (phpunit)
 
 #### Scenario: No flag with variatie
 @e2e exclude covered by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testNoFlagWithVariatie (phpunit)
@@ -145,12 +149,14 @@ when omzetconcentratie > 70% on a single klant (12-month rolling), or when langj
 - **WHEN** portfolio-aggregatie is computed
 - **THEN** concentratie.status MUST be "WAARSCHUWING"
 - **AND** dashboard MUST show banner: "One client represents 73% of revenue (threshold: 70%)"
+@e2e exclude an aggregation rule; proven by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testOneCustomerWithSeventyThreePercentIsAConcentrationWarning (73% gives status WARNING, the share and the 0.70 threshold the banner reads; the banner text is rendered by the dashboard widget) (phpunit)
 
 #### Scenario: Langjarige hoofdrelatie
 - **GIVEN** klant X exists 2.5 years, delivers 55% revenue
 - **WHEN** aggregatie runs
 - **THEN** flag MUST be generated: `LANGJARIGE_HOOFDRELATIE`
 - **AND** flag.details MUST include: "Duur: 2.5 jaar, Omzetaandeel: 55%"
+@e2e exclude a detection rule with no screen of its own; proven by tests/Unit/BackgroundJob/DBAJobsCharacterisationTest.php::testACustomerOfTwoAndAHalfYearsWithFiftyFivePercentIsALongMainRelationship (2.5 years and share 0.55 are computed and the flag detector fires) (phpunit)
 
 ### Requirement: REQ-DBA-006: Multiple engagement signaal voor zelfde concern
 
@@ -216,6 +222,7 @@ herbeoordeling request on the intake's anniversary.
 - **WHEN** periodic trigger fires on intake-anniversary
 - **THEN** system MUST send notification: "Bevestig of update DBA intake voor <opdrachtNaam>"
 - **AND** if no response within 30 days, flag MUST be generated: `HERBEOORDELING_OVERDUE`
+@e2e exclude a detection rule with no screen of its own; the overdue half is proven by tests/Unit/BackgroundJob/DBAFlagDetectorsTest.php::testAnIntakeIsOverdueThirtyDaysAfterItsAnniversary (not overdue up to 30 days after the anniversary, overdue after); the notification is sent by the reminder job (phpunit)
 
 ### Requirement: REQ-DBA-010: Opdrachtgever-perspektief (inhuur-flow)
 
@@ -258,6 +265,7 @@ If the Belastingdienst WBA-webmodule result is available, Shillinq SHALL allow u
 and storage of the WBA-assessment as a formal beoordelingsresultaat per opdracht.
 
 #### Scenario: WBA "indicatie buiten dienstbetrekking"
+@e2e exclude covered by tests/Unit/Controller/DBAControllerTest.php::testUploadWbaStampsServerComputedValidity (phpunit): uploading a WBA result for an opdracht stores it on the DBAOpdracht (field `wbaAssessmentResult`) and stamps `wbaValidTo` 365 days ahead, ignoring a date the client sends; the field is named in English in the schema, and testUploadWbaRejectsMissingOutcome refuses an upload without an outcome
 - **GIVEN** ondernemer has completed WBA for opdracht
 - **WHEN** WBA result "indicatie buiten dienstbetrekking" is uploaded
 - **THEN** result MUST be stored as formal `wbaBeoordelingResultaat` on DBAOpdracht
@@ -314,6 +322,7 @@ the three-party relationship (ZZP–intermediair–eindklant) with separate DBA-
 per relationship.
 
 #### Scenario: Detachering via Yacht naar Belastingdienst
+@e2e exclude covered in part by tests/Unit/Controller/DBAControllerTest.php::testSetTussenkomstModePersistsBooleanFlag (phpunit): setting intermediair mode on an opdracht saves it as a real boolean on the DBAOpdracht (the field is `intermediaryMode`, not `intermediairMode`). Not built, so not asserted: the request for documentation of both relationships, the two separate risk scores and the Waadi and Wka flags
 - **GIVEN** ondernemer delivers via Yacht to Belastingdienst-eindklant
 - **WHEN** intake is started with `intermediairMode: true`
 - **THEN** system MUST request documentation of both relationships
@@ -326,6 +335,7 @@ When an opdracht is marked beëindigd, Shillinq SHALL close the evidence-trail,
 generate an end-report, and start the 7-year retention-period clock per AWR art. 52.
 
 #### Scenario: Opdracht beëindigd
+@e2e exclude partly covered by tests/Unit/Guard/DBAOpdrachtGuardTest.php::testOpdrachtEndedOnThirtySeptemberIsDeleteEligibleSevenYearsLater (phpunit: an end date of 30 September 2026 gives a retention deadline of 2033-09-30 and the guard refuses 2033-09-29). Not built, so not asserted: the end-report with the intake, score progression, flags and actions, and the read-only archive of the evidence dossier.
 - **GIVEN** opdracht 0042 is marked ended on 30 September 2026
 - **WHEN** beëindigingsprocedure runs
 - **THEN** end-report MUST be generated with summary (intake, score-progression, flags, actions taken)

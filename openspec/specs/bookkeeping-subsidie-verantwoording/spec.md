@@ -93,6 +93,7 @@ Per ADR-031 anti-pattern list, shillinq MUST NOT author a
 `SubsidieLifecycleService`.
 
 #### Scenario: A direct `aanvraag → uitbetaald` skip fails
+@e2e exclude covered by tests/Unit/Scenario/SubsidieLifecycleScenariosTest.php::testNoTransitionLeadsFromTheRequestStraightToDisbursed (phpunit; the register declares no request to disbursed transition, so OpenRegister has no path to take; its refusal is the engine's)
 
 - **GIVEN** a `Subsidie` in `state: "aanvraag"`
 - **WHEN** the operator attempts to transition directly to
@@ -110,7 +111,7 @@ Default policy: subsidie-coordinator initiates, manager approves
 (dual control). Per ADR-022, no app-local approval table.
 
 #### Scenario: Verlening without approval fails
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude partly covered by tests/Unit/Scenario/SubsidieLifecycleScenariosTest.php::testVerleningAndReclaimRequireTheApprovalWorkflowWithDualControl (phpunit; `verleen` and `terugvorderen` declare the dual-control approval-workflow. Not asserted: the "approval required" refusal, which OpenRegister's approval-workflow produces)
 
 - **GIVEN** a `Subsidie` in `aanvraag` whose administration
   requires manager approval on verlening
@@ -184,11 +185,11 @@ The `RepaymentInstallment` schema MUST declare:
 
 | Field | Type | Required | Purpose |
 |---|---|---|---|
-| `subsidieId` | string | Yes | FK back to `Subsidie.id` |
+| `subsidyId` | string | Yes | FK back to `Subsidie.id` |
 | `installmentNumber` | integer | Yes | Sequential (1, 2, 3…) |
 | `dueDate` | date | Yes | When this instalment is due |
 | `amount` | number | Yes | Instalment amount |
-| `state` | enum | Yes | `scheduled`, `paid`, `overdue`, `cancelled` |
+| `status` | enum | No (defaults to `pending`) | `pending`, `due`, `overdue`, `paid`, `cancelled` |
 | `paidDate` | date | No | Set on transition to `paid` |
 | `journalEntryId` | string | No | Back-reference to the T1 journal entry posting the receipt |
 
@@ -205,7 +206,7 @@ The `RepaymentInstallment` schema MUST declare:
 @e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an instalment with `dueDate: "2026-03-15"` and
-  `state: "scheduled"`
+  `status: "pending"`
 - **WHEN** today is 2026-03-16
 - **THEN** the instalment's calculated `isOverdue` derived field
   MUST be `true` AND a notification SHOULD fire (per
@@ -371,14 +372,14 @@ original fail-closed behaviour), not an error.
 
 
 #### Scenario: The assigned approver is reminded daily while a report remains overdue
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/OverdueVerantwoordingNotificationTest.php::testOnOverdueNotificationRuleShape (phpunit): the onOverdue rule is scheduled every 86400 seconds, filters on isOverdue and addresses the approverUserId field. That ScheduledNotificationJob and AnnotationNotificationDispatcher actually deliver it, and re-fire it, is OpenRegister's behaviour and is not asserted here.
 
 - **GIVEN** a `SubsidieVerantwoording` object with `isOverdue: true` and a non-empty `approverUserId`
 - **WHEN** `ScheduledNotificationJob` evaluates the `onOverdue` rule's `filter` against the object's stored data
 - **THEN** `AnnotationNotificationDispatcher` MUST dispatch the notification to the `approverUserId` user, re-firing again after each subsequent `intervalSec` while the object still matches the filter
 
 #### Scenario: An overdue record with no assigned approver receives no notification
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude partly covered by tests/Unit/Service/OverdueVerantwoordingNotificationTest.php::testOnOverdueNotificationRuleShape (phpunit): the rule's only recipient is the approverUserId field. That OpenRegister resolves an empty field to zero recipients is not asserted here.
 
 - **GIVEN** a `SubsidieVerantwoording` object with `isOverdue: true` and an empty/absent `approverUserId`
 - **WHEN** `ScheduledNotificationJob` evaluates the `onOverdue` rule

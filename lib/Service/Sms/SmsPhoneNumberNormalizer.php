@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-16
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ namespace OCA\Shillinq\Service\Sms;
 /**
  * Side-effect-free phone-number validation, normalization and masking.
  *
- * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-16
+ * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-16
  */
 final class SmsPhoneNumberNormalizer {
 	/**
@@ -43,7 +43,7 @@ final class SmsPhoneNumberNormalizer {
 	 *
 	 * @return string The number with separators removed.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-17
 	 */
 	public function stripSeparators(string $raw): string {
 		return (string)preg_replace('/[\s\-.\/()]+/', '', $raw);
@@ -59,7 +59,7 @@ final class SmsPhoneNumberNormalizer {
 	 *
 	 * @return bool True when the number is a valid NL or E.164 number.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-16
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-16
 	 */
 	public function isValid(string $raw): bool {
 		$n = $this->stripSeparators(raw: $raw);
@@ -86,7 +86,7 @@ final class SmsPhoneNumberNormalizer {
 	 *
 	 * @return string|null E.164 string, or null when the input is not a valid number.
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-17
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-17
 	 */
 	public function toE164(string $raw, string $defaultCountry = 'NL'): ?string {
 		$n = $this->stripSeparators(raw: $raw);
@@ -117,7 +117,7 @@ final class SmsPhoneNumberNormalizer {
 	 *
 	 * @return string Masked representation, e.g. "+31******78".
 	 *
-	 * @spec openspec/changes/bookings-sms-reminder-channel/tasks.md#task-50
+	 * @spec openspec/changes/archive/2026-06-14-bookings-sms-reminder-channel/tasks.md#task-50
 	 */
 	public function mask(string $raw): string {
 		$n = $this->stripSeparators(raw: $raw);

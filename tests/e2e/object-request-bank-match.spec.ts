@@ -99,7 +99,7 @@ interface BankLine {
 	statementId: string
 	amount: number
 	remittanceInfo?: string
-	matchState?: string
+	status?: string
 	'@self'?: { id?: string }
 }
 
@@ -107,12 +107,10 @@ interface BankLine {
 interface ReconciliationMatch {
 	id?: string
 	matchType: string
-	targetType: string
 	targetRefs: string[]
 	bankStatementLineId: string
 	matchedAmount: number
 	status: string
-	state: string
 	'@self'?: { id?: string }
 }
 
@@ -433,10 +431,9 @@ test.describe('receivables-object-request-settlement: bank match', () => {
 		)
 		const { line, matches } = await matchesOf(request, imported.statementId)
 		expect(matches, 'one payment-request match').toHaveLength(1)
-		expect(matches[0].targetType).toBe('payment-request')
+		expect(matches[0].matchType).toBe('payment-request')
 		expect(matches[0].targetRefs).toEqual([requestId])
 		expect(matches[0].status, 'confirmed at once').toBe('confirmed')
-		expect(matches[0].state).toBe('confirmed')
 		expect(cents(matches[0].matchedAmount)).toBe(8500)
 
 		await expect
@@ -465,8 +462,8 @@ test.describe('receivables-object-request-settlement: bank match', () => {
 		expect(cents(transfers[0].amount)).toBe(8500)
 		expect(
 			(await getObject<BankLine>(request, 'BankStatementLine', idOf(line)))
-				.matchState,
-		).toBe('confirmed')
+				.status,
+		).toBe('matched')
 	})
 
 	test('a partial amount waits for the bookkeeper @spec REQ-ORS-003', async ({
@@ -504,7 +501,6 @@ test.describe('receivables-object-request-settlement: bank match', () => {
 			expect(matches[0].status, 'a candidate is a pending match').toBe(
 				'pending',
 			)
-			expect(matches[0].state).toBe('candidate')
 
 			const untouched = await getObject<PaymentRequest>(
 				request,

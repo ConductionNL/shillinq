@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\NationalExtraTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -17,10 +18,10 @@ use PHPUnit\Framework\TestCase;
  * Pins the statement-model, inventory, filing-deadline, e-invoicing mandate
  * and SAF-T branches of the remaining national checks.
  *
- * @covers \OCA\Shillinq\Standards\Checks\NationalExtraTailChecks
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\NationalExtraTailChecks::class)]
 final class NationalExtraTailChecksBehaviourTest extends TestCase {
 
 	/**

@@ -31,14 +31,14 @@ use OCP\DB\Exception;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins RenameCollidingSchemaSlugs' failure paths.
- *
- * @covers \OCA\Shillinq\Repair\RenameCollidingSchemaSlugs
  */
+#[CoversClass(\OCA\Shillinq\Repair\RenameCollidingSchemaSlugs::class)]
 final class RenameCollidingSchemaSlugsFailuresTest extends TestCase {
 
 	/**

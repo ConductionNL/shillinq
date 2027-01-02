@@ -28,6 +28,7 @@ register is exposed through OpenRegister's generic CRUD HTTP surface;
 shillinq adds no per-app endpoint for basic reads.
 
 #### Scenario: Warehouse manager inspects current valuation via the OR API
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryValuationReadPathScenarioTest.php::testNoShillinqSideValuationListPathExists (phpunit) and ::testTheValuationSchemaDeclaresTheFieldsTheListCarries (phpunit): shillinq has no valuation controller, mapper or list route, so the list is OpenRegister's, and the schema declares quantity, unitCost, totalValue, valuationMethod, warehouse and status; the seeded records and the pagination are OpenRegister's behaviour and are not asserted here
 
 - **GIVEN** shillinq is installed with the `InventoryValuation` schema
   declared and seed data loaded
@@ -71,6 +72,7 @@ OpenRegister built-in fields (`id`, `uuid`, `version`, `createdAt`,
 per `adr-000-data-model.md` preamble.
 
 #### Scenario: Schema validator accepts a minimal valuation record
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationAcceptanceScenariosTest.php::testInventoryValuationAcceptsAMinimalValuationRecord (phpunit): the real register schema accepts a record with quantity, unitCost, totalValue, valuationMethod, date, status and administrationId; the schema also requires administrationId, which this scenario does not list
 
 - **GIVEN** the `InventoryValuation` schema is loaded
 - **WHEN** an object `{quantity: 50, unitCost: 12.5, totalValue: 625, valuationMethod: "FIFO", date: "2026-05-01T00:00:00Z", status: "active"}` is validated
@@ -124,6 +126,8 @@ The `InventoryValuation` snapshot MUST be updated after every movement:
 - **THEN** the `InventoryValuation` record and COGS posting MUST NOT be
   duplicated; the engine MUST detect prior processing and skip.
 
+@e2e exclude covered by tests/Unit/Service/FifoValuationServiceTest.php::testAProcessedIssueTriggeredAgainIsNotDuplicated (phpunit)
+
 ### Requirement: REQ-INV-004: The system SHALL compute moving-average valuation on each inbound receipt
 
 The system SHALL satisfy this requirement: The system SHALL compute moving-average valuation on each inbound receipt.
@@ -173,12 +177,16 @@ precondition if OR cannot express cross-field uniqueness declaratively).
 
 #### Scenario: Second active valuation record for same item+warehouse is rejected
 
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationMethodScenariosTest.php::testASecondActiveValuationForTheSameItemAndWarehouseIsRefused (phpunit): the guard the schema names for create refuses a second active valuation of the same product and warehouse; the engine that applies the guard is OpenRegister's
+
 - **GIVEN** an `InventoryValuation` record with `status: active` for
   product `GT-10-2026` in warehouse `Magazijn Noord`
 - **WHEN** a second `InventoryValuation` record is created for the same
   product and warehouse with `status: active`
 - **THEN** the save MUST fail with a "duplicate active valuation"
   error.
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/InventoryValuationMethodGuardTest.php::testUniqueActiveSnapshotBlocksDuplicate (phpunit: with an active record for product GT-10-2026 in Magazijn Noord, the guard the register names on create refuses a second active record for the same product and warehouse, and permits the first in ::testUniqueActiveSnapshotPermitsFirst). Not asserted: OpenRegister calling the guard on a real save and showing the message
 
 ### Requirement: REQ-INV-006: Valuation method change SHALL be blocked when on-hand quantity is non-zero
 
@@ -194,6 +202,8 @@ legitimate seam".
 
 #### Scenario: Method change on stocked item is rejected
 
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationMethodScenariosTest.php::testAMethodChangeOnAStockedItemIsRefused (phpunit): the guard the schema names for a method change refuses it with 50 on hand; the engine that applies the guard is OpenRegister's
+
 - **GIVEN** item `GT-10-2026` with `InventoryValuation.quantity = 50`
   and `valuationMethod: FIFO`
 - **WHEN** the operator attempts to change `valuationMethod` to
@@ -201,13 +211,19 @@ legitimate seam".
 - **THEN** the lifecycle engine MUST reject the transition with a
   "non-zero stock" error and the `valuationMethod` MUST remain `FIFO`.
 
+@e2e exclude covered in part by tests/Unit/Lifecycle/InventoryValuationMethodGuardTest.php::testNonZeroQuantityDeniesTransition (phpunit: the guard the register names on the methodChange transition refuses a valuation with a quantity of 50). Not asserted: the lifecycle engine rejecting the transition and keeping `valuationMethod` at FIFO
+
 #### Scenario: Method change on zero-stock item succeeds
+
+@e2e exclude covered by tests/Unit/Scenario/InventoryValuationMethodScenariosTest.php::testAMethodChangeOnAZeroStockItemIsPermitted (phpunit): the same guard lets a method change through with nothing on hand; the engine that applies the guard is OpenRegister's
 
 - **GIVEN** item `GT-10-2026` with `InventoryValuation.quantity = 0`
   and `valuationMethod: FIFO`
 - **WHEN** the operator changes `valuationMethod` to `average`
 - **THEN** the transition MUST succeed and `valuationMethod` MUST be
   `average` on the updated record.
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/InventoryValuationMethodGuardTest.php::testZeroQuantityPermitsTransition (phpunit: the guard permits a valuation with a quantity of 0). Not asserted: the transition itself and the stored `valuationMethod`
 
 ### Requirement: REQ-INV-007: On each outbound stock movement, the system SHALL post a COGS JournalEntry to the shillinq GL
 
@@ -227,6 +243,8 @@ If the GL account numbers are not configured, the service MUST set
 silently skip the posting without marking the record.
 
 #### Scenario: COGS entry is posted on outbound movement
+@e2e exclude covered in part by tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured (phpunit: an outbound move of 5 at EUR 89.00 posts one balanced transaction of EUR 445.00, one debit line and one credit line, referencing the move). Spec drift: the posting is a `GLTransaction`, not a `JournalEntry` with `journalCode: "COGS"`, and its accounts come from the configuration (the test uses 5100), not the 7000 and 3000 of the example
+
 
 - **GIVEN** item `HP-200-B` (FIFO) in `Magazijn Zuid` with current
   FIFO lot cost EUR 89,00
@@ -336,6 +354,7 @@ receipts added.
 - GIVEN layers of 40 bags at EUR 18.50 and 40 bags at EUR 19.25
 - WHEN a delivery of 50 bags is dispatched
 - THEN the posted cost of goods sold is EUR 932.50
+- @e2e exclude covered by `tests/Unit/Service/FifoValuationServiceTest.php::testFiftyBagsAcrossTwoLayersCostNineHundredThirtyTwoFifty` (phpunit); backend behaviour with no browser surface. An issue of 50 over layers of 40 at 18.50 and 40 at 19.25 costs 932.50 and leaves 30 bags worth 577.50
 
 ### Requirement: Past receipts get their layers once (REQ-IRCL-003)
 

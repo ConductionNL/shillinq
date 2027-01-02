@@ -301,10 +301,21 @@
 		{
 			"id": "BookingsForm",
 			"route": "/bookings/calendar/:calendarId/new",
-			"type": "custom",
+			"type": "form",
 			"title": "New Booking",
-			"component": "BookingsForm",
-			"_note": "Booking creation form with client-side validation and 409 conflict-resolution dialog (REQ-007). Custom because it owns the POST/409-override flow; resolved against registry.js kind:page."
+			"_note": "Booking creation form (REQ-007) on the shared form page type. The submit handler posts to /api/v2/calendars/:calendarId/bookings with UTC times; a 409 shows the server's conflict with a Send anyway button that sends the booking again with overrideConflict. The start and end fields are text fields (the form page type has no date-time input): a value like 2026-05-21T14:00 is read as local time. The booking form in the calendar page's side panel is still src/views/bookings/BookingForm.vue.",
+			"config": {
+				"submitHandler": "submitBooking",
+				"onConflict": "confirm-override",
+				"conflictOverrideKey": "overrideConflict",
+				"fields": [
+					{ "key": "title", "label": "Title", "type": "string", "required": true },
+					{ "key": "attendee", "label": "Attendee", "type": "string", "required": true },
+					{ "key": "startTime", "label": "Start time", "type": "string", "required": true, "help": "Local time, for example 2026-05-21T14:00" },
+					{ "key": "endTime", "label": "End time", "type": "string", "required": true, "help": "Local time, for example 2026-05-21T14:00" },
+					{ "key": "status", "label": "Status", "type": "enum", "enum": [{ "value": "pending", "label": "Pending" }, { "value": "confirmed", "label": "Confirmed" }], "default": "pending" }
+				]
+			}
 		}
 	]
 }

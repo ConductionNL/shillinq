@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/recurring-revenue-recognition/spec.md#requirement-salesorderline-shall-declare-a-derived-monthly-normalized-maandwaarde-for-run-rate-aggregation
+ * @spec openspec/specs/recurring-revenue-recognition/spec.md#requirement-salesorderline-shall-declare-a-derived-monthly-normalized-monthvalue-for-run-rate-aggregation
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Register;
 
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -105,9 +106,8 @@ final class SalesOrderLineMonthValueTest extends TestCase {
 	 * @param float  $expected  The monthly value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider frequencies
 	 */
+	#[DataProvider('frequencies')]
 	public function testARecurringLineIsNormalisedToAMonth(string $frequency, float $amount, float $expected): void {
 		$line = ['nature' => 'RECURRING', 'frequency' => $frequency, 'amount' => $amount];
 

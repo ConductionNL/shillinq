@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
  */
 class VendorPerformanceAggregationJob extends TimedJob {
 	use RunsJobAsSystem;
@@ -132,7 +132,7 @@ class VendorPerformanceAggregationJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
+	 * @spec openspec/specs/schema-authorization/spec.md
 	 */
 	protected function run($argument): void {
 		$this->asSystem(work: function () use ($argument): void {
@@ -148,7 +148,7 @@ class VendorPerformanceAggregationJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by
 	 *     TimedJob::run()'s signature; this job takes no argument.

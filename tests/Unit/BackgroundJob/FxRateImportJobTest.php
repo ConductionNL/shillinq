@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

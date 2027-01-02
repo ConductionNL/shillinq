@@ -14,6 +14,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import GeneratedReportsIndex from '../../src/components/reporting/GeneratedReportsIndex.vue'
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
+// GeneratedReportsIndex shows a toast when a ?generate link cannot be read.
+vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn() }))
 
 const ROWS = [
 	{

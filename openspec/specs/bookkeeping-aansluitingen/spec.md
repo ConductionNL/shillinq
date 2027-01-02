@@ -44,6 +44,8 @@ one definition is computed once per fiscal period, producing one
 `AansluitingResult`.
 
 #### Scenario: Reviewer confirms no parallel report-builder register
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingAansluitingenScenariosTest.php::testNoParallelReportBuilderRegisterExists (phpunit)
+
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/*ReportBuilder*.php`,
@@ -53,6 +55,8 @@ one definition is computed once per fiscal period, producing one
   a report-builder hierarchy.
 
 #### Scenario: An Aansluiting definition declares both relationship types
+@e2e exclude covered by tests/Unit/Settings/AansluitingenFragmentTest.php::testSeedObjectsAreConsistent (phpunit)
+
 
 - **GIVEN** the seeded `Aansluiting` definitions
 - **WHEN** inspected
@@ -255,6 +259,8 @@ read-oriented status tracker layered on top of, and cross-referencing, the
 existing suppletie-detection write path.
 
 #### Scenario: A filed return with no drift produces no open result
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testAFiledReturnWithNoDriftProducesNoOpenResult (phpunit)
+
 
 - **GIVEN** a filed `VATReturn` whose GL-derived current declarations
   exactly match its as-filed declarations
@@ -292,6 +298,7 @@ so an operator dashboard tile can surface the total count of unresolved
 tie-out differences across every computed aansluiting.
 
 #### Scenario: Aansluiting Resultaten page surfaces the drill-down
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingAansluitingenScenariosTest.php::testResultDetailPageSurfacesTheDrillDown (phpunit); the rendered page and button states are not asserted
 
 - **GIVEN** the manifest declares the Aansluiting Resultaten pages
 - **WHEN** an operator opens an `AansluitingResult` detail
@@ -301,6 +308,7 @@ tie-out differences across every computed aansluiting.
   current status.
 
 #### Scenario: Open-count aggregation excludes resolved results
+@e2e exclude covered by tests/Unit/Scenario/AansluitingOpenCountScenariosTest.php::testOpenCountByAdministrationCountsOpenResultsAndLeavesResolvedOnesOut (phpunit), which applies the declaration's filter and groupBy to the scenario's five records, and by tests/Unit/Scenario/BookkeepingAansluitingenScenariosTest.php::testOpenCountAggregationOnlyCountsOpenResults (phpunit), which asserts the declaration; the run inside OpenRegister is not exercised here
 
 - **GIVEN** 3 `AansluitingResult` records in status `open` and 2 in status
   `resolved` for one administration

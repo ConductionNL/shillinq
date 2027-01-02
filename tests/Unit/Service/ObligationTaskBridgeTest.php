@@ -205,6 +205,8 @@ class ObligationTaskBridgeTest extends TestCase {
 	 * with the stable `contract:{objectId}` UID.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-deadline-calendar/spec.md#scenario-opzegtermijn-deadline-is-published-via-the-extended-bridge
 	 */
 	public function testCreateTaskAlsoPublishesDeadlineVevent(): void {
 		$backend = new class {

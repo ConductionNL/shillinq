@@ -21,7 +21,7 @@
  * Per this repo's vitest convention the SFC's `methods` are exercised against a
  * fake component instance — no DOM mount, so the environment stays `node`.
  *
- * @spec openspec/changes/bookings-resource-calendar/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-bookings-resource-calendar/tasks.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

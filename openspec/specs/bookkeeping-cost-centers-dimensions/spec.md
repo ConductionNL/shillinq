@@ -325,6 +325,7 @@ Cost centers, cost objects, custom dimensions and projects MUST all be
 `(administrationId, dimensionType)`.
 
 #### Scenario: A cost object is a dimension
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testACostObjectIsSavedAsAnAnalyticalDimensionOfTypeCostObject (phpunit; the schema accepts dimensionType cost-object and refuses other values; the save itself is OpenRegister's)
 
 - GIVEN a bookkeeper who adds kostendrager "Product A"
 - WHEN it is saved
@@ -342,6 +343,7 @@ The former CostProject fields (`projectNumber`, `startDate`, `endDate`,
 carried by `project`.
 
 #### Scenario: A custom dimension with a reference list
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testACustomDimensionWithAReferenceListNamesItsSchema (phpunit)
 
 - GIVEN an operator who adds dimension "Region" with `dataType` reference
 - WHEN it is saved
@@ -353,6 +355,7 @@ carried by `project`.
 with the same `dimensionType` and `administrationId`, for every type.
 
 #### Scenario: A sub cost center
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testASubCostCenterIsSavedWithItsParentCode (phpunit)
 
 - GIVEN cost center `100` "Operations"
 - WHEN cost center `110` is saved with `parentCode: 100`
@@ -368,6 +371,7 @@ cost center, recursive over its descendants, scoped to
 `dimensionType: cost-center`).
 
 #### Scenario: Spend rolls up
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testSpentToDateSumsDebitPostingsOverTheCostCenterAndItsDescendants (phpunit; the aggregation declares the descendant roll-up over parentCode; the engine's summing is not run here)
 
 - GIVEN cost center `110` under `100`, with 500 posted on `110` and 300 on `100`
 - WHEN `spentToDate` of `100` is read
@@ -381,6 +385,7 @@ A cost-center dimension MUST carry the ondernemingsactiviteit flag (now
 dimension.
 
 #### Scenario: A Vpb-liable activity
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testTheEnterpriseActivityFlagDefaultsToFalseAndAcceptsTrue (phpunit)
 
 - GIVEN cost center `200` with the enterprise-activity flag set
 - WHEN a `VpbBalansLink` names `200`
@@ -397,10 +402,12 @@ log and continue on a failing record, and report a missing OpenRegister
 as a warning without blocking the upgrade.
 
 #### Scenario: Running the migration twice
+@e2e exclude covered by tests/Unit/Repair/UnifyAnalyticalDimensionsTest.php::testAnExistingDimensionIsSkippedAndAMissingCodeIsLogged (phpunit)
 
 - GIVEN an instance already migrated
 - WHEN the repair step runs again
 - THEN no dimension is created or changed
+- @e2e exclude covered by UnifyAnalyticalDimensionsTest::testAnExistingDimensionIsSkippedAndAMissingCodeIsLogged (phpunit): with every cost centre and cost object already present as a dimension nothing is saved and the run reports 0 created, 1 skipped for each family
 
 ### Requirement: REQ-ADIM-007 — FK references to dimensions by `code` SHALL remain stable across the migration
 
@@ -410,6 +417,7 @@ The migration MUST copy `code` byte-for-byte, so `GLLine.costCenterCode`,
 object sharing a `code` in one administration MUST both survive.
 
 #### Scenario: Same code, two types
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCostCentersDimensionsScenariosTest.php::testTheSameCodeIsAcceptedAsACostCenterAndAsACostObject (phpunit; the schema accepts one code under both types; the migration itself is not run here)
 
 - GIVEN cost center `A1` and kostendrager `A1` in one administration
 - WHEN they are migrated

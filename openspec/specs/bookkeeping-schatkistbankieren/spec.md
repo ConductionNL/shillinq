@@ -149,6 +149,7 @@ No PHP service implements transitions. Per ADR-031 and T1 patterns, the lifecycl
 is declared in the schema.
 
 #### Scenario: Activating a treasury account with passing compliance rules
+@e2e exclude partly covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testAllRulesPassReturnsTrue (phpunit: activation is allowed when every active rule passes). Not asserted: the account state becoming `active` and the ComplianceReport being written, which need OpenRegister.
 
 - **GIVEN** a `TreasuryAccount` in state `configured` with valid IBAN
 - **AND** all active `BankingRule` criteria pass
@@ -219,12 +220,14 @@ outputs (per ADR-031 — weighted rule-match aggregation). NO `ComplianceReportS
 or `ComplianceScoringService.php` classes — scoring is a calculation, not a service.
 
 #### Scenario: Reviewer confirms no PHP compliance-report service
+@e2e exclude not covered, spec drift: `lib/Service/ComplianceService.php` and `lib/Service/ComplianceExportService.php` match `lib/Service/Compliance*.php`, so the scan the scenario describes finds files.
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/Compliance*.php`, `lib/Service/Report*.php`
 - **THEN** no such files SHALL exist; report generation and scoring are calculation extensions.
 
 #### Scenario: Compliance score is auto-calculated from passing rules
+@e2e exclude covered by tests/Unit/Lifecycle/Action/CreateComplianceReportActionTest.php::testFourPassingRulesOutOfFiveScoreEightyAndListAllFive (phpunit: five rule results with four passing give a score of 80, all five listed in order, status draft). The count of active BankingRule records and the 20 points per rule are not asserted: the score is the share of passing rules, which is the same number only while every rule weighs the same.
 
 - **GIVEN** five active `BankingRule` records (each 20 points max), and four pass while one fails
 - **WHEN** a `ComplianceReport` is generated
@@ -258,6 +261,7 @@ NO `ComplianceAggregationService.php`. Per ADR-031, aggregation engine handles
 GROUP BY + metric computation.
 
 #### Scenario: Reviewer confirms no aggregation service
+@e2e exclude not covered, spec drift: `lib/Service/InnovatieboxAggregationService.php`, `SpendAggregation.php` and `VendorPerformanceAggregation.php` match `lib/Service/*Aggregation*.php`, so the scan the scenario describes finds files (none of them is a treasury aggregation).
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/*Aggregation*.php`, `lib/Service/*Metrics*.php`
@@ -287,12 +291,14 @@ Audit trail is immutable per T2 spec; transitions are reversible (e.g., active �
 but audit events are never deleted.
 
 #### Scenario: Audit trail records compliance check on activation
+@e2e exclude covered in part by tests/Unit/Scenario/SchatkistAuditedTransitionsScenariosTest.php::testActivatingAConfiguredAccountIsAnAuditedTransition (phpunit: activation is the declared configured to active transition on a schema with the audit trail on). Not asserted: the audit event payload, as OpenRegister writes it
 
 - **GIVEN** a `TreasuryAccount` transitioning `configured → active`
 - **WHEN** the transition succeeds with all rules passing
 - **THEN** an audit event MUST be recorded with `{ timestamp, actor, beforeState: "configured", afterState: "active", complianceCheckResults: { rulesPassed: 5, rulesFailed: 0 } }`.
 
 #### Scenario: Audit trail records blocking reason on suspension
+@e2e exclude covered in part by tests/Unit/Scenario/SchatkistAuditedTransitionsScenariosTest.php::testSuspendingAnActiveAccountIsAnAuditedTransition (phpunit: suspension is the declared active to suspended transition on a schema with the audit trail on). Not asserted: the blocking reason in the audit event, as OpenRegister writes it
 
 - **GIVEN** a `TreasuryAccount` transitioning `active → suspended` due to rule violation
 - **WHEN** the transition occurs
@@ -351,6 +357,7 @@ On first install, the app MUST load three seed `BankingRule` records via
 Seed rules are idempotent — re-importing MUST NOT create duplicates.
 
 #### Scenario: Seed rules load on first install
+@e2e exclude partly covered by tests/Unit/Settings/BankingRuleSeedsTest.php (phpunit: the fragment seeds the three rules, each with a unique slug equal to its rule number, so a re-import matches them). Not asserted: `importFromApp` itself creating the records and skipping duplicates, which needs OpenRegister.
 
 - **GIVEN** a fresh shillinq installation
 - **WHEN** `ConfigurationService::importFromApp("shillinq", register_data, force: false)` is called
@@ -387,6 +394,7 @@ default `false`), added to the T1 Account schema by deep-merge. Only postings on
 `isTreasuryAccount: true` count toward the daily position.
 
 #### Scenario: An unflagged account stays out of the position
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testOnlyTreasuryFlaggedAccountsCountTowardThePosition (phpunit; the Account flag defaults to false and the aggregation filters on it; the engine's summing is not run here)
 
 - **GIVEN** account 1100 with `isTreasuryAccount: true` and account 1110 without the flag
 - **WHEN** both receive a posting on the same business day
@@ -416,6 +424,7 @@ groups.
 position.
 
 #### Scenario: The day's postings make the position
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testThePositionSumsDebitAndCreditOfThatBusinessDayOnly (phpunit; the aggregation sums debit and credit of GLLine on the record's business date; the engine's arithmetic is not run here)
 
 - **GIVEN** treasury-account postings on 2026-06-03 of 100,000 debit and 40,000 credit
 - **WHEN** the `SchatkistPosition` for 2026-06-03 is read
@@ -446,6 +455,7 @@ fires when a position is updated with `aboveThreshold: true`, sends a Nextcloud 
 "Schatkist-drempel overschreden: ...").
 
 #### Scenario: A position above the drempelbedrag alerts the treasurer
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testAPositionAboveTheThresholdNotifiesTheTreasuryOfficersWithTheDate (phpunit; the notification is declared on update with aboveThreshold true, to the treasury-officer group, naming position and date; delivery is OpenRegister's)
 
 - **GIVEN** a treasury officer in the `treasury-officer` group
 - **WHEN** the position of 2026-06-03 is saved with `aboveThreshold: true`
@@ -458,6 +468,7 @@ fires when a position is updated with `aboveThreshold: true`, sends a Nextcloud 
 `administrationType` is `municipality`.
 
 #### Scenario: Only a gemeente sees the treasury position
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testTheTreasuryPositionPageIsOfferedToMunicipalitiesOnly (phpunit; the page and its one menu entry are visible for administrationType municipality only)
 
 - **GIVEN** one municipality and one zzp administration
 - **WHEN** a user opens the app in each
@@ -472,6 +483,7 @@ positions), a count of days above the threshold in the last 90 days, and a table
 recent daily positions, newest first.
 
 #### Scenario: The dashboard shows the last 90 days
+@e2e exclude partly covered by tests/Unit/Service/TreasuryPositionSeriesTest.php::testOrdersTheWindowAndCarriesTheThreshold (phpunit: the series holds the days in the window, oldest first, with the threshold and the days above it). Not asserted: the chart drawn on the page.
 
 - **GIVEN** daily positions for the last 120 days, 3 of the last 90 above the threshold
 - **WHEN** the Treasury position page opens
@@ -496,12 +508,14 @@ from the ledger, never postings.
 An active `BankingRule` (REQ-SCHATKIST-003) whose `ruleType` the validator has no check for (`transaction-limit`, `reporting-period`) SHALL fail when a `TreasuryAccount` in its administration is evaluated for activation. The log SHALL name the rule and say its rule type has no check yet. A failed rule of `severity` `blocking` SHALL block activation; a failed rule of any other severity SHALL be logged and SHALL NOT block it.
 
 #### Scenario: A rule type without a check fails closed
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testABlockingRuleTypeWithoutACheckBlocksActivation and ::testARuleTypeWithoutACheckFailsClosedAndIsLogged (phpunit).
 
 - **GIVEN** an active blocking `BankingRule` with `ruleType` `transaction-limit` or `reporting-period`
 - **WHEN** a `TreasuryAccount` in its administration is evaluated for activation
 - **THEN** the rule SHALL fail, activation SHALL be blocked, and the log SHALL name the rule and say its rule type has no check yet.
 
 #### Scenario: A non-blocking rule of such a type does not block
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testAWarningRuleTypeWithoutACheckDoesNotBlock (phpunit).
 
 - **GIVEN** the same rule with `severity` `warning`
 - **WHEN** the account is evaluated

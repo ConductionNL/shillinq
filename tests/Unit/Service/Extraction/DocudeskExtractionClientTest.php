@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/gl-account-suggestion-consume/specs/gl-account-suggestion-consume/spec.md#requirement-req-gac-001
+ * @spec openspec/specs/gl-account-suggestion-consume/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -90,11 +90,11 @@ final class DocudeskExtractionClientTest extends TestCase {
 	public function testRequestExtractionCapturesExtractionIdFromResponseBody(): void {
 		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://nc.example/apps/docudesk/api/extraction/financial');
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(201);
 		$response->method('getBody')->willReturn(json_encode(['id' => 'ext-123', 'documentUri' => 'docudesk://x']));
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('post')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -114,11 +114,11 @@ final class DocudeskExtractionClientTest extends TestCase {
 	public function testRequestExtractionToleratesMissingId(): void {
 		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://nc.example/x');
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(202);
 		$response->method('getBody')->willReturn('{}');
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('post')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 

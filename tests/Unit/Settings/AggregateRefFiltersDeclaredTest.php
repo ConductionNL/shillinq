@@ -57,7 +57,7 @@ class AggregateRefFiltersDeclaredTest extends TestCase {
 			}
 		}
 
-		self::assertGreaterThan(expected: 0, actual: $checked, message: 'No aggregate-ref filters were found, so nothing was checked.');
+		self::assertGreaterThan(minimum: 0, actual: $checked, message: 'No aggregate-ref filters were found, so nothing was checked.');
 		self::assertSame(
 			expected: [],
 			actual: $undeclared,

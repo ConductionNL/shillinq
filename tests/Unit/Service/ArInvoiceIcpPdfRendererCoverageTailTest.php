@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\ArInvoiceIcpPdfRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * A non-array icpContext is treated as empty.
- *
- * @covers \OCA\Shillinq\Service\ArInvoiceIcpPdfRenderer
  */
+#[CoversClass(\OCA\Shillinq\Service\ArInvoiceIcpPdfRenderer::class)]
 final class ArInvoiceIcpPdfRendererCoverageTailTest extends TestCase {
 
 	/**

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-depth/specs/bookings-recurring-series/spec.md
+ * @spec openspec/specs/bookings-recurring-series/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for RRULE expansion + series planning with availability/conflict reuse.
  *
- * @spec openspec/changes/bookings-depth/specs/bookings-recurring-series/spec.md
+ * @spec openspec/specs/bookings-recurring-series/spec.md
  */
 final class RecurringSeriesServiceTest extends TestCase {
 

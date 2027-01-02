@@ -22,19 +22,20 @@ use OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../Service/InMemoryObjectService.php';
 
 /**
  * Tests for SisaAppendix.
- *
- * @covers \OCA\Shillinq\Service\PublicSector\SisaAppendix
- * @uses   \OCA\Shillinq\Service\LedgerActuals
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Service\SettingsService
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\PublicSector\SisaAppendix::class)]
+#[UsesClass(\OCA\Shillinq\Service\LedgerActuals::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class SisaAppendixTest extends TestCase {
 
 	/**
@@ -193,8 +194,7 @@ final class SisaAppendixTest extends TestCase {
 				'GLTransaction' => [['id' => 'tx-1', 'administrationId' => 'gem-1', 'state' => 'posted', 'postingDate' => '2026-03-31']],
 				'GLLine' => [['id' => 'l-1', 'transactionId' => 'tx-1', 'subsidieId' => 'grant-d8', 'accountClass' => 'pnl', 'side' => 'debit', 'amount' => 250.0]],
 				'SisaIndicator' => [['id' => 'i-1', 'administrationId' => 'gem-1', 'grantId' => 'grant-d8', 'fiscalYear' => 2026, 'kind' => 'spending', 'indicatorCode' => 'D8/01', 'description' => 'Besteding (jaar T)']],
-			],
-			findAllRendersEntities: true
+			]
 		);
 		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturn('shillinq');

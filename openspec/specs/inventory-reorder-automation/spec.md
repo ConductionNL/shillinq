@@ -42,11 +42,14 @@ velocity.
 @e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
 
 #### Scenario: Reorder rule references existing inventory stock location
+@e2e exclude covered in part by tests/Unit/Scenario/InventoryReorderRuleStockLinkScenarioTest.php::testAReorderRuleCarriesTheIdOfItsInventoryStock (phpunit): the register requires inventoryStockId on the rule and the low-stock trigger reads the InventoryStock it names; that OpenRegister's relation engine resolves the id at runtime is not asserted here
 
 - **GIVEN** an `InventoryStock` record with sku="SKU-001" location="Amsterdam"
 - **WHEN** an `InventoryReorderRule` is created for that stock
 - **THEN** the rule MUST carry `inventoryStockId = <UUID of the InventoryStock>`,
   and the FK MUST resolve via OR's relation engine.
+
+@e2e exclude covered in part by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testReorderRuleCarriesTheIdOfItsStockRecord (phpunit: the merged register requires `inventoryStockId` as a string on the rule and refuses a rule without it). Not asserted: OpenRegister's relation engine resolving the id on a real save
 
 ### Requirement: REQ-IRA-002: The `InventoryReorderRule` schema SHALL declare a fixed minimum field set
 
@@ -90,6 +93,7 @@ Schema.org annotation: `schema:Thing`.
 - **GIVEN** a rule with minimumLevel=10
 - **WHEN** attempting to save with reorderPoint=5
 - **THEN** the save MUST fail with a "reorderPoint must be ≥ minimumLevel" validation error.
+@e2e exclude covered in part by tests/Unit/Settings/InventoryReorderRuleValidationTest.php::testAReorderPointBelowTheMinimumLevelIsRefused (phpunit: the merged register declares reorderPointNotBelowMinimum as a refusing validation, and its condition holds for a minimum level of 10 with a reorder point of 5 and not for 10 or 25). Not asserted: OpenRegister applying it on a real save
 
 ### Requirement: REQ-IRA-003: Low-stock alert SHALL fire when inventory falls below or equals minimum level
 
@@ -109,6 +113,7 @@ rule's alert policy. The alert MUST include:
 - **GIVEN** an `InventoryReorderRule` with minimumLevel=50
 - **WHEN** `InventoryStock.quantity` transitions from 51 → 50
 - **THEN** a low-stock alert MUST be generated immediately.
+- @e2e exclude covered by `tests/Unit/Service/ReorderProposalServiceTest.php::testStockReachingTheReorderPointRaisesAProposalAndOneAboveDoesNot` (phpunit); backend behaviour with no browser surface. The pass raises a proposal for stock exactly at the reorder point and none one unit above it
 
 #### Scenario: Alert includes reorder-now action link if auto-PO enabled
 
@@ -168,12 +173,14 @@ If `expectedDailyUsage` is not available, `reorderPoint` defaults to
 may override reorderPoint manually in the UI.
 
 #### Scenario: Lead time is factored into reorder point
+@e2e exclude spec drift, asserted as declared by tests/Unit/Register/ReorderPointCalculationTest.php::testTheDeclaredReorderPointForADailyUsageLeavesTheMinimumLevelOut (phpunit): with a daily usage the declared `reorderPointCalculated` is usage x lead time plus usage x safety days, so 10 x 5 + 10 x 1 = 60, not the 70 this scenario requires, because `minimumLevel` is left out of that branch.
 
 - **GIVEN** a rule with leadTimeDays=5, minimumLevel=20, and expectedDailyUsage=10
 - **WHEN** reorderPoint is calculated
 - **THEN** reorderPoint MUST be ≥ 20 + (5 × 10) = 70 units.
 
 #### Scenario: Missing daily usage defaults to conservative estimate
+@e2e exclude covered by tests/Unit/Register/ReorderPointCalculationTest.php::testMissingDailyUsageDefaultsToTheConservativeEstimate (phpunit: the declared expression gives minimumLevel + 7 x 5 + 10 = 65 for a minimum of 20, with the lead time defaulting to 7 days)
 
 - **GIVEN** a rule with leadTimeDays=7 and no expectedDailyUsage
 - **WHEN** reorderPoint is calculated
@@ -203,6 +210,7 @@ purchaseq. Operator approval gate is optional per administration policy
 (stored as `autoPurchaseOrderApprovalRequired`).
 
 #### Scenario: Auto-PO is created on alert if rule enabled
+@e2e exclude covered in part by tests/Unit/Service/ReorderProposalServiceTest.php::testLowStockRaisesTheAlertAndADraftOrder (phpunit): when the stock is at or below the reorder point and the rule names a supplier, the pass saves a draft PurchaseOrder for the rule's reorderQuantity (50 in the test) next to the open proposal. Spec drift: the code does not read `autoPurchaseOrder` (the test's rule has it false and still gets the order; a rule without a supplier gets none) and the order carries no `source: "auto-reorder"`, only a note naming the rule
 
 - **GIVEN** an InventoryReorderRule with autoPurchaseOrder=true and
   reorderQuantity=100
@@ -233,6 +241,7 @@ the low-stock alert lifecycle action is triggered. No PHP service; pure
 aggregation logic.
 
 #### Scenario: Aggregation evaluates on every quantity change
+@e2e exclude covered in part by tests/Unit/Service/ReorderProposalServiceTest.php::testStockFallingBelowTheReorderPointRaisesTheProposalOnTheNextPass (phpunit: stock of 55 against a reorder point of 50 raises nothing, and the same stock at 48 raises the low-stock proposal on the next pass). Not asserted: evaluation on the quantity change itself, which the code does on a scheduled pass
 
 - **GIVEN** an InventoryReorderRule for stock SKU-001 location Amsterdam
   with reorderPoint=50
@@ -288,6 +297,7 @@ low-stock alerts.
 - **GIVEN** an InventoryReorderRule in state `paused`
 - **WHEN** InventoryStock.quantity falls below minimumLevel
 - **THEN** no alert SHALL be generated.
+@e2e exclude covered in part by tests/Unit/Service/ReorderProposalServiceTest.php::testAPausedRuleRaisesNothingWhileTheStockIsLow (phpunit: with stock below the point, a paused rule is not read and raises no proposal and no purchase order). Not asserted: the alert and notification channels, which only active rules reach
 
 ### Requirement: REQ-IRA-010: Manifest navigation SHALL provide rule management and dashboards
 
@@ -337,3 +347,4 @@ A daily job SHALL compare each reorder rule with the stock at its location. Stoc
 - **GIVEN** a reorder rule of 10 units with reorder quantity 50 and 8 units in stock
 - **WHEN** the daily job runs
 - **THEN** a low-stock alert shows and a draft purchase order for 50 units waits for the buyer
+@e2e exclude covered in part by tests/Unit/Service/ReorderProposalServiceTest.php::testLowStockRaisesTheAlertAndADraftOrder (phpunit: a rule of 10 units with reorder quantity 50 and 8 on hand raises one open proposal and a draft purchase order for 50 units, and a second run adds none in ::testASecondRunDoesNotDuplicateAnOpenProposal). Not asserted: the daily background job calling it, and the alert on the page

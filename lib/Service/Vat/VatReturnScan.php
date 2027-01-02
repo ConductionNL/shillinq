@@ -149,7 +149,7 @@ class VatReturnScan {
 	 *
 	 * @return list<array{administrationId:string,totalVATCollected:float,totalVATPaid:float,vatBalance:float,totalTaxableAmount:float}>
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-5.1
 	 */
 	private function memberSubtotals(): array {
 		$subtotals = [];

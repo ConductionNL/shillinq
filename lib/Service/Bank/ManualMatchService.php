@@ -693,7 +693,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 * @param float               $matchedAmount The amount matched.
 	 * @param array<string,mixed> $extra         Type-specific fields.
 	 *
-	 * @return array<string,mixed> The ReconciliationMatch payload, state pending.
+	 * @return array<string,mixed> The ReconciliationMatch payload, status pending.
 	 *
 	 * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md
 	 */
@@ -709,7 +709,6 @@ class ManualMatchService implements ManualMatchServiceInterface {
 				'bankLineRefs' => [$lineUuid],
 				'bankStatementLineId' => $lineUuid,
 				'bankLineId' => $lineKey,
-				'targetType' => $type,
 				'matchType' => $type,
 				'targetRefs' => $targetIds,
 				'matchedObjectId' => $targetIds[0],
@@ -717,7 +716,6 @@ class ManualMatchService implements ManualMatchServiceInterface {
 				'confidence' => 'manual',
 				'matchAlgorithm' => 'manual',
 				'manualOverride' => true,
-				'state' => 'candidate',
 				'status' => 'pending',
 				'reconId' => '',
 				'resolutionStatus' => 'matched',
@@ -748,7 +746,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 		$this->scoped(schema: 'ReconciliationMatch')->patchObject(
 			new ObjectPatch(
 				objectId: $matchId,
-				data: ['state' => 'confirmed', 'confirmedBy' => $actor, 'confirmedAt' => gmdate('Y-m-d\TH:i:s\Z')]
+				data: ['confirmedBy' => $actor, 'confirmedAt' => gmdate('Y-m-d\TH:i:s\Z')]
 			)
 		);
 
@@ -758,13 +756,13 @@ class ManualMatchService implements ManualMatchServiceInterface {
 		$this->scoped(schema: 'BankStatementLine')->patchObject(
 			new ObjectPatch(
 				objectId: $lineUuid,
-				data: ['matchState' => 'confirmed', 'reconciliationMatchId' => $matchId]
+				data: ['reconciliationMatchId' => $matchId]
 			)
 		);
 
 		$this->logger->info(
 			'ManualMatchService: line matched by hand',
-			['lineId' => $lineUuid, 'matchId' => $matchId, 'targetType' => $payload['targetType'], 'actor' => $actor]
+			['lineId' => $lineUuid, 'matchId' => $matchId, 'matchType' => $payload['matchType'], 'actor' => $actor]
 		);
 
 		$stored = ObjectIdentifier::findOne(scoped: $this->scoped(schema: 'ReconciliationMatch'), id: $matchId);
@@ -809,8 +807,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 */
 	private function assertMatchable(array $line): void {
 		$status = (string)($line['status'] ?? 'unmatched');
-		$matchState = (string)($line['matchState'] ?? 'unmatched');
-		if ($status !== 'unmatched' || in_array($matchState, ['confirmed', 'routed-to-suspense'], true) === true) {
+		if ($status !== 'unmatched') {
 			throw new ManualMatchRefusedException(template: 'This bank line is already matched.');
 		}
 

@@ -78,7 +78,11 @@ final class PostingStampsTest extends TestCase {
 
 	/**
 	 * Unstamped, the memorial entry violates the posted-entry rules; stamped,
-	 * it violates none.
+	 * it violates none, and the posted entry is locked, marked intact, kept
+	 * until 2036-12-31 and carries an audit trail naming the bookkeeper and the
+	 * moment of posting.
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md#scenario-a-posted-entry-is-locked-kept-and-on-the-audit-trail
 	 *
 	 * @return void
 	 */

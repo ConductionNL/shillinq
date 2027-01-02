@@ -27,6 +27,8 @@ use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\GRIRClearingService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,16 +37,16 @@ require_once __DIR__ . '/InMemoryObjectService.php';
 
 /**
  * Pins the fallbacks of GRIRClearingService that the happy-path suites miss.
- *
- * @covers \OCA\Shillinq\Service\GRIRClearingService
- * @uses   \OCA\Shillinq\Service\GRIRClearingRun
- * @uses   \OCA\Shillinq\Service\GRIRSettlementRun
- * @uses   \OCA\Shillinq\Support\RegisterSlug
- * @uses   \OCA\Shillinq\Service\SchemaRecordStore
- * @uses   \OCA\Shillinq\Service\RegisterBinding
- * @uses   \OCA\Shillinq\Service\RecordStoreLog
- * @uses   \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Service\GRIRClearingService::class)]
+#[UsesClass(\OCA\Shillinq\Service\GRIRClearingRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\GRIRSettlementRun::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Service\SchemaRecordStore::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecordStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Service\PostedTransactionLookup::class)]
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class GRIRClearingEdgeCaseTest extends TestCase {
 

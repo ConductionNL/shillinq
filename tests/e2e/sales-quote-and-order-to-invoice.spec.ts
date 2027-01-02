@@ -15,7 +15,7 @@
  *      first (REQ-QTI-001);
  *   3. a user confirms a sales order: the order moves from draft to
  *      confirmed and the Orders page filtered to Sales lists it
- *      (REQ-QTI-002); the Confirm button on the order page is not built yet;
+ *      (REQ-QTI-002), through the Confirm button on the order page;
  *   4. a bookkeeper invoices an order in two parts: with 4 of the 10 oven
  *      trays already invoiced, "Invoice order" opens a draft sales invoice
  *      with 6 trays and the installation at the order prices, and the order
@@ -355,20 +355,26 @@ test.describe
 		).toHaveLength(0)
 	})
 
-	test('a confirmed sales order is listed under the Sales filter of the Orders page @spec REQ-QTI-002', async ({
+	test('the user confirms a draft sales order with the Confirm button on the order page and the Sales filter lists it @spec REQ-QTI-002', async ({
 		page,
 		request,
 	}) => {
 		test.skip(orderId === '', 'no sales order was made from the accepted quote')
 
-		// The order page has no Confirm button yet (OrderDetail declares no
-		// lifecycleActions), so the confirmSales transition runs through the
-		// lifecycle endpoint the button would call.
-		const res = await request.post(
-			`/index.php/apps/openregister/api/objects/${orderId}/transition`,
-			{ headers: HEADERS, data: { action: 'confirmSales' } },
+		// The Confirm action on the order page runs the confirmSales
+		// transition through the lifecycle endpoint.
+		await page.goto(`${APP}/orders/${orderId}`)
+		await dismissOverlays(page)
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 20_000,
+		})
+		const transition = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'POST'
+				&& r.url().includes(`/objects/${orderId}/transition`),
 		)
-		expect(res.ok(), await res.text()).toBe(true)
+		await runHeaderAction(page, /^(Confirm|Bevestigen)$/i)
+		expect((await transition).ok(), 'the Confirm action is accepted').toBe(true)
 		expect((await read(request, 'OrderPrimitive', orderId)).state).toBe(
 			'confirmed',
 		)
@@ -391,9 +397,6 @@ test.describe
 			'the Sales filter lists the order',
 		).toBeVisible({ timeout: 20_000 })
 	})
-
-	// Missing: OrderDetail in src/manifest.d/order-workspace.json declares no lifecycleActions, so there is no Confirm button on the order page.
-	test.fixme('the user confirms a draft sales order with the Confirm button on the order page @spec REQ-QTI-002', async () => {})
 
 	test('"Invoice order" with 4 of 10 trays invoiced writes a draft invoice for the remaining 6 @spec REQ-QTI-003', async ({
 		page,

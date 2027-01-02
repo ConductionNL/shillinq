@@ -74,7 +74,7 @@ class RetainerResolver {
 	 *
 	 * @return array{monthlyAmountCents:int,overageHoursThreshold:?float,overageHourlyRateCents:?int,effectiveDate:string,label:string}
 	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/specs/security-endpoint-guards/spec.md#req-001
 	 */
 	public function resolveRetainerAmount(string $scheduleId, string $invoiceMonth, string $administrationId): array {
 		// Fail closed on an absent scope: with no administration to scope to

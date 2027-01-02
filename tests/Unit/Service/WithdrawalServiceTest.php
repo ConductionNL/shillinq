@@ -25,13 +25,13 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Shillinq\Service\WithdrawalService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each rule of design D5, and the reason every "no" carries.
- *
- * @covers \OCA\Shillinq\Service\WithdrawalService
  */
+#[CoversClass(\OCA\Shillinq\Service\WithdrawalService::class)]
 final class WithdrawalServiceTest extends TestCase {
 
 	/**

@@ -20,6 +20,7 @@ per-object calculation and SHALL be relocated to `x-openregister-aggregations` o
 ADR-031 guard service instead.
 
 #### Scenario: A string-ternary calc is rewritten to JSON-AST
+@e2e exclude covered by tests/Unit/Scenario/DeclarativeCalcLayerScenariosTest.php::testRepaymentInstallmentIsOverdueIsAJsonAstOverTheEvaluatorVocabulary (phpunit)
 
 - **GIVEN** a calc `RepaymentInstallment.isOverdue` declared as the string
   `"(@self.state = 'scheduled' OR @self.state = 'overdue') AND @self.dueDate < today()"`
@@ -43,6 +44,7 @@ and the derived field is never written. The materialised value SHALL be exposed 
 object after a save/seed of an object in the owning schema.
 
 #### Scenario: A converted calc is materialised on save
+@e2e exclude covered by tests/Unit/Scenario/DeclarativeCalcLayerScenariosTest.php::testEveryConvertedJsonAstCalcDeclaresMaterialiseTrue (phpunit)
 
 - **GIVEN** a calc converted to JSON-AST that carries `materialise: true`
 - **WHEN** an object of the owning schema is created or updated

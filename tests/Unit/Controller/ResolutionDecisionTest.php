@@ -37,7 +37,7 @@ final class ResolutionDecisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsAndTrimsStatusAndReason(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnMap(
 			[
 				['resolutionStatus', '', '  resolved '],
@@ -57,7 +57,7 @@ final class ResolutionDecisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testFallsBackToEmptyAndCastsNonStrings(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnMap(
 			[
 				['resolutionStatus', '', ''],

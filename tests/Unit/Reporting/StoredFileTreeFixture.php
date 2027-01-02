@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Reporting;
 
+use OCA\Shillinq\Tests\Support\TestDoubles;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -70,7 +71,7 @@ final class StoredFileTreeFixture extends AbstractLogger {
 	 * @return IRootFolder
 	 */
 	public function rootFolder(): IRootFolder {
-		$root = $this->test->getMockBuilder(IRootFolder::class)->getMock();
+		$root = TestDoubles::builder($this->test, IRootFolder::class)->getMock();
 		$root->method('getUserFolder')->willReturn($this->folder('/home', $this->tree));
 		return $root;
 
@@ -82,7 +83,7 @@ final class StoredFileTreeFixture extends AbstractLogger {
 	 * @return ISystemTagManager
 	 */
 	public function tagManager(): ISystemTagManager {
-		$manager = $this->test->getMockBuilder(ISystemTagManager::class)->getMock();
+		$manager = TestDoubles::builder($this->test, ISystemTagManager::class)->getMock();
 		$manager->method('getTag')->willReturnCallback(
 			function (string $name, bool $visible, bool $assignable): ISystemTag {
 				if (in_array($name, $this->missing, true) === true) {
@@ -108,7 +109,7 @@ final class StoredFileTreeFixture extends AbstractLogger {
 	 * @return ISystemTagObjectMapper
 	 */
 	public function tagMapper(): ISystemTagObjectMapper {
-		$mapper = $this->test->getMockBuilder(ISystemTagObjectMapper::class)->getMock();
+		$mapper = TestDoubles::builder($this->test, ISystemTagObjectMapper::class)->getMock();
 		$mapper->method('assignTags')->willReturnCallback(
 			function (string $objectId, string $type, array $tagIds): void {
 				if (in_array($tagIds[0], $this->failing, true) === true) {
@@ -145,7 +146,7 @@ final class StoredFileTreeFixture extends AbstractLogger {
 	 * @return Folder
 	 */
 	private function folder(string $path, array $tree): Folder {
-		$folder = $this->test->getMockBuilder(Folder::class)->getMock();
+		$folder = TestDoubles::builder($this->test, Folder::class)->getMock();
 		$folder->method('nodeExists')->willReturnCallback(fn (string $name): bool => array_key_exists($name, $tree));
 		$folder->method('get')->willReturnCallback(
 			fn (string $name) => is_array($tree[$name]) ? $this->folder($path . '/' . $name, $tree[$name]) : $this->file($path . '/' . $name)
@@ -174,7 +175,7 @@ final class StoredFileTreeFixture extends AbstractLogger {
 	 * @return File
 	 */
 	private function file(string $path): File {
-		$file = $this->test->getMockBuilder(File::class)->getMock();
+		$file = TestDoubles::builder($this->test, File::class)->getMock();
 		$file->method('getPath')->willReturn($path);
 		$file->method('getId')->willReturn(42);
 		return $file;
@@ -189,7 +190,7 @@ final class StoredFileTreeFixture extends AbstractLogger {
 	 * @return ISystemTag
 	 */
 	private function tag(string $name): ISystemTag {
-		$tag = $this->test->getMockBuilder(ISystemTag::class)->getMock();
+		$tag = TestDoubles::builder($this->test, ISystemTag::class)->getMock();
 		$tag->method('getId')->willReturn($name);
 		return $tag;
 

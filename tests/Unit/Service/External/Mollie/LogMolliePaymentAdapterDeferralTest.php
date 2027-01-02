@@ -24,15 +24,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service\External\Mollie;
 
 use OCA\Shillinq\Service\External\Mollie\LogMolliePaymentAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for LogMolliePaymentAdapter's deferral.
- *
- * @covers \OCA\Shillinq\Service\External\Mollie\LogMolliePaymentAdapter
- * @uses \OCA\Shillinq\Service\External\Mollie\MolliePaymentResult
  */
+#[CoversClass(\OCA\Shillinq\Service\External\Mollie\LogMolliePaymentAdapter::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\Mollie\MolliePaymentResult::class)]
 class LogMolliePaymentAdapterDeferralTest extends TestCase {
 
 	/**

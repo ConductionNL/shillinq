@@ -214,7 +214,7 @@ final class BankfeedIntakeServiceTest extends TestCase {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function rows(string $schema): array {
-		return array_map(static fn ($e): array => $e->getObject(), $this->store->setSchema($schema)->findAll([]) === [] ? [] : array_map(fn (array $r) => $this->store->find($r['id'], new ObjectFindOptions(schema: $schema)), $this->store->setSchema($schema)->findAll([])));
+		return $this->store->setSchema($schema)->findAllRows();
 
 	}//end rows()
 

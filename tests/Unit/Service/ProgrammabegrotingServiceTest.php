@@ -21,16 +21,16 @@ use OCA\Shillinq\Service\ProgrammabegrotingExporter;
 use OCA\Shillinq\Service\ProgrammabegrotingService;
 use OCA\Shillinq\Service\SluitendCalculator;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Service\ProgrammabegrotingService
- * @uses   \OCA\Shillinq\Service\SluitendCalculator
- * @uses   \OCA\Shillinq\Service\ProgrammabegrotingExporter
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
- * @uses   \OCA\Shillinq\Support\Cents
- */
+#[CoversClass(\OCA\Shillinq\Service\ProgrammabegrotingService::class)]
+#[UsesClass(\OCA\Shillinq\Service\SluitendCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\ProgrammabegrotingExporter::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 class ProgrammabegrotingServiceTest extends TestCase {
 
 	/**
@@ -42,11 +42,11 @@ class ProgrammabegrotingServiceTest extends TestCase {
 	 * @return ProgrammabegrotingService
 	 */
 	private function service(array $rowsBySchema, string $register = 'shillinq'): ProgrammabegrotingService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($register);
 
 		$schema = '';
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('setRegister')->willReturnSelf();
 		$objectService->method('setSchema')->willReturnCallback(
 			static function (string|int $s) use ($objectService, &$schema): ObjectServiceInterface {
@@ -177,12 +177,12 @@ class ProgrammabegrotingServiceTest extends TestCase {
 	public function testJsonExport(): void {
 		$service = $this->service([
 			'Programmabegroting' => [['id' => 'b-1', 'administrationId' => 'a-1', 'budgetYear' => 2026, 'status' => 'vastgesteld']],
-			'BudgetProgramma'    => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'number' => 1, 'name' => 'Bestuur', 'revenueTotal' => 10.0]],
-			'BudgetTaakveld'     => [
+			'BudgetProgramme'    => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'number' => 1, 'name' => 'Bestuur', 'revenueTotal' => 10.0]],
+			'BudgetTaskField'     => [
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 5.0, 'expenses' => 3.0],
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 1.0, 'expenses' => 2.0],
 			],
-			'Paragraaf'          => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'type' => 'weerstandsvermogen', 'narrative' => 'x']],
+			'BudgetParagraph'    => [['budgetId' => 'b-1', 'administrationId' => 'a-1', 'type' => 'weerstandsvermogen', 'narrative' => 'x']],
 		]);
 
 		$export = $service->jsonExport(administrationId: 'a-1', budgetId: 'b-1');
@@ -202,7 +202,7 @@ class ProgrammabegrotingServiceTest extends TestCase {
 	 */
 	public function testIv3Export(): void {
 		$service = $this->service([
-			'BudgetTaakveld' => [
+			'BudgetTaskField' => [
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.2', 'revenue' => 2.0, 'expenses' => 1.0],
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 4.0, 'expenses' => 3.0],
 				['budgetId' => 'b-1', 'administrationId' => 'a-1', 'taskFieldCode' => '0.1', 'revenue' => 1.0, 'expenses' => 1.0],
@@ -224,7 +224,7 @@ class ProgrammabegrotingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyRegisterConfigFallsBackToDefault(): void {
-		$service = $this->service(['BudgetTaakveld' => []], register: '');
+		$service = $this->service(['BudgetTaskField' => []], register: '');
 
 		$this->assertSame([], $service->iv3Export(administrationId: 'a-1', budgetId: 'b-1'));
 

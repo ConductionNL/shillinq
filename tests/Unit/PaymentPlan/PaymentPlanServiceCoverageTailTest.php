@@ -36,18 +36,19 @@ use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An empty monitor row is skipped; a save the store answers without a record is refused.
- *
- * @covers \OCA\Shillinq\PaymentPlan\PaymentPlanService
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException
- * @uses   \OCA\Shillinq\Support\Cents
- * @uses   \OCA\Shillinq\PaymentPlan\PaymentPlanInvoiceChecks
  */
+#[CoversClass(\OCA\Shillinq\PaymentPlan\PaymentPlanService::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
+#[UsesClass(\OCA\Shillinq\PaymentPlan\PaymentPlanInvoiceChecks::class)]
 final class PaymentPlanServiceCoverageTailTest extends TestCase {
 
 	/**

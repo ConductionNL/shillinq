@@ -12,8 +12,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-004
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-005
+ * @spec openspec/specs/receipt-extraction-consume/spec.md#req-rxc-004
+ * @spec openspec/specs/receipt-extraction-consume/spec.md#req-rxc-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -363,6 +363,7 @@ final class ExtractionRequestControllerTest extends TestCase {
 	 * REQ-RXC-005: a valid re-request proxies to docudesk and returns 202.
 	 *
 	 * @return void
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md#scenario-re-request-produces-a-fresh-extraction-draft
 	 */
 	public function testRequestProxiesToDocudesk(): void {
 		$this->request->method('getParam')->willReturnCallback(
@@ -464,6 +465,35 @@ final class ExtractionRequestControllerTest extends TestCase {
 		self::assertSame('ext-123', $this->savedObjects[0]['object']['docudeskExtractionId']);
 
 	}//end testRequestCapturesAndPersistsExtractionId()
+
+	/**
+	 * A first-ever extraction request targets no draft: docudesk answers 201 with an id, the caller gets 202 and
+	 * nothing is written, with no error for the missing draft.
+	 *
+	 * @return void
+	 * @spec openspec/specs/gl-account-suggestion-consume/spec.md#scenario-a-first-ever-extraction-request-no-existing-draft-has-nothing-to-persist-onto
+	 */
+	public function testAFirstEverRequestWithNoDraftIsAcceptedAndPersistsNothing(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, mixed $default = null): mixed {
+				return match ($key) {
+					'documentUri' => 'docudesk://attachments/x/invoice.pdf',
+					'docType' => 'supplier-invoice',
+					default => $default,
+				};
+			}
+		);
+		$this->extractionClient->method('requestExtraction')->willReturn(
+			['success' => true, 'statusCode' => 201, 'error' => null, 'extractionId' => 'ext-777']
+		);
+
+		$response = $this->buildController()->request();
+
+		self::assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		self::assertTrue($response->getData()['accepted']);
+		self::assertArrayNotHasKey('error', $response->getData());
+		self::assertSame([], $this->savedObjects);
+	}//end testAFirstEverRequestWithNoDraftIsAcceptedAndPersistsNothing()
 
 	/**
 	 * Confirm() rejects an unknown/missing schema before touching OR.
@@ -572,6 +602,42 @@ final class ExtractionRequestControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 
 	}//end testConfirmPostsOverriddenCorrectionWhenExtractionIdKnown()
+
+	/**
+	 * REQ-GAC-005: booking to the SAME account docudesk suggested still
+	 * posts that code back as a correction when the draft carries a known
+	 * docudeskExtractionId.
+	 *
+	 * @spec openspec/specs/gl-account-suggestion-consume/spec.md#scenario-booking-to-the-suggested-account-still-posts-a-correction
+	 *
+	 * @return void
+	 */
+	public function testConfirmPostsCorrectionWhenBookingMatchesTheSuggestion(): void {
+		$this->stubRows['SupplierInvoice'] = [
+			[
+				'id' => 'draft-1',
+				'administrationId' => 'adm-1',
+				'glAccount' => '',
+				'docudeskExtractionId' => 'ext-123',
+				'suggestedGlAccount' => ['code' => '4300', 'label' => 'Kantoorkosten'],
+				'fieldConfidence' => [],
+				'humanCorrected' => [],
+				'extractionStatus' => 'pending-review',
+			],
+		];
+
+		$this->request->method('getParams')->willReturn(['glAccount' => '4300', 'id' => 'draft-1']);
+
+		$this->suggestionClient->expects(self::once())
+			->method('postCorrection')
+			->with('ext-123', '4300', null)
+			->willReturn(['success' => true, 'statusCode' => 200, 'error' => null]);
+
+		$response = $this->buildController()->confirm(id: 'draft-1', schema: 'SupplierInvoice');
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame('4300', $this->savedObjects[0]['object']['glAccount']);
+
+	}//end testConfirmPostsCorrectionWhenBookingMatchesTheSuggestion()
 
 	/**
 	 * REQ-GAC-005: a docudesk-side correction-post failure never blocks or
@@ -697,6 +763,37 @@ final class ExtractionRequestControllerTest extends TestCase {
 		self::assertSame('provider-unavailable', $response->getData()['reason']);
 
 	}//end testSuggestGlAccountDegradesWhenProviderUnavailable()
+
+	/**
+	 * An honest empty `suggestedAccounts: []` from docudesk is "no suggestion available": the
+	 * answer carries no suggestion, nothing is invented and nothing is cached on the draft.
+	 *
+	 * @spec openspec/specs/gl-account-suggestion-consume/spec.md#docudesk-returns-an-empty-suggestion-result
+	 *
+	 * @return void
+	 */
+	public function testSuggestGlAccountTreatsAnEmptyResultAsNoSuggestion(): void {
+		$this->stubRows['SupplierInvoice'] = [
+			['id' => 'draft-1', 'administrationId' => 'adm-1', 'docudeskExtractionId' => 'ext-123'],
+		];
+
+		$this->candidateService->method('activeCandidates')->willReturn([['code' => '4300', 'label' => 'Kantoorkosten']]);
+		$this->suggestionClient->method('requestSuggestion')->willReturn(
+			[
+				'success' => true,
+				'statusCode' => 200,
+				'error' => null,
+				'suggestion' => ['extractionId' => 'ext-123', 'suggestedAccounts' => [], 'source' => 'none'],
+			]
+		);
+
+		$response = $this->buildController()->suggestGlAccount(id: 'draft-1', schema: 'SupplierInvoice');
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertNull($response->getData()['suggestion']);
+		self::assertSame('no-suggestion', $response->getData()['reason']);
+		self::assertSame([], $this->savedObjects);
+
+	}//end testSuggestGlAccountTreatsAnEmptyResultAsNoSuggestion()
 
 	/**
 	 * REQ-GAC-006 / ADR-005: suggestGlAccount() masks a draft in another

@@ -437,7 +437,7 @@ final class FinancialDashboardServiceTest extends TestCase {
 	}//end testSummaryComputesCurrentAndPreviousPeriodWindows()
 
 	/**
-	 * summary() fetches the six summary schemas exactly once each — the data
+	 * summary() fetches the summary schemas exactly once each — the data
 	 * set is shared between the current window, the previous window and the
 	 * point-in-time metrics.
 	 *
@@ -452,7 +452,7 @@ final class FinancialDashboardServiceTest extends TestCase {
 		$schemas = array_column($stub->calls, 'schema');
 		sort($schemas);
 		$this->assertSame(
-			['APTransaction', 'ARInvoice', 'Account', 'GLLine', 'GLTransaction'],
+			['APTransaction', 'ARInvoice', 'Account', 'GLLine', 'GLTransaction', 'SupplierInvoice'],
 			$schemas
 		);
 		// One hours read covering the previous and the current window.

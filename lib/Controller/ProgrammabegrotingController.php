@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-30
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
 /**
  * GET endpoints for sluitend-status and programmabegroting exports.
  *
- * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-30
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-30
  */
 class ProgrammabegrotingController extends Controller {
 	/**
@@ -73,7 +73,7 @@ class ProgrammabegrotingController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-19
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-19
 	 */
 	#[NoAdminRequired]
 	public function sluitend(): JSONResponse {
@@ -95,7 +95,7 @@ class ProgrammabegrotingController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-28
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-28
 	 */
 	#[NoAdminRequired]
 	public function iv3(): JSONResponse {
@@ -117,7 +117,7 @@ class ProgrammabegrotingController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-30
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-programmabegroting/tasks.md#task-30
 	 */
 	#[NoAdminRequired]
 	public function jsonExport(): JSONResponse {

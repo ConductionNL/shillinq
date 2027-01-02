@@ -43,23 +43,10 @@ use OCA\Shillinq\Guard\UrencriteriumGuard;
 class UrencriteriumCutoverComparison {
 
 	/**
-	 * The category the guard leaves out.
-	 *
-	 * @var string
-	 */
-	private const EXCLUDED = 'excluded';
-
-	/**
-	 * The humaniq approval state of an hour that does not count.
-	 *
-	 * @var string
-	 */
-	private const REJECTED = 'rejected';
-
-	/**
 	 * Wire collaborators.
 	 *
-	 * @param UrencriteriumGuard $guard The guard both counts go through.
+	 * @param UrencriteriumGuard  $guard   The guard both counts go through.
+	 * @param HumaniqGuardRecords $mapping Maps humaniq entries to the records the guard reads.
 	 *
 	 * @return void
 	 *
@@ -67,6 +54,7 @@ class UrencriteriumCutoverComparison {
 	 */
 	public function __construct(
 		private readonly UrencriteriumGuard $guard,
+		private readonly HumaniqGuardRecords $mapping = new HumaniqGuardRecords(),
 	) {
 	}//end __construct()
 
@@ -86,24 +74,40 @@ class UrencriteriumCutoverComparison {
 	 */
 	public function perPerson(array $registered, array $humaniq, int $year): array {
 		$records = $this->asGuardRecords(entries: $humaniq);
+		// UrenRegistratie names the day `date`; the guard reads `workDate`.
+		$dated = array_map(static fn (array $row): array => $row + ['workDate' => substr((string)($row['date'] ?? ''), 0, 10)], array_values($registered));
 		$people = array_unique(array_merge($this->peopleOf(records: $registered), $this->peopleOf(records: $records)));
 		sort($people, SORT_STRING);
 
 		$rows = [];
 		foreach ($people as $personId) {
-			$old = $this->guard->currentYtdHours(hourRecords: array_values($registered), personId: $personId, year: $year);
+			$old = $this->guard->currentYtdHours(hourRecords: $dated, personId: $personId, year: $year);
 			$new = $this->guard->currentYtdHours(hourRecords: $records, personId: $personId, year: $year);
-			$rows[] = [
-				'personId' => $personId,
-				'registered' => $old,
-				'humaniq' => $new,
-				// Compare in hundredths: two sums of the same quarter hours may differ in the last float bit.
-				'equal' => ((int)round($old * 100) === (int)round($new * 100)),
-			];
+			$rows[] = $this->row(personId: $personId, hours: [$old, $new]);
 		}
 
 		return $rows;
 	}//end perPerson()
+
+	/**
+	 * One person's two year-to-date hours and whether they are equal.
+	 *
+	 * @param string            $personId The person.
+	 * @param array{0: float, 1: float} $hours    UrenRegistratie's hours, then humaniq's.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function row(string $personId, array $hours): array {
+		[$old, $new] = $hours;
+
+		return [
+			'personId' => $personId,
+			'registered' => $old,
+			'humaniq' => $new,
+			// Compare in hundredths: two sums of the same quarter hours may differ in the last float bit.
+			'equal' => ((int)round($old * 100) === (int)round($new * 100)),
+		];
+	}//end row()
 
 	/**
 	 * Humaniq entries as the records the guard reads.
@@ -115,24 +119,7 @@ class UrencriteriumCutoverComparison {
 	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
 	 */
 	public function asGuardRecords(array $entries): array {
-		$records = [];
-		foreach ($entries as $entry) {
-			$hours = ($entry['hours'] ?? null);
-			$counts = (is_float($hours) === true || is_int($hours) === true) && ($entry['approvalState'] ?? '') !== self::REJECTED;
-			$category = '';
-			if ($counts === false) {
-				$category = self::EXCLUDED;
-			}
-
-			$records[] = [
-				'personId' => (string)($entry['personId'] ?? ''),
-				'workDate' => substr((string)($entry['date'] ?? ''), 0, 10),
-				'hours' => (float)$hours,
-				'category' => $category,
-			];
-		}
-
-		return $records;
+		return $this->mapping->fromEntries(entries: $entries);
 	}//end asGuardRecords()
 
 	/**

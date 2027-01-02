@@ -163,7 +163,7 @@ final class MatchPaymentPostingTest extends TestCase {
 	 * @return array<string,mixed>
 	 */
 	private function match(string $type, string $lineId, array $refs): array {
-		return ['id' => 'm-'.$lineId, 'matchId' => 'MM-'.$lineId, 'targetType' => $type, 'targetRefs' => $refs, 'bankStatementLineId' => $lineId];
+		return ['id' => 'm-'.$lineId, 'matchId' => 'MM-'.$lineId, 'matchType' => $type, 'targetRefs' => $refs, 'bankStatementLineId' => $lineId];
 	}
 
 	/**

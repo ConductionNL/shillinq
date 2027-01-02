@@ -27,7 +27,9 @@ use OCA\Shillinq\AppInfo\AppHostRegistration;
 use OCA\Shillinq\AppInfo\Application;
 use OCA\Shillinq\AppInfo\OpenRegisterAutoloader;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
@@ -41,13 +43,14 @@ use stdClass;
  * The OpenRegister generic classes are replaced by recording doubles, declared
  * in a separate process so no other test sees them.
  *
- * @covers \OCA\Shillinq\AppInfo\AppHostRegistration
- * @covers \OCA\Shillinq\AppInfo\Application
- * @uses   \OCA\Shillinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Shillinq\Service\Pipelinq\CustomerBridgeMetricsService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\AppInfo\AppHostRegistration::class)]
+#[CoversClass(\OCA\Shillinq\AppInfo\Application::class)]
+#[UsesClass(\OCA\Shillinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Shillinq\Service\Pipelinq\CustomerBridgeMetricsService::class)]
+#[UsesClass(\OCA\Shillinq\AppInfo\DashboardControllerFactory::class)]
 #[RunTestsInSeparateProcesses]
 final class AppHostRegistrationGoldenTest extends TestCase {
 

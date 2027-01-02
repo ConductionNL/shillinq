@@ -25,6 +25,8 @@ require_once __DIR__ . '/Support/ServiceFunctionShadow.php';
 use OCA\Shillinq\Service\BbvSeedService;
 use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,11 @@ use Psr\Log\LoggerInterface;
  * is warned about, an invalid one logged as an error), and a row without its
  * dedup value is neither looked up nor saved.
  *
- * @covers \OCA\Shillinq\Service\BbvSeedService
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\BbvSeedService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class BbvSeedServiceFileTailTest extends TestCase {
 
 	/**
@@ -66,7 +68,7 @@ final class BbvSeedServiceFileTailTest extends TestCase {
 			'bbv-taakvelden-waterschap-2025.json' => '{broken',
 			'economische-categorieen-2025.json' => '{"economischeCategorieen":[{"name":"no code"},{"code":"E1"}]}',
 			'beleidsindicatoren-bbv-2025.json' => '{}',
-			'rgs-decentraal-2025.json' => '{"mappings":[{"rgsDecentraalCode":"R1"}]}',
+			'rgs-decentraal-2025.json' => '{"mappings":[{"rgsDecentraalCode":"R1"},{"accountNumber":"4250","administrationId":"template"}]}',
 		];
 		ServiceFunctionShadow::set(ServiceFunctionShadow::SERVICE, 'file_get_contents',
 			static fn (string $path, mixed ...$rest): string|false => array_key_exists(basename($path), $bodies) === true ? $bodies[basename($path)] : \file_get_contents($path, ...$rest)
@@ -172,11 +174,11 @@ final class BbvSeedServiceFileTailTest extends TestCase {
 		self::assertSame(
 			[
 				['EconomischeCategorie', ['code' => 'E1']],
-				['BbvAccountMapping', ['rgsDecentraalCode' => 'R1']],
+				['BbvAccountMapping', ['accountNumber' => '4250', 'administrationId' => 'template']],
 			],
 			$objectService->lookups
 		);
-		self::assertSame([['code' => 'E1'], ['rgsDecentraalCode' => 'R1']], $objectService->saved);
+		self::assertSame([['code' => 'E1'], ['accountNumber' => '4250', 'administrationId' => 'template']], $objectService->saved);
 
 	}//end testUnusableFilesAndKeylessRowsSeedNothing()
 }//end class

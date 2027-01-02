@@ -76,7 +76,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
  */
 
 declare(strict_types=1);
@@ -91,7 +91,7 @@ use Psr\Log\LoggerInterface;
  * Reads every schema the budget-vs-actuals roll-up needs, batched to at most
  * 5 `findAll()` calls (REQ-BCS-008).
  *
- * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+ * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
  */
 class BudgetVsActualsReader {
 	/**
@@ -174,7 +174,7 @@ class BudgetVsActualsReader {
 	 *     budgetLines: list<array<string,mixed>>,
 	 * } The assembled context the calculator consumes.
 	 *
-	 * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md#req-bcs-008
+	 * @spec openspec/specs/budget-core-schema/spec.md#req-bcs-008
 	 * @spec openspec/changes/archive/2026-11-24-budget-grid-view/specs/budget-grid-view/spec.md#req-bgv-004
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is REQ-BCS-008's own

@@ -45,7 +45,7 @@ interface RegisterLocationInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md
 	 */
 	public function getRegisterSlug(): string;
 
@@ -54,7 +54,7 @@ interface RegisterLocationInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 */
 	public function isOpenRegisterAvailable(): bool;
 }//end interface

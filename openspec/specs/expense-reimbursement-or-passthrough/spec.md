@@ -143,7 +143,7 @@ Schema.org annotation: `schema:Thing`.
   `approvalState: not-required`.
 
 #### Scenario: Markup approval threshold triggers extra gate
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered in part by tests/Unit/Lifecycle/ExpenseReimbursementGuardTest.php::testTheWeightedMarkupDecides (phpunit): markup under the policy threshold passes, markup at or above it refuses the standard approve, and the markup is the cost-weighted rate of the claim's items. Not asserted: a second approver gate, which the register does not declare yet
 
 - **GIVEN** policy "requiresMarkupApprovalThreshold: 100.00" and claim with
   pass-through markup of €150
@@ -206,7 +206,7 @@ Per ADR-022, no app-local approval table. Markup approval is optional and
 configured through OR UI.
 
 #### Scenario: Below-threshold pass-through auto-approves
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered by tests/Unit/Lifecycle/ExpenseReimbursementGuardTest.php::testTheWeightedMarkupDecides (phpunit): markup under the policy threshold passes the guard and the claim goes on to the standard approval gate
 
 - **GIVEN** policy "requiresMarkupApprovalThreshold: 500.00" and claim with
   total pass-through markup €200
@@ -215,7 +215,7 @@ configured through OR UI.
   gate.
 
 #### Scenario: Above-threshold pass-through requires markup approver
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude covered in part by tests/Unit/Lifecycle/ExpenseReimbursementGuardTest.php::testTheWeightedMarkupDecides (phpunit): markup above the policy threshold refuses the standard approve. Not asserted: an extra approver's sign-off letting the claim proceed, which the register does not declare yet
 
 - **GIVEN** policy "requiresMarkupApprovalThreshold: 500.00" and claim with
   total pass-through markup €600
@@ -242,6 +242,7 @@ Per T1 REQ-JE-007, the GL entry is balanced and immutable; audit trail records
 the settlement mode on the entry.
 
 #### Scenario: Reimbursable claim materialises GL entry
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/MaterialiseExpenseClaimTest.php::testAReimbursableClaimSplitOverTwoCostCentresPostsBothAndThePayable (phpunit: a 500.00 claim over CC100 300.00 and CC200 200.00 posts one transaction with a line per cost centre and one 500.00 line on payable 2200; the sides follow double entry, cost centres debited and the payable credited, the opposite of what this Then names)
 
 - **GIVEN** a reimbursable `ExpenseClaim` for €500 (2 cost centres: €300 + €200)
   in `approved` state
@@ -338,6 +339,7 @@ Once a claim is submitted (or posted), the `markupRateApplied` and
 Future changes to `PassThroughMarkupRule` do NOT affect historical claims.
 
 #### Scenario: Markup rule change applies only to new claims
+@e2e exclude covered in part by tests/Unit/Lifecycle/Action/LockPassThroughMarkupActionTest.php::testALaterRuleChangeLeavesTheLockedItems (phpunit: the items keep the 10 percent rate and amount locked at submit after the rule moves to 25 percent; a claim submitted later reads the rules afresh in rulesFor, which the same test class covers in testEntityRulesAreReadForTheItemsYearAndAFailedItemIsLoggedAndSkipped)
 
 - **GIVEN** existing rule: customer CUST-123, markup 15%
 - **WHEN** operator submits claim with CUST-123 expense
@@ -362,6 +364,7 @@ submitted, the existing GL entry MUST be reversed per T1 REQ-GL-004 before a new
 GL entry is created with the updated mode.
 
 #### Scenario: Reversing GL entry on settlement-mode change
+@e2e exclude covered in part by tests/Unit/Lifecycle/ExpenseReimbursementGuardGapsTest.php::testAModeChangeNeedsTheGlTransactionReversed (phpunit): a mode change is denied until the claim's GL transaction is reversed or voided. Not asserted: that the new pass-through entry is created after the re-post
 
 - **GIVEN** a posted reimbursable claim with GL entry GL-123
 - **WHEN** operator changes settlement mode to pass-through and re-posts
