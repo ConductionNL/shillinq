@@ -13,7 +13,6 @@
 import axios from '@nextcloud/axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import BBVComplianceDashboard from '../../src/components/Dashboard/BBVComplianceDashboard.vue'
-import GoodsReceiptNoteForm from '../../src/components/goods-receipt-note/GoodsReceiptNoteForm.vue'
 import PurchaseOrderForm from '../../src/components/purchase-order/PurchaseOrderForm.vue'
 import GeneratedReportsIndex from '../../src/components/reporting/GeneratedReportsIndex.vue'
 import BudgetScenarioComparison from '../../src/views/BudgetScenarioComparison.vue'
@@ -91,7 +90,6 @@ const OPTIONS = [
 describe.each([
 	['BBVComplianceDashboard', BBVComplianceDashboard],
 	['PurchaseOrderForm', PurchaseOrderForm],
-	['GoodsReceiptNoteForm', GoodsReceiptNoteForm],
 ])('%s loadAdministrationContext()', (name, component) => {
 	it('builds the options and takes the active administration', async () => {
 		const urls = answerWith(async () => ({ data: CONTEXT }))

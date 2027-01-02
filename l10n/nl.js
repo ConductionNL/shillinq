@@ -4119,6 +4119,8 @@ OC.L10N.register(
         "No links": "Geen links",
         "This setting could not be changed.": "Deze instelling kon niet worden gewijzigd.",
         "Blocked by: {names}": "Tegengehouden door: {names}",
+        "Download as CSV": "Downloaden als CSV",
+        "Not every item is shown: the list was cut short.": "Niet alle items worden getoond: de lijst is ingekort.",
         "_{count} page found_::_{count} pages found_": ["{count} pagina gevonden","{count} pagina's gevonden"],
         "_{count} member_::_{count} members_": ["{count} lid","{count} leden"],
         "_{count} selected_::_{count} selected_": ["{count} geselecteerd","{count} geselecteerd"],

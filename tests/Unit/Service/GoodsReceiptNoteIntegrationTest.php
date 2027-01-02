@@ -593,10 +593,23 @@ final class GoodsReceiptNoteIntegrationTest extends TestCase {
 
 		$pagesById = array_column($json['pages'], null, 'id');
 
-		// The capture form stays a custom registry component.
+		// The capture form is a form page that posts the note and its lines in one request.
 		$form = $pagesById['GoodsReceiptNoteForm'];
-		self::assertSame('custom', $form['type'] ?? '', 'The capture form must declare type=custom for the v2 registry resolver');
-		self::assertNotEmpty($form['component'] ?? '', 'The capture form must reference a registry component');
+		self::assertSame('form', $form['type'] ?? '', 'The capture form must be a form page, not a custom component');
+		self::assertArrayNotHasKey('component', $form);
+		self::assertSame('/apps/shillinq/api/goods-receipt-notes', $form['config']['submitEndpoint'] ?? '');
+
+		$fields = array_column($form['config']['fields'] ?? [], null, 'key');
+		self::assertSame(['poIds', 'carrier', 'deliveryNoteReference', 'lines'], array_keys($fields));
+		self::assertSame('lines', $fields['lines']['type'] ?? '');
+		self::assertSame('PurchaseOrderLine', $fields['lines']['rowsFrom']['schema'] ?? '');
+		self::assertSame(['poId' => '@answer.poIds'], $fields['lines']['rowsFrom']['filter'] ?? []);
+		self::assertSame('id', $fields['lines']['rowsFrom']['map']['poLineId'] ?? '');
+
+		$lineKeys = array_column($fields['lines']['fields'] ?? [], 'key');
+		foreach (['poLineId', 'quantityReceived', 'quantityAccepted', 'quantityRejected', 'rejectionReason', 'batchReference'] as $key) {
+			self::assertContains($key, $lineKeys, 'The line row carries the field the create endpoint reads');
+		}
 
 		// The detail page is a built-in detail page over the GoodsReceiptNote schema.
 		$detail = $pagesById['GoodsReceiptNoteDetail'];

@@ -2,8 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
- * Pins the submit handlers of the goods-receipt-note and purchase-order
- * forms on a fake instance: the refusals, the requests in order with their
+ * Pins the submit handler of the purchase-order form on a fake instance: the refusals, the requests in order with their
  * payloads, the navigation and the failure text.
  *
  * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md
@@ -11,7 +10,6 @@
 
 import axios from '@nextcloud/axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import GoodsReceiptNoteForm from '../../src/components/goods-receipt-note/GoodsReceiptNoteForm.vue'
 import PurchaseOrderForm from '../../src/components/purchase-order/PurchaseOrderForm.vue'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
@@ -62,98 +60,6 @@ function recordPosts(answers) {
 	})
 	return calls
 }
-
-const GRN_STATE = {
-	administrationId: 'adm-1',
-	selectedPoIds: ['po-1'],
-	carrier: 'DHL',
-	deliveryNoteReference: 'DN-1',
-	photos: [],
-	availableLines: [{ id: 'l-1' }, { id: 'l-2' }, { id: 'l-3' }, { id: 'l-4' }],
-	lineState: {
-		'l-1': {
-			quantityReceived: '5',
-			quantityAccepted: '',
-			quantityRejected: 0,
-			rejectionReason: '',
-			batchReference: 'B1',
-		},
-		'l-2': { quantityReceived: 0 },
-		'l-4': {
-			quantityReceived: 2,
-			quantityAccepted: 1,
-			quantityRejected: 1,
-			rejectionReason: 'Broken',
-			batchReference: '',
-		},
-	},
-}
-
-describe('GoodsReceiptNoteForm onSubmit', () => {
-	it('refuses without a received line', async () => {
-		const calls = recordPosts([])
-		const ctx = vm(GoodsReceiptNoteForm, { ...GRN_STATE, lineState: {} })
-		await ctx.onSubmit()
-		expect(ctx.error).toBe(
-			'Pick at least one PO and one line with a received quantity',
-		)
-		expect(ctx.submitting).toBe(null)
-		expect(calls).toEqual([])
-	})
-
-	it.each([
-		['id', { id: 'grn-1' }, 'grn-1'],
-		['@self id', { '@self': { id: 'grn-2' } }, 'grn-2'],
-		['number', { grnNumber: 'GRN-3' }, 'GRN-3'],
-	])(
-		'posts the note and its received lines, then opens it by %s',
-		async (name, data, id) => {
-			const calls = recordPosts([
-				async () => ({ data }),
-				async () => ({}),
-				async () => ({}),
-			])
-			const ctx = vm(GoodsReceiptNoteForm, GRN_STATE)
-			await ctx.onSubmit()
-			expect(calls).toMatchSnapshot()
-			expect(ctx.pushed).toEqual([
-				{ name: 'GoodsReceiptNoteDetail', params: { id } },
-			])
-			expect([ctx.error, ctx.submitting]).toEqual(['', false])
-		},
-	)
-
-	it.each([
-		[
-			'no id in the response',
-			[async () => ({ data: {} })],
-			'Failed to save goods receipt',
-		],
-		['no data at all', [async () => ({})], 'Failed to save goods receipt'],
-		[
-			'a refused line',
-			[
-				async () => ({ data: { id: 'g' } }),
-				async () => {
-					const e = new Error('x')
-					e.response = { data: { error: 'Line refused' } }
-					throw e
-				},
-			],
-			'Line refused',
-		],
-	])('reports %s', async (name, answers, message) => {
-		const calls = recordPosts(answers)
-		const ctx = vm(GoodsReceiptNoteForm, GRN_STATE)
-		await ctx.onSubmit()
-		expect([ctx.error, ctx.submitting, ctx.pushed, calls.length]).toEqual([
-			message,
-			false,
-			[],
-			answers.length,
-		])
-	})
-})
 
 const PO_STATE = {
 	administrationId: 'adm-1',

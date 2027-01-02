@@ -278,10 +278,6 @@ const GeneratedReportsIndex = lazyComponent(
 	() => import('./components/reporting/GeneratedReportsIndex.vue'),
 	'GeneratedReportsIndex',
 )
-const GoodsReceiptNoteForm = lazyComponent(
-	() => import('./components/goods-receipt-note/GoodsReceiptNoteForm.vue'),
-	'GoodsReceiptNoteForm',
-)
 const ImportWizard = lazyComponent(
 	() => import('./views/import/ImportWizard.vue'),
 	'ImportWizard',
@@ -628,7 +624,6 @@ export default {
 	PurchaseOrderForm: { kind: 'page', component: PurchaseOrderForm },
 	PurchaseOrderDetail: { kind: 'page', component: PurchaseOrderDetail },
 
-	GoodsReceiptNoteForm: { kind: 'page', component: GoodsReceiptNoteForm },
 	ServiceReceiptForm: { kind: 'page', component: ServiceReceiptForm },
 
 	SupplierInvoiceDetail: { kind: 'page', component: SupplierInvoiceDetail },

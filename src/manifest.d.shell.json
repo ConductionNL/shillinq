@@ -3099,7 +3099,7 @@
 					"_fragment": "bookkeeping-purchase-order-3way-04-goods-receipt-note",
 					"id": "GoodsReceiptNoteForm",
 					"route": "/inkoop/goods-receipt-notes/new",
-					"type": "custom",
+					"type": "form",
 					"title": "Receive goods"
 				},
 				{
@@ -5934,7 +5934,7 @@
 					"_fragment": "reporting-compliance",
 					"id": "ReportingComplianceOverview",
 					"route": "/reporting-compliance",
-					"type": "custom",
+					"type": "links",
 					"title": "Reporting & Compliance"
 				},
 				{
