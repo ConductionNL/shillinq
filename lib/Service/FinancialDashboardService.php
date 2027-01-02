@@ -469,8 +469,8 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 			schemas: self::WIDGET_SCHEMAS,
 			administrationId: $administrationId
 		);
-		$revenue = $this->revenueFigure(data: $data, now: $now);
-		$resultByMonth = $this->resultByMonth(data: $data, now: $now);
+		$revenue = $this->revenueFigure(administrationId: $administrationId, now: $now);
+		$resultByMonth = $this->resultByMonth(administrationId: $administrationId, now: $now);
 
 		return [
 			'revenue' => $revenue,
@@ -485,15 +485,15 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	/**
 	 * This month's revenue against the same month last year.
 	 *
-	 * @param array<string,array<int,array<string,mixed>>> $data Scoped records.
-	 * @param DateTimeImmutable                            $now  The reference date.
+	 * @param string            $administrationId The administration.
+	 * @param DateTimeImmutable $now              The reference date.
 	 *
 	 * @return array{month:string,thisMonth:mixed,sameMonthLastYear:mixed}
 	 */
-	private function revenueFigure(array $data, DateTimeImmutable $now): array {
+	private function revenueFigure(string $administrationId, DateTimeImmutable $now): array {
 		$thisMonth = $now->format('Y-m');
 		$lastYear = sprintf('%04d-%s', ((int)$now->format('Y') - 1), $now->format('m'));
-		$revenue = $this->calculator->monthlyFinancialSeries(input: $data + ['months' => [$lastYear, $thisMonth]]);
+		$revenue = $this->widgetSeries(administrationId: $administrationId, months: [$lastYear, $thisMonth]);
 
 		return ['month' => $thisMonth, 'thisMonth' => $revenue['revenue'][1], 'sameMonthLastYear' => $revenue['revenue'][0]];
 
@@ -502,13 +502,13 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	/**
 	 * The result per month over the last six months.
 	 *
-	 * @param array<string,array<int,array<string,mixed>>> $data Scoped records.
-	 * @param DateTimeImmutable                            $now  The reference date.
+	 * @param string            $administrationId The administration.
+	 * @param DateTimeImmutable $now              The reference date.
 	 *
 	 * @return array<int,array{month:string,result:mixed}>
 	 */
-	private function resultByMonth(array $data, DateTimeImmutable $now): array {
-		$recent = $this->calculator->monthlyFinancialSeries(input: $data + ['months' => $this->calculator->lastMonths(count: 6, now: $now)]);
+	private function resultByMonth(string $administrationId, DateTimeImmutable $now): array {
+		$recent = $this->widgetSeries(administrationId: $administrationId, months: $this->calculator->lastMonths(count: 6, now: $now));
 		$resultByMonth = [];
 		foreach ($recent['months'] as $index => $month) {
 			$resultByMonth[] = ['month' => $month, 'result' => $recent['margin'][$index]];
@@ -517,6 +517,27 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		return $resultByMonth;
 
 	}//end resultByMonth()
+
+	/**
+	 * One administration's monthly ledger series from the engine; a series of
+	 * zeros with an error log when it cannot render, so the widget degrades.
+	 *
+	 * @param string            $administrationId The administration.
+	 * @param array<int,string> $months           Month keys.
+	 *
+	 * @return array<string, list<mixed>>
+	 */
+	private function widgetSeries(string $administrationId, array $months): array {
+		try {
+			return $this->templateRender->widgetSeries(administrationId: $administrationId, months: $months);
+		} catch (Throwable $exception) {
+			$this->logger->error('The financial widget ledger template could not be rendered', ['exception' => $exception]);
+		}
+
+		$zeros = array_fill(0, count($months), 0.0);
+
+		return ['months' => $months, 'revenue' => $zeros, 'margin' => $zeros];
+	}//end widgetSeries()
 
 	/**
 	 * Open and overdue receivables of one administration, counted and summed

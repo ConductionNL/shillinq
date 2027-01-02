@@ -72,6 +72,13 @@ class FinancialDashboardTemplateRender {
 	public const SUPPLIER_INVOICES = 'financial-open-supplier-invoices';
 
 	/**
+	 * The slug of the per-administration ledger template of the dashboard widgets.
+	 *
+	 * @var string
+	 */
+	public const WIDGET_DASHBOARD = 'financial-widget-dashboard';
+
+	/**
 	 * The slug of the per-administration receivables template of the dashboard widgets.
 	 *
 	 * @var string
@@ -166,6 +173,33 @@ class FinancialDashboardTemplateRender {
 			invoices: $this->rendered(template: $this->installed(slug: self::SUPPLIER_INVOICES), period: $period),
 		);
 	}//end pointInTime()
+
+	/**
+	 * One administration's monthly ledger series over the given months, one render per month.
+	 *
+	 * @param string            $administrationId The administration.
+	 * @param array<int,string> $months           Month keys, `Y-m`.
+	 *
+	 * @return array<string, list<mixed>>
+	 *
+	 * @throws RuntimeException When OpenRegister, the engine or the template is not installed.
+	 *
+	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function widgetSeries(string $administrationId, array $months): array {
+		$template = $this->bound(
+			template: $this->installed(slug: self::WIDGET_DASHBOARD),
+			values: ['administrationId' => $administrationId]
+		);
+		$renders  = [];
+		foreach ($months as $month) {
+			$first  = new DateTimeImmutable($month . '-01');
+			$period = new ReportPeriod(from: $first->format('Y-m-01'), to: $first->format('Y-m-t'));
+			$renders[$month] = $this->rendered(template: $template, period: $period);
+		}
+
+		return $this->figures->series(renders: $renders);
+	}//end widgetSeries()
 
 	/**
 	 * One administration's open and overdue receivables, rendered over the

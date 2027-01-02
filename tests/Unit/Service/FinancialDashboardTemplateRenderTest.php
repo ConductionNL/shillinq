@@ -261,4 +261,18 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 
 		$this->render([['slug' => 'financial-dashboard']])->widgetReceivables('adm-1', new DateTimeImmutable('2026-02-10'));
 	}//end testAMissingWidgetTemplateIsNamed()
+
+	/**
+	 * The widget series binds the administration once and renders each asked month.
+	 *
+	 * @return void
+	 */
+	public function testWidgetSeriesBindsTheAdministrationAndRendersEachMonth(): void {
+		$series = $this->render([['slug' => 'financial-widget-dashboard']])->widgetSeries('adm-2', ['2026-03', '2026-04']);
+
+		self::assertSame([['administrationId' => 'adm-2']], $this->bound);
+		self::assertSame(['2026-03-01..2026-03-31', '2026-04-01..2026-04-30'], $this->periods);
+		self::assertSame(['2026-03', '2026-04'], $series['months']);
+		self::assertSame([0.0, 360.0], $series['revenue']);
+	}//end testWidgetSeriesBindsTheAdministrationAndRendersEachMonth()
 }//end class

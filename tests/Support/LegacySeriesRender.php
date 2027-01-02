@@ -111,6 +111,28 @@ final class LegacySeriesRender extends FinancialDashboardTemplateRender {
 	}//end widgetReceivables()
 
 	/**
+	 * One administration's monthly series as the old calculator computed it, over this render's ledger rows of that administration.
+	 *
+	 * @param string            $administrationId The administration.
+	 * @param array<int,string> $months           Month keys.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function widgetSeries(string $administrationId, array $months): array {
+		if ($this->unavailable === true) {
+			throw new \RuntimeException('OpenRegister is not available to render the financial dashboard');
+		}
+
+		$own = static fn (array $rows): array => array_values(
+			array_filter($rows, static fn (array $row): bool => (string)($row['administrationId'] ?? '') === $administrationId)
+		);
+
+		return (new FinancialSeriesCalculator())->monthlyFinancialSeries(
+			input: ['accounts' => $own($this->accounts), 'transactions' => $own($this->transactions), 'lines' => $own($this->lines), 'months' => $months]
+		);
+	}//end widgetSeries()
+
+	/**
 	 * The monthly series for the given months.
 	 *
 	 * @param list<string> $months The months, `YYYY-MM`.
