@@ -70,14 +70,9 @@ class OssInvoiceRouter {
 	public function route(string $customerType, string $destinationCountry, string $vatValidationStatus = ''): array {
 		$type = strtolower(trim($customerType));
 
-		// A sale outside the EU is an export: zero-rated, never OSS, never domestic VAT.
-		if ($this->rateResolver->isNonEuDestination(countryCode: $destinationCountry) === true) {
-			return ['route' => 'export', 'reason' => 'oss.route.export', 'warning' => null];
-		}
-
-		// Domestic NL never enters OSS (REQ-OSS-001).
+		// Domestic NL and non-EU destinations never enter OSS (REQ-OSS-001).
 		if ($this->rateResolver->isOssDestination(countryCode: $destinationCountry) === false) {
-			return ['route' => 'domestic', 'reason' => 'oss.route.domestic', 'warning' => null];
+			return $this->outsideOss(countryCode: $destinationCountry);
 		}
 
 		if ($type === 'b2b') {
@@ -93,4 +88,21 @@ class OssInvoiceRouter {
 		// B2C cross-border EU: OSS (REQ-OSS-015).
 		return ['route' => 'oss', 'reason' => 'oss.route.b2c', 'warning' => null];
 	}//end route()
+
+	/**
+	 * The route of a sale that does not go through OSS: an export outside the EU, else domestic.
+	 *
+	 * @param string $countryCode ISO 3166-1 alpha-2 destination country.
+	 *
+	 * @return array{route: string, reason: string, warning: ?string}
+	 *
+	 * @spec openspec/specs/bookkeeping-btw-oss-eu/spec.md
+	 */
+	private function outsideOss(string $countryCode): array {
+		if ($this->rateResolver->isNonEuDestination(countryCode: $countryCode) === true) {
+			return ['route' => 'export', 'reason' => 'oss.route.export', 'warning' => null];
+		}
+
+		return ['route' => 'domestic', 'reason' => 'oss.route.domestic', 'warning' => null];
+	}//end outsideOss()
 }//end class
