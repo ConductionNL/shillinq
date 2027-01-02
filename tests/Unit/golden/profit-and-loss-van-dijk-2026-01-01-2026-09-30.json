@@ -1,0 +1,38 @@
+{
+    "administrationId": "adm-van-dijk",
+    "from": "2026-01-01",
+    "to": "2026-09-30",
+    "revenue": [
+        {
+            "accountNumber": "8000",
+            "label": "8000 Omzet",
+            "amount": 180000.0,
+            "from": "2026-01-01",
+            "to": "2026-09-30",
+            "linesKey": "8000~2026-01-01~2026-09-30"
+        }
+    ],
+    "expense": [
+        {
+            "accountNumber": "4000",
+            "label": "4000 Lonen",
+            "amount": 96000.0,
+            "from": "2026-01-01",
+            "to": "2026-09-30",
+            "linesKey": "4000~2026-01-01~2026-09-30"
+        },
+        {
+            "accountNumber": "4100",
+            "label": "4100 Huisvesting",
+            "amount": 36000.0,
+            "from": "2026-01-01",
+            "to": "2026-09-30",
+            "linesKey": "4100~2026-01-01~2026-09-30"
+        }
+    ],
+    "totals": {
+        "revenue": 180000.0,
+        "expense": 132000.0,
+        "result": 48000.0
+    }
+}
