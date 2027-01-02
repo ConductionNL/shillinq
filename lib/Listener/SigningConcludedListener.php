@@ -188,7 +188,7 @@ final class SigningConcludedListener implements IEventListener {
 		$this->subjects()->persist(ref: $found->ref, updates: ($updates + $consequence));
 
 		$this->log()->consumed(found: $found, conclusion: $conclusion);
-		$this->advanceReport(schema: $found->ref->schema, id: $found->ref->id, outcome: $conclusion['outcome']);
+		$this->advanceReport(found: $found, outcome: $conclusion['outcome']);
 
 	}//end recordOutcome()
 
@@ -200,22 +200,39 @@ final class SigningConcludedListener implements IEventListener {
 	 * draft. Fail-soft: the outcome is already stored, and a refused transition leaves
 	 * the report where it was.
 	 *
-	 * @param string $schema  The subject's schema.
-	 * @param string $id      The subject's id.
-	 * @param string $outcome The concluded outcome.
+	 * @param FoundSubject $found   The subject the signature concluded for.
+	 * @param string       $outcome The concluded outcome.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
 	 */
-	private function advanceReport(string $schema, string $id, string $outcome): void {
-		if ($schema !== 'ACMReport' || $this->transitions === null) {
+	private function advanceReport(FoundSubject $found, string $outcome): void {
+		if ($found->ref->schema !== 'ACMReport' || $this->transitions === null) {
 			return;
 		}
 
 		$action = 'signatureRefused';
 		if ($outcome === 'signed') {
 			$action = 'sign';
+		}
+
+		$this->runTransition(id: $found->ref->id, action: $action);
+	}//end advanceReport()
+
+	/**
+	 * Runs one ACMReport transition as the system; a refusal is logged, not thrown.
+	 *
+	 * @param string $id     The report id.
+	 * @param string $action The lifecycle action to fire.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/shillinq-delegate-signing/spec.md
+	 */
+	private function runTransition(string $id, string $action): void {
+		if ($this->transitions === null) {
+			return;
 		}
 
 		try {
@@ -226,7 +243,7 @@ final class SigningConcludedListener implements IEventListener {
 				['action' => $action, 'exception' => $e->getMessage()]
 			);
 		}
-	}//end advanceReport()
+	}//end runTransition()
 
 	/**
 	 * Hand the outcome to the signing service.
