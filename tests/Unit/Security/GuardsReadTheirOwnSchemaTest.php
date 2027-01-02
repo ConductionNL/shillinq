@@ -16,6 +16,8 @@ use OCA\Shillinq\Lifecycle\ExpenseReimbursementGuard;
 use OCA\Shillinq\Lifecycle\StockReservationGuard;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -25,16 +27,15 @@ use Psr\Log\NullLogger;
  * does: without a schema it searches every schema, and a uuid missed in the
  * schema is retried without it. So an object of another schema that answers
  * the id must be read as absent.
- *
- * @covers \OCA\Shillinq\Guard\BankReconciliationGuard
- * @covers \OCA\Shillinq\Guard\CashflowRecurringGuard
- * @covers \OCA\Shillinq\Guard\ProgrammaLinkGuard
- * @covers \OCA\Shillinq\Lifecycle\ExpenseReimbursementGuard
- * @covers \OCA\Shillinq\Lifecycle\StockReservationGuard
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Guard\BankReconciliationGuard::class)]
+#[CoversClass(\OCA\Shillinq\Guard\CashflowRecurringGuard::class)]
+#[CoversClass(\OCA\Shillinq\Guard\ProgrammaLinkGuard::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\ExpenseReimbursementGuard::class)]
+#[CoversClass(\OCA\Shillinq\Lifecycle\StockReservationGuard::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class GuardsReadTheirOwnSchemaTest extends TestCase {
 
 	private const OTHER = 'c0ffee00-0000-4000-8000-0000000000aa';

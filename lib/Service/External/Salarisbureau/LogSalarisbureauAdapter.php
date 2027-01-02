@@ -21,7 +21,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/bookkeeping-detachering-payroll-administratie/spec.md
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * Dormant log-backed Salarisbureau adapter.
  *
  * @spec openspec/specs/bookkeeping-detachering-payroll-administratie/spec.md
- * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-payroll-engine-nl/tasks.md
  */
 class LogSalarisbureauAdapter implements SalarisbureauAdapterInterface {
 	/**

@@ -15,7 +15,9 @@ use OCA\Shillinq\Service\ThreeWayMatchingEngine;
 use OCA\Shillinq\Service\ToleranceProfileService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -178,18 +180,18 @@ final class RecordingMatchObjectService {
  *
  * Re-record with SHILLINQ_GOLDEN_RECORD=1 only for an intended change.
  *
- * @covers \OCA\Shillinq\Service\ThreeWayMatchingEngine
- * @uses   \OCA\Shillinq\Service\ToleranceProfileService
- * @uses   \OCA\Shillinq\Service\ThreeWayMatchRun
- * @uses   \OCA\Shillinq\Service\ExceptionRoute
- * @uses   \OCA\Shillinq\Service\RecordStoreLog
- * @uses   \OCA\Shillinq\Service\RegisterBinding
- * @uses   \OCA\Shillinq\Service\SchemaRecordStore
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Support\RegisterSlug
- * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[CoversClass(\OCA\Shillinq\Service\ThreeWayMatchingEngine::class)]
+#[UsesClass(\OCA\Shillinq\Service\ToleranceProfileService::class)]
+#[UsesClass(\OCA\Shillinq\Service\ThreeWayMatchRun::class)]
+#[UsesClass(\OCA\Shillinq\Service\ExceptionRoute::class)]
+#[UsesClass(\OCA\Shillinq\Service\RecordStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Service\RegisterBinding::class)]
+#[UsesClass(\OCA\Shillinq\Service\SchemaRecordStore::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class ThreeWayMatchingEngineEvaluateGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/three-way-match-evaluate.golden.json';

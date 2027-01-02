@@ -56,7 +56,7 @@ interface RevenueContractRenameMigratorInterface {
 	 *
 	 * @throws RuntimeException When the migrated count does not match the source count.
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function migrateBatch(array $sourceObjects, string $from, string $to): array;
 
@@ -65,7 +65,7 @@ interface RevenueContractRenameMigratorInterface {
 	 *
 	 * @return array{from: string, to: string}
 	 *
-	 * @spec openspec/changes/contracts-single-home/specs/contracts-single-home/spec.md
+	 * @spec openspec/specs/contracts-single-home/spec.md
 	 */
 	public function revenueContractRename(): array;
 }//end interface

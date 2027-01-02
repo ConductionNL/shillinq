@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\WbsoTransactionGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -28,9 +29,8 @@ use Psr\Log\LoggerInterface;
 /**
  * A draft transaction with an ISO date and a non-negative amount may be
  * posted; only a posted transaction may be reversed.
- *
- * @covers \OCA\Shillinq\Lifecycle\WbsoTransactionGuard
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\WbsoTransactionGuard::class)]
 final class WbsoTransactionGuardTest extends TestCase {
 
 	/**

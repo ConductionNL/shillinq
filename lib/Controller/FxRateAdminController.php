@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-14
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -52,7 +52,7 @@ use Throwable;
 /**
  * Read-only admin endpoint for the FxRate import status.
  *
- * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-14
+ * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-14
  *
  * @SuppressWarnings(PHPMD.ElseExpression)
  * @SuppressWarnings(PHPMD.ShortVariable)
@@ -90,7 +90,7 @@ class FxRateAdminController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/add-shillinq-multi-currency/tasks.md#task-14
+	 * @spec openspec/changes/archive/2026-06-14-add-shillinq-multi-currency/tasks.md#task-14
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function status(): JSONResponse {

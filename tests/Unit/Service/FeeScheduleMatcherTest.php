@@ -22,12 +22,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\FeeScheduleMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Shillinq\Service\FeeScheduleMatcher
- * @uses   \OCA\Shillinq\Support\DateWindow
- */
+#[CoversClass(\OCA\Shillinq\Service\FeeScheduleMatcher::class)]
+#[UsesClass(\OCA\Shillinq\Support\DateWindow::class)]
 class FeeScheduleMatcherTest extends TestCase {
 
 	/**
@@ -55,6 +56,24 @@ class FeeScheduleMatcherTest extends TestCase {
 		$this->assertSame('default', $matcher->channelEntry(entries: self::ENTRIES, intakeChannel: '')['id']);
 		$this->assertSame('default', $matcher->channelEntry(entries: self::ENTRIES, intakeChannel: 'Balie')['id']);
 	}//end testTheChannelEntryFallsBackToTheDefault()
+
+	/**
+	 * A schedule with 245.00 for the web and a default of 265.00 charges the counter the default, the web its own.
+	 *
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#scenario-the-counter-charges-more-than-the-website
+	 *
+	 * @return void
+	 */
+	public function testTheCounterIsChargedTheDefaultAndTheWebItsOwnAmount(): void {
+		$matcher = new FeeScheduleMatcher();
+		$entries = [
+			['id' => 'web', 'intakeChannel' => 'web', 'amount' => 245.0],
+			['id' => 'default', 'amount' => 265.0],
+		];
+
+		$this->assertSame(265.0, $matcher->channelEntry(entries: $entries, intakeChannel: 'counter')['amount']);
+		$this->assertSame(245.0, $matcher->channelEntry(entries: $entries, intakeChannel: 'web')['amount']);
+	}//end testTheCounterIsChargedTheDefaultAndTheWebItsOwnAmount()
 
 	/**
 	 * Without a matching or default entry there is none.
@@ -91,7 +110,6 @@ class FeeScheduleMatcherTest extends TestCase {
 	/**
 	 * Overlap follows the validity windows.
 	 *
-	 * @dataProvider windows
 	 *
 	 * @param array<string, string> $schedule  The schedule being saved.
 	 * @param array<string, string> $candidate An existing schedule.
@@ -99,6 +117,7 @@ class FeeScheduleMatcherTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('windows')]
 	public function testOverlapFollowsTheWindows(array $schedule, array $candidate, bool $overlaps): void {
 		$this->assertSame($overlaps, (new FeeScheduleMatcher())->overlapsWith(schedule: $schedule, candidate: $candidate));
 	}//end testOverlapFollowsTheWindows()

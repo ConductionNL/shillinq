@@ -30,6 +30,7 @@ use OCA\Shillinq\Service\Seed\SeedImporter;
 use OCA\Shillinq\Service\TemplateSeedService;
 use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,13 +41,13 @@ use RuntimeException;
  * A read that fails after the existence check is reported as unreadable,
  * never decoded as if it were content.
  *
- * @covers \OCA\Shillinq\Service\DemoDataService
- * @covers \OCA\Shillinq\Service\MilestoneTemplateService
- * @covers \OCA\Shillinq\Service\TemplateSeedService
- * @covers \OCA\Shillinq\Service\ENSIAQuestionSetLoader
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\DemoDataService::class)]
+#[CoversClass(\OCA\Shillinq\Service\MilestoneTemplateService::class)]
+#[CoversClass(\OCA\Shillinq\Service\TemplateSeedService::class)]
+#[CoversClass(\OCA\Shillinq\Service\ENSIAQuestionSetLoader::class)]
 final class ServiceReadFaultTailTest extends TestCase {
 
 	/**

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\AppInfo;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,9 +21,8 @@ use PHPUnit\Framework\TestCase;
  * the four notification#* routes repeated bookingNotification#*'s URLs and
  * were never dispatched. Placeholder names do not matter to the router, so
  * `/api/bookings/{id}` and `/api/bookings/{bookingId}` are the same URL here.
- *
- * @covers \OCA\Shillinq\AppInfo\Application
  */
+#[CoversClass(\OCA\Shillinq\AppInfo\Application::class)]
 final class RouteShadowingTest extends TestCase {
 
 	/**

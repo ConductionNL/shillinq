@@ -23,14 +23,14 @@ namespace OCA\Shillinq\Tests\Unit\Portal;
 
 use OCA\Shillinq\Portal\PortalContributionProvider;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The supplier manifest with a failing translator factory.
- *
- * @covers \OCA\Shillinq\Portal\PortalContributionProvider
  */
+#[CoversClass(\OCA\Shillinq\Portal\PortalContributionProvider::class)]
 final class PortalContributionProviderCoverageTailTest extends TestCase {
 
 	/**

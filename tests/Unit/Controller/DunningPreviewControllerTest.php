@@ -253,7 +253,7 @@ final class DunningPreviewControllerTest extends TestCase {
 			$response->getData()['administrations']
 		);
 		self::assertSame([], $this->store->setSchema('DunningRun')->findAll());
-		self::assertSame('issued', $this->store->setSchema('ARInvoice')->findAll()[0]['lifecycleState']);
+		self::assertSame('issued', $this->store->setSchema('ARInvoice')->findAllRows()[0]['lifecycleState']);
 	}//end testTheNextRunListsTheCallersAdministrationsAndWritesNothing()
 
 	/**

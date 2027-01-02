@@ -89,14 +89,14 @@ repair-step re-run per the T1 pattern (REQ-CoA-007).
   register; **AND** re-running the repair step MUST NOT duplicate
   records or overwrite operator edits.
 
-### REQ-WSB-004: The system SHALL declare a `WaterschapHeffingPosting` register for the three sector-specific belastingen
+### REQ-WSB-004: The system SHALL declare a `WaterBoardLevyPosting` register for the three sector-specific belastingen
 
-The system SHALL satisfy this requirement: The system SHALL declare a `WaterschapHeffingPosting` register for the three sector-specific belastingen.
+The system SHALL satisfy this requirement: The system SHALL declare a `WaterBoardLevyPosting` register for the three sector-specific belastingen.
 
 Waterschapsbelastingen consist of three distinct heffingen:
 `watersysteemheffing`, `zuiveringsheffing`, and
 `verontreinigingsheffing`. Each MUST be expressible as a posting
-type via a `WaterschapHeffingPosting` register with fields:
+type via a `WaterBoardLevyPosting` register with fields:
 `heffingType` (enum), `aanslagJaar` (integer),
 `tariefGrondslag` (string — the canonical grondslag e.g.
 "vervuilingseenheden"), `tarief` (number ≥ 0), `aanslagBedrag`
@@ -109,13 +109,15 @@ REQ-GL-001.
 
 - **GIVEN** the waterschap administration with the heffing-posting
   schema declared
-- **WHEN** a `WaterschapHeffingPosting` with
+- **WHEN** a `WaterBoardLevyPosting` with
   `heffingType: 'zuiveringsheffing'`, `aanslagBedrag: 1500.00` is
   saved with `state: 'posted'`
 - **THEN** a `JournalEntry` of subtype `manual` MUST be
   materialised with a balanced 2-line GLTransaction; **AND** the
   journal MUST reference the heffing-posting via
   `sourceReference`.
+
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/Action/LevyPostingTest.php::testPurificationLevyBecomesTwoBalancedManualLines (phpunit: a purification levy of 1500.00 maps to a manual journal entry with one debit and one credit line of 150000 cents), ::testTheRegisterBooksTheLevyOnPost (the post transition runs MaterialiseGlTransactionAction with the levy source) and ::testTheLedgerActionSupportsTheLevyPostingSource. The schema is now WaterBoardLevyPosting with English property names. Not asserted: the `sourceReference` WaterBoardLevyPosting:<id> on the written transaction, which the action stamps in its posting header -->
 
 ### REQ-WSB-005: The system SHALL apply the BBVW-specific EMU-saldo exclusion rules in the EMU computation
 
@@ -126,14 +128,14 @@ and reserveringen are **excluded** from the waterschap EMU-saldo
 (e.g. de verontreinigingsheffing aanslag-vorming wordt op andere
 wijze meegenomen). The EMU calculation declared in
 `bookkeeping-emu-reporting` MUST honour an
-`emuExclusionRule` field on `WaterschapHeffingPosting` that excludes
+`emuExclusionRule` field on `WaterBoardLevyPosting` that excludes
 or includes specific heffingen from the EMU rollup. Default values
 MUST match the 2026 BBVW handleiding.
 
 #### Scenario: Excluded heffing does not contribute to EMU-saldo
 
 - **GIVEN** a waterschap administration with
-  `WaterschapHeffingPosting` records carrying
+  `WaterBoardLevyPosting` records carrying
   `emuExclusionRule: 'excluded'` on the verontreinigingsheffing
   records per the BBVW handleiding
 - **WHEN** the EMU-saldo aggregation runs for the period
@@ -141,12 +143,14 @@ MUST match the 2026 BBVW handleiding.
   computed saldo; **AND** an audit trail entry MUST record the
   exclusion rationale.
 
+<!-- @e2e exclude partly covered by tests/Unit/Guard/EmuCalculatorTest.php::testIncludedLineContributesAndExcludedLineIsOmitted (phpunit) — a ledger line marked as excluded adds nothing to the sector saldo while an included one does. Spec drift: the calculator reads the rule from the ledger line (`emuInclusionRule`: excluded, partial or included), not an `emuExclusionRule` on a `WaterschapHeffingPosting`, and no audit trail entry records the exclusion rationale -->
+
 ### REQ-WSB-006: Waterschappen sector view SHALL be reachable through a feature-flag-controlled manifest navigation entry
 
 `src/manifest.json` MUST declare a feature-flag-controlled menu
 entry (`featureFlags.gov-waterschap`) under
 `Bookkeeping > Waterschapsbelastingen` with a `type: index` page
-binding to the `WaterschapHeffingPosting` register and a
+binding to the `WaterBoardLevyPosting` register and a
 `type: detail` page rendering the heffing fields + the materialised
 journal-entry link. Per ADR-024 Tier-4, no bespoke Vue files —
 rendering uses generic `CnIndexPage` / `CnDetailPage`.
@@ -181,6 +185,7 @@ required: one record per programme per fiscal year and administration.
 - GIVEN administration `ws-1`
 - WHEN programme `1.1` "Watersysteem" is saved for fiscal year 2026
 - THEN it is stored as an active `BBVProgramme` of `ws-1`
+<!-- @e2e exclude covered by tests/Unit/Service/BbvProgrammeRegisterSchemaTest.php::testAProgrammeIsRegisteredAsAnActiveProgrammeOfItsAdministration and ::testAProgrammeWithoutItsAdministrationIsRefused (phpunit) — programme 1.1 Watersysteem for 2026 of ws-1 passes the merged BBVProgramme schema and starts active; without its administration it is refused -->
 
 ### Requirement: The system SHALL declare a BudgetBBVMapping register
 
@@ -194,6 +199,8 @@ required: one record per programme per fiscal year and administration.
 - GIVEN GL account 4100
 - WHEN 60% is mapped to programme 1.1 and 40% to programme 1.2
 - THEN both mappings are stored for that account and year
+
+<!-- @e2e exclude partly covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testOverAllocationIsRefused (phpunit) — with 60% already mapped on an account for the year, a second mapping that fits in the remaining room passes the guard and one that exceeds it is refused. Not asserted: the two mappings being stored for programmes 1.1 and 1.2 (the test calls the guard, not the save), or the scenario's account 4100 -->
 
 ### Requirement: The system SHALL provide demo seed data for BBV programmes and mappings
 
@@ -223,6 +230,8 @@ stored.
 - WHEN its compliance is read
 - THEN `utilization` is 0.90 and `complianceStatus` is `at-risk`
 
+@e2e exclude covered by tests/Unit/Scenario/BbvComplianceStatusScenariosTest.php::testExactlyNinetyPercentIsAtRisk (phpunit): the shipped utilization expression gives 90,000 / 100,000 = 0.90 and the shipped status expression puts 0.90 at at-risk; it fails when the boundary becomes a strict comparison. The aggregation engine evaluating the expression is OpenRegister's and is not driven here
+
 ### Requirement: Compliance status SHALL update as GL transactions are recorded
 
 `ComplianceService` MUST cache a programme's `{utilization, status,
@@ -235,6 +244,8 @@ GL transaction or GL line is created or updated
 - GIVEN a cached on-track programme
 - WHEN a posting on a mapped account pushes it over 75%
 - THEN the next dashboard read shows `at-risk`
+
+@e2e exclude covered in part by tests/Unit/Listener/GLTransactionComplianceCacheListenerTest.php::testAWatchedObjectClearsTheCache (phpunit: a created or updated GL transaction or line clears the compliance cache) and tests/Unit/Service/ComplianceServiceTest.php::testInvalidateAllClearsEveryCachedEnvelope (phpunit: clearing drops every cached envelope). The next read recomputing at-risk from the new posting is the aggregation engine's and is not driven here
 
 ### Requirement: The system SHALL validate BBV programme data at the schema level
 
@@ -264,6 +275,8 @@ mapping's administration.
 - WHEN a mapping for `ws-1` names account 4100
 - THEN the save is refused
 
+@e2e exclude covered by tests/Unit/Security/BbvAllocationValidationListenerTest.php::testUnknownAccountIsRefused (phpunit): a mapping for administration B that names account 4000, which exists only in administration A, is refused with the unknown account message
+
 ### Requirement: The system SHALL enforce that per-account allocation does not exceed 100%
 
 The allocations of one GL account in one fiscal year MUST add up to at
@@ -281,8 +294,7 @@ most 100% (0.1% rounding room), checked on save by
 The manifest MUST declare the "BBV" menu entry with the page
 `BBVComplianceDashboard` (`/bbv-dashboard`), the Budget Mapping index
 `BudgetBBVMappings` (`/budget-mappings`) and the detail
-`BudgetBBVMappingDetail` (`/budget-mappings/:id`, plus
-`/budget-mappings/by-programme/:id`).
+`BudgetBBVMappingDetail` (`/budget-mappings/:id`).
 
 #### Scenario: Opening the dashboard from the menu
 
@@ -374,6 +386,7 @@ aggregation and never recompute the formulas.
 - GIVEN a programme whose aggregation reports `non-compliant`
 - WHEN the service is asked for its status
 - THEN it returns `non-compliant` with the same utilization
+<!-- @e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testNonCompliantSpendLevel (phpunit) — a programme whose aggregation reports non-compliant at 0.96 comes back from the service as non-compliant at 0.96 -->
 
 ### Requirement: The dashboard controller SHALL return the widget-data envelope
 
@@ -387,6 +400,8 @@ anonymous caller.
 - WHEN the dashboard loads
 - THEN one request to `/api/bbv-dashboard` returns all widget data
 
+<!-- @e2e exclude partly covered by tests/Unit/Controller/BbvProgrammeBudgetControllerTest.php::testUnfilteredRequestAnswersTheEnvelopeWithNoFilters and ::testAnonymousCallerIsRefused, and tests/Unit/Controller/BBVDashboardControllerTest.php::testServerDerivesAdministrationFromSession and ::testAnonymousIsRejected (phpunit) — one controller call answers with the whole envelope, for the administration the server derives from the session, and an anonymous caller is refused. Not asserted: that the route is `/api/bbv-dashboard` or that every widget reads only this one request -->
+
 ### Requirement: BBV queries and views SHALL be scoped to the active fiscal year
 
 The dashboard MUST use the active fiscal year
@@ -398,6 +413,8 @@ as "FY {year}".
 - GIVEN the active fiscal year 2026
 - WHEN the dashboard is asked for 2025
 - THEN it shows FY 2025 figures
+
+<!-- @e2e exclude partly covered by tests/Unit/Controller/BbvProgrammeBudgetControllerTest.php::testDeclaredFiltersReachTheService and tests/Unit/Service/BbvProgrammeBudgetServiceTest.php::testCommitmentsFromAnotherFiscalYearAreNotCounted (phpunit) — a fiscal year of 2025 reaches the service as 2025, and commitments of another fiscal year stay out of the figures. Not asserted: the 2025 figures themselves on the dashboard -->
 
 ### Requirement: All BBV user-facing strings SHALL be translated in English and Dutch
 
@@ -422,6 +439,8 @@ thresholds and the BBV seeds (`BbvAllocationValidationListener*Test`,
 - GIVEN the compliance status golden test
 - WHEN it runs
 - THEN 0.75 is on-track, 0.90 at-risk and above 0.90 non-compliant
+
+@e2e exclude covered by tests/Unit/Scenario/BbvComplianceStatusScenariosTest.php::testTheBoundariesAreOnTrackAtSeventyFiveAtRiskAtNinetyAndNonCompliantAbove (phpunit): thresholds read from the register give on-track at 75%, at-risk just above it and at exactly 90%, non-compliant above 90%, and unconfigured with no budget. The golden test the scenario names pins the service's envelope handling, not these thresholds
 
 ### Requirement: The BBV UI flows SHALL be covered by browser and smoke tests
 

@@ -24,14 +24,14 @@ namespace OCA\Shillinq\Tests\Unit\Service\Billing;
 
 use OCA\Shillinq\Service\Billing\BillableHoursSource;
 use OCA\Shillinq\Service\Billing\UnavailableBillableHours;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-STEB-001: without a connected hours app the source says the hours are
  * unavailable, never that there are none, and the app binds it by default.
- *
- * @covers \OCA\Shillinq\Service\Billing\UnavailableBillableHours
  */
+#[CoversClass(\OCA\Shillinq\Service\Billing\UnavailableBillableHours::class)]
 final class UnavailableBillableHoursTest extends TestCase {
 
 	public function testTheHoursAreUnavailableWithTheReason(): void {

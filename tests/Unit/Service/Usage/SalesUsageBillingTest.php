@@ -110,7 +110,6 @@ class SalesUsageBillingTest extends TestCase {
 				'BillableInvoice'     => [],
 				'BillableInvoiceLine' => [],
 			],
-			findAllRendersEntities: true,
 			idFiltersMatchNothing: true
 		);
 		$this->engine = new LifecycleFaithfulTransitionEngine($this->store, ['MeterReading']);

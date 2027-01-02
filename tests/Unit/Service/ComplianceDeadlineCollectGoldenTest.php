@@ -34,7 +34,9 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -45,13 +47,13 @@ use Stringable;
 /**
  * Deadline collection and calendar resolution golden tests.
  *
- * @covers \OCA\Shillinq\Service\ComplianceDeadlineCalendarService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- * @uses \OCA\Shillinq\Service\DeadlineCalendarEvents
- * @uses \OCA\Shillinq\Service\FilingPeriodRow
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\ComplianceDeadlineCalendarService::class)]
+#[UsesClass(\OCA\Shillinq\Service\DeadlineCalendarEvents::class)]
+#[UsesClass(\OCA\Shillinq\Service\FilingPeriodRow::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class ComplianceDeadlineCollectGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/compliance-deadline-collect-golden.json';

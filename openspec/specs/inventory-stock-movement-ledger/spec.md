@@ -76,6 +76,7 @@ The system SHALL satisfy this requirement: The `StockMove` schema SHALL declare 
 Schema.org annotation: `schema:Event` (per shillinq config.yaml `rules.specs` — movement is a transaction).
 
 #### Scenario: Schema validator accepts a minimal receipt
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveAcceptanceScenariosTest.php::testStockMoveAcceptsAMinimalReceipt (phpunit): the real register schema accepts a receipt with the fields of this scenario plus draftedAt; the schema requires draftedAt, so the payload exactly as written here is refused
 
 - **GIVEN** the schema
 - **WHEN** `{movementNumber:"SM-2026-0001", itemId:"prod-123", quantity:100, unitCost:12.50, movementType:"receipt", destinationLocationId:"loc-warehouse-01", movementReason:"normal", administrationId:"adm-1", lifecycleState:"draft"}` is saved
@@ -90,6 +91,8 @@ Schema.org annotation: `schema:Event` (per shillinq config.yaml `rules.specs` �
 - **GIVEN** a draft `issue` movement
 - **WHEN** destinationLocationId is provided
 - **THEN** validation MUST fail with message "Issue movement requires null destinationLocationId".
+
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveLocationRulesScenarioTest.php::testAReceiptWithASourceLocationIsRefused and ::testAnIssueWithADestinationLocationIsRefused (phpunit): the StockMove schema declares both create-time rules, a receipt with a source location and an issue with a destination location, with the spec's two messages; seen red with the receipt message changed. The refusal itself is OpenRegister's validator and is not run here
 
 ### REQ-SM-003: Stock move lifecycle SHALL be `draft → posted → cancelled` with immutability lock
 
@@ -106,10 +109,13 @@ The system SHALL satisfy this requirement: Stock move lifecycle SHALL be `draft 
   preserve immutability. Original move remains queryable.
 
 #### Scenario: Posted move rejects edits
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveLedgerGuardScenariosTest.php::testAPostedMoveRefusesAChangeOfQuantityOrUnitCost (phpunit): the immutability guard refuses a changed quantity or unitCost on a locked move; the HTTP 409 answer is produced by OpenRegister
 
 - **GIVEN** `StockMove` in `posted` state with `locked = true`
 - **WHEN** operator attempts to edit `quantity` or `unitCost`
 - **THEN** the request MUST be rejected with HTTP 409 and message "Move is locked; cancellation creates offset".
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/StockMoveImmutabilityGuardTest.php::testFirstChangedLoadBearingFieldIsLogged and ::testANullProposalCountsAsAChange (phpunit: the guard the register names refuses an edit of quantity or unit cost on a locked move, and permits an unchanged or unlocked one in ::testUnlockedOrUnchangedEditsArePermitted). Not asserted: the HTTP 409 and the message text, which the engine produces
 
 #### Scenario: Cancellation creates offsetting move, not patch
 
@@ -203,6 +209,7 @@ GL lines reference the `StockMove` UUID via `subLedgerType: "inventory"`,
 `subLedgerRef: "<StockMove UUID>"` per T1 REQ-GL-009 pattern.
 
 #### Scenario: Issue move posts COGS GL entry
+@e2e exclude covered in part by tests/Unit/Service/CogsPosterServiceTest.php::testIssueMovePostsCogsDebitAndInventoryCreditOfTheSameAmount (phpunit): an issue of 10 at 25.00 posts a debit of 250.00 on 5100 and a credit of 250.00 on 1300, both with subLedgerType inventory. Not asserted as written: subLedgerRef is the driving valuation's id in the code, not the move's UUID
 
 - **GIVEN** StockMove SM-999 (issue, quantity=10, unitCost=25.00, movementType=issue)
 - **WHEN** transition to `posted`
@@ -224,10 +231,13 @@ The system SHALL satisfy this requirement: Audit trail with mandatory reason cod
   demo, theft, loss. Additional codes configurable per administration.
 
 #### Scenario: Reason code is mandatory on post
+@e2e exclude covered in part by tests/Unit/Scenario/StockMoveLedgerGuardScenariosTest.php::testADraftWithoutAMovementReasonCannotBePosted (phpunit): the post transition guard refuses a null or missing movementReason; the message text is produced by OpenRegister
 
 - **GIVEN** draft StockMove with `movementReason = null`
 - **WHEN** operator attempts to transition to `posted`
 - **THEN** the request MUST be rejected with message "movementReason is required to post".
+
+@e2e exclude partly covered by tests/Unit/Lifecycle/StockMoveReasonGuardGoldenTest.php::testDecisionsMatchGolden (phpunit): the post guard StockMoveReasonGuard::requireReasonOnPost denies a move whose movementReason is missing, null or blank, and by tests/Unit/Settings/StockMoveReasonRequiredTest.php::testAMoveWithoutAReasonCodeIsRefused (phpunit): the register schema refuses a StockMove without one and the refusal names the field. Neither asserts the message "movementReason is required to post", which nothing in the code produces.
 
 ### REQ-SM-008: Manifest navigation entries for Stock Movements, Stock Ledger, Reserved Stock
 

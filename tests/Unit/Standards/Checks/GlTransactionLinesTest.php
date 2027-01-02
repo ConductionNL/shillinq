@@ -10,16 +10,18 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\GlTransactionLines;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how a GL transaction's lines are read and when they balance.
  *
- * @covers \OCA\Shillinq\Standards\Checks\GlTransactionLines
- * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\GlTransactionLines::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class GlTransactionLinesTest extends TestCase {
 
 	/**

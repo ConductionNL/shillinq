@@ -32,6 +32,8 @@ use OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateAdapterInterface;
 use OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,12 +42,11 @@ use RuntimeException;
 
 /**
  * Errors, deferrals and skips are counted per pair; one bad pair never stops the run.
- *
- * @covers \OCA\Shillinq\BackgroundJob\FxRateImportJob
- * @uses   \OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem
- * @uses   \OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult
- * @uses \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\BackgroundJob\FxRateImportJob::class)]
+#[UsesClass(\OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem::class)]
+#[UsesClass(\OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class FxRateImportJobRunEdgesTest extends TestCase {
 
 	/**

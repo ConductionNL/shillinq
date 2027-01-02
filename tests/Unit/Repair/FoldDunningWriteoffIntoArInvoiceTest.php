@@ -38,6 +38,9 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,11 +49,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for FoldDunningWriteoffIntoArInvoice.
- *
- * @covers \OCA\Shillinq\Repair\FoldDunningWriteoffIntoArInvoice
- * @uses   \OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Repair\FoldDunningWriteoffIntoArInvoice::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class FoldDunningWriteoffIntoArInvoiceTest extends TestCase {
 
 	/**
@@ -334,9 +336,8 @@ class FoldDunningWriteoffIntoArInvoiceTest extends TestCase {
 	 * @param string $reason      The reason expected.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider declarations
 	 */
+	#[DataProvider('declarations')]
 	public function testTheReasonIsDerivedFromTheDeclaration(string $declaration, string $reason): void {
 		$this->rows['OninbaarAfschrijving'] = [['invoiceId' => 'inv-1', 'art29OBDeclaration' => $declaration]];
 		$this->rows['DunningRun'] = [];

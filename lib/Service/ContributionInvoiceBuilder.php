@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCP\L10N\IFactory;
 /**
  * Validates a raise call and builds the invoice and request per recipient.
  *
- * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+ * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
  */
 final class ContributionInvoiceBuilder {
 	/**
@@ -103,7 +103,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @throws ContributionRefusedException When the call cannot be raised as a whole.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function normaliseCharge(array $payload, string $today): array {
@@ -325,7 +325,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @throws ContributionRefusedException When the recipient's own amount is not above zero.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function amountFor(array $charge, array $recipient): float {
 		if (array_key_exists('amount', $recipient) === false || $recipient['amount'] === null) {
@@ -355,7 +355,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @throws ContributionRefusedException When a beneficiary is given without a type or an id.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-003)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-003)
 	 */
 	public function beneficiaryFor(array $recipient, string $customerMasterId, string $registerSlug): array {
 		$given = ($recipient['beneficiary'] ?? null);
@@ -416,9 +416,9 @@ final class ContributionInvoiceBuilder {
 	 * @return array<string, mixed> The ARInvoice payload.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-007)
-	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-007)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-011)
 	 */
 	public function buildInvoice(
 		array $charge,
@@ -494,7 +494,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return array<string, mixed> The PaymentRequest payload.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-004)
 	 */
 	public function buildRequest(
 		array $charge,
@@ -528,7 +528,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return string The notice, translated.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-007)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-007)
 	 */
 	public function voluntaryNotice(string $language): string {
 		return $this->l10nFactory->get('shillinq', $language)
@@ -543,7 +543,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return string The batch id.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function batchId(string $invoiceDate, string $random): string {
 		return sprintf('ctb-%s-%s', str_replace('-', '', $invoiceDate), strtolower($random));
@@ -558,7 +558,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return string The invoice number.
 	 *
-	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/specs/school-contributions/spec.md (REQ-SCON-001)
 	 */
 	public function invoiceNumber(string $batchId, int $sequence, string $invoiceDate): string {
 		$random = substr($batchId, (strrpos($batchId, '-') + 1));

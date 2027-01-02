@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The owner's path for adding members to an administration.
  *
- * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
  */
 class AdministrationMemberController extends Controller {
 
@@ -79,7 +79,7 @@ class AdministrationMemberController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the membership; 400, 403, 404 or 409 otherwise.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	#[NoAdminRequired]
 	public function create(string $administrationId): JSONResponse {
@@ -105,7 +105,7 @@ class AdministrationMemberController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller is an owner.
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	private function manageRefusal(string $administrationId): ?JSONResponse {
 		if ($this->managementAccess->canManage(administrationId: $administrationId) === true) {
@@ -147,7 +147,7 @@ class AdministrationMemberController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-multi-administratie/tasks.md#task-12
 	 */
 	private function added(MemberGrant $grant): JSONResponse {
 		try {

@@ -121,6 +121,8 @@ final class SubsidieOrderConsolidationSchemaTest extends TestCase {
 	 * Exactly one Subsidie schema definition survives, and no fragment redefines it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-consolidation/spec.md#scenario-the-canonical-subsidie-is-the-field-union
 	 */
 	public function testExactlyOneSubsidieDefinition(): void {
 		$subsidy = array_values(
@@ -140,6 +142,8 @@ final class SubsidieOrderConsolidationSchemaTest extends TestCase {
 	 * The canonical Subsidie is the field UNION — no regulatory field dropped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-consolidation/spec.md#scenario-the-canonical-subsidie-is-the-field-union
 	 */
 	public function testCanonicalSubsidieIsTheFieldUnion(): void {
 		$subsidy = array_values(
@@ -177,6 +181,8 @@ final class SubsidieOrderConsolidationSchemaTest extends TestCase {
 	 * under the distinct `OrderPrimitive` slug instead (issue #503).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-consolidation/spec.md#scenario-adding-a-generic-order-no-longer-collides
 	 */
 	public function testOrderSlugFreedAndSiblingsIntact(): void {
 		$slugs = array_column($this->allSchemaDefinitions(), 'slug');
@@ -210,6 +216,8 @@ final class SubsidieOrderConsolidationSchemaTest extends TestCase {
 	 * bookings-deposit-to-invoice.json declares.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-invoice-consume/spec.md#scenario-no-new-order-slug-debt
 	 */
 	public function testTheSemanticInvoiceFragmentAddsNoOrderSlugDebt(): void {
 		$raw      = (string)file_get_contents($this->settingsDir . '/register.d/semantic-invoice-consume.json');

@@ -26,15 +26,16 @@ use OCA\Shillinq\Service\Payout\PayoutBankMatcher;
 use OCA\Shillinq\Service\Payout\PayoutIntakeService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which booked payout a bank line brought in.
- *
- * @covers \OCA\Shillinq\Service\Payout\PayoutBankMatcher
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Service\Payout\PayoutBankMatcher::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class PayoutBankMatcherTest extends TestCase {
 
 	/**

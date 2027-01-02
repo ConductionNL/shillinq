@@ -55,7 +55,7 @@ use OCP\IRequest;
  * `#[AuthorizedAdminSetting]` so only admins authorised for the
  * `shillinq` settings section may invoke them.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
  */
 class PipelinqSettingsController extends Controller {
 	/**
@@ -82,7 +82,7 @@ class PipelinqSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function index(): JSONResponse {
@@ -106,7 +106,7 @@ class PipelinqSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function create(): JSONResponse {
@@ -138,7 +138,7 @@ class PipelinqSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
 	 */
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function test(): JSONResponse {

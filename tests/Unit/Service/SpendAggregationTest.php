@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SpendAggregation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A spend aggregation carries its dimension and schema, with empty defaults for the rest.
- *
- * @covers \OCA\Shillinq\Service\SpendAggregation
  */
+#[CoversClass(\OCA\Shillinq\Service\SpendAggregation::class)]
 final class SpendAggregationTest extends TestCase {
 
 	/**

@@ -24,7 +24,7 @@ generic base `Payment` schema, which currently has none.
 - **WHEN** every `x-schema-org` value across `lib/Settings/register.d/*.json` and `lib/Settings/shillinq_register.json` is inspected
 - **THEN** each is a `schema:`-prefixed CURIE (or an `ns#` fleet CURIE), and none is a bare type name
 - **AND** in `bookkeeping-quote-order-invoice.json` the former bare values are now `schema:Offer`, `schema:Order`, `schema:ParcelDelivery`, and `schema:Invoice` (both invoice sites)
-- @e2e exclude static schema metadata, not browser-observable — verified by inspection / a lint over register.d
+- @e2e exclude static schema metadata, not browser-observable — verified by inspection / a lint over register.d; proven by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testEveryXSchemaOrgMarkerIsAPrefixedCurieAndTheQuoteOrderInvoiceOnesAreSchemaTypes (phpunit)
 
 #### Scenario: The IFRS 15 Contract is marked schema:Contract
 @e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheIfrs15ContractIsMarkedSchemaContractLikeTheClmContract (phpunit)

@@ -49,7 +49,7 @@ interface WbsoAdministratieServiceInterface {
 	 *
 	 * @return array{data: array<int,array<string,mixed>>, total: int}
 	 *
-	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/specs.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-wbso-sno-administratie/specs.md
 	 */
 	public function realisatieSummary(string $administrationId): array;
 }//end interface

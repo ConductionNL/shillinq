@@ -43,6 +43,8 @@ method.
   register manifest.
 
 #### Scenario: Count line variance is calculated, not stored
+@e2e exclude covered by tests/Unit/Scenario/InventoryCycleCountScenariosTest.php::testCountLineVarianceIsCalculatedNotStored (phpunit)
+
 
 - **GIVEN** a cycle count line with `expectedQuantity: 100` and `countedQuantity: 95`
 - **WHEN** the count is submitted
@@ -120,7 +122,7 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
   `InventoryStock.quantity` for that SKU; no line SHALL remain without an expected quantity.
 
 #### Scenario: Variance fields null until count is entered
-@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
+@e2e exclude covered by tests/Unit/Scenario/InventoryCycleCountScenariosTest.php::testVarianceFieldsStayEmptyUntilTheCountIsEntered (phpunit): the schema leaves the counted and variance fields optional, nullable and without a default, and the reason flag defaults to false
 
 - **GIVEN** a cycle count line at creation with `expectedQuantity: 50` and no counted input
 - **WHEN** the line is inspected
@@ -246,6 +248,8 @@ the schema (or guarded by a single-method exception if conditional logic is requ
 @e2e exclude covered by tests/Unit/Service/CycleCountServiceTest.php::testAFullCountSnapshotsEverySkuOfTheAdministration (phpunit)
 
 #### Scenario: Cannot post count with unflagged variance lines
+@e2e exclude covered by tests/Unit/Lifecycle/VarianceGateTest.php::testFlaggedLineWithoutReasonDeniesPost (phpunit)
+
 
 - **GIVEN** a count in state `counting` with a line where `requiresReason: true` but 
   `reasonCode: null`

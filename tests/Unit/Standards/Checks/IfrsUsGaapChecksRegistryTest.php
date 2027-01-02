@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,16 +19,16 @@ use PHPUnit\Framework\TestCase;
  * object, on the seed defaults and on each seeded sample (T true, F false,
  * E threw), and the seed data itself.
  *
- * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks
- * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions
- * @covers \OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions
- * @covers \OCA\Shillinq\Standards\Checks\UsGaapRules
- * @covers \OCA\Shillinq\Standards\Checks\StatementFields
- * @covers \OCA\Shillinq\Standards\Checks\TailCheckValues
- * @uses \OCA\Shillinq\Standards\Checks\CheckFields
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\UsGaapRules::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\StatementFields::class)]
+#[CoversClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\CheckFields::class)]
 final class IfrsUsGaapChecksRegistryTest extends TestCase {
 
 	private const VERDICTS = [

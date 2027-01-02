@@ -151,7 +151,7 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 	 * @return array<string, mixed> The recorded GeneratedReport (incl. fileId + downloadPath),
 	 *                              or an `{ error: ... }` envelope when generation cannot proceed.
 	 *
-	 * @spec openspec/changes/reports-via-docudesk/specs/reports-via-docudesk/spec.md#req-rvd-005
+	 * @spec openspec/specs/reports-via-docudesk/spec.md#req-rvd-005
 	 * @spec openspec/changes/archive/2026-11-24-reporting-data-delivery/specs/report-delivery/spec.md
 	 */
 	public function generate(string $reportType, string $period, string $administrationId, string $format, ?string $asUserId=null): array {
@@ -634,8 +634,9 @@ class ReportGenerationService implements ReportGenerationServiceInterface {
 			}
 		}//end foreach
 
-		$this->generators = $found;
-		return $found;
+		// A catalogue entry that names an engine template renders through OpenRegister's report engine.
+		$this->generators = array_merge($found, ReportCatalogue::engineReports(container: $this->container));
+		return $this->generators;
 	}//end generators()
 
 	/**

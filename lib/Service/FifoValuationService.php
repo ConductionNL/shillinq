@@ -46,7 +46,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-7
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-7
  */
 class FifoValuationService implements FifoValuationServiceInterface {
 	/**
@@ -101,7 +101,7 @@ class FifoValuationService implements FifoValuationServiceInterface {
 	 *
 	 * @return array<string,mixed> Result envelope.
 	 *
-	 * @spec openspec/changes/inventory-valuation-fifo-avg/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-inventory-valuation-fifo-avg/tasks.md#task-7
 	 */
 	public function processStockMove(array $move): array {
 		$key = new StockMoveValuationKey(move: $move);

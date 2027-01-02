@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-7
  */
 
 declare(strict_types=1);
@@ -29,6 +29,8 @@ use OCA\Shillinq\Service\SuspenseAgeingService;
 use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,12 +40,11 @@ use RuntimeException;
  * Fail-closed suspense check, checklist edge cases, record-id fallback and row shapes.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Shillinq\Service\PeriodCloseService
- * @uses   \OCA\Shillinq\Kernel\Exception\PeriodCloseException
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
- * @uses   \OCA\Shillinq\Support\RegisterSlug
  */
+#[CoversClass(\OCA\Shillinq\Service\PeriodCloseService::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\PeriodCloseException::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class PeriodCloseServiceGuardsTest extends TestCase {
 
 	/**

@@ -62,7 +62,7 @@ for year-end reporting.
 
 ## Related
 
-- [Chart of accounts](../../guides/setup-chart-of-accounts.md) — set up the
+- [Chart of accounts](../../guides/setup-chart-of-accounts.md): set up the
   accounts that appear in the ledger
-- [Bookkeeping foundations](bookkeeping-foundations.md) — understand debits,
+- [Bookkeeping foundations](bookkeeping-foundations.md): understand debits,
   credits, and double-entry bookkeeping

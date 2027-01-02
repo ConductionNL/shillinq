@@ -28,15 +28,16 @@ namespace OCA\Shillinq\Tests\Unit\Service\Ledger;
 use OCA\Shillinq\Service\Ledger\GlLineResultStamps;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the result stamps on GL lines.
- *
- * @covers \OCA\Shillinq\Service\Ledger\GlLineResultStamps
- * @uses   \OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Service\Ledger\GlLineResultStamps::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 class GlLineResultStampsEdgeCasesTest extends TestCase {
 
 	private const ADMIN = 'adm-1';

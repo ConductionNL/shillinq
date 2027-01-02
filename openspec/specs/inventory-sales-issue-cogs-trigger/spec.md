@@ -89,6 +89,8 @@ largest available quantity (`quantity - reservedQuantity`) for
 
 #### Scenario: Explicit Delivery-level warehouse is used when set
 
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryUsesTheDeliveryLevelSourceLocation (phpunit)
+
 - **GIVEN** a `Delivery` with `sourceLocationId: "loc-w01-z01-b100"` and a
   line with no per-line override
 - **WHEN** the delivery is confirmed
@@ -96,6 +98,8 @@ largest available quantity (`quantity - reservedQuantity`) for
   `"loc-w01-z01-b100"`.
 
 #### Scenario: Fallback resolves to the location with the most available stock
+
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryFallsBackToTheLocationWithTheMostAvailableStock (phpunit)
 
 - **GIVEN** a `Delivery` with no `sourceLocationId` set anywhere, and two
   `InventoryStock` rows for the line's SKU with available quantities 3 and
@@ -145,11 +149,15 @@ warning.
 
 #### Scenario: Confirmation proceeds when negative stock is explicitly allowed
 
+@e2e exclude covered in part by tests/Unit/Lifecycle/QuoteOrderInvoiceGuardStockTest.php::testConfirmAllowedWhenNegativeStockExplicitlyAllowed (phpunit): the confirm guard lets an insufficient-stock delivery through when the administration allows negative stock. Not asserted: the structured warning, which the guard does not log
+
 - **GIVEN** an `InventoryGLConfig` with `allowNegativeStockOnDispatch: true`
   and the same insufficient-stock line as above
 - **WHEN** the operator confirms the `Delivery`
 - **THEN** the `confirm` transition MUST succeed, the `StockMove` MUST be
   created per REQ-001, and a structured warning MUST be logged.
+
+@e2e exclude covered in part by tests/Unit/Lifecycle/QuoteOrderInvoiceGuardStockTest.php::testConfirmAllowedWhenNegativeStockExplicitlyAllowed (phpunit: with allowNegativeStockOnDispatch true on the administration's InventoryGLConfig and 4 in stock against 10 shipped, the guard the register names on the confirm transition permits it, and refuses it without the opt-in in ::testConfirmDeniedWhenStockInsufficientAndNegativeNotAllowed). Not asserted: the StockMove created on confirm and the structured warning
 
 ### Requirement: REQ-006: Cancelling a Delivery before shipment MUST reverse any stock it issued
 
@@ -161,6 +169,8 @@ reusing its existing offsetting-move + GL-reversal materialisation
 unchanged.
 
 #### Scenario: Cancelling a confirmed delivery reverses its stock issue
+
+@e2e exclude covered in part by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testReverseForDeliveryCancelsIssuedMoves, ::testReversingTheSameDeliveryTwiceReversesNothingTheSecondTime and ::testReversalWithoutTheLifecycleEngineIsReportedAsFailed (phpunit): every posted issue move of the delivery goes through the StockMove cancel transition, once, and a missing lifecycle engine is reported as failed. The offsetting move and its GL reversal are the register's own cancel transition and are not asserted here
 
 - **GIVEN** a `Delivery` in `confirmed` state that issued one posted
   `StockMove` (`movementType: "issue"`)

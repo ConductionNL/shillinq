@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-01-config-contact-link/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -268,6 +268,7 @@ final class PipelinqConfigTest extends TestCase {
 		$result = $this->config->testConnection();
 		self::assertFalse($result['success']);
 		self::assertSame(503, $result['status']);
+		self::assertSame('Pipelinq returned HTTP 503.', $result['message']);
 
 	}//end testTestConnectionFailureOn5xx()
 

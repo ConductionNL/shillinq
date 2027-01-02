@@ -31,6 +31,7 @@ use OCA\Shillinq\BackgroundJob\DBAPortfolioAggregationJob;
 use OCA\Shillinq\Tests\Unit\BackgroundJob\Support\RecordingObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -200,9 +201,8 @@ final class DBAJobsCharacterisationTest extends TestCase {
 	 * @param bool $expected Whether they are a fixed monthly invoice.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invoiceSeries
 	 */
+	#[DataProvider('invoiceSeries')]
 	public function testFixedMonthlyInvoice(array $rows, bool $expected): void {
 		self::assertSame($expected, $this->flagJob()->detectVasteMaandfactuur($rows));
 
@@ -245,6 +245,63 @@ final class DBAJobsCharacterisationTest extends TestCase {
 		self::assertSame('7', $job->computeConcentratie([['customerId' => '7', 'realisedRevenue' => 50]])['largestCustomer']);
 
 	}//end testConcentration()
+
+	/**
+	 * Scenario: Vaste maandfactuur gedetecteerd. Six invoices on the 1st of each month at EUR 4.000, within 2%,
+	 * are a fixed monthly invoice.
+	 *
+	 * @return void
+	 */
+	public function testSixMonthlyInvoicesOnTheFirstAtAboutFourThousandAreFlagged(): void {
+		$rows = [];
+		foreach ([['2026-01-01', 400000], ['2026-02-01', 407000], ['2026-03-01', 393000], ['2026-04-01', 400000], ['2026-05-01', 405000], ['2026-06-01', 396000]] as [$date, $cents]) {
+			$rows[] = ['invoiceDate' => $date, 'bedragCents' => $cents];
+		}
+
+		self::assertTrue(condition: $this->flagJob()->detectVasteMaandfactuur(facturen: $rows));
+
+		$rows[5]['bedragCents'] = 520000;
+		self::assertFalse(condition: $this->flagJob()->detectVasteMaandfactuur(facturen: $rows));
+	}//end testSixMonthlyInvoicesOnTheFirstAtAboutFourThousandAreFlagged()
+
+	/**
+	 * Scenario: Concentratie-waarschuwing. One customer with 73% of the revenue gives the warning status and its share.
+	 *
+	 * The status is stored as its English value WARNING (RenameDutchValueDecisions).
+	 *
+	 * @return void
+	 */
+	public function testOneCustomerWithSeventyThreePercentIsAConcentrationWarning(): void {
+		$result = $this->portfolioJob()->computeConcentratie(
+			[['customerId' => 'big', 'realisedRevenue' => 73000], ['customerId' => 'b', 'realisedRevenue' => 17000], ['customerId' => 'c', 'realisedRevenue' => 10000]]
+		);
+
+		self::assertSame('WARNING', $result['status']);
+		self::assertSame('big', $result['largestCustomer']);
+		self::assertSame(0.73, $result['revenueShare12m']);
+		self::assertSame(0.70, $result['thresholdHigh']);
+	}//end testOneCustomerWithSeventyThreePercentIsAConcentrationWarning()
+
+	/**
+	 * Scenario: Langjarige hoofdrelatie. A customer of 2.5 years with 55% of the revenue is a long main relationship.
+	 *
+	 * @return void
+	 */
+	public function testACustomerOfTwoAndAHalfYearsWithFiftyFivePercentIsALongMainRelationship(): void {
+		$now = new DateTimeImmutable('2026-07-01');
+		$rows = [
+			['customerId' => 'x', 'startDate' => '2024-01-01', 'realisedRevenue' => 55000],
+			['customerId' => 'y', 'startDate' => '2025-01-01', 'realisedRevenue' => 45000],
+		];
+
+		$result = $this->portfolioJob()->computeLangjarigeRelaties($rows, $now);
+
+		self::assertCount(1, $result);
+		self::assertSame('x', $result[0]['customerId']);
+		self::assertSame(2.5, $result[0]['durationYears']);
+		self::assertSame(0.55, $result[0]['revenueShare']);
+		self::assertTrue(condition: $this->flagJob()->detectLangjarigeHoofdrelatie(durationInJaren: 2.5, revenueShare: 0.55));
+	}//end testACustomerOfTwoAndAHalfYearsWithFiftyFivePercentIsALongMainRelationship()
 
 	/**
 	 * The multi-year relationships, with an explicit now.

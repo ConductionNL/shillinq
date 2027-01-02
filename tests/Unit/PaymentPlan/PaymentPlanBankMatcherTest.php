@@ -69,7 +69,7 @@ final class PaymentPlanBankMatcherTest extends TestCase {
 		$this->assertSame('paid', $this->all('PaymentPlanInstalment')[0]['state']);
 		$this->assertSame('2026-11-01', $this->all('PaymentPlanInstalment')[0]['paidDate']);
 		$this->assertSame(1411.67, $this->stored('ARInvoice', 'ar-0231')['amountDue']);
-		$this->assertSame('confirmed', $this->stored('BankStatementLine', 'line-t1')['matchState']);
+		$this->assertNotSame('', (string)($this->stored('BankStatementLine', 'line-t1')['reconciliationMatchId'] ?? ''));
 	}//end testALineNamingTheReferenceIsBookedToThePlan()
 
 	/**

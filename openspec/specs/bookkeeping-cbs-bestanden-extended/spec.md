@@ -53,6 +53,7 @@ SHALL declare Iv3-OZB (property tax reporting) transformation per CBS schema.
 SHALL declare EMU-bestand aggregation (foreign exchange balance per ESA 2010).
 
 #### Scenario: EMU-bestand aggregation declared per ESA 2010
+<!-- @e2e exclude covered in part by tests/Unit/Guard/EmuCalculatorTest.php::testMultipleSectorsGroupedIndependently (phpunit) — the EMU-saldo (debit minus credit) is summed per ESA 2010 sector, each sector on its own. Not asserted here: the generated EMU-bestand file itself -->
 
 - **GIVEN** the CBS extended export configuration
 - **WHEN** the EMU-bestand export is generated

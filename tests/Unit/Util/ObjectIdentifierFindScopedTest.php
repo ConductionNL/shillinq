@@ -11,6 +11,7 @@ namespace OCA\Shillinq\Tests\Unit\Util;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
@@ -20,9 +21,8 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  * over the OpenRegister-like service of Rw124FindOneProbeTest (magic-accessor
  * schema, find() scoped only by its arguments, uuid miss retried without the
  * schema).
- *
- * @covers \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class ObjectIdentifierFindScopedTest extends TestCase {
 
 	public function testTheScopedSchemasEntityIsReturned(): void {

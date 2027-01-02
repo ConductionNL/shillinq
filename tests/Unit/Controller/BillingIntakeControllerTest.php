@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/time-expense-invoice-intake/specs/time-expense-invoice-intake/spec.md
+ * @spec openspec/specs/time-expense-invoice-intake/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -114,6 +114,8 @@ final class BillingIntakeControllerTest extends TestCase {
 	 * An anonymous request returns 401 and never calls the service.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-anonymous-request-is-rejected
 	 */
 	public function testAnonymousReturns401(): void {
 		$session = $this->createMock(IUserSession::class);
@@ -141,11 +143,13 @@ final class BillingIntakeControllerTest extends TestCase {
 	 * body is ignored — and returns the service's response verbatim.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-administration-is-resolved-server-side
 	 */
 	public function testValidBatchDelegatesAndReturns200(): void {
 		$this->service->expects(self::once())
 			->method('ingest')
-			->with('adm-1', 'alice', self::isType('array'))
+			->with('adm-1', 'alice', self::isArray())
 			->willReturn(['invoiceId' => 'inv-1', 'invoiceNumber' => 'BIL-2026-0001', 'status' => 'draft', 'lines' => 2, 'duplicated' => false]);
 
 		$body = json_encode(['batchId' => 'B1', 'administrationId' => 'adm-999', 'entries' => []]);
@@ -178,6 +182,8 @@ final class BillingIntakeControllerTest extends TestCase {
 	 * A "Conflict: ..." RuntimeException maps to HTTP 409.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-reused-batch-id-with-a-different-payload-is-rejected
 	 */
 	public function testConflictRuntimeExceptionMapsTo409(): void {
 		$this->service->method('ingest')->willThrowException(new RuntimeException('Conflict: batchId already used.'));
@@ -191,6 +197,8 @@ final class BillingIntakeControllerTest extends TestCase {
 	 * Any other RuntimeException maps to HTTP 422.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-expense-invoice-intake/spec.md#scenario-non-t-m-billing-model-is-rejected
 	 */
 	public function testOtherRuntimeExceptionMapsTo422(): void {
 		$this->service->method('ingest')->willThrowException(new RuntimeException('billingModel must be t_and_m.'));

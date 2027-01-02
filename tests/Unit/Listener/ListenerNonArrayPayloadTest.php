@@ -54,6 +54,8 @@ use OCA\Shillinq\Listener\WebshopOrderListener;
 use OCA\Shillinq\PaymentRun\PaymentRunLockListener;
 use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -65,33 +67,33 @@ use ReflectionMethod;
  * service is touched: the listener's other dependencies are left
  * uninitialised, so reaching one would throw.
  *
- * @covers \OCA\Shillinq\Listener\ACMReportSignTransitionListener
- * @covers \OCA\Shillinq\Listener\AnnualReportSignoffRequestListener
- * @covers \OCA\Shillinq\Listener\BookingCreatedTimelinePublishListener
- * @covers \OCA\Shillinq\Listener\CommitmentMaterialisationListener
- * @covers \OCA\Shillinq\Listener\CommitmentTransitionListener
- * @covers \OCA\Shillinq\Listener\DeliveryDispatchListener
- * @covers \OCA\Shillinq\Listener\FixedAssetDisposalListener
- * @covers \OCA\Shillinq\Listener\IntercompanyLinkListener
- * @covers \OCA\Shillinq\Listener\InvoiceCommitmentListener
- * @covers \OCA\Shillinq\Listener\LeaseActivationListener
- * @covers \OCA\Shillinq\Listener\OrderFulfilmentTransitionListener
- * @covers \OCA\Shillinq\Listener\OssPaymentReconciliationListener
- * @covers \OCA\Shillinq\Listener\PaymentBlockLockListener
- * @covers \OCA\Shillinq\Listener\PeppolInboundUblInvoiceListener
- * @covers \OCA\Shillinq\Listener\ReconciliationMatchSettlementListener
- * @covers \OCA\Shillinq\Listener\SigningConcludedListener
- * @covers \OCA\Shillinq\Listener\SignoffDecisionConcludedListener
- * @covers \OCA\Shillinq\Listener\StockMoveTransitionedListener
- * @covers \OCA\Shillinq\Listener\TenderNedAwardDetectedListener
- * @covers \OCA\Shillinq\Listener\WebshopOrderListener
- * @covers \OCA\Shillinq\PaymentRun\PaymentRunLockListener
- * @uses   \OCA\Shillinq\Listener\BookingTimelineFields
- * @uses   \OCA\Shillinq\Listener\ConcludedOutcomeConsequence
- * @uses   \OCA\Shillinq\Support\FleetAppId
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Listener\ACMReportSignTransitionListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\AnnualReportSignoffRequestListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\BookingCreatedTimelinePublishListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\CommitmentMaterialisationListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\CommitmentTransitionListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\DeliveryDispatchListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\FixedAssetDisposalListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\IntercompanyLinkListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\InvoiceCommitmentListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\LeaseActivationListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\OrderFulfilmentTransitionListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\OssPaymentReconciliationListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\PaymentBlockLockListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\PeppolInboundUblInvoiceListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\ReconciliationMatchSettlementListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\SigningConcludedListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\SignoffDecisionConcludedListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\StockMoveTransitionedListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\TenderNedAwardDetectedListener::class)]
+#[CoversClass(\OCA\Shillinq\Listener\WebshopOrderListener::class)]
+#[CoversClass(\OCA\Shillinq\PaymentRun\PaymentRunLockListener::class)]
+#[UsesClass(\OCA\Shillinq\Listener\BookingTimelineFields::class)]
+#[UsesClass(\OCA\Shillinq\Listener\ConcludedOutcomeConsequence::class)]
+#[UsesClass(\OCA\Shillinq\Support\FleetAppId::class)]
 final class ListenerNonArrayPayloadTest extends TestCase {
 
 	/**

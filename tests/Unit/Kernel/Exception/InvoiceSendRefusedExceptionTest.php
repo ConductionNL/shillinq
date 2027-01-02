@@ -22,13 +22,13 @@ namespace OCA\Shillinq\Tests\Unit\Kernel\Exception;
 
 use DomainException;
 use OCA\Shillinq\Kernel\Exception\InvoiceSendRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refused invoice send carries its slug and its caller-facing message.
- *
- * @covers \OCA\Shillinq\Kernel\Exception\InvoiceSendRefusedException
  */
+#[CoversClass(\OCA\Shillinq\Kernel\Exception\InvoiceSendRefusedException::class)]
 final class InvoiceSendRefusedExceptionTest extends TestCase {
 	/**
 	 * The slug and message are kept, and older DomainException catches still match.

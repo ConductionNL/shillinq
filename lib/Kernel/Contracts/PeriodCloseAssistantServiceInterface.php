@@ -46,7 +46,7 @@ interface PeriodCloseAssistantServiceInterface {
 	 *
 	 * @return array<int,array<string,mixed>> Flag objects {id, severity, message, category, detectedAt}.
 	 *
-	 * @spec openspec/changes/bookkeeping-period-close/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-period-close/tasks.md#task-8
 	 */
 	public function analyse(string $administrationId, string $periodId, string $endDate = ''): array;
 }//end interface

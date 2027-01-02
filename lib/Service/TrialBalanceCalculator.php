@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-2
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  * KNOWINGLY DANGLING until shillinq#500 — REQ-TB-001 forbids this class by
  * name; the archived REQ-TB-008 that mandates it was never canonical.
  *
@@ -41,7 +41,7 @@ use OCA\Shillinq\Support\Cents;
  * arrays/scalars so the logic is unit-testable in isolation. TrialBalanceService
  * wires this helper to live GL + Account data.
  *
- * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-2
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  * KNOWINGLY DANGLING until shillinq#500 — REQ-TB-001 forbids this class by
  * name; the archived REQ-TB-008 that mandates it was never canonical.
  */
@@ -53,7 +53,7 @@ class TrialBalanceCalculator {
 	 *
 	 * @return int Amount in whole cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 * KNOWINGLY DANGLING until shillinq#500 — REQ-TB-001 forbids this class by
 	 * name; the archived REQ-TB-008 that mandates it was never canonical.
 	 */
@@ -68,7 +68,7 @@ class TrialBalanceCalculator {
 	 *
 	 * @return float Money amount.
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 * KNOWINGLY DANGLING until shillinq#500 — REQ-TB-001 forbids this class by
 	 * name; the archived REQ-TB-008 that mandates it was never canonical.
 	 */
@@ -87,7 +87,7 @@ class TrialBalanceCalculator {
 	 *
 	 * @return int Closing balance in cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 * KNOWINGLY DANGLING until shillinq#500 — REQ-TB-001 forbids this class by
 	 * name; the archived REQ-TB-008 that mandates it was never canonical.
 	 */
@@ -108,7 +108,7 @@ class TrialBalanceCalculator {
 	 *
 	 * @return int Opening balance in cents (zero when no prior row exists).
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 * KNOWINGLY DANGLING until shillinq#500 — REQ-TB-001 forbids this class by
 	 * name; the archived REQ-TB-008 that mandates it was never canonical.
 	 */
@@ -135,7 +135,7 @@ class TrialBalanceCalculator {
 	 *
 	 * @return array<string,int> accountNumber => rolled-up closing balance in cents.
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 * KNOWINGLY DANGLING until shillinq#500 — REQ-TB-001 forbids this class by
 	 * name; the archived REQ-TB-008 that mandates it was never canonical.
 	 */
@@ -220,7 +220,7 @@ class TrialBalanceCalculator {
 	 *
 	 * @return bool True when summed debits equal summed credits.
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 * KNOWINGLY DANGLING until shillinq#500 — REQ-TB-001 forbids this class by
 	 * name; the archived REQ-TB-008 that mandates it was never canonical.
 	 */
@@ -229,6 +229,24 @@ class TrialBalanceCalculator {
 
 		return $debit === $credit;
 	}//end isBalanced()
+
+	/**
+	 * The amount by which total debit movements exceed total credit movements.
+	 *
+	 * Zero when the rows balance; negative when credits exceed debits. Computed in
+	 * integer cents so the delta is exact to the cent (REQ-TB-003).
+	 *
+	 * @param array<int,array<string,mixed>> $rows Per-account rows with debitMovement + creditMovement.
+	 *
+	 * @return float The debit minus the credit total.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
+	 */
+	public function imbalanceDelta(array $rows): float {
+		[$debit, $credit] = $this->movementCents(rows: $rows);
+
+		return $this->fromCents(cents: ($debit - $credit));
+	}//end imbalanceDelta()
 
 	/**
 	 * Sum closing balances per account type for the KPI cards (REQ-TB-011).
@@ -241,7 +259,7 @@ class TrialBalanceCalculator {
 	 * @return array<string,float> Totals: totalAssets, totalLiabilities, totalEquity,
 	 *                             totalRevenue, totalExpenses, totalDebit, totalCredit.
 	 *
-	 * @spec openspec/changes/bookkeeping-trial-balance/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 * KNOWINGLY DANGLING until shillinq#500 — REQ-TB-001 forbids this class by
 	 * name; the archived REQ-TB-008 that mandates it was never canonical.
 	 */

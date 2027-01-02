@@ -22,6 +22,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\VarianceGate;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,10 +31,9 @@ use ReflectionMethod;
 
 /**
  * Threshold defaults without an administration, and integer cent conversion.
- *
- * @covers \OCA\Shillinq\Lifecycle\VarianceGate
- * @uses   \OCA\Shillinq\Support\Cents
  */
+#[CoversClass(\OCA\Shillinq\Lifecycle\VarianceGate::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class VarianceGateCoverageTailTest extends TestCase {
 
 	/**

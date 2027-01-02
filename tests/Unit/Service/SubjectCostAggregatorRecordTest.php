@@ -14,16 +14,17 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\SubjectCostAggregator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * aggregate() before it is split into named steps.
  *
- * @covers \OCA\Shillinq\Service\SubjectCostAggregator
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\Shillinq\Service\SubjectCostAggregator::class)]
 final class SubjectCostAggregatorRecordTest extends TestCase {
 
 	private const ROWS = [

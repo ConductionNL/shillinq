@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-rekenkamer-audit-pack/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-rekenkamer-audit-pack/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -220,6 +220,30 @@ final class ApprovalActivityEmitterTest extends TestCase {
 		);
 
 	}//end testEmitApprovalApprovedCarriesActorAndComment()
+
+	/**
+	 * Scenario: Activity feed respects object-level permission. The approval event is
+	 * stored for the approving user only, against the object it is about, so another
+	 * staff member's feed holds no row for it and Nextcloud filters by the object.
+	 *
+	 * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#scenario-activity-feed-respects-object-level-permission
+	 *
+	 * @return void
+	 */
+	public function testAnApprovalEventIsStoredForTheApproverOnlyAgainstItsObject(): void {
+		$this->activityManager->expects($this->once())->method('generateEvent')->willReturn($this->event);
+		$this->event->expects($this->once())->method('setAffectedUser')->with('staff-a')->willReturnSelf();
+		$this->event->expects($this->once())->method('setObject')->with('APInvoice', 0, 'invoice-12')->willReturnSelf();
+		$this->activityManager->expects($this->once())->method('publish')->with($this->event);
+
+		$this->emitter->emitApprovalApproved(
+			objectType: 'APInvoice',
+			objectId: 'invoice-12',
+			actorUid: 'staff-a',
+			details: ['summaryHint' => 'AP Invoice 12', 'comment' => '']
+		);
+
+	}//end testAnApprovalEventIsStoredForTheApproverOnlyAgainstItsObject()
 
 	/**
 	 * emitApprovalRejected carries the rejection reason.

@@ -23,15 +23,14 @@ namespace OCA\Shillinq\Tests\Unit\Command;
 
 use OCA\Shillinq\Command\ReferencesAuditCommand;
 use OCA\Shillinq\Service\HrmqCostRateAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
-/**
- * @covers \OCA\Shillinq\Command\ReferencesAuditCommand
- */
+#[CoversClass(\OCA\Shillinq\Command\ReferencesAuditCommand::class)]
 class ReferencesAuditCommandFailureTest extends TestCase {
 
 	/**

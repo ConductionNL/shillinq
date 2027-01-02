@@ -73,6 +73,7 @@ balance polling) are **explicitly deferred to T4**. T2 declares
 the registers + import flow only.
 
 #### Scenario: CAMT.053 import produces a BankStatement + lines
+<!-- @e2e exclude covered in part by tests/Unit/Scenario/BookkeepingBankReconciliationStatementFormatsScenariosTest.php::testCamt053ProducesOneSignedLinePerTransaction (phpunit) — a CAMT.053 file of 25 transactions parses to 25 lines with their value dates and signed amounts. Not asserted here: the stored BankStatement with its header fields and the archived XML in sourceDocumentUri -->
 
 - **GIVEN** a valid CAMT.053 XML file containing 25 transactions
 - **WHEN** an operator uploads it via the manifest's "Import
@@ -84,6 +85,7 @@ the registers + import flow only.
   URI persisted in `sourceDocumentUri`.
 
 #### Scenario: MT940 import produces equivalent output
+<!-- @e2e exclude covered by tests/Unit/Scenario/BookkeepingBankReconciliationStatementFormatsScenariosTest.php::testMt940ParsesToTheSameLinesAsCamt053 (phpunit) -->
 
 - **GIVEN** an MT940 statement covering the same 25 transactions
 - **WHEN** the operator uploads it
@@ -304,6 +306,7 @@ the administration tracks until resolved.
   marked `routed-to-suspense`.
 
 #### Scenario: Suspense balance is visible in trial balance
+<!-- @e2e exclude covered in part by tests/Unit/Scenario/BankReconciliationSuspenseScenarioTest.php::testFiveLinesRoutedToSuspenseCloseTheSuspenseAccountAtTwoHundredFifty (phpunit) — the register designates the suspense account with isSuspenseAccount, and five routed lines totalling 250 close it at 250 in the trial balance arithmetic. Not asserted here: the outstanding-suspense indicator in the bank-rec screen -->
 
 - **GIVEN** five unmatched lines totalling €250 routed to the
   suspense account over a period

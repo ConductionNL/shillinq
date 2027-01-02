@@ -64,7 +64,7 @@ interface VatNumberCheckInterface {
 	 *
 	 * @throws DomainException When the record carries no VAT number.
 	 *
-	 * @spec openspec/changes/tax-vat-number-check/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-17-tax-vat-number-check/tasks.md#task-2.1
 	 */
 	public function checkRecord(string $type, array $record): array;
 }//end interface

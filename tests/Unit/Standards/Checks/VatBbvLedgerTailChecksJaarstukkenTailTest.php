@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * bbv-art24-jaarstukken: with both parts declared, the annual accounts must
  * themselves be a record, and every one of their four components present.
- *
- * @covers \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
- * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
  */
+#[CoversClass(\OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\TailCheckValues::class)]
 final class VatBbvLedgerTailChecksJaarstukkenTailTest extends TestCase {
 
 	/**

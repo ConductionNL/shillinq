@@ -28,6 +28,8 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\Contacts\IManager as IContactsManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -114,11 +116,10 @@ final class ProfileCustomerStore {
 
 /**
  * Profiles made before customerMasterId get the customer their contact resolves to; the rest are named.
- *
- * @covers \OCA\Shillinq\Repair\LinkRecurringProfilesToCustomers
- * @uses   \OCA\Shillinq\Service\ContactCustomerResolver
- * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
+#[CoversClass(\OCA\Shillinq\Repair\LinkRecurringProfilesToCustomers::class)]
+#[UsesClass(\OCA\Shillinq\Service\ContactCustomerResolver::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectIdentifier::class)]
 final class LinkRecurringProfilesToCustomersTest extends TestCase {
 
 	/**

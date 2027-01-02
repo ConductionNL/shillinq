@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -207,7 +207,7 @@ final class VatLineBackfillTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
 	 */
 	public function testLinesWithATariffGetTheirBoxOnceAndASecondRunWritesNothing(): void {
 		$sale = [$this->documents()[0]];
@@ -234,7 +234,7 @@ final class VatLineBackfillTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
 	 */
 	public function testUnstampedLinesAreResolvedFromTheAccountsVatSettings(): void {
 		$rows = $this->posted([$this->documents()[1]], true);
@@ -276,7 +276,7 @@ final class VatLineBackfillTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
 	 */
 	public function testAVatLineTakesTheOneTariffOfItsTransaction(): void {
 		$sale = [
@@ -319,7 +319,7 @@ final class VatLineBackfillTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
 	 */
 	public function testALineThatCannotBeResolvedIsLoggedAndADraftIsLeftAlone(): void {
 		$rows = [
@@ -355,7 +355,7 @@ final class VatLineBackfillTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-20-tax-vat-return-from-books/tasks.md#task-1.3
 	 */
 	public function testTheRepairStepReportsWhatItStamped(): void {
 		$backfill = $this->backfill($this->posted([$this->documents()[0]], false));

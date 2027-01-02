@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use Throwable;
  * Persists failed events into the TimelinePublishRetryEntry register and
  * adds a {@see PipelinqTimelineRetryJob} tick to the job list.
  *
- * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -102,7 +102,7 @@ final class PersistentTimelineRetryQueue implements TimelineRetryQueue {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	public function enqueue(TimelineEventDto $event): void {
 		try {
@@ -132,7 +132,7 @@ final class PersistentTimelineRetryQueue implements TimelineRetryQueue {
 	 *
 	 * @throws Throwable When the settings or the event fail.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function enqueueEntry(TimelineEventDto $event): void {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -183,7 +183,7 @@ final class PersistentTimelineRetryQueue implements TimelineRetryQueue {
 	 *
 	 * @return bool True when the tick was added.
 	 *
-	 * @spec openspec/changes/bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookings-pipelinq-customer-bridge-09-async-retry/tasks.md
 	 */
 	private function scheduleRetry(string $entryId): bool {
 		try {
