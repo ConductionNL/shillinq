@@ -57,17 +57,17 @@ class CashFlowCalculator {
 	/**
 	 * The line carrying the period result.
 	 */
-	public const RESULT_LABEL = 'Resultaat';
+	public const RESULT_LABEL = CashFlowEngineFigures::RESULT_LABEL;
 
 	/**
 	 * The line carrying the depreciation added back.
 	 */
-	public const DEPRECIATION_LABEL = 'Afschrijvingen';
+	public const DEPRECIATION_LABEL = CashFlowEngineFigures::DEPRECIATION_LABEL;
 
 	/**
 	 * The section of balance accounts without a category.
 	 */
-	public const UNCLASSIFIED_LABEL = 'Niet ingedeeld';
+	public const UNCLASSIFIED_LABEL = CashFlowEngineFigures::UNCLASSIFIED_LABEL;
 
 	/**
 	 * The heading of each section, as the page and the annual accounts show it.

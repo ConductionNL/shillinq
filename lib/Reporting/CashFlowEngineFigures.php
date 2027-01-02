@@ -34,6 +34,21 @@ namespace OCA\Shillinq\Reporting;
 final class CashFlowEngineFigures {
 
 	/**
+	 * The line carrying the period result.
+	 */
+	public const RESULT_LABEL = 'Resultaat';
+
+	/**
+	 * The line carrying the depreciation added back.
+	 */
+	public const DEPRECIATION_LABEL = 'Afschrijvingen';
+
+	/**
+	 * The section of balance accounts without a category.
+	 */
+	public const UNCLASSIFIED_LABEL = 'Niet ingedeeld';
+
+	/**
 	 * The label of each grouped section, in the order the summary lists them.
 	 *
 	 * @var array<string, string>
@@ -42,7 +57,7 @@ final class CashFlowEngineFigures {
 		'operating' => 'Kasstroom uit operationele activiteiten',
 		'investing' => 'Kasstroom uit investeringsactiviteiten',
 		'financing' => 'Kasstroom uit financieringsactiviteiten',
-		'unclassified' => 'Niet ingedeeld',
+		'unclassified' => self::UNCLASSIFIED_LABEL,
 	];
 
 	/**

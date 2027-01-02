@@ -49,7 +49,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Reporting\Generator;
 
-use OCA\Shillinq\Reporting\CashFlowCalculator;
+use OCA\Shillinq\Reporting\CashFlowEngineFigures;
 use OCA\Shillinq\Reporting\CashFlowEngineStatement;
 use OCA\Shillinq\Reporting\CashFlowStatementRecord;
 use OCA\Shillinq\Reporting\ReportSection;
@@ -355,7 +355,7 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 			}
 
 			$footer = ['total' => self::totalLine(label: $totalLabel, amount: ($view['flow'][$key]['total'] ?? 0.0)), 'currency' => $view['currency']];
-			$this->addAmountTable(section: $section, heads: [CashFlowCalculator::SECTION_LABELS[$key], 'Bedrag'], lines: self::cashLines(rows: $rows), footer: $footer);
+			$this->addAmountTable(section: $section, heads: [CashFlowEngineFigures::SECTION_LABELS[$key], 'Bedrag'], lines: self::cashLines(rows: $rows), footer: $footer);
 			$section->addTextBreak(1);
 		}
 	}//end addCashFlowSections()
@@ -397,7 +397,7 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 			section: $section,
 			heads: ['Aansluiting liquide middelen', 'Bedrag'],
 			lines: self::reconciliationLines(flow: $view['flow']),
-			footer: ['total' => ['label' => CashFlowCalculator::CASH_CHANGE_LABEL, 'amount' => $cashChange], 'currency' => $view['currency']]
+			footer: ['total' => ['label' => CashFlowEngineFigures::CASH_CHANGE_LABEL, 'amount' => $cashChange], 'currency' => $view['currency']]
 		);
 	}//end addCashReconciliation()
 
