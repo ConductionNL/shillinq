@@ -32,6 +32,7 @@ use Throwable;
  * invoice that the organisation released, which is what publishing a file in
  * OpenRegister does (a share). The invoice as a pdf and a proof of payment
  * are such files; an internal note in the same folder is never listed.
+ * Each entry names its kind (`PDF`, `UBL`), so the portal can badge it.
  *
  * Portaliq calls this only after it proved the invoice is the customer's,
  * never sends the `file` reference to the browser, and streams only an entry
@@ -117,7 +118,7 @@ final class InvoiceDocuments {
 			$entry = [
 				'id' => $fileId,
 				'title' => $this->titleOf(name: $name),
-				'kind' => 'document',
+				'kind' => $this->kindOf(name: $name, mimeType: (string) $file->getMimetype()),
 				'date' => date('Y-m-d', (int) $file->getMTime()),
 				'file' => [
 					'register' => self::REGISTER,
@@ -138,6 +139,34 @@ final class InvoiceDocuments {
 
 		return $entry;
 	}//end entryOf()
+
+	/**
+	 * The short type badge portaliq shows in front of a paper: `PDF` for a pdf,
+	 * `UBL` for the invoice's XML file, `document` (no badge) for anything else.
+	 *
+	 * The only XML file shared on an invoice is its UBL file (`Factuur-<number>.xml`),
+	 * so the extension or an XML mime type decides.
+	 *
+	 * @param string $name     The file name.
+	 * @param string $mimeType The file's mime type.
+	 *
+	 * @return string The kind.
+	 *
+	 * @spec openspec/changes/invoice-papers-name-their-kind/specs/portal-contribution/spec.md#requirement-each-paper-of-an-invoice-names-its-kind
+	 */
+	private function kindOf(string $name, string $mimeType): string {
+		$extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+
+		if ($mimeType === 'application/pdf' || $extension === 'pdf') {
+			return 'PDF';
+		}
+
+		if (in_array($mimeType, ['application/xml', 'text/xml'], true) === true || $extension === 'xml') {
+			return 'UBL';
+		}
+
+		return 'document';
+	}//end kindOf()
 
 	/**
 	 * The file name without its extension, the full name when that leaves nothing.
