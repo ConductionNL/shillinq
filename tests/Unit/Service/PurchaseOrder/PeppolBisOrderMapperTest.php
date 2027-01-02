@@ -185,8 +185,9 @@ final class PeppolBisOrderMapperTest extends TestCase {
 	 * @return void
 	 */
 	public function testAQuantityThatFormatsToNothingIsWrittenAsZero(): void {
+		// The mapper formats numbers through XmlText, in the EInvoice namespace.
 		ServiceFunctionShadow::set(
-			ServiceFunctionShadow::PURCHASE_ORDER,
+			ServiceFunctionShadow::EINVOICE,
 			'number_format',
 			static fn (float $num, int $decimals = 0, ?string $point = '.', ?string $thousands = ','): string => ($decimals === 4 && $num === 2.5)
 				? ''

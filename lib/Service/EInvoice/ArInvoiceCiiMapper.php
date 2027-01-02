@@ -48,6 +48,18 @@ final class ArInvoiceCiiMapper {
 	public const GUIDELINE_ID = 'urn:cen.eu:en16931:2017';
 
 	/**
+	 * Constructor.
+	 *
+	 * @param XmlText                    $xml        Escapes text and formats numbers.
+	 * @param PrecedingInvoiceReferences $references Reads the preceding invoices (BG-3).
+	 */
+	public function __construct(
+		private readonly XmlText $xml=new XmlText(),
+		private readonly PrecedingInvoiceReferences $references=new PrecedingInvoiceReferences(),
+	) {
+	}//end __construct()
+
+	/**
 	 * Map a persisted ARInvoice into a Factur-X EN 16931 CII XML string.
 	 *
 	 * @param array<string,mixed> $arInvoice The persisted ARInvoice record.
@@ -59,14 +71,7 @@ final class ArInvoiceCiiMapper {
 	 * @spec openspec/changes/facturx-cii-invoice-output/specs/bookkeeping-einvoicing-ubl-peppol/spec.md
 	 */
 	public function toFacturXXml(array $arInvoice): string {
-		$lifecycleState = (string) ($arInvoice['lifecycleState'] ?? '');
-		if ($lifecycleState !== ArInvoiceUblMapper::REQUIRED_LIFECYCLE_STATE) {
-			throw new RuntimeException(
-				'ARInvoice must be in lifecycleState "' . ArInvoiceUblMapper::REQUIRED_LIFECYCLE_STATE
-				. '" to render a CII document (got "' . $lifecycleState . '")'
-			);
-		}
-
+		$this->assertIssued(arInvoice: $arInvoice);
 		$currency = (string) ($arInvoice['currency'] ?? 'EUR');
 
 		return $this->documentHead(arInvoice: $arInvoice)
@@ -78,6 +83,25 @@ final class ArInvoiceCiiMapper {
 			. '</rsm:SupplyChainTradeTransaction>'
 			. '</rsm:CrossIndustryInvoice>';
 	}//end toFacturXXml()
+
+	/**
+	 * Refuse an invoice that is not issued.
+	 *
+	 * @param array<string,mixed> $arInvoice The persisted ARInvoice record.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the invoice is not in lifecycleState issued.
+	 */
+	private function assertIssued(array $arInvoice): void {
+		$lifecycleState = (string) ($arInvoice['lifecycleState'] ?? '');
+		if ($lifecycleState !== ArInvoiceUblMapper::REQUIRED_LIFECYCLE_STATE) {
+			throw new RuntimeException(
+				'ARInvoice must be in lifecycleState "' . ArInvoiceUblMapper::REQUIRED_LIFECYCLE_STATE
+				. '" to render a CII document (got "' . $lifecycleState . '")'
+			);
+		}
+	}//end assertIssued()
 
 	/**
 	 * The XML declaration, root element, document context and exchanged document.
@@ -95,18 +119,18 @@ final class ArInvoiceCiiMapper {
 			. ' xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">';
 
 		$xml .= '<rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter>'
-			. $this->element(name: 'ram:ID', value: self::GUIDELINE_ID)
+			. $this->xml->element(name: 'ram:ID', value: self::GUIDELINE_ID)
 			. '</ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext>';
 
 		$xml .= '<rsm:ExchangedDocument>';
-		$xml .= $this->element(name: 'ram:ID', value: (string) ($arInvoice['invoiceNumber'] ?? ''));
-		$xml .= $this->element(name: 'ram:TypeCode', value: (string) ($arInvoice['invoiceTypeCode'] ?? '380'));
+		$xml .= $this->xml->element(name: 'ram:ID', value: (string) ($arInvoice['invoiceNumber'] ?? ''));
+		$xml .= $this->xml->element(name: 'ram:TypeCode', value: (string) ($arInvoice['invoiceTypeCode'] ?? '380'));
 		$xml .= '<ram:IssueDateTime>' . $this->date(prefix: 'udt', value: (string) ($arInvoice['invoiceDate'] ?? '')) . '</ram:IssueDateTime>';
 
 		// BT-22: a reverse-charged invoice says so (tax-icp-and-reverse-charge REQ-ICR-001).
 		$reverseCharge = (new ReverseChargeNotice())->forInvoice(invoice: $arInvoice);
 		if ($reverseCharge !== null) {
-			$xml .= '<ram:IncludedNote>' . $this->element(name: 'ram:Content', value: $reverseCharge['noticeNl']) . '</ram:IncludedNote>';
+			$xml .= '<ram:IncludedNote>' . $this->xml->element(name: 'ram:Content', value: $reverseCharge['noticeNl']) . '</ram:IncludedNote>';
 		}
 
 		$xml .= '</rsm:ExchangedDocument>';
@@ -152,36 +176,36 @@ final class ArInvoiceCiiMapper {
 		}
 
 		$xml  = '<ram:IncludedSupplyChainTradeLineItem>';
-		$xml .= '<ram:AssociatedDocumentLineDocument>' . $this->element(name: 'ram:LineID', value: $lineId) . '</ram:AssociatedDocumentLineDocument>';
+		$xml .= '<ram:AssociatedDocumentLineDocument>' . $this->xml->element(name: 'ram:LineID', value: $lineId) . '</ram:AssociatedDocumentLineDocument>';
 
 		$xml .= '<ram:SpecifiedTradeProduct>';
 		$itemCode = trim((string) ($line['sellersItemId'] ?? ''));
 		if ($itemCode !== '') {
-			$xml .= $this->element(name: 'ram:SellerAssignedID', value: $itemCode);
+			$xml .= $this->xml->element(name: 'ram:SellerAssignedID', value: $itemCode);
 		}
 
-		$xml .= $this->element(name: 'ram:Name', value: (string) ($line['itemName'] ?? ''));
+		$xml .= $this->xml->element(name: 'ram:Name', value: (string) ($line['itemName'] ?? ''));
 		$xml .= '</ram:SpecifiedTradeProduct>';
 
 		$xml .= '<ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice>'
-			. $this->element(name: 'ram:ChargeAmount', value: $this->money(amount: (float) ($line['netPrice'] ?? 0)))
+			. $this->xml->element(name: 'ram:ChargeAmount', value: $this->xml->money(amount: (float) ($line['netPrice'] ?? 0)))
 			. '</ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement>';
 
-		$xml .= '<ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="' . $this->attr(value: (string) ($line['unitCode'] ?? 'EA')) . '">'
-			. $this->number(value: (float) ($line['quantity'] ?? 0))
+		$xml .= '<ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="' . $this->xml->attr(value: (string) ($line['unitCode'] ?? 'EA')) . '">'
+			. $this->xml->number(value: (float) ($line['quantity'] ?? 0))
 			. '</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>';
 
 		$vatRate = $line['vatRate'] ?? null;
 		$xml    .= '<ram:SpecifiedLineTradeSettlement><ram:ApplicableTradeTax>';
-		$xml    .= $this->element(name: 'ram:TypeCode', value: 'VAT');
-		$xml    .= $this->element(name: 'ram:CategoryCode', value: (string) ($line['vatCategory'] ?? 'S'));
+		$xml    .= $this->xml->element(name: 'ram:TypeCode', value: 'VAT');
+		$xml    .= $this->xml->element(name: 'ram:CategoryCode', value: (string) ($line['vatCategory'] ?? 'S'));
 		if ($vatRate !== null) {
-			$xml .= $this->element(name: 'ram:RateApplicablePercent', value: $this->number(value: ((float) $vatRate * 100)));
+			$xml .= $this->xml->element(name: 'ram:RateApplicablePercent', value: $this->xml->number(value: ((float) $vatRate * 100)));
 		}
 
 		$xml .= '</ram:ApplicableTradeTax>';
 		$xml .= '<ram:SpecifiedTradeSettlementLineMonetarySummation>'
-			. $this->element(name: 'ram:LineTotalAmount', value: $this->money(amount: (float) ($line['netAmount'] ?? 0)))
+			. $this->xml->element(name: 'ram:LineTotalAmount', value: $this->xml->money(amount: (float) ($line['netAmount'] ?? 0)))
 			. '</ram:SpecifiedTradeSettlementLineMonetarySummation>';
 		$xml .= '</ram:SpecifiedLineTradeSettlement>';
 		$xml .= '</ram:IncludedSupplyChainTradeLineItem>';
@@ -201,7 +225,7 @@ final class ArInvoiceCiiMapper {
 
 		$buyerReference = trim((string) ($arInvoice['customerReference'] ?? ''));
 		if ($buyerReference !== '') {
-			$xml .= $this->element(name: 'ram:BuyerReference', value: $buyerReference);
+			$xml .= $this->xml->element(name: 'ram:BuyerReference', value: $buyerReference);
 		}
 
 		$sellerCountry = (string) ($arInvoice['sellerCountryCode'] ?? 'NL');
@@ -313,10 +337,10 @@ final class ArInvoiceCiiMapper {
 		if ($country !== '') {
 			$xml .= '<ram:ShipToTradeParty><ram:PostalTradeAddress>';
 			if ($address !== '') {
-				$xml .= $this->element(name: 'ram:LineOne', value: $address);
+				$xml .= $this->xml->element(name: 'ram:LineOne', value: $address);
 			}
 
-			$xml .= $this->element(name: 'ram:CountryID', value: $country) . '</ram:PostalTradeAddress></ram:ShipToTradeParty>';
+			$xml .= $this->xml->element(name: 'ram:CountryID', value: $country) . '</ram:PostalTradeAddress></ram:ShipToTradeParty>';
 		}
 
 		$deliveryDate = trim((string) ($arInvoice['actualDeliveryDate'] ?? ''));
@@ -347,27 +371,27 @@ final class ArInvoiceCiiMapper {
 	 * @return string
 	 */
 	private function party(string $tag, string $name, string $legalId, string $address, string $country, string $vatId, string $endpoint=''): string {
-		$xml = '<' . $tag . '>' . $this->element(name: 'ram:Name', value: $name);
+		$xml = '<' . $tag . '>' . $this->xml->element(name: 'ram:Name', value: $name);
 		if ($legalId !== '') {
-			$xml .= '<ram:SpecifiedLegalOrganization>' . $this->element(name: 'ram:ID', value: $legalId) . '</ram:SpecifiedLegalOrganization>';
+			$xml .= '<ram:SpecifiedLegalOrganization>' . $this->xml->element(name: 'ram:ID', value: $legalId) . '</ram:SpecifiedLegalOrganization>';
 		}
 
 		$xml .= '<ram:PostalTradeAddress>';
 		if ($address !== '') {
-			$xml .= $this->element(name: 'ram:LineOne', value: $address);
+			$xml .= $this->xml->element(name: 'ram:LineOne', value: $address);
 		}
 
-		$xml .= $this->element(name: 'ram:CountryID', value: $country) . '</ram:PostalTradeAddress>';
+		$xml .= $this->xml->element(name: 'ram:CountryID', value: $country) . '</ram:PostalTradeAddress>';
 
 		// BT-49: an electronic address always names its scheme (BR-63).
 		$parts = explode(':', $endpoint, 2);
 		if (count($parts) === 2 && $parts[0] !== '' && $parts[1] !== '') {
-			$xml .= '<ram:URIUniversalCommunication><ram:URIID schemeID="' . $this->attr(value: $parts[0]) . '">'
-				. $this->escape(value: $parts[1]) . '</ram:URIID></ram:URIUniversalCommunication>';
+			$xml .= '<ram:URIUniversalCommunication><ram:URIID schemeID="' . $this->xml->attr(value: $parts[0]) . '">'
+				. $this->xml->escape(value: $parts[1]) . '</ram:URIID></ram:URIUniversalCommunication>';
 		}
 
 		if ($vatId !== '') {
-			$xml .= '<ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">' . $this->escape(value: $vatId) . '</ram:ID></ram:SpecifiedTaxRegistration>';
+			$xml .= '<ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">' . $this->xml->escape(value: $vatId) . '</ram:ID></ram:SpecifiedTaxRegistration>';
 		}
 
 		return $xml . '</' . $tag . '>';
@@ -384,7 +408,7 @@ final class ArInvoiceCiiMapper {
 	 */
 	private function settlement(array $arInvoice, string $currency): string {
 		$xml  = '<ram:ApplicableHeaderTradeSettlement>';
-		$xml .= $this->element(name: 'ram:InvoiceCurrencyCode', value: $currency);
+		$xml .= $this->xml->element(name: 'ram:InvoiceCurrencyCode', value: $currency);
 		$xml .= $this->paymentMeans(arInvoice: $arInvoice);
 		$xml .= $this->taxBreakdown(arInvoice: $arInvoice);
 		$xml .= $this->invoicingPeriod(arInvoice: $arInvoice);
@@ -393,12 +417,12 @@ final class ArInvoiceCiiMapper {
 		$netAmount   = (float) ($arInvoice['netAmount'] ?? 0);
 		$grossAmount = (float) ($arInvoice['grossAmount'] ?? 0);
 		$xml        .= '<ram:SpecifiedTradeSettlementHeaderMonetarySummation>'
-			. $this->element(name: 'ram:LineTotalAmount', value: $this->money(amount: $netAmount))
-			. $this->element(name: 'ram:TaxBasisTotalAmount', value: $this->money(amount: $netAmount))
-			. '<ram:TaxTotalAmount currencyID="' . $this->attr(value: $currency) . '">'
-			. $this->money(amount: (float) ($arInvoice['vatAmount'] ?? 0)) . '</ram:TaxTotalAmount>'
-			. $this->element(name: 'ram:GrandTotalAmount', value: $this->money(amount: $grossAmount))
-			. $this->element(name: 'ram:DuePayableAmount', value: $this->money(amount: $grossAmount))
+			. $this->xml->element(name: 'ram:LineTotalAmount', value: $this->xml->money(amount: $netAmount))
+			. $this->xml->element(name: 'ram:TaxBasisTotalAmount', value: $this->xml->money(amount: $netAmount))
+			. '<ram:TaxTotalAmount currencyID="' . $this->xml->attr(value: $currency) . '">'
+			. $this->xml->money(amount: (float) ($arInvoice['vatAmount'] ?? 0)) . '</ram:TaxTotalAmount>'
+			. $this->xml->element(name: 'ram:GrandTotalAmount', value: $this->xml->money(amount: $grossAmount))
+			. $this->xml->element(name: 'ram:DuePayableAmount', value: $this->xml->money(amount: $grossAmount))
 			. '</ram:SpecifiedTradeSettlementHeaderMonetarySummation>';
 
 		$xml .= $this->precedingInvoices(arInvoice: $arInvoice);
@@ -426,20 +450,20 @@ final class ArInvoiceCiiMapper {
 			$rate      = $group['rate'] ?? null;
 
 			$xml .= '<ram:ApplicableTradeTax>';
-			$xml .= $this->element(name: 'ram:CalculatedAmount', value: $this->money(amount: (float) ($group['taxAmount'] ?? 0)));
-			$xml .= $this->element(name: 'ram:TypeCode', value: 'VAT');
+			$xml .= $this->xml->element(name: 'ram:CalculatedAmount', value: $this->xml->money(amount: (float) ($group['taxAmount'] ?? 0)));
+			$xml .= $this->xml->element(name: 'ram:TypeCode', value: 'VAT');
 			if ($exemption !== null) {
-				$xml .= $this->element(name: 'ram:ExemptionReason', value: $exemption['reason']);
+				$xml .= $this->xml->element(name: 'ram:ExemptionReason', value: $exemption['reason']);
 			}
 
-			$xml .= $this->element(name: 'ram:BasisAmount', value: $this->money(amount: (float) ($group['taxableAmount'] ?? 0)));
-			$xml .= $this->element(name: 'ram:CategoryCode', value: $category);
+			$xml .= $this->xml->element(name: 'ram:BasisAmount', value: $this->xml->money(amount: (float) ($group['taxableAmount'] ?? 0)));
+			$xml .= $this->xml->element(name: 'ram:CategoryCode', value: $category);
 			if ($exemption !== null) {
-				$xml .= $this->element(name: 'ram:ExemptionReasonCode', value: $exemption['code']);
+				$xml .= $this->xml->element(name: 'ram:ExemptionReasonCode', value: $exemption['code']);
 			}
 
 			if ($rate !== null) {
-				$xml .= $this->element(name: 'ram:RateApplicablePercent', value: $this->number(value: (float) $rate));
+				$xml .= $this->xml->element(name: 'ram:RateApplicablePercent', value: $this->xml->number(value: (float) $rate));
 			}
 
 			$xml .= '</ram:ApplicableTradeTax>';
@@ -462,13 +486,13 @@ final class ArInvoiceCiiMapper {
 			return '';
 		}
 
-		$xml     = '<ram:SpecifiedTradeSettlementPaymentMeans>' . $this->element(name: 'ram:TypeCode', value: $typeCode);
+		$xml     = '<ram:SpecifiedTradeSettlementPaymentMeans>' . $this->xml->element(name: 'ram:TypeCode', value: $typeCode);
 		$account = trim((string) ($arInvoice['paymentAccountId'] ?? ''));
 		if ($account !== '') {
-			$xml  .= '<ram:PayeePartyCreditorFinancialAccount>' . $this->element(name: 'ram:IBANID', value: $account);
+			$xml  .= '<ram:PayeePartyCreditorFinancialAccount>' . $this->xml->element(name: 'ram:IBANID', value: $account);
 			$name  = trim((string) ($arInvoice['paymentAccountName'] ?? ''));
 			if ($name !== '') {
-				$xml .= $this->element(name: 'ram:AccountName', value: $name);
+				$xml .= $this->xml->element(name: 'ram:AccountName', value: $name);
 			}
 
 			$xml .= '</ram:PayeePartyCreditorFinancialAccount>';
@@ -519,7 +543,7 @@ final class ArInvoiceCiiMapper {
 
 		$xml = '<ram:SpecifiedTradePaymentTerms>';
 		if ($terms !== '') {
-			$xml .= $this->element(name: 'ram:Description', value: $terms);
+			$xml .= $this->xml->element(name: 'ram:Description', value: $terms);
 		}
 
 		if ($dueDate !== '') {
@@ -539,20 +563,10 @@ final class ArInvoiceCiiMapper {
 	 */
 	private function precedingInvoices(array $arInvoice): string {
 		$xml = '';
-		foreach ((array) ($arInvoice['precedingInvoiceReferences'] ?? []) as $reference) {
-			if (is_array($reference) === false) {
-				continue;
-			}
-
-			$number = trim((string) ($reference['reference'] ?? ''));
-			if ($number === '') {
-				continue;
-			}
-
-			$xml      .= '<ram:InvoiceReferencedDocument>' . $this->element(name: 'ram:IssuerAssignedID', value: $number);
-			$issueDate = trim((string) ($reference['issueDate'] ?? ''));
-			if ($issueDate !== '') {
-				$xml .= '<ram:FormattedIssueDateTime>' . $this->date(prefix: 'qdt', value: $issueDate) . '</ram:FormattedIssueDateTime>';
+		foreach ($this->references->forInvoice(arInvoice: $arInvoice) as $reference) {
+			$xml .= '<ram:InvoiceReferencedDocument>' . $this->xml->element(name: 'ram:IssuerAssignedID', value: $reference['number']);
+			if ($reference['issueDate'] !== '') {
+				$xml .= '<ram:FormattedIssueDateTime>' . $this->date(prefix: 'qdt', value: $reference['issueDate']) . '</ram:FormattedIssueDateTime>';
 			}
 
 			$xml .= '</ram:InvoiceReferencedDocument>';
@@ -572,67 +586,6 @@ final class ArInvoiceCiiMapper {
 	private function date(string $prefix, string $value): string {
 		$compact = str_replace('-', '', substr(trim($value), 0, 10));
 
-		return '<' . $prefix . ':DateTimeString format="102">' . $this->escape(value: $compact) . '</' . $prefix . ':DateTimeString>';
+		return '<' . $prefix . ':DateTimeString format="102">' . $this->xml->escape(value: $compact) . '</' . $prefix . ':DateTimeString>';
 	}//end date()
-
-	/**
-	 * Render a single text element with XML escaping.
-	 *
-	 * @param string $name  Qualified element name.
-	 * @param string $value Text content.
-	 *
-	 * @return string
-	 */
-	private function element(string $name, string $value): string {
-		return '<' . $name . '>' . $this->escape(value: $value) . '</' . $name . '>';
-	}//end element()
-
-	/**
-	 * Escape a value for an XML attribute.
-	 *
-	 * @param string $value Raw value.
-	 *
-	 * @return string
-	 */
-	private function attr(string $value): string {
-		return htmlspecialchars($value, ENT_QUOTES | ENT_XML1, 'UTF-8');
-	}//end attr()
-
-	/**
-	 * Escape a value for an XML text node.
-	 *
-	 * @param string $value Raw value.
-	 *
-	 * @return string
-	 */
-	private function escape(string $value): string {
-		return htmlspecialchars($value, ENT_NOQUOTES | ENT_XML1, 'UTF-8');
-	}//end escape()
-
-	/**
-	 * A money amount with two fraction digits.
-	 *
-	 * @param float $amount Amount in the invoice currency.
-	 *
-	 * @return string
-	 */
-	private function money(float $amount): string {
-		return number_format($amount, 2, '.', '');
-	}//end money()
-
-	/**
-	 * A decimal with up to four fraction digits, trailing zeros trimmed.
-	 *
-	 * @param float $value Numeric value.
-	 *
-	 * @return string
-	 */
-	private function number(float $value): string {
-		$formatted = rtrim(rtrim(number_format($value, 4, '.', ''), '0'), '.');
-		if ($formatted === '' || $formatted === '-') {
-			return '0';
-		}
-
-		return $formatted;
-	}//end number()
 }//end class
