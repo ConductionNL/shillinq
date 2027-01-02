@@ -236,7 +236,14 @@ final class FinancialDashboardGoldenTest extends TestCase {
 			$config,
 			new FinancialSeriesCalculator(),
 			$logger,
-			new LegacySeriesRender(...array_map(static fn (string $schema): array => self::rowsOf(self::records()[$schema] ?? []), ['Account', 'GLTransaction', 'GLLine']), unavailable: $noStore)
+			new LegacySeriesRender(
+				...array_map(static fn (string $schema): array => self::rowsOf(self::records()[$schema] ?? []), ['Account', 'GLTransaction', 'GLLine']),
+				unavailable: $noStore,
+				openItems: array_map(
+					static fn (string $schema): array => self::rowsOf(self::records()[$schema] ?? []),
+					['ARInvoice' => 'ARInvoice', 'APTransaction' => 'APTransaction', 'SupplierInvoice' => 'SupplierInvoice']
+				)
+			)
 		);
 
 	}//end service()

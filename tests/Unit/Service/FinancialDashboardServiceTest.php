@@ -156,10 +156,11 @@ final class FinancialDashboardServiceTest extends TestCase {
 	 *
 	 * @param object $objectService The ObjectService stub.
 	 * @param array<string,array<string,mixed>>|null $hourEntries What humaniq answers, null when it does not.
+	 * @param array<string,array<int,array<string,mixed>>> $openItems The open-items rows the point-in-time render reads, by schema.
 	 *
 	 * @return FinancialDashboardService
 	 */
-	private function buildService(object $objectService, ?array $hourEntries = self::HOUR_ENTRIES): FinancialDashboardService {
+	private function buildService(object $objectService, ?array $hourEntries = self::HOUR_ENTRIES, array $openItems = []): FinancialDashboardService {
 		$reader = $this->hoursReader($hourEntries);
 		$this->container->method('get')->willReturnCallback(
 			static function (string $id) use ($reader, $objectService): object {
@@ -176,7 +177,7 @@ final class FinancialDashboardServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			calculator: new FinancialSeriesCalculator(),
 			logger: $this->logger,
-			templateRender: new LegacySeriesRender(self::ACCOUNTS, self::TRANSACTIONS, self::LINES),
+			templateRender: new LegacySeriesRender(self::ACCOUNTS, self::TRANSACTIONS, self::LINES, openItems: $openItems),
 		);
 
 	}//end buildService()
@@ -411,7 +412,7 @@ final class FinancialDashboardServiceTest extends TestCase {
 	 */
 	public function testSummaryComputesCurrentAndPreviousPeriodWindows(): void {
 		$stub = $this->buildObjectServiceStub($this->fixtureRecords());
-		$service = $this->buildService($stub);
+		$service = $this->buildService($stub, openItems: $this->fixtureRecords());
 
 		$result = $service->summary('2026-03-01', '2026-04-30', new DateTimeImmutable('2026-04-15'));
 
@@ -440,28 +441,22 @@ final class FinancialDashboardServiceTest extends TestCase {
 	}//end testSummaryComputesCurrentAndPreviousPeriodWindows()
 
 	/**
-	 * summary() fetches the summary schemas exactly once each — the data
-	 * set is shared between the current window, the previous window and the
-	 * point-in-time metrics.
+	 * summary() reads no schema itself: the figures come from the engine
+	 * renders, and humaniq is asked for the hours once.
 	 *
 	 * @return void
 	 */
-	public function testSummaryFetchesEachSchemaExactlyOnce(): void {
+	public function testSummaryReadsNoSchemaItself(): void {
 		$stub = $this->buildObjectServiceStub($this->fixtureRecords());
 		$service = $this->buildService($stub);
 
 		$service->summary('2026-03-01', '2026-04-30', new DateTimeImmutable('2026-04-15'));
 
-		$schemas = array_column($stub->calls, 'schema');
-		sort($schemas);
-		$this->assertSame(
-			['APTransaction', 'ARInvoice', 'Account', 'GLLine', 'GLTransaction', 'SupplierInvoice'],
-			$schemas
-		);
+		$this->assertSame([], array_column($stub->calls, 'schema'));
 		// One hours read covering the previous and the current window.
 		$this->assertSame([['2026-01-01', '2026-04-30']], $this->hourReads);
 
-	}//end testSummaryFetchesEachSchemaExactlyOnce()
+	}//end testSummaryReadsNoSchemaItself()
 
 	/**
 	 * When OpenRegister is unavailable entirely, both endpoints degrade to

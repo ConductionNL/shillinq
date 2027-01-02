@@ -435,36 +435,6 @@
         },
         "events": [
             [
-                "find",
-                "Account",
-                []
-            ],
-            [
-                "find",
-                "GLTransaction",
-                []
-            ],
-            [
-                "find",
-                "GLLine",
-                []
-            ],
-            [
-                "find",
-                "ARInvoice",
-                []
-            ],
-            [
-                "find",
-                "APTransaction",
-                []
-            ],
-            [
-                "find",
-                "SupplierInvoice",
-                []
-            ],
-            [
                 "hours",
                 "2026-01-01",
                 "2026-04-30"
@@ -527,36 +497,6 @@
             "hoursSource": "humaniq"
         },
         "events": [
-            [
-                "find",
-                "Account",
-                []
-            ],
-            [
-                "find",
-                "GLTransaction",
-                []
-            ],
-            [
-                "find",
-                "GLLine",
-                []
-            ],
-            [
-                "find",
-                "ARInvoice",
-                []
-            ],
-            [
-                "find",
-                "APTransaction",
-                []
-            ],
-            [
-                "find",
-                "SupplierInvoice",
-                []
-            ],
             [
                 "hours",
                 "2024-05-01",
@@ -1023,48 +963,6 @@
         },
         "events": [
             [
-                "warning",
-                "FinancialDashboardService: ObjectService unavailable",
-                {
-                    "exception": "no OR"
-                }
-            ],
-            [
-                "warning",
-                "FinancialDashboardService: ObjectService unavailable",
-                {
-                    "exception": "no OR"
-                }
-            ],
-            [
-                "warning",
-                "FinancialDashboardService: ObjectService unavailable",
-                {
-                    "exception": "no OR"
-                }
-            ],
-            [
-                "warning",
-                "FinancialDashboardService: ObjectService unavailable",
-                {
-                    "exception": "no OR"
-                }
-            ],
-            [
-                "warning",
-                "FinancialDashboardService: ObjectService unavailable",
-                {
-                    "exception": "no OR"
-                }
-            ],
-            [
-                "warning",
-                "FinancialDashboardService: ObjectService unavailable",
-                {
-                    "exception": "no OR"
-                }
-            ],
-            [
                 "hours",
                 "2024-05-01",
                 "2026-04-30"
@@ -1079,6 +977,13 @@
             [
                 "error",
                 "The financial dashboard template could not be rendered",
+                {
+                    "exception": {}
+                }
+            ],
+            [
+                "error",
+                "The financial dashboard point-in-time templates could not be rendered",
                 {
                     "exception": {}
                 }

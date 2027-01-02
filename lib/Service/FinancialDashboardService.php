@@ -72,21 +72,6 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	private const INVOICED_STATES = ['issued', 'overdue', 'partially-paid', 'paid'];
 
 	/**
-	 * Schemas the KPI summary endpoint consumes (the series schemas plus the
-	 * open AR/AP sources).
-	 *
-	 * @var array<string,string>
-	 */
-	private const SUMMARY_SCHEMAS = [
-		'accounts' => 'Account',
-		'transactions' => 'GLTransaction',
-		'lines' => 'GLLine',
-		'arInvoices' => 'ARInvoice',
-		'apTransactions' => 'APTransaction',
-		'supplierInvoices' => 'SupplierInvoice',
-	];
-
-	/**
 	 * Schemas the dashboard widgets consume (reporting-custom-analysis REQ-RCA-001).
 	 *
 	 * @var array<string,string>
@@ -190,9 +175,9 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	 * billableHours + billablePct) are computed for the current window AND
 	 * for the window of the same length immediately before it. The
 	 * point-in-time metrics (openDebtors, openCreditors, cashPosition
-	 * all-time) do not vary by range — matching the client's
-	 * computeKpis/computeRangeKpis split — so they appear under `current`
-	 * only.
+	 * all-time) do not vary by range, so they appear under `current` only;
+	 * they come from the engine renders of the open-items templates and the
+	 * dashboard template's cashPosition section.
 	 *
 	 * @param string|null $from Optional ISO-8601 lower bound.
 	 * @param string|null $to Optional ISO-8601 upper bound.
@@ -207,12 +192,9 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		$now = ($now ?? new DateTimeImmutable());
 		$months = $this->resolveMonths(from: (string)$from, to: (string)$to, now: $now);
 		$previousMonths = $this->previousMonths(months: $months);
-		$data = $this->withSupplierInvoices(data: $this->fetchSchemas(schemas: self::SUMMARY_SCHEMAS));
 		$hourEntries = $this->hourEntries(months: array_merge($previousMonths, $months));
-		$data['hourEntries'] = ($hourEntries ?? []);
 		$current = $this->rangeKpis(hours: ($hourEntries ?? []), months: $months);
 		$previous = $this->rangeKpis(hours: ($hourEntries ?? []), months: $previousMonths);
-		$pointInTime = $this->calculator->computeKpis(data: $data, now: $now);
 		if ($hourEntries === null) {
 			$current = $this->withoutHours(kpis: $current);
 			$previous = $this->withoutHours(kpis: $previous);
@@ -221,7 +203,7 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		return [
 			'months' => $months,
 			'previousMonths' => $previousMonths,
-			'current' => ($this->rangeFigures(kpis: $current) + $this->pointInTimeFigures(kpis: $pointInTime)),
+			'current' => ($this->rangeFigures(kpis: $current) + $this->enginePointInTime(now: $now)),
 			'previousPeriod' => $this->rangeFigures(kpis: $previous),
 			'hoursSource' => $this->hoursSource(entries: $hourEntries),
 		];
@@ -401,20 +383,28 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 	}//end rangeFigures()
 
 	/**
-	 * The point-in-time KPIs, which do not vary by range.
+	 * The point-in-time figures from the engine renders; zeros and an error
+	 * log when OpenRegister, the engine or a template is not there, so the
+	 * dashboard degrades instead of failing.
 	 *
-	 * @param array<string,mixed> $kpis Point-in-time KPIs from the calculator.
+	 * @param DateTimeImmutable $now The day the figures are for.
 	 *
 	 * @return array<string,mixed> openDebtors, openCreditors, cashPosition.
 	 */
-	private function pointInTimeFigures(array $kpis): array {
+	private function enginePointInTime(DateTimeImmutable $now): array {
+		try {
+			return $this->templateRender->pointInTime(now: $now);
+		} catch (Throwable $exception) {
+			$this->logger->error('The financial dashboard point-in-time templates could not be rendered', ['exception' => $exception]);
+		}
+
 		return [
-			'openDebtors' => ['count' => $kpis['openArCount'], 'amount' => $kpis['openArAmount']],
-			'openCreditors' => ['count' => $kpis['openApCount'], 'amount' => $kpis['openApAmount']],
-			'cashPosition' => $kpis['cashPosition'],
+			'openDebtors' => ['count' => 0, 'amount' => 0.0],
+			'openCreditors' => ['count' => 0, 'amount' => 0.0],
+			'cashPosition' => 0.0,
 		];
 
-	}//end pointInTimeFigures()
+	}//end enginePointInTime()
 
 	/**
 	 * Month window for a from/to pair: the months spanned by the range when
@@ -640,22 +630,6 @@ class FinancialDashboardService implements FinancialDashboardServiceInterface {
 		return $this->calculator->cashPositionByAccount(data: $data, bankAccounts: $data['bankAccounts'], statements: $data['statements']);
 
 	}//end cashPosition()
-
-	/**
-	 * Add the approved, unpaid supplier invoices to the AP transactions the open creditors figure reads.
-	 *
-	 * @param array<string,array<int,array<string,mixed>>> $data The fetched bag.
-	 *
-	 * @return array<string,array<int,array<string,mixed>>> The bag with the open invoices under `apTransactions`.
-	 *
-	 * @spec openspec/changes/open-creditors-from-supplier-invoices/specs/financial-dashboard-graphs/spec.md
-	 */
-	private function withSupplierInvoices(array $data): array {
-		$payables = (new SupplierInvoicePayables())->rows(invoices: ($data['supplierInvoices'] ?? []));
-		$data['apTransactions'] = array_merge(($data['apTransactions'] ?? []), $payables);
-
-		return $data;
-	}//end withSupplierInvoices()
 
 	/**
 	 * Fetch every schema in the map and keep only the records of one

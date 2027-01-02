@@ -21,12 +21,15 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Support;
 
+use DateTimeImmutable;
 use OCA\Shillinq\Service\FinancialDashboardTemplateRender;
 use OCA\Shillinq\Service\FinancialSeriesCalculator;
+use OCA\Shillinq\Service\SupplierInvoicePayables;
 
 /**
- * Answers the monthly series from a fixture with the calculator the template
- * replaces; FinancialDashboardTemplateParityTest proves the two agree.
+ * Answers the monthly series and the point-in-time figures from a fixture with
+ * the calculator the templates replace; FinancialDashboardTemplateParityTest
+ * proves the two agree.
  */
 final class LegacySeriesRender extends FinancialDashboardTemplateRender {
 
@@ -37,14 +40,47 @@ final class LegacySeriesRender extends FinancialDashboardTemplateRender {
 	 * @param array<int,array<string,mixed>> $transactions The ledger transactions.
 	 * @param array<int,array<string,mixed>> $lines        The ledger lines.
 	 * @param bool                           $unavailable  Whether OpenRegister's engine is down, so the render throws.
+	 * @param array<string,array<int,array<string,mixed>>> $openItems The ARInvoice, APTransaction and SupplierInvoice rows, by schema.
 	 */
 	public function __construct(
 		private readonly array $accounts=[],
 		private readonly array $transactions=[],
 		private readonly array $lines=[],
 		private readonly bool $unavailable=false,
+		private readonly array $openItems=[],
 	) {
 	}//end __construct()
+
+	/**
+	 * The point-in-time figures, from the fixture with the calculator the templates replace.
+	 *
+	 * @param DateTimeImmutable $now The day the figures are for.
+	 *
+	 * @return array{openDebtors: array{count: int, amount: float}, openCreditors: array{count: int, amount: float}, cashPosition: float}
+	 */
+	public function pointInTime(DateTimeImmutable $now): array {
+		if ($this->unavailable === true) {
+			throw new \RuntimeException('OpenRegister is not available to render the financial dashboard');
+		}
+
+		$payables = (new SupplierInvoicePayables())->rows(invoices: ($this->openItems['SupplierInvoice'] ?? []));
+		$kpis = (new FinancialSeriesCalculator())->computeKpis(
+			data: [
+				'accounts' => $this->accounts,
+				'transactions' => $this->transactions,
+				'lines' => $this->lines,
+				'arInvoices' => ($this->openItems['ARInvoice'] ?? []),
+				'apTransactions' => array_merge(($this->openItems['APTransaction'] ?? []), $payables),
+			],
+			now: $now
+		);
+
+		return [
+			'openDebtors' => ['count' => $kpis['openArCount'], 'amount' => $kpis['openArAmount']],
+			'openCreditors' => ['count' => $kpis['openApCount'], 'amount' => $kpis['openApAmount']],
+			'cashPosition' => $kpis['cashPosition'],
+		];
+	}//end pointInTime()
 
 	/**
 	 * The monthly series for the given months.
