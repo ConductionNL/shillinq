@@ -71,11 +71,11 @@ final class CashFlowEngineRows {
 	 */
 	private function movementRows(EngineReportDocument $document, array $range): array {
 		$result = (float)$document->metric(key: 'result');
-		$rows   = [self::movementRow(label: CashFlowCalculator::RESULT_LABEL, amount: $result, scope: CashFlowCalculator::SCOPE_RESULT, range: $range)];
+		$rows   = [self::movementRow(label: CashFlowCalculator::RESULT_LABEL, amount: $result, scope: CashFlowLines::SCOPE_RESULT, range: $range)];
 
 		$depreciation = (float)$document->metric(key: 'depreciation');
 		if (abs($depreciation) >= 0.005) {
-			$scope  = CashFlowCalculator::SCOPE_DEPRECIATION;
+			$scope  = CashFlowLines::SCOPE_DEPRECIATION;
 			$rows[] = self::movementRow(label: CashFlowCalculator::DEPRECIATION_LABEL, amount: $depreciation, scope: $scope, range: $range);
 		}
 
@@ -106,7 +106,7 @@ final class CashFlowEngineRows {
 				'amount' => self::round(value: $group['value']),
 				'from' => $range['from'],
 				'to' => $range['to'],
-				'linesKey' => CashFlowCalculator::linesKey(scope: $group['key'], from: $range['from'], to: $range['to']),
+				'linesKey' => CashFlowLines::linesKey(scope: $group['key'], from: $range['from'], to: $range['to']),
 			];
 		}
 
@@ -130,7 +130,7 @@ final class CashFlowEngineRows {
 			'amount' => self::round(value: $amount),
 			'from' => $range['from'],
 			'to' => $range['to'],
-			'linesKey' => CashFlowCalculator::linesKey(scope: $scope, from: $range['from'], to: $range['to']),
+			'linesKey' => CashFlowLines::linesKey(scope: $scope, from: $range['from'], to: $range['to']),
 		];
 	}//end movementRow()
 

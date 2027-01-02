@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\FinancialStatementController;
 use OCA\Shillinq\Reporting\CashFlowCalculator;
 use OCA\Shillinq\Reporting\CashFlowEngineStatement;
+use OCA\Shillinq\Reporting\CashFlowLines;
 use OCA\Shillinq\Reporting\ProfitLossComparison;
 use OCA\Shillinq\Reporting\StatementCalculator;
 use OCA\Shillinq\Service\AdministrationContextService;
@@ -57,12 +58,12 @@ class FinancialStatementControllerTest extends TestCase {
 	 * @param string|null              $userId     The caller.
 	 * @param StatementCalculator|null $calculator The calculator; the seed's when null.
 	 * @param LoggerInterface|null     $logger     The logger.
-	 * @param CashFlowCalculator|null  $cashFlow   The cash flow calculator; one over the seed when null.
+	 * @param CashFlowLines|null       $cashFlow   The cash flow lines; one over the seed when null.
 	 * @param CashFlowEngineStatement|null $statement The engine statement; the seed's calculator answers when null.
 	 *
 	 * @return FinancialStatementController
 	 */
-	private function controller(array $params, ?string $userId = 'director', ?StatementCalculator $calculator = null, ?LoggerInterface $logger = null, ?CashFlowCalculator $cashFlow = null, ?CashFlowEngineStatement $statement = null): FinancialStatementController {
+	private function controller(array $params, ?string $userId = 'director', ?StatementCalculator $calculator = null, ?LoggerInterface $logger = null, ?CashFlowLines $cashFlow = null, ?CashFlowEngineStatement $statement = null): FinancialStatementController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
@@ -78,8 +79,8 @@ class FinancialStatementControllerTest extends TestCase {
 			$context,
 			$calculator,
 			new ProfitLossComparison($calculator),
-			($cashFlow ??= $this->cashFlow($calculator)),
-			($statement ?? $this->engineStatement($cashFlow)),
+			($cashFlow ?? $this->cashFlowLines($calculator)),
+			($statement ?? $this->engineStatement($this->cashFlow($calculator))),
 			($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}
@@ -98,6 +99,20 @@ class FinancialStatementControllerTest extends TestCase {
 		);
 
 		return $statement;
+	}
+
+	/**
+	 * The cash flow lines over a statement calculator and the seed's register.
+	 *
+	 * @param StatementCalculator $calculator The statement calculator.
+	 *
+	 * @return CashFlowLines
+	 */
+	private function cashFlowLines(StatementCalculator $calculator): CashFlowLines {
+		$location = $this->getMockBuilder(RegisterLocation::class)->disableOriginalConstructor()->getMock();
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+
+		return new CashFlowLines($calculator, new InMemoryObjectServiceStub(VanDijkLedger::rows()), $location);
 	}
 
 	/**
@@ -227,7 +242,7 @@ class FinancialStatementControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCashFlowLinesRefusals(): void {
-		$untouched = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$untouched = $this->getMockBuilder(CashFlowLines::class)->disableOriginalConstructor()->getMock();
 		$untouched->expects(self::never())->method('lines');
 		$calculator = $this->createMock(StatementCalculator::class);
 		$key = 'result~2026-01-01~2026-09-30';
@@ -335,7 +350,7 @@ class FinancialStatementControllerTest extends TestCase {
 		$context->expects(self::never())->method('canAccess');
 		$calculator = $this->createMock(StatementCalculator::class);
 
-		$response = (new FinancialStatementController($request, $context, $calculator, new ProfitLossComparison($calculator), $this->cashFlow($calculator), $this->createMock(CashFlowEngineStatement::class), $this->createMock(LoggerInterface::class)))->balanceSheet();
+		$response = (new FinancialStatementController($request, $context, $calculator, new ProfitLossComparison($calculator), $this->cashFlowLines($calculator), $this->createMock(CashFlowEngineStatement::class), $this->createMock(LoggerInterface::class)))->balanceSheet();
 
 		self::assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'No administration selected']], [$response->getStatus(), $response->getData()]);
 	}

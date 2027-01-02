@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Reporting;
 
-use OCA\Shillinq\Reporting\CashFlowCalculator;
+use OCA\Shillinq\Reporting\CashFlowLines;
 use OCA\Shillinq\Reporting\CashFlowEngineRows;
 use OCA\Shillinq\Reporting\EngineReportDocument;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(CashFlowEngineRows::class)]
 #[UsesClass(EngineReportDocument::class)]
-#[UsesClass(CashFlowCalculator::class)]
+#[UsesClass(CashFlowLines::class)]
 final class CashFlowEngineRowsTest extends TestCase {
 
 	private const RANGE = ['from' => '2026-01-01', 'to' => '2026-09-30'];

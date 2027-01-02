@@ -109,21 +109,14 @@ class CashFlowCalculator {
 	 *
 	 * @var string
 	 */
-	public const SCOPE_RESULT = 'result';
+	public const SCOPE_RESULT = CashFlowLines::SCOPE_RESULT;
 
 	/**
 	 * The lines key scope of the depreciation row: the credits on accumulated depreciation accounts.
 	 *
 	 * @var string
 	 */
-	public const SCOPE_DEPRECIATION = 'depreciation';
-
-	/**
-	 * A lines key: scope, first and last date, joined by a tilde.
-	 *
-	 * @var string
-	 */
-	private const LINES_KEY = '/^([A-Za-z0-9._-]{1,64})~(\d{4}-\d{2}-\d{2})~(\d{4}-\d{2}-\d{2})$/';
+	public const SCOPE_DEPRECIATION = CashFlowLines::SCOPE_DEPRECIATION;
 
 	/**
 	 * Constructor.
@@ -525,11 +518,6 @@ class CashFlowCalculator {
 	/**
 	 * The posted ledger lines behind one cash flow figure, from its lines key.
 	 *
-	 * The lines add up to the figure: an account row lists that account's
-	 * lines (without the depreciation credits on an accumulated depreciation
-	 * account, which the depreciation row carries), the result row every
-	 * profit and loss line, the depreciation row those credits.
-	 *
 	 * @param string $administrationId The administration, already checked for access.
 	 * @param string $key              A row's `linesKey`: scope~from~to.
 	 *
@@ -538,87 +526,10 @@ class CashFlowCalculator {
 	 * @throws StatementRefusedException When the key is malformed or its range is.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-3.1
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) StatementPeriods is pure period arithmetic; it holds no state.
 	 */
 	public function lines(string $administrationId, string $key): array {
-		if (preg_match(self::LINES_KEY, $key, $match) !== 1) {
-			throw new StatementRefusedException(slug: 'statement-key-malformed', message: 'key must be scope~from~to.');
-		}
-
-		[, $scope, $from, $to] = $match;
-		StatementPeriods::assertRange(from: $from, to: $to);
-
-		$lines = $this->linesOfScope(administrationId: $administrationId, scope: $scope, period: ['from' => $from, 'to' => $to]);
-
-		return [
-			'administrationId' => $administrationId,
-			'scope' => $scope,
-			'from' => $from,
-			'to' => $to,
-			'lines' => $lines,
-			'total' => self::round(value: array_sum(array_column($lines, 'amount'))),
-		];
+		return (new CashFlowLines($this->statements, $this->objectService, $this->registerLocation))->lines(administrationId: $administrationId, key: $key);
 	}//end lines()
-
-	/**
-	 * The posted ledger lines of one scope: every profit and loss line for the
-	 * result, the depreciation credits for depreciation, else the account's
-	 * lines without the depreciation credits on an accumulated depreciation account.
-	 *
-	 * @param string                          $administrationId The administration.
-	 * @param string                          $scope            An account number, or the result or depreciation scope.
-	 * @param array{from: string, to: string} $period           The range.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function linesOfScope(string $administrationId, string $scope, array $period): array {
-		if ($scope === self::SCOPE_RESULT) {
-			return $this->statements->linesBetween(administrationId: $administrationId, accounts: [], class: 'pnl', period: $period)['lines'];
-		}
-
-		$depreciationAccounts = $this->depreciationAccounts(administrationId: $administrationId);
-		if ($scope === self::SCOPE_DEPRECIATION) {
-			return $this->depreciationLines(administrationId: $administrationId, accounts: $depreciationAccounts, period: $period);
-		}
-
-		$found = $this->statements->linesBetween(
-			administrationId: $administrationId,
-			accounts: [$scope],
-			class: 'balance',
-			period: $period
-		);
-		$lines = $found['lines'];
-		if (isset($depreciationAccounts[$scope]) === true) {
-			$lines = array_values(array_filter($lines, static fn (array $line): bool => $line['amount'] < 0.0));
-		}
-
-		return $lines;
-	}//end linesOfScope()
-
-	/**
-	 * The depreciation credits posted on the accumulated depreciation accounts.
-	 *
-	 * @param string                          $administrationId The administration.
-	 * @param array<string, true>             $accounts         The accumulated depreciation accounts, by number.
-	 * @param array{from: string, to: string} $period           The range.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function depreciationLines(string $administrationId, array $accounts, array $period): array {
-		if ($accounts === []) {
-			return [];
-		}
-
-		$found = $this->statements->linesBetween(
-			administrationId: $administrationId,
-			accounts: array_keys($accounts),
-			class: 'balance',
-			period: $period
-		);
-
-		return array_values(array_filter($found['lines'], static fn (array $line): bool => $line['amount'] > 0.0));
-	}//end depreciationLines()
 
 	/**
 	 * A row's lines key.
@@ -632,7 +543,7 @@ class CashFlowCalculator {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-3.1
 	 */
 	public static function linesKey(string $scope, string $from, string $to): string {
-		return $scope.'~'.$from.'~'.$to;
+		return CashFlowLines::linesKey(scope: $scope, from: $from, to: $to);
 	}//end linesKey()
 
 	/**

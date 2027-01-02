@@ -29,7 +29,7 @@ namespace OCA\Shillinq\Controller;
 use Closure;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Exception\StatementRefusedException;
-use OCA\Shillinq\Reporting\CashFlowCalculator;
+use OCA\Shillinq\Reporting\CashFlowLines;
 use OCA\Shillinq\Reporting\CashFlowEngineStatement;
 use OCA\Shillinq\Reporting\ProfitLossComparison;
 use OCA\Shillinq\Reporting\StatementCalculator;
@@ -64,7 +64,7 @@ class FinancialStatementController extends Controller {
 	 * @param AdministrationContextService $context    Who may read which administration.
 	 * @param StatementCalculator          $calculator The statement figures.
 	 * @param ProfitLossComparison         $comparison The compared profit and loss.
-	 * @param CashFlowCalculator           $cashFlow   The cash flow drill-down, until it moves to the engine.
+	 * @param CashFlowLines                $cashFlow   The ledger lines behind a cash flow figure.
 	 * @param CashFlowEngineStatement      $cashFlowStatement The cash flow statement, from the report engine.
 	 * @param LoggerInterface              $logger     PSR logger.
 	 */
@@ -73,7 +73,7 @@ class FinancialStatementController extends Controller {
 		private readonly AdministrationContextService $context,
 		private readonly StatementCalculator $calculator,
 		private readonly ProfitLossComparison $comparison,
-		private readonly CashFlowCalculator $cashFlow,
+		private readonly CashFlowLines $cashFlow,
 		private readonly CashFlowEngineStatement $cashFlowStatement,
 		private readonly LoggerInterface $logger,
 	) {
