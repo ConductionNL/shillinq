@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\Shillinq\Service\FinancialDashboardTemplateFigures;
@@ -44,6 +45,13 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 	 * @var list<string>
 	 */
 	private array $periods = [];
+
+	/**
+	 * The parameter values the engine was asked to bind, in order.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $bound = [];
 
 	/**
 	 * A render service over the given stored templates, with an engine answering per month.
@@ -113,6 +121,17 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 					],
 				];
 				$open = ['financial-open-receivables' => [3, 1845], 'financial-open-payables' => [1, 484], 'financial-open-supplier-invoices' => [2, 12110]];
+				if ($template['slug'] === 'financial-widget-receivables') {
+					$render = [
+						'sections' => [
+							['key' => 'openAmount', 'groups' => [['key' => 'issued', 'value' => 500], ['key' => 'overdue', 'value' => 250.25]]],
+							['key' => 'openCount', 'groups' => [['key' => 'issued', 'value' => 4], ['key' => 'overdue', 'value' => 1]]],
+							['key' => 'overdueAmount', 'groups' => [['key' => 'issued', 'value' => 100], ['key' => 'overdue', 'value' => 250.25]]],
+							['key' => 'overdueCount', 'groups' => [['key' => 'issued', 'value' => 1], ['key' => 'overdue', 'value' => 1]]],
+						],
+					];
+				}
+
 				if (isset($open[$template['slug']]) === true) {
 					[$count, $amount] = $open[$template['slug']];
 					$render = [
@@ -128,7 +147,21 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 		);
 
 		$container = $this->createStub(ContainerInterface::class);
-		$container->method('get')->willReturnMap([[ReportTemplateGenerator::class, $generator], ['OCA\OpenRegister\Service\ObjectService', $objects]]);
+		$parameters = $this->createStub(ReportParameters::class);
+		$parameters->method('bind')->willReturnCallback(
+			function (array $template, array $values): array {
+				$this->bound[] = $values;
+				return $template;
+			}
+		);
+
+		$container->method('get')->willReturnMap(
+			[
+				[ReportTemplateGenerator::class, $generator],
+				[ReportParameters::class, $parameters],
+				['OCA\OpenRegister\Service\ObjectService', $objects],
+			]
+		);
 
 		return new FinancialDashboardTemplateRender($container, new FinancialDashboardTemplateFigures());
 	}//end render()
@@ -203,4 +236,29 @@ final class FinancialDashboardTemplateRenderTest extends TestCase {
 
 		$this->render([['slug' => 'financial-dashboard'], ['slug' => 'financial-open-receivables']])->pointInTime(new DateTimeImmutable('2026-04-17'));
 	}//end testAMissingOpenItemsTemplateIsNamed()
+
+	/**
+	 * The widget receivables bind the administration and read the open and overdue groups over the current month.
+	 *
+	 * @return void
+	 */
+	public function testWidgetReceivablesBindTheAdministration(): void {
+		$figures = $this->render([['slug' => 'financial-widget-receivables']])->widgetReceivables('adm-1', new DateTimeImmutable('2026-02-10'));
+
+		self::assertSame([['administrationId' => 'adm-1']], $this->bound);
+		self::assertSame(['2026-02-01..2026-02-28'], $this->periods);
+		self::assertSame(['count' => 5, 'amount' => 750.25, 'overdueCount' => 2, 'overdueAmount' => 350.25], $figures);
+	}//end testWidgetReceivablesBindTheAdministration()
+
+	/**
+	 * A missing widget template is named, so the import can be repaired.
+	 *
+	 * @return void
+	 */
+	public function testAMissingWidgetTemplateIsNamed(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('financial-widget-receivables is not installed');
+
+		$this->render([['slug' => 'financial-dashboard']])->widgetReceivables('adm-1', new DateTimeImmutable('2026-02-10'));
+	}//end testAMissingWidgetTemplateIsNamed()
 }//end class

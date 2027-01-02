@@ -26,6 +26,7 @@ namespace OCA\Shillinq\Service;
 
 use DateTimeImmutable;
 use JsonSerializable;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use Psr\Container\ContainerInterface;
@@ -69,6 +70,13 @@ class FinancialDashboardTemplateRender {
 	 * @var string
 	 */
 	public const SUPPLIER_INVOICES = 'financial-open-supplier-invoices';
+
+	/**
+	 * The slug of the per-administration receivables template of the dashboard widgets.
+	 *
+	 * @var string
+	 */
+	public const WIDGET_RECEIVABLES = 'financial-widget-receivables';
 
 	/**
 	 * OpenRegister's register and schema of report templates.
@@ -158,6 +166,48 @@ class FinancialDashboardTemplateRender {
 			invoices: $this->rendered(template: $this->installed(slug: self::SUPPLIER_INVOICES), period: $period),
 		);
 	}//end pointInTime()
+
+	/**
+	 * One administration's open and overdue receivables, rendered over the
+	 * current month; overdue is judged against the render date.
+	 *
+	 * @param string            $administrationId The administration.
+	 * @param DateTimeImmutable $now              The reference date.
+	 *
+	 * @return array{count: int, amount: float, overdueCount: int, overdueAmount: float}
+	 *
+	 * @throws RuntimeException When OpenRegister, the engine or the template is not installed.
+	 *
+	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function widgetReceivables(string $administrationId, DateTimeImmutable $now): array {
+		$period   = new ReportPeriod(from: $now->format('Y-m-01'), to: $now->format('Y-m-t'));
+		$template = $this->bound(
+			template: $this->installed(slug: self::WIDGET_RECEIVABLES),
+			values: ['administrationId' => $administrationId]
+		);
+
+		return $this->figures->receivables(render: $this->rendered(template: $template, period: $period));
+	}//end widgetReceivables()
+
+	/**
+	 * A template with its parameter values bound into its filters by the engine.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $values   The values by parameter name.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the engine's parameter binding is not available.
+	 */
+	private function bound(array $template, array $values): array {
+		$parameters = $this->container->get(ReportParameters::class);
+		if (($parameters instanceof ReportParameters) === false) {
+			throw new RuntimeException('OpenRegister\'s report parameters are not available');
+		}
+
+		return $parameters->bind(template: $template, values: $values);
+	}//end bound()
 
 	/**
 	 * Every month the range touches, as keys.
