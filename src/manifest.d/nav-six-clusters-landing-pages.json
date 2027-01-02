@@ -17,13 +17,151 @@
 		{
 			"id": "BookkeepingOverview",
 			"route": "/bookkeeping/overview",
-			"type": "custom",
+			"type": "links",
 			"title": "Bookkeeping",
-			"component": "BookkeepingOverview",
-			"_note": "ADR-097 Decision-4 cluster landing page — a static category-grouped card grid over the cluster's own children (design.md §3), same type:\"custom\" mechanism ReportingComplianceOverview already uses in production. Grouping into 'Bookkeeping' comes from the menu, not from the page.",
+			"_note": "ADR-097 Decision-4 cluster landing page, now manifest config: a links page whose sections group the cluster's children as link cards (declarative-pages-g12-bookkeeping-overview). The other four cluster landing pages stay type:\"custom\" over ClusterOverview until their own stories convert them.",
 			"config": {
-				"register": "shillinq",
-				"icon": "NotebookOutline"
+				"description": "Ledger, journals, dimensions, fiscal years, dual GAAP & IFRS, consolidation, projects and payroll.",
+				"sections": [
+					{
+						"id": "ledger",
+						"title": "Ledger & Journals",
+						"cards": [
+							{
+								"id": "GeneralLedger",
+								"label": "General Ledger",
+								"route": "GeneralLedger"
+							},
+							{
+								"id": "ChartOfAccounts",
+								"label": "Chart of Accounts",
+								"route": "ChartOfAccounts"
+							},
+							{
+								"id": "Journals",
+								"label": "Manual Journals",
+								"route": "Journals"
+							},
+							{
+								"id": "Aansluitingen",
+								"label": "Tie-outs",
+								"route": "Aansluitingen"
+							},
+							{
+								"id": "AansluitingResultaten",
+								"label": "Tie-out results",
+								"route": "AansluitingResultaten"
+							}
+						]
+					},
+					{
+						"id": "dimensions",
+						"title": "Dimensions & Projects",
+						"cards": [
+							{
+								"id": "AnalyticalDimensions",
+								"label": "Analytical dimensions",
+								"route": "AnalyticalDimensions"
+							},
+							{
+								"id": "CostCenters",
+								"label": "Cost centers",
+								"route": "AnalyticalDimensions",
+								"query": {
+									"dimensionType": "cost-center"
+								}
+							},
+							{
+								"id": "Projects",
+								"label": "Projects",
+								"route": "Projects"
+							},
+							{
+								"id": "Utilisatie",
+								"label": "Utilisation",
+								"route": "Utilisatie"
+							}
+						]
+					},
+					{
+						"id": "framework",
+						"title": "Dual GAAP, IFRS & Fiscal Years",
+						"cards": [
+							{
+								"id": "AccountingStandardsPolicy",
+								"label": "Standards policy",
+								"route": "AccountingStandardsPolicy"
+							},
+							{
+								"id": "AccountingFrameworks",
+								"label": "Framework Configuration",
+								"route": "AccountingFrameworks"
+							},
+							{
+								"id": "LeaseRegister",
+								"label": "Lease Register (IFRS 16)",
+								"route": "LeaseRegister"
+							},
+							{
+								"id": "RevenueContracts",
+								"label": "Revenue Contracts (IFRS 15)",
+								"route": "RevenueContracts"
+							},
+							{
+								"id": "YearEndCloseChecklist",
+								"label": "Year-end close checklist",
+								"route": "YearEndCloseChecklist"
+							}
+						]
+					},
+					{
+						"id": "consolidation",
+						"title": "Consolidation",
+						"cards": [
+							{
+								"id": "ConsolidationGroups",
+								"label": "Consolidation Groups",
+								"route": "ConsolidationGroups"
+							},
+							{
+								"id": "ConsolidationPeriods",
+								"label": "Consolidation Periods",
+								"route": "ConsolidationPeriods"
+							},
+							{
+								"id": "ConsolidatedReports",
+								"label": "Consolidated Reports",
+								"route": "ConsolidatedReports"
+							}
+						]
+					},
+					{
+						"id": "payroll",
+						"title": "Payroll",
+						"cards": [
+							{
+								"id": "Werkgevers",
+								"label": "Employers",
+								"route": "Werkgevers"
+							},
+							{
+								"id": "Werknemers",
+								"label": "Employees",
+								"route": "Werknemers"
+							},
+							{
+								"id": "Loonstroken",
+								"label": "Payslips",
+								"route": "Loonstroken"
+							},
+							{
+								"id": "Loonjournaalposten",
+								"label": "Payroll journal entries",
+								"route": "Loonjournaalposten"
+							}
+						]
+					}
+				]
 			}
 		},
 		{

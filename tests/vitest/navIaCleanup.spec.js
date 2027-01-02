@@ -29,7 +29,7 @@ for (const file of fs.readdirSync(fragmentDir).filter((f) => f.endsWith('.json')
 const flattenMenu = (items) => items.flatMap((item) => [item, ...flattenMenu(item.children ?? [])])
 const menu = flattenMenu(base.menu)
 const pagesWithId = (id) => pages.filter((p) => p.id === id)
-const landing = fs.readFileSync(path.join(root, 'src/components/bookkeeping/BookkeepingOverview.vue'), 'utf8')
+const landingCards = pages.find((p) => p.id === 'BookkeepingOverview').config.sections.flatMap((s) => s.cards)
 
 describe('shillinq-nav-ia-cleanup', () => {
 	it('labels the JournalEntry entry Manual Journals, beside General Ledger', () => {
@@ -65,7 +65,7 @@ describe('shillinq-nav-ia-cleanup', () => {
 		expect(projects).toHaveLength(1)
 		const sameSchema = pages.filter((p) => p.type === 'index' && p.config?.schema === projects[0].config.schema)
 		expect(sameSchema.map((p) => p.id)).toEqual(['Projects'])
-		expect(landing).toContain("id: 'Projects'")
+		expect(landingCards.map((c) => c.id)).toContain('Projects')
 	})
 
 	/**
@@ -73,7 +73,7 @@ describe('shillinq-nav-ia-cleanup', () => {
 	 */
 	it('keeps Utilisatie as its own page and leaves CostProjects retired', () => {
 		expect(pagesWithId('Utilisatie')).toHaveLength(1)
-		expect(landing).toContain("route: 'Utilisatie'")
+		expect(landingCards.map((c) => c.route)).toContain('Utilisatie')
 		expect(pagesWithId('CostProjects')).toHaveLength(0)
 		expect(menu.filter((m) => m.id === 'CostProjects')).toHaveLength(0)
 	})

@@ -5259,7 +5259,7 @@
 					"_fragment": "nav-six-clusters-landing-pages",
 					"id": "BookkeepingOverview",
 					"route": "/bookkeeping/overview",
-					"type": "custom",
+					"type": "links",
 					"title": "Bookkeeping"
 				},
 				{

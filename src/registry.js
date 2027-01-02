@@ -207,10 +207,6 @@ const BookingWidgetKeys = lazyComponent(
 	() => import('./views/BookingWidgetKeys.vue'),
 	'BookingWidgetKeys',
 )
-const BookkeepingOverview = lazyComponent(
-	() => import('./components/bookkeeping/BookkeepingOverview.vue'),
-	'BookkeepingOverview',
-)
 const BudgetBBVMappingDetail = lazyComponent(
 	() => import('./components/BudgetBBVMapping/BudgetBBVMappingDetail.vue'),
 	'BudgetBBVMappingDetail',
@@ -801,7 +797,6 @@ export default {
 	},
 
 	// nav-six-clusters: the 5 new cluster landing pages (design.md §3).
-	BookkeepingOverview: { kind: 'page', component: BookkeepingOverview },
 	CustomRecordTypes: { kind: 'page', component: CustomRecordTypes },
 	SalesOverview: { kind: 'page', component: SalesOverview },
 	PurchasingOverview: { kind: 'page', component: PurchasingOverview },
