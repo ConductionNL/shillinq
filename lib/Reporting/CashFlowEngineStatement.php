@@ -32,7 +32,7 @@ use Psr\Container\ContainerInterface;
  *
  * @spec openspec/changes/cash-flow-statement-template/specs/bookkeeping-financial-statements/spec.md#requirement-the-cash-flow-statement-is-a-report-template-on-the-engine-req-rcf-005
  */
-final class CashFlowEngineStatement {
+class CashFlowEngineStatement {
 
 	/**
 	 * The template the statement is rendered from.

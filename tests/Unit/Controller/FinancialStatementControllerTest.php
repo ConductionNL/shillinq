@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\FinancialStatementController;
 use OCA\Shillinq\Reporting\CashFlowCalculator;
+use OCA\Shillinq\Reporting\CashFlowEngineStatement;
 use OCA\Shillinq\Reporting\ProfitLossComparison;
 use OCA\Shillinq\Reporting\StatementCalculator;
 use OCA\Shillinq\Service\AdministrationContextService;
@@ -57,10 +58,11 @@ class FinancialStatementControllerTest extends TestCase {
 	 * @param StatementCalculator|null $calculator The calculator; the seed's when null.
 	 * @param LoggerInterface|null     $logger     The logger.
 	 * @param CashFlowCalculator|null  $cashFlow   The cash flow calculator; one over the seed when null.
+	 * @param CashFlowEngineStatement|null $statement The engine statement; the seed's calculator answers when null.
 	 *
 	 * @return FinancialStatementController
 	 */
-	private function controller(array $params, ?string $userId = 'director', ?StatementCalculator $calculator = null, ?LoggerInterface $logger = null, ?CashFlowCalculator $cashFlow = null): FinancialStatementController {
+	private function controller(array $params, ?string $userId = 'director', ?StatementCalculator $calculator = null, ?LoggerInterface $logger = null, ?CashFlowCalculator $cashFlow = null, ?CashFlowEngineStatement $statement = null): FinancialStatementController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
@@ -76,9 +78,26 @@ class FinancialStatementControllerTest extends TestCase {
 			$context,
 			$calculator,
 			new ProfitLossComparison($calculator),
-			($cashFlow ?? $this->cashFlow($calculator)),
+			($cashFlow ??= $this->cashFlow($calculator)),
+			($statement ?? $this->engineStatement($cashFlow)),
 			($logger ?? $this->createMock(LoggerInterface::class))
 		);
+	}
+
+	/**
+	 * An engine statement that answers what the calculator answers: the engine template is proved equal to it by the parity tests.
+	 *
+	 * @param CashFlowCalculator $cashFlow The calculator over the seed.
+	 *
+	 * @return CashFlowEngineStatement
+	 */
+	private function engineStatement(CashFlowCalculator $cashFlow): CashFlowEngineStatement {
+		$statement = $this->getMockBuilder(CashFlowEngineStatement::class)->disableOriginalConstructor()->getMock();
+		$statement->method('between')->willReturnCallback(
+			static fn (string $administrationId, string $from, string $to): array => $cashFlow->between(administrationId: $administrationId, from: $from, to: $to)
+		);
+
+		return $statement;
 	}
 
 	/**
@@ -120,20 +139,20 @@ class FinancialStatementControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCashFlowRefusals(): void {
-		$untouched = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$untouched = $this->getMockBuilder(CashFlowEngineStatement::class)->disableOriginalConstructor()->getMock();
 		$untouched->expects(self::never())->method('between');
 		$calculator = $this->createMock(StatementCalculator::class);
 
-		$anonymous = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30'], null, $calculator, null, $untouched)->cashFlow();
+		$anonymous = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30'], null, $calculator, null, null, $untouched)->cashFlow();
 		self::assertSame([Http::STATUS_UNAUTHORIZED, ['error' => 'Not authenticated']], [$anonymous->getStatus(), $anonymous->getData()]);
 
-		$foreign = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30', 'administrationId' => 'adm-other'], 'director', $calculator, null, $untouched)->cashFlow();
+		$foreign = $this->controller(['from' => '2026-01-01', 'to' => '2026-09-30', 'administrationId' => 'adm-other'], 'director', $calculator, null, null, $untouched)->cashFlow();
 		self::assertSame([Http::STATUS_NOT_FOUND, ['error' => 'Not found']], [$foreign->getStatus(), $foreign->getData()]);
 
-		$reversed = $this->controller(['from' => '2026-09-30', 'to' => '2026-01-01'], 'director', $calculator, null, $untouched)->cashFlow();
+		$reversed = $this->controller(['from' => '2026-09-30', 'to' => '2026-01-01'], 'director', $calculator, null, null, $untouched)->cashFlow();
 		self::assertSame([Http::STATUS_BAD_REQUEST, ['message' => 'to must not be before from.', 'error' => 'statement-range-reversed']], [$reversed->getStatus(), $reversed->getData()]);
 
-		$noDate = $this->controller(['to' => '2026-09-30'], 'director', $calculator, null, $untouched)->cashFlow();
+		$noDate = $this->controller(['to' => '2026-09-30'], 'director', $calculator, null, null, $untouched)->cashFlow();
 		self::assertSame(Http::STATUS_BAD_REQUEST, $noDate->getStatus());
 	}
 
@@ -316,7 +335,7 @@ class FinancialStatementControllerTest extends TestCase {
 		$context->expects(self::never())->method('canAccess');
 		$calculator = $this->createMock(StatementCalculator::class);
 
-		$response = (new FinancialStatementController($request, $context, $calculator, new ProfitLossComparison($calculator), $this->cashFlow($calculator), $this->createMock(LoggerInterface::class)))->balanceSheet();
+		$response = (new FinancialStatementController($request, $context, $calculator, new ProfitLossComparison($calculator), $this->cashFlow($calculator), $this->createMock(CashFlowEngineStatement::class), $this->createMock(LoggerInterface::class)))->balanceSheet();
 
 		self::assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'No administration selected']], [$response->getStatus(), $response->getData()]);
 	}

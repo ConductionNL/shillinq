@@ -30,6 +30,7 @@ use Closure;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Exception\StatementRefusedException;
 use OCA\Shillinq\Reporting\CashFlowCalculator;
+use OCA\Shillinq\Reporting\CashFlowEngineStatement;
 use OCA\Shillinq\Reporting\ProfitLossComparison;
 use OCA\Shillinq\Reporting\StatementCalculator;
 use OCA\Shillinq\Reporting\StatementPeriods;
@@ -63,7 +64,8 @@ class FinancialStatementController extends Controller {
 	 * @param AdministrationContextService $context    Who may read which administration.
 	 * @param StatementCalculator          $calculator The statement figures.
 	 * @param ProfitLossComparison         $comparison The compared profit and loss.
-	 * @param CashFlowCalculator           $cashFlow   The cash flow statement.
+	 * @param CashFlowCalculator           $cashFlow   The cash flow drill-down, until it moves to the engine.
+	 * @param CashFlowEngineStatement      $cashFlowStatement The cash flow statement, from the report engine.
 	 * @param LoggerInterface              $logger     PSR logger.
 	 */
 	public function __construct(
@@ -72,6 +74,7 @@ class FinancialStatementController extends Controller {
 		private readonly StatementCalculator $calculator,
 		private readonly ProfitLossComparison $comparison,
 		private readonly CashFlowCalculator $cashFlow,
+		private readonly CashFlowEngineStatement $cashFlowStatement,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -143,7 +146,7 @@ class FinancialStatementController extends Controller {
 				$to = StatementPeriods::day(value: (string)$this->request->getParam('to', ''));
 				StatementPeriods::assertRange(from: $from, to: $to);
 
-				return $this->cashFlow->between(administrationId: $administrationId, from: $from, to: $to);
+				return $this->cashFlowStatement->between(administrationId: $administrationId, from: $from, to: $to);
 			}
 		);
 	}//end cashFlow()
