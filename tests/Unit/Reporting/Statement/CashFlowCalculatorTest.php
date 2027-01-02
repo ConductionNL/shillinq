@@ -485,9 +485,61 @@ class CashFlowCalculatorTest extends TestCase {
 	 * @spec openspec/changes/cash-flow-statement-template/proposal.md
 	 */
 	public function testTheEngineTemplateGivesTheSameFigures(): void {
+		$this->assertTemplateParity($this->seed());
+
+	}//end testTheEngineTemplateGivesTheSameFigures()
+
+	/**
+	 * Parity with a year-closing entry in the period: the template leaves it out, as the calculator does.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/cash-flow-statement-template/proposal.md
+	 */
+	public function testTheEngineTemplateLeavesAClosingEntryOut(): void {
 		$base = $this->seed();
-		$rows = $base + ['GLTransaction' => $this->transactions, 'GLLine' => $this->lines];
+		$this->post(
+			'tx-close',
+			'2026-09-30',
+			[['8000', 'debit', 100000.0], ['4000', 'credit', 46000.0], ['4800', 'credit', 6000.0], ['0500', 'credit', 48000.0]],
+			'closing'
+		);
+
+		$this->assertTemplateParity($base);
+
+	}//end testTheEngineTemplateLeavesAClosingEntryOut()
+
+	/**
+	 * Assert that the template's figures over the lines built so far equal the calculator's for September year to date.
+	 *
+	 * @param array<string, array<int, array<string, mixed>>> $base The non-ledger rows.
+	 *
+	 * @return void
+	 */
+	private function assertTemplateParity(array $base): void {
 		$statement = $this->calculator($base)->between(self::ADM, '2026-01-01', '2026-09-30');
+		$figures = $this->templateFigures($base);
+
+		self::assertSame($statement['totals']['operating'], $figures['result'] + $figures['depreciation'] + $figures['operating']);
+		self::assertSame($statement['totals']['investing'], $figures['investing']);
+		self::assertSame($statement['totals']['financing'], $figures['financing']);
+		self::assertSame($statement['totals']['unclassified'], $figures['unclassified']);
+		self::assertSame($statement['totals']['cashChange'], $figures['cashChange']);
+		self::assertSame($statement['totals']['difference'], $figures['difference']);
+		self::assertSame($statement['cash']['opening'], $figures['openingCash']);
+		self::assertSame(6000.0, $figures['depreciation']);
+
+	}//end assertTemplateParity()
+
+	/**
+	 * Every section figure of the engine template over the lines built so far, stamped by GlLineResultStamps.
+	 *
+	 * @param array<string, array<int, array<string, mixed>>> $base The non-ledger rows.
+	 *
+	 * @return array<string, float> Figure per section key.
+	 */
+	private function templateFigures(array $base): array {
+		$rows = $base + ['GLTransaction' => $this->transactions, 'GLLine' => $this->lines];
 
 		$saved = [];
 		$store = new InMemoryObjectServiceStub($rows, $saved, true);
@@ -499,10 +551,12 @@ class CashFlowCalculatorTest extends TestCase {
 		}
 
 		$dates = array_column($this->transactions, 'postingDate', 'id');
+		$types = array_column($this->transactions, 'journalType', 'id');
 		$lines = [];
 		foreach ($store->setSchema('GLLine')->findAll() as $row) {
 			$line = $row->getObject();
 			$line['transactionId.postingDate'] = $dates[(string)$line['transactionId']];
+			$line['transactionId.journalType'] = $types[(string)$line['transactionId']];
 			$lines[] = $line;
 		}
 
@@ -521,16 +575,9 @@ class CashFlowCalculatorTest extends TestCase {
 			$figures[$section['key']] = round(str_starts_with((string)($section['expression'] ?? ''), '-') === true ? -$sum : $sum, 2);
 		}
 
-		self::assertSame($statement['totals']['operating'], $figures['result'] + $figures['depreciation'] + $figures['operating']);
-		self::assertSame($statement['totals']['investing'], $figures['investing']);
-		self::assertSame($statement['totals']['financing'], $figures['financing']);
-		self::assertSame($statement['totals']['unclassified'], $figures['unclassified']);
-		self::assertSame($statement['totals']['cashChange'], $figures['cashChange']);
-		self::assertSame($statement['totals']['difference'], $figures['difference']);
-		self::assertSame($statement['cash']['opening'], $figures['openingCash']);
-		self::assertSame(6000.0, $figures['depreciation']);
+		return $figures;
 
-	}//end testTheEngineTemplateGivesTheSameFigures()
+	}//end templateFigures()
 
 	/**
 	 * Whether a line meets a template's filters, with its parameters bound: plain values, `in` lists and the date operators.
@@ -560,6 +607,7 @@ class CashFlowCalculatorTest extends TestCase {
 				$operand = (is_array($operand) === true && isset($operand['$param']) === true) ? $params[$operand['$param']] : $operand;
 				$meets = match ($operator) {
 					'in' => in_array($value, $operand, true),
+					'ne' => $value !== null && $value !== $operand,
 					'gte' => $value !== null && $value >= $operand,
 					'lte' => $value !== null && $value <= $operand,
 					'lt' => $value !== null && $value < $operand,
