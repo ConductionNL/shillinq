@@ -37163,6 +37163,234 @@
         "salaryExpenseAccount": "Voorbeeld Salaryexpenseaccount 3",
         "contactEmail": "voorbeeld2@example.invalid",
         "contactPhone": "Voorbeeld Contactphone 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "AwardCriterion",
+          "slug": "awardcriterion-awardcriterion-1-1"
+        },
+        "tender": "00000000-0000-4000-8000-000000000000",
+        "key": "Voorbeeld Key 1",
+        "label": "Voorbeeld Label 1",
+        "weight": 0.0,
+        "order": 1,
+        "description": "Voorbeeld Description 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "AwardCriterion",
+          "slug": "awardcriterion-awardcriterion-2-2"
+        },
+        "tender": "00000000-0000-4000-8000-000000000001",
+        "key": "Voorbeeld Key 2",
+        "label": "Voorbeeld Label 2",
+        "weight": 1.0,
+        "order": 2,
+        "description": "Voorbeeld Description 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "AwardCriterion",
+          "slug": "awardcriterion-awardcriterion-3-3"
+        },
+        "tender": "00000000-0000-4000-8000-000000000002",
+        "key": "Voorbeeld Key 3",
+        "label": "Voorbeeld Label 3",
+        "weight": 1.0,
+        "order": 3,
+        "description": "Voorbeeld Description 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Bid",
+          "slug": "bid-bid-1-1"
+        },
+        "tender": "00000000-0000-4000-8000-000000000000",
+        "supplier": "00000000-0000-4000-8000-000000000000",
+        "submittedAt": "2026-03-01T09:00:00+00:00",
+        "status": "received",
+        "lot": "00000000-0000-4000-8000-000000000000",
+        "timeliness": "on-time",
+        "submissionReference": "Voorbeeld Submissionreference 1",
+        "priceAmount": 0.0,
+        "responses": {},
+        "documents": [
+          "Voorbeeld Documents 1"
+        ],
+        "admissibilityNotes": "Voorbeeld Admissibilitynotes 1",
+        "evaluationScore": {}
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Bid",
+          "slug": "bid-bid-2-2"
+        },
+        "tender": "00000000-0000-4000-8000-000000000001",
+        "supplier": "00000000-0000-4000-8000-000000000001",
+        "submittedAt": "2026-03-02T09:00:00+00:00",
+        "status": "admissible",
+        "lot": "00000000-0000-4000-8000-000000000001",
+        "timeliness": "late",
+        "submissionReference": "Voorbeeld Submissionreference 2",
+        "priceAmount": 1.0,
+        "responses": {},
+        "documents": [
+          "Voorbeeld Documents 2"
+        ],
+        "admissibilityNotes": "Voorbeeld Admissibilitynotes 2",
+        "evaluationScore": {}
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Bid",
+          "slug": "bid-bid-3-3"
+        },
+        "tender": "00000000-0000-4000-8000-000000000002",
+        "supplier": "00000000-0000-4000-8000-000000000002",
+        "submittedAt": "2026-03-03T09:00:00+00:00",
+        "status": "inadmissible",
+        "lot": "00000000-0000-4000-8000-000000000002",
+        "timeliness": "on-time",
+        "submissionReference": "Voorbeeld Submissionreference 3",
+        "priceAmount": 2.0,
+        "responses": {},
+        "documents": [
+          "Voorbeeld Documents 3"
+        ],
+        "admissibilityNotes": "Voorbeeld Admissibilitynotes 3",
+        "evaluationScore": {}
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Tender",
+          "slug": "tender-voorbeeld-title-1-1"
+        },
+        "tenderNumber": "Voorbeeld Tendernumber 1",
+        "title": "Voorbeeld Title 1",
+        "procedureType": "open",
+        "regime": "european",
+        "status": "draft",
+        "description": "Voorbeeld Description 1",
+        "classificationCodes": [
+          "Voorbeeld Classificationcodes 1"
+        ],
+        "estimatedValue": 0.0,
+        "currency": "EUR",
+        "publicationSource": "Voorbeeld Publicationsource 1",
+        "publicationReference": "Voorbeeld Publicationreference 1",
+        "questionsDeadline": "2026-03-01T09:00:00+00:00",
+        "bidDeadline": "2026-03-01T09:00:00+00:00",
+        "provisionalAwardAt": "2026-03-01T09:00:00+00:00",
+        "standstillDays": 0,
+        "awardedBid": "00000000-0000-4000-8000-000000000000",
+        "withdrawalReason": "Voorbeeld Withdrawalreason 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Tender",
+          "slug": "tender-voorbeeld-title-2-2"
+        },
+        "tenderNumber": "Voorbeeld Tendernumber 2",
+        "title": "Voorbeeld Title 2",
+        "procedureType": "restricted",
+        "regime": "national",
+        "status": "market-consultation",
+        "description": "Voorbeeld Description 2",
+        "classificationCodes": [
+          "Voorbeeld Classificationcodes 2"
+        ],
+        "estimatedValue": 1.0,
+        "currency": "EUR",
+        "publicationSource": "Voorbeeld Publicationsource 2",
+        "publicationReference": "Voorbeeld Publicationreference 2",
+        "questionsDeadline": "2026-03-02T09:00:00+00:00",
+        "bidDeadline": "2026-03-02T09:00:00+00:00",
+        "provisionalAwardAt": "2026-03-02T09:00:00+00:00",
+        "standstillDays": 0,
+        "awardedBid": "00000000-0000-4000-8000-000000000001",
+        "withdrawalReason": "Voorbeeld Withdrawalreason 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Tender",
+          "slug": "tender-voorbeeld-title-3-3"
+        },
+        "tenderNumber": "Voorbeeld Tendernumber 3",
+        "title": "Voorbeeld Title 3",
+        "procedureType": "negotiated",
+        "regime": "below-threshold",
+        "status": "preparation",
+        "description": "Voorbeeld Description 3",
+        "classificationCodes": [
+          "Voorbeeld Classificationcodes 3"
+        ],
+        "estimatedValue": 2.0,
+        "currency": "EUR",
+        "publicationSource": "Voorbeeld Publicationsource 3",
+        "publicationReference": "Voorbeeld Publicationreference 3",
+        "questionsDeadline": "2026-03-03T09:00:00+00:00",
+        "bidDeadline": "2026-03-03T09:00:00+00:00",
+        "provisionalAwardAt": "2026-03-03T09:00:00+00:00",
+        "standstillDays": 0,
+        "awardedBid": "00000000-0000-4000-8000-000000000002",
+        "withdrawalReason": "Voorbeeld Withdrawalreason 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "TenderQuestion",
+          "slug": "tenderquestion-tenderquestion-1-1"
+        },
+        "tender": "00000000-0000-4000-8000-000000000000",
+        "submittedBy": "Voorbeeld Submittedby 1",
+        "submittedAt": "2026-03-01T09:00:00+00:00",
+        "question": "Voorbeeld Question 1",
+        "status": "received",
+        "lot": "00000000-0000-4000-8000-000000000000",
+        "answer": "Voorbeeld Answer 1",
+        "publishedAt": "2026-03-01T09:00:00+00:00",
+        "answersDocument": "Voorbeeld Answersdocument 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "TenderQuestion",
+          "slug": "tenderquestion-tenderquestion-2-2"
+        },
+        "tender": "00000000-0000-4000-8000-000000000001",
+        "submittedBy": "Voorbeeld Submittedby 2",
+        "submittedAt": "2026-03-02T09:00:00+00:00",
+        "question": "Voorbeeld Question 2",
+        "status": "under-review",
+        "lot": "00000000-0000-4000-8000-000000000001",
+        "answer": "Voorbeeld Answer 2",
+        "publishedAt": "2026-03-02T09:00:00+00:00",
+        "answersDocument": "Voorbeeld Answersdocument 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "TenderQuestion",
+          "slug": "tenderquestion-tenderquestion-3-3"
+        },
+        "tender": "00000000-0000-4000-8000-000000000002",
+        "submittedBy": "Voorbeeld Submittedby 3",
+        "submittedAt": "2026-03-03T09:00:00+00:00",
+        "question": "Voorbeeld Question 3",
+        "status": "answered",
+        "lot": "00000000-0000-4000-8000-000000000002",
+        "answer": "Voorbeeld Answer 3",
+        "publishedAt": "2026-03-03T09:00:00+00:00",
+        "answersDocument": "Voorbeeld Answersdocument 3"
       }
     ]
   }
