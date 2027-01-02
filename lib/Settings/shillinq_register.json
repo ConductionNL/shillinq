@@ -13161,32 +13161,6 @@
             "title": "Administration ID"
           }
         },
-        "x-openregister-calculations": {
-          "complianceScore": {
-            "description": "Weighted rule-match aggregation. Evaluates all active BankingRule records for administrationId. Score = (passing rules / total active rules) * 100. Per ADR-031 declarative-vs-imperative decision D5: no PHP scoring service.",
-            "formula": "COUNT(activeRules WHERE passed = true) / COUNT(activeRules) * 100",
-            "type": "number",
-            "source": "BankingRule",
-            "filter": "administrationId = @self.administrationId AND isActive = true",
-            "metric": "passRate",
-            "scale": 100
-          },
-          "criteriaResults": {
-            "description": "Per-rule evaluation status for each active BankingRule in the administration. Per ADR-031 declarative-vs-imperative decision D4: no ComplianceReportService.php.",
-            "formula": "EVAL_ALL(BankingRule WHERE administrationId = @self.administrationId AND isActive = true)",
-            "type": "array",
-            "source": "BankingRule",
-            "filter": "administrationId = @self.administrationId AND isActive = true",
-            "output": [
-              "ruleNumber",
-              "name",
-              "ruleType",
-              "passed",
-              "severity",
-              "reason"
-            ]
-          }
-        },
         "x-openregister-aggregations": {
           "byAdministrationAndPeriod": {
             "description": "Per-administration per-period compliance summary. GROUP BY (administrationId, reportPeriod) with compliance score averages and account counts. BLOCKED (engine): OpenRegister's aggregation engine honours only a single-field groupBy ({field: <name>}) today. This declaration asks for more (a multi-field groupBy or an aggregate, buckets or return projection), so it is INERT engine-side and must not be read as a working capability. Tracked by openregister#432.",

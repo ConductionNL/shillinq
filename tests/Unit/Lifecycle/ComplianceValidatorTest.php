@@ -471,12 +471,60 @@ class ComplianceValidatorTest extends TestCase {
 					'severity' => 'blocking',
 					'status' => 'fail',
 					'evaluatedAt' => '2026-12-28T10:00:00+00:00',
+					'reason' => 'The IBAN does not match the pattern ^DE[0-9]{20}$.',
 				],
 			],
 			actual: $results
 		);
 
 	}//end testCriteriaResultsNameEveryActiveRuleWithItsOutcome()
+
+	/**
+	 * A failed rule says why it failed, per rule type; a passed rule carries no reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRuleCarriesAReasonPerRuleType(): void {
+		$rules = [
+			['ruleNumber' => 'r-approval', 'ruleType' => 'approval-required', 'isActive' => true, 'evaluationCriteria' => []],
+			['ruleNumber' => 'r-unknown', 'ruleType' => 'dual-control', 'isActive' => true, 'evaluationCriteria' => []],
+			['ruleNumber' => 'r-iban', 'ruleType' => 'iban-format', 'isActive' => true, 'evaluationCriteria' => []],
+			['ruleNumber' => 'r-ok', 'ruleType' => 'iban-format', 'isActive' => true, 'evaluationCriteria' => ['pattern' => '^NL']],
+		];
+		$this->validator = $this->buildValidator(store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$results = $this->validator->criteriaResults(
+			account: $this->buildAccount(['approvalStatus' => 'pending']),
+			evaluatedAt: '2026-12-28T10:00:00+00:00'
+		);
+		$reasons = array_column($results, 'reason', 'ruleNumber');
+
+		$this->assertSame('The account is waiting for treasurer approval (approval status: pending).', $reasons['r-approval']);
+		$this->assertSame('No check exists for rule type dual-control, so the rule fails.', $reasons['r-unknown']);
+		$this->assertSame('The rule has no IBAN pattern to check against.', $reasons['r-iban']);
+		$this->assertArrayNotHasKey('r-ok', $reasons);
+		$this->assertSame('pass', $results[3]['status']);
+
+	}//end testAFailedRuleCarriesAReasonPerRuleType()
+
+	/**
+	 * A segregation failure names the account that shares the IBAN.
+	 *
+	 * @return void
+	 */
+	public function testASegregationFailureNamesTheAccountSharingTheIban(): void {
+		$rules   = [['ruleNumber' => 'r-seg', 'ruleType' => 'segregation', 'isActive' => true, 'evaluationCriteria' => []]];
+		$sibling = $this->buildAccount(['id' => 'acct-002', 'accountNumber' => 'TR-NL-002']);
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules, treasuryAccountRows: [$this->buildAccount(), $sibling])
+		);
+
+		$results = $this->validator->criteriaResults(account: $this->buildAccount(), evaluatedAt: '2026-12-28T10:00:00+00:00');
+
+		$this->assertSame('fail', $results[0]['status']);
+		$this->assertSame('The IBAN is also used by account acct-002.', $results[0]['reason']);
+
+	}//end testASegregationFailureNamesTheAccountSharingTheIban()
 
 	/**
 	 * An administration without active rules has nothing to report.

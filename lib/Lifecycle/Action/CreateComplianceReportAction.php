@@ -102,24 +102,27 @@ class CreateComplianceReportAction implements LifecycleActionInterface {
 	 * @param array<string, mixed>       $report          The report from reportFor().
 	 * @param list<array<string, mixed>> $criteriaResults The per-rule outcomes (status pass or fail).
 	 *
-	 * @return array<string, mixed> The report with criteriaResults and complianceScore.
+	 * @return array<string, mixed> The report with criteriaResults and complianceScore; without rules the score is null and an evaluationNote says so.
 	 */
 	public static function withResults(array $report, array $criteriaResults): array {
 		$scored = ['criteriaResults' => $criteriaResults, 'complianceScore' => self::scoreOf(criteriaResults: $criteriaResults)];
+		if ($scored['complianceScore'] === null) {
+			$scored['evaluationNote'] = 'No compliance rule applies to this account, so no rule was evaluated and there is no score.';
+		}
 
 		return ($report + $scored);
 	}//end withResults()
 
 	/**
-	 * The share of passing rules, 0 to 100; no rules at all is fully compliant.
+	 * The share of passing rules, 0 to 100; with no rule evaluated there is no score.
 	 *
 	 * @param list<array<string, mixed>> $criteriaResults The per-rule outcomes.
 	 *
-	 * @return float The score, rounded to two decimals.
+	 * @return float|null The score, rounded to two decimals, or null when no rule was evaluated.
 	 */
-	public static function scoreOf(array $criteriaResults): float {
+	public static function scoreOf(array $criteriaResults): ?float {
 		if (count($criteriaResults) === 0) {
-			return 100.0;
+			return null;
 		}
 
 		$passes = array_filter($criteriaResults, static fn (array $result): bool => ($result['status'] ?? '') === 'pass');

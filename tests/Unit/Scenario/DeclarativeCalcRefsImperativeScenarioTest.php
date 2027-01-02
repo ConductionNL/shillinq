@@ -39,14 +39,15 @@ final class DeclarativeCalcRefsImperativeScenarioTest extends TestCase {
 	 * @return void
 	 */
 	public function testComplianceReportScoringStaysImperative(): void {
-		$calcs = RegisterSchema::schema('ComplianceReport')['x-openregister-calculations'];
+		$schema = RegisterSchema::schema('ComplianceReport');
 
-		foreach (['complianceScore', 'criteriaResults'] as $name) {
-			$this->assertArrayHasKey($name, $calcs);
-			$encoded = json_encode($calcs[$name], JSON_THROW_ON_ERROR);
-			$this->assertStringNotContainsString('@ref', $encoded, $name . ' must not read through @ref');
-			$this->assertStringNotContainsString('@aggregate', $encoded, $name . ' must not read through @aggregate');
-		}
+		$this->assertArrayNotHasKey(
+			'x-openregister-calculations',
+			$schema,
+			'The score and the results are written by CreateComplianceReportAction; OpenRegister evaluates no formula for them'
+		);
+		$this->assertArrayHasKey('complianceScore', $schema['properties']);
+		$this->assertArrayHasKey('criteriaResults', $schema['properties']);
 
 		$design = (string)file_get_contents(
 			dirname(__DIR__, 3) . '/openspec/changes/archive/2026-06-20-guards-to-declarative-calc-refs/design.md'
