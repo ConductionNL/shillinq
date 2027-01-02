@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Shillinq\Listener\ReportingYearStateListener;
 use OCA\Shillinq\Listener\SetupStatusStateListener;
+use OCA\Shillinq\Listener\VsoLockedProfitAttributionListener;
 use OCA\Shillinq\Listener\WalkthroughStateListener;
 use OCA\Shillinq\Listener\AppointmentCreatedListener;
 use OCA\Shillinq\Listener\BankfeedSyncedListener;
@@ -855,6 +856,16 @@ final class ListenerRegistrar {
 			dispatcher: $dispatcher,
 			listener: InnovatieboxAuditTrailListener::class,
 			schemas: ['NexusCalculation', 'IBProfitAttribution', 'CarryForwardLoss']
+		);
+
+		// A change to a profit attribution of a VSO-locked year is refused before it
+		// is saved, and the refused attempt goes to the attribution's audit trail
+		// (REQ-IBA-008).
+		$this->registerFilteredObjectListener(
+			dispatcher: $dispatcher,
+			event: ObjectUpdatingEvent::class,
+			listener: VsoLockedProfitAttributionListener::class,
+			schemas: ['IBProfitAttribution']
 		);
 
 		// Bookkeeping-reconciliation-reports (T4) — REQ-REC-010. Interest

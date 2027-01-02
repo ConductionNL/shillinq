@@ -24,6 +24,8 @@ namespace OCA\Shillinq\Tests\Unit\Listener\Registration;
 
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Shillinq\Listener\VsoLockedProfitAttributionListener;
 use OCA\Shillinq\Listener\WebshopOrderListener;
 use OCA\Shillinq\Listener\AppointmentCreatedListener;
 use OCA\Shillinq\Listener\ChartTemplateVersionListener;
@@ -85,7 +87,7 @@ final class FilteredObjectListenerSubscriptionTest extends TestCase {
 		(new ListenerRegistrar())->subscribe($dispatcher);
 
 		$calls = \OCA\OpenRegister\Event\ObjectEventSubscription::$calls;
-		self::assertCount(22, $calls);
+		self::assertCount(23, $calls);
 		foreach ($calls as $call) {
 			self::assertSame($dispatcher, $call[0]);
 			self::assertNull($call[3], 'No listener narrows on register slugs.');
@@ -101,13 +103,14 @@ final class FilteredObjectListenerSubscriptionTest extends TestCase {
 			[ObjectUpdatedEvent::class, GLTransactionComplianceCacheListener::class, ['GLTransaction', 'GLLine', 'GLTransactionLine']],
 			$pick($calls[13])
 		);
-		self::assertSame([ObjectCreatedEvent::class, CommitmentTransitionListener::class, ['Commitment']], $pick($calls[18]));
+		self::assertSame([ObjectUpdatingEvent::class, VsoLockedProfitAttributionListener::class, ['IBProfitAttribution']], $pick($calls[16]));
+		self::assertSame([ObjectCreatedEvent::class, CommitmentTransitionListener::class, ['Commitment']], $pick($calls[19]));
 		self::assertSame([ObjectCreatedEvent::class, InvestmentAssetListener::class, ['FixedAsset']], $pick($calls[5]));
 		self::assertSame([ObjectUpdatedEvent::class, InvestmentAssetListener::class, ['FixedAsset']], $pick($calls[6]));
 		self::assertSame([ObjectUpdatedEvent::class, ChartTemplateVersionListener::class, ['AdministrationTemplate']], $pick($calls[7]));
-		self::assertSame([ObjectCreatedEvent::class, WebshopOrderListener::class, ['WebshopOrder']], $pick($calls[19]));
-		self::assertSame([ObjectUpdatedEvent::class, WebshopOrderListener::class, ['WebshopOrder']], $pick($calls[20]));
-		self::assertSame([ObjectCreatedEvent::class, SignedContractBillingListener::class, ['salesContract']], $pick($calls[21]));
+		self::assertSame([ObjectCreatedEvent::class, WebshopOrderListener::class, ['WebshopOrder']], $pick($calls[20]));
+		self::assertSame([ObjectUpdatedEvent::class, WebshopOrderListener::class, ['WebshopOrder']], $pick($calls[21]));
+		self::assertSame([ObjectCreatedEvent::class, SignedContractBillingListener::class, ['salesContract']], $pick($calls[22]));
 
 	}//end testListenersAreSubscribedThroughOpenRegisterWithTheirSchemas()
 }//end class

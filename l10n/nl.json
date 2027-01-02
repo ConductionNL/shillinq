@@ -1985,7 +1985,8 @@
         "Size": "Maat",
         "Colour": "Kleur",
         "Manufacturer": "Fabrikant",
-        "Transition date": "Overgangsdatum"
+        "Transition date": "Overgangsdatum",
+        "Year %1$s is VSO-locked (VSO-001). Amendments require amended aangifte + Belastingdienst approval.": "Jaar %1$s is VSO-vergrendeld (VSO-001). Wijzigingen vereisen een gewijzigde aangifte + goedkeuring van de Belastingdienst."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
