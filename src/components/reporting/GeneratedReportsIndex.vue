@@ -319,6 +319,12 @@ export default {
 		},
 	},
 
+	/**
+	 * Loads the page's data and opens the dialog a `?generate=<id>` link names.
+	 *
+	 * @return {Promise<void>}
+	 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+	 */
 	async created() {
 		await this.loadAdministrationContext()
 		await this.loadGenerated()
@@ -327,6 +333,12 @@ export default {
 
 	methods: {
 		t,
+		/**
+		 * Loads the generated reports.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+		 */
 		async loadGenerated() {
 			this.loading = true
 			this.error = ''
@@ -357,6 +369,7 @@ export default {
 		 * Best-effort administration names so the administration column +
 		 * filter read names instead of raw ids. A failure is non-fatal: the
 		 * column falls back to the raw administrationId.
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
 		 */
 		async loadAdministrationContext() {
 			try {
@@ -396,6 +409,7 @@ export default {
 		 * Closes the Generate dialog and drops `?generate` from the address, so a reload does not reopen it.
 		 *
 		 * @return {void}
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
 		 */
 		closeGenerate() {
 			this.generateReport = null
@@ -410,6 +424,7 @@ export default {
 		 * The report was generated: close the dialog and show the new row.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
 		 */
 		async onGenerated() {
 			this.closeGenerate()
