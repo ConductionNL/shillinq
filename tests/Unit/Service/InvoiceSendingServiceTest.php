@@ -29,11 +29,13 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use DomainException;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Service\EInvoice\ArInvoiceCiiMapper;
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\EInvoice\EInvoiceArtefactStore;
 use OCA\Shillinq\Service\EInvoice\EInvoiceService;
 use OCA\Shillinq\Service\EInvoice\EInvoiceValidationService;
 use OCA\Shillinq\Service\EInvoice\InvoiceUblFile;
+use OCA\Shillinq\Service\EInvoice\InvoiceXmlProfile;
 use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCA\Shillinq\Service\IntegriqCloudEventPublisher;
 use OCA\Shillinq\Service\InvoiceSendingService;
@@ -75,6 +77,13 @@ class InvoiceSendingServiceTest extends TestCase {
 	 * @var array<string, mixed>
 	 */
 	private array $mailed = [];
+
+	/**
+	 * The bytes of the last attachment.
+	 *
+	 * @var string
+	 */
+	private string $attachedPdf = '';
 
 	/**
 	 * The saves the store saw.
@@ -145,6 +154,7 @@ class InvoiceSendingServiceTest extends TestCase {
 		$this->mailer->method('createMessage')->willReturn($message);
 		$this->mailer->method('createAttachment')->willReturnCallback(function (string $data, string $name, string $type) {
 			$this->mailed['attachment'] = ['name' => $name, 'type' => $type, 'isPdf' => str_starts_with($data, '%PDF')];
+			$this->attachedPdf = $data;
 			return $this->createMock(IAttachment::class);
 		});
 		$this->mailer->method('send')->willReturnCallback(function () {
@@ -174,6 +184,30 @@ class InvoiceSendingServiceTest extends TestCase {
 		$this->assertSame(1, $sending['attempts']);
 		$this->assertSame('', $sending['lastError']);
 	}//end testAnIssuedInvoiceIsMailedWithItsPdfToTheInvoiceAddressAndRecorded()
+
+	/**
+	 * With the CII profile on, the mailed PDF is the PDF/A-3 Factur-X PDF with
+	 * the invoice's CII as factur-x.xml, still named Factuur-<number>.pdf.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/facturx-pdfa3-invoice/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-011-the-invoice-pdf-of-the-cii-profile-shall-be-pdfa-3-factur-x
+	 */
+	public function testTheCiiProfileMailsTheFacturXPdf(): void {
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn(InvoiceXmlProfile::FACTURX_CII);
+		$profile = new InvoiceXmlProfile(ublMapper: new ArInvoiceUblMapper(), ciiMapper: new ArInvoiceCiiMapper(), appConfig: $config);
+		$service = $this->service(customer: ['deliveryMethod' => 'email', 'invoiceEmail' => 'facturen@dekorenaar.example'], xmlProfile: $profile);
+
+		$outcome = $service->send(administrationId: 'adm-1', invoiceId: 'inv-1');
+
+		$this->assertSame(InvoiceSendingService::STATUS_SENT, $outcome['status']);
+		$this->assertSame(['name' => 'Factuur-2026-0412.pdf', 'type' => 'application/pdf', 'isPdf' => true], $this->mailed['attachment']);
+		$this->assertStringContainsString('/F (factur-x.xml)', $this->attachedPdf);
+		$this->assertStringContainsString('<pdfaid:part>3</pdfaid:part>', $this->attachedPdf);
+		$this->assertStringContainsString('<rsm:CrossIndustryInvoice', $this->attachedPdf);
+		$this->assertStringNotContainsString('ubl-invoice.xml', $this->attachedPdf);
+	}//end testTheCiiProfileMailsTheFacturXPdf()
 
 	public function testWithoutAnInvoiceAddressTheCustomersEmailIsUsedAndAnOverdueInvoiceCanBeSent(): void {
 		$service = $this->service(customer: ['email' => 'info@dekorenaar.example'], invoice: ['lifecycleState' => 'overdue']);
@@ -427,10 +461,11 @@ class InvoiceSendingServiceTest extends TestCase {
 	 * @param string|null          $participant The Peppol participant the port finds.
 	 * @param PayLinkService|null  $payLinks    The pay link service, or none.
 	 * @param InvoiceUblFile|null  $ublFile     The UBL file store, or none.
+	 * @param InvoiceXmlProfile|null $xmlProfile The e-invoice profile, or none.
 	 *
 	 * @return InvoiceSendingService
 	 */
-	private function service(array $customer, array $invoice = [], array $accessible = ['adm-1'], ?string $participant = null, ?PayLinkService $payLinks = null, ?InvoiceUblFile $ublFile = null): InvoiceSendingService {
+	private function service(array $customer, array $invoice = [], array $accessible = ['adm-1'], ?string $participant = null, ?PayLinkService $payLinks = null, ?InvoiceUblFile $ublFile = null, ?InvoiceXmlProfile $xmlProfile = null): InvoiceSendingService {
 		$this->saved = [];
 		$store = new FlakyInvoiceStore(
 			data: [
@@ -476,6 +511,7 @@ class InvoiceSendingServiceTest extends TestCase {
 			logger: $this->logger,
 			payLinks: $payLinks,
 			ublFile: $ublFile,
+			xmlProfile: $xmlProfile,
 		);
 	}//end service()
 

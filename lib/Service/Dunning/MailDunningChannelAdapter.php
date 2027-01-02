@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Dunning;
 
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
+use OCA\Shillinq\Service\EInvoice\InvoiceXmlProfile;
 use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCP\Mail\IMailer;
 use Psr\Log\LoggerInterface;
@@ -65,12 +66,14 @@ final class MailDunningChannelAdapter implements DunningChannelAdapterInterface 
 	 * @param InvoicePdfGenerator $pdfGenerator The invoice PDF.
 	 * @param ArInvoiceUblMapper  $ublMapper    The UBL the PDF embeds.
 	 * @param LoggerInterface     $logger       Logger.
+	 * @param InvoiceXmlProfile|null $xmlProfile Picks the UBL hybrid or the PDF/A-3 Factur-X PDF; without it the UBL hybrid.
 	 */
 	public function __construct(
 		private readonly IMailer $mailer,
 		private readonly InvoicePdfGenerator $pdfGenerator,
 		private readonly ArInvoiceUblMapper $ublMapper,
 		private readonly LoggerInterface $logger,
+		private readonly ?InvoiceXmlProfile $xmlProfile = null,
 	) {
 	}//end __construct()
 
@@ -166,11 +169,12 @@ final class MailDunningChannelAdapter implements DunningChannelAdapterInterface 
 		}
 
 		try {
-			$hybrid = $this->pdfGenerator->generateHybridPdf(
-				invoice: $asIssued,
-				lines: (array)($asIssued['invoiceLines'] ?? []),
-				ublXml: $this->ublMapper->toNlciusXml(arInvoice: $asIssued)
-			);
+			$hybrid = $this->xmlProfile?->invoicePdf(arInvoice: $asIssued, generator: $this->pdfGenerator)
+				?? $this->pdfGenerator->generateHybridPdf(
+					invoice: $asIssued,
+					lines: (array)($asIssued['invoiceLines'] ?? []),
+					ublXml: $this->ublMapper->toNlciusXml(arInvoice: $asIssued)
+				);
 		} catch (Throwable $e) {
 			$this->logger->warning('Shillinq: dunning invoice PDF not made', ['invoiceNumber' => $invoice['invoiceNumber'], 'exception' => $e->getMessage()]);
 			return null;

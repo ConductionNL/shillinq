@@ -26,6 +26,7 @@ use OCA\Shillinq\Service\EInvoice\ArInvoiceCiiMapper;
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\EInvoice\InvoiceUblFile;
 use OCA\Shillinq\Service\EInvoice\InvoiceXmlProfile;
+use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -122,4 +123,26 @@ final class InvoiceXmlProfileTest extends TestCase {
 		$ubl = new InvoiceUblFile(ublMapper: new ArInvoiceUblMapper(), xmlProfile: $this->profileWith(value: InvoiceXmlProfile::NLCIUS_UBL));
 		self::assertSame((new ArInvoiceUblMapper())->toNlciusXml(arInvoice: $this->invoice()), $ubl->xmlOf(invoice: $paid));
 	}//end testTheInvoiceFileFollowsTheProfile()
+
+	/**
+	 * The invoice PDF follows the profile: PDF/A-3 Factur-X with the CII as
+	 * factur-x.xml when it is on, the UBL hybrid without a PDF/A claim when off.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/facturx-pdfa3-invoice/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-011-the-invoice-pdf-of-the-cii-profile-shall-be-pdfa-3-factur-x
+	 */
+	public function testTheInvoicePdfFollowsTheProfile(): void {
+		$generator = new InvoicePdfGenerator();
+
+		$cii = $this->profileWith(value: InvoiceXmlProfile::FACTURX_CII)->invoicePdf(arInvoice: $this->invoice(), generator: $generator);
+		self::assertSame('factur-x.xml', $cii['embeddedXmlFilename']);
+		self::assertStringContainsString('<pdfaid:part>3</pdfaid:part>', $cii['pdf']);
+		self::assertStringContainsString((new ArInvoiceCiiMapper())->toFacturXXml(arInvoice: $this->invoice()), $cii['pdf']);
+
+		$ubl = $this->profileWith(value: InvoiceXmlProfile::NLCIUS_UBL)->invoicePdf(arInvoice: $this->invoice(), generator: $generator);
+		self::assertSame('ubl-invoice.xml', $ubl['embeddedXmlFilename']);
+		self::assertStringNotContainsString('pdfaid', $ubl['pdf']);
+		self::assertStringContainsString((new ArInvoiceUblMapper())->toNlciusXml(arInvoice: $this->invoice()), $ubl['pdf']);
+	}//end testTheInvoicePdfFollowsTheProfile()
 }//end class

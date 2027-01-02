@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\EInvoice;
 
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Service\InvoicePdfGenerator;
 use OCP\IAppConfig;
 
 /**
@@ -112,4 +113,35 @@ final class InvoiceXmlProfile {
 
 		return $this->ublMapper->toNlciusXml(arInvoice: $arInvoice);
 	}//end render()
+
+	/**
+	 * The invoice PDF of the configured profile: PDF/A-3 Factur-X with the
+	 * CII attached as factur-x.xml for the CII profile, else the hybrid PDF
+	 * with the NLCIUS UBL attached as ubl-invoice.xml and no PDF/A claim.
+	 *
+	 * @param array<string,mixed> $arInvoice The ARInvoice, in lifecycleState issued.
+	 * @param InvoicePdfGenerator $generator Writes the PDF.
+	 *
+	 * @return array{filename:string,pdf:string,mimeType:string,embeddedXmlFilename:string}
+	 *
+	 * @throws \RuntimeException When the invoice is not issued.
+	 *
+	 * @spec openspec/changes/facturx-pdfa3-invoice/specs/bookkeeping-einvoicing-ubl-peppol/spec.md#requirement-req-einv-011-the-invoice-pdf-of-the-cii-profile-shall-be-pdfa-3-factur-x
+	 */
+	public function invoicePdf(array $arInvoice, InvoicePdfGenerator $generator): array {
+		$lines = (array)($arInvoice['invoiceLines'] ?? []);
+		if ($this->profile() === self::FACTURX_CII) {
+			return $generator->generateFacturXPdf(
+				invoice: $arInvoice,
+				lines: $lines,
+				ciiXml: $this->ciiMapper->toFacturXXml(arInvoice: $arInvoice)
+			);
+		}
+
+		return $generator->generateHybridPdf(
+			invoice: $arInvoice,
+			lines: $lines,
+			ublXml: $this->ublMapper->toNlciusXml(arInvoice: $arInvoice)
+		);
+	}//end invoicePdf()
 }//end class
