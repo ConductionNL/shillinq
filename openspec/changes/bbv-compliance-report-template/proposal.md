@@ -21,6 +21,10 @@ To be completed with the parity test. Known so far:
 1. **Utilisation is derived, not stored.** The old code prefers a stored `utilization` value over `ytdSpend / totalBudget`. The template derives the ratio from the two sums; a stored value that disagrees with them is not shown.
 2. **No cache.** The old envelope could be up to the cache lifetime old; the engine render is always current.
 
+## Open point for the template
+
+`totalBudget`, `ytdSpend`, `utilization` and `complianceStatus` are not stored on `BBVProgramme`: they are computed at query time by the schema's `x-openregister-aggregations` block (`bookkeeping-waterschappen-bbv-variant-02-aggregation-compliance`), as sums over the general ledger weighted by each `BudgetBBVMapping`'s allocation percentage. A template whose `dataSource` is `BBVProgramme` can only sum those values if the engine reads the aggregated properties of the objects it counts. The next step checks that in OpenRegister's report engine; when it does not, the template sums `GLLine.amount` per mapped programme instead, and the allocation weighting needs an engine feature (a weighted sum over a join), which then becomes a dependency story in openregister.
+
 ## Out of scope
 
 The budget mapping pages (`/api/budget-mappings`), which are data screens rather than report output, and the BBV annual statements (ConductionNL/shillinq#5082).
