@@ -274,15 +274,27 @@ class WbsoDocumentApiController extends Controller {
 		return array_values(
 			array_filter(
 				$rows,
-				static function (array $row) use ($filedFrom, $filedTo): bool {
-					$filed = substr((string)($row['filedAt'] ?? $row['documentDate'] ?? ''), 0, 10);
-					return ($filedFrom === '' || $filed >= $filedFrom)
-						&& ($filedTo === '' || $filed <= $filedTo);
-				}
+				static fn (array $row): bool => self::filedWithin(row: $row, from: $filedFrom, to: $filedTo)
 			)
 		);
 
 	}//end filedSince()
+
+	/**
+	 * Whether a document was filed (or dated) within the bounds, by date; an empty bound does not narrow.
+	 *
+	 * @param array<string,mixed> $row  The document.
+	 * @param string              $from The first day, or ''.
+	 * @param string              $to   The last day, or ''.
+	 *
+	 * @return bool
+	 */
+	private static function filedWithin(array $row, string $from, string $to): bool {
+		$filed = substr((string)($row['filedAt'] ?? $row['documentDate'] ?? ''), 0, 10);
+
+		return ($from === '' || $filed >= $from) && ($to === '' || $filed <= $to);
+
+	}//end filedWithin()
 
 	/**
 	 * The 400 for a malformed document id.
