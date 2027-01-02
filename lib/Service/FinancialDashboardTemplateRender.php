@@ -1,0 +1,194 @@
+<?php
+
+/**
+ * The financial dashboard series rendered by OpenRegister's report engine.
+ *
+ * @category Service
+ * @package  OCA\Shillinq\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2027 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Service;
+
+use DateTimeImmutable;
+use JsonSerializable;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use Psr\Container\ContainerInterface;
+use RuntimeException;
+
+/**
+ * Renders the `financial-dashboard` template once per month and reads the monthly series.
+ *
+ * One render per month stands in for a monthly series section until the engine
+ * can sum a relation-dated field per month (ConductionNL/openregister#22781).
+ * The engine applies the reader's rights, so what a user may not read is not counted.
+ *
+ * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+ */
+class FinancialDashboardTemplateRender {
+
+	/**
+	 * The slug of the template shillinq ships for the dashboard.
+	 *
+	 * @var string
+	 */
+	public const SLUG = 'financial-dashboard';
+
+	/**
+	 * OpenRegister's register and schema of report templates.
+	 *
+	 * @var string
+	 */
+	private const TEMPLATES = 'report-templates';
+
+	/**
+	 * OpenRegister's object service.
+	 *
+	 * @var string
+	 */
+	private const OBJECT_SERVICE = 'OCA\OpenRegister\Service\ObjectService';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ContainerInterface                $container Reaches OpenRegister's report engine and object service.
+	 * @param FinancialDashboardTemplateFigures $figures   Reads the figures from a render.
+	 */
+	public function __construct(
+		private readonly ContainerInterface $container,
+		private readonly FinancialDashboardTemplateFigures $figures,
+	) {
+	}//end __construct()
+
+	/**
+	 * The monthly series from the first month of `from` to the month of `to`.
+	 *
+	 * @param string $from The first day, `Y-m-d`.
+	 * @param string $to   The last day, `Y-m-d`.
+	 *
+	 * @return array<string, list<mixed>>
+	 *
+	 * @throws RuntimeException When OpenRegister, the engine or the template is not installed.
+	 *
+	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function series(string $from, string $to): array {
+		$template = $this->installed();
+		$renders = [];
+		foreach (self::months(from: $from, to: $to) as $month => $period) {
+			$renders[$month] = $this->rendered(template: $template, period: $period);
+		}
+
+		return $this->figures->series(renders: $renders);
+	}//end series()
+
+	/**
+	 * Every month the range touches, with its period.
+	 *
+	 * @param string $from The first day.
+	 * @param string $to   The last day.
+	 *
+	 * @return array<string, ReportPeriod>
+	 */
+	private static function months(string $from, string $to): array {
+		$month = new DateTimeImmutable(substr($from, 0, 7) . '-01');
+		$last = new DateTimeImmutable(substr($to, 0, 7) . '-01');
+		$months = [];
+		while ($month <= $last) {
+			$months[$month->format('Y-m')] = new ReportPeriod(from: $month->format('Y-m-01'), to: $month->format('Y-m-t'));
+			$month = $month->modify('+1 month');
+		}
+
+		return $months;
+	}//end months()
+
+	/**
+	 * The installed template.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When OpenRegister or the template is not installed.
+	 */
+	private function installed(): array {
+		try {
+			$objects = $this->container->get(self::OBJECT_SERVICE);
+		} catch (\Throwable $e) {
+			throw new RuntimeException('OpenRegister is not available to render the financial dashboard', 0, $e);
+		}
+
+		$rows = $objects->setRegister(self::TEMPLATES)->setSchema(self::TEMPLATES)
+			->findAll(['filters' => ['slug' => self::SLUG], 'limit' => 1]);
+		if (is_array($rows) === false) {
+			$rows = [];
+		}
+
+		foreach ($rows as $row) {
+			$template = self::toArray(row: $row);
+			if (($template['slug'] ?? null) === self::SLUG) {
+				return $template;
+			}
+		}
+
+		throw new RuntimeException('The report template ' . self::SLUG . ' is not installed; reimport the shillinq register');
+	}//end installed()
+
+	/**
+	 * The engine's json render of the template over one period, decoded.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the engine is not available or answers no json.
+	 */
+	private function rendered(array $template, ReportPeriod $period): array {
+		$generator = $this->container->get(ReportTemplateGenerator::class);
+		if (($generator instanceof ReportTemplateGenerator) === false) {
+			throw new RuntimeException('OpenRegister\'s report engine is not available');
+		}
+
+		$document = json_decode((string)($generator->generate(template: $template, period: $period, format: 'json')['bytes'] ?? ''), true);
+		if (is_array($document) === false) {
+			throw new RuntimeException('The report engine answered no json for ' . self::SLUG);
+		}
+
+		return $document;
+	}//end rendered()
+
+	/**
+	 * A row of the object service as an array.
+	 *
+	 * @param mixed $row An array, or an object entity.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function toArray(mixed $row): array {
+		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
+			$row = $row->getObject();
+		} else if ($row instanceof JsonSerializable) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === false) {
+			return [];
+		}
+
+		return $row;
+	}//end toArray()
+}//end class
