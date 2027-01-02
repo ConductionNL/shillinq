@@ -5,7 +5,7 @@
  *
  * The Bookkeeping > Documents list, read from the administration's financial
  * documents (REQ-WBSO-008). Endpoints:
- *  - GET  /api/v1/documents                — list (filters: type, status, filedFrom).
+ *  - GET  /api/v1/documents                — list (filters: type, status, filedFrom, filedTo).
  *  - GET  /api/v1/documents/{id}            — fetch one.
  * Documents are issued in their own pages, so nothing is written here.
  *
@@ -97,7 +97,7 @@ class WbsoDocumentApiController extends Controller {
 			return $rows;
 		}
 
-		return $this->listing(rows: $this->filedSince(rows: $this->withStatus(rows: $rows)));
+		return $this->listing(rows: $this->filedWithinRange(rows: $this->withStatus(rows: $rows)));
 
 	}//end index()
 
@@ -255,27 +255,62 @@ class WbsoDocumentApiController extends Controller {
 	}//end withStatus()
 
 	/**
-	 * Keep the documents filed (or dated) on or after filedFrom, all when it
-	 * is not given.
+	 * Keep the documents filed (or dated) within filedFrom and filedTo, both
+	 * inclusive; a bound that is not given does not narrow the list. The
+	 * filed moment is compared by its date, so a document filed at noon on
+	 * the To date stays in.
 	 *
 	 * @param array<int,array<string,mixed>> $rows The documents.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
-	private function filedSince(array $rows): array {
+	private function filedWithinRange(array $rows): array {
 		$filedFrom = (string)$this->request->getParam('filedFrom', '');
-		if ($filedFrom === '') {
+		$filedTo   = (string)$this->request->getParam('filedTo', '');
+		if ($filedFrom === '' && $filedTo === '') {
 			return $rows;
 		}
 
 		return array_values(
 			array_filter(
 				$rows,
-				static fn (array $row): bool => ((string)($row['filedAt'] ?? $row['documentDate'] ?? '') >= $filedFrom)
+				static fn (array $row): bool => self::filedWithin(row: $row, range: [$filedFrom, $filedTo])
 			)
 		);
 
-	}//end filedSince()
+	}//end filedWithinRange()
+
+	/**
+	 * Whether a document was filed (or dated) within the range, by date. An empty bound does not narrow;
+	 * a document with no date is in no range that has a bound.
+	 *
+	 * @param array<string,mixed> $row   The document.
+	 * @param array{0:string,1:string} $range The first and the last day, each '' when not given.
+	 *
+	 * @return bool
+	 */
+	private static function filedWithin(array $row, array $range): bool {
+		$filed = substr((string)($row['filedAt'] ?? $row['documentDate'] ?? ''), 0, 10);
+		if ($filed === '') {
+			return ($range[0] === '' && $range[1] === '');
+		}
+
+		return self::dayWithin(day: $filed, range: $range);
+
+	}//end filedWithin()
+
+	/**
+	 * Whether a day lies within the range; an empty bound does not narrow.
+	 *
+	 * @param string                   $day   The day as YYYY-MM-DD.
+	 * @param array{0:string,1:string} $range The first and the last day, each '' when not given.
+	 *
+	 * @return bool
+	 */
+	private static function dayWithin(string $day, array $range): bool {
+		return ($range[0] === '' || $day >= $range[0]) && ($range[1] === '' || $day <= $range[1]);
+
+	}//end dayWithin()
 
 	/**
 	 * The 400 for a malformed document id.

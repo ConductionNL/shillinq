@@ -1195,6 +1195,8 @@ final class DBAControllerTest extends TestCase {
 	/**
 	 * setTussenkomstMode persists the intermediair flag as a real boolean.
 	 *
+	 * @spec openspec/specs/dba-compliance-marker/spec.md#scenario-detachering-via-yacht-naar-belastingdienst
+	 *
 	 * @return void
 	 */
 	public function testSetTussenkomstModePersistsBooleanFlag(): void {
