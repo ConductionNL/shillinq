@@ -19,8 +19,19 @@ export async function reportToGenerate(id) {
 	const response = await axios.get(
 		generateUrl('/apps/shillinq/api/reporting/types'),
 	)
-	const data = response?.data || {}
-	// The server answers `{ categories, groups: { <category>: [report, ...] } }`.
-	const types = Object.values(data.groups || {}).flat()
+	return findReport(response?.data, id)
+}
+
+/**
+ * The report with the given id in the catalogue the server answers,
+ * `{ categories, groups: { <category>: [report, ...] } }`.
+ *
+ * @param {object|undefined} catalogue The server's answer.
+ * @param {string} id The report id.
+ * @return {object|null} The report, or null when the catalogue holds none with that id.
+ * @spec openspec/changes/declarative-pages-g12-reporting-compliance-overview/specs/declarative-pages/spec.md
+ */
+function findReport(catalogue, id) {
+	const types = Object.values(catalogue?.groups || {}).flat()
 	return types.find((report) => report?.id === id) || null
 }
