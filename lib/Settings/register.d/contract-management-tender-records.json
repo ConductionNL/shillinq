@@ -1,0 +1,893 @@
+{
+  "x-shillinq-note": "Tender records adopted from Dossiq (ConductionNL/shillinq#5524): the tender with its lifecycle and standstill guard, its questions, bids and award criteria. Property names are English; states and transitions follow Dossiq's 88-tender-records and 99-tender-award-criteria fragments. No date-arithmetic function exists in the calculation DSL this register uses, so the standstill end is computed by DeadlineGuard from provisionalAwardAt and standstillDays.",
+  "components": {
+    "schemas": {
+      "Tender": {
+        "slug": "Tender",
+        "icon": "Gavel",
+        "version": "0.1.0",
+        "title": "Tender",
+        "description": "A tender run by the buyer: the procedure, its deadlines and its award. Its state follows a declared lifecycle, and the award cannot be made before the standstill period has ended.",
+        "x-schema-org": "schema:Offer",
+        "x-spec": "openspec/changes/contract-management-tenders/specs/tender-management/spec.md",
+        "type": "object",
+        "required": [
+          "tenderNumber",
+          "title",
+          "procedureType",
+          "regime",
+          "status"
+        ],
+        "properties": {
+          "tenderNumber": {
+            "type": "string",
+            "title": "Tender number",
+            "description": "The buyer's own reference for the tender.",
+            "example": "TND-2027-0001"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "What is being bought, in a short line."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "The scope of the tender in plain words."
+          },
+          "procedureType": {
+            "type": "string",
+            "title": "Procedure type",
+            "description": "The procedure the tender follows.",
+            "enum": [
+              "open",
+              "restricted",
+              "negotiated",
+              "competitive-dialogue",
+              "innovation-partnership",
+              "framework"
+            ],
+            "default": "open",
+            "facetable": true
+          },
+          "regime": {
+            "type": "string",
+            "title": "Regime",
+            "description": "The rule set the tender falls under, which decides its terms and whether a standstill applies.",
+            "enum": [
+              "european",
+              "national",
+              "below-threshold",
+              "private"
+            ],
+            "default": "national",
+            "facetable": true
+          },
+          "classificationCodes": {
+            "type": "array",
+            "title": "Classification codes",
+            "description": "CPV codes of what is bought.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "estimatedValue": {
+            "type": "number",
+            "title": "Estimated value",
+            "description": "The estimated value of the contract, excluding VAT.",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "ISO 4217 currency of the estimated value.",
+            "default": "EUR",
+            "maxLength": 3
+          },
+          "publicationSource": {
+            "type": "string",
+            "title": "Publication source",
+            "description": "The integration source the notice is published through."
+          },
+          "publicationReference": {
+            "type": "string",
+            "title": "Publication reference",
+            "description": "The reference the publication platform gave the notice."
+          },
+          "questionsDeadline": {
+            "type": "string",
+            "title": "Questions deadline",
+            "description": "The last moment a supplier may ask a question.",
+            "format": "date-time"
+          },
+          "bidDeadline": {
+            "type": "string",
+            "title": "Bid deadline",
+            "description": "The closing date and time for bids.",
+            "format": "date-time"
+          },
+          "provisionalAwardAt": {
+            "type": "string",
+            "title": "Provisional award at",
+            "description": "When the provisional award was announced. The standstill period starts here.",
+            "format": "date-time"
+          },
+          "standstillDays": {
+            "type": "integer",
+            "title": "Standstill days",
+            "description": "The length of the standstill period in days. 0 where the regime has none (Dutch Alcatel term: 20 days in the European regime).",
+            "minimum": 0,
+            "default": 0
+          },
+          "awardedBid": {
+            "type": "string",
+            "title": "Awarded bid",
+            "description": "The bid the tender is awarded to.",
+            "format": "uuid"
+          },
+          "withdrawalReason": {
+            "type": "string",
+            "title": "Withdrawal reason",
+            "description": "Why the tender was withdrawn or failed."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Where the tender is in its lifecycle, from draft to closed.",
+            "enum": [
+              "draft",
+              "market-consultation",
+              "preparation",
+              "published",
+              "bidding-open",
+              "evaluation",
+              "provisional-award",
+              "standstill",
+              "awarded",
+              "withdrawn",
+              "failed",
+              "closed"
+            ],
+            "default": "draft",
+            "facetable": true
+          }
+        },
+        "x-openregister-lifecycle": {
+          "field": "status",
+          "initialState": "draft",
+          "states": {
+            "draft": {
+              "label": "Draft",
+              "description": "The tender is being written."
+            },
+            "market-consultation": {
+              "label": "Market consultation",
+              "description": "The market is consulted before the tender is prepared."
+            },
+            "preparation": {
+              "label": "Preparation",
+              "description": "The documents and criteria are being completed."
+            },
+            "published": {
+              "label": "Published",
+              "description": "The notice is out. Bidding opens next."
+            },
+            "bidding-open": {
+              "label": "Bidding open",
+              "description": "Suppliers may ask questions and submit bids."
+            },
+            "evaluation": {
+              "label": "Evaluation",
+              "description": "Bids are closed and being evaluated."
+            },
+            "provisional-award": {
+              "label": "Provisional award",
+              "description": "The buyer proposed an award."
+            },
+            "standstill": {
+              "label": "Standstill",
+              "description": "Suppliers may object before the award becomes final."
+            },
+            "awarded": {
+              "label": "Awarded",
+              "description": "The award is final."
+            },
+            "withdrawn": {
+              "label": "Withdrawn",
+              "description": "Terminal. The buyer withdrew the tender."
+            },
+            "failed": {
+              "label": "Failed",
+              "description": "Terminal. No bid could be awarded."
+            },
+            "closed": {
+              "label": "Closed",
+              "description": "Terminal. The tender is completed."
+            }
+          },
+          "transitions": {
+            "startConsultation": {
+              "from": "draft",
+              "to": "market-consultation",
+              "label": "Start market consultation",
+              "description": "Consult the market before preparing the tender."
+            },
+            "prepare": {
+              "from": [
+                "draft",
+                "market-consultation"
+              ],
+              "to": "preparation",
+              "label": "Prepare",
+              "description": "Start completing the documents and criteria."
+            },
+            "publish": {
+              "from": "preparation",
+              "to": "published",
+              "label": "Publish",
+              "description": "Publish the notice. Needs a publication source and a bid deadline later than now.",
+              "requires": "OCA\\Shillinq\\Lifecycle\\DeadlineGuard::canPublish"
+            },
+            "openBidding": {
+              "from": "published",
+              "to": "bidding-open",
+              "label": "Open bidding",
+              "description": "Let suppliers ask questions and submit bids."
+            },
+            "closeBidding": {
+              "from": "bidding-open",
+              "to": "evaluation",
+              "label": "Close bidding",
+              "description": "Stop receiving bids and start the evaluation."
+            },
+            "proposeAward": {
+              "from": "evaluation",
+              "to": "provisional-award",
+              "label": "Propose award",
+              "description": "Announce the provisional award. Starts the standstill period."
+            },
+            "startStandstill": {
+              "from": "provisional-award",
+              "to": "standstill",
+              "label": "Start standstill",
+              "description": "Open the standstill period."
+            },
+            "award": {
+              "from": [
+                "provisional-award",
+                "standstill"
+              ],
+              "to": "awarded",
+              "label": "Award",
+              "description": "Make the award final. Refused until the standstill period has ended.",
+              "requires": "OCA\\Shillinq\\Lifecycle\\DeadlineGuard::canAward"
+            },
+            "fail": {
+              "from": "evaluation",
+              "to": "failed",
+              "label": "Mark failed",
+              "description": "No bid can be awarded."
+            },
+            "withdraw": {
+              "from": [
+                "draft",
+                "market-consultation",
+                "preparation",
+                "published",
+                "bidding-open",
+                "evaluation",
+                "provisional-award",
+                "standstill"
+              ],
+              "to": "withdrawn",
+              "label": "Withdraw",
+              "description": "The buyer withdraws the tender."
+            },
+            "close": {
+              "from": "awarded",
+              "to": "closed",
+              "label": "Close",
+              "description": "Complete the tender."
+            }
+          }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Tender is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_procurement_officer",
+            "shillinq_controller"
+          ],
+          "read": [
+            "shillinq_procurement_officer",
+            "shillinq_bookkeeper",
+            "shillinq_controller",
+            "shillinq_approver",
+            "shillinq_auditor",
+            "shillinq_procurement_manager"
+          ],
+          "update": [
+            "shillinq_procurement_officer",
+            "shillinq_controller",
+            "shillinq_procurement_manager"
+          ],
+          "delete": [
+            "shillinq_controller"
+          ]
+        }
+      },
+      "TenderQuestion": {
+        "slug": "TenderQuestion",
+        "icon": "CommentQuestionOutline",
+        "version": "0.1.0",
+        "title": "Tender question",
+        "description": "A question a supplier asked about a tender, and the answer the buyer publishes to every supplier.",
+        "x-schema-org": "schema:Question",
+        "x-spec": "openspec/changes/contract-management-tenders/specs/tender-management/spec.md",
+        "type": "object",
+        "required": [
+          "tender",
+          "submittedBy",
+          "submittedAt",
+          "question",
+          "status"
+        ],
+        "properties": {
+          "tender": {
+            "type": "string",
+            "title": "Tender",
+            "description": "The tender the question is about.",
+            "format": "uuid"
+          },
+          "lot": {
+            "type": "string",
+            "title": "Lot",
+            "description": "The lot the question is about, when it concerns one lot.",
+            "format": "uuid"
+          },
+          "submittedBy": {
+            "type": "string",
+            "title": "Asked by",
+            "description": "The supplier, or an anonymised handle when the procedure keeps suppliers anonymous."
+          },
+          "submittedAt": {
+            "type": "string",
+            "title": "Asked at",
+            "description": "When the question was received.",
+            "format": "date-time"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question",
+            "description": "The supplier's question."
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer",
+            "description": "The buyer's answer."
+          },
+          "publishedAt": {
+            "type": "string",
+            "title": "Published at",
+            "description": "When the answer was published.",
+            "format": "date-time"
+          },
+          "answersDocument": {
+            "type": "string",
+            "title": "Answers document",
+            "description": "The address of the document, generated by the document app, that gathers the published answers."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Received, under review, answered, published or rejected.",
+            "enum": [
+              "received",
+              "under-review",
+              "answered",
+              "published",
+              "rejected"
+            ],
+            "default": "received",
+            "facetable": true
+          }
+        },
+        "x-openregister-lifecycle": {
+          "field": "status",
+          "initialState": "received",
+          "states": {
+            "received": {
+              "label": "Received",
+              "description": "The question has arrived."
+            },
+            "under-review": {
+              "label": "Under review",
+              "description": "Someone is preparing the answer."
+            },
+            "answered": {
+              "label": "Answered",
+              "description": "The answer is written and waits for publication."
+            },
+            "published": {
+              "label": "Published",
+              "description": "Terminal. The answer is published for every supplier."
+            },
+            "rejected": {
+              "label": "Rejected",
+              "description": "Terminal. The question is not answered, for instance because it came after the questions deadline."
+            }
+          },
+          "transitions": {
+            "review": {
+              "from": "received",
+              "to": "under-review",
+              "label": "Review",
+              "description": "Someone is preparing the answer."
+            },
+            "answer": {
+              "from": [
+                "received",
+                "under-review"
+              ],
+              "to": "answered",
+              "label": "Answer",
+              "description": "The answer is written and waits for publication."
+            },
+            "publish": {
+              "from": "answered",
+              "to": "published",
+              "label": "Publish",
+              "description": "Publish the answer for every supplier."
+            },
+            "reject": {
+              "from": [
+                "received",
+                "under-review"
+              ],
+              "to": "rejected",
+              "label": "Reject",
+              "description": "Do not answer the question."
+            }
+          }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Tender Question is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_procurement_officer",
+            "shillinq_controller"
+          ],
+          "read": [
+            "shillinq_procurement_officer",
+            "shillinq_bookkeeper",
+            "shillinq_controller",
+            "shillinq_approver",
+            "shillinq_auditor",
+            "shillinq_procurement_manager"
+          ],
+          "update": [
+            "shillinq_procurement_officer",
+            "shillinq_controller",
+            "shillinq_procurement_manager"
+          ],
+          "delete": [
+            "shillinq_controller"
+          ]
+        }
+      },
+      "Bid": {
+        "slug": "Bid",
+        "icon": "HandCoin",
+        "version": "0.1.0",
+        "title": "Bid",
+        "description": "One supplier's bid on a tender or one of its lots. Its state follows a declared lifecycle; no service decides it.",
+        "x-schema-org": "schema:Offer",
+        "x-spec": "openspec/changes/contract-management-tenders/specs/tender-management/spec.md",
+        "type": "object",
+        "required": [
+          "tender",
+          "supplier",
+          "submittedAt",
+          "status"
+        ],
+        "properties": {
+          "tender": {
+            "type": "string",
+            "title": "Tender",
+            "description": "The tender the bid is for.",
+            "format": "uuid"
+          },
+          "lot": {
+            "type": "string",
+            "title": "Lot",
+            "description": "The lot the bid is for, when it is for one lot.",
+            "format": "uuid"
+          },
+          "supplier": {
+            "type": "string",
+            "title": "Supplier",
+            "description": "The supplier who submitted the bid.",
+            "format": "uuid"
+          },
+          "submittedAt": {
+            "type": "string",
+            "title": "Submitted at",
+            "description": "When the bid was received.",
+            "format": "date-time"
+          },
+          "timeliness": {
+            "type": "string",
+            "title": "Timeliness",
+            "description": "Whether the bid arrived before the closing date.",
+            "enum": [
+              "on-time",
+              "late"
+            ],
+            "default": "on-time",
+            "facetable": true
+          },
+          "submissionReference": {
+            "type": "string",
+            "title": "Submission reference",
+            "description": "The reference of the bid in the tender platform."
+          },
+          "priceAmount": {
+            "type": "number",
+            "title": "Price",
+            "description": "The bid price excluding VAT, where the procedure asks for a price.",
+            "minimum": 0
+          },
+          "responses": {
+            "type": "object",
+            "title": "Responses",
+            "description": "The supplier's response per award criterion, by criterion key."
+          },
+          "documents": {
+            "type": "array",
+            "title": "Documents",
+            "description": "The bid documents the supplier uploaded.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "admissibilityNotes": {
+            "type": "string",
+            "title": "Admissibility notes",
+            "description": "Why the bid was found admissible, inadmissible or excluded. Required to admit a late bid."
+          },
+          "evaluationScore": {
+            "type": "object",
+            "title": "Evaluation score",
+            "description": "The score per award criterion, set while the bids are evaluated."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Received, admissible, inadmissible, excluded, evaluated, proposed award or withdrawn.",
+            "enum": [
+              "received",
+              "admissible",
+              "inadmissible",
+              "excluded",
+              "evaluated",
+              "proposed-award",
+              "withdrawn"
+            ],
+            "default": "received",
+            "facetable": true
+          }
+        },
+        "x-openregister-lifecycle": {
+          "field": "status",
+          "initialState": "received",
+          "states": {
+            "received": {
+              "label": "Received",
+              "description": "The bid has arrived."
+            },
+            "admissible": {
+              "label": "Admissible",
+              "description": "The bid meets the formal requirements and goes on to evaluation."
+            },
+            "inadmissible": {
+              "label": "Inadmissible",
+              "description": "Terminal. The bid does not meet the formal requirements."
+            },
+            "excluded": {
+              "label": "Excluded",
+              "description": "Terminal. The supplier is excluded from the tender."
+            },
+            "evaluated": {
+              "label": "Evaluated",
+              "description": "The bid has been scored."
+            },
+            "proposed-award": {
+              "label": "Proposed award",
+              "description": "The bid the buyer proposes to award its tender or lot to."
+            },
+            "withdrawn": {
+              "label": "Withdrawn",
+              "description": "Terminal. The supplier withdrew the bid."
+            }
+          },
+          "transitions": {
+            "admit": {
+              "from": "received",
+              "to": "admissible",
+              "label": "Admit",
+              "description": "The bid meets the formal requirements. A late bid is admitted only with a written reason.",
+              "requires": "OCA\\Shillinq\\Lifecycle\\DeadlineGuard::canAdmit"
+            },
+            "declareInadmissible": {
+              "from": "received",
+              "to": "inadmissible",
+              "label": "Declare inadmissible",
+              "description": "The bid does not meet the formal requirements."
+            },
+            "exclude": {
+              "from": "admissible",
+              "to": "excluded",
+              "label": "Exclude",
+              "description": "Exclude the supplier from the tender."
+            },
+            "markEvaluated": {
+              "from": "admissible",
+              "to": "evaluated",
+              "label": "Mark evaluated",
+              "description": "The bid has been scored."
+            },
+            "proposeAward": {
+              "from": [
+                "admissible",
+                "evaluated"
+              ],
+              "to": "proposed-award",
+              "label": "Propose award",
+              "description": "Propose the award to this bid."
+            },
+            "releaseAward": {
+              "from": "proposed-award",
+              "to": "evaluated",
+              "label": "Release award",
+              "description": "Take back the proposed award."
+            },
+            "withdraw": {
+              "from": [
+                "received",
+                "admissible"
+              ],
+              "to": "withdrawn",
+              "label": "Withdraw",
+              "description": "The supplier withdraws the bid."
+            }
+          }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Bid is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_procurement_officer",
+            "shillinq_controller"
+          ],
+          "read": [
+            "shillinq_procurement_officer",
+            "shillinq_bookkeeper",
+            "shillinq_controller",
+            "shillinq_approver",
+            "shillinq_auditor",
+            "shillinq_procurement_manager"
+          ],
+          "update": [
+            "shillinq_procurement_officer",
+            "shillinq_controller",
+            "shillinq_procurement_manager"
+          ],
+          "delete": [
+            "shillinq_controller"
+          ]
+        }
+      },
+      "AwardCriterion": {
+        "slug": "AwardCriterion",
+        "icon": "ScaleBalance",
+        "version": "0.1.0",
+        "title": "Award criterion",
+        "description": "A criterion bids are scored on, with its weight in the total.",
+        "x-schema-org": "schema:Rating",
+        "x-spec": "openspec/changes/contract-management-tenders/specs/tender-management/spec.md",
+        "type": "object",
+        "required": [
+          "tender",
+          "key",
+          "label",
+          "weight"
+        ],
+        "properties": {
+          "tender": {
+            "type": "string",
+            "title": "Tender",
+            "description": "The tender the criterion belongs to.",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "The short key bids respond by, such as `price` or `quality`."
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "The criterion as suppliers read it."
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight",
+            "description": "The criterion's share of the total, as a fraction (0.4 for 40 percent).",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "order": {
+            "type": "integer",
+            "title": "Order",
+            "description": "Where the criterion is listed."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "What the criterion asks of a bid."
+          }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Award Criterion is written to OpenRegister's immutable audit trail with actor and timestamp."
+        },
+        "authorization": {
+          "create": [
+            "shillinq_procurement_officer",
+            "shillinq_controller"
+          ],
+          "read": [
+            "shillinq_procurement_officer",
+            "shillinq_bookkeeper",
+            "shillinq_controller",
+            "shillinq_approver",
+            "shillinq_auditor",
+            "shillinq_procurement_manager"
+          ],
+          "update": [
+            "shillinq_procurement_officer",
+            "shillinq_controller",
+            "shillinq_procurement_manager"
+          ],
+          "delete": [
+            "shillinq_controller"
+          ]
+        }
+      }
+    },
+    "objects": {
+      "tender-street-lighting": {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Tender",
+          "slug": "tender-street-lighting",
+          "id": "edca8844-f809-5cef-8120-5184304e9c47"
+        },
+        "tenderNumber": "TND-2027-0001",
+        "title": "Replacement of street lighting",
+        "description": "Replace the street lighting of three districts with LED fixtures, including maintenance for ten years.",
+        "procedureType": "open",
+        "regime": "european",
+        "classificationCodes": [
+          "34928500-3"
+        ],
+        "estimatedValue": 1850000,
+        "currency": "EUR",
+        "publicationSource": "tenderned",
+        "publicationReference": "TN-2027-000123",
+        "questionsDeadline": "2027-02-01T12:00:00+01:00",
+        "bidDeadline": "2027-02-15T12:00:00+01:00",
+        "provisionalAwardAt": "2027-03-15T10:00:00+01:00",
+        "standstillDays": 20,
+        "status": "evaluation"
+      },
+      "criterion-price": {
+        "@self": {
+          "register": "shillinq",
+          "schema": "AwardCriterion",
+          "slug": "criterion-price",
+          "id": "fedfc7c6-68c0-5b19-911f-77d7aa06cd2e"
+        },
+        "tender": "edca8844-f809-5cef-8120-5184304e9c47",
+        "key": "price",
+        "label": "Price",
+        "weight": 0.4,
+        "order": 1,
+        "description": "The total price over the contract term, excluding VAT."
+      },
+      "criterion-quality": {
+        "@self": {
+          "register": "shillinq",
+          "schema": "AwardCriterion",
+          "slug": "criterion-quality",
+          "id": "72b0039b-33f8-5719-8dcb-7f35e77ba99c"
+        },
+        "tender": "edca8844-f809-5cef-8120-5184304e9c47",
+        "key": "quality",
+        "label": "Quality of the plan",
+        "weight": 0.6,
+        "order": 2,
+        "description": "How well the plan of approach limits nuisance and keeps the lighting on during the works."
+      },
+      "question-warranty": {
+        "@self": {
+          "register": "shillinq",
+          "schema": "TenderQuestion",
+          "slug": "question-warranty",
+          "id": "12f16270-df66-5edc-bdd0-ee74c9e6ac05"
+        },
+        "tender": "edca8844-f809-5cef-8120-5184304e9c47",
+        "submittedBy": "Supplier A",
+        "submittedAt": "2027-01-20T09:30:00+01:00",
+        "question": "Does the ten-year maintenance include replacing the control units?",
+        "answer": "Yes. Replacing the control units is part of the maintenance.",
+        "publishedAt": "2027-01-25T10:00:00+01:00",
+        "status": "published"
+      },
+      "question-planning": {
+        "@self": {
+          "register": "shillinq",
+          "schema": "TenderQuestion",
+          "slug": "question-planning",
+          "id": "e938b8f8-9acc-558a-8935-ef29b9c4e954"
+        },
+        "tender": "edca8844-f809-5cef-8120-5184304e9c47",
+        "submittedBy": "Supplier B",
+        "submittedAt": "2027-01-28T14:10:00+01:00",
+        "question": "May the works start before 1 April?",
+        "status": "received"
+      },
+      "bid-supplier-a": {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Bid",
+          "slug": "bid-supplier-a",
+          "id": "76a3e5aa-5af4-5963-97e7-d36a286586fa"
+        },
+        "tender": "edca8844-f809-5cef-8120-5184304e9c47",
+        "supplier": "5d4f2abe-d920-5247-99e3-c7ee58069202",
+        "submittedAt": "2027-02-14T16:45:00+01:00",
+        "timeliness": "on-time",
+        "submissionReference": "TN-2027-000123-A",
+        "priceAmount": 1720000,
+        "status": "evaluated",
+        "evaluationScore": {
+          "price": 8.5,
+          "quality": 7.0
+        }
+      },
+      "bid-supplier-b": {
+        "@self": {
+          "register": "shillinq",
+          "schema": "Bid",
+          "slug": "bid-supplier-b",
+          "id": "44097b8d-c8d3-5978-adfa-f65f43c7ea36"
+        },
+        "tender": "edca8844-f809-5cef-8120-5184304e9c47",
+        "supplier": "3784f679-dceb-5d20-88e8-7f2f18f21ff5",
+        "submittedAt": "2027-02-15T12:03:00+01:00",
+        "timeliness": "late",
+        "submissionReference": "TN-2027-000123-B",
+        "priceAmount": 1650000,
+        "status": "received",
+        "admissibilityNotes": "Arrived three minutes after the closing time."
+      }
+    }
+  }
+}
