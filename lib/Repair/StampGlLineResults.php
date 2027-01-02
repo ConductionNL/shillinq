@@ -67,7 +67,7 @@ class StampGlLineResults implements IRepairStep {
 	 * @return string The name.
 	 */
 	public function getName(): string {
-		return 'Shillinq: stamp the account class and result inclusion on posted ledger lines';
+		return 'Shillinq: stamp the account class, account type and result inclusion on posted ledger lines';
 
 	}//end getName()
 
