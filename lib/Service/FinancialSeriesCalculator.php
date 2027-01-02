@@ -66,13 +66,6 @@ class FinancialSeriesCalculator {
 	public const OPEN_AP_STATES = ['received', 'issued', 'partially-paid', 'overdue'];
 
 	/**
-	 * Maximum number of month buckets a from/to range may expand to.
-	 *
-	 * @var int
-	 */
-	private const MAX_RANGE_MONTHS = 60;
-
-	/**
 	 * Month bucket key (`YYYY-MM`) for a date-ish string, or null when the
 	 * value does not start with a parsable year-month.
 	 *
@@ -105,13 +98,7 @@ class FinancialSeriesCalculator {
 	 * @spec openspec/specs/financial-dashboard-graphs/spec.md
 	 */
 	public function lastMonths(int $count, DateTimeImmutable $now): array {
-		$months = [];
-		$index = (((int)$now->format('Y')) * 12) + ((int)$now->format('n') - 1);
-		for ($i = ($count - 1); $i >= 0; $i--) {
-			$months[] = $this->monthKeyFromIndex(index: ($index - $i));
-		}
-
-		return $months;
+		return (new MonthWindow())->lastMonths(count: $count, now: $now);
 	}//end lastMonths()
 
 	/**
@@ -128,47 +115,8 @@ class FinancialSeriesCalculator {
 	 * @spec openspec/specs/financial-dashboard-graphs/spec.md
 	 */
 	public function monthsInRange(string $from, string $to): array {
-		if ($from === '' || $to === '') {
-			return [];
-		}
-
-		$start = $this->parseDay(value: substr($from, 0, 10));
-		$end = $this->parseDay(value: substr($to, 0, 10));
-		if ($start === null || $end === null) {
-			return [];
-		}
-
-		return $this->monthKeysBetween(start: $start, endKey: $end->format('Y-m'));
+		return (new MonthWindow())->monthsInRange(from: $from, to: $to);
 	}//end monthsInRange()
-
-	/**
-	 * Month keys from a start day's month up to an end key, at most
-	 * {@see MAX_RANGE_MONTHS}.
-	 *
-	 * @param DateTimeImmutable $start  The first day.
-	 * @param string            $endKey The last month key.
-	 *
-	 * @return array<int,string>
-	 *
-	 * @SuppressWarnings(PHPMD.CountInLoopExpression) $months grows inside the
-	 *     loop body — the loop bound is genuinely the running count, it
-	 *     cannot be hoisted.
-	 */
-	private function monthKeysBetween(DateTimeImmutable $start, string $endKey): array {
-		$months = [];
-		$index  = (((int)$start->format('Y')) * 12) + ((int)$start->format('n') - 1);
-		while (count($months) < self::MAX_RANGE_MONTHS) {
-			$key = $this->monthKeyFromIndex(index: $index);
-			if ($key > $endKey) {
-				break;
-			}
-
-			$months[] = $key;
-			$index++;
-		}
-
-		return $months;
-	}//end monthKeysBetween()
 
 	/**
 	 * Classify the chart of accounts into the sets the dashboard needs.
@@ -907,34 +855,6 @@ class FinancialSeriesCalculator {
 
 		return ($key < $today);
 	}//end isPastDue()
-
-	/**
-	 * Month key for a zero-based absolute month index (year * 12 + month - 1).
-	 *
-	 * @param int $index Absolute month index.
-	 *
-	 * @return string `YYYY-MM` key.
-	 */
-	private function monthKeyFromIndex(int $index): string {
-		return sprintf('%04d-%02d', intdiv($index, 12), (($index % 12) + 1));
-	}//end monthKeyFromIndex()
-
-	/**
-	 * Strict `Y-m-d` day parser; null for malformed or impossible dates
-	 * (mirrors the client's Invalid Date guard).
-	 *
-	 * @param string $value Candidate day string.
-	 *
-	 * @return DateTimeImmutable|null Parsed day or null.
-	 */
-	private function parseDay(string $value): ?DateTimeImmutable {
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-		if ($date === false || $date->format('Y-m-d') !== $value) {
-			return null;
-		}
-
-		return $date;
-	}//end parseDay()
 
 	/**
 	 * Numeric coercion mirroring the client's `Number(x) || 0`.
