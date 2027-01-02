@@ -43,6 +43,7 @@ use RuntimeException;
 #[CoversClass(PeriodCloseService::class)]
 #[CoversClass(LeaseDisclosureService::class)]
 #[UsesClass(LeaseAmortizationCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Service\LeaseRouMovements::class)]
 #[UsesClass(\OCA\Shillinq\Kernel\Exception\PeriodCloseException::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]

@@ -4,24 +4,20 @@
 <!--
  Shared ADR-097 Decision-4 cluster landing page (nav-six-clusters).
 
- A category-grouped, STATIC card grid over the cluster's own children — the
- same "cards-collapse" pattern already in production as
- ReportingComplianceOverview (src/components/reporting/
- ReportingComplianceOverview.vue), simplified: that page fronts a dynamic
- server-side report catalogue (GET /api/reporting/types); a cluster landing
- page fronts a fixed set of menu children, so its card data is a plain prop
+ A category-grouped, STATIC card grid over the cluster's own children. A
+ cluster landing page fronts a fixed set of menu children, so its card data
+ is a plain prop
  declared once by each cluster's own thin wrapper component
  (src/components/<cluster-slug>/<Cluster>Overview.vue) rather than fetched.
 
  Each of the 6 top-level clusters (design.md §2) gets exactly one of these
  landing pages as its `menu[].route` target — Bookkeeping, Sales, Purchasing,
  Banking & Cashflow, Taxes get a thin wrapper around THIS component; Reporting
- & Compliance reuses the pre-existing ReportingComplianceOverview as-is
- (design.md §3 — its dynamic catalogue already covers a superset of what a
- static wrapper here would show).
+ & Compliance is a declared `type: "links"` page
+ (src/manifest.d/reporting-compliance.json, shillinq#5506).
 
  `data-testid="<cluster>-overview"` / `"<cluster>-overview-title"` root hooks
- match the ReportingComplianceOverview convention so
+ keep the convention the former ReportingComplianceOverview set, so
  tests/e2e/NavSixClusters.spec.js has stable selectors (design.md §3/§11).
 
  @spec openspec/specs/nav-clusters/spec.md#req-navc-002

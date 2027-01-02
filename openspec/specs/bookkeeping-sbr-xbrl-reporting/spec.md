@@ -125,6 +125,7 @@ Schema.org annotation: `schema:Thing`.
 - **THEN** validation MUST pass.
 
 #### Scenario: Filing deadline alerts trigger per administration
+@e2e exclude covered by tests/Unit/Scenario/SbrFilingDeadlineAndWebhookScenariosTest.php::testTheDeadlineAlertFiresThirtyDaysBeforeTheDeadline and ::testTheDeadlineNotificationIsScheduledOnTheCalculationAndNamesTheDeadline (phpunit). Not asserted: the per-administration entity-type match
 
 - **GIVEN** an `SBRDocumentType` with `filingDeadline: 2026-05-31`
 - **WHEN** the administration's entity type matches
@@ -201,6 +202,7 @@ required fields) but outbound submission is T4 scope.
 @e2e exclude covered in part by tests/Unit/Settings/SbrValidationGuardTest.php::testOnlyAValidatedDocumentCanBeSubmitted (phpunit: the submit transition runs from validated to submitted only). Not asserted: the filing contract content (GL snapshot, mapping rules, XBRL metadata) and the Submit button
 
 #### Scenario: Webhook from Belastingdienst updates filing status
+@e2e exclude covered in part by tests/Unit/Scenario/SbrFilingDeadlineAndWebhookScenariosTest.php::testTheWebhookOutcomesMoveASubmittedDocumentAndAreAudited (phpunit: the approve and reject transitions leave submitted, and the type is audited). Not asserted: the inbound webhook endpoint and its payload log
 
 - **GIVEN** a `submitted` document
 - **WHEN** Belastingdienst's webhook posts `{status: "approved", filingId: "..."}`

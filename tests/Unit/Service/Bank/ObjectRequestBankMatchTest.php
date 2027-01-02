@@ -454,7 +454,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 		$matches = $this->savesOf(schema: 'ReconciliationMatch');
 		self::assertCount(expectedCount: 1, haystack: array_unique(array: array_column(array: $matches, column_key: 'matchId')));
 		self::assertSame(expected: 'provider-payout', actual: $matches[0]['matchType']);
-		self::assertSame(expected: 'provider-payout', actual: $matches[0]['targetType']);
+		self::assertArrayNotHasKey(key: 'targetType', array: $matches[0]);
 		self::assertSame(expected: ['po-1'], actual: $matches[0]['targetRefs']);
 		self::assertSame(expected: 'auto', actual: $matches[0]['confidence']);
 		self::assertSame(expected: 585.49, actual: $matches[0]['matchedAmount']);

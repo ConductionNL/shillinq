@@ -101,7 +101,9 @@ class GoodsReceiptNoteController extends Controller {
 	 * POST /api/goods-receipt-notes
 	 * Body: administrationId, poIds[], receivedAt (optional), carrier,
 	 *       deliveryNoteReference, costCenter, projectCode,
-	 *       lotNumbers[], serialNumbers[], temperatureLog[], photos[].
+	 *       lotNumbers[], serialNumbers[], temperatureLog[], photos[],
+	 *       lines[] (optional: each an addLine body; the note and its lines
+	 *       are then stored together or not at all).
 	 *
 	 * @return JSONResponse 201 with the persisted GRN; 400 on validation;
 	 *                      401 anonymous; 404 on cross-tenant; 500 without
@@ -127,10 +129,7 @@ class GoodsReceiptNoteController extends Controller {
 		}
 
 		try {
-			$result = $this->grnService->createGRN(
-				administrationId: $administrationId,
-				payload: $this->createPayload()
-			);
+			$result = $this->createReceipt(administrationId: $administrationId);
 		} catch (\Throwable $e) {
 			return $this->failed(action: 'create', context: ['administrationId' => $administrationId, 'exception' => $e]);
 		}
@@ -364,6 +363,26 @@ class GoodsReceiptNoteController extends Controller {
 		];
 
 	}//end addLinePayload()
+
+	/**
+	 * Create the receipt from the request: the note alone, or with its lines when the request carries `lines`.
+	 *
+	 * @param string $administrationId The administration.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function createReceipt(string $administrationId): array {
+		$lines = (array)$this->request->getParam('lines', []);
+		if ($lines === []) {
+			return $this->grnService->createGRN(administrationId: $administrationId, payload: $this->createPayload());
+		}
+
+		return $this->grnService->createGRNWithLines(
+			administrationId: $administrationId,
+			payload: ($this->createPayload() + ['lines' => $lines])
+		);
+
+	}//end createReceipt()
 
 	/**
 	 * Add the request's line to the goods receipt note.
