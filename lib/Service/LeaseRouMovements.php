@@ -89,19 +89,14 @@ class LeaseRouMovements {
 	 */
 	public function forPeriod(array $leases, string $fiscalPeriod): array {
 		$bounds = $this->periodBounds(fiscalPeriod: $fiscalPeriod);
-		$additions = 0;
-		$disposals = 0;
+		$moves = [];
 		if ($bounds !== null) {
-			foreach ($leases as $lease) {
-				[$added, $disposed] = $this->movementOf(lease: $lease, bounds: $bounds);
-				$additions += $added;
-				$disposals += $disposed;
-			}
+			$moves = array_map(fn (array $lease): array => $this->movementOf(lease: $lease, bounds: $bounds), $leases);
 		}
 
 		return [
-			'additions' => $this->calculator->fromCents(cents: $additions),
-			'disposals' => $this->calculator->fromCents(cents: $disposals),
+			'additions' => $this->calculator->fromCents(cents: (int)array_sum(array_column($moves, 0))),
+			'disposals' => $this->calculator->fromCents(cents: (int)array_sum(array_column($moves, 1))),
 		];
 	}//end forPeriod()
 
@@ -114,27 +109,39 @@ class LeaseRouMovements {
 	 * @return array{0: int, 1: int} The RoU added and the RoU disposed of.
 	 */
 	private function movementOf(array $lease, array $bounds): array {
-		$rows = [];
-		if ((string)($lease['classification'] ?? '') === 'IFRS16-capitalised') {
-			$rows = $this->calculator->buildSchedule(lease: $lease);
+		if ((string)($lease['classification'] ?? '') !== 'IFRS16-capitalised') {
+			return [0, 0];
+		}
+
+		$rows = $this->calculator->buildSchedule(lease: $lease);
+		if ($rows === []) {
+			return [0, 0];
 		}
 
 		$added = 0;
-		$disposed = 0;
-		if ($rows !== []) {
-			$commenced = $this->day(value: ($lease['commencementDate'] ?? null));
-			if ($this->within(day: $commenced, bounds: $bounds) === true) {
-				$added = $this->calculator->toCents(amount: $rows[0]['openingRouAsset']);
-			}
-
-			$terminated = $this->day(value: ($lease['terminationDate'] ?? ($lease['endDate'] ?? null)));
-			if ($terminated !== null && (string)($lease['status'] ?? '') === 'terminated' && $this->within(day: $terminated, bounds: $bounds) === true) {
-				$disposed = $this->carryingCents(lease: $lease, terminated: $terminated);
-			}
+		if ($this->within(day: $this->day(value: ($lease['commencementDate'] ?? null)), bounds: $bounds) === true) {
+			$added = $this->calculator->toCents(amount: $rows[0]['openingRouAsset']);
 		}
 
-		return [$added, $disposed];
+		return [$added, $this->disposalOf(lease: $lease, bounds: $bounds)];
 	}//end movementOf()
+
+	/**
+	 * The RoU carrying amount disposed of when a terminated lease ended in the period, in cents.
+	 *
+	 * @param array<string,mixed>              $lease  The LeaseContract array.
+	 * @param array{from: string, to: string} $bounds The period bounds.
+	 *
+	 * @return int Cents; 0 for a lease that is not terminated or ended outside the period.
+	 */
+	private function disposalOf(array $lease, array $bounds): int {
+		$terminated = $this->day(value: ($lease['terminationDate'] ?? ($lease['endDate'] ?? null)));
+		if ($terminated === null || (string)($lease['status'] ?? '') !== 'terminated' || $this->within(day: $terminated, bounds: $bounds) === false) {
+			return 0;
+		}
+
+		return $this->carryingCents(lease: $lease, terminated: $terminated);
+	}//end disposalOf()
 
 	/**
 	 * The RoU carrying amount of a lease on a date, in cents: the closing RoU of

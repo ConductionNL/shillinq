@@ -328,18 +328,7 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
 	 */
 	public function aggregateFromLeases(array $leases, string $fiscalPeriod = ''): array {
-		$acc = [
-			'rouByClass' => array_fill_keys(self::ASSET_CLASSES, 0),
-			'liabilityCur' => 0,
-			'liabilityNon' => 0,
-			'maturity' => ['lt1y' => 0, 'y1to2' => 0, 'y2to3' => 0, 'y3to4' => 0, 'y4to5' => 0, 'gt5y' => 0],
-			'ibrWeighted' => array_fill_keys(self::ASSET_CLASSES, 0),
-			'ibrWeightBase' => array_fill_keys(self::ASSET_CLASSES, 0),
-			'interestCents' => 0,
-			'depCents' => 0,
-			'shortTermCents' => 0,
-			'lowValueCents' => 0,
-		];
+		$acc = $this->emptyAggregate();
 
 		foreach ($this->leasesInForce(leases: $leases) as $lease) {
 			$acc = $this->accumulateLease(acc: $acc, lease: $lease);
@@ -364,6 +353,26 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 		];
 
 	}//end aggregateFromLeases()
+
+	/**
+	 * The running aggregate before any lease is folded in.
+	 *
+	 * @return array<string,mixed> The zeroed aggregate.
+	 */
+	private function emptyAggregate(): array {
+		return [
+			'rouByClass' => array_fill_keys(self::ASSET_CLASSES, 0),
+			'liabilityCur' => 0,
+			'liabilityNon' => 0,
+			'maturity' => ['lt1y' => 0, 'y1to2' => 0, 'y2to3' => 0, 'y3to4' => 0, 'y4to5' => 0, 'gt5y' => 0],
+			'ibrWeighted' => array_fill_keys(self::ASSET_CLASSES, 0),
+			'ibrWeightBase' => array_fill_keys(self::ASSET_CLASSES, 0),
+			'interestCents' => 0,
+			'depCents' => 0,
+			'shortTermCents' => 0,
+			'lowValueCents' => 0,
+		];
+	}//end emptyAggregate()
 
 	/**
 	 * The leases that are in force: every lease that is not `terminated`.
