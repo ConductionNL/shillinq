@@ -226,7 +226,11 @@ class ReorderProposalService {
 		$locationCode     = (string)($context['stock']['locationCode'] ?? '');
 
 		$purchaseOrderId  = null;
-		$proposedSupplier = ($supplierId !== '') ? $supplierId : null;
+		$proposedSupplier = null;
+		if ($supplierId !== '') {
+			$proposedSupplier = $supplierId;
+		}
+
 		if ($supplierId !== '' && ($rule['autoPurchaseOrder'] ?? false) === true) {
 			$order = [
 				'administrationId' => $administrationId,
