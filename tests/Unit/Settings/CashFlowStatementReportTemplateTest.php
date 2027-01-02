@@ -19,7 +19,7 @@ declare(strict_types=1);
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/cash-flow-statement-template/proposal.md
+ * @spec openspec/changes/cash-flow-statement-template/specs/bookkeeping-financial-statements/spec.md#requirement-the-cash-flow-statement-is-a-report-template-on-the-engine-req-rcf-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

@@ -279,7 +279,7 @@ class GlLineResultStamps implements GlLineResultStampsInterface {
 	 *
 	 * @return string One of CASH_FLOW_CATEGORIES, or UNCLASSIFIED.
 	 *
-	 * @spec openspec/changes/cash-flow-statement-template/proposal.md
+	 * @spec openspec/changes/cash-flow-statement-template/specs/bookkeeping-financial-statements/spec.md#requirement-the-cash-flow-statement-is-a-report-template-on-the-engine-req-rcf-005
 	 */
 	public function cashFlowCategory(mixed $category): string {
 		$normalised = strtolower(trim((string)($category ?? '')));
