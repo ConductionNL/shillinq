@@ -115,6 +115,8 @@ The journal entries are batched and routed through an approval gate (optional or
   - Cr. Bank account (EUR) 1,000
 - **AND** the depreciation charge for the same period (34,300 / 36 = ~952.78) is posted by bookkeeping-fixed-assets-depreciation
 
+@e2e exclude covered in part by tests/Unit/Service/LeaseAmortizationCalculatorTest.php::testThirtySixMonthScheduleOfTheScenarioLease (phpunit: the schedule of the 36-month, EUR 1,000 a month, 4% lease splits each payment into interest and principal, carries the closing liability into the next opening and ends at zero; the first period is asserted at 112.90 interest and 887.10 principal). Not covered: the figures of period 2 as the scenario states them (opening 33,414.33), and the period-close journal entry (Dr lease interest expense, Cr lease liability, Cr bank), which no code in lib/ posts today.
+
 ### REQ-LA-004: The system SHALL track payment currency and FX rates for non-functional-currency leases
 
 The system SHALL satisfy this requirement: The system SHALL track payment currency and FX rates for non-functional-currency leases.
@@ -160,6 +162,8 @@ The restoration obligation is posted to a separate GL account (subtype=`lease-re
     - Dr. RoU asset 59,100
     - Cr. Lease restoration obligation 59,100
 
+@e2e exclude covered in part by tests/Unit/Service/LeaseAmortizationCalculatorTest.php::testTheRestorationObligationIsDiscountedAndAddedToTheOpeningAsset (phpunit: the obligation is discounted over the term and added to the opening RoU asset; with 75,000 at 4.5% over 5 years the PV is 75,000 / 1.045^5, about 60,184, not the ~59,100 the scenario names). Not asserted: the GL posting
+
 ### REQ-LA-006: Prepaid or accrued rent SHALL be factored into the opening RoU asset balance
 
 The system SHALL satisfy this requirement: Prepaid or accrued rent SHALL be factored into the opening RoU asset balance.
@@ -180,6 +184,8 @@ Prepaid and accrued balances are tracked in the `lease-contract` schema and reco
     - Dr. RoU asset 31,300
     - Cr. Lease liability 31,300
     - (The prepaid rent is already in the bank/cash GL from the advance payment)
+
+@e2e exclude covered in part by tests/Unit/Service/LeaseAmortizationCalculatorTest.php::testPrepaidRentReducesTheOpeningAssetButNotTheLiability (phpunit: prepaid rent of 3,000 lowers the opening RoU asset by 3,000 and leaves the liability unchanged). Not asserted: the GL posting
 
 ---
 

@@ -45,7 +45,7 @@ verification if that gate has not yet merged)
   the failure `lib/Service/BbvBudgetVocabulary.php`'s docblock recorded as
   measured on the rig before this change
 
-@e2e exclude covered by tests/Unit/Scenario/BbvProgrammeBudgetCreateScenarioTest.php::testABbvShapedBudgetValidatesWithoutTheCommitmentFields (phpunit)
+@e2e exclude covered by tests/Unit/Scenario/BbvProgrammeBudgetCreateScenarioTest.php::testABbvShapedBudgetValidatesWithoutTheCommitmentFields (phpunit) and tests/Unit/Service/BudgetSchemaSplitRegisterTest.php::testBbvShapedCreateSatisfiesRequiredFields (phpunit)
 
 ### Requirement: REQ-BCS-002 — Every consumer of the retired `Budget` slug MUST be updated to its renamed schema
 
@@ -124,7 +124,7 @@ and `ChartOfAccountsMapping` precedents. `effectiveFrom`/`effectiveTo`
 - **THEN** every `Account` with `accountNumber` in `1000`–`1099` is a
   member except `1050`
 
-@e2e exclude covered by tests/Unit/Service/LedgerGroupMembersTest.php::testARangeGroupHonoursAnExplicitExclude (phpunit)
+@e2e exclude covered by tests/Unit/Service/LedgerGroupMembersTest.php::testARangeGroupHonoursAnExplicitExclude (phpunit) and tests/Unit/Service/LedgerGroupMembersTest.php::testRangeGroupHonoursExplicitExclude (phpunit)
 
 #### Scenario: A nested `LedgerGroup` is reachable from its parent
 
@@ -133,7 +133,7 @@ and `ChartOfAccountsMapping` precedents. `effectiveFrom`/`effectiveTo`
 - **WHEN** the parent's detail page is opened
 - **THEN** the child `LedgerGroup` is listed among its children
 
-@e2e budget-core-schema::ledger-group-seeded-on-import
+@e2e budget-core-schema::a-nested-ledgergroup-is-reachable-from-its-parent
 
 ### Requirement: REQ-BCS-005 — `LedgerGroup` MUST ship seeded from `rj270-pl.json`, P&L-shaped
 
@@ -160,7 +160,7 @@ RJ270 statutory reference data, not deletable editorial example data.
   `@self.seedExemption: "anchor"`, and no `rj270-balance-sheet.json`-derived
   row (e.g. "Voorraden", "Liquide middelen") is present
 
-@e2e budget-core-schema::ledger-group-seeded-on-import
+@e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
 
 #### Scenario: A parent `LedgerGroup`'s value rolls up its children when it has no own `BudgetLine`
 
@@ -226,7 +226,7 @@ to populate.
 - **THEN** the `BudgetLine` detail page renders all 12 values unchanged on
   reload, with `source: "manual"`
 
-@e2e budget-core-schema::budget-line-monthly-columns-editable
+@e2e budget-core-schema::a-manually-entered-budget-line-persists-its-12-monthly-amounts
 
 ### Requirement: REQ-BCS-008 — The budget-vs-actuals roll-up MUST be computed by a PHP service as the primary, tested path
 
@@ -273,8 +273,7 @@ verified by PHPUnit against `BudgetVsActualsReader`/`Calculator`, mirroring
   `BudgetLine` batch — 5 total, not scaling with the number of months,
   accounts, or `LedgerGroup`s in scope
 
-call-counting mock of `ObjectServiceInterface`, mirroring
-`budget-projection-engine`'s own §8 query-budget regression test
+@e2e exclude covered by tests/Unit/Service/BudgetVsActualsReaderTest.php::testCallCountDoesNotScaleWithDataVolume (phpunit: a call-counting ObjectService double sees exactly 5 findAll calls with 20 extra accounts, transactions and lines over two months) and tests/Unit/Service/BudgetVsActualsReaderTest.php::testFullReadStaysWithinFiveFindAllCalls (phpunit)
 
 #### Scenario: The declarative aggregation hazard is checked, not assumed
 
@@ -307,7 +306,7 @@ entry.
   children, and each resolves to its index page; each index page's rows
   navigate to a working detail page
 
-@e2e budget-core-schema::budgets-nav-group-reachable
+@e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 
 ### Requirement: REQ-BCS-010 — This change's own pages MUST NOT ship until the manifest byte-budget gate has headroom for them
 
@@ -325,7 +324,7 @@ bytes) — or, if forced to land before that, the schema/service tasks
 - **WHEN** `node tests/check-manifest-budget.js` executes
 - **THEN** it exits 0, and the reported total does not exceed the budget
 
-`node tests/check-manifest-budget.js` in CI
+@e2e exclude a build-time size check with no page of its own; covered by tests/check-manifest-budget.js (node, run in CI), which exits 0 and prints PASS with the total under the budget
 
 ### Requirement: REQ-BCS-011 — Non-goals
 
@@ -346,4 +345,4 @@ repo scope, out of bounds for this app-repo change).
   chart component is present — only the schema, migrator, PHP roll-up
   service, and the 6 minimal pages named in REQ-BCS-009
 
-inspection
+@e2e exclude a review-time assertion about one archived change's diff, not behaviour the app has; no test of the running app can prove or disprove it

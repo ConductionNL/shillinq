@@ -21,12 +21,15 @@ This specification defines the requirements for bookings create appointment in t
 The appointment data MUST be declared as a register in `lib/Settings/bookings_register.json` per ADR-024, with the `Appointment` schema as the canonical entity. No custom PHP model, no custom database table. The register is exposed through OpenRegister's generic CRUD HTTP surface at `GET/POST /ocs/v2.php/apps/openregister/api/objects/bookings/Appointment`.
 
 #### Scenario: Admin retrieves existing appointments via the OpenRegister API
+@e2e exclude covered in part by tests/Unit/Service/BookingsCreateAppointmentFragmentTest.php::testAppointmentsAreListedThroughTheRegisterAndNoLocalRouteListsThem (phpunit): the Appointment schema is declared in the register fragment and no GET route of the app lists appointments. Not asserted: the paginated response itself, which OpenRegister produces
 
 - **GIVEN** the bookings app is installed and appointment records exist
 - **WHEN** an authenticated admin calls `GET /index.php/ocs/v2.php/apps/openregister/api/objects/bookings/Appointment?limit=20`
 - **THEN** the response MUST list existing appointment records, paginated per OR's standard contract, with no bookings-side controller in the call path
 
 #### Scenario: Third-party system confirms Appointment schema is in the OR catalog
+
+@e2e exclude covered in part by tests/Unit/Service/BookingsCreateAppointmentFragmentTest.php::testFragmentDeclaresBookingSchemas (phpunit): the register fragment declares the Appointment schema (with Service and Resource), which is what OpenRegister's discovery lists. The discovery endpoint itself is OpenRegister's and is not tested in this repo
 
 - **GIVEN** the bookings app
 - **WHEN** the OR discovery endpoint is queried for registered schemas
@@ -59,6 +62,8 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `owner`, `auditTrail`, 
 - **GIVEN** a valid Service (serviceId: "svc-001", duration: 30 min) and Resource (resourceId: "res-001")
 - **WHEN** a POST request creates `{appointmentId: "apt-001", startTime: "2026-05-22T10:00:00Z", endTime: "2026-05-22T10:30:00Z", serviceId: "svc-001", resourceId: "res-001", customerId: "cust-001", status: "pending_confirmation"}`
 - **THEN** the appointment MUST be persisted with all required fields
+
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAMinimalAppointmentCarryingOnlyItsRequiredFieldsPasses (phpunit)
 
 #### Scenario: Validator rejects an invalid status enum
 

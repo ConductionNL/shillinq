@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Local time, for example 2026-05-21T14:00": "Local time, for example 2026-05-21T14:00",
         "More to create": "More to create",
         "Create invoice": "Create invoice",
         "After a number of appointments": "After a number of appointments",
@@ -6813,7 +6814,6 @@
         "Next invoice": "Next invoice",
         "Cancel subscription": "Cancel subscription",
         "Acknowledge order": "Acknowledge order",
-        "Acknowledged at": "Acknowledged at",
         "Acknowledged by supplier": "Acknowledged by supplier",
         "Withdraw from the contract here": "Withdraw from the contract here",
         "Invoices on the overview": "Invoices on the overview",
@@ -7150,7 +7150,19 @@
         "{days} or more days before the start: a fee of {percentage} percent": "{days} or more days before the start: a fee of {percentage} percent",
         "The appointment could not be cancelled.": "The appointment could not be cancelled.",
         "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.": "Cancelling now costs {fee} in cancellation fees. The customer gets {refund} back.",
-        "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider.": "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider."
+        "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider.": "Cancel the appointment under the terms recorded on it, with a reason; the refund goes to the payment provider.",
+        "Failed to load more transactions": "Failed to load more transactions",
+        "Pipelinq contact": "Pipelinq contact",
+        "Invoice against purchase order": "Invoice against purchase order",
+        "Invoice against goods receipt": "Invoice against goods receipt",
+        "Estimated annual liability": "Estimated annual liability",
+        "Filing deadline": "Filing deadline",
+        "Summaries ready": "Summaries ready",
+        "Tax summaries": "Tax summaries",
+        "No filing deadline set": "No filing deadline set",
+        "categories finalized": "categories finalized",
+        "estimated annual income tax": "estimated annual income tax",
+        "No tax summaries yet.": "No tax summaries yet."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

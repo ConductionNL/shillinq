@@ -36,6 +36,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -457,9 +458,8 @@ final class ConfirmationApiControllerTest extends TestCase {
 	 * @param string $message  The expected error message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider failedTokenProvider
 	 */
+	#[DataProvider('failedTokenProvider')]
 	public function testConfirmAnswersEachFailedTokenWithItsStatusAndMessage(string $reason, int $status, string $message): void {
 		$this->request->method('getParam')->willReturn('rawtoken');
 		$this->tokens->method('validate')->willReturn(['ok' => false, 'reason' => $reason]);
@@ -515,6 +515,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 		self::assertTrue($data['ok']);
 		self::assertSame('tok-2', $data['tokenId']);
 		self::assertTrue($data['sent']);
+		self::assertSame('Confirmation email resent', $data['message']);
 	}//end testResendSuccess()
 
 	/**

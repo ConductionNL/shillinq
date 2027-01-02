@@ -411,6 +411,38 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 	}//end testConfirmRejectsExpiredToken()
 
 	/**
+	 * A rejected confirmation attempt is logged as confirmation_failed with the reason and appointment.
+	 *
+	 * @spec openspec/specs/bookings-confirm-flow/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnExpiredTokenAttemptIsLoggedAsAFailedConfirmation(): void {
+		$appt = $this->seedAppointment();
+		$raw = $this->service->issueConfirmation($appt);
+
+		foreach ($this->store->records['ConfirmationToken'] as $k => $tok) {
+			$tok['expiresAt'] = '2000-01-01T00:00:00Z';
+			$this->store->records['ConfirmationToken'][$k] = $tok;
+		}
+
+		$failures = [];
+		$this->logger->method('info')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$failures): void {
+				if (($context['action'] ?? '') === 'confirmation_failed') {
+					$failures[] = $context;
+				}
+			}
+		);
+
+		$this->service->confirm('apt-1', $raw);
+
+		self::assertCount(1, $failures);
+		self::assertSame('expired', $failures[0]['reason']);
+		self::assertSame('apt-1', $failures[0]['appointmentId']);
+	}//end testAnExpiredTokenAttemptIsLoggedAsAFailedConfirmation()
+
+	/**
 	 * A redeemed token cannot be reused (REQ-BCF-004).
 	 *
 	 * @return void

@@ -103,6 +103,7 @@ are left untouched).
 
 - **WHEN** `occ shillinq:rules:seed-testdata` is run on data that is already compliant
 - **THEN** it adds nothing and reports the transactions as already compliant
+- @e2e exclude covered by RuleTestDataSeedRunTest::testCompliantTransactionIsLeftAlone (phpunit): a transaction with a source reference and two lines gets no reference and no line added, nothing is saved, and it counts as already compliant
 
 #### Scenario: fresh data becomes compliant
 
@@ -120,4 +121,5 @@ rule ids and SHALL be satisfied by compliant data.
 
 - **WHEN** an invoice has a non-ISO currency or a total with more than two decimals
 - **THEN** the engine returns the corresponding `en16931-br-cl-03` / `en16931-br-dec-*` violations, while a clean EUR invoice returns none
+- @e2e exclude covered by RuleEngineTest::testCurrencyAndDecimalChecks (phpunit): the currency "euro" and a 121.005 total are flagged as en16931-br-cl-03 and en16931-br-dec-14, and a clean EUR invoice returns neither
 

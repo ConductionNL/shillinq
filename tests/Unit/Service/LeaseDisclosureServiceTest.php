@@ -325,6 +325,44 @@ final class LeaseDisclosureServiceTest extends TestCase {
 	}//end testWeightedAverageIbrAcrossTwoLeases()
 
 	/**
+	 * Leases of different asset classes land in their own class lines of one table.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 *
+	 * @return void
+	 */
+	public function testLeasesOfDifferentClassesGetTheirOwnLinesInOneTable(): void {
+		$vehicle = [
+			'@self' => ['slug' => 'lease-v'],
+			'assetClass' => 'vehicle',
+			'status' => 'active',
+			'classification' => 'IFRS16-capitalised',
+			'nonCancellableTermMonths' => 60,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 1000.0,
+			'ibrPercent' => 4.2,
+			'administrationId' => 'adm-3',
+			'extensionOptions' => [],
+		];
+		$hardware = $vehicle;
+		$hardware['@self'] = ['slug' => 'lease-it'];
+		$hardware['assetClass'] = 'IT-hardware';
+		$hardware['ibrPercent'] = 4.5;
+
+		$table = $this->buildService([$vehicle, $hardware])->generateForPeriod('adm-3', '2026');
+
+		self::assertArrayHasKey('IT-hardware', $table['totalRouAssetByClass']);
+		self::assertSame(0.0, $table['totalRouAssetByClass']['other']);
+		self::assertGreaterThan(0.0, $table['totalLeaseLiabilityCurrent']);
+		self::assertEqualsWithDelta(4.2, $table['weightedAverageIbrByClass']['vehicle'], 0.01);
+		self::assertEqualsWithDelta(4.5, $table['weightedAverageIbrByClass']['IT-hardware'], 0.01);
+		// Two 60-month leases at 1,000 a month: 120,000 undiscounted across the buckets.
+		self::assertEqualsWithDelta(120000.0, array_sum($table['maturityAnalysis']), 1.0);
+
+	}//end testLeasesOfDifferentClassesGetTheirOwnLinesInOneTable()
+
+	/**
 	 * Only active / modified leases are aggregated; drafts are excluded (REQ-LD-001).
 	 *
 	 * @return void
@@ -709,4 +747,76 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertEqualsWithDelta(48000.0, array_sum($maturity), 0.05);
 
 	}//end testMaturityAnalysisSpreadsTheUndiscountedPaymentsOverYearBuckets()
+
+	/**
+	 * Leases of the four asset classes each get their own weighted-average IBR, and the RoU asset is listed for every class.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 */
+	public function testEveryAssetClassCarriesItsOwnWeightedAverageIbr(): void {
+		$base = [
+			'status' => 'active',
+			'classification' => 'IFRS16-capitalised',
+			'nonCancellableTermMonths' => 36,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 1000.0,
+			'extensionOptions' => [],
+		];
+
+		$figures = $this->buildService([])->aggregateFromLeases(
+			[
+				$base + ['assetClass' => 'vehicle', 'ibrPercent' => 4.2],
+				$base + ['assetClass' => 'real-estate', 'ibrPercent' => 3.8],
+				$base + ['assetClass' => 'IT-hardware', 'ibrPercent' => 4.5],
+				$base + ['assetClass' => 'machinery', 'ibrPercent' => 4.0],
+			]
+		);
+
+		$ibr = $figures['weightedAverageIbrByClass'];
+		self::assertEqualsWithDelta(4.2, $ibr['vehicle'], 0.01);
+		self::assertEqualsWithDelta(3.8, $ibr['real-estate'], 0.01);
+		self::assertEqualsWithDelta(4.5, $ibr['IT-hardware'], 0.01);
+		self::assertEqualsWithDelta(4.0, $ibr['machinery'], 0.01);
+		self::assertSame(0.0, $ibr['other']);
+		self::assertSame(
+			['vehicle', 'real-estate', 'IT-hardware', 'machinery', 'other'],
+			array_keys($figures['totalRouAssetByClass'])
+		);
+		self::assertEqualsWithDelta(144000.0, array_sum($figures['maturityAnalysis']), 1.0);
+
+	}//end testEveryAssetClassCarriesItsOwnWeightedAverageIbr()
+
+	/**
+	 * The narrative counts the leases in force, not the terminated ones read for the disposals.
+	 *
+	 * @return void
+	 */
+	public function testTheNarrativeCountsOnlyLeasesInForce(): void {
+		$base = [
+			'assetClass' => 'vehicle',
+			'classification' => 'IFRS16-capitalised',
+			'commencementDate' => '2023-03-01',
+			'nonCancellableTermMonths' => 24,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 1000.0,
+			'ibrPercent' => 4.0,
+			'administrationId' => 'adm-1',
+			'extensionOptions' => [],
+		];
+		$leases = [
+			array_merge($base, ['status' => 'active']),
+			array_merge($base, ['status' => 'terminated', 'terminationDate' => '2024-03-01']),
+			array_merge($base, ['status' => 'terminated', 'terminationDate' => '2024-05-01']),
+		];
+
+		$table = $this->buildService($leases)->generateForPeriod('adm-1', '2024');
+
+		self::assertStringContainsString('1 lease(s) were active or modified', $table['qualitativeNarrative']);
+		self::assertGreaterThan(0.0, $table['totalRouDisposalsInPeriod']);
+
+	}//end testTheNarrativeCountsOnlyLeasesInForce()
 }//end class

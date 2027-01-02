@@ -29,6 +29,7 @@ detailed sub-requirements (REQ-CDC-001 … REQ-CDC-007) below are normative —
 synced from the archived `compliance-deadline-calendar` change.
 
 #### Scenario: A filing deadline appears on the calendar and reminds the user
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testAFilingDeadlineAppearsOnTheCalendarAndRemindsTheUser (phpunit): one service runs the calendar job and the reminder job over a 2026-Q1 BTW-aangifte; the deadline is published as a VEVENT on 2026-04-30 and exactly one notification is raised on 2026-04-23, inside the 10-day filing lead time
 
 - GIVEN a BTW-aangifte for period 2026-Q1 with a derivable filing due date and the
   filing category enabled
@@ -81,6 +82,7 @@ name the obligation and period (e.g. "BTW-aangifte 2026-Q1") and MUST be removed
 once the corresponding filing reaches a submitted/closed state.
 
 #### Scenario: BTW filing deadline appears on the calendar
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testVatReturnDeadlineIsPublishedAndLinkedToTheReturn (phpunit): a VAT return of a quarter is published as the VEVENT `BTW-aangifte <year>-Q<n>` on the derived due date (the test uses 2026-Q2 and 2026-07-31), linked to the return
 
 - GIVEN a VatReturn for period 2026-Q1 with a derivable filing due date
 - WHEN the calendar service runs
@@ -141,6 +143,7 @@ rows or re-implements backend resolution. The existing VTODO task creation MUST
 continue to work; the VEVENT publication is additive alongside it.
 
 #### Scenario: Opzegtermijn deadline is published via the extended bridge
+@e2e exclude covered by tests/Unit/Listener/ContractObligationTaskListenerTest.php::testOutcomes and tests/Unit/Service/ObligationTaskBridgeTest.php::testCreateTaskAlsoPublishesDeadlineVevent (phpunit): a created or updated ContractObligation is handed to the ObligationTaskBridge, and the bridge writes the VTODO and, in addition, the deadline VEVENT for 2026-06-01; the calendar service never reads ContractObligation itself (ComplianceDeadlineCalendarServiceTest::testContractDeadlinesAreDelegatedToTheBridge)
 
 - GIVEN a `ContractObligation` with an opzegtermijn deadline of 2026-06-01
 - WHEN the obligation is created/updated

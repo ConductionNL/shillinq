@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,8 +69,8 @@ final class SigningOutcomeNotificationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider rules
 	 */
+	#[DataProvider('rules')]
 	public function testAnOutcomeNotifiesOwnerAndManagersInBothLanguages(
 		string $fragment,
 		string $schema,

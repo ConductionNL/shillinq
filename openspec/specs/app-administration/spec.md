@@ -189,6 +189,7 @@ exercises. `max-version` is unchanged (`34`).
   `agpl`)
 
 #### Scenario: Declared minimum Nextcloud version matches the tested floor
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/AppMetadataScenariosTest.php::testTheMinimumNextcloudVersionIsNotBelowTheTestedFloor (phpunit) — `min-version` is not below the lowest tested Nextcloud major and the PHP floor is 8.4. Spec drift: the scenario says `min-version` is 31, `appinfo/info.xml` declares 32 on purpose (Nextcloud 31 ships PHP 8.3, the app needs 8.4) while CI still tests stable31 -->
 
 - **WHEN** `<nextcloud min-version>` in `appinfo/info.xml` is compared with the
   CI `nextcloud-test-refs` and `openspec/app-config.json` `cicd.nextcloudRefs`

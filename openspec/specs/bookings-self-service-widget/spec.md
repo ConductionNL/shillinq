@@ -70,6 +70,7 @@ The `GET /slots` endpoint MUST return all available time slots for a given servi
 - **GIVEN** the first request for slots on 2026-05-22 at 10:00 UTC
 - **WHEN** the same request is made at 10:02 UTC (2 minutes later)
 - **THEN** the response MUST include ETag header and be served from cache (no re-computation)
+- @e2e exclude covered in part by tests/Unit/Service/SlotServiceFiveMinuteCacheTest.php::testARepeatRequestIsServedFromTheCacheWithoutRecomputing (phpunit): the repeat request is served from the cache with the same ETag, reads nothing from OpenRegister, and the answer is kept for 300 seconds; the ETag response header itself is not asserted here
 
 #### Scenario: Cache is invalidated after appointment creation
 @e2e exclude covered in part by tests/Unit/Service/WidgetServiceTest.php::testABookingInvalidatesTheSlotsOfItsDayOnly (phpunit): a created booking drops the cached slots of its day and a refused one does not; the next GET /slots recomputing is the slot service's own read path, not asserted here
@@ -103,6 +104,7 @@ All fields MUST use i18n strings (English and Dutch). The component MUST be acce
 - **THEN** the widget MUST POST appointment with startTime: "2026-05-22T09:45:00Z", endTime: "2026-05-22T10:30:00Z"
 
 #### Scenario: Widget prevents booking in the past
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::offers no date before today (vitest): on 2026-05-21 the date field the date step renders has `min="2026-05-21"`, so the browser's picker greys out 2026-05-20; the greyed-out look itself is the browser's and is not asserted
 
 - **GIVEN** today is 2026-05-21
 - **WHEN** customer attempts to select a past date (e.g., 2026-05-20)
@@ -110,6 +112,8 @@ All fields MUST use i18n strings (English and Dutch). The component MUST be acce
 - **AND** user MUST NOT be able to select past dates
 
 #### Scenario: Widget displays error when slot becomes unavailable during selection
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testConflictIsMappedToSlotUnavailable (phpunit: a 409 from the write path answers 409 with the message "This slot was just booked. Please select another time."). Not covered: the widget showing it and refreshing the slots
+
 
 - **GIVEN** customer is selecting appointment details for slot 10:00–10:45 on 2026-05-22
 - **WHEN** another customer books the same slot (race condition)
@@ -188,6 +192,8 @@ The customer details form MUST:
 Validation errors MUST be shown inline with user-friendly messages (e.g., "Please enter a valid email address").
 
 #### Scenario: Widget rejects invalid email
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::refuses an email without a domain suffix until a valid one is entered (vitest): "alice@invalid" gives the inline error and an invalid details step, and a valid address clears both; that the submit button is disabled is not rendered here, it is bound to the same `detailsValid` value
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testInvalidPayloadIsRefusedWithItsMessage (phpunit: the booking action refuses "anna@" with the message "Please enter a valid email address." before any write). Not covered: the inline error and the disabled submit button in the widget
 
 - **GIVEN** customer form with email field
 - **WHEN** customer enters "alice@invalid" (no domain TLD)
@@ -195,6 +201,8 @@ Validation errors MUST be shown inline with user-friendly messages (e.g., "Pleas
 - **AND** the submit button MUST remain disabled until valid email is entered
 
 #### Scenario: Widget accepts international phone numbers
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::accepts a Dutch number in international format and keeps it as typed (vitest): "+31612345678" validates and stays as typed; that the appointment is then created with that phone is not asserted
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testAcceptedPayloadIsForwarded and ::testInvalidPayloadIsRefusedWithItsMessage (phpunit: the booking action accepts the E.164 digits 31612345678 and refuses 0612 with "Phone number must be E.164"). Not covered: the widget, and the number with its leading plus sign as the spec writes it
 
 - **GIVEN** customer form with phone field
 - **WHEN** customer enters "+31612345678" (Dutch phone)
@@ -229,6 +237,8 @@ The widget MUST handle these error conditions gracefully:
 All errors MUST be user-friendly (no stack traces or technical jargon). The widget MUST log errors server-side for debugging.
 
 #### Scenario: Slot booking fails due to race condition
+@e2e exclude covered in part by tests/Unit/Controller/WidgetApiControllerAppointmentsTest.php::testConflictIsMappedToSlotUnavailable (phpunit: a 409 from the write path answers 409 with the message "This slot was just booked. Please select another time."). Not covered: the widget showing it and refreshing the slots
+
 
 - **GIVEN** customer submits appointment for slot 10:00–10:45
 - **WHEN** another customer just booked the same slot (409 Conflict response)
@@ -247,6 +257,7 @@ The system MUST:
 5. **Audit trail** — log all API key operations (created, rotated, revoked) with timestamp and actor
 
 #### Scenario: Partner receives API key upon signup
+@e2e exclude covered in part by tests/Unit/Service/WidgetAuthServiceKeysTest.php::testCreatePersistsHashedKeyAndAudit (phpunit): a created key is `bk_live_` followed by its random part, only its hash and 8-character prefix are stored (the plaintext appears in no stored field), and the plaintext is returned once to the caller; that the partner is emailed the key and that the dashboard shows it once is not asserted here
 
 - **GIVEN** partner signs up for Nextcloud Bookings SaaS
 - **WHEN** signup completes
@@ -254,6 +265,7 @@ The system MUST:
 - **AND** the key MUST be displayed once in the partner dashboard (not stored in plaintext)
 
 #### Scenario: API key is rotated after 30 days
+@e2e exclude covered in part by tests/Unit/Service/WidgetAuthServiceKeysTest.php::testRotateMarksPredecessorAndMintsSuccessor (phpunit): rotating moves the old key to `rotating` with its rotation time and mints a new active key that keeps the rate limit and allowed origins, and the rotation is audited; that the rotation starts by itself after 30 days, that the partner is emailed and that the old key is revoked after 7 days are not built (the service says callers clear rotating records)
 
 - **GIVEN** API key created on 2026-04-21
 - **WHEN** current date is 2026-05-21 (30 days later)
@@ -277,6 +289,7 @@ Language is set at embed time via `lang` parameter (e.g., `?lang=nl`) and MUST N
 - **THEN** all strings MUST be in Dutch: "Afspraak Maken", "Dienst", "Datum", "Bevestigen", etc.
 
 #### Scenario: Validation error message is localized
+@e2e exclude covered in part by tests/vitest/selfServiceWidgetSteps.spec.js::shows the email error in the language of the supplied translations (vitest): with a Dutch translation table the invalid email error reads "Voer een geldig e-mailadres in"; that `lang=nl` makes the embed fetch and pass that table is not asserted here
 
 - **GIVEN** widget loaded with lang=nl
 - **WHEN** customer enters invalid email

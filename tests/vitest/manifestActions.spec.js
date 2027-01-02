@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
@@ -36,75 +37,7 @@ vi.mock('@nextcloud/dialogs', () => ({
 }))
 vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: vi.fn() }))
 
-// The renderer's child components; the dispatch lookup never renders them.
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/dialogs/CnPageConfigModal.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnBuildiqEditButton/CnBuildiqEditButton.vue.js',
-	() => ({ default: {} }),
-)
-// CnPageRenderer imports NcEmptyContent (its no-page state) directly since
-// nextcloud-vue 2.259; the dispatch lookup never renders it, and its
-// stylesheet import cannot load outside a bundler.
-vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({ default: {} }))
-// CnLifecycleActions draws its buttons with NcButton and NcLoadingIcon; the button
-// list is read from its computed properties, never rendered.
-vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ default: {} }))
-vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
-// CnPageRenderer imports CnActionButtons (NcButton/NcActionLink and their
-// stylesheets) and preloadWidgetRenderers since nextcloud-vue 2.312.0-dev.125;
-// the dispatch lookup never renders or preloads.
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnActionButtons/CnActionButtons.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/preloadWidgetRenderers.js',
-	() => ({
-		pageWidgetDefs: () => [],
-		preloadWidgetRenderers: () => Promise.resolve(),
-	}),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnDependencyMissing/CnDependencyMissing.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/CnWidgetGrid.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnMassExportDialog/CnMassExportDialog.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnPageRenderer/pageTypes.js',
-	() => ({ defaultPageTypes: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/store/useObjectStore.js',
-	() => ({ useObjectStore: () => ({}) }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/composables/useObjectSubscription.js',
-	() => ({ useObjectSubscription: () => ({}) }),
-)
-// The lifecycle buttons' dialogs and write feedback (nextcloud-vue 2.79):
-// the button list never opens them, and their imports need a DOM.
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/dialogs/CnTransitionInputDialog.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/dialogs/CnWriteConfirmDialog.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/composables/useWriteFeedback.js',
-	() => ({ useWriteFeedback: () => ({}) }),
-)
+// The page renderer and the @nextcloud/vue components load for real in jsdom (see vitest.config.js).
 
 const ROOT = path.resolve(__dirname, '../..')
 

@@ -146,6 +146,8 @@ The XML MUST be deliverable through the same Digipoort PreFill / Aanleveren chan
 
 #### Scenario: Valid XBRL generation for 2-line filing
 
+<!-- @e2e exclude partly covered by tests/Unit/Scenario/BookkeepingIcpOpgaafScenariosTest.php::testValidXbrlGenerationForTwoLineFiling (phpunit: a 2026-Q2 opgaaf with an L line of EUR 30,000.00 and an S line of EUR 5,000.00 yields well-formed XML with the period, two elements and each element's own supply code, buyer and amount). Not asserted: validation against bd-rpt-icp-2026.xsd (needs the NT18 schema and a live validator) and the archive of the payload in `IcpOpgaaf.xmlPayload` -->
+
 - **GIVEN** a finalized 2026-Q2 `IcpOpgaaf` with two lines:
   - BE0123456789, L, EUR 30,000.00
   - BE0123456789, S, EUR 5,000.00
@@ -158,6 +160,8 @@ The XML MUST be deliverable through the same Digipoort PreFill / Aanleveren chan
   - Archives the XML payload in `IcpOpgaaf.xmlPayload` (for 10-year bewaarplicht)
 
 #### Scenario: Schema validation error blocks finalization
+
+<!-- @e2e exclude not built: composeXbrl only composes the instance, nothing calls an SBR validator or returns the code `icp.xbrl.validation_error`, so there is no failing validation to assert against -->
 
 - **GIVEN** the SBR validator reports a missing mandatory element in the composed XBRL
 - **WHEN** finalization is attempted
@@ -246,12 +250,16 @@ The system MUST distinguish between a definitive VIES rejection (`valid: false`)
 
 #### Scenario: Outage detected and fallback applied
 
+@e2e exclude partly covered by tests/Unit/Service/ViesServiceTest.php::testValidateReusesPriorValidOnOutage (phpunit: on an outage the valid record from ten days earlier is attached and the evidence is saved). Not asserted: setting `vatIdValidationStatus: vies_outage` on the invoice and queueing the revalidation task, which nothing on the invoice-save path does yet.
+
 - **GIVEN** VIES is unreachable at invoice-save time
 - **AND** a recent `ViesValidation` (< 30 days old) with `valid: true` exists for the VAT-ID
 - **WHEN** the invoice is saved
 - **THEN** the prior validation is attached, `vatIdValidationStatus: vies_outage` is set, and a revalidation task is queued.
 
 #### Scenario: Revalidation succeeds on next job run
+
+@e2e exclude partly covered by tests/Unit/BackgroundJob/ViesOutageRetryJobTest.php::testRunRevalidatesPendingOutage (phpunit: the job asks VIES again for the pending VAT-ID once). Not asserted: the invoice status becoming `valid` and the bookkeeper's inbox notification, because the job only logs a definitive answer.
 
 - **GIVEN** an invoice was saved on 2026-06-15 with `vatIdValidationStatus: vies_outage`
 - **WHEN** the daily revalidation job runs on 2026-06-16 and VIES returns `valid: true`
@@ -263,7 +271,7 @@ The system MUST distinguish between a definitive VIES rejection (`valid: false`)
 - **WHEN** the next revalidation attempt also yields outage
 - **THEN** the system MUST escalate with a warning to the bookkeeper: "VAT-ID BE0123456789 has been unconfirmed for 14 days. Manually verify the buyer or reclassify this invoice as non-ICP liable." The invoice remains in `vies_outage` state pending bookkeeper action.
 
-@e2e exclude partly covered by tests/Unit/Service/IcpFilingServiceTest.php::testPendingOutagesEscalatesAfterFourteenDays (phpunit: an outage record 19 days old is flagged to escalate and one 1 day old is not). Not covered: the warning text and the invoice staying in `vies_outage`.
+@e2e exclude partly covered by tests/Unit/Service/IcpFilingServiceTest.php::testPendingOutagesEscalatesAfterFourteenDays (phpunit: an outage record 19 days old is flagged to escalate and one 1 day old is not) and tests/Unit/BackgroundJob/ViesOutageRetryJobTest.php::testEscalationNamesTheVatIdAndTheAgeOfTheOutage (phpunit: the job sends one notification carrying the VAT-ID and the age in days, and does not call VIES again). Not covered: the Dutch warning text, which is rendered from the notification subject by the notifier, and the invoice staying in `vies_outage`.
 
 ### REQ-ICP-010: Audit-trail export for Belastingdienst inspection SHALL produce a self-contained bundle in under 10 seconds
 
@@ -299,6 +307,7 @@ last valid result.
 - THEN the page shows the VIES result and the date it was checked
 
 #### Scenario: VIES is down
+@e2e exclude proven in part by tests/Unit/Service/ViesServiceTest.php::testValidateReusesPriorValidOnOutage and ::testValidateOutageWithoutPriorIsNotValid (phpunit): on an outage the result is flagged `outage` and carries the last valid check or none. Not asserted: the page text "not reachable" and the date shown, which are on the customer and supplier pages
 
 - GIVEN a supplier whose number was valid ten days ago and VIES is unreachable
 - WHEN the bookkeeper presses Check VAT number
@@ -336,6 +345,7 @@ for an EU supply or AE for a domestic reverse charge in its UBL, and the app
 SHALL refuse to issue such an invoice without the buyer's VAT number.
 
 #### Scenario: A bookkeeper issues an invoice to a Belgian business
+@e2e exclude covered by tests/Unit/Service/Tax/ReverseChargeNoticeTest.php::testThePdfPrintsTheNoticeAndTheBuyerNumber and ::testTheUblCarriesCategoryKTheReasonAndTheBuyerNumber (phpunit; the invoice HTML prints "Btw verlegd" with BE0123456749 and the UBL carries tax category K at 0% with the buyer's number; the PDF download is not clicked here)
 
 - GIVEN a draft invoice to Brouwerij Het Anker BV with VAT number BE0123456749 and a line with the tariff "levering binnen de EU, btw verlegd"
 - WHEN the bookkeeper issues it and downloads the PDF
@@ -343,6 +353,7 @@ SHALL refuse to issue such an invoice without the buyer's VAT number.
 - AND the UBL line carries tax category K at 0%
 
 #### Scenario: A missing VAT number is refused
+@e2e exclude proven in part by tests/Unit/Service/ArInvoiceIcpPdfRendererTest.php::testRenderIcpInvoiceWithoutBuyerVatIdThrows (phpunit): rendering an ICP invoice without the buyer's VAT number throws the `icp.invoice.vatid.missing` error. Not asserted: the refusal on issuing from the page or its wording "the buyer's VAT number is required for reverse charge"
 
 - GIVEN the same invoice for a customer without a VAT number
 - WHEN the bookkeeper issues it

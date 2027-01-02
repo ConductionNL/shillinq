@@ -245,6 +245,7 @@ anti-pattern list.
 The `approvalState` field tracks the OR workflow's state.
 
 #### Scenario: Below-threshold claim auto-approves
+@e2e exclude partly covered by tests/Unit/Register/ExpenseApprovalThresholdsTest.php::testAClaimOfThreeHundredFiftyEuroAutoApproves and ::testTheAutoApproveBandEndsAtFiveHundredEuro (phpunit): the register declares claims up to and including EUR 500 as `auto-approve` with `approvalState: not-required`; changing the band fails the test. The draft to approved transition itself runs in OpenRegister's approval engine and is not asserted here.
 
 - **GIVEN** an administration policy "claims ≤ €500 auto-approve"
 - **WHEN** an operator submits a €350 claim
@@ -252,6 +253,7 @@ The `approvalState` field tracks the OR workflow's state.
   with `approvalState: not-required`.
 
 #### Scenario: Above-threshold claim requires approver
+@e2e exclude partly covered by tests/Unit/Register/ExpenseApprovalThresholdsTest.php::testAClaimOfFifteenHundredEuroGoesToAManager (phpunit): the register routes a EUR 1,500 claim to the manager role. The draft to submitted transition, `approvalState: pending` and the notification are OpenRegister's approval engine and are not asserted here.
 
 - **GIVEN** an administration policy "claims > €1 000 require a manager approver"
 - **WHEN** an operator submits a €1 500 claim
@@ -354,6 +356,7 @@ Receipt capture in foreign currency MUST:
    submission date prevents rate retroactive changes).
 
 #### Scenario: Receipt in USD auto-converts to EUR
+@e2e exclude covered in part by tests/Unit/Register/ExpenseCaptureCalculationsTest.php::testAUsdReceiptConvertsToTheEuroValueOfTheDay (phpunit: 108.00 USD at the day's rate of 1/1.08 gives 100.00 EUR, and a EUR receipt keeps its amount). Not asserted: that `exchangeRate` is recorded as 1.08
 
 - **GIVEN** multi-currency rates: 2026-06-01: EUR 1.00 = USD 1.08
 - **WHEN** a receipt with `amount: 108.00 USD` and `receiptDate: "2026-06-01"` is captured
@@ -382,6 +385,7 @@ Per ADR-022, all configuration is through OR's approval-workflow UI,
 not through app-local tables.
 
 #### Scenario: Escalation chain routes to CFO for high claims
+@e2e exclude partly covered by tests/Unit/Register/ExpenseApprovalThresholdsTest.php::testAClaimOfSixThousandEuroGoesToTheCfoWithDualControl (phpunit): the register routes a EUR 6,000 claim to the cfo role with `dualControl: true`, and EUR 5,000 to the manager. The notifications and the pending state until both approve are OpenRegister's approval engine and are not asserted here.
 
 - **GIVEN** an administration policy:
   - Claims ≤ €500: auto-approve
@@ -397,6 +401,8 @@ not through app-local tables.
 - **WHEN** scanned for `lib/Db/` or `src/` code defining approval
   thresholds or escalation routing
 - **THEN** no such code SHALL exist outside `openregister` configuration.
+
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoExpenseCodeDefinesApprovalThresholdsOrEscalationRouting (phpunit)
 
 ### REQ-EC-011: Expense report aggregation SHALL group by category, cost centre, and date range
 
@@ -457,6 +463,8 @@ transition, not by imperative code.
   - Debit 4100 (Travel expense) CC100: €50
   - Debit 4300 (Mileage) CC200: €30
   - Credit 2100 (Expense payable): €80
+
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseExpenseClaimTest.php::testATwoLineClaimPostsTwoDebitLinesAndOneCredit (phpunit)
 
 ### REQ-EC-013: Manifest navigation SHALL include Receipts, Expense Claims, and Mileage Log
 

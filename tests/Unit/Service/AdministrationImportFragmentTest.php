@@ -97,6 +97,8 @@ final class AdministrationImportFragmentTest extends TestCase {
 	 * There is NO direct validated → posting edge: a dry-run is mandatory.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md#scenario-posting-without-a-dry-run
 	 */
 	public function testNoDirectValidatedToPostingEdge(): void {
 		$transitions = $this->fragment()['components']['schemas']['ImportBatch']['x-openregister-lifecycle']['transitions'];
@@ -134,6 +136,8 @@ final class AdministrationImportFragmentTest extends TestCase {
 	 * The five notification rules use the canonical dialect (REQ-AIM-010).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md#scenario-the-owner-hears-the-dry-run-is-ready
 	 */
 	public function testFiveCanonicalNotificationRules(): void {
 		$notifications = $this->fragment()['components']['schemas']['ImportBatch']['x-openregister-notifications'];

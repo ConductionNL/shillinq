@@ -27,6 +27,7 @@ use OCA\Shillinq\Service\NotificationDispatch;
 use OCA\Shillinq\Service\PaymentTerm;
 use OCA\Shillinq\Service\Tax\VatTariffResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -52,9 +53,7 @@ final class SmallValueHelpersTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider termDays
-	 */
+	#[DataProvider('termDays')]
 	public function testOnlyWholeDaysWithinTheRangeAreAValidTerm(mixed $value, ?int $expected): void {
 		$term = new PaymentTerm($this->createMock(IAppConfig::class));
 

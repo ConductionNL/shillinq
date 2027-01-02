@@ -40,6 +40,7 @@ generic object surface (ADR-022).
 | `tags` | array | No | Free-form repository facets |
 
 #### Scenario: Operator lists contracts via the OpenRegister API
+@e2e exclude covered by tests/Unit/Register/ContractListedThroughRegisterApiTest.php::testContractsAreListedThroughTheRegisterApiWithoutAnAppEndpoint (phpunit)
 
 - **GIVEN** shillinq is installed with the contract-lifecycle-management fragment
 - **WHEN** an authenticated operator with access lists objects of the `Contract` schema through OpenRegister's standard object API
@@ -226,6 +227,8 @@ Per ADR-022 and the `bookkeeping-document-attachment-integration` contract:
 - **GIVEN** the shillinq codebase after this change
 - **WHEN** scanned for upload endpoints, blob columns, or an attachment register introduced by this change
 - **THEN** none MUST exist; only file references are stored
+
+@e2e exclude covered by tests/Unit/Register/ContractRegisterStoresNoFilesTest.php::testContractsStoreFileReferencesOnly (phpunit)
 
 ### Requirement: REQ-CLM-006 — The spend dashboard SHALL report committed vs invoiced vs contracted value per contract through declarative aggregations over existing bookkeeping registers (CHAINED)
 

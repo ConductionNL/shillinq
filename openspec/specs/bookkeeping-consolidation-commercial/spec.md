@@ -42,6 +42,8 @@ The system MUST allow a user (typically accountant or controller) to create a co
 - The system registers it as a geassocieerde deelneming; consolidation includes only the proportional result and the equity-method boekwaarde, not the individual balansposten. `ConsolidationGuard::canActivateEntity` enforces method/ownership consistency.
 
 #### Scenario: Divergent fiscal year is flagged
+@e2e exclude spec drift, found by reading the code: `fiscalYearEnd` is a field of the group, but nothing compares an entity's boekjaar with it or warns when they differ. Needs a story of its own
+
 
 **GIVEN:**
 - The user adds a subsidiary whose boekjaar diverges from the moeder (gebroken vs kalender).
@@ -59,6 +61,8 @@ Dutch name: Aggregatie per-administratie balans + V&W.
 For a chosen consolidation period the system MUST fetch the individual balances and winst-en-verliesrekeningen of all active group entities (`firstConsolidationDate ≤ periodEnd`), harmonise to the reporting currency and the group RGS chart, and aggregate to a pre-elimination total (a classic consolidation werkpapier with a column per entity plus a subtotal). The `ConsolidationPeriod.totalEliminationCount` and `totalEliminationAmount` are declarative aggregations over `EliminationEntry`. The consolidated balance MUST satisfy `totalAssets = totalLiabilities + totalEquity`.
 
 #### Scenario: Three EUR entities aggregate to a subtotal
+@e2e exclude covered in part by tests/Unit/Service/ConsolidationRunServiceTest.php::testAGroupOfTwoAdministrationsIsConsolidated (phpunit: the run sums the entities' balances into the group totals, here for two administrations). Not covered: the four-column werkpapier view, which is a screen
+
 
 **GIVEN:**
 - "Acme Group" with three entities, all in EUR; consolidation requested for 2025.
@@ -70,6 +74,8 @@ For a chosen consolidation period the system MUST fetch the individual balances 
 - A werkpapier with four columns (Holding BV, Werk BV, Vastgoed BV, Subtotaal-pre-eliminatie) is shown; each row is an RGS-rapportageregel; the subtotal equals the sum of the three entity columns.
 
 #### Scenario: Divergent chart of accounts is mapped
+@e2e exclude covered in part by tests/Unit/Scenario/BookkeepingConsolidationCommercialScenariosTest.php::testALocalAccountIsMappedToTheGroupAccount and ::testAnUnknownAccountIsReportedAsUnmapped (phpunit: 4310 maps to 6210 and an account without a rule is reported as unmapped). Not covered: the exception queue; the mapping service only returns the unmapped list, nothing stores it as a queue
+
 
 **GIVEN:**
 - A subsidiary uses local account 4310 (telefoonkosten) vs group account 6210.
@@ -202,6 +208,7 @@ Dutch name: Acquisitie-accounting (goodwill, badwill).
 On first consolidation of a newly acquired subsidiary, the system MUST compare the purchase price with the fair value of the acquired net assets and recognise the difference as goodwill (positive) or badwill (negative) per RJ 216 / IFRS 3. `Goodwill.goodwillAmount = purchasePrice − fairValueNetAssetsAcquired` is a declarative calculation. The amortisation treatment is gated by `ConsolidationGroup.reportingFramework`: RJ linear (default 10 years, max 20 with onderbouwing) vs IFRS annual impairment (IAS 36).
 
 #### Scenario: Goodwill on a RJ acquisition
+@e2e exclude covered in part by tests/Unit/Scenario/ConsolidationGoodwillScenarioTest.php::testAnRjAcquisitionRecordValidatesAndYieldsFiveHundredThousandOfGoodwill and testTheTenYearLinearMethodIsDeclaredAndAnUnknownOneIsRefused (phpunit), which prove the declared calculation gives goodwill of 500,000 for a 1.5 million price over 1 million of net assets and that `RJ-linear-10yr` is a declared amortisation method; the capitalisation under intangible fixed assets and the amortisation postings are not built here and are not asserted
 
 **GIVEN:**
 - Holding BV buys 100% of Target BV for €1,500,000 on 2025-07-01; fair value of identifiable net assets is €1,000,000; reportingFramework RJ217.
@@ -213,6 +220,7 @@ On first consolidation of a newly acquired subsidiary, the system MUST compare t
 - The system computes goodwill €500,000, capitalises it under immateriële vaste activa, and starts a 10-year linear amortisation (`amortizationMethod=RJ-linear-10yr`).
 
 #### Scenario: Badwill is booked to the P&L
+@e2e exclude covered in part by tests/Unit/Scenario/ConsolidationGoodwillScenarioTest.php::testAPriceBelowFairValueGivesANegativeAmount (phpunit): a purchase price of 800k against a fair value of 1,000k gives a goodwill amount of -200k, the badwill figure. Not asserted here: booking it as a bate in the year of acquisition
 
 **GIVEN:**
 - The same acquisition but purchase price €800k and fair value €1,000k.

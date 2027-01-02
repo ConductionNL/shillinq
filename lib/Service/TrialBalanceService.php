@@ -60,6 +60,12 @@ use OCA\Shillinq\Util\ObjectRows;
  * the opening balance is carried from the prior period's net GL position
  * (REQ-TB-002); the closing balance is opening + (debit - credit) (REQ-TB-003).
  *
+ * @phpstan-type TransactionTotals array<string,array{debit:int,credit:int,accounts:array<string,true>}>
+ * @phpstan-type Movements array{account:array<string,array{debit:int,credit:int}>,transaction:TransactionTotals}
+ * @phpstan-type TrialBalance array{data:array<int,array<string,mixed>>,total:int,totals:array<string,float>,isBalanced:bool}
+ * @psalm-type TransactionTotals = array<string,array{debit:int,credit:int,accounts:array<string,true>}>
+ * @psalm-type Movements = array{account:array<string,array{debit:int,credit:int}>,transaction:TransactionTotals}
+ * @psalm-type TrialBalance = array{data:array<int,array<string,mixed>>,total:int,totals:array<string,float>,isBalanced:bool}
  * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
  *
  * KNOWINGLY DANGLING — do not repoint this tag until shillinq#500 is answered.
@@ -99,7 +105,8 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	 * @param array<string,mixed> $filters Optional filters; supports 'priorPeriodId'
 	 *                                     to source opening balances (REQ-TB-002).
 	 *
-	 * @return array{data: array<int,array<string,mixed>>, total: int, totals: array<string,float>, isBalanced: bool}
+	 * @return array{data: array<int,array<string,mixed>>, total: int, totals: array<string,float>, isBalanced: bool,
+	 *               imbalance?: array{delta: float, offending: array<int,array<string,string>>}}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-trial-balance/tasks.md
 	 *
@@ -118,11 +125,12 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 
 		// Period movements per account (cents), and the prior-period closing
 		// balances used as opening balances (REQ-TB-002).
-		$movements = $this->movementsByAccount(administrationId: $administrationId, periodId: $periodId);
+		$moved = $this->movementsByAccount(administrationId: $administrationId, periodId: $periodId);
+		$movements = $moved['account'];
 		$priorPeriod = (string)($filters['priorPeriodId'] ?? '');
 		$openingCents = [];
 		if ($priorPeriod !== '') {
-			$priorMovements = $this->movementsByAccount(administrationId: $administrationId, periodId: $priorPeriod);
+			$priorMovements = $this->movementsByAccount(administrationId: $administrationId, periodId: $priorPeriod)['account'];
 			foreach ($priorMovements as $account => $mv) {
 				// Prior closing = prior opening (assumed 0 at first period) + net.
 				$openingCents[$account] = ($mv['debit'] - $mv['credit']);
@@ -137,11 +145,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			$account = ($accounts[$accountNumber] ?? []);
 			$mv = ($movements[$accountNumber] ?? ['debit' => 0, 'credit' => 0]);
 			$opening = (int)($openingCents[$accountNumber] ?? 0);
-			$closing = $this->calculator->closingCents(
-				openingCents: $opening,
-				debitCents: $mv['debit'],
-				creditCents: $mv['credit']
-			);
+			$closing = $this->calculator->closingCents(openingCents: $opening, debitCents: $mv['debit'], creditCents: $mv['credit']);
 			$rows[] = [
 				'periodId' => $periodId,
 				'accountNumber' => (string)$accountNumber,
@@ -165,14 +169,37 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 		$totals['debit'] = ($totals['totalDebit'] ?? 0);
 		$totals['credit'] = ($totals['totalCredit'] ?? 0);
 
-		return [
+		$result = [
 			'data' => $rows,
 			'total' => count($rows),
 			'totals' => $totals,
 			'isBalanced' => $this->calculator->isBalanced(rows: $rows),
 		];
 
+		return $this->withImbalance(result: $result, byTransaction: $moved['transaction']);
+
 	}//end compute()
+
+	/**
+	 * Name the delta and the lines of the transactions that do not balance, when
+	 * the trial balance does not balance (REQ-TB-003).
+	 *
+	 * @param TrialBalance      $result        The computed trial balance.
+	 * @param TransactionTotals $byTransaction Totals per transaction.
+	 *
+	 * @return array{data: array<int,array<string,mixed>>, total: int, totals: array<string,float>, isBalanced: bool,
+	 *               imbalance?: array{delta: float, offending: array<int,array<string,string>>}}
+	 */
+	private function withImbalance(array $result, array $byTransaction): array {
+		if ($result['isBalanced'] === false) {
+			$result['imbalance'] = [
+				'delta' => $this->calculator->imbalanceDelta(rows: $result['data']),
+				'offending' => $this->offendingPairs(byTransaction: $byTransaction),
+			];
+		}
+
+		return $result;
+	}//end withImbalance()
 
 	/**
 	 * Sum debit and credit movements per account for an administration + period.
@@ -184,7 +211,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	 * @param string $administrationId Administration scope.
 	 * @param string $periodId Fiscal period.
 	 *
-	 * @return array<string,array{debit:int,credit:int}> accountNumber => debit/credit cents.
+	 * @return Movements Cents per account number, and per transaction with the accounts it touches.
 	 */
 	private function movementsByAccount(string $administrationId, string $periodId): array {
 		$register = $this->register();
@@ -205,7 +232,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			->setSchema('GLLine')
 			->findAll(['filters' => ['periodId' => $periodId]]);
 
-		$byAccount = [];
+		$movements = ['account' => [], 'transaction' => []];
 		foreach ($lines as $rawLine) {
 			// OpenRegister's findAll() returns ObjectEntity instances; normalise.
 			$line = $this->asArray(row: $rawLine);
@@ -213,18 +240,66 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 				continue;
 			}
 
-			$this->addMovement(byAccount: $byAccount, line: $line);
+			$this->addMovement(movements: $movements, line: $line);
 		}
 
-		return $byAccount;
+		return $movements;
 	}//end movementsByAccount()
 
 	/**
-	 * The ids of the transactions, as a set.
+	 * Add one line to the totals and the account list of its transaction.
+	 *
+	 * @param array<string,array{debit:int,credit:int,accounts:array<string,true>}> $byTransaction Totals per transaction, updated.
+	 * @param array<string,mixed>                                                   $line          The GLLine.
+	 *
+	 * @return void
+	 */
+	private function addTransactionMovement(array &$byTransaction, array $line): void {
+		$transactionId = (string)($line['transactionId'] ?? '');
+		if (isset($byTransaction[$transactionId]) === false) {
+			$byTransaction[$transactionId] = ['debit' => 0, 'credit' => 0, 'accounts' => []];
+		}
+
+		$side = 'credit';
+		if (($line['side'] ?? '') === 'debit') {
+			$side = 'debit';
+		}
+
+		$byTransaction[$transactionId][$side] += $this->calculator->toCents(amount: ($line['amount'] ?? 0));
+		$byTransaction[$transactionId]['accounts'][(string)($line['accountNumber'] ?? '')] = true;
+	}//end addTransactionMovement()
+
+	/**
+	 * The (transaction, account) pairs of every transaction whose lines do not balance.
+	 *
+	 * @param array<string,array{debit:int,credit:int,accounts:array<string,true>}> $byTransaction Totals per transaction.
+	 *
+	 * @return array<int,array{transactionId: string, accountNumber: string}>
+	 */
+	private function offendingPairs(array $byTransaction): array {
+		$pairs = [];
+		foreach ($byTransaction as $transactionId => $totals) {
+			if ($totals['debit'] === $totals['credit']) {
+				continue;
+			}
+
+			foreach (array_keys($totals['accounts']) as $accountNumber) {
+				$pairs[] = ['transactionId' => (string)$transactionId, 'accountNumber' => (string)$accountNumber];
+			}
+		}
+
+		return $pairs;
+	}//end offendingPairs()
+
+	/**
+	 * The ids of the transactions, each marked whether its lines count.
+	 *
+	 * A reversed transaction is kept in the map but marked false, so its lines are
+	 * excluded without an all-reversed period reading as "no scope" (REQ-TB-002).
 	 *
 	 * @param iterable<mixed> $transactions The GLTransaction records.
 	 *
-	 * @return array<string,true>
+	 * @return array<string,bool>
 	 */
 	private function transactionIds(iterable $transactions): array {
 		$transactionIds = [];
@@ -233,7 +308,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			$transaction = $this->asArray(row: $rawTransaction);
 			$id = ($transaction['id'] ?? ($transaction['@self']['id'] ?? null));
 			if ($id !== null) {
-				$transactionIds[(string)$id] = true;
+				$transactionIds[(string)$id] = (($transaction['state'] ?? null) !== 'reversed');
 			}
 		}
 
@@ -241,17 +316,17 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 	}//end transactionIds()
 
 	/**
-	 * Add one line's amount to its account's debit or credit movement.
+	 * Add one line's amount to its account's debit or credit movement, and to its transaction's.
 	 *
-	 * @param array<string,array{debit:int,credit:int}> $byAccount Movements per account, updated.
-	 * @param array<string,mixed>                       $line      The GLLine.
+	 * @param Movements           $movements Movements per account and per transaction, updated.
+	 * @param array<string,mixed> $line      The GLLine.
 	 *
 	 * @return void
 	 */
-	private function addMovement(array &$byAccount, array $line): void {
+	private function addMovement(array &$movements, array $line): void {
 		$account = (string)($line['accountNumber'] ?? '');
-		if (isset($byAccount[$account]) === false) {
-			$byAccount[$account] = ['debit' => 0, 'credit' => 0];
+		if (isset($movements['account'][$account]) === false) {
+			$movements['account'][$account] = ['debit' => 0, 'credit' => 0];
 		}
 
 		$cents = $this->calculator->toCents(amount: ($line['amount'] ?? 0));
@@ -260,7 +335,8 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 			$side = 'debit';
 		}
 
-		$byAccount[$account][$side] += $cents;
+		$movements['account'][$account][$side] += $cents;
+		$this->addTransactionMovement(byTransaction: $movements['transaction'], line: $line);
 	}//end addMovement()
 
 	/**
@@ -280,7 +356,7 @@ class TrialBalanceService implements TrialBalanceServiceInterface {
 		}
 
 		$transactionId = (string)($line['transactionId'] ?? '');
-		if ($transactionIds !== [] && isset($transactionIds[$transactionId]) === false) {
+		if ($transactionIds !== [] && ($transactionIds[$transactionId] ?? false) === false) {
 			return false;
 		}
 

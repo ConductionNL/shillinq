@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /*!
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
@@ -45,57 +46,7 @@ vi.mock('@nextcloud/vue/functions/dialog', () => ({
 	spawnDialog: (...args) => spawnDialog(...args),
 }))
 
-// The renderer's child components; the dispatch lookup never renders them.
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/dialogs/CnPageConfigModal.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnBuildiqEditButton/CnBuildiqEditButton.vue.js',
-	() => ({ default: {} }),
-)
-// CnPageRenderer imports NcEmptyContent (its no-page state) directly since
-// nextcloud-vue 2.259; the dispatch lookup never renders it, and its
-// stylesheet import cannot load outside a bundler.
-vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({ default: {} }))
-// CnPageRenderer imports CnActionButtons (NcButton/NcActionLink and their
-// stylesheets) and preloadWidgetRenderers since nextcloud-vue 2.312.0-dev.125;
-// the dispatch lookup never renders or preloads.
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnActionButtons/CnActionButtons.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/preloadWidgetRenderers.js',
-	() => ({
-		pageWidgetDefs: () => [],
-		preloadWidgetRenderers: () => Promise.resolve(),
-	}),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnDependencyMissing/CnDependencyMissing.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnWidgetGrid/CnWidgetGrid.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnMassExportDialog/CnMassExportDialog.vue.js',
-	() => ({ default: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnPageRenderer/pageTypes.js',
-	() => ({ defaultPageTypes: {} }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/store/useObjectStore.js',
-	() => ({ useObjectStore: () => ({}) }),
-)
-vi.mock(
-	'../../node_modules/@conduction/nextcloud-vue/dist/esm/composables/useObjectSubscription.js',
-	() => ({ useObjectSubscription: () => ({}) }),
-)
+// The page renderer and the @nextcloud/vue components load for real in jsdom (see vitest.config.js).
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')

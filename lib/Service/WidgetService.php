@@ -122,7 +122,7 @@ class WidgetService implements WidgetServiceInterface {
 		$result = [];
 		foreach ($services as $service) {
 			$service = ObjectRows::serialised(record: $service);
-			if ($service === null || (bool)($service['isPublic'] ?? false) === false) {
+			if ($service === null || $this->isOfferedPublicly(service: $service) === false) {
 				continue;
 			}
 
@@ -131,6 +131,24 @@ class WidgetService implements WidgetServiceInterface {
 
 		return $result;
 	}//end listPublicServices()
+
+	/**
+	 * Whether a service is flagged isPublic and bookable: a draft or archived service is not offered.
+	 *
+	 * @param array<string,mixed> $service The serialised Service record.
+	 *
+	 * @return bool True when the widget may list the service.
+	 *
+	 * @spec openspec/specs/bookings-self-service-widget/spec.md#req-wsw-001
+	 */
+	private function isOfferedPublicly(array $service): bool {
+		if ((bool)($service['isPublic'] ?? false) === false) {
+			return false;
+		}
+
+		$status = (string)($service['status'] ?? '');
+		return $status === '' || $status === 'active';
+	}//end isOfferedPublicly()
 
 	/**
 	 * The administration's Service records flagged isPublic, or none (logged) when the lookup fails.

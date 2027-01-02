@@ -291,12 +291,14 @@ Audit trail is immutable per T2 spec; transitions are reversible (e.g., active �
 but audit events are never deleted.
 
 #### Scenario: Audit trail records compliance check on activation
+@e2e exclude covered in part by tests/Unit/Scenario/SchatkistAuditedTransitionsScenariosTest.php::testActivatingAConfiguredAccountIsAnAuditedTransition (phpunit: activation is the declared configured to active transition on a schema with the audit trail on). Not asserted: the audit event payload, as OpenRegister writes it
 
 - **GIVEN** a `TreasuryAccount` transitioning `configured → active`
 - **WHEN** the transition succeeds with all rules passing
 - **THEN** an audit event MUST be recorded with `{ timestamp, actor, beforeState: "configured", afterState: "active", complianceCheckResults: { rulesPassed: 5, rulesFailed: 0 } }`.
 
 #### Scenario: Audit trail records blocking reason on suspension
+@e2e exclude covered in part by tests/Unit/Scenario/SchatkistAuditedTransitionsScenariosTest.php::testSuspendingAnActiveAccountIsAnAuditedTransition (phpunit: suspension is the declared active to suspended transition on a schema with the audit trail on). Not asserted: the blocking reason in the audit event, as OpenRegister writes it
 
 - **GIVEN** a `TreasuryAccount` transitioning `active → suspended` due to rule violation
 - **WHEN** the transition occurs
@@ -392,6 +394,7 @@ default `false`), added to the T1 Account schema by deep-merge. Only postings on
 `isTreasuryAccount: true` count toward the daily position.
 
 #### Scenario: An unflagged account stays out of the position
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testOnlyTreasuryFlaggedAccountsCountTowardThePosition (phpunit; the Account flag defaults to false and the aggregation filters on it; the engine's summing is not run here)
 
 - **GIVEN** account 1100 with `isTreasuryAccount: true` and account 1110 without the flag
 - **WHEN** both receive a posting on the same business day
@@ -421,6 +424,7 @@ groups.
 position.
 
 #### Scenario: The day's postings make the position
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testThePositionSumsDebitAndCreditOfThatBusinessDayOnly (phpunit; the aggregation sums debit and credit of GLLine on the record's business date; the engine's arithmetic is not run here)
 
 - **GIVEN** treasury-account postings on 2026-06-03 of 100,000 debit and 40,000 credit
 - **WHEN** the `SchatkistPosition` for 2026-06-03 is read
@@ -451,6 +455,7 @@ fires when a position is updated with `aboveThreshold: true`, sends a Nextcloud 
 "Schatkist-drempel overschreden: ...").
 
 #### Scenario: A position above the drempelbedrag alerts the treasurer
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testAPositionAboveTheThresholdNotifiesTheTreasuryOfficersWithTheDate (phpunit; the notification is declared on update with aboveThreshold true, to the treasury-officer group, naming position and date; delivery is OpenRegister's)
 
 - **GIVEN** a treasury officer in the `treasury-officer` group
 - **WHEN** the position of 2026-06-03 is saved with `aboveThreshold: true`
@@ -463,6 +468,7 @@ fires when a position is updated with `aboveThreshold: true`, sends a Nextcloud 
 `administrationType` is `municipality`.
 
 #### Scenario: Only a gemeente sees the treasury position
+@e2e exclude covered by tests/Unit/Scenario/SchatkistPositionScenariosTest.php::testTheTreasuryPositionPageIsOfferedToMunicipalitiesOnly (phpunit; the page and its one menu entry are visible for administrationType municipality only)
 
 - **GIVEN** one municipality and one zzp administration
 - **WHEN** a user opens the app in each
