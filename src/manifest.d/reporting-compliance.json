@@ -258,7 +258,7 @@
 						"id": "audit-trail",
 						"label": "Audit trail",
 						"description": "Onveranderlijke mutatie-audittrail over de periode.",
-						"icon": "FileChartOutline",
+						"icon": "History",
 						"category": "compliance",
 						"route": "GeneratedReportsIndex",
 						"query": {
@@ -293,14 +293,14 @@
 					{
 						"id": "AuditDocuments",
 						"label": "Auditdocumenten",
-						"icon": "FileSignOutline",
+						"icon": "FileSign",
 						"category": "compliance",
 						"route": "AuditDocuments"
 					},
 					{
 						"id": "BalanceSheet",
 						"label": "Balance Sheet",
-						"icon": "TableAccountOutline",
+						"icon": "TableAccount",
 						"category": "statements",
 						"route": "BalanceSheet"
 					},
@@ -370,7 +370,7 @@
 					{
 						"id": "ENSIACollegeVerklaring",
 						"label": "ENSIA College Verklaring",
-						"icon": "FileSignOutline",
+						"icon": "FileSign",
 						"category": "compliance",
 						"route": "ENSIACollegeVerklaring"
 					},
@@ -384,7 +384,7 @@
 					{
 						"id": "ENSIAEvaluations",
 						"label": "ENSIA Evaluations",
-						"icon": "ClipboardQuestionOutline",
+						"icon": "ClipboardTextOutline",
 						"category": "operational",
 						"route": "ENSIAEvaluations"
 					},
@@ -398,7 +398,7 @@
 					{
 						"id": "EmuRapportage",
 						"label": "EMU-rapportage",
-						"icon": "ChartBarOutline",
+						"icon": "ChartBar",
 						"category": "public-sector",
 						"route": "EmuRapportage"
 					},
@@ -412,7 +412,7 @@
 					{
 						"id": "GRConsolidated",
 						"label": "Geconsolideerde view",
-						"icon": "TableMergeCellsOutline",
+						"icon": "TableMergeCells",
 						"category": "statements",
 						"route": "GRConsolidated"
 					},
@@ -492,7 +492,7 @@
 					{
 						"id": "SbrXbrlFilings",
 						"label": "SBR/XBRL Filings",
-						"icon": "FileXmlBoxOutline",
+						"icon": "FileXmlBox",
 						"category": "sbr",
 						"route": "SbrXbrlFilings"
 					},
@@ -513,14 +513,14 @@
 					{
 						"id": "StockLevelsDashboard",
 						"label": "Stock Levels Dashboard",
-						"icon": "ChartBarOutline",
+						"icon": "ChartBar",
 						"category": "operational",
 						"route": "StockLevelsDashboard"
 					},
 					{
 						"id": "TaxEstimates",
 						"label": "Tax Estimates",
-						"icon": "CalculatorOutline",
+						"icon": "Calculator",
 						"category": "compliance",
 						"route": "TaxEstimates"
 					},
@@ -562,7 +562,7 @@
 					{
 						"id": "TrialBalance",
 						"label": "Trial Balance",
-						"icon": "ScaleBalanceOutline",
+						"icon": "ScaleBalance",
 						"category": "statements",
 						"route": "TrialBalance"
 					},
@@ -583,7 +583,7 @@
 					{
 						"id": "VATByPeriod",
 						"label": "VAT by Period",
-						"icon": "ChartTimelineVariantOutline",
+						"icon": "ChartTimelineVariant",
 						"category": "tax",
 						"route": "VATByPeriod"
 					},
@@ -786,7 +786,7 @@
 					{
 						"id": "FrameworkElections",
 						"label": "Framework Election",
-						"icon": "GavelOutline",
+						"icon": "Gavel",
 						"category": "frameworks",
 						"route": "FrameworkElections"
 					},
@@ -891,7 +891,7 @@
 					{
 						"id": "DBARisicoflags",
 						"label": "DBA Risk Flags",
-						"icon": "FlagAlertOutline",
+						"icon": "FlagOutline",
 						"category": "compliance",
 						"route": "DBARisicoflags"
 					},
@@ -926,7 +926,7 @@
 					{
 						"id": "AuditVerklaringen",
 						"label": "Audit statements (BADO)",
-						"icon": "FileSignOutline",
+						"icon": "FileSign",
 						"category": "public-sector",
 						"route": "AuditVerklaringen"
 					},
