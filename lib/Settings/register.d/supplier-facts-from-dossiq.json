@@ -1,0 +1,214 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2027 Conduction B.V.",
+		"change": "contract-management-from-dossiq",
+		"adr": "ADR-037 modular register fragment — never edit shillinq_register.json",
+		"description": "Supplier facts adopted from Dossiq (shillinq#5526): the contract term on Contract, the questionnaire answers, validity and level on SupplierQualification (one record per supplier), and two new schemas, SupplierDelivery and QualificationQuestionnaire. Mapping in openspec/changes/contract-management-from-dossiq/supplier-facts-mapping.md."
+	},
+	"components": {
+		"schemas": {
+			"Contract": {
+				"properties": {
+					"termMonths": {
+						"type": "integer",
+						"minimum": 0,
+						"title": "Term (months)",
+						"description": "Length of the contract in months, as agreed; read alongside startDate and endDate.",
+						"example": 36
+					},
+					"termReason": {
+						"type": "string",
+						"maxLength": 2000,
+						"title": "Term reason",
+						"description": "Why the contract runs for this term, for example a longer term to recover an investment.",
+						"example": "Five years to cover the implementation cost."
+					}
+				}
+			},
+			"SupplierQualification": {
+				"properties": {
+					"questionnaire": {
+						"type": "string",
+						"format": "uuid",
+						"title": "Questionnaire",
+						"description": "The qualification questionnaire the supplier answered.",
+						"$ref": "QualificationQuestionnaire"
+					},
+					"responses": {
+						"type": "array",
+						"title": "Responses",
+						"description": "The supplier's answer to each question of the questionnaire.",
+						"items": {
+							"type": "object",
+							"properties": {
+								"questionKey": {
+									"type": "string",
+									"title": "Question",
+									"description": "Key of the question in the questionnaire."
+								},
+								"answer": {
+									"type": "string",
+									"title": "Answer",
+									"description": "The supplier's answer."
+								}
+							}
+						}
+					},
+					"summary": {
+						"type": "string",
+						"maxLength": 4000,
+						"title": "Summary",
+						"description": "The reviewer's summary of the qualification."
+					},
+					"validUntil": {
+						"type": "string",
+						"format": "date",
+						"title": "Valid until",
+						"description": "Date after which the qualification must be renewed."
+					},
+					"qualificationLevel": {
+						"type": "string",
+						"enum": [
+							"basic",
+							"standard",
+							"preferred",
+							"strategic"
+						],
+						"title": "Qualification level",
+						"description": "How far the supplier is qualified, from basic to strategic."
+					}
+				}
+			},
+			"SupplierDelivery": {
+				"slug": "SupplierDelivery",
+				"icon": "TruckCheckOutline",
+				"version": "0.1.0",
+				"title": "Supplier Delivery",
+				"description": "A delivery a supplier owes under a contract, with when it was due and when it arrived, so delivery performance can be read per supplier and per contract. Adopted from Dossiq's supplierDelivery (shillinq#5526).",
+				"x-schema-org": "schema:ParcelDelivery",
+				"type": "object",
+				"required": [
+					"supplierId",
+					"reference",
+					"dueAt"
+				],
+				"properties": {
+					"supplierId": {
+						"type": "string",
+						"title": "Supplier",
+						"description": "Stable supplier reference, matching SupplierQualification.supplierId and PurchaseOrder.supplierId.",
+						"example": "SUP-000123"
+					},
+					"contract": {
+						"type": "string",
+						"format": "uuid",
+						"title": "Contract",
+						"description": "The contract the delivery falls under.",
+						"$ref": "Contract"
+					},
+					"reference": {
+						"type": "string",
+						"maxLength": 255,
+						"title": "Reference",
+						"description": "The supplier's or the order's reference for this delivery.",
+						"example": "DEL-2027-0042"
+					},
+					"dueAt": {
+						"type": "string",
+						"format": "date-time",
+						"title": "Due at",
+						"description": "When the delivery was due."
+					},
+					"deliveredAt": {
+						"type": "string",
+						"format": "date-time",
+						"title": "Delivered at",
+						"description": "When the delivery arrived; empty while it is still outstanding."
+					},
+					"deviation": {
+						"type": "string",
+						"maxLength": 2000,
+						"title": "Deviation",
+						"description": "What differed from the agreement (quantity, quality or timing), if anything."
+					},
+					"slaBreached": {
+						"type": "boolean",
+						"default": false,
+						"title": "SLA breached",
+						"description": "Whether the delivery broke the service level agreed in the contract."
+					}
+				},
+				"x-openregister-audit-trail": {
+					"enabled": true,
+					"description": "A supplier's delivery record feeds contract performance and can be disputed, so every change is traced."
+				}
+			},
+			"QualificationQuestionnaire": {
+				"slug": "QualificationQuestionnaire",
+				"icon": "ClipboardListOutline",
+				"version": "0.1.0",
+				"title": "Qualification Questionnaire",
+				"description": "A versioned set of questions a supplier answers to be qualified. Adopted from Dossiq's qualificationQuestionnaire (shillinq#5526).",
+				"x-schema-org": "schema:Survey",
+				"type": "object",
+				"required": [
+					"key",
+					"title",
+					"edition"
+				],
+				"properties": {
+					"key": {
+						"type": "string",
+						"maxLength": 100,
+						"title": "Key",
+						"description": "Stable key of the questionnaire, the same across editions.",
+						"example": "supplier-baseline"
+					},
+					"title": {
+						"type": "string",
+						"maxLength": 255,
+						"title": "Title",
+						"description": "Name of the questionnaire as shown to reviewers."
+					},
+					"edition": {
+						"type": "integer",
+						"minimum": 1,
+						"title": "Edition",
+						"description": "Edition number; a changed set of questions is a new edition."
+					},
+					"questions": {
+						"type": "array",
+						"title": "Questions",
+						"description": "The questions, each with a key and its text.",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": {
+									"type": "string",
+									"title": "Key",
+									"description": "Key of the question, unique within the edition."
+								},
+								"text": {
+									"type": "string",
+									"title": "Text",
+									"description": "The question as the supplier reads it."
+								}
+							}
+						}
+					},
+					"active": {
+						"type": "boolean",
+						"default": true,
+						"title": "Active",
+						"description": "Whether new qualifications may use this edition."
+					}
+				},
+				"x-openregister-audit-trail": {
+					"enabled": true,
+					"description": "The questions a supplier was qualified against must be traceable per edition."
+				}
+			}
+		}
+	}
+}
