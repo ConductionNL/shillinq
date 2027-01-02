@@ -13295,7 +13295,10 @@ OC.L10N.register(
         "Manufacturer": "Fabrikant",
         "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.": "Maandelijkse aangifte verplicht vanaf {month} wegens overschrijding EUR 50.000 leveringen goederen in {quarter}.",
         "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.": "Je mag voor {year} terug naar kwartaalaangifte, omdat de leveringen in {previous} onder de drempel bleven. Bevestig om terug te gaan, of blijf maandelijks aangeven.",
-        "Go back to quarterly": "Terug naar kwartaalaangifte"
+        "Go back to quarterly": "Terug naar kwartaalaangifte",
+        "Ledger lines of an account": "Grootboekregels van een rekening",
+        "The posted ledger lines booked on one account. Open a line to see its posting.": "De geboekte grootboekregels op één rekening. Open een regel om de boeking te zien.",
+        "No lines are posted on this account.": "Er zijn geen regels op deze rekening geboekt."
     },
     "nplurals=2; plural=(n != 1);"
 )

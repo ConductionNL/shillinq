@@ -7113,7 +7113,11 @@
         "The colour the SKU template maps to a colour code.": "The colour the SKU template maps to a colour code.",
         "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.": "Monthly filing is required from {month} because goods supplies exceeded EUR 50,000 in {quarter}.",
         "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.": "Periodicity may revert to quarterly for {year} based on {previous} thresholds. Confirm to proceed or keep monthly.",
-        "Go back to quarterly": "Go back to quarterly"
+        "Go back to quarterly": "Go back to quarterly",
+        "Ledger lines of an account": "Ledger lines of an account",
+        "The posted ledger lines booked on one account. Open a line to see its posting.": "The posted ledger lines booked on one account. Open a line to see its posting.",
+        "No lines are posted on this account.": "No lines are posted on this account.",
+        "D/C": "D/C"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
