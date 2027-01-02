@@ -5,7 +5,7 @@
  *
  * The Bookkeeping > Documents list, read from the administration's financial
  * documents (REQ-WBSO-008). Endpoints:
- *  - GET  /api/v1/documents                — list (filters: type, status, filedFrom).
+ *  - GET  /api/v1/documents                — list (filters: type, status, filedFrom, filedTo).
  *  - GET  /api/v1/documents/{id}            — fetch one.
  * Documents are issued in their own pages, so nothing is written here.
  *
@@ -255,8 +255,10 @@ class WbsoDocumentApiController extends Controller {
 	}//end withStatus()
 
 	/**
-	 * Keep the documents filed (or dated) on or after filedFrom, all when it
-	 * is not given.
+	 * Keep the documents filed (or dated) within filedFrom and filedTo, both
+	 * inclusive; a bound that is not given does not narrow the list. The
+	 * filed moment is compared by its date, so a document filed at noon on
+	 * the To date stays in.
 	 *
 	 * @param array<int,array<string,mixed>> $rows The documents.
 	 *
@@ -264,14 +266,19 @@ class WbsoDocumentApiController extends Controller {
 	 */
 	private function filedSince(array $rows): array {
 		$filedFrom = (string)$this->request->getParam('filedFrom', '');
-		if ($filedFrom === '') {
+		$filedTo   = (string)$this->request->getParam('filedTo', '');
+		if ($filedFrom === '' && $filedTo === '') {
 			return $rows;
 		}
 
 		return array_values(
 			array_filter(
 				$rows,
-				static fn (array $row): bool => ((string)($row['filedAt'] ?? $row['documentDate'] ?? '') >= $filedFrom)
+				static function (array $row) use ($filedFrom, $filedTo): bool {
+					$filed = substr((string)($row['filedAt'] ?? $row['documentDate'] ?? ''), 0, 10);
+					return ($filedFrom === '' || $filed >= $filedFrom)
+						&& ($filedTo === '' || $filed <= $filedTo);
+				}
 			)
 		);
 

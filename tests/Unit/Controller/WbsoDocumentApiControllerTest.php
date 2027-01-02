@@ -175,6 +175,51 @@ final class WbsoDocumentApiControllerTest extends TestCase {
 	}//end testIndexReturnsRows()
 
 	/**
+	 * The filed range narrows the list at both ends, inclusive by date.
+	 *
+	 * @return void
+	 */
+	public function testIndexNarrowsOnFiledRange(): void {
+		$params = ['administration_id' => 'adm-1', 'filedFrom' => '2026-12-05', 'filedTo' => '2026-12-20'];
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
+		);
+		$this->rbac->method('hasAny')->willReturn(true);
+		$this->documents->method('getDocumentsByAdministration')->willReturn([
+			['documentNumber' => 'BEFORE', 'filedAt' => '2026-12-04T23:59:00'],
+			['documentNumber' => 'FIRST', 'filedAt' => '2026-12-05T00:00:00'],
+			['documentNumber' => 'LAST', 'filedAt' => '2026-12-20T12:30:00'],
+			['documentNumber' => 'AFTER', 'documentDate' => '2026-12-21'],
+		]);
+
+		$data = $this->controller->index()->getData();
+		self::assertSame(['FIRST', 'LAST'], array_column($data['documents'], 'documentNumber'));
+
+	}//end testIndexNarrowsOnFiledRange()
+
+	/**
+	 * A To date alone keeps everything filed on or before it.
+	 *
+	 * @return void
+	 */
+	public function testIndexNarrowsOnFiledToAlone(): void {
+		$params = ['administration_id' => 'adm-1', 'filedTo' => '2026-12-10'];
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
+		);
+		$this->rbac->method('hasAny')->willReturn(true);
+		$this->documents->method('getDocumentsByAdministration')->willReturn([
+			['documentNumber' => 'OLD', 'filedAt' => '2026-01-01T08:00:00'],
+			['documentNumber' => 'ON', 'filedAt' => '2026-12-10T17:00:00'],
+			['documentNumber' => 'NEW', 'filedAt' => '2026-12-11T00:00:00'],
+		]);
+
+		$data = $this->controller->index()->getData();
+		self::assertSame(['OLD', 'ON'], array_column($data['documents'], 'documentNumber'));
+
+	}//end testIndexNarrowsOnFiledToAlone()
+
+	/**
 	 * Reading another administration's document reads as not found.
 	 *
 	 * @return void
