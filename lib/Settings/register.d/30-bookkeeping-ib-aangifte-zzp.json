@@ -1230,7 +1230,7 @@
           },
           "taxExemptEquity": {
             "type": "number",
-            "description": "Tax-free allowance from IBTaxParameterYear.box3HeffingvrijVermogen (MonetaryAmount EUR).",
+            "description": "Tax-free allowance from IBTaxParameterYear.box3TaxExemptEquity (MonetaryAmount EUR).",
             "example": 57684.0,
             "title": "Heffingvrij Vermogen"
           },
@@ -1278,7 +1278,13 @@
           "taxableBasis": {
             "description": "belastbareGrondslag = max(totaalRendementsgrondslag − box3HeffingvrijVermogen, 0). System computes both forfait and werkelijk rendement and selects the lower for the taxpayer (design D8).",
             "basis": "Overbruggingswet box 3 / hoofdstuk 5 Wet IB 2001",
-            "parameterSource": "IBTaxParameterYear.box3HeffingvrijVermogen"
+            "parameterSource": "IBTaxParameterYear.box3TaxExemptEquity",
+            "expr": "max(@self.totalYieldBasis - lookup(IBTaxParameterYear, fiscalYear == IBAangifte[@self.taxReturnId].taxYear).box3TaxExemptEquity, 0)"
+          },
+          "totalYieldBasis": {
+            "description": "totaalRendementsgrondslag = bank and savings balances + other assets - debts, as of the reference date.",
+            "basis": "Overbruggingswet box 3 / hoofdstuk 5 Wet IB 2001",
+            "expr": "@self.bankEnSavingsBalances + @self.otherAssets - @self.debts"
           }
         },
         "x-openregister-audit-trail": {
