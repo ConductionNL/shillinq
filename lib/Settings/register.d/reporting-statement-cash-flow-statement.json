@@ -1,5 +1,5 @@
 {
-    "$comment": "DRAFT, not yet checked against the engine or the old code (shillinq#4287, openspec/changes/cash-flow-statement-template). The cash flow statement as a seed object of OpenRegister's report-templates schema. Lines are chosen by their transaction's posting date through the relation transactionId, with from and to as parameters and no date window of the engine's own (dateField none). signedAmount is positive on the credit side, so a section row is the cash effect as the removed CashFlowCalculator shows it and the cash sections are the negated balance of cash accounts. Sections select on the line's own cashFlowCategory, stamped from its account by GlLineResultStamps (unclassified when the account has none or an unknown one). The depreciation section sums the credit lines stamped depreciation (credits on accumulated depreciation accounts a fixed asset names). Metric sections are calculated metrics (the engine reads a metric section's expression only), to the cent; the cash change and the opening cash are minus the signed sum of the cash lines, as in CashFlowCalculator. Still open: the difference row and the parity test; see the proposal.",
+    "$comment": "DRAFT, not yet checked against the engine or the old code (shillinq#4287, openspec/changes/cash-flow-statement-template). The cash flow statement as a seed object of OpenRegister's report-templates schema. Lines are chosen by their transaction's posting date through the relation transactionId, with from and to as parameters and no date window of the engine's own (dateField none). signedAmount is positive on the credit side, so a section row is the cash effect as the removed CashFlowCalculator shows it and the cash sections are the negated balance of cash accounts. Sections select on the line's own cashFlowCategory, stamped from its account by GlLineResultStamps (unclassified when the account has none or an unknown one). The depreciation section sums the credit lines stamped depreciation (credits on accumulated depreciation accounts a fixed asset names). Metric sections are calculated metrics (the engine reads a metric section's expression only), to the cent; the cash change and the opening cash are minus the signed sum of the cash lines, as in CashFlowCalculator. The difference is the cash change minus every section (the result, the depreciation and every non-cash balance movement), which over all counting lines of the period is minus their signed sum: zero while every transaction balances. Still open: the parity test; see the proposal.",
     "components": {
         "schemas": {
             "GLLine": {
@@ -200,6 +200,23 @@
                             },
                             "accountClass": "balance",
                             "cashFlowCategory": "cash"
+                        },
+                        "expression": "-SUM(signedAmount)",
+                        "decimals": 2
+                    },
+                    {
+                        "key": "difference",
+                        "title": "Difference",
+                        "type": "metric",
+                        "filters": {
+                            "transactionId.postingDate": {
+                                "gte": {
+                                    "$param": "from"
+                                },
+                                "lte": {
+                                    "$param": "to"
+                                }
+                            }
                         },
                         "expression": "-SUM(signedAmount)",
                         "decimals": 2
