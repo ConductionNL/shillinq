@@ -1,0 +1,494 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2027 Conduction B.V.",
+		"change": "contract-management-from-dossiq",
+		"adr": "ADR-037 modular register fragment — never edit shillinq_register.json",
+		"description": "Supplier facts adopted from Dossiq (shillinq#5526): the contract term on Contract, the questionnaire answers, validity and level on SupplierQualification (one record per supplier), and two new schemas, SupplierDelivery and QualificationQuestionnaire. Mapping in openspec/changes/contract-management-from-dossiq/supplier-facts-mapping.md."
+	},
+	"components": {
+		"schemas": {
+			"Contract": {
+				"properties": {
+					"termMonths": {
+						"type": "integer",
+						"minimum": 0,
+						"title": "Term (months)",
+						"description": "Length of the contract in months, as agreed; read alongside startDate and endDate.",
+						"example": 36
+					},
+					"termReason": {
+						"type": "string",
+						"maxLength": 2000,
+						"title": "Term reason",
+						"description": "Why the contract runs for this term, for example a longer term to recover an investment.",
+						"example": "Five years to cover the implementation cost."
+					},
+					"supplierContactEmail": {
+						"type": "string",
+						"format": "email",
+						"maxLength": 320,
+						"title": "Supplier contact email",
+						"description": "Where the supplier is notified about this record, for example an ending contract or a payment term running out."
+					}
+				},
+				"x-openregister-notifications": {
+					"supplierContractExpiring": {
+						"trigger": {
+							"type": "scheduled",
+							"intervalSec": 86400,
+							"filter": {
+								"all": [
+									{
+										"field": "endDate",
+										"operator": "withinNext",
+										"value": "P90D"
+									},
+									{
+										"field": "status",
+										"operator": "notIn",
+										"values": [
+											"renewed",
+											"terminated",
+											"expired"
+										]
+									}
+								]
+							}
+						},
+						"description": "Tell the supplier that the contract ends within 90 days (adopted from Dossiq's contractExpiring).",
+						"enabled": true,
+						"channels": [
+							"email"
+						],
+						"recipients": [
+							{
+								"kind": "email",
+								"field": "supplierContactEmail"
+							}
+						],
+						"messageCategory": "service",
+						"defaultLocale": "nl",
+						"subject": {
+							"nl": "Contract {{contractNumber}} loopt af op {{endDate}}",
+							"en": "Contract {{contractNumber}} ends on {{endDate}}"
+						},
+						"message": {
+							"nl": "Uw contract {{contractNumber}} ({{title}}) loopt af op {{endDate}}. Neem contact op met uw contactpersoon als u wilt verlengen.",
+							"en": "Your contract {{contractNumber}} ({{title}}) ends on {{endDate}}. Contact your account manager if you want to renew it."
+						}
+					}
+				}
+			},
+			"SupplierQualification": {
+				"properties": {
+					"questionnaire": {
+						"type": "string",
+						"format": "uuid",
+						"title": "Questionnaire",
+						"description": "The qualification questionnaire the supplier answered.",
+						"$ref": "QualificationQuestionnaire"
+					},
+					"responses": {
+						"type": "array",
+						"title": "Responses",
+						"description": "The supplier's answer to each question of the questionnaire.",
+						"items": {
+							"type": "object",
+							"properties": {
+								"questionKey": {
+									"type": "string",
+									"title": "Question",
+									"description": "Key of the question in the questionnaire."
+								},
+								"answer": {
+									"type": "string",
+									"title": "Answer",
+									"description": "The supplier's answer."
+								}
+							}
+						}
+					},
+					"summary": {
+						"type": "string",
+						"maxLength": 4000,
+						"title": "Summary",
+						"description": "The reviewer's summary of the qualification."
+					},
+					"validUntil": {
+						"type": "string",
+						"format": "date",
+						"title": "Valid until",
+						"description": "Date after which the qualification must be renewed."
+					},
+					"qualificationLevel": {
+						"type": "string",
+						"enum": [
+							"basic",
+							"standard",
+							"preferred",
+							"strategic"
+						],
+						"title": "Qualification level",
+						"description": "How far the supplier is qualified, from basic to strategic."
+					}
+				},
+				"x-openregister-calculations": {
+					"qualificationStanding": {
+						"description": "Where the qualification stands against its validUntil date: expired once the date has passed, expiring within the next 30 days, valid otherwise, and empty without a date. Replaces Dossiq's stored qualificationStanding and validityStanding with a value derived on read (REQ-PG-009).",
+						"expression": {
+							"if": [
+								{
+									"eq": [
+										{
+											"prop": "validUntil"
+										},
+										{
+											"lit": null
+										}
+									]
+								},
+								{
+									"lit": null
+								},
+								{
+									"if": [
+										{
+											"lt": [
+												{
+													"prop": "validUntil"
+												},
+												{
+													"formatDate": [
+														{
+															"now": []
+														},
+														"Y-m-d"
+													]
+												}
+											]
+										},
+										{
+											"lit": "expired"
+										},
+										{
+											"if": [
+												{
+													"lt": [
+														{
+															"prop": "validUntil"
+														},
+														{
+															"formatDate": [
+																{
+																	"dateAdd": {
+																		"date": {
+																			"now": []
+																		},
+																		"amount": {
+																			"lit": 30
+																		},
+																		"unit": "days"
+																	}
+																},
+																"Y-m-d"
+															]
+														}
+													]
+												},
+												{
+													"lit": "expiring"
+												},
+												{
+													"lit": "valid"
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						"dependsOn": [
+							"validUntil"
+						]
+					}
+				}
+			},
+			"SupplierDelivery": {
+				"slug": "SupplierDelivery",
+				"icon": "TruckCheckOutline",
+				"version": "0.1.0",
+				"title": "Supplier Delivery",
+				"description": "A delivery a supplier owes under a contract, with when it was due and when it arrived, so delivery performance can be read per supplier and per contract. Adopted from Dossiq's supplierDelivery (shillinq#5526).",
+				"x-schema-org": "schema:ParcelDelivery",
+				"type": "object",
+				"required": [
+					"supplierId",
+					"reference",
+					"dueAt"
+				],
+				"properties": {
+					"supplierId": {
+						"type": "string",
+						"title": "Supplier",
+						"description": "Stable supplier reference, matching SupplierQualification.supplierId and PurchaseOrder.supplierId.",
+						"example": "SUP-000123"
+					},
+					"contract": {
+						"type": "string",
+						"format": "uuid",
+						"title": "Contract",
+						"description": "The contract the delivery falls under.",
+						"$ref": "Contract"
+					},
+					"reference": {
+						"type": "string",
+						"maxLength": 255,
+						"title": "Reference",
+						"description": "The supplier's or the order's reference for this delivery.",
+						"example": "DEL-2027-0042"
+					},
+					"dueAt": {
+						"type": "string",
+						"format": "date-time",
+						"title": "Due at",
+						"description": "When the delivery was due."
+					},
+					"deliveredAt": {
+						"type": "string",
+						"format": "date-time",
+						"title": "Delivered at",
+						"description": "When the delivery arrived; empty while it is still outstanding."
+					},
+					"deviation": {
+						"type": "string",
+						"maxLength": 2000,
+						"title": "Deviation",
+						"description": "What differed from the agreement (quantity, quality or timing), if anything."
+					},
+					"slaBreached": {
+						"type": "boolean",
+						"default": false,
+						"title": "SLA breached",
+						"description": "Whether the delivery broke the service level agreed in the contract."
+					},
+					"onTimePoints": {
+						"type": "integer",
+						"readOnly": true,
+						"title": "On time (points)",
+						"description": "100 or 0, written by the onTimePoints calculation; declared so the value gets a column OpenRegister can aggregate."
+					},
+					"deviationPoints": {
+						"type": "integer",
+						"readOnly": true,
+						"title": "Deviation (points)",
+						"description": "100 or 0, written by the deviationPoints calculation; declared so the value gets a column OpenRegister can aggregate."
+					},
+					"slaPoints": {
+						"type": "integer",
+						"readOnly": true,
+						"title": "SLA (points)",
+						"description": "100 or 0, written by the slaPoints calculation; declared so the value gets a column OpenRegister can aggregate."
+					}
+				},
+				"x-openregister-audit-trail": {
+					"enabled": true,
+					"description": "A supplier's delivery record feeds contract performance and can be disputed, so every change is traced."
+				},
+				"x-openregister-calculations": {
+					"onTimePoints": {
+						"type": "integer",
+						"materialise": true,
+						"description": "100 when the delivery came on or before its due date, 0 when it came later; 100 without a delivery date. The average over a supplier's deliveries is its on-time percentage.",
+						"expression": {
+							"if": [
+								{
+									"lt": [
+										{
+											"prop": "dueAt"
+										},
+										{
+											"coalesce": [
+												{
+													"prop": "deliveredAt"
+												},
+												{
+													"prop": "dueAt"
+												}
+											]
+										}
+									]
+								},
+								0,
+								100
+							]
+						},
+						"dependsOn": [
+							"dueAt",
+							"deliveredAt"
+						]
+					},
+					"deviationPoints": {
+						"type": "integer",
+						"materialise": true,
+						"description": "100 when the delivery deviated from the agreement, 0 otherwise. The average over a supplier's deliveries is its deviation percentage.",
+						"expression": {
+							"if": [
+								{
+									"prop": "deviation"
+								},
+								100,
+								0
+							]
+						},
+						"dependsOn": [
+							"deviation"
+						]
+					},
+					"slaPoints": {
+						"type": "integer",
+						"materialise": true,
+						"description": "0 when the delivery broke the contract's service level, 100 otherwise. The average over a supplier's deliveries is its share within the service level.",
+						"expression": {
+							"if": [
+								{
+									"prop": "slaBreached"
+								},
+								0,
+								100
+							]
+						},
+						"dependsOn": [
+							"slaBreached"
+						]
+					}
+				}
+			},
+			"QualificationQuestionnaire": {
+				"slug": "QualificationQuestionnaire",
+				"icon": "ClipboardListOutline",
+				"version": "0.1.0",
+				"title": "Qualification Questionnaire",
+				"description": "A versioned set of questions a supplier answers to be qualified. Adopted from Dossiq's qualificationQuestionnaire (shillinq#5526).",
+				"x-schema-org": "schema:Survey",
+				"type": "object",
+				"required": [
+					"key",
+					"title",
+					"edition"
+				],
+				"properties": {
+					"key": {
+						"type": "string",
+						"maxLength": 100,
+						"title": "Key",
+						"description": "Stable key of the questionnaire, the same across editions.",
+						"example": "supplier-baseline"
+					},
+					"title": {
+						"type": "string",
+						"maxLength": 255,
+						"title": "Title",
+						"description": "Name of the questionnaire as shown to reviewers."
+					},
+					"edition": {
+						"type": "integer",
+						"minimum": 1,
+						"title": "Edition",
+						"description": "Edition number; a changed set of questions is a new edition."
+					},
+					"questions": {
+						"type": "array",
+						"title": "Questions",
+						"description": "The questions, each with a key and its text.",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": {
+									"type": "string",
+									"title": "Key",
+									"description": "Key of the question, unique within the edition."
+								},
+								"text": {
+									"type": "string",
+									"title": "Text",
+									"description": "The question as the supplier reads it."
+								}
+							}
+						}
+					},
+					"active": {
+						"type": "boolean",
+						"default": true,
+						"title": "Active",
+						"description": "Whether new qualifications may use this edition."
+					}
+				},
+				"x-openregister-audit-trail": {
+					"enabled": true,
+					"description": "The questions a supplier was qualified against must be traceable per edition."
+				}
+			},
+			"SupplierInvoice": {
+				"properties": {
+					"supplierContactEmail": {
+						"type": "string",
+						"format": "email",
+						"maxLength": 320,
+						"title": "Supplier contact email",
+						"description": "Where the supplier is notified about this record, for example an ending contract or a payment term running out."
+					}
+				},
+				"x-openregister-notifications": {
+					"supplierInvoiceDue": {
+						"trigger": {
+							"type": "scheduled",
+							"intervalSec": 86400,
+							"filter": {
+								"all": [
+									{
+										"field": "dueDate",
+										"operator": "withinNext",
+										"value": "P7D"
+									},
+									{
+										"field": "statusCode",
+										"operator": "in",
+										"values": [
+											"received",
+											"matching",
+											"matched",
+											"exception",
+											"approved"
+										]
+									}
+								]
+							}
+						},
+						"description": "Tell the supplier that an unpaid invoice falls due within 7 days (adopted from Dossiq's invoiceDue).",
+						"enabled": true,
+						"channels": [
+							"email"
+						],
+						"recipients": [
+							{
+								"kind": "email",
+								"field": "supplierContactEmail"
+							}
+						],
+						"messageCategory": "service",
+						"defaultLocale": "nl",
+						"subject": {
+							"nl": "Betaaltermijn van factuur {{invoiceNumber}} eindigt op {{dueDate}}",
+							"en": "Payment term of invoice {{invoiceNumber}} ends on {{dueDate}}"
+						},
+						"message": {
+							"nl": "De betaaltermijn van uw factuur {{invoiceNumber}} eindigt op {{dueDate}}.",
+							"en": "The payment term of your invoice {{invoiceNumber}} ends on {{dueDate}}."
+						}
+					}
+				}
+			}
+		}
+	}
+}
