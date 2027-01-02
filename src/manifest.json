@@ -451,6 +451,13 @@
                     "order": 20
                 },
                 {
+                    "id": "EmuReports",
+                    "label": "EMU returns",
+                    "icon": "FileChartOutline",
+                    "route": "EmuReports",
+                    "order": 21
+                },
+                {
                     "id": "Journals",
                     "label": "Manual Journals",
                     "icon": "BookEditOutline",
@@ -8703,6 +8710,165 @@
                 "detailRoute": "EmuRapportageDetail",
                 "rowRoute": "EmuRapportageDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
+            }
+        },
+        {
+            "id": "EmuReports",
+            "route": "/emu-reports",
+            "type": "index",
+            "title": "EMU returns",
+            "config": {
+                "register": "shillinq",
+                "schema": "EMUReport",
+                "columns": [
+                    {
+                        "key": "periodYear",
+                        "label": "Year",
+                        "sortable": true
+                    },
+                    {
+                        "key": "periodQuarter",
+                        "label": "Quarter",
+                        "sortable": true
+                    },
+                    {
+                        "key": "status",
+                        "label": "Status",
+                        "sortable": true
+                    },
+                    {
+                        "key": "emuBalanceCalculated",
+                        "label": "EMU balance (€)",
+                        "sortable": true
+                    }
+                ],
+                "defaultSort": [
+                    {
+                        "field": "periodYear",
+                        "order": "desc"
+                    }
+                ],
+                "detailRoute": "EmuReportDetail",
+                "rowRoute": "EmuReportDetail",
+                "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
+            }
+        },
+        {
+            "id": "EmuReportDetail",
+            "route": "/emu-reports/:id",
+            "type": "detail",
+            "title": "EMU return",
+            "config": {
+                "register": "shillinq",
+                "schema": "EMUReport",
+                "_note": "One quarterly EMU return. The export actions render the emu-balance-report template on OpenRegister's report engine for this return: the ten CBS intermediate rows from the BBV balance to the EMU balance (REQ-EMU-003). shillinq carries no report code for it.",
+                "widgets": [
+                    {
+                        "id": "details",
+                        "type": "data",
+                        "title": "Details",
+                        "content": {
+                            "columns": 2,
+                            "include": [
+                                "periodYear",
+                                "periodQuarter",
+                                "status",
+                                "municipalAccountingBalanceRevenueExpenses",
+                                "emuBalanceCalculated",
+                                "emuBalanceBudgeted",
+                                "emuBalanceDeviation",
+                                "emuDebtGross"
+                            ],
+                            "overrides": {
+                                "periodYear": {
+                                    "order": 1,
+                                    "label": "Year"
+                                },
+                                "periodQuarter": {
+                                    "order": 2,
+                                    "label": "Quarter"
+                                },
+                                "status": {
+                                    "order": 3,
+                                    "label": "Status"
+                                },
+                                "municipalAccountingBalanceRevenueExpenses": {
+                                    "order": 4,
+                                    "label": "BBV balance of income and expenses (€)"
+                                },
+                                "emuBalanceCalculated": {
+                                    "order": 5,
+                                    "label": "EMU balance (€)"
+                                },
+                                "emuBalanceBudgeted": {
+                                    "order": 6,
+                                    "label": "Budgeted EMU balance (€)"
+                                },
+                                "emuBalanceDeviation": {
+                                    "order": 7,
+                                    "label": "Deviation (€)"
+                                },
+                                "emuDebtGross": {
+                                    "order": 8,
+                                    "label": "Gross EMU debt (€)"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "layout": [
+                    {
+                        "id": "1",
+                        "widgetId": "details",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 6
+                    }
+                ],
+                "actions": [
+                    {
+                        "id": "export-emu-balance-pdf",
+                        "label": "Export PDF",
+                        "icon": "DatabaseExportOutline",
+                        "type": "api-call",
+                        "method": "POST",
+                        "url": "/apps/openregister/api/reports/generate",
+                        "payload": {
+                            "templateId": "emu-balance-report",
+                            "format": "pdf",
+                            "parameters": {
+                                "reportId": "@object.id"
+                            }
+                        },
+                        "download": true,
+                        "filename": "emu-balance.pdf",
+                        "successMessage": "EMU balance report exported.",
+                        "errorMessage": "The EMU balance report could not be exported.",
+                        "description": "Export this return's ten CBS rows, from the BBV balance to the EMU balance, as a PDF."
+                    },
+                    {
+                        "id": "export-emu-balance-xlsx",
+                        "label": "Export spreadsheet",
+                        "icon": "DatabaseExportOutline",
+                        "type": "api-call",
+                        "method": "POST",
+                        "url": "/apps/openregister/api/reports/generate",
+                        "payload": {
+                            "templateId": "emu-balance-report",
+                            "format": "xlsx",
+                            "parameters": {
+                                "reportId": "@object.id"
+                            }
+                        },
+                        "download": true,
+                        "filename": "emu-balance.xlsx",
+                        "successMessage": "EMU balance report exported.",
+                        "errorMessage": "The EMU balance report could not be exported.",
+                        "description": "Export this return's ten CBS rows as a spreadsheet for the CBS survey."
+                    }
+                ],
+                "indexRoute": "EmuReports"
             }
         },
         {

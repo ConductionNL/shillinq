@@ -173,6 +173,33 @@ final class EmuBalanceReportTemplateTest extends TestCase {
 	}
 
 	/**
+	 * The EMU return's export actions render this template for that return, in
+	 * formats the template offers, with exactly its parameters.
+	 *
+	 * @return void
+	 */
+	public function testTheExportActionsRenderTheTemplateForTheReturn(): void {
+		$manifest = self::read(__DIR__.'/../../../src/manifest.json');
+		$pages    = array_column($manifest['pages'], null, 'id');
+		self::assertArrayHasKey('EmuReportDetail', $pages);
+		$page = $pages['EmuReportDetail'];
+		self::assertSame('EMUReport', $page['config']['schema']);
+
+		$template   = self::template();
+		$parameters = array_column($template['parameters'], 'name');
+		$actions    = $page['config']['actions'];
+		self::assertCount(2, $actions);
+		foreach ($actions as $action) {
+			self::assertSame('POST', $action['method']);
+			self::assertSame('/apps/openregister/api/reports/generate', $action['url']);
+			self::assertSame('emu-balance-report', $action['payload']['templateId']);
+			self::assertContains($action['payload']['format'], $template['formats']);
+			self::assertSame(['reportId' => '@object.id'], $action['payload']['parameters']);
+			self::assertSame($parameters, array_keys($action['payload']['parameters']));
+		}
+	}
+
+	/**
 	 * A balance-neutral adjustment changes no row.
 	 *
 	 * @return void
