@@ -140,6 +140,93 @@
         "@self": {
           "register": "report-templates",
           "schema": "report-templates",
+          "slug": "financial-widget-receivables"
+        },
+        "name": "Open receivables of one administration",
+        "slug": "financial-widget-receivables",
+        "app": "shillinq",
+        "description": "The customer invoices of one administration still to be paid, counted and summed, and the part of them that is overdue: the receivables figure of shillinq's dashboard widgets. An invoice is overdue when its state says so or its due date has passed.",
+        "parameters": [
+          {
+            "name": "administrationId",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "dataSource": {
+          "register": "shillinq",
+          "schema": "ARInvoice",
+          "filters": {
+            "lifecycleState": [
+              "issued",
+              "overdue"
+            ],
+            "administrationId": {
+              "$param": "administrationId"
+            }
+          }
+        },
+        "dateField": "none",
+        "sections": [
+          {
+            "key": "openAmount",
+            "title": "Open amount per state",
+            "type": "grouped",
+            "groupBy": "lifecycleState",
+            "metric": "sum",
+            "field": "grossAmount",
+            "rows": [
+              "issued",
+              "overdue"
+            ]
+          },
+          {
+            "key": "openCount",
+            "title": "Open items per state",
+            "type": "grouped",
+            "groupBy": "lifecycleState",
+            "rows": [
+              "issued",
+              "overdue"
+            ]
+          },
+          {
+            "key": "overdueAmount",
+            "title": "Overdue amount per state",
+            "type": "grouped",
+            "groupBy": "lifecycleState",
+            "condition": "lifecycleState = 'overdue' OR dueDate < TODAY",
+            "metric": "sum",
+            "field": "grossAmount",
+            "rows": [
+              "issued",
+              "overdue"
+            ]
+          },
+          {
+            "key": "overdueCount",
+            "title": "Overdue items per state",
+            "type": "grouped",
+            "groupBy": "lifecycleState",
+            "condition": "lifecycleState = 'overdue' OR dueDate < TODAY",
+            "rows": [
+              "issued",
+              "overdue"
+            ]
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
           "slug": "financial-open-payables"
         },
         "name": "Open payables",

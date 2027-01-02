@@ -153,4 +153,36 @@ final class FinancialDashboardTemplateFiguresTest extends TestCase {
 		self::assertSame(['count' => 0, 'amount' => 0.0], $figures['openDebtors']);
 		self::assertSame(0.0, $figures['cashPosition']);
 	}//end testPointInTimeFromEmptyRendersGivesZeros()
+
+	/**
+	 * The widget receivables add up the open and the overdue groups of one render.
+	 *
+	 * @return void
+	 */
+	public function testWidgetReceivablesAddUpTheOpenAndTheOverdueGroups(): void {
+		$groups = static fn (array $values): array => array_map(static fn ($k, $v): array => ['key' => $k, 'value' => $v], array_keys($values), $values);
+		$render = [
+			'sections' => [
+				['key' => 'openCount', 'groups' => $groups(['issued' => 8, 'overdue' => 2])],
+				['key' => 'openAmount', 'groups' => $groups(['issued' => 1905.004, 'overdue' => 3630])],
+				['key' => 'overdueCount', 'groups' => $groups(['issued' => 1, 'overdue' => 2])],
+				['key' => 'overdueAmount', 'groups' => $groups(['issued' => 120.5, 'overdue' => 3630])],
+			],
+		];
+
+		$figures = (new FinancialDashboardTemplateFigures())->receivables($render);
+
+		self::assertSame(['count' => 10, 'amount' => 5535.0, 'overdueCount' => 3, 'overdueAmount' => 3750.5], $figures);
+	}//end testWidgetReceivablesAddUpTheOpenAndTheOverdueGroups()
+
+	/**
+	 * A render without the sections gives zero receivables.
+	 *
+	 * @return void
+	 */
+	public function testWidgetReceivablesFromAnEmptyRenderAreZero(): void {
+		$figures = (new FinancialDashboardTemplateFigures())->receivables(['sections' => []]);
+
+		self::assertSame(['count' => 0, 'amount' => 0.0, 'overdueCount' => 0, 'overdueAmount' => 0.0], $figures);
+	}//end testWidgetReceivablesFromAnEmptyRenderAreZero()
 }//end class

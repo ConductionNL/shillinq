@@ -124,6 +124,29 @@ class FinancialDashboardTemplateFigures {
 	}//end pointInTime()
 
 	/**
+	 * The receivables figure of the dashboard widgets, from a render of the
+	 * `financial-widget-receivables` template: the open invoices counted and
+	 * summed, and the overdue part of them.
+	 *
+	 * @param array<string, mixed> $render The render.
+	 *
+	 * @return array{count: int, amount: float, overdueCount: int, overdueAmount: float}
+	 *
+	 * @spec openspec/changes/financial-dashboard-report-template/specs/financial-dashboard-graphs/spec.md
+	 */
+	public function receivables(array $render): array {
+		$open     = self::openItems(render: $render);
+		$sections = self::sections(render: $render);
+
+		return [
+			'count'         => $open['count'],
+			'amount'        => $open['amount'],
+			'overdueCount'  => (int)round(array_sum(self::groups(section: ($sections['overdueCount'] ?? [])))),
+			'overdueAmount' => round(array_sum(self::groups(section: ($sections['overdueAmount'] ?? []))), 2),
+		];
+	}//end receivables()
+
+	/**
 	 * The count and amount of an open-items render: the sums of its openCount and openAmount groups.
 	 *
 	 * @param array<string, mixed> $render The render.
