@@ -74,7 +74,12 @@ final class EngineTemplateReportTest extends TestCase {
 			 */
 			public function run(array $options, mixed $now): array {
 				$this->runs[] = $options;
-				return ['bytes' => 'accountNumber,debit', 'rowCount' => 0, 'extension' => $options['format']];
+				$bytes = 'accountNumber,debit';
+				if ($options['format'] === 'json') {
+					$bytes = '{"version":1,"sections":[{"key":"result","type":"metric","metric":{"value":12.5}}]}';
+				}
+
+				return ['bytes' => $bytes, 'rowCount' => 0, 'extension' => $options['format']];
 			}
 		};
 		$objects = new class($templates) {
@@ -163,6 +168,37 @@ final class EngineTemplateReportTest extends TestCase {
 		self::assertSame($expected, $this->runs[0]['parameters']);
 
 	}//end testADateRangeTemplateGetsThePeriodsDays()
+
+	/**
+	 * The json document renders for the given days and is read by section key.
+	 *
+	 * @return void
+	 */
+	public function testTheJsonDocumentRendersForAnExplicitRange(): void {
+		$row    = ['@self' => ['id' => 'uuid-cf'], 'parameters' => [['name' => 'administrationId'], ['name' => 'from'], ['name' => 'to']]];
+		$report = new EngineTemplateReport('cash-flow-statement', 'statement-cash-flow-statement', $this->container([$row]));
+
+		$document = $report->document('adm-1', ['from' => '2026-02-01', 'to' => '2026-03-15']);
+
+		self::assertSame('json', $this->runs[0]['format']);
+		self::assertSame('uuid-cf', $this->runs[0]['templateId']);
+		self::assertSame(['administrationId' => 'adm-1', 'from' => '2026-02-01', 'to' => '2026-03-15'], $this->runs[0]['parameters']);
+		self::assertSame(12.5, $document->metric('result'));
+
+	}//end testTheJsonDocumentRendersForAnExplicitRange()
+
+	/**
+	 * The json document is refused without the engine, and when the engine answers no document.
+	 *
+	 * @return void
+	 */
+	public function testTheJsonDocumentIsRefusedWithoutTheEngine(): void {
+		$report = new EngineTemplateReport('cash-flow-statement', 'statement-cash-flow-statement', $this->container([['@self' => ['id' => 'x']]], false));
+
+		$this->expectException(RuntimeException::class);
+		$report->document('adm-1', ['from' => '2026-02-01', 'to' => '2026-03-15']);
+
+	}//end testTheJsonDocumentIsRefusedWithoutTheEngine()
 
 	/**
 	 * A date-range template refuses a period it cannot turn into days, before anything renders.

@@ -139,6 +139,40 @@ final class EngineTemplateReport implements ReportGeneratorInterface {
 	}//end generate()
 
 	/**
+	 * Render the template as the engine's json document for an administration and a date range.
+	 *
+	 * @param string               $administrationId The administration, already checked for access.
+	 * @param array<string, mixed> $range            The `from` and `to` days, YYYY-MM-DD.
+	 *
+	 * @return EngineReportDocument The document, read by section key.
+	 *
+	 * @throws RuntimeException When OpenRegister has no template renderer, the template is not installed or the
+	 *                          engine's answer is no document.
+	 *
+	 * @spec openspec/changes/cash-flow-statement-template/specs/bookkeeping-financial-statements/spec.md#requirement-the-cash-flow-statement-is-a-report-template-on-the-engine-req-rcf-005
+	 */
+	public function document(string $administrationId, array $range): EngineReportDocument {
+		if ($this->isOpenRegisterAvailable() === false) {
+			throw new RuntimeException('This OpenRegister cannot render report templates.');
+		}
+
+		$options = [
+			'templateId' => $this->templateRow()['id'],
+			'period' => 'previous-month',
+			'format' => 'json',
+			'parameters' => ['administrationId' => $administrationId, 'from' => (string)($range['from'] ?? ''), 'to' => (string)($range['to'] ?? '')],
+		];
+		$rendered = $this->container->get(self::RENDERER)->run($options, new DateTimeImmutable());
+
+		try {
+			return EngineReportDocument::fromJson(json: (string)$rendered['bytes']);
+		} catch (\InvalidArgumentException $e) {
+			throw new RuntimeException($e->getMessage(), 0, $e);
+		}
+
+	}//end document()
+
+	/**
 	 * Whether OpenRegister offers the template renderer and the object
 	 * service this report reads its template through.
 	 *
